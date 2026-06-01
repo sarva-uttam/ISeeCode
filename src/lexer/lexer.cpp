@@ -1,7 +1,6 @@
 #include "lexer/lexer.h"
 #include <cctype>
 #include <unordered_map>
-#include <cstdio> 
 
 Lexer::Lexer(std::string source) : src_(std::move(source)) {
   // Strip UTF-8 BOM if present (EF BB BF)
@@ -118,20 +117,17 @@ Token Lexer::lex_identifier_or_keyword() {
 
   auto it = kw.find(text);
   if (it != kw.end()) {
-    // DEBUG: Print when keyword found
-    fprintf(stderr, "LEXER: Found keyword '%s' -> kind %d\n", text.c_str(), (int)it->second);
     return make(it->second, start, start_i, i_);
   }
-  // DEBUG: Print when identifier found
-  fprintf(stderr, "LEXER: Found identifier '%s'\n", text.c_str());
+
   return make(TokenKind::Identifier, start, start_i, i_);
 }
 
 Token Lexer::lex_string() {
-  // current char is '"'
+
   Loc start = loc_;
   size_t start_i = i_;
-  advance(); // consume opening "
+  advance();
 
   while (!eof()) {
     char ch = peek();
@@ -140,7 +136,7 @@ Token Lexer::lex_string() {
       return error_token("Unterminated string literal", start);
     }
     if (ch == '\\') {
-      advance(); // consume '\'
+      advance();
       if (eof()) return error_token("Unterminated string escape", start);
       char esc = advance();
       switch (esc) {
@@ -160,7 +156,7 @@ Token Lexer::next() {
   skip_ws_and_comments();
 
   if (last_error_ && last_error_->message == "Unterminated block comment") {
-    // Surface as Invalid token at EOF
+
     return error_token("Unterminated block comment", last_error_->loc);
   }
 
@@ -176,22 +172,18 @@ Token Lexer::next() {
   size_t start_i = i_;
   char ch = peek();
 
-  // number
   if (std::isdigit(static_cast<unsigned char>(ch))) {
     return lex_number();
   }
 
-  // identifier/keyword
   if (is_ident_start(ch)) {
     return lex_identifier_or_keyword();
   }
 
-  // string
   if (ch == '"') {
     return lex_string();
   }
 
-  // two-char operators
   if (ch == '&' && peek2() == '&') { advance(); advance(); return make(TokenKind::AndAnd, start, start_i, i_); }
   if (ch == '|' && peek2() == '|') { advance(); advance(); return make(TokenKind::OrOr, start, start_i, i_); }
   if (ch == '=' && peek2() == '=') { advance(); advance(); return make(TokenKind::EqualEqual, start, start_i, i_); }
@@ -199,7 +191,6 @@ Token Lexer::next() {
   if (ch == '<' && peek2() == '=') { advance(); advance(); return make(TokenKind::LessEqual, start, start_i, i_); }
   if (ch == '>' && peek2() == '=') { advance(); advance(); return make(TokenKind::GreaterEqual, start, start_i, i_); }
 
-  // single-char tokens
   switch (ch) {
     case '(': advance(); return make(TokenKind::LParen, start, start_i, i_);
     case ')': advance(); return make(TokenKind::RParen, start, start_i, i_);
@@ -220,7 +211,6 @@ Token Lexer::next() {
     case '>': advance(); return make(TokenKind::Greater, start, start_i, i_);
   }
 
-  // unknown character
   advance();
   return error_token("Unexpected character", start);
 }

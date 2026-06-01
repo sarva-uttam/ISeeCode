@@ -22,8 +22,7 @@ bool Evaluator::declare_var(const std::string& name, const Value& v) {
   if (frame_) {
     if (!frame_->declare(name, v, e)) { set_error(e.code, e.message); return false; }
     if (trace_ && trace_->enabled()) {
-      // DEBUG: Print to stderr which will appear in browser console
-      fprintf(stderr, "[DEBUG] Declaring var: %s = %s at line %d\n", name.c_str(), v.to_string().c_str(), current_loc_.line);
+
       auto ev = trace_->begin("VarDeclare", current_loc_, current_frame_);
       ev.field_string("name", name);
       ev.field_string("value", v.to_string());
@@ -33,8 +32,7 @@ bool Evaluator::declare_var(const std::string& name, const Value& v) {
   }
   if (!global_.declare(name, v, e)) { set_error(e.code, e.message); return false; }
   if (trace_ && trace_->enabled()) {
-    // DEBUG: Print to stderr which will appear in browser console
-    fprintf(stderr, "[DEBUG] Declaring global var: %s = %s at line %d\n", name.c_str(), v.to_string().c_str(), current_loc_.line);
+
     auto ev = trace_->begin("VarDeclare", current_loc_, current_frame_);
     ev.field_string("name", name);
     ev.field_string("value", v.to_string());
@@ -47,7 +45,7 @@ bool Evaluator::assign_var(const std::string& name, const Value& v) {
   RuntimeError e{};
   Value oldv;
   bool had_old = false;
-  // Read old value (frame wins, else global)
+
   if (frame_ && frame_->contains_local(name)) {
     RuntimeError e2{};
     if (!frame_->get_local(name, oldv, e2)) { set_error(e2.code, e2.message); return false; }
@@ -58,12 +56,9 @@ bool Evaluator::assign_var(const std::string& name, const Value& v) {
     had_old = true;
   }
   
-  // Assign in global if exists
   if (global_.contains_local(name)) {
     if (!global_.assign_local(name, v, e)) { set_error(e.code, e.message); return false; }
     if (trace_ && trace_->enabled()) {
-      // DEBUG: Print to stderr
-      fprintf(stderr, "[DEBUG] Assigning var: %s = %s (old: %s) at line %d\n", name.c_str(), v.to_string().c_str(), oldv.to_string().c_str(), current_loc_.line);
       auto ev = trace_->begin("VarWrite", current_loc_, current_frame_);
       ev.field_string("name", name);
       ev.field_string("old", oldv.to_string());
@@ -73,7 +68,6 @@ bool Evaluator::assign_var(const std::string& name, const Value& v) {
     return true;
   }
   
-  // Missing everywhere => AssignToUndefined
   e = {RuntimeErrorCode::AssignToUndefined, "AssignToUndefined: '" + name + "'"};
   set_error(e.code, e.message);
   return false;
@@ -82,7 +76,6 @@ bool Evaluator::assign_var(const std::string& name, const Value& v) {
 bool Evaluator::get_var(const std::string& name, Value& out) {
   RuntimeError e{};
 
-  // frame first
   if (frame_ && frame_->contains_local(name)) {
     if (!frame_->get_local(name, out, e)) { set_error(e.code, e.message); return false; }
     if (trace_ && trace_->enabled()) {
@@ -94,7 +87,6 @@ bool Evaluator::get_var(const std::string& name, Value& out) {
     return true;
   }
 
-  // then global
   if (!global_.get_local(name, out, e)) {
     set_error(e.code, e.message);
     return false;
@@ -109,8 +101,6 @@ bool Evaluator::get_var(const std::string& name, Value& out) {
 }
 
 bool Evaluator::exec_program(const Program& program) {
-  fprintf(stderr, "[DEBUG] exec_program START, trace_ = %p\n", (void*)trace_);
-
   err_.reset();
   emit_simple("ProgramStart", Loc{1,1});
 
@@ -118,7 +108,6 @@ bool Evaluator::exec_program(const Program& program) {
   returning_ = false;
   return_value_ = Value::make_int(0);
 
-  // First pass: register functions
   for (const auto& st : program.statements) {
     if (auto f = dynamic_cast<const FuncDecl*>(st.get())) {
       if (!exec_func_decl(f)) {
@@ -128,14 +117,11 @@ bool Evaluator::exec_program(const Program& program) {
     }
   }
 
-  // Second pass: execute non-function statements
 for (const auto& st : program.statements) {
     if (dynamic_cast<const FuncDecl*>(st.get())) {
-        fprintf(stderr, "[DEBUG] Skipping FuncDecl\n");
         continue;
     }
     
-    fprintf(stderr, "[DEBUG] About to execute statement at line %d\n", st->loc.line);
     emit_simple("StepStart", st->loc);
     bool ok = exec_stmt(st.get());
     emit_simple("StepEnd", st->loc);
@@ -195,7 +181,6 @@ bool Evaluator::exec_if(const IfStmt* s) {
   Value cond;
   if (!eval_expr(s->condition.get(), cond)) return false;
 
-  // TRACE: BranchDecision (always emitted)
   if (trace_ && trace_->enabled()) {
     auto ev = trace_->begin("BranchDecision", s->loc, current_frame_);
     ev.field_bool("cond", cond.truthy());
@@ -221,7 +206,6 @@ bool Evaluator::exec_while(const WhileStmt* s) {
     Value cond;
     if (!eval_expr(s->condition.get(), cond)) return false;
 
-    // TRACE: LoopCheck
     if (trace_ && trace_->enabled()) {
       auto ev = trace_->begin("LoopCheck", s->loc, current_frame_);
       ev.field_bool("cond", cond.truthy());
@@ -230,7 +214,6 @@ bool Evaluator::exec_while(const WhileStmt* s) {
     }
 
     if (!cond.truthy()) {
-      // TRACE: LoopExit
       if (trace_ && trace_->enabled()) {
         auto ev = trace_->begin("LoopExit", s->loc, current_frame_);
         ev.field_int("iters", iter);
@@ -239,7 +222,6 @@ bool Evaluator::exec_while(const WhileStmt* s) {
       break;
     }
 
-    // TRACE: LoopIterationStart
     if (trace_ && trace_->enabled()) {
       auto ev = trace_->begin("LoopIterationStart", s->loc, current_frame_);
       ev.field_int("iter", iter);
@@ -260,7 +242,6 @@ bool Evaluator::exec_while(const WhileStmt* s) {
 
 
 bool Evaluator::exec_let(const LetStmt* s) {
-  fprintf(stderr, "[DEBUG] exec_let START for: %s\n", s->name.c_str());
 
   Value v;
   if (!eval_expr(s->initializer.get(), v)) return false;
@@ -316,11 +297,6 @@ bool Evaluator::eval_expr(const Expr* e, Value& out) {
     return true;
   }
 
-  if (auto p = dynamic_cast<const StringExpr*>(e)) {
-    out = Value::make_string(p->value);
-    return true;
-  }
-
   if (auto p = dynamic_cast<const CallExpr*>(e)) {
     return call_function(p, out);
   }
@@ -333,7 +309,6 @@ bool Evaluator::eval_expr(const Expr* e, Value& out) {
   if (auto p = dynamic_cast<const UnaryExpr*>(e)) return eval_unary(p, out);
   if (auto p = dynamic_cast<const BinaryExpr*>(e)) return eval_binary(p, out);
 
-  // Not implemented yet: CallExpr, StringExpr
   set_error(RuntimeErrorCode::UndefinedVariable, "Runtime: expression kind not implemented yet");
   return false;
 }
@@ -347,7 +322,7 @@ bool Evaluator::eval_unary(const UnaryExpr* e, Value& out) {
       set_error(RuntimeErrorCode::UndefinedVariable, "TypeError: unary '-' expects int");
       return false;
     }
-    out = Value::make_int(-rhs.i); // wrap is default on overflow in two's complement; acceptable assumption
+    out = Value::make_int(-rhs.i);
     return true;
   }
 
@@ -364,10 +339,8 @@ bool Evaluator::eval_binary(const BinaryExpr* e, Value& out) {
   Value a, b;
   if (!eval_expr(e->left.get(), a)) return false;
 
-  // Short-circuit for && and ||
   if (e->op == "&&") {
     if (!a.truthy()) {
-      // TRACE: ShortCircuit (skipped RHS)
       if (trace_ && trace_->enabled()) {
         auto ev = trace_->begin("ShortCircuit", e->loc, current_frame_);
         ev.field_string("op", "&&");
@@ -381,7 +354,7 @@ bool Evaluator::eval_binary(const BinaryExpr* e, Value& out) {
 
   if (e->op == "||") {
     if (a.truthy()) {
-      // TRACE: ShortCircuit (skipped RHS)
+
       if (trace_ && trace_->enabled()) {
         auto ev = trace_->begin("ShortCircuit", e->loc, current_frame_);
         ev.field_string("op", "||");
@@ -421,13 +394,11 @@ bool Evaluator::eval_binary(const BinaryExpr* e, Value& out) {
     return true;
   }
 
-  // comparisons (ints)
   if (e->op == "<")  { if (!require_ints()) return false; out = Value::make_bool(a.i < b.i); return true; }
   if (e->op == "<=") { if (!require_ints()) return false; out = Value::make_bool(a.i <= b.i); return true; }
   if (e->op == ">")  { if (!require_ints()) return false; out = Value::make_bool(a.i > b.i); return true; }
   if (e->op == ">=") { if (!require_ints()) return false; out = Value::make_bool(a.i >= b.i); return true; }
 
-  // equality (allow int/bool cross? We'll do strict by type for MVP.)
   if (e->op == "==") {
     if (a.type != b.type) { out = Value::make_bool(false); return true; }
     out = Value::make_bool(a.is_int() ? (a.i == b.i) : (a.b == b.b));
@@ -451,7 +422,6 @@ bool Evaluator::call_function(const CallExpr* c, Value& out) {
   e.end();
 }
 
-  // 1) Lookup
   auto it = functions_.find(c->callee);
   if (it == functions_.end()) {
     set_error(RuntimeErrorCode::UndefinedVariable,
@@ -460,14 +430,12 @@ bool Evaluator::call_function(const CallExpr* c, Value& out) {
   }
   const FuncDecl* f = it->second;
 
-  // 2) Arity check
   if (c->args.size() != f->params.size()) {
     set_error(RuntimeErrorCode::UndefinedVariable,
               "ArityMismatch: '" + c->callee + "'");
     return false;
   }
 
-  // 3) Evaluate arguments in CALLER context (frame unchanged)
   std::vector<Value> argVals;
   argVals.reserve(c->args.size());
   for (size_t i = 0; i < c->args.size(); ++i) {
@@ -475,7 +443,6 @@ bool Evaluator::call_function(const CallExpr* c, Value& out) {
   if (!eval_expr(c->args[i].get(), v)) return false;
   argVals.push_back(v);
 
-  // TRACE: CallArg (caller frame, left-to-right)
   if (trace_ && trace_->enabled()) {
     auto ev = trace_->begin("CallArg", c->loc, current_frame_);
     ev.field_int("index", (int64_t)i);
@@ -484,7 +451,6 @@ bool Evaluator::call_function(const CallExpr* c, Value& out) {
   }
 }
 
-  // 4) Create local frame + bind parameters
   Env local;
   for (size_t i = 0; i < f->params.size(); ++i) {
     RuntimeError e{};
@@ -494,7 +460,6 @@ bool Evaluator::call_function(const CallExpr* c, Value& out) {
     }
   }
 
-  // 5) Activate frame for ENTIRE body execution
   Env* saved_frame = frame_;
   frame_ = &local;
 
@@ -502,16 +467,12 @@ bool Evaluator::call_function(const CallExpr* c, Value& out) {
   current_frame_.name = c->callee;
   current_frame_.depth = saved_trace_frame.depth + 1;
 
-    // TRACE: CallEnter (callee frame)
   if (trace_ && trace_->enabled()) {
     auto ev = trace_->begin("CallEnter", c->loc, current_frame_);
     ev.field_string("callee", c->callee);
     ev.end();
   }
 
-
-
-  // 6) Save caller return state and reset for this call
   bool saved_returning = returning_;
   Value saved_return_value = return_value_;
   returning_ = false;
@@ -524,24 +485,19 @@ bool Evaluator::call_function(const CallExpr* c, Value& out) {
     current_frame_ = saved_trace_frame;
   };
 
-
-  // 7) Execute body with exec_stmt (this will trigger exec_return anywhere, even inside if/while)
   for (const auto& st : f->body) {
     if (!exec_stmt(st.get())) { restore_all(); return false; }
     if (returning_) break;
   }
 
-  // 8) Produce result: returned value or fallthrough 0
   Value result = returning_ ? return_value_ : Value::make_int(0);
 
-  // TRACE: Return (callee frame) — must happen BEFORE restore_all()
   if (trace_ && trace_->enabled()) {
     auto ev = trace_->begin("Return", c->loc, current_frame_);
     ev.field_string("value", result.to_string());
     ev.end();
   }
 
-  // 9) Restore caller context/state
   restore_all();
 
   out = result;

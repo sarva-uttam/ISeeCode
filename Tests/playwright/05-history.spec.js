@@ -9,7 +9,7 @@ test('history stores previous code session', async ({ page }) => {
   await page.getByRole('button', { name: /run/i }).click();
 
   // Adjust this if your history button has different text
-  await page.getByRole('button', { name: /history|save/i }).click();
+  await page.getByRole('button', { name: 'History' }).click();
 
   await expect(page.locator('body')).toContainText('saved item');
 });

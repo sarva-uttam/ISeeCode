@@ -9,25 +9,17 @@ void TraceEmitter::reset() {
 }
 
 void TraceEmitter::write_common_fields(const std::string& type, Loc loc, const FrameInfo& frame) {
-  // seq increments per emitted event
+
   jw_->field_int("seq", ++seq_);
   jw_->field_string("type", type);
 
-  // loc object
   jw_->key("loc");
   jw_->begin_object();
   jw_->field_int("line", loc.line);
   jw_->field_int("col", loc.col);
-  jw_->end_object(); // ends loc object + newline? NO: our JsonWriter end_object emits '\n'
-  // IMPORTANT: JsonWriter::end_object emits newline, but we need nested object close WITHOUT newline.
-  // So we must not use end_object() for nested objects here.
-}
+  jw_->end_object(); 
 
-//
-// NOTE: Our JsonWriter currently always ends object with '\n'. That is fine for top-level events,
-// but not for nested objects. We'll handle nested objects manually in EventBuilder (below) and
-// in write_common_fields we will avoid end_object(). We'll do it by writing raw braces.
-//
+}
 
 TraceEmitter::EventBuilder TraceEmitter::begin(const std::string& type, Loc loc, const FrameInfo& frame) {
   EventBuilder b;
@@ -36,20 +28,17 @@ TraceEmitter::EventBuilder TraceEmitter::begin(const std::string& type, Loc loc,
   b.t = this;
   b.active = true;
 
-  // Start top-level object
   jw_->begin_object();
 
   jw_->field_int("seq", ++seq_);
   jw_->field_string("type", type);
 
-  // loc
   jw_->key("loc");
   *(out_) << "{";
   jw_->field_int("line", loc.line);
   jw_->field_int("col", loc.col);
   *(out_) << "}";
 
-  // frame
   jw_->key("frame");
   *(out_) << "{";
   jw_->field_string("name", frame.name);
@@ -79,8 +68,6 @@ void TraceEmitter::emit_print(const std::string& text, Loc loc, const FrameInfo&
   e.field_string("text", text);
   e.end();
 }
-
-// ---- EventBuilder ----
 
 void TraceEmitter::EventBuilder::field_string(const std::string& k, const std::string& v) {
   if (!active) return;

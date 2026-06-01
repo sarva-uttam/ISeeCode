@@ -1,5 +1,11 @@
 {
   "devDependencies": {
-    "@percy/cli": "^1.31.11"
+    "@percy/cli": "^1.31.11",
+    "@percy/playwright": "^1.1.0",
+    "@playwright/test": "^1.60.0",
+    "chromedriver": "^149.0.0",
+    "live-server": "^1.2.2",
+    "playwright": "^1.60.0",
+    "selenium-webdriver": "^4.44.0"
   }
 }

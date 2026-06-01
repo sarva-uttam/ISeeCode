@@ -1,33 +1,49 @@
 import { createTutorialController } from "./tutorial.js";
+
 import { createGuidedModeController } from "./languages/cpp/guidedMode.js";
+
 import { createCppDiagnosticsController } from "./languages/cpp/cppDiagnostics.js";
+
 import { createDraftStorageController } from "./draftStorage.js";
+
 import { createTemplatesController } from "./templates.js";
+
 import { createLibraryInfoController } from "./languages/cpp/libraryInfo.js";
+
 import { createLineNumbersController } from "./lineNumbers.js";
+
 import { createEditorIndentationController } from "./editorIndentation.js";
+
 import { getLanguageProfile } from "./languageProfiles/index.js";
+
 import { createModalController } from "./ui/modal.js";
+
+import { renderHistoryModal } from "./ui/historyModal.js";
+
+import { getDom } from "./dom.js";
+
+import { createEditorController } from "./editor.js";
+
 import {
   renderAllModeBadges,
   renderOutputModeBadge,
   renderExplanationModeBadge,
 } from "./ui/modeBadges.js";
-import { renderHistoryModal } from "./ui/historyModal.js";
 
-import { getDom } from "./dom.js";
-import { createEditorController } from "./editor.js";
 import {
   renderEmptyExplanationState,
   renderLiveExplanationPreview,
   renderRunExplanationPreview,
 } from "./explanations.js";
+
 import {
   detectSourceProfile,
   buildExplainOnlyHistoryMessage,
   renderExplainOnlyExplanation,
 } from "./explainOnly.js";
+
 import { createRunner } from "./runner.js";
+
 import { createHistoryController } from "./history.js";
 
 import {
@@ -233,8 +249,6 @@ bindClearEditorAction({
 });
 
   bindUpload(dom, editor);
-
-  console.log("ISeeCode Phase E cleanup and polish loaded.");
 }
 
 document.addEventListener("DOMContentLoaded", initApp);

@@ -150,10 +150,6 @@ export function detectSourceProfile(source) {
           /^input\s*\(\s*[A-Za-z_]\w*\s*\)\s*;\s*$/.test(line) ||
           /^if\s*\(.+\)\s*\{\s*$/.test(line) ||
           /^while\s*\(.+\)\s*\{\s*$/.test(line) ||
-          /[<>!=]=?/.test(line) ||
-          /^else\s*\{\s*$/.test(line) ||
-          /^else\s+if\s*\(.+\)\s*\{\s*$/.test(line) ||
-          /^\w+\s*=\s*.+;\s*$/.test(line) ||
           /^else\s*\{\s*$/.test(line) ||
           /^else\s+if\s*\(.+\)\s*\{\s*$/.test(line) ||
           /^\w+\s*=\s*.+;\s*$/.test(line) ||
@@ -307,23 +303,15 @@ function buildExplainOnlyExplanation(profile, source, sourceProfile) {
     competingLanguages: sourceProfile?.competingLanguages || [],
   };
 
-  lines.forEach((line, index) => {
-    const lineNumber = index + 1;
-
-    
-
-    if (!line.trim()) return;
-
-    if (profile?.explainLine) {
-      profile.explainLine(line, lineNumber, add, explainOptions);
-    } else {
-      add(
-        lineNumber,
-        line,
-        "This line is part of the code and contributes to the program logic."
-      );
-    }
-  });
+  if (profile?.explainLine) {
+    profile.explainLine(line, lineNumber, add, explainOptions);
+  } else {
+    add(
+      lineNumber,
+      line,
+      "This line is part of the code and contributes to the program logic."
+    );
+  };
 
   return items;
 }

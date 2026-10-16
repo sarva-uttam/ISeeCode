@@ -137,7 +137,7 @@
     <!-- Help -->
     <div class="page help-page" data-view="help" hidden>
       <div class="page-header">
-        <h1>Help</h1>
+        <h1 tabindex="-1">Help</h1>
         <button type="button" class="secondary-btn" data-back-to-editor>Back to editor</button>
       </div>
       <div class="help-columns">
@@ -178,6 +178,15 @@
           <h2 id="h-storage">Where your work is kept</h2>
           <p>Your current code and saved work are stored <strong>only in this browser</strong> on this device. There is no account, cloud backup or sync. Clearing your browser's site data deletes them. Manage saved work in <strong>Profile</strong>. Display and editor preferences in <strong>Settings</strong> are kept the same way.</p>
         </section>
+        <section aria-labelledby="h-policies">
+          <h2 id="h-policies">About and policies</h2>
+          <ul>
+            <li><a href="#/about">About ISeeCode</a>: what it does, what it covers and what it can't do yet.</li>
+            <li><a href="#/privacy">Privacy</a>: what is stored in your browser and what the website host receives.</li>
+            <li><a href="#/terms">Terms of use</a>: how explanations should and shouldn't be relied on.</li>
+          </ul>
+          <p class="muted small">These links are also at the bottom of every page.</p>
+        </section>
         <section aria-labelledby="h-coverage" class="help-wide">
           <h2 id="h-coverage">What each language covers today</h2>
           <p>ISeeCode teaches real C++, Python, JavaScript and C# syntax, starting with beginner constructs. This list is generated from the teaching catalogues themselves.</p>
@@ -192,7 +201,7 @@
         <h1>Profile</h1>
         <button type="button" class="secondary-btn" data-back-to-editor>Back to editor</button>
       </div>
-      <p class="storage-note"><strong>Stored in this browser only.</strong> Saved work stays on this device. There is no sign-in, cloud backup or sync, and clearing site data removes it.</p>
+      <p class="storage-note"><strong>Stored in this browser only.</strong> Saved work stays on this device. There is no sign-in, cloud backup or sync, and clearing site data removes it. <a href="#/privacy">Privacy</a></p>
       <section aria-labelledby="savedTitle" class="profile-section">
         <h2 id="savedTitle">Saved work</h2>
         <form id="saveForm" class="save-form">
@@ -290,7 +299,147 @@
       </section>
       <p class="profile-status" id="settingsStatus" role="status"></p>
     </div>
+
+    <!-- About -->
+    <div class="page doc-page" data-view="about" hidden>
+      <div class="page-header">
+        <h1 tabindex="-1">About ISeeCode</h1>
+        <button type="button" class="secondary-btn" data-back-to-editor>Back to editor</button>
+      </div>
+      <article class="prose" aria-labelledby="aboutWhat">
+        <h2 id="aboutWhat">What ISeeCode is</h2>
+        <p>ISeeCode is a free browser tool for people learning to code from zero, including pupils and students. As you write, it explains what your code means, how its parts fit together and what each part is called.</p>
+
+        <h2>Four languages, each with its own rules</h2>
+        <p>You choose <strong>C++</strong>, <strong>Python</strong>, <strong>JavaScript</strong> or <strong>C#</strong> from <strong>Languages</strong>. ISeeCode explains your code only with the rules of the language you chose. If your code looks like another language, it suggests switching but never switches by itself.</p>
+
+        <h2>Two levels of explanation</h2>
+        <ul>
+          <li><strong>Live meaning</strong>: while you type, a sentence or two explains the line your cursor is on and names its parts.</li>
+          <li><strong>Explain</strong>: a detailed walkthrough of all your code, covering what each part is called, how it fits together, theory and common mistakes. If you change the code afterwards, the walkthrough is marked as out of date.</li>
+        </ul>
+
+        <h2>Lessons, settings and saved work</h2>
+        <p><strong>Lessons</strong> teach the names of the parts of code with labelled examples: eight lessons in each language. <strong>Settings</strong> change the theme, code text size, spacing, indentation, wrapping and motion. <strong>Profile</strong> keeps work you choose to save. Everything you save stays in this browser on this device. There is no account, and nothing is backed up or synced. See <a href="#/privacy">Privacy</a>.</p>
+
+        <h2>What it covers today</h2>
+        <p>Each language covers common beginner constructs: variables, values, input and output, conditions, loops, functions and comments. Code outside that is labelled <em>Not covered yet</em>, which is not a verdict that it is wrong. <a href="#/help">Help</a> lists exactly what each language covers.</p>
+
+        <h2>Explaining is not running</h2>
+        <p>ISeeCode explains code by reading it and matching it against hand-written teaching rules for each language. It does not compile or run your code. It cannot tell you what your program will print, whether it will compile, or whether it is correct. Explanations can be incomplete or wrong for code they don't fully recognise.</p>
+        <p><strong>Run</strong> is not available yet for any language, and the Run button says so. Real execution will only be offered once it has been built and checked for each language.</p>
+
+        <h2>Planned, not available</h2>
+        <p>A parent-supported mode for young children (Kid Mode) is being planned. It is not part of ISeeCode today.</p>
+      </article>
+    </div>
+
+    <!-- Privacy -->
+    <div class="page doc-page" data-view="privacy" hidden>
+      <div class="page-header">
+        <h1 tabindex="-1">Privacy</h1>
+        <button type="button" class="secondary-btn" data-back-to-editor>Back to editor</button>
+      </div>
+      <p class="draft-note" role="note"><strong>Draft for owner and legal review.</strong> Last updated 17 October 2026. This notice describes how the ISeeCode app itself behaves. The person or organisation responsible for this copy, their contact details and the applicable law have not been added yet.</p>
+      <article class="prose" aria-label="Privacy notice">
+        <h2>In short</h2>
+        <ul>
+          <li>ISeeCode has no accounts, analytics, advertising or tracking, and the app sets no cookies.</li>
+          <li>Explanations are produced in your browser. The app does not send your code, files or settings anywhere.</li>
+          <li>What you save stays in this browser on this device until you delete it.</li>
+          <li>Loading the website still involves the website's host, which receives normal web requests (see “Hosting and network requests” below).</li>
+        </ul>
+
+        <h2>What is stored in this browser, and why</h2>
+        <p>ISeeCode uses your browser's local storage only to provide features you use. Nothing stored is linked to your name or used to identify you.</p>
+        <div class="table-scroll">
+          <table class="doc-table">
+            <thead><tr><th scope="col">What</th><th scope="col">Contents</th><th scope="col">Why</th><th scope="col">How to remove it</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Current draft</th><td data-label="Contents">Your code, the selected language, the cursor position and when it was saved</td><td data-label="Why">So a reload doesn't lose your work</td><td data-label="How to remove it"><strong>Clear</strong> in the editor, or empty the editor</td></tr>
+              <tr><th scope="row">Saved work</th><td data-label="Contents">The name you give, the code, its language, the teaching-catalogue version and when it was saved or renamed</td><td data-label="Why">So you can reopen work later</td><td data-label="How to remove it"><strong>Delete</strong> next to each item in <a href="#/profile">Profile</a></td></tr>
+              <tr><th scope="row">Preferences</th><td data-label="Contents">The selected language and your <a href="#/settings">Settings</a></td><td data-label="Why">To keep your choices between visits</td><td data-label="How to remove it"><strong>Reset settings</strong> (the language is kept)</td></tr>
+              <tr><th scope="row">From older versions</th><td data-label="Contents">A plain-text draft and a “History” list saved by earlier versions of ISeeCode</td><td data-label="Why">History is copied into Saved work so it isn't lost</td><td data-label="How to remove it">The old draft is replaced when a new draft is saved. The old History copy stays even if you delete the item in Profile, so clear site data to remove it</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>To remove everything at once, clear this site's data in your browser settings. There is no export feature: to keep a copy elsewhere, copy your code into a file.</p>
+
+        <h2>Opening files</h2>
+        <p><strong>Upload file</strong> opens a file from your device inside your browser. It is not uploaded to a server. Files larger than 256 KB are refused. The file's text is put into the editor and, like anything you type, saved as your current draft. The file name is not stored.</p>
+
+        <h2>Hosting and network requests</h2>
+        <p>When you open ISeeCode, your browser downloads its files (the page, styles, scripts and icon) from the website that hosts it. ISeeCode loads no third-party fonts, scripts, analytics or embedded content. When you type, explain, open files, save or change settings, nothing you enter is sent anywhere. The only requests are your browser fetching the site's own files, such as its icon.</p>
+        <p>The host receives the information every web request carries, such as your IP address, browser details, the address requested and the time. The project's repository is set up to publish with GitHub Pages. GitHub states that when a GitHub Pages site is visited, the visitor's IP address is logged and stored for security purposes. Which host serves this copy of ISeeCode has not yet been confirmed in this notice.</p>
+
+        <h2>How long information is kept</h2>
+        <p>Information in your browser stays until you delete it, clear site data or your browser removes it. Some browsers remove it at the end of a private window or when space runs low. What the host keeps is set by the host, not by ISeeCode.</p>
+
+        <h2>Things to know about browser-only storage</h2>
+        <ul>
+          <li>Anyone using the same browser profile on this device can open your saved work.</li>
+          <li>Nothing is backed up or synced. If the browser's data is cleared, your work is gone.</li>
+          <li>Avoid typing passwords or personal details into the editor, especially on a shared device.</li>
+        </ul>
+
+        <h2>Children</h2>
+        <p>ISeeCode is designed for beginners, including school pupils. The app has no accounts and collects no information about who is using it. A separate mode for young children is planned but not available. It would need its own privacy review before release.</p>
+
+        <h2>Changes and contact</h2>
+        <p>This is a draft. Who is responsible for ISeeCode, how to contact them and how to raise a concern will be added after owner and legal review.</p>
+      </article>
+    </div>
+
+    <!-- Terms -->
+    <div class="page doc-page" data-view="terms" hidden>
+      <div class="page-header">
+        <h1 tabindex="-1">Terms of use</h1>
+        <button type="button" class="secondary-btn" data-back-to-editor>Back to editor</button>
+      </div>
+      <p class="draft-note" role="note"><strong>Draft for owner and legal review.</strong> Last updated 17 October 2026. These terms are not final. The operator, governing law and contact details have not been set.</p>
+      <article class="prose" aria-label="Terms of use">
+        <h2>Using ISeeCode</h2>
+        <p>ISeeCode is a free educational tool you use in your web browser. You do not need an account, and nothing is for sale. Using ISeeCode does not require you to accept anything beyond these terms, which explain what you can expect from it.</p>
+
+        <h2>Explanations are learning aids</h2>
+        <ul>
+          <li>Explanations come from hand-written teaching rules that read your code. They do not compile or run it.</li>
+          <li>They can be incomplete or wrong, especially for code outside what each language covers today. Code they don't recognise is marked <em>Not covered yet</em>.</li>
+          <li>An explanation is not proof that code compiles, runs correctly or is safe. Check important work with real language tools and, where it matters, a teacher.</li>
+          <li>Running code is not available. ISeeCode never shows output from your program.</li>
+        </ul>
+
+        <h2>Your code and your copies</h2>
+        <p>Code you write in ISeeCode stays in your browser. ISeeCode does not receive it and claims no rights over it. Because storage is local to one browser, work can be lost if browser data is cleared. Keep your own copies of anything important.</p>
+
+        <h2>Appropriate use</h2>
+        <ul>
+          <li>Use ISeeCode for learning and teaching.</li>
+          <li>Don't try to disrupt, overload or interfere with the website or its hosting.</li>
+          <li>Follow your school's or organisation's rules when you use it for coursework.</li>
+        </ul>
+
+        <h2>ISeeCode's own code and content</h2>
+        <p>ISeeCode's repository does not currently include a licence. Apart from using the website as intended, these terms do not give permission to copy, modify or redistribute ISeeCode's software or teaching content.</p>
+
+        <h2>Availability</h2>
+        <p>ISeeCode is provided free and may change, have errors or be unavailable at times. Features may be added or removed. Nothing in these terms limits rights that you have by law and that cannot be excluded.</p>
+
+        <h2>Changes and contact</h2>
+        <p>These terms may be updated, and the date above will change when they are. The operator's identity, contact details and the governing law will be added after owner and legal review. Also see <a href="#/privacy">Privacy</a> and <a href="#/about">About</a>.</p>
+      </article>
+    </div>
   </main>
+
+  <footer class="site-footer">
+    <nav aria-label="About and policies">
+      <ul class="footer-links">
+        <li><a href="#/about" data-route-link="about">About</a></li>
+        <li><a href="#/privacy" data-route-link="privacy">Privacy</a></li>
+        <li><a href="#/terms" data-route-link="terms">Terms</a></li>
+      </ul>
+    </nav>
+  </footer>
 
   <div class="sr-only" id="announcer" aria-live="polite" aria-atomic="true"></div>
 

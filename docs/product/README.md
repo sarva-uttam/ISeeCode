@@ -22,6 +22,7 @@ learning paths for different audiences are deferred to a future improvement.
 3. [Structure and terminology lessons](STRUCTURE-LESSONS.md)
 4. [Execution and implementation handoff](CLAUDE-HANDOFF.md)
 5. [Acceptance checklist](ACCEPTANCE-CRITERIA.md)
+6. [Implementation status](IMPLEMENTATION-STATUS.md): what is built on the feature branch so far
 
 ## Decision register
 

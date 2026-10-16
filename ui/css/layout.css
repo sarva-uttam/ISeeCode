@@ -673,3 +673,147 @@ main {
     flex: 1;
   }
 }
+
+/* Footer: About · Privacy · Terms on every view. In the desktop workspace
+   shell it is a slim line under the panels. */
+.site-footer {
+  flex: none;
+  padding: 0.35rem clamp(0.75rem, 2vw, 1.25rem) 0.6rem;
+  font-size: 0.85rem;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 1.25rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.footer-links a {
+  display: inline-block;
+  padding: 0.35rem 0.25rem;
+  color: var(--text-soft);
+  text-underline-offset: 3px;
+}
+
+.footer-links a:hover,
+.footer-links a[aria-current="page"] {
+  color: var(--primary-text);
+}
+
+@media (min-width: 1024px) {
+  body[data-current-view="workspace"] main {
+    padding-bottom: 0.25rem;
+  }
+
+  body[data-current-view="workspace"] .site-footer {
+    padding-top: 0.15rem;
+    padding-bottom: 0.3rem;
+  }
+
+  body[data-current-view="workspace"] .footer-links a {
+    padding: 0.15rem 0.25rem;
+  }
+}
+
+/* About, Privacy and Terms: a comfortable reading measure. */
+.doc-page {
+  max-width: 48rem;
+}
+
+.doc-page h1:focus {
+  outline: none;
+}
+
+.doc-page h1:focus-visible {
+  outline: 2px solid var(--focus);
+}
+
+.prose {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem clamp(1rem, 3vw, 1.75rem) 1.25rem;
+  line-height: 1.65;
+}
+
+.prose h2 {
+  font-size: 1.1rem;
+  margin: 1.5rem 0 0.4rem;
+}
+
+.prose h2:first-child {
+  margin-top: 0.25rem;
+}
+
+.prose ul {
+  padding-left: 1.25rem;
+  margin: 0 0 0.75rem;
+}
+
+.prose li + li {
+  margin-top: 0.3rem;
+}
+
+.draft-note {
+  padding: 0.6rem 0.9rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--state-incomplete-fg);
+  background: var(--state-incomplete-bg);
+  color: var(--text);
+}
+
+.doc-table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  margin: 0.25rem 0 0.75rem;
+}
+
+.doc-table th,
+.doc-table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.5rem 0.6rem;
+  border-top: 1px solid var(--border);
+}
+
+.doc-table thead th {
+  border-top: 0;
+  color: var(--text-soft);
+  font-size: 0.85rem;
+}
+
+/* On phones the storage table becomes stacked rows. */
+@media (max-width: 599px) {
+  .doc-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+
+  .doc-table tr {
+    display: block;
+    padding: 0.5rem 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .doc-table th,
+  .doc-table td {
+    display: block;
+    border: 0;
+    padding: 0.15rem 0;
+  }
+
+  .doc-table td::before {
+    content: attr(data-label) ": ";
+    font-weight: 600;
+    color: var(--text-soft);
+  }
+}

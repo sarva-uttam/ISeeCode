@@ -289,7 +289,8 @@ test.describe("settings: editor", () => {
     await page.getByRole("checkbox", { name: "Highlight the current line" }).uncheck();
     await radio(page, "Reduce").check();
     await page.reload();
-    await openSettings(page);
+    // The URL (#/settings) brings the reader back to Settings.
+    await expect(page.locator('[data-view="settings"]')).toBeVisible();
     await expect(radio(page, "Light")).toBeChecked();
     await expect(page.getByRole("spinbutton", { name: /Code text size/ })).toHaveValue("19");
     await expect(radio(page, "Compact")).toBeChecked();

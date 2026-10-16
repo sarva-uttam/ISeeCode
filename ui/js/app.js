@@ -504,6 +504,7 @@ function initApp() {
   } else {
     scheduleAnalysis(0);
   }
+  nav.start();
   window.__iseecode = { store, preferences, get analysis() { return analysis; } };
 }
 

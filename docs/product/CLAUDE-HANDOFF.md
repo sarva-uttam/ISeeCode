@@ -120,3 +120,10 @@ Report files changed, requirement IDs addressed, migration effects, actual tests
 known coverage limits and runnable review instructions. Keep working-tree changes
 and commits scoped; do not infer deployment authorization from a documentation
 request. For a public demo, verify the deployed source/version separately.
+
+## 6. Subsequent Kid Mode planning
+
+Read [Kid Mode](../../kid-mode/README.md) for later owner decisions. Complete the
+main system improvements first. The new folders contain planning/scaffolding,
+not implemented lessons, reviewed translations, generated animations or payments.
+Keep child feedback short and teach every new topic/control before assignments.

@@ -49,6 +49,15 @@ learning paths for different audiences are deferred to a future improvement.
 specific compiler, parser, execution provider, framework, account system, AI model
 or hosting service has been selected.
 
+## Kid Mode: subsequent owner decision
+
+The owner subsequently added a parent-supported mode for ages 5–6. See the
+[Kid Mode specification](../../kid-mode/README.md), which records teaching,
+localization, payments, feedback and pixel-animation requirements. This is a
+planned second phase after the main system improvements, not implemented
+functionality. It supersedes the earlier broad deferral of all age-specific
+experiences; other audience-specific paths remain deferred.
+
 ## What is intentionally deferred
 
 - Separate school/university/self-learner paths.

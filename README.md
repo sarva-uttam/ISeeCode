@@ -7,6 +7,19 @@ Most development tools are built around running code or checking syntax. ISeeCod
 **Repository:** `https://github.com/sarvauttam/visual-interpreter`  
 **Live Demo:** `https://sarvauttam.github.io/visual-interpreter`
 
+## Product direction and implementation planning
+
+The [beginner learning companion specification](docs/product/README.md) records
+the owner-agreed direction as of 16 October 2026: independent teaching catalogues
+for C++, Python, JavaScript and C#; short live explanations plus expanded Explain;
+annotated structure/terminology lessons; language accents and component colours;
+and Languages / Lessons / Help / Profile navigation. Read that package before
+planning further implementation. It distinguishes target behaviour from existing
+capabilities and records execution limitations; it does not claim those changes
+are already built. The overview below describes the earlier project design and
+should not be treated as verification that every advertised workflow currently
+works.
+
 ---
 
 ## What is ISeeCode?

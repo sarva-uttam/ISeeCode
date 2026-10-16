@@ -16,9 +16,9 @@ Verified in source and, where marked, by automated browser tests in
 | External assets | None. No third-party fonts, scripts, analytics, iframes or CDNs. The only absolute URL in shipped code is the SVG namespace string. | Source search; test above |
 | Requests during use | Typing, Explain, Run, opening a file, saving and changing settings send no data. Chromium may re-fetch the site's own icon (`/assets/logo.svg`, GET, no body) when the view changes. That is browser behaviour and carries no user data. | Test: "typing, explaining, opening a file, saving and changing settings send nothing" |
 | Cookies | The app sets none. | Test: "the app sets no cookies…" |
-| Local storage | `iseecode.draft.v2` (code, language, caret, savedAt); `iseecode.saved.v2` (id, name, code, language, catalogueVersion, createdAt, updatedAt); `iseecode.prefs.v1` (selected language + settings). Legacy keys read for migration: `iseecode-current-draft` (removed when a new draft is saved), `iseecode-history` (**kept**; see §4). | `ui/js/core/storage.js`, `ui/js/core/preferences.js`, `ui/js/boot.js`; test checks the exact key set |
+| Local storage | `iseecode.draft.v2` (code, language, caret, savedAt); `iseecode.saved.v2` (id, name, code, language, catalogueVersion, createdAt, updatedAt); `iseecode.prefs.v1` (selected language + settings). Legacy keys: `iseecode-current-draft` (removed when a new draft is saved) and `iseecode-history` (since Stage 3, removed after a verified copy into saved work). Only if stored data can't be read: `iseecode.draft.v2.unreadable` / `iseecode.saved.v2.unreadable` (an unchanged copy). Full detail: `docs/product/LOCAL-DATA.md`. | `ui/js/core/storage.js`, `ui/js/core/preferences.js`, `ui/js/boot.js`; tests check the key set and migration (`Tests/unit/storage.test.mjs`, `Tests/e2e/data.spec.mjs`) |
 | Uploads | Read locally with `File.text()`; 256 KB limit; binary (NUL) files refused; contents go into the editor and therefore the autosaved draft; the file name is not stored. | `ui/js/app.js` (`MAX_UPLOAD_BYTES`, upload handler); test checks the name is not stored |
-| Deletion/export controls | Per-item Delete (Profile), Clear (editor + draft), Reset settings (keeps language, code, saved work), browser "clear site data". **No export.** | `ui/js/views/profileView.js`, `ui/js/views/settingsView.js` |
+| Deletion/export controls | Per-item Delete (Profile), now effective for items migrated from old History; Clear (editor + draft); Reset settings (keeps language, code, saved work); browser "clear site data". **Download** (Stage 3) saves the editor's code as a file created in the browser. It is not a backup of saved work or settings; there is no import. | `ui/js/views/profileView.js`, `ui/js/views/settingsView.js`, `ui/js/core/download.js` |
 | Accounts, analytics, payments, remote execution | None exist. Run is reported unavailable for all four languages. | `ui/js/catalogues/index.js` (`run: null`) |
 | Hosting | `.github/workflows/jekyll-gh-pages.yml` deploys `main` to GitHub Pages via Jekyll. Whether a live deployment exists and serves this version was **not verified**. An earlier review found the README demo URL returned 404. | Workflow file; `docs/product/CLAUDE-HANDOFF.md` §2 |
 | Development dependencies | `@playwright/test` (dev only; not shipped to the browser). Not a production service. | `package.json` |
@@ -85,11 +85,11 @@ The applicable jurisdiction is an owner decision.
    GitHub Pages. Fix the README's repository and demo URLs, which point to
    `sarvauttam/visual-interpreter` rather than this repository.
 5. Licence for ISeeCode's code and teaching content (none exists).
-6. **Legacy History copy.** `iseecode-history` is kept after migration, so
-   deleting a migrated item in Profile leaves an old copy until site data is
-   cleared. Decide whether to delete the legacy key after a successful
-   migration. The Privacy page currently states the behaviour plainly.
-7. Whether to add an export feature for saved work.
+6. ~~Legacy History copy~~: resolved in Stage 3. The old list is removed after
+   a verified migration, and Privacy describes this. Remaining owner choice:
+   whether set-aside unreadable copies (`*.unreadable`) should ever expire.
+7. Code download exists (Stage 3). Still open: whether to offer a full
+   saved-work backup and import.
 8. Lawful basis wording and rights section, once jurisdiction is decided.
 
 ## 5. What must change if the product changes
@@ -108,3 +108,4 @@ The applicable jurisdiction is an owner decision.
 | Date | Change | By |
 |---|---|---|
 | 2026-10-17 | First drafts of About, Privacy and Terms; audit above. | Implementation agent (Claude). Not legal review. |
+| 2026-10-17 | Stage 3: legacy History migration with removal of the old copy; Download; unreadable-data copies. Privacy storage table and "remove everything" paragraph updated to match. Other legal wording unchanged. | Implementation agent (Claude). Not legal review. |

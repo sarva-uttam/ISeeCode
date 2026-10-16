@@ -11,7 +11,8 @@ whose boxes are deliberately left for owner review.
 | Stage 1 | `cc7d947` | Explanation stability; selected language owns explanations and diagnostics; Run truthfully unavailable. |
 | Stage 2A | `d287137` | Viewport-fitting workspace; graphite visual system; Settings entry point. |
 | Stage 2B | `4eb547a` | Working Settings: theme, editor display, indentation, word wrap, motion, reset. |
-| Stage 2C | this checkpoint | About, Privacy (draft) and Terms (draft); footer links; URL routing for every page view. |
+| Stage 2C | `3fdd3fe` | About, Privacy (draft) and Terms (draft); footer links; URL routing for every page view. |
+| Stage 3 | this checkpoint | Dependable local data: verified legacy History migration (deletion now final), unreadable data kept rather than overwritten, honest save/rename/delete results, draft-save warnings and save-on-leave, Download code. See [LOCAL-DATA.md](LOCAL-DATA.md). |
 
 ## Known not done
 
@@ -21,6 +22,9 @@ whose boxes are deliberately left for owner review.
 - Privacy and Terms are drafts. Legal review has not been done, and operator,
   contact, jurisdiction, hosting and licence details are missing
   ([policy review record](../policy/POLICY-REVIEW.md)).
+- Local data: there is no full saved-work backup or import (Download covers
+  only the current code). Two tabs share one draft (last save wins).
+  Set-aside unreadable data can't be opened in the app.
 - Kid Mode is planning only.
 - Verified only in Chromium on Linux. Real browser zoom, Firefox, Safari and
   real mobile devices are not verified.

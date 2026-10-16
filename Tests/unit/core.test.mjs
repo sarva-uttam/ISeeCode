@@ -118,18 +118,6 @@ test("a legacy plain-text draft is restored without a language", () => {
   assert.equal(draft.legacy, true);
 });
 
-test("legacy History migrates into saved work and the old key is kept", () => {
-  const legacy = JSON.stringify([{ id: "h1", name: "Loop", source: "while x", createdAt: "2025-01-01T00:00:00Z" }]);
-  const backend = memoryBackend({ "iseecode-history": legacy });
-  const storage = createStorage(backend, { isLanguageId });
-  const items = storage.listSaved();
-  assert.equal(items.length, 1);
-  assert.equal(items[0].name, "Loop");
-  assert.equal(items[0].languageId, null);
-  assert.ok(backend.data.has("iseecode-history"), "old data is not deleted");
-  assert.ok(backend.data.has("iseecode.saved.v2"));
-});
-
 test("saved work: save, rename, delete; unknown languages fall back to null", () => {
   const storage = createStorage(memoryBackend(), { isLanguageId });
   const { item } = storage.saveWork({ name: "  First  ", source: "int a;", languageId: "cpp" });

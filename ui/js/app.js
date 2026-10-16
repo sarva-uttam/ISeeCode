@@ -13,6 +13,7 @@ import { createSourceStore } from "./core/store.js";
 import { createLatestWins } from "./core/scheduler.js";
 import { createStorage } from "./core/storage.js";
 import { createPreferences } from "./core/preferences.js";
+import { downloadSource } from "./core/download.js";
 import { getExamples } from "./content/examples.js";
 import { createEditorView } from "./views/editorView.js";
 import { createLearningPanel } from "./views/learningPanel.js";
@@ -37,6 +38,9 @@ function initApp() {
     backend = null;
   }
   const storage = createStorage(backend, { isLanguageId });
+  // Copy any old History into saved work before anything reads it; on
+  // failure the old data stays and this is tried again next time.
+  storage.migrateLegacy();
   const prefs = storage.loadPrefs();
   const draft = storage.loadDraft();
   const startLanguage = isLanguageId(draft?.languageId) ? draft.languageId : isLanguageId(prefs.languageId) ? prefs.languageId : DEFAULT_LANGUAGE_ID;
@@ -325,10 +329,48 @@ function initApp() {
     else updateSuggestion();
 
     clearTimeout(draftTimer);
-    draftTimer = setTimeout(() => {
-      const result = storage.saveDraft({ source: state.source, languageId: state.languageId, caret: store.getState().caret });
-      document.body.dataset.draft = result.ok ? "saved" : "unsaved";
-    }, change.origin === "typing" ? 400 : 0);
+    draftTimer = setTimeout(saveDraftNow, change.origin === "typing" ? 400 : 0);
+  });
+
+  // --- Draft ------------------------------------------------------------------------
+
+  const editorStatus = document.getElementById("editorStatus");
+  let draftProblem = false;
+
+  function setEditorStatus(text, { warning = false } = {}) {
+    editorStatus.textContent = text;
+    editorStatus.classList.toggle("is-warning", warning);
+  }
+
+  // Always saves the latest state (never a stale snapshot), and says so when
+  // the browser refuses: the code stays in the editor either way.
+  function saveDraftNow() {
+    clearTimeout(draftTimer);
+    draftTimer = null;
+    const state = store.getState();
+    const result = storage.saveDraft({ source: state.source, languageId: state.languageId, caret: state.caret });
+    document.body.dataset.draft = result.ok ? "saved" : "unsaved";
+    if (!result.ok && !draftProblem) {
+      draftProblem = true;
+      setEditorStatus(
+        result.error === "quota"
+          ? "Your draft isn't being saved: this browser's storage is full. Your code stays here while this page is open. Use Download to keep a copy."
+          : "Your draft isn't being saved: storage is blocked in this browser. Your code stays here while this page is open. Use Download to keep a copy.",
+        { warning: true }
+      );
+    } else if (result.ok) {
+      // Also retires an earlier "Downloaded …" note once work continues.
+      draftProblem = false;
+      setEditorStatus("");
+    }
+  }
+
+  // Leaving or hiding the page saves a draft that is still waiting.
+  window.addEventListener("pagehide", () => {
+    if (draftTimer) saveDraftNow();
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden" && draftTimer) saveDraftNow();
   });
 
   function scheduleAnnounce() {
@@ -401,6 +443,7 @@ function initApp() {
   document.getElementById("clearBtn").addEventListener("click", () => {
     if (store.getState().source.trim() && !window.confirm("Clear the editor? (Saved work in Profile is not affected.)")) return;
     clearTimeout(draftTimer);
+    draftTimer = null;
     clearTimeout(suggestTimer);
     liveRunner.cancel();
     storage.clearDraft();
@@ -408,6 +451,16 @@ function initApp() {
     if (detailed) setDetailed(false);
     renderOutputIdle();
     editor.textarea.focus();
+  });
+
+  document.getElementById("downloadBtn").addEventListener("click", () => {
+    const { source, languageId } = store.getState();
+    if (!source) {
+      setEditorStatus("There is no code to download yet.");
+      return;
+    }
+    const name = downloadSource(source, languageId);
+    setEditorStatus(`Downloaded ${name}. It contains only the code in the editor, not saved work or settings.`);
   });
 
   // Examples menu

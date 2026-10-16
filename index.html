@@ -56,6 +56,7 @@
             <button type="button" class="tool-btn" id="uploadBtn">Upload file</button>
             <input type="file" id="fileInput" class="visually-hidden-input" tabindex="-1" aria-hidden="true"
               accept=".cpp,.cc,.cxx,.hpp,.h,.py,.js,.mjs,.cs,.txt" />
+            <button type="button" class="tool-btn" id="downloadBtn" aria-label="Download code" title="Save the code in the editor as a file on this device">Download</button>
             <button type="button" class="tool-btn" id="clearBtn">Clear</button>
           </div>
           <div class="editor-actions">
@@ -87,6 +88,7 @@
         <p class="sr-only" id="editorHelp">Tab inserts spaces. Press Escape, then Tab, to leave the editor. Control plus Enter explains your code.</p>
         <div class="editor-footer">
           <p class="key-hint" id="editorKeyHint" aria-live="polite"></p>
+          <p class="editor-status" id="editorStatus" role="status"></p>
           <div class="font-controls" role="group" aria-label="Code text size">
             <button type="button" class="tool-btn" id="fontDownBtn" aria-label="Smaller code text">A−</button>
             <span class="font-size-label" id="fontSizeLabel">16 px</span>
@@ -176,7 +178,7 @@
         </section>
         <section aria-labelledby="h-storage">
           <h2 id="h-storage">Where your work is kept</h2>
-          <p>Your current code and saved work are stored <strong>only in this browser</strong> on this device. There is no account, cloud backup or sync. Clearing your browser's site data deletes them. Manage saved work in <strong>Profile</strong>. Display and editor preferences in <strong>Settings</strong> are kept the same way.</p>
+          <p>Your current code and saved work are stored <strong>only in this browser</strong> on this device. There is no account, cloud backup or sync. Clearing your browser's site data deletes them. Manage saved work in <strong>Profile</strong>. Display and editor preferences in <strong>Settings</strong> are kept the same way. To keep a copy of your code outside the browser, use <strong>Download</strong> in the editor.</p>
         </section>
         <section aria-labelledby="h-policies">
           <h2 id="h-policies">About and policies</h2>
@@ -212,6 +214,7 @@
           </div>
         </form>
         <p class="profile-status" id="profileStatus" role="status"></p>
+        <div class="saved-notes" id="savedNotes" hidden></div>
         <ul class="saved-list" id="savedList"></ul>
       </section>
       <p class="muted small">Display options such as code text size: <button type="button" class="link-btn" data-nav-view="settings">Settings</button></p>
@@ -359,14 +362,15 @@
               <tr><th scope="row">Current draft</th><td data-label="Contents">Your code, the selected language, the cursor position and when it was saved</td><td data-label="Why">So a reload doesn't lose your work</td><td data-label="How to remove it"><strong>Clear</strong> in the editor, or empty the editor</td></tr>
               <tr><th scope="row">Saved work</th><td data-label="Contents">The name you give, the code, its language, the teaching-catalogue version and when it was saved or renamed</td><td data-label="Why">So you can reopen work later</td><td data-label="How to remove it"><strong>Delete</strong> next to each item in <a href="#/profile">Profile</a></td></tr>
               <tr><th scope="row">Preferences</th><td data-label="Contents">The selected language and your <a href="#/settings">Settings</a></td><td data-label="Why">To keep your choices between visits</td><td data-label="How to remove it"><strong>Reset settings</strong> (the language is kept)</td></tr>
-              <tr><th scope="row">From older versions</th><td data-label="Contents">A plain-text draft and a “History” list saved by earlier versions of ISeeCode</td><td data-label="Why">History is copied into Saved work so it isn't lost</td><td data-label="How to remove it">The old draft is replaced when a new draft is saved. The old History copy stays even if you delete the item in Profile, so clear site data to remove it</td></tr>
+              <tr><th scope="row">From older versions</th><td data-label="Contents">A plain-text draft and a “History” list saved by earlier versions of ISeeCode</td><td data-label="Why">So work from earlier versions isn't lost</td><td data-label="How to remove it">History is copied into Saved work. Once the copy is stored and checked, the old list is removed, so deleting an item in Profile deletes it. If the copy can't be made, the old list is kept and the copy is tried again next time. The old draft is removed once a newer draft is saved</td></tr>
+              <tr><th scope="row">Unreadable copies</th><td data-label="Contents">Only if stored saved work or a draft becomes unreadable: an unchanged copy of it</td><td data-label="Why">So damaged data is not silently overwritten</td><td data-label="How to remove it">Clear site data. ISeeCode can't open these copies, and Profile says when one exists</td></tr>
             </tbody>
           </table>
         </div>
-        <p>To remove everything at once, clear this site's data in your browser settings. There is no export feature: to keep a copy elsewhere, copy your code into a file.</p>
+        <p>To remove everything at once, clear this site's data in your browser settings. <strong>Download</strong> in the editor saves the code in the editor as a file on your device. It does not include saved work or settings, so it is not a full backup.</p>
 
         <h2>Opening files</h2>
-        <p><strong>Upload file</strong> opens a file from your device inside your browser. It is not uploaded to a server. Files larger than 256 KB are refused. The file's text is put into the editor and, like anything you type, saved as your current draft. The file name is not stored.</p>
+        <p><strong>Upload file</strong> opens a file from your device inside your browser. It is not uploaded to a server. Files larger than 256 KB are refused. The file's text is put into the editor and, like anything you type, saved as your current draft. The file name is not stored. <strong>Download</strong> creates its file in your browser too; nothing is uploaded.</p>
 
         <h2>Hosting and network requests</h2>
         <p>When you open ISeeCode, your browser downloads its files (the page, styles, scripts and icon) from the website that hosts it. ISeeCode loads no third-party fonts, scripts, analytics or embedded content. When you type, explain, open files, save or change settings, nothing you enter is sent anywhere. The only requests are your browser fetching the site's own files, such as its icon.</p>

@@ -4,6 +4,16 @@
 import { getLanguage, isLanguageId } from "../catalogues/index.js";
 import { clear, h } from "./render.js";
 
+const FAILURE = {
+  quota: "this browser's storage is full",
+  blocked: "storage is blocked in this browser",
+  unavailable: "storage is blocked in this browser",
+  unreadable: "the saved work stored in this browser couldn't be read",
+  missing: "that item is no longer in saved work (it may have been changed in another tab)",
+};
+
+const failure = (result) => FAILURE[result.error] || "storage in this browser didn't accept the change";
+
 function formatDate(iso) {
   try {
     return new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
@@ -25,6 +35,7 @@ export function createProfileView({ root, storage, getCurrent, onOpen, announce 
 
   function render() {
     clear(listEl);
+    renderNotes();
     const items = storage.listSaved();
     if (!items.length) {
       listEl.append(h("li", { class: "muted", text: "Nothing saved yet. Save your current code above to keep it in this browser." }));
@@ -56,7 +67,9 @@ export function createProfileView({ root, storage, getCurrent, onOpen, announce 
               const next = window.prompt("New name", item.name);
               if (next === null) return;
               const result = storage.renameWork(item.id, next);
-              say(result.ok ? "Renamed." : "Couldn't rename: storage in this browser is blocked or full.");
+              if (result.ok) say(`Renamed to “${next.trim().slice(0, 80)}”.`);
+              else if (result.error === "empty") say("Not renamed: a name can't be empty.");
+              else say(`Couldn't rename: ${failure(result)}.`);
               render();
             },
           }),
@@ -68,7 +81,7 @@ export function createProfileView({ root, storage, getCurrent, onOpen, announce 
             onclick: () => {
               if (!window.confirm(`Delete “${item.name}” from this browser? This can't be undone.`)) return;
               const result = storage.deleteWork(item.id);
-              say(result.ok ? "Deleted." : "Couldn't delete: storage in this browser is blocked.");
+              say(result.ok ? `Deleted “${item.name}”.` : `Couldn't delete: ${failure(result)}.`);
               render();
             },
           })
@@ -90,10 +103,24 @@ export function createProfileView({ root, storage, getCurrent, onOpen, announce 
       nameInput.value = "";
       say(`Saved “${result.item.name}” in this browser.`);
     } else {
-      say(result.error === "quota" ? "Couldn't save: this browser's storage is full. Your code is still in the editor." : "Couldn't save: storage is blocked in this browser. Your code is still in the editor.");
+      say(`Couldn't save: ${failure(result)}. Your code is still in the editor.`);
     }
     render();
   });
+
+  // Data this version couldn't read is kept, not deleted; say so plainly.
+  function renderNotes() {
+    const notes = root.querySelector("#savedNotes");
+    if (!notes) return;
+    clear(notes);
+    const status = storage.savedStatus();
+    const lines = [];
+    if (status.unreadableList) lines.push("Some saved work stored in this browser couldn't be read. ISeeCode has kept a copy of it unchanged, but can't open it.");
+    if (status.unreadableItems) lines.push(`${status.unreadableItems} saved ${status.unreadableItems === 1 ? "item" : "items"} couldn't be read and ${status.unreadableItems === 1 ? "was" : "were"} left unchanged.`);
+    if (status.legacyUnreadable) lines.push("History saved by an older version of ISeeCode couldn't be read. It has been left unchanged in this browser.");
+    for (const line of lines) notes.append(h("p", { text: line }));
+    notes.hidden = !lines.length;
+  }
 
   return { render };
 }

@@ -5,15 +5,25 @@
 
 #include "runtime/value.h"
 
+#include "common/loc.h"
+
 enum class RuntimeErrorCode {
   UndefinedVariable,
   RedeclareVariable,
-  AssignToUndefined
+  AssignToUndefined,
+  TypeError,
+  DivideByZero,
+  UnknownFunction,
+  ArityMismatch,
+  InputError,
+  LimitExceeded,
+  Unsupported
 };
 
 struct RuntimeError {
   RuntimeErrorCode code;
   std::string message;
+  Loc loc{1, 1};
 };
 
 class Env {

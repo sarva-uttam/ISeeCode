@@ -24,7 +24,7 @@ else()
 endif()
 
 enable_testing()
-add_subdirectory(tests)
+add_subdirectory(Tests)
 
 if (EMSCRIPTEN)
   add_executable(vi_wasm

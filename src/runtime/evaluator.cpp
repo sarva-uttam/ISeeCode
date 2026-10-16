@@ -6,7 +6,17 @@
 #include <vector>
 
 void Evaluator::set_error(RuntimeErrorCode code, const std::string& msg) {
-  if (!err_) err_ = RuntimeError{code, msg};
+  if (!err_) err_ = RuntimeError{code, msg, current_loc_};
+}
+
+bool Evaluator::count_step() {
+  if (++steps_ > limits_.max_steps) {
+    set_error(RuntimeErrorCode::LimitExceeded,
+              "ExecutionLimitExceeded: the program ran more than " +
+              std::to_string(limits_.max_steps) + " steps");
+    return false;
+  }
+  return true;
 }
 
 void Evaluator::emit_simple(const std::string& type, Loc loc) {
@@ -56,8 +66,15 @@ bool Evaluator::assign_var(const std::string& name, const Value& v) {
     had_old = true;
   }
   
-  if (global_.contains_local(name)) {
-    if (!global_.assign_local(name, v, e)) { set_error(e.code, e.message); return false; }
+  Env* owner = nullptr;
+  if (frame_ && frame_->contains_local(name)) {
+    owner = frame_;
+  } else if (global_.contains_local(name)) {
+    owner = &global_;
+  }
+
+  if (owner) {
+    if (!owner->assign_local(name, v, e)) { set_error(e.code, e.message); return false; }
     if (trace_ && trace_->enabled()) {
       auto ev = trace_->begin("VarWrite", current_loc_, current_frame_);
       ev.field_string("name", name);
@@ -102,6 +119,9 @@ bool Evaluator::get_var(const std::string& name, Value& out) {
 
 bool Evaluator::exec_program(const Program& program) {
   err_.reset();
+  steps_ = 0;
+  call_depth_ = 0;
+  output_bytes_ = 0;
   emit_simple("ProgramStart", Loc{1,1});
 
   functions_.clear();
@@ -111,7 +131,7 @@ bool Evaluator::exec_program(const Program& program) {
   for (const auto& st : program.statements) {
     if (auto f = dynamic_cast<const FuncDecl*>(st.get())) {
       if (!exec_func_decl(f)) {
-        if (err_) emit_error_event("RuntimeError", err_->message, Loc{1,1});
+        if (err_) emit_error_event("RuntimeError", err_->message, err_->loc);
         return false;
       }
     }
@@ -128,7 +148,7 @@ for (const auto& st : program.statements) {
 
 
     if (!ok) {
-      if (err_) emit_error_event("RuntimeError", err_->message, Loc{1,1});
+      if (err_) emit_error_event("RuntimeError", err_->message, err_->loc);
       return false;
     }
   }
@@ -138,7 +158,8 @@ for (const auto& st : program.statements) {
 }
 bool Evaluator::exec_stmt(const Stmt* s) {
     current_loc_ = s ? s->loc : Loc{1,1};
-    
+    if (!count_step()) return false;
+
     if (auto p = dynamic_cast<const ReturnStmt*>(s)) {
         return exec_return(p);
     }
@@ -154,6 +175,9 @@ bool Evaluator::exec_stmt(const Stmt* s) {
     if (auto p = dynamic_cast<const PrintStmt*>(s)) {
         return exec_print(p);
     }
+    if (auto p = dynamic_cast<const InputStmt*>(s)) {
+        return exec_input(p);
+    }
     if (auto p = dynamic_cast<const IfStmt*>(s)) {
         return exec_if(p);
     }
@@ -161,7 +185,7 @@ bool Evaluator::exec_stmt(const Stmt* s) {
         return exec_while(p);
     }
 
-    set_error(RuntimeErrorCode::UndefinedVariable, "Runtime: statement kind not implemented yet");
+    set_error(RuntimeErrorCode::Unsupported, "Runtime: statement kind not implemented yet");
     return false;
 }
 
@@ -203,6 +227,9 @@ bool Evaluator::exec_while(const WhileStmt* s) {
   int64_t iter = 0;
 
   while (true) {
+    current_loc_ = s->loc;
+    if (!count_step()) return false;
+
     Value cond;
     if (!eval_expr(s->condition.get(), cond)) return false;
 
@@ -261,13 +288,18 @@ bool Evaluator::exec_exprstmt(const ExprStmt* s) {
 
 bool Evaluator::exec_print(const PrintStmt* s) {
   std::string text;
-  bool first = true;
   for (const auto& item : s->items) {
     Value v;
     if (!eval_expr(item.get(), v)) return false;
-    if (!first) text += " ";
     text += v.to_string();
-    first = false;
+  }
+
+  output_bytes_ += text.size() + 1;
+  if (output_bytes_ > limits_.max_output_bytes) {
+    set_error(RuntimeErrorCode::LimitExceeded,
+              "OutputLimitExceeded: the program printed more than " +
+              std::to_string(limits_.max_output_bytes) + " bytes");
+    return false;
   }
 
 if (out_) {
@@ -279,6 +311,44 @@ if (trace_ && trace_->enabled()) {
     trace_->emit_print(text, current_loc_, current_frame_);
 }
 return true;
+}
+
+bool Evaluator::exec_input(const InputStmt* s) {
+  if (input_pos_ >= input_lines_.size()) {
+    set_error(RuntimeErrorCode::InputError,
+              "InputError: input(" + s->name + ") needs a value, but no more input was provided");
+    return false;
+  }
+
+  const std::string& raw = input_lines_[input_pos_++];
+  std::size_t begin = raw.find_first_not_of(" \t\r");
+  std::size_t end = raw.find_last_not_of(" \t\r");
+  std::string text = begin == std::string::npos ? "" : raw.substr(begin, end - begin + 1);
+
+  int64_t parsed = 0;
+  std::size_t used = 0;
+  bool ok = !text.empty();
+  if (ok) {
+    try {
+      parsed = std::stoll(text, &used);
+      ok = used == text.size();
+    } catch (const std::exception&) {
+      ok = false;
+    }
+  }
+  if (!ok) {
+    set_error(RuntimeErrorCode::InputError,
+              "InputError: input(" + s->name + ") expected a whole number but got '" + text + "'");
+    return false;
+  }
+
+  if (trace_ && trace_->enabled()) {
+    auto ev = trace_->begin("Input", s->loc, current_frame_);
+    ev.field_string("name", s->name);
+    ev.field_string("value", std::to_string(parsed));
+    ev.end();
+  }
+  return assign_var(s->name, Value::make_int(parsed));
 }
 
 bool Evaluator::eval_expr(const Expr* e, Value& out) {
@@ -309,7 +379,7 @@ bool Evaluator::eval_expr(const Expr* e, Value& out) {
   if (auto p = dynamic_cast<const UnaryExpr*>(e)) return eval_unary(p, out);
   if (auto p = dynamic_cast<const BinaryExpr*>(e)) return eval_binary(p, out);
 
-  set_error(RuntimeErrorCode::UndefinedVariable, "Runtime: expression kind not implemented yet");
+  set_error(RuntimeErrorCode::Unsupported, "Runtime: expression kind not implemented yet");
   return false;
 }
 
@@ -319,7 +389,7 @@ bool Evaluator::eval_unary(const UnaryExpr* e, Value& out) {
 
   if (e->op == "-") {
     if (!rhs.is_int()) {
-      set_error(RuntimeErrorCode::UndefinedVariable, "TypeError: unary '-' expects int");
+      set_error(RuntimeErrorCode::TypeError, "TypeError: unary '-' expects int");
       return false;
     }
     out = Value::make_int(-rhs.i);
@@ -331,7 +401,7 @@ bool Evaluator::eval_unary(const UnaryExpr* e, Value& out) {
     return true;
   }
 
-  set_error(RuntimeErrorCode::UndefinedVariable, "Unknown unary operator");
+  set_error(RuntimeErrorCode::Unsupported, "Unknown unary operator");
   return false;
 }
 
@@ -368,9 +438,15 @@ bool Evaluator::eval_binary(const BinaryExpr* e, Value& out) {
 
   if (!eval_expr(e->right.get(), b)) return false;
 
+  // Left operand did not decide the result, so the right operand does.
+  if (e->op == "&&" || e->op == "||") {
+    out = Value::make_bool(b.truthy());
+    return true;
+  }
+
   auto require_ints = [&]() -> bool {
     if (!a.is_int() || !b.is_int()) {
-      set_error(RuntimeErrorCode::UndefinedVariable, "TypeError: operator expects int operands");
+      set_error(RuntimeErrorCode::TypeError, "TypeError: operator expects int operands");
       return false;
     }
     return true;
@@ -382,14 +458,14 @@ bool Evaluator::eval_binary(const BinaryExpr* e, Value& out) {
 
   if (e->op == "/") {
     if (!require_ints()) return false;
-    if (b.i == 0) { set_error(RuntimeErrorCode::UndefinedVariable, "DivideByZero"); return false; }
+    if (b.i == 0) { set_error(RuntimeErrorCode::DivideByZero, "DivideByZero"); return false; }
     out = Value::make_int(a.i / b.i);
     return true;
   }
 
   if (e->op == "%") {
     if (!require_ints()) return false;
-    if (b.i == 0) { set_error(RuntimeErrorCode::UndefinedVariable, "DivideByZero"); return false; }
+    if (b.i == 0) { set_error(RuntimeErrorCode::DivideByZero, "DivideByZero"); return false; }
     out = Value::make_int(a.i % b.i);
     return true;
   }
@@ -401,16 +477,16 @@ bool Evaluator::eval_binary(const BinaryExpr* e, Value& out) {
 
   if (e->op == "==") {
     if (a.type != b.type) { out = Value::make_bool(false); return true; }
-    out = Value::make_bool(a.is_int() ? (a.i == b.i) : (a.b == b.b));
+    out = Value::make_bool(a.is_int() ? (a.i == b.i) : a.is_string() ? (a.s == b.s) : (a.b == b.b));
     return true;
   }
   if (e->op == "!=") {
     if (a.type != b.type) { out = Value::make_bool(true); return true; }
-    out = Value::make_bool(a.is_int() ? (a.i != b.i) : (a.b != b.b));
+    out = Value::make_bool(a.is_int() ? (a.i != b.i) : a.is_string() ? (a.s != b.s) : (a.b != b.b));
     return true;
   }
 
-  set_error(RuntimeErrorCode::UndefinedVariable, "Unknown binary operator: " + e->op);
+  set_error(RuntimeErrorCode::Unsupported, "Unknown binary operator: " + e->op);
   return false;
 }
 
@@ -424,14 +500,14 @@ bool Evaluator::call_function(const CallExpr* c, Value& out) {
 
   auto it = functions_.find(c->callee);
   if (it == functions_.end()) {
-    set_error(RuntimeErrorCode::UndefinedVariable,
+    set_error(RuntimeErrorCode::UnknownFunction,
               "UnknownFunction: '" + c->callee + "'");
     return false;
   }
   const FuncDecl* f = it->second;
 
   if (c->args.size() != f->params.size()) {
-    set_error(RuntimeErrorCode::UndefinedVariable,
+    set_error(RuntimeErrorCode::ArityMismatch,
               "ArityMismatch: '" + c->callee + "'");
     return false;
   }
@@ -451,6 +527,13 @@ bool Evaluator::call_function(const CallExpr* c, Value& out) {
   }
 }
 
+  if (call_depth_ >= limits_.max_call_depth) {
+    set_error(RuntimeErrorCode::LimitExceeded,
+              "CallDepthExceeded: more than " + std::to_string(limits_.max_call_depth) +
+              " nested calls (is a function calling itself forever?)");
+    return false;
+  }
+
   Env local;
   for (size_t i = 0; i < f->params.size(); ++i) {
     RuntimeError e{};
@@ -461,7 +544,9 @@ bool Evaluator::call_function(const CallExpr* c, Value& out) {
   }
 
   Env* saved_frame = frame_;
+  Loc saved_loc = current_loc_;
   frame_ = &local;
+  ++call_depth_;
 
   FrameInfo saved_trace_frame = current_frame_;
   current_frame_.name = c->callee;
@@ -479,7 +564,9 @@ bool Evaluator::call_function(const CallExpr* c, Value& out) {
   return_value_ = Value::make_int(0);
 
   auto restore_all = [&]() {
+    --call_depth_;
     frame_ = saved_frame;
+    current_loc_ = saved_loc;
     returning_ = saved_returning;
     return_value_ = saved_return_value;
     current_frame_ = saved_trace_frame;

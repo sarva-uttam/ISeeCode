@@ -1,8 +1,5 @@
 #include "test_main.h"
 
-void test_wasm_runner_basic();
-void test_wasm_runner_basic();
-
 int main() {
   for (auto& t : test_registry()) {
     std::cout << "[TEST] " << t.name << "\n";

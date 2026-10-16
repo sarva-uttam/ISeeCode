@@ -53,6 +53,19 @@ static int index_of(const std::vector<std::string>& lines, const std::string& ne
   return -1;
 }
 
+// Location of the vi CLI: $VI_CLI, else the path CMake compiled in, else the
+// historical layout where tests run one directory below the CLI.
+static std::string vi_cli_path() {
+  if (const char* env = std::getenv("VI_CLI"); env && *env) return env;
+#ifdef VI_CLI_PATH
+  return VI_CLI_PATH;
+#elif defined(_WIN32)
+  return "..\\Debug\\vi.exe";
+#else
+  return "../vi";
+#endif
+}
+
 static std::string run_vi_capture_stdout_or_throw(const std::string& program_src,
                                                   const std::string& trace_path) {
   // Write program file in the *current working directory* of the test binary.
@@ -61,12 +74,7 @@ static std::string run_vi_capture_stdout_or_throw(const std::string& program_src
   // Remove old trace if exists
   std::remove(trace_path.c_str());
 
-#ifdef _WIN32
-  // vi.exe is at build/Debug/vi.exe while tests run at build/tests/Debug/
-  std::string cmd = "..\\Debug\\vi.exe program_tmp.txt --trace " + trace_path;
-#else
-  std::string cmd = "../vi program_tmp.txt --trace " + trace_path;
-#endif
+  std::string cmd = "\"" + vi_cli_path() + "\" program_tmp.txt --trace " + trace_path;
 
   std::string out;
   FILE* pipe = POPEN(cmd.c_str(), "r");
@@ -76,7 +84,9 @@ static std::string run_vi_capture_stdout_or_throw(const std::string& program_src
   while (fgets(buf, sizeof(buf), pipe)) out += buf;
 
   int rc = PCLOSE(pipe);
-  (void)rc; // Some error tests may have nonzero exit later; we assert behavior via stdout/trace.
+  if (rc == -1) throw std::runtime_error("Failed to wait for command: " + cmd);
+  // A non-zero exit is expected for programs that fail; tests assert on
+  // stdout and trace content instead.
 
   return out;
 }

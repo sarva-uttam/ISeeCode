@@ -5,15 +5,36 @@
 #include <unordered_map>
 #include <ostream>
 #include <iostream>
+#include <cstddef>
+#include <cstdint>
 
 #include "ast/ast.h"
 #include "runtime/env.h"
 #include "trace/trace.h"
 #include "common/loc.h"
 
+// Resource limits for one program run. They keep a teaching program from
+// running forever or exhausting memory; exceeding one is a runtime error.
+struct ExecutionLimits {
+  int64_t max_steps = 200000;        // statements + loop condition checks
+  int max_call_depth = 200;
+  std::size_t max_output_bytes = 64 * 1024;
+};
+
 class Evaluator {
 public:
   Evaluator() = default;
+
+  void set_limits(const ExecutionLimits& limits) {
+    limits_ = limits;
+  }
+
+  // Values consumed by input(x), one integer per line. When exhausted,
+  // input(x) fails with InputError instead of blocking.
+  void set_input_lines(std::vector<std::string> lines) {
+    input_lines_ = std::move(lines);
+    input_pos_ = 0;
+  }
 
   // Execute a whole program.
   // Returns false on runtime error.
@@ -46,6 +67,7 @@ private:
   bool exec_assign(const AssignStmt* s);
   bool exec_exprstmt(const ExprStmt* s);
   bool exec_print(const PrintStmt* s);
+  bool exec_input(const InputStmt* s);
   bool exec_return(const ReturnStmt* s);
   bool exec_if(const IfStmt* s);
   bool exec_while(const WhileStmt* s);
@@ -59,6 +81,14 @@ private:
 
   // helpers
   void set_error(RuntimeErrorCode code, const std::string& msg);
+  bool count_step();
+
+  ExecutionLimits limits_;
+  int64_t steps_ = 0;
+  int call_depth_ = 0;
+  std::size_t output_bytes_ = 0;
+  std::vector<std::string> input_lines_;
+  std::size_t input_pos_ = 0;
 
   Env* frame_ = nullptr; // nullptr means "no function frame"
 

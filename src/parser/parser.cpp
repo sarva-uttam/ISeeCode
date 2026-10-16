@@ -5,6 +5,27 @@
 
 Parser::Parser(std::vector<Token> tokens) : toks_(std::move(tokens)) {}
 
+// The lexer keeps the quotes and escape sequences in a string lexeme; the
+// value printed by the program is the content between the quotes.
+static std::string string_literal_value(const std::string& lexeme) {
+  std::string out;
+  if (lexeme.size() < 2) return out;
+  for (size_t i = 1; i + 1 < lexeme.size(); ++i) {
+    char ch = lexeme[i];
+    if (ch == '\\' && i + 2 < lexeme.size()) {
+      char esc = lexeme[++i];
+      switch (esc) {
+        case 'n': out += '\n'; break;
+        case 't': out += '\t'; break;
+        default: out += esc; break;
+      }
+      continue;
+    }
+    out += ch;
+  }
+  return out;
+}
+
 const Token& Parser::peek() const {
   if (pos_ >= toks_.size()) return toks_.back();
   return toks_[pos_];
@@ -193,7 +214,7 @@ std::unique_ptr<Expr> Parser::parse_primary() {
 
   if (match(TokenKind::StringLiteral)) {
     Token t = prev();
-    auto n = std::make_unique<StringExpr>(t.lexeme);
+    auto n = std::make_unique<StringExpr>(string_literal_value(t.lexeme));
     n->loc = t.loc;
     return n;
   }

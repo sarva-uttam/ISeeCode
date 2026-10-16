@@ -10,12 +10,10 @@
 #include "trace/trace.h"
 #include "wasm/runner.h"
 
-static std::string read_file(const std::string& path) {
-  std::ifstream in(path, std::ios::binary);
-  if (!in) return "";
-  std::ostringstream ss;
-  ss << in.rdbuf();
-  return ss.str();
+// Only wait on stdin when the program can actually call input(); otherwise a
+// CLI run from an interactive terminal would block for no reason.
+static bool program_reads_input(const std::string& source) {
+  return source.find("input") != std::string::npos;
 }
 
 int main(int argc, char** argv) {
@@ -49,10 +47,16 @@ int main(int argc, char** argv) {
   // Lex
   Lexer lex(source);
   auto tokens = lex.tokenize_all();
+  if (lex.last_error()) {
+    std::cerr << "LexError "
+              << lex.last_error()->loc.line << ":" << lex.last_error()->loc.col
+              << " " << lex.last_error()->message << "\n";
+    return 1;
+  }
 
-  // Parse  ✅ HERE
+  // Parse
   Parser parser(tokens);
-  auto program = parser.parse_program();              // <-- put this here
+  auto program = parser.parse_program();
   if (parser.error()) {
     std::cerr << "ParseError "
               << parser.error()->loc.line << ":" << parser.error()->loc.col
@@ -60,8 +64,16 @@ int main(int argc, char** argv) {
     return 1;
   }
 
-  // Evaluator
+  // Evaluator: print() goes to stdout; input(x) reads lines from stdin.
   Evaluator eval;
+  eval.set_output_stream(&std::cout);
+
+  std::vector<std::string> input_lines;
+  std::string line;
+  if (program_reads_input(source)) {
+    while (std::getline(std::cin, line)) input_lines.push_back(line);
+  }
+  eval.set_input_lines(std::move(input_lines));
 
   std::unique_ptr<std::ofstream> trace_file;
   std::unique_ptr<TraceEmitter> emitter;
@@ -78,7 +90,8 @@ int main(int argc, char** argv) {
 
   if (!eval.exec_program(program)) {
     if (eval.last_error()) {
-      std::cerr << "RuntimeError: " << eval.last_error()->message << "\n";
+      std::cerr << "RuntimeError " << eval.last_error()->loc.line << ":"
+                << eval.last_error()->loc.col << " " << eval.last_error()->message << "\n";
     } else {
       std::cerr << "RuntimeError\n";
     }

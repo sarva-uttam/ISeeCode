@@ -91,8 +91,12 @@ test.describe("two explanation levels", () => {
     await expect(page.locator("#staleBanner")).toBeHidden();
     await expect(page.locator(".walk-item")).toHaveCount(2);
 
+    // A language change discards the walkthrough instead of keeping the old
+    // language's explanation on screen.
     await selectLanguage(page, "C#");
-    await expect(page.locator("#staleBanner")).toBeVisible();
+    await expect(page.locator("#detailView")).toBeHidden();
+    await expect(page.locator("#detailBody")).toBeEmpty();
+    await expect(page.locator("#liveView")).toBeVisible();
   });
 
   test("UX-03: returning from detail keeps draft, caret and scroll", async ({ page }) => {

@@ -1,8 +1,8 @@
 // The learning panel has two levels:
 //   live     — a short meaning of the construct at the caret, while typing
 //   detailed — a fuller walkthrough of the whole source, built on Explain
-// A detailed walkthrough belongs to one (revision, language) snapshot and is
-// marked stale as soon as either changes.
+// A detailed walkthrough belongs to one (revision, language) snapshot. Edits
+// mark it stale; a language change discards it.
 
 import { effectiveState } from "../analysis/analyze.js";
 import { say } from "../catalogues/shared/text.js";
@@ -323,6 +323,16 @@ export function createLearningPanel({ root, onExplain, onBackToLive, onOpenLesso
     else detail.removeAttribute("data-stale");
   }
 
+  // A walkthrough from another language must not stay on screen: it would
+  // teach the current code with the wrong language's rules.
+  function discard() {
+    snapshot = null;
+    clear(detailBody);
+    detailMeta.textContent = "";
+    staleBanner.hidden = true;
+    detail.removeAttribute("data-stale");
+  }
+
   root.querySelector("#explainAgainBtn")?.addEventListener("click", onExplain);
   root.querySelector("#backToLiveBtn")?.addEventListener("click", onBackToLive);
 
@@ -330,6 +340,7 @@ export function createLearningPanel({ root, onExplain, onBackToLive, onOpenLesso
     renderLive,
     buildDetailed,
     markStale,
+    discard,
     get snapshot() {
       return snapshot;
     },

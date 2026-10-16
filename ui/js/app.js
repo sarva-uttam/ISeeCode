@@ -301,10 +301,17 @@ function initApp() {
       forcedSuggestion = null;
     }
 
-    scheduleAnalysis(change.origin === "typing" ? 40 : 0);
-    if (detailed && learning.snapshot) {
-      learning.markStale(learning.snapshot.revision !== state.revision || learning.snapshot.languageId !== state.languageId);
+    if (learning.snapshot && learning.snapshot.languageId !== state.languageId) {
+      const previous = getLanguage(learning.snapshot.languageId).label;
+      learning.discard();
+      if (detailed) {
+        setDetailed(false);
+        announce(`The ${previous} walkthrough was removed. Explaining as ${getLanguage(state.languageId).label}.`);
+      }
+    } else if (detailed && learning.snapshot) {
+      learning.markStale(learning.snapshot.revision !== state.revision);
     }
+    scheduleAnalysis(change.origin === "typing" ? 40 : 0);
 
     clearTimeout(suggestTimer);
     if (change.origin === "typing") suggestTimer = setTimeout(updateSuggestion, 1200);

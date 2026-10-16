@@ -503,6 +503,127 @@ main {
   gap: 0.4rem;
 }
 
+/* Settings */
+.settings-page {
+  max-width: 52rem;
+}
+
+.settings-intro {
+  margin-top: -0.4rem;
+}
+
+.settings-form {
+  display: contents;
+}
+
+.setting {
+  margin: 0 0 1rem;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.setting:last-child {
+  margin-bottom: 0;
+}
+
+.setting legend,
+.setting-label {
+  display: block;
+  padding: 0;
+  margin-bottom: 0.35rem;
+  font-weight: 600;
+}
+
+.setting-help {
+  margin: 0.35rem 0 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* Radio groups shown as segmented buttons; still native radios, so arrow
+   keys, labels and screen readers work as usual. */
+.segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  max-width: 100%;
+}
+
+.segmented label {
+  position: relative;
+  display: inline-flex;
+}
+
+.segmented input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.segmented span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0.35rem 0.9rem;
+  font-size: 0.9rem;
+  color: var(--text-soft);
+  background: var(--surface-2);
+  border-right: 1px solid var(--border-strong);
+}
+
+.segmented label:last-child span {
+  border-right: 0;
+}
+
+.segmented label:hover span {
+  color: var(--text);
+}
+
+.segmented input:checked + span {
+  background: var(--primary);
+  color: var(--primary-ink);
+  font-weight: 650;
+}
+
+.segmented input:focus-visible + span {
+  outline: 2px solid var(--focus);
+  outline-offset: -4px;
+}
+
+.setting-check {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 0.6rem;
+}
+
+.setting-check input {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--primary);
+}
+
+.setting-check label {
+  font-weight: 600;
+  padding: 0.5rem 0;
+  cursor: pointer;
+}
+
+#resetSettingsBtn {
+  margin-top: 0.75rem;
+}
+
+.setting-check .setting-help {
+  grid-column: 2;
+  margin-top: 0;
+}
+
 /* Phone header: brand and utilities on one row, four equal nav buttons below. */
 @media (max-width: 599px) {
   .topbar {
@@ -518,13 +639,25 @@ main {
 
   .nav-list {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    /* "Languages" is the longest label, so it gets a little more room. */
+    grid-template-columns: minmax(0, 1.3fr) repeat(3, minmax(0, 1fr));
+    gap: 0.3rem;
   }
 
+  /* Each primary label gets its own clearly separated 44px touch target. */
   .nav-btn {
     width: 100%;
-    padding: 0.45rem 0.2rem;
-    font-size: 0.9rem;
+    min-height: 2.75rem;
+    padding: 0.4rem 0.15rem;
+    font-size: 0.85rem;
+    background: var(--surface-2);
+    border-color: var(--border);
+  }
+
+  .utility-btn {
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+    justify-content: center;
   }
 
   .utility-label {

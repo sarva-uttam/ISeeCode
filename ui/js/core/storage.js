@@ -146,13 +146,22 @@ export function createStorage(backend = globalThis.localStorage, { isLanguageId 
 
   // --- Preferences ---------------------------------------------------------------
 
+  // Always an object, whatever was stored.
   function loadPrefs() {
-    return safeParse(read(PREFS_KEY), {});
+    const prefs = safeParse(read(PREFS_KEY), {});
+    return prefs && typeof prefs === "object" && !Array.isArray(prefs) ? prefs : {};
   }
 
   function savePrefs(prefs) {
     return write(PREFS_KEY, JSON.stringify({ ...loadPrefs(), ...prefs }));
   }
 
-  return { loadDraft, saveDraft, clearDraft, listSaved, saveWork, renameWork, deleteWork, loadPrefs, savePrefs };
+  // Remove some preference keys, keeping the others (such as the language).
+  function removePrefs(keys) {
+    const kept = loadPrefs();
+    for (const key of keys) delete kept[key];
+    return write(PREFS_KEY, JSON.stringify(kept));
+  }
+
+  return { loadDraft, saveDraft, clearDraft, listSaved, saveWork, renameWork, deleteWork, loadPrefs, savePrefs, removePrefs };
 }

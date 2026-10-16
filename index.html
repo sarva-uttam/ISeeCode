@@ -6,6 +6,7 @@
   <title>ISeeCode</title>
   <meta name="description" content="Learn C++, Python, JavaScript and C# by seeing what each part of your code means as you write it." />
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
+  <script src="ui/js/boot.js"></script>
   <link rel="stylesheet" href="ui/css/app.css" />
 </head>
 <body data-language="cpp" data-current-view="workspace">
@@ -167,7 +168,7 @@
         <section aria-labelledby="h-keys">
           <h2 id="h-keys">Keyboard</h2>
           <ul>
-            <li><kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd> indent or outdent inside the editor.</li>
+            <li><kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd> indent or outdent inside the editor (2 or 4 spaces, chosen in Settings).</li>
             <li><kbd>Esc</kbd> then <kbd>Tab</kbd> moves focus out of the editor.</li>
             <li><kbd>Ctrl</kbd>+<kbd>Enter</kbd> (or <kbd>⌘</kbd>+<kbd>Enter</kbd>) explains your code.</li>
             <li>In a detailed walkthrough, line buttons move the cursor back to that code.</li>
@@ -175,7 +176,7 @@
         </section>
         <section aria-labelledby="h-storage">
           <h2 id="h-storage">Where your work is kept</h2>
-          <p>Your current code and saved work are stored <strong>only in this browser</strong> on this device. There is no account, cloud backup or sync. Clearing your browser's site data deletes them. Manage saved work in <strong>Profile</strong>.</p>
+          <p>Your current code and saved work are stored <strong>only in this browser</strong> on this device. There is no account, cloud backup or sync. Clearing your browser's site data deletes them. Manage saved work in <strong>Profile</strong>. Display and editor preferences in <strong>Settings</strong> are kept the same way.</p>
         </section>
         <section aria-labelledby="h-coverage" class="help-wide">
           <h2 id="h-coverage">What each language covers today</h2>
@@ -213,14 +214,81 @@
         <h1>Settings</h1>
         <button type="button" class="secondary-btn" data-back-to-editor>Back to editor</button>
       </div>
-      <section aria-labelledby="editorSettingsTitle" class="profile-section settings-section">
-        <h2 id="editorSettingsTitle">Editor</h2>
-        <div class="setting-row">
-          <label for="prefFontSize">Code text size <span class="muted small">(12–28 px)</span></label>
-          <input type="number" id="prefFontSize" min="12" max="28" step="1" inputmode="numeric" />
-        </div>
+      <p class="muted small settings-intro">Settings are saved in this browser only and apply straight away.</p>
+
+      <form class="settings-form" id="settingsForm" novalidate>
+        <section aria-labelledby="appearanceTitle" class="profile-section settings-section">
+          <h2 id="appearanceTitle">Appearance</h2>
+          <fieldset class="setting">
+            <legend>Theme</legend>
+            <div class="segmented">
+              <label><input type="radio" name="theme" value="dark" /><span>Dark</span></label>
+              <label><input type="radio" name="theme" value="light" /><span>Light</span></label>
+              <label><input type="radio" name="theme" value="system" /><span>System</span></label>
+            </div>
+            <p class="setting-help">System follows your device's light or dark setting.</p>
+          </fieldset>
+        </section>
+
+        <section aria-labelledby="editorSettingsTitle" class="profile-section settings-section">
+          <h2 id="editorSettingsTitle">Editor</h2>
+          <div class="setting">
+            <label for="prefFontSize" class="setting-label">Code text size <span class="muted small">(12–28 px)</span></label>
+            <input type="number" id="prefFontSize" name="fontSize" min="12" max="28" step="1" inputmode="numeric" />
+          </div>
+          <fieldset class="setting">
+            <legend>Line spacing</legend>
+            <div class="segmented">
+              <label><input type="radio" name="lineHeight" value="1.4" /><span>Compact</span></label>
+              <label><input type="radio" name="lineHeight" value="1.6" /><span>Standard</span></label>
+              <label><input type="radio" name="lineHeight" value="1.9" /><span>Relaxed</span></label>
+            </div>
+          </fieldset>
+          <fieldset class="setting">
+            <legend>Indentation</legend>
+            <div class="segmented">
+              <label><input type="radio" name="indent" value="2" /><span>2 spaces</span></label>
+              <label><input type="radio" name="indent" value="4" /><span>4 spaces</span></label>
+            </div>
+            <p class="setting-help">Used by Tab, Enter and <kbd>}</kbd> from now on. Code you have already written is not changed.</p>
+          </fieldset>
+          <div class="setting setting-check">
+            <input type="checkbox" id="prefWrap" name="wrap" aria-describedby="prefWrapHelp" />
+            <label for="prefWrap">Wrap long lines</label>
+            <p class="setting-help" id="prefWrapHelp">Long lines continue on the next row instead of scrolling sideways. Line numbers still count lines of code.</p>
+          </div>
+          <div class="setting setting-check">
+            <input type="checkbox" id="prefLineNumbers" name="lineNumbers" aria-describedby="prefLineNumbersHelp" />
+            <label for="prefLineNumbers">Show line numbers</label>
+            <p class="setting-help" id="prefLineNumbersHelp">Problem markers (!) appear beside line numbers. When numbers are hidden, explanations still list problems.</p>
+          </div>
+          <div class="setting setting-check">
+            <input type="checkbox" id="prefCurrentLine" name="currentLine" aria-describedby="prefCurrentLineHelp" />
+            <label for="prefCurrentLine">Highlight the current line</label>
+            <p class="setting-help" id="prefCurrentLineHelp">Shades the line or statement your cursor is in.</p>
+          </div>
+        </section>
+
+        <section aria-labelledby="accessibilityTitle" class="profile-section settings-section">
+          <h2 id="accessibilityTitle">Accessibility</h2>
+          <fieldset class="setting">
+            <legend>Motion</legend>
+            <div class="segmented">
+              <label><input type="radio" name="motion" value="system" /><span>Follow system</span></label>
+              <label><input type="radio" name="motion" value="reduce" /><span>Reduce</span></label>
+              <label><input type="radio" name="motion" value="allow" /><span>Allow</span></label>
+            </div>
+            <p class="setting-help">Reduce turns off small animations and smooth scrolling. Nothing you need for learning depends on motion.</p>
+          </fieldset>
+        </section>
+      </form>
+
+      <section aria-labelledby="resetTitle" class="profile-section settings-section">
+        <h2 id="resetTitle">Reset</h2>
+        <p class="setting-help">Puts every setting back to its default. Your code, draft and saved work are not changed. Saved work is managed in Profile.</p>
+        <button type="button" class="danger-btn" id="resetSettingsBtn">Reset settings</button>
       </section>
-      <p class="muted small">Settings are kept in this browser only.</p>
+      <p class="profile-status" id="settingsStatus" role="status"></p>
     </div>
   </main>
 

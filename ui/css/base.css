@@ -264,9 +264,40 @@ code.ref:not([class*="role-"]) {
 .state-badge.state-malformed::before { content: "! "; }
 .state-badge.state-unsupported::before { content: "? "; }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    transition: none !important;
-    scroll-behavior: auto !important;
-  }
+/* Motion. The only motion is nonessential polish: short colour transitions,
+   menus fading in and smooth scrolling in reading areas. It runs only when
+   Settings → Reduce motion resolves to "allow" (data-motion is set by
+   ui/js/boot.js and the preferences module). Nothing instructional depends
+   on it. */
+:root[data-motion="allow"] .primary-btn,
+:root[data-motion="allow"] .secondary-btn,
+:root[data-motion="allow"] .tool-btn,
+:root[data-motion="allow"] .nav-btn,
+:root[data-motion="allow"] .utility-btn,
+:root[data-motion="allow"] .component,
+:root[data-motion="allow"] .lesson-link,
+:root[data-motion="allow"] .segmented label {
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+:root[data-motion="allow"] .menu:not([hidden]) {
+  animation: menu-in 120ms ease-out;
+}
+
+:root[data-motion="allow"] .detail-view,
+:root[data-motion="allow"] .lesson-theory {
+  scroll-behavior: smooth;
+}
+
+@keyframes menu-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+
+:root[data-motion="reduce"] *,
+:root[data-motion="reduce"] *::before,
+:root[data-motion="reduce"] *::after {
+  transition: none !important;
+  animation: none !important;
+  scroll-behavior: auto !important;
 }

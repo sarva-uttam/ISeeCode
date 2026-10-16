@@ -12,6 +12,7 @@ import { toPlainText } from "./catalogues/shared/text.js";
 import { createSourceStore } from "./core/store.js";
 import { createLatestWins } from "./core/scheduler.js";
 import { createStorage } from "./core/storage.js";
+import { createPreferences } from "./core/preferences.js";
 import { getExamples } from "./content/examples.js";
 import { createEditorView } from "./views/editorView.js";
 import { createLearningPanel } from "./views/learningPanel.js";
@@ -22,8 +23,6 @@ import { createSettingsView } from "./views/settingsView.js";
 import { renderCoverage } from "./views/helpView.js";
 import { clear, h } from "./views/render.js";
 
-const MIN_FONT = 12;
-const MAX_FONT = 28;
 const MAX_UPLOAD_BYTES = 256 * 1024;
 // Below this width the workspace stacks and the detailed walkthrough becomes
 // a reading view (keep in step with layout.css).
@@ -53,7 +52,7 @@ function initApp() {
   let focusIndex = -1;
   let detailed = false;
   let savedEditorView = null;
-  let fontSize = Math.min(MAX_FONT, Math.max(MIN_FONT, Number(prefs.fontSize) || 16));
+  const preferences = createPreferences(storage);
   let declinedSuggestion = null;
   let forcedSuggestion = null;
   let draftTimer = null;
@@ -143,8 +142,8 @@ function initApp() {
 
   const settings = createSettingsView({
     root: document.querySelector('[data-view="settings"]'),
-    onFontSize: setFontSize,
-    getFontSize: () => fontSize,
+    preferences,
+    announce,
   });
 
   document.querySelectorAll("[data-back-to-editor]").forEach((b) => b.addEventListener("click", () => nav.show("workspace")));
@@ -359,15 +358,26 @@ function initApp() {
     return window.confirm("Replace the code in the editor? (Saved work in Profile is not affected.)");
   }
 
-  function setFontSize(px) {
-    fontSize = Math.min(MAX_FONT, Math.max(MIN_FONT, Math.round(px)));
-    editor.setFontSize(fontSize);
-    document.getElementById("fontSizeLabel").textContent = `${fontSize} px`;
-    storage.savePrefs({ fontSize });
+  // --- Settings ------------------------------------------------------------------
+
+  const EDITOR_KEYS = ["fontSize", "lineHeight", "wrap", "lineNumbers", "currentLine"];
+
+  function applySettings(changed = null) {
+    const s = preferences.get();
+    const { theme, motion } = preferences.resolved();
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.dataset.motion = motion;
+    const keys = changed || EDITOR_KEYS;
+    const display = Object.fromEntries(keys.filter((k) => EDITOR_KEYS.includes(k)).map((k) => [k, s[k]]));
+    if (Object.keys(display).length) editor.setDisplay(display);
+    editor.setIndent(s.indent);
+    document.getElementById("fontSizeLabel").textContent = `${s.fontSize} px`;
   }
 
-  document.getElementById("fontUpBtn").addEventListener("click", () => setFontSize(fontSize + 1));
-  document.getElementById("fontDownBtn").addEventListener("click", () => setFontSize(fontSize - 1));
+  preferences.subscribe((_, changed) => applySettings(changed));
+
+  document.getElementById("fontUpBtn").addEventListener("click", () => preferences.set({ fontSize: preferences.get().fontSize + 1 }));
+  document.getElementById("fontDownBtn").addEventListener("click", () => preferences.set({ fontSize: preferences.get().fontSize - 1 }));
 
   document.getElementById("explainBtn").addEventListener("click", explain);
 
@@ -487,14 +497,14 @@ function initApp() {
 
   // --- Start --------------------------------------------------------------------
 
-  setFontSize(fontSize);
+  applySettings();
   applyLanguageChrome(startLanguage);
   if (draft && draft.source) {
     store.load({ source: draft.source, languageId: startLanguage, origin: "draft", caret: draft.caret });
   } else {
     scheduleAnalysis(0);
   }
-  window.__iseecode = { store, get analysis() { return analysis; } };
+  window.__iseecode = { store, preferences, get analysis() { return analysis; } };
 }
 
 document.addEventListener("DOMContentLoaded", initApp);

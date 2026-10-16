@@ -8,8 +8,6 @@ import { tokenize, isTrivia } from "../analysis/tokenize.js";
 import { getLanguage } from "../catalogues/index.js";
 import { clear, h } from "./render.js";
 
-const INDENT = "    ";
-const LINE_HEIGHT = 1.6;
 
 function lineStartOf(text, index) {
   return text.lastIndexOf("\n", index - 1) + 1;
@@ -51,19 +49,113 @@ export function createEditorView({ root, store, onExplain, onCaret }) {
   const band = root.querySelector("#focusBand");
   const hint = root.querySelector("#editorKeyHint");
 
+  const editorEl = root.querySelector(".editor");
+
   let escapeArmed = false;
   let lastInputType = "";
   let currentAnalysis = null;
   let focusRange = null;
   let linked = new Set();
+  let INDENT = "    ";
+  let wrapping = false;
+  let gutterState = { source: "", focus: null, problemLines: new Set() };
+  // Top of each source line (content coordinates, independent of scroll)
+  // and the height of the last line. Without wrapping every line is one row;
+  // with wrapping the rows are measured from the overlay.
+  let geometry = { tops: [0], lastHeight: 0 };
 
   function languageId() {
     return store.getState().languageId;
   }
 
   function lineHeightPx() {
-    const size = parseFloat(getComputedStyle(textarea).fontSize) || 16;
-    return size * LINE_HEIGHT;
+    const style = getComputedStyle(textarea);
+    const lh = parseFloat(style.lineHeight);
+    return Number.isFinite(lh) ? lh : (parseFloat(style.fontSize) || 16) * 1.6;
+  }
+
+  // --- Geometry ----------------------------------------------------------------
+
+  function lineStarts(source) {
+    const starts = [0];
+    for (let i = 0; i < source.length; i += 1) if (source[i] === "\n") starts.push(i + 1);
+    return starts;
+  }
+
+  // Map a character offset in the overlay text to a DOM position.
+  function positionAt(offsets, nodes, offset) {
+    let lo = 0;
+    let hi = nodes.length - 1;
+    while (lo < hi) {
+      const mid = (lo + hi + 1) >> 1;
+      if (offsets[mid] <= offset) lo = mid;
+      else hi = mid - 1;
+    }
+    return [nodes[lo], Math.min(offset - offsets[lo], nodes[lo].length)];
+  }
+
+  function measure() {
+    const lh = lineHeightPx();
+    const padTop = parseFloat(getComputedStyle(textarea).paddingTop) || 0;
+    const starts = lineStarts(textarea.value.replace(/\r\n?/g, "\n"));
+    if (!wrapping) {
+      geometry = { tops: starts.map((_, i) => padTop + i * lh), lastHeight: lh };
+      return;
+    }
+    const nodes = [];
+    const offsets = [];
+    const walker = document.createTreeWalker(overlayCode, NodeFilter.SHOW_TEXT);
+    let total = 0;
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      nodes.push(node);
+      offsets.push(total);
+      total += node.length;
+    }
+    if (!nodes.length) {
+      geometry = { tops: [padTop], lastHeight: lh };
+      return;
+    }
+    const base = overlay.getBoundingClientRect().top - overlay.scrollTop;
+    const range = document.createRange();
+    const tops = starts.map((start, i) => {
+      // The first character of the line (a newline when the line is empty).
+      const [node, at] = positionAt(offsets, nodes, start);
+      range.setStart(node, at);
+      const [endNode, endAt] = positionAt(offsets, nodes, Math.min(start + 1, total));
+      range.setEnd(endNode, endAt);
+      const rect = range.getClientRects()[0] || range.getBoundingClientRect();
+      return rect && rect.height ? rect.top - base : padTop + i * lh;
+    });
+    // Range rectangles cover the glyphs, which sit half-leading below the top
+    // of their line box. Line 1 starts exactly at the padding edge, so shift
+    // every measurement by the same amount.
+    const shift = tops[0] - padTop;
+    for (let i = 0; i < tops.length; i += 1) tops[i] -= shift;
+    // Keep tops increasing even if a measurement is odd.
+    for (let i = 1; i < tops.length; i += 1) if (tops[i] < tops[i - 1] + lh * 0.5) tops[i] = tops[i - 1] + lh;
+    const last = starts[starts.length - 1];
+    const [a, aAt] = positionAt(offsets, nodes, last);
+    const [b, bAt] = positionAt(offsets, nodes, total);
+    range.setStart(a, aAt);
+    range.setEnd(b, bAt);
+    const rects = range.getClientRects();
+    const bottom = rects.length ? rects[rects.length - 1].bottom - base - shift : tops[tops.length - 1] + lh;
+    geometry = { tops, lastHeight: Math.max(lh, bottom - tops[tops.length - 1]) };
+  }
+
+  function lineTop(n) {
+    return geometry.tops[Math.min(n, geometry.tops.length) - 1] ?? 0;
+  }
+
+  function lineBottom(n) {
+    return n < geometry.tops.length ? geometry.tops[n] : lineTop(n) + geometry.lastHeight;
+  }
+
+  // Re-measure and repaint everything that depends on row positions.
+  function relayout() {
+    measure();
+    paintGutter(gutterState.source, gutterState.focus, gutterState.problemLines);
+    syncScroll();
   }
 
   // --- Overlay painting ---------------------------------------------------
@@ -101,19 +193,23 @@ export function createEditorView({ root, store, onExplain, onCaret }) {
       return { identifier: "identifier", number: "literal", string: "literal", char: "literal", header: "literal", operator: "operator", punctuation: "delimiter", comment: "comment", preprocessor: "keyword" }[t.type] || null;
     });
     paintTokens(source, tokens, roles, -1);
+    measure();
     paintGutter(source);
   }
 
+  // Source line numbers. With wrapping, each number's box is as tall as all
+  // the rows its line occupies, so numbers stay beside their own lines.
   function paintGutter(source, focus = null, problemLines = new Set()) {
+    gutterState = { source, focus, problemLines };
     const lines = source.split("\n").length;
     clear(gutter);
     const fragment = document.createDocumentFragment();
     for (let n = 1; n <= lines; n += 1) {
       const inFocus = focus && n >= focus.startLine && n <= focus.endLine;
       const problem = problemLines.has(n);
-      fragment.append(
-        h("div", { class: `gutter-line${inFocus ? " is-focus" : ""}${problem ? " has-problem" : ""}`, text: problem ? `! ${n}` : String(n) })
-      );
+      const line = h("div", { class: `gutter-line${inFocus ? " is-focus" : ""}${problem ? " has-problem" : ""}`, text: problem ? `! ${n}` : String(n) });
+      if (wrapping && geometry.tops.length === lines) line.style.height = `${lineBottom(n) - lineTop(n)}px`;
+      fragment.append(line);
     }
     gutter.append(fragment);
   }
@@ -123,16 +219,21 @@ export function createEditorView({ root, store, onExplain, onCaret }) {
       band.hidden = true;
       return;
     }
-    const lh = lineHeightPx();
-    const padTop = parseFloat(getComputedStyle(textarea).paddingTop) || 0;
     band.hidden = false;
-    band.style.top = `${padTop + (focusRange.startLine - 1) * lh - textarea.scrollTop}px`;
-    band.style.height = `${(focusRange.endLine - focusRange.startLine + 1) * lh}px`;
+    band.style.top = `${lineTop(focusRange.startLine) - textarea.scrollTop}px`;
+    band.style.height = `${lineBottom(focusRange.endLine) - lineTop(focusRange.startLine)}px`;
+  }
+
+  // The overlay must wrap at exactly the textarea's text width, so it stops
+  // where the textarea's vertical scrollbar begins.
+  function fitOverlay() {
+    const scrollbar = textarea.offsetWidth - textarea.clientWidth;
+    overlay.style.right = wrapping ? `${scrollbar}px` : "";
   }
 
   function syncScroll() {
     overlay.scrollTop = textarea.scrollTop;
-    overlay.scrollLeft = textarea.scrollLeft;
+    overlay.scrollLeft = wrapping ? 0 : textarea.scrollLeft;
     gutter.style.transform = `translateY(${-textarea.scrollTop}px)`;
     positionBand();
   }
@@ -143,6 +244,7 @@ export function createEditorView({ root, store, onExplain, onCaret }) {
     if (analysis.source !== textarea.value.replace(/\r\n?/g, "\n")) return;
     paintTokens(analysis.source, analysis.tokens, analysis.tokenRoles, caretToken);
     focusRange = focusItem ? { startLine: focusItem.startLine, endLine: focusItem.endLine } : null;
+    measure();
     paintGutter(analysis.source, focusRange, problemLines);
     syncScroll();
   }
@@ -194,7 +296,7 @@ export function createEditorView({ root, store, onExplain, onCaret }) {
       if (!event.shiftKey) return INDENT + l;
       if (l.startsWith(INDENT)) return l.slice(INDENT.length);
       if (l.startsWith("\t")) return l.slice(1);
-      return l.replace(/^ {1,3}/, "");
+      return l.replace(new RegExp(`^ {1,${INDENT.length}}`), "");
     });
     const replacement = changed.join("\n");
     replaceRange(textarea, blockStart, blockEnd, replacement, blockStart, blockStart + replacement.length);
@@ -275,7 +377,34 @@ export function createEditorView({ root, store, onExplain, onCaret }) {
   document.addEventListener("selectionchange", () => {
     if (document.activeElement === textarea) reportCaret();
   });
-  if (typeof ResizeObserver === "function") new ResizeObserver(() => syncScroll()).observe(textarea);
+  if (typeof ResizeObserver === "function") {
+    new ResizeObserver(() => {
+      fitOverlay();
+      if (wrapping) relayout();
+      else syncScroll();
+    }).observe(textarea);
+  }
+
+  // Apply a layout-changing setting without moving the reader: the line at
+  // the top of the editor stays at the top, and the selection is untouched.
+  function keepPlace(change) {
+    const { selectionStart, selectionEnd, selectionDirection } = textarea;
+    // Which source line is at the top of the view, and how far into it.
+    const anchor = () => textarea.scrollTop + geometry.tops[0];
+    const height = (i) => lineBottom(i + 1) - lineTop(i + 1);
+    let line = 0;
+    while (line + 1 < geometry.tops.length && geometry.tops[line + 1] <= anchor()) line += 1;
+    const fraction = (anchor() - geometry.tops[line]) / Math.max(1, height(line));
+    change();
+    fitOverlay();
+    measure();
+    paintGutter(gutterState.source, gutterState.focus, gutterState.problemLines);
+    const index = Math.min(line, geometry.tops.length - 1);
+    textarea.scrollTop = geometry.tops[index] + fraction * height(index) - geometry.tops[0];
+    if (wrapping) textarea.scrollLeft = 0;
+    textarea.setSelectionRange(selectionStart, selectionEnd, selectionDirection);
+    syncScroll();
+  }
 
   return {
     textarea,
@@ -306,9 +435,26 @@ export function createEditorView({ root, store, onExplain, onCaret }) {
       textarea.scrollLeft = view.scrollLeft;
       syncScroll();
     },
-    setFontSize(px) {
-      root.style.setProperty("--code-font-size", `${px}px`);
-      syncScroll();
+    // Display settings. Each keeps text, selection and reading position.
+    setDisplay({ fontSize, lineHeight, wrap, lineNumbers, currentLine }) {
+      keepPlace(() => {
+        if (fontSize !== undefined) root.style.setProperty("--code-font-size", `${fontSize}px`);
+        if (lineHeight !== undefined) root.style.setProperty("--code-line-height", String(lineHeight));
+        if (wrap !== undefined) {
+          wrapping = wrap;
+          textarea.setAttribute("wrap", wrap ? "soft" : "off");
+          editorEl.classList.toggle("is-wrapping", wrap);
+        }
+        if (lineNumbers !== undefined) editorEl.classList.toggle("no-line-numbers", !lineNumbers);
+        if (currentLine !== undefined) editorEl.classList.toggle("no-current-line", !currentLine);
+      });
+    },
+    // Affects future Tab, Enter and } actions only; existing code is not changed.
+    setIndent(size) {
+      INDENT = " ".repeat(size);
+    },
+    get indent() {
+      return INDENT.length;
     },
     moveCaretTo(offset) {
       textarea.focus();

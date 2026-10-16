@@ -35,8 +35,11 @@
 }
 
 /* The editor: line numbers + a textarea layered over a highlight overlay.
-   It fills the space its panel gives it; stacked layouts give it a height. */
+   It fills the space its panel gives it; stacked layouts give it a height.
+   --code-line is computed here, where the editor's own font size and line
+   height settings apply (a value computed on :root would ignore them). */
 .editor {
+  --code-line: calc(var(--code-font-size) * var(--code-line-height));
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   flex: 1 1 auto;
@@ -126,6 +129,42 @@
   font: inherit;
   padding: 0 2rem 2rem 0;
   min-width: max-content;
+}
+
+/* Word wrap: textarea and overlay wrap identically (same font, width and
+   rules); the overlay's right edge is set in JS to the textarea's text edge. */
+.editor.is-wrapping .code-overlay,
+.editor.is-wrapping .code-input {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+.editor.is-wrapping .code-overlay code {
+  min-width: 0;
+  padding-right: 0;
+}
+
+.editor.is-wrapping .code-input {
+  overflow-x: hidden;
+}
+
+.editor.is-wrapping .gutter-line {
+  height: auto;
+}
+
+.editor.no-line-numbers .gutter-wrap {
+  display: none;
+}
+
+.editor.no-current-line .focus-band {
+  display: none;
+}
+
+.editor.no-current-line .gutter-line.is-focus {
+  background: none;
+  color: var(--muted);
+  font-weight: 400;
 }
 
 .code-input {

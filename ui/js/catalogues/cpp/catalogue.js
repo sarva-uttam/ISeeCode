@@ -1,0 +1,1491 @@
+// C++ teaching catalogue. Owns C++ syntax recognition, terminology and
+// beginner guidance. It explains standard C++ source; it is unrelated to the
+// ISeeCode teaching-language interpreter in src/.
+
+import { say, code, term, list } from "../shared/text.js";
+import { Cursor, part, ref, refTokens, splitTopLevel, textOf } from "../shared/match.js";
+import { expressionParts } from "../shared/expression.js";
+
+export const CATALOGUE_VERSION = "cpp-1.0.0";
+
+const LIB_HEADERS = {
+  iostream: "input and output with streams such as cout and cin",
+  string: "the std::string text type",
+  cmath: "maths functions such as sqrt and pow",
+  vector: "the std::vector resizable list",
+  iomanip: "output formatting helpers such as setprecision",
+  cstdlib: "general utilities such as rand",
+  array: "the fixed-size std::array",
+};
+
+const STREAMS = {
+  cout: { label: "Output stream", term: "std::cout, the standard output stream (usually the screen)" },
+  cin: { label: "Input stream", term: "std::cin, the standard input stream (usually the keyboard)" },
+  cerr: { label: "Error stream", term: "std::cerr, the standard error stream" },
+  endl: { label: "End line", term: "std::endl: writes a new line and flushes the output" },
+};
+
+const TYPE_PHRASES = {
+  int: "a whole-number",
+  long: "a large whole-number",
+  short: "a small whole-number",
+  unsigned: "a non-negative whole-number",
+  double: "a decimal-number",
+  float: "a decimal-number",
+  char: "a single-character",
+  bool: "a true/false",
+  string: "a text",
+  "std::string": "a text",
+  auto: "a",
+};
+
+const TYPE_TERMS = {
+  int: "Keyword naming the integer (whole-number) type",
+  long: "Keyword naming a larger integer type",
+  short: "Keyword naming a smaller integer type",
+  unsigned: "Keyword making an integer type non-negative",
+  double: "Keyword naming the double-precision floating-point type",
+  float: "Keyword naming the single-precision floating-point type",
+  char: "Keyword naming the character type",
+  bool: "Keyword naming the Boolean (true/false) type",
+  void: "Keyword meaning “no value”",
+  auto: "Keyword asking the compiler to work out the type from the starting value",
+  string: "Standard library type name for text (std::string); not a keyword",
+  "std::string": "Standard library type for text",
+};
+
+// ---------------------------------------------------------------------------
+// Shared C++ parsing helpers
+
+function parseType(c) {
+  const start = c.pos;
+  const tokens = [];
+  const constTok = c.accept("const");
+  if (constTok) tokens.push(constTok);
+
+  const lexicon = { typeKeywords: new Set(["int", "double", "float", "char", "bool", "void", "long", "short", "unsigned", "signed", "auto", "wchar_t"]) };
+  if (c.isType("keyword") && lexicon.typeKeywords.has(c.peek().text)) {
+    while (c.isType("keyword") && lexicon.typeKeywords.has(c.peek().text)) tokens.push(c.next());
+  } else if (c.isType("identifier") && c.peek().text === "std" && c.is("::", 1) && c.isType("identifier", 2)) {
+    tokens.push(c.next(), c.next(), c.next());
+  } else if (c.isType("identifier") && c.isType("identifier", 1)) {
+    tokens.push(c.next());
+  } else {
+    c.pos = start;
+    return null;
+  }
+  if (c.is("&") || c.is("*")) tokens.push(c.next());
+  const names = tokens.filter((t) => t.text !== "const").map((t) => t.text);
+  return { tokens, text: names.join(names.includes("::") ? "" : " "), isConst: Boolean(constTok) };
+}
+
+function typeKey(type) {
+  const text = type.text.replace(/\s+/g, " ");
+  if (TYPE_PHRASES[text]) return text;
+  const lastWord = type.tokens[type.tokens.length - 1].text;
+  if (text.startsWith("unsigned")) return "unsigned";
+  if (text.startsWith("long")) return "long";
+  return TYPE_PHRASES[lastWord] ? lastWord : text;
+}
+
+function typePhrase(type) {
+  if (type.tokens.some((t) => t.text === "&" || t.text === "*")) return `a ${type.text}`;
+  return TYPE_PHRASES[typeKey(type)] || `a ${type.text}`;
+}
+
+function typeParts(type) {
+  const parts = [];
+  for (const token of type.tokens) {
+    if (token.text === "const") {
+      parts.push(part(token, { role: "keyword", label: "Constant", term: "Keyword: the value cannot be changed after initialization" }));
+    }
+  }
+  const core = type.tokens.filter((t) => t.text !== "const" && t.text !== "&" && t.text !== "*");
+  const key = typeKey(type);
+  parts.push(
+    part(core, {
+      role: "type",
+      label: "Type",
+      term: TYPE_TERMS[key] || `Type name ${type.text}`,
+      conceptId: "types",
+    })
+  );
+  const modifier = type.tokens.find((t) => t.text === "&" || t.text === "*");
+  if (modifier) {
+    parts.push(
+      part(modifier, {
+        role: "operator",
+        label: modifier.text === "&" ? "Reference" : "Pointer",
+        term: modifier.text === "&" ? "Makes this a reference to another variable" : "Makes this a pointer (stores an address)",
+      })
+    );
+  }
+  return parts;
+}
+
+function terminatorPart(token, what) {
+  return part(token, { role: "delimiter", label: "Terminator", term: `Semicolon ending this ${what}` });
+}
+
+function lastIsSemicolon(tokens) {
+  const last = tokens[tokens.length - 1];
+  return Boolean(last && last.text === ";" && last.type === "punctuation");
+}
+
+function lineOf(ctx, item) {
+  return item.startLine;
+}
+
+function functionOfItem(item, ctx) {
+  let parentId = item.parent;
+  while (parentId !== null && parentId !== undefined) {
+    const parent = ctx.item(parentId);
+    const match = ctx.matchOf(parentId);
+    if (match && match.fn) return match.fn;
+    parentId = parent ? parent.parent : null;
+  }
+  return null;
+}
+
+const OPERATORS = {
+  "+": ["Addition", "Arithmetic operator: adds the two operands"],
+  "-": ["Subtraction", "Arithmetic operator: subtracts the right operand from the left"],
+  "*": ["Multiplication", "Arithmetic operator: multiplies the operands"],
+  "/": ["Division", "Arithmetic operator: divides. With two integers the result is a whole number (7 / 2 is 3)"],
+  "%": ["Remainder", "Arithmetic operator: the remainder after integer division (7 % 2 is 1)"],
+  "==": ["Equal to", "Comparison operator: true when both sides are equal"],
+  "!=": ["Not equal", "Comparison operator: true when the sides differ"],
+  "<": ["Less than", "Comparison operator: true when the left is smaller"],
+  ">": ["Greater than", "Comparison operator: true when the left is larger"],
+  "<=": ["At most", "Comparison operator: less than or equal to"],
+  ">=": ["At least", "Comparison operator: greater than or equal to"],
+  "&&": ["Logical AND", "Logical operator: true only when both conditions are true"],
+  "||": ["Logical OR", "Logical operator: true when at least one condition is true"],
+  "!": ["Logical NOT", "Logical operator: reverses true and false"],
+  "=": ["Assignment", "Assignment operator: stores the right-hand value in the left-hand variable"],
+  "+=": ["Add and assign", "Compound assignment: adds the right value to the variable"],
+  "-=": ["Subtract and assign", "Compound assignment: subtracts the right value from the variable"],
+  "*=": ["Multiply and assign", "Compound assignment: multiplies the variable by the right value"],
+  "/=": ["Divide and assign", "Compound assignment: divides the variable by the right value"],
+  "%=": ["Remainder and assign", "Compound assignment: stores the remainder"],
+  "++": ["Increment", "Increment operator: adds 1 to the variable"],
+  "--": ["Decrement", "Decrement operator: subtracts 1 from the variable"],
+  "::": ["Scope", "Scope resolution operator: names something inside a namespace, as in std::cout"],
+  ".": ["Member access", "Member access operator: reaches a member of an object"],
+  "<<": ["Shift left", "Bitwise left shift (moves bits left). With cout it means insertion instead"],
+  ">>": ["Shift right", "Bitwise right shift. With cin it means extraction instead"],
+  "?": ["Conditional", "Conditional operator: condition ? value-if-true : value-if-false"],
+  ":": ["Conditional", "Separates the two choices of the conditional operator"],
+};
+
+function describe(ctx) {
+  return {
+    operator(token, info) {
+      if (token.text === "-" && info.unary) return { label: "Negative", term: "Unary minus: makes the value negative" };
+      if (token.text === "+" && info.unary) return { label: "Positive", term: "Unary plus" };
+      const entry = OPERATORS[token.text];
+      if (!entry) return { label: "Operator", term: `Operator ${token.text}` };
+      return { label: entry[0], term: entry[1] };
+    },
+    literal(token) {
+      if (token.type === "number") {
+        return /[.eE]/.test(token.text) && !/^0[xX]/.test(token.text)
+          ? { label: "Literal", term: "Floating-point literal (a number with a decimal part)" }
+          : { label: "Literal", term: "Integer literal (a whole number written directly in the code)" };
+      }
+      if (token.type === "string") return { label: "Literal", term: "String literal: text in double quotes" };
+      if (token.type === "char") return { label: "Literal", term: "Character literal: one character in single quotes" };
+      if (token.text === "nullptr") return { label: "Literal", term: "Null pointer literal" };
+      return { label: "Literal", term: "Boolean literal (true or false)" };
+    },
+    name(token, info) {
+      if (token.text === "std" && info.isObject) {
+        return { label: "Namespace", term: "std, the namespace that holds the C++ standard library" };
+      }
+      if (STREAMS[token.text]) return { ...STREAMS[token.text] };
+      if (info.isCall) {
+        const fn = ctx.lookupFunction(token.text);
+        return fn
+          ? { label: "Function name", term: `Calls the function ${token.text} (defined on line ${fn.line})` }
+          : { label: "Function name", term: `Calls a function named ${token.text}` };
+      }
+      if (info.isMemberName) return { label: "Member", term: `Member named ${token.text}` };
+      const decl = ctx.lookup(token.text, token.start);
+      if (decl) {
+        const what = decl.kind === "parameter" ? "parameter" : "variable";
+        return { label: "Identifier", term: `Names the ${what} ${token.text} (declared on line ${decl.line}); reads its value` };
+      }
+      return { label: "Identifier", term: `Names ${token.text}; ISeeCode can't see where it is declared` };
+    },
+  };
+}
+
+function exprParts(tokens, ctx) {
+  return expressionParts(tokens, describe(ctx), ctx);
+}
+
+function shorten(text, max = 32) {
+  const oneLine = text.replace(/\s+/g, " ");
+  return oneLine.length > max ? null : oneLine;
+}
+
+// ---------------------------------------------------------------------------
+// Entries
+
+const comment = {
+  id: "cpp.comment",
+  conceptId: "comments",
+  title: "Comment",
+  kinds: ["comment"],
+  coverage: { supported: ["// line comment", "/* block comment */"], limitations: [] },
+  match(item, ctx) {
+    const token = ctx.sig(item)[0];
+    const isBlock = token.commentStyle === "block";
+    return {
+      state: token.unterminated ? "incomplete" : "recognized",
+      parts: [
+        part(token, {
+          role: "comment",
+          label: "Comment",
+          term: isBlock ? "Block comment between /* and */" : "Line comment starting with //",
+        }),
+      ],
+      quick: token.unterminated
+        ? say`This comment is still open. Close it with ${code("*/", "comment")}.`
+        : say`A comment: a note for people reading the code. The compiler ignores it.`,
+      whole: say`${isBlock ? "A block comment can span several lines." : "A line comment runs from // to the end of the line."}`,
+      details: [],
+    };
+  },
+  theory: [
+    say`Comments explain intent to human readers. They do not change what the program does.`,
+    say`Use ${code("//", "comment")} for a short note and ${code("/* … */", "comment")} for a longer one.`,
+  ],
+  example: { code: "// Store the player's score\nint score = 0;", note: "The comment describes the line below it." },
+  commonMistakes: [
+    { mistake: say`Forgetting the closing ${code("*/", "comment")}.`, hint: say`Everything after an unclosed ${code("/*", "comment")} becomes part of the comment.` },
+  ],
+  lessonRefs: ["code-structure"],
+  verification: [
+    { source: "// hello", expect: { state: "recognized", quick: "A comment: a note for people reading the code. The compiler ignores it." } },
+    { source: "/* open", expect: { state: "incomplete" } },
+  ],
+};
+
+const include = {
+  id: "cpp.include",
+  conceptId: "program-structure",
+  title: "#include directive",
+  kinds: ["directive"],
+  coverage: {
+    supported: ["#include <header>", '#include "file.h"'],
+    limitations: ["Other preprocessor directives such as #define are not explained yet."],
+  },
+  match(item, ctx) {
+    const [directive, target] = ctx.sig(item);
+    if (directive.text.replace(/\s+/g, "") !== "#include") return null;
+    const parts = [
+      part(directive, { role: "keyword", label: "Directive", term: "Preprocessor directive that copies in a header before compiling" }),
+    ];
+    if (!target) {
+      return {
+        state: "incomplete",
+        parts,
+        quick: say`An include directive. Next, name the header, for example ${code("<iostream>", "literal")}.`,
+        whole: say`${code("#include", "keyword")} needs a header name after it.`,
+        details: [],
+      };
+    }
+    const name = target.text.replace(/^[<"]|[>"]$/g, "");
+    parts.push(
+      part(target, {
+        role: "literal",
+        label: "Header",
+        term: target.text.startsWith("<") ? "Standard or system header name in angle brackets" : "Your own header file in quotes",
+      })
+    );
+    if (target.unterminated) {
+      return {
+        state: "incomplete",
+        parts,
+        quick: say`Close the header name with ${code(">", "delimiter")}.`,
+        whole: say`The header name is not closed yet.`,
+        details: [],
+      };
+    }
+    const purpose = LIB_HEADERS[name];
+    return {
+      state: "recognized",
+      parts,
+      quick: purpose
+        ? say`Includes the ${code(name, "literal", target.index)} library, which provides ${purpose}.`
+        : say`Includes the header ${code(name, "literal", target.index)} so this file can use what it declares.`,
+      whole: say`A preprocessor directive. Before compiling, the contents of the ${code(name, "literal")} header are made available to this file.`,
+      details: [say`Lines starting with ${code("#", "keyword")} are handled by the preprocessor, before the compiler reads the rest. They do not end with a semicolon.`],
+    };
+  },
+  theory: [
+    say`A ${term("header")} declares names you can use, such as ${code("cout", "identifier")} from ${code("<iostream>", "literal")}.`,
+    say`Directives are not statements, so no semicolon follows them.`,
+  ],
+  example: { code: "#include <iostream>\n\nint main() {\n    std::cout << \"Hi\";\n}", note: "cout comes from <iostream>." },
+  commonMistakes: [
+    { mistake: say`Adding a semicolon: ${code("#include <iostream>;", "keyword")}.`, hint: say`Directives end at the end of the line; most compilers warn about the extra ;.` },
+    { mistake: say`Using ${code("cout", "identifier")} without including ${code("<iostream>", "literal")}.`, hint: say`The compiler will not know the name cout.` },
+  ],
+  lessonRefs: ["program-structure"],
+  verification: [
+    { source: "#include <iostream>", expect: { state: "recognized", quick: "Includes the iostream library, which provides input and output with streams such as cout and cin." } },
+    { source: "#include <iostream", expect: { state: "incomplete" } },
+  ],
+};
+
+const usingNamespace = {
+  id: "cpp.using-namespace",
+  conceptId: "program-structure",
+  title: "using namespace",
+  kinds: ["statement"],
+  coverage: { supported: ["using namespace std;"], limitations: ["using-declarations such as using std::cout; are not explained separately."] },
+  match(item, ctx) {
+    const c = new Cursor(ctx.sig(item));
+    const usingTok = c.accept("using");
+    if (!usingTok) return null;
+    const nsTok = c.accept("namespace");
+    if (!nsTok) return null;
+    const name = c.acceptType("identifier");
+    const semi = c.accept(";");
+    const parts = [
+      part(usingTok, { role: "keyword", label: "Keyword", term: "using: brings names into view" }),
+      part(nsTok, { role: "keyword", label: "Keyword", term: "namespace: refers to a named group of declarations" }),
+      name && part(name, { role: "identifier", label: "Namespace", term: name.text === "std" ? "std, the standard library namespace" : `Namespace ${name.text}` }),
+      semi && terminatorPart(semi, "using-directive"),
+    ];
+    if (!name || !semi) {
+      return {
+        state: "incomplete",
+        parts,
+        quick: name
+          ? say`Finish with ${code(";", "delimiter")}.`
+          : say`Name the namespace, usually ${code("std", "identifier")}, then ${code(";", "delimiter")}.`,
+        whole: say`A using-directive that is not finished yet.`,
+        details: [],
+      };
+    }
+    return {
+      state: "recognized",
+      parts,
+      quick:
+        name.text === "std"
+          ? say`Lets you write ${code("cout", "identifier")} instead of ${code("std::cout", "identifier")} for standard library names.`
+          : say`Makes the names in the namespace ${ref(name, "identifier")} usable without a prefix.`,
+      whole: say`A using-directive: names from ${ref(name, "identifier")} can now be written without ${code(`${name.text}::`, "identifier")}.`,
+      details: [],
+    };
+  },
+  theory: [
+    say`The C++ standard library lives in the namespace ${code("std", "identifier")}. Its full names look like ${code("std::cout", "identifier")}.`,
+    say`Many beginner examples use ${code("using namespace std;", "keyword")} for brevity. Larger programs often write ${code("std::", "identifier")} explicitly to avoid name clashes.`,
+  ],
+  example: { code: "using namespace std;\ncout << \"Hi\";", note: "Without the using-directive you would write std::cout." },
+  commonMistakes: [{ mistake: say`Writing ${code("using namespace std", "keyword")} without ;.`, hint: say`This is a statement-like declaration and needs a semicolon.` }],
+  lessonRefs: ["program-structure"],
+  verification: [
+    { source: "using namespace std;", expect: { state: "recognized", quick: "Lets you write cout instead of std::cout for standard library names." } },
+    { source: "using namespace", expect: { state: "incomplete" } },
+  ],
+};
+
+function parseParams(tokens, ctx) {
+  const groups = splitTopLevel(tokens);
+  const params = [];
+  const parts = [];
+  for (const group of groups) {
+    if (group.length === 1 && group[0].text === "void") {
+      parts.push(part(group[0], { role: "type", label: "No parameters", term: "void here means the function takes no parameters" }));
+      continue;
+    }
+    const c = new Cursor(group);
+    const type = parseType(c);
+    const name = c.acceptType("identifier");
+    if (type) parts.push(...typeParts(type).map((p) => p && { ...p, label: "Parameter type" }));
+    if (name) {
+      params.push({ name: name.text, type: type ? type.text : null, token: name });
+      parts.push(part(name, { role: "identifier", label: "Parameter", term: `Parameter ${name.text}: a variable that receives a value (an argument) when the function is called` }));
+    }
+    const rest = c.rest();
+    if (rest.length) parts.push(...exprParts(rest, ctx));
+  }
+  const commas = tokens.filter((t) => t.text === "," && t.type === "punctuation");
+  for (const comma of commas) parts.push(part(comma, { role: "delimiter", label: "Separator", term: "Comma separating parameters" }));
+  return { params, parts };
+}
+
+const functionDefinition = {
+  id: "cpp.function-definition",
+  conceptId: "functions",
+  title: "Function definition",
+  kinds: ["header", "statement"],
+  coverage: {
+    supported: ["int main() {", "type name(type a, type b) {", "void name() {"],
+    limitations: ["Templates, default arguments, overloading and member functions are not explained yet."],
+  },
+  match(item, ctx) {
+    const sig = ctx.sig(item);
+    const c = new Cursor(sig);
+    const type = parseType(c);
+    if (!type) return null;
+    const name = c.acceptType("identifier");
+    if (!name) return null;
+    const open = c.accept("(");
+    if (!open) return null;
+    const paramTokens = c.until([")"]);
+    const close = c.accept(")");
+    const brace = c.accept("{");
+    const semi = !brace ? c.accept(";") : null;
+    if (!c.atEnd()) return null;
+
+    const isMain = name.text === "main";
+    if (item.kind === "statement") {
+      // A parameter list with values (add(2, 3)) is a call, not a header.
+      if (paramTokens.some((t) => ["number", "string", "char"].includes(t.type))) return null;
+      const headerParts = [
+        ...typeParts(type).map((p) => p && { ...p, label: "Return type" }),
+        part(name, { role: "identifier", label: "Function name", term: `Identifier naming the function ${name.text}` }),
+        part([open, close].filter(Boolean), { role: "delimiter", label: "Parameter list", term: "Parentheses holding the parameter list" }),
+      ];
+      if (semi && close) {
+        ctx.declare({ name: name.text, kind: "function", line: item.startLine, offset: item.start, params: [], returnType: type.text });
+        return {
+          state: "recognized",
+          parts: [...headerParts, terminatorPart(semi, "function declaration")],
+          quick: say`Declares that a function called ${ref(name, "identifier")} exists (a prototype); its body is defined elsewhere.`,
+          whole: say`A ${term("function declaration")} (prototype): the header followed by ${code(";", "delimiter")} instead of a body.`,
+          details: [],
+          coverageNote: true,
+        };
+      }
+      return {
+        state: "incomplete",
+        parts: headerParts,
+        quick: close
+          ? say`Defining ${isMain ? code("main", "identifier", name.index) : say`the function ${ref(name, "identifier")}`}: add ${code("{", "delimiter")} to start its body.`
+          : say`Defining ${ref(name, "identifier")}: list any parameters, then close with ${code(")", "delimiter")}.`,
+        whole: say`An unfinished function header.`,
+        details: [],
+      };
+    }
+    if (!close || !brace) return null;
+    const { params, parts: paramParts } = parseParams(paramTokens, ctx);
+    const closeItem = item.closeItem !== null && item.closeItem !== undefined ? ctx.item(item.closeItem) : null;
+    const scopeEnd = closeItem ? closeItem.end : null;
+    ctx.declare({ name: name.text, kind: "function", line: item.startLine, offset: item.start, params: params.map((p) => p.name), returnType: type.text });
+    for (const p of params) {
+      ctx.declare({ name: p.name, kind: "parameter", type: p.type, line: item.startLine, offset: p.token.start, scopeEnd });
+    }
+
+    const returnsNothing = type.text === "void";
+    const parts = [
+      ...typeParts(type).map((p) => p && { ...p, label: "Return type", term: returnsNothing ? "void: this function does not return a value" : `${p.term}; the type of value this function returns` }),
+      part(name, {
+        role: "identifier",
+        label: isMain ? "Function name" : "Function name",
+        term: isMain ? "main: the function where every C++ program starts" : `Identifier naming the function ${name.text}`,
+      }),
+      part([open, close], { role: "delimiter", label: "Parameter list", term: params.length ? "Parentheses holding the parameter list" : "Empty parentheses: no parameters" }),
+      ...paramParts,
+      part(brace, { role: "delimiter", label: "Body starts", term: "Opening brace: the function body (its statements) starts here" }),
+    ];
+    const paramPhrase = params.length
+      ? say` It takes ${list(params.map((p) => code(p.name, "identifier", p.token.index)))} as ${params.length === 1 ? "a parameter" : "parameters"}.`
+      : "";
+    const closesAt = closeItem ? say` The body ends at the matching ${code("}", "delimiter")} on line ${closeItem.startLine}.` : "";
+
+    return {
+      state: "recognized",
+      fn: { name: name.text, isMain, returnType: type.text, line: item.startLine },
+      parts,
+      quick: isMain
+        ? say`Starts the ${code("main", "identifier", name.index)} function, where the program begins running.`
+        : returnsNothing
+          ? say`Defines a function called ${ref(name, "identifier")} that does not return a value.${paramPhrase}`
+          : say`Defines a function called ${ref(name, "identifier")} that returns ${typePhrase(type)} value.${paramPhrase}`,
+      whole: say`A function definition: the header (return type, name, parameters) followed by a body in braces.${closesAt}`,
+      details: isMain
+        ? [say`Every C++ program has exactly one ${code("main", "identifier")} function. When it finishes, the program ends. Its ${code("int", "type")} return type lets it report success (${code("0", "literal")}) to the operating system.`]
+        : [say`Writing a definition does not run the function. It runs when another statement ${term("calls")} it, for example ${code(`${name.text}(${params.map(() => "…").join(", ")});`, "identifier")}.`],
+    };
+  },
+  theory: [
+    say`A ${term("function")} is a named group of statements. Its header gives the ${term("return type")}, the ${term("name")} and the ${term("parameters")}.`,
+    say`${term("Parameters")} are variables listed in the definition. ${term("Arguments")} are the actual values given in a call.`,
+    say`The ${term("body")} between ${code("{", "delimiter")} and ${code("}", "delimiter")} runs each time the function is called.`,
+  ],
+  example: { code: "int add(int a, int b) {\n    return a + b;\n}", note: "a and b are parameters; add(2, 3) passes the arguments 2 and 3." },
+  commonMistakes: [
+    { mistake: say`Putting a semicolon before the body: ${code("int main(); {", "identifier")}.`, hint: say`That turns the header into a separate declaration.` },
+    { mistake: say`Forgetting the return type.`, hint: say`C++ requires a return type; use ${code("void", "type")} when nothing is returned.` },
+  ],
+  lessonRefs: ["functions", "program-structure"],
+  verification: [
+    { source: "int main() {\n}", expect: { state: "recognized", quick: "Starts the main function, where the program begins running." } },
+    { source: "void greet(std::string name) {\n}", expect: { state: "recognized", quick: "Defines a function called greet that does not return a value. It takes name as a parameter." } },
+    { source: "int add(int a, int b) {\n}", expect: { state: "recognized", quick: "Defines a function called add that returns a whole-number value. It takes a and b as parameters." } },
+    { source: "int main()", expect: { state: "incomplete", quick: "Defining main: add { to start its body." } },
+  ],
+};
+
+// How a starting or assigned value reads in a quick explanation: a literal
+// is quoted as written; a name or expression is described, because static
+// analysis does not know its value.
+function declarationQuickValue(initTokens, ctx) {
+  if (initTokens.length === 1) {
+    const [token] = initTokens;
+    if (token.type === "identifier") return say`the value of ${ref(token, "identifier")}`;
+    return code(token.text, "literal", token.index);
+  }
+  if (initTokens.length === 2 && initTokens[0].text === "-" && initTokens[1].type === "number") {
+    return code(`-${initTokens[1].text}`, "literal", initTokens[0].index);
+  }
+  const short = shorten(textOf(initTokens, ctx.source));
+  return short ? say`the result of ${code(short, null, initTokens[0].index)}` : null;
+}
+
+const variableDeclaration = {
+  id: "cpp.variable-declaration",
+  conceptId: "variables.declaration",
+  title: "Variable declaration",
+  kinds: ["statement"],
+  coverage: {
+    supported: ["int age;", "int age = 45;", "double price = 2.5;", "std::string name = \"Ana\";", "const int MAX = 10;", "int x{5};", "int nums[3] = {1, 2, 3};"],
+    limitations: ["Several variables in one declaration (int a = 1, b = 2;) are only partly explained.", "Pointers, references and templates are only named, not taught."],
+  },
+  match(item, ctx) {
+    const sig = ctx.sig(item);
+    const c = new Cursor(sig);
+    if (c.is("return") || c.is("using")) return null;
+    const type = parseType(c);
+    if (!type) return null;
+    const name = c.acceptType("identifier");
+    const parts = [...typeParts(type)];
+    const phrase = typePhrase(type);
+
+    if (!name) {
+      if (!c.atEnd()) return null;
+      return {
+        state: "incomplete",
+        parts,
+        quick: say`${refTokens(type.tokens.filter((t) => t.text !== "const"), "type", ctx.source)} is a type. Next, write a name for the variable.`,
+        whole: say`A declaration starts with a type and then needs a name.`,
+        details: [],
+      };
+    }
+    if (c.is("(")) return null; // function header or call-style construction
+    if (name.text === "main" || ctx.lookupFunction(name.text)?.offset === item.start) return null;
+
+    let arrayParts = [];
+    let isArray = false;
+    if (c.is("[")) {
+      const open = c.next();
+      const size = c.until(["]"]);
+      const close = c.accept("]");
+      isArray = true;
+      arrayParts = [
+        part([open, close].filter(Boolean), { role: "delimiter", label: "Array size", term: "Square brackets: this variable is an array (a fixed-length row of values)" }),
+        ...exprParts(size, ctx),
+      ];
+    }
+
+    const nameDecl = { name: name.text, kind: "variable", type: type.text, line: item.startLine, offset: name.start, scopeEnd: ctx.scopeEndOf(item), parent: item.parent };
+    const earlier = ctx.lookup(name.text, name.start);
+    ctx.declare(nameDecl);
+
+    parts.push(part(name, { role: "identifier", label: "Identifier", term: "Identifier naming a variable", conceptId: "identifiers" }), ...arrayParts);
+
+    let initTokens = null;
+    let initStyle = null;
+    let assignTok = null;
+    let braceTokens = null;
+    if (c.is("=")) {
+      assignTok = c.next();
+      initStyle = "equals";
+      initTokens = c.until([";"]);
+      parts.push(part(assignTok, { role: "operator", label: "Initializer", term: "The = here introduces the initializer: the variable's starting value", conceptId: "initialization" }));
+    } else if (c.is("{")) {
+      const open = c.next();
+      initTokens = c.until(["}"]);
+      const close = c.accept("}");
+      braceTokens = [open, close].filter(Boolean);
+      initStyle = "braces";
+      parts.push(part(braceTokens, { role: "delimiter", label: "Initializer", term: "Braces around the starting value (brace initialization)" }));
+    } else if (c.is(",")) {
+      return {
+        state: "recognized",
+        parts,
+        quick: say`Declares several ${type.text} variables in one statement, starting with ${ref(name, "identifier")}.`,
+        whole: say`A declaration of more than one variable. ISeeCode explains the first name in detail; the others follow the same pattern.`,
+        details: [],
+        coverageNote: true,
+      };
+    }
+
+    if (initTokens && initTokens.length) {
+      const valueParts = exprParts(initTokens, ctx);
+      if (valueParts.length === 1 && valueParts[0].role === "literal") valueParts[0] = { ...valueParts[0], label: "Literal" };
+      parts.push(...valueParts);
+    }
+
+    const semi = c.accept(";");
+    if (semi) parts.push(terminatorPart(semi, "declaration statement"));
+    const leftovers = c.rest();
+    if (leftovers.length) return null;
+
+    // Stages of an unfinished declaration.
+    if (initStyle === "equals" && (!initTokens || !initTokens.length)) {
+      return {
+        state: "incomplete",
+        parts,
+        quick: say`The declaration of ${ref(name, "identifier")} is still being written: a starting value is needed after ${code("=", "operator")}.`,
+        whole: say`A declaration with an initializer, waiting for its value.`,
+        details: [],
+        missing: "value",
+      };
+    }
+    if (!semi) {
+      const sofar = initTokens
+        ? say`${phrase} variable ${ref(name, "identifier")} starting at ${declarationQuickValue(initTokens, ctx) || "the value on the right"}`
+        : say`${phrase} variable called ${ref(name, "identifier")}`;
+      return {
+        state: "incomplete",
+        parts,
+        quick: initTokens
+          ? say`Almost done: this declares ${sofar}. End the statement with ${code(";", "delimiter")}.`
+          : say`Declares ${sofar}. Add ${code(";", "delimiter")} to finish, or ${code("=", "operator")} and a starting value.`,
+        whole: say`An unfinished declaration: C++ needs a semicolon at the end of the statement.`,
+        details: [],
+        missing: "terminator",
+      };
+    }
+
+    const sameScopeRedeclaration = earlier && earlier.kind === "variable" && earlier.parent === item.parent;
+    if (sameScopeRedeclaration) {
+      return {
+        state: "malformed",
+        parts,
+        quick: say`${ref(name, "identifier")} is already declared on line ${earlier.line} in this block. To change its value, write ${code(`${name.text} = …;`, "identifier")} without the type.`,
+        whole: say`Declaring the same name twice in one block is a compile error in C++.`,
+        details: [],
+      };
+    }
+
+    const value = initTokens ? declarationQuickValue(initTokens, ctx) : null;
+    const constWord = type.isConst ? "constant " : "";
+    let quick;
+    if (isArray) {
+      quick = say`Creates an array called ${ref(name, "identifier")} holding ${type.text} values${initTokens ? ", with starting values in braces" : ""}.`;
+    } else if (!initTokens) {
+      quick = say`Creates ${phrase} ${constWord}variable called ${ref(name, "identifier")}, without giving it a starting value yet.`;
+    } else if (value) {
+      const preposition = value.code !== undefined ? "at" : "with";
+      quick = say`Creates ${phrase} ${constWord}variable called ${ref(name, "identifier")}, starting ${preposition} ${value}.`;
+    } else {
+      quick = say`Creates ${phrase} ${constWord}variable called ${ref(name, "identifier")}, starting with the value of the expression after ${code("=", "operator")}.`;
+    }
+    if (type.text === "auto" && value) {
+      quick = say`Creates a variable called ${ref(name, "identifier")}, starting at ${value}; ${code("auto", "type")} lets the compiler work out its type from that value.`;
+    }
+
+    const details = [];
+    if (initTokens) {
+      const literalOnly = initTokens.length === 1;
+      details.push(
+        literalOnly
+          ? say`Three levels of description: ${code(initTokens[0].text, "literal", initTokens[0].index)} is a ${term("literal")}; here it is also the whole ${term("initializer")} expression; the entire statement is a ${term("declaration with initialization")}.`
+          : say`The expression after ${code(initStyle === "braces" ? "{" : "=", initStyle === "braces" ? "delimiter" : "operator")} is the ${term("initializer")}: it is worked out once and becomes the starting value.`
+      );
+      details.push(say`This ${code("=", "operator")} is part of the declaration. Later, ${code(`${name.text} = …;`, "identifier")} without a type is an ${term("assignment")}: it changes the value of the variable that already exists.`);
+    } else {
+      details.push(say`Until it is assigned, a local ${type.text} variable has no reliable value. Give it one before reading it, for example ${code(`${name.text} = …;`, "identifier")}.`);
+    }
+    if (type.isConst) details.push(say`${code("const", "keyword")} means the value can't change after this line, so a starting value is required.`);
+    if (earlier && !sameScopeRedeclaration) details.push(say`An outer ${ref(name, "identifier")} was declared on line ${earlier.line}; this new one hides it inside this block.`);
+
+    return {
+      state: "recognized",
+      parts,
+      quick,
+      whole: initTokens
+        ? say`The whole statement is a ${term("variable declaration with initialization")}: it creates ${ref(name, "identifier")} and gives it its first value.`
+        : say`The whole statement is a ${term("variable declaration")}: it creates ${ref(name, "identifier")} and gives it the type ${refTokens(type.tokens, "type", ctx.source)}.`,
+      details,
+    };
+  },
+  theory: [
+    say`A ${term("variable")} is a named storage place for a value. In C++ every variable has a ${term("type")} that is fixed when it is declared.`,
+    say`An ${term("identifier")} is a name chosen by the programmer. It may use letters, digits and _, must not start with a digit, must not be a keyword, and is case-sensitive (${code("age", "identifier")} and ${code("Age", "identifier")} differ).`,
+    say`${term("Initialization")} gives the starting value as part of the declaration. ${term("Assignment")} changes the value later.`,
+  ],
+  example: { code: "int age = 45;\nage = 46;", note: "Line 1 declares and initializes age; line 2 assigns a new value to the same variable." },
+  commonMistakes: [
+    { mistake: say`${code('int age = "45";', "type")} — quotes make text, not a number.`, hint: say`Write the number without quotes: ${code("int age = 45;", "type")}.` },
+    { mistake: say`Declaring the same name twice in one block.`, hint: say`Declare once, then assign: ${code("age = 46;", "identifier")}.` },
+    { mistake: say`Forgetting the semicolon.`, hint: say`Every C++ declaration statement ends with ${code(";", "delimiter")}.` },
+  ],
+  lessonRefs: ["variables", "parts-of-code"],
+  verification: [
+    { source: "int age = 45;", expect: { state: "recognized", quick: "Creates a whole-number variable called age, starting at 45.", roles: { int: "type", age: "identifier", "=": "operator", 45: "literal", ";": "delimiter" }, labels: { int: "Type", age: "Identifier", "=": "Initializer", 45: "Literal", ";": "Terminator" } } },
+    { source: "int age;", expect: { state: "recognized", quick: "Creates a whole-number variable called age, without giving it a starting value yet." } },
+    { source: "std::string name = \"Ana\";", expect: { state: "recognized", quick: "Creates a text variable called name, starting at \"Ana\"." } },
+    { source: "int age =", expect: { state: "incomplete", quick: "The declaration of age is still being written: a starting value is needed after =." } },
+    { source: "int age = 45", expect: { state: "incomplete" } },
+    { source: "int", expect: { state: "incomplete" } },
+    { source: "int age = 1;\nint age = 2;", item: 1, expect: { state: "malformed" } },
+  ],
+};
+
+const assignment = {
+  id: "cpp.assignment",
+  conceptId: "variables.assignment",
+  title: "Assignment",
+  kinds: ["statement"],
+  coverage: {
+    supported: ["age = 46;", "total += price;", "nums[0] = 5;"],
+    limitations: ["Assignments inside larger expressions are not explained separately."],
+  },
+  match(item, ctx) {
+    const sig = ctx.sig(item);
+    const c = new Cursor(sig);
+    const name = c.acceptType("identifier");
+    if (!name) return null;
+    let indexParts = [];
+    if (c.is("[")) {
+      const open = c.next();
+      const index = c.until(["]"]);
+      const close = c.accept("]");
+      indexParts = [part([open, close].filter(Boolean), { role: "delimiter", label: "Index", term: "Square brackets choosing one element of the array" }), ...exprParts(index, ctx)];
+    }
+    const op = c.peek();
+    if (!op || op.type !== "operator" || !/^(=|\+=|-=|\*=|\/=|%=)$/.test(op.text)) return null;
+    c.next();
+    const valueTokens = c.until([";"]);
+    const semi = c.accept(";");
+    if (!c.atEnd()) return null;
+
+    const decl = ctx.lookup(name.text, name.start);
+    const compound = op.text !== "=";
+    const parts = [
+      part(name, {
+        role: "identifier",
+        label: "Identifier",
+        term: decl ? `Names the existing ${decl.kind === "parameter" ? "parameter" : "variable"} ${name.text} (declared on line ${decl.line})` : `Names the variable ${name.text}`,
+      }),
+      ...indexParts,
+      part(op, {
+        role: "operator",
+        label: compound ? OPERATORS[op.text][0] : "Assignment",
+        term: compound ? OPERATORS[op.text][1] : "Assignment operator: replaces the current value with the value on the right",
+      }),
+      ...exprParts(valueTokens, ctx),
+      semi && terminatorPart(semi, "assignment statement"),
+    ];
+    const value = valueTokens.length ? declarationQuickValue(valueTokens, ctx) : null;
+    if (!valueTokens.length) {
+      return {
+        state: "incomplete",
+        parts,
+        quick: say`Assigning to ${ref(name, "identifier")}: write the new value after ${code(op.text, "operator")}.`,
+        whole: say`An unfinished assignment.`,
+        details: [],
+      };
+    }
+    if (!semi) {
+      return {
+        state: "incomplete",
+        parts,
+        quick: say`Almost done: end this assignment with ${code(";", "delimiter")}.`,
+        whole: say`An assignment needs a semicolon at the end.`,
+        details: [],
+        missing: "terminator",
+      };
+    }
+    const target = indexParts.length ? say`an element of ${ref(name, "identifier")}` : ref(name, "identifier");
+    const verbs = { "+=": "Adds", "-=": "Subtracts", "*=": "Multiplies", "/=": "Divides", "%=": "Takes the remainder of" };
+    let quick;
+    if (op.text === "=") {
+      quick = value ? say`Changes ${target} to ${value}.` : say`Changes ${target} to the result of the expression on the right.`;
+    } else if (op.text === "+=" || op.text === "-=") {
+      quick = say`${verbs[op.text]} ${value || "the value on the right"} ${op.text === "+=" ? "to" : "from"} ${target}.`;
+    } else {
+      quick = say`${verbs[op.text]} ${target} by ${value || "the value on the right"} and stores the result in it.`;
+    }
+    const details = [];
+    if (decl) {
+      details.push(say`${ref(name, "identifier")} already exists (declared on line ${decl.line}). This statement does not create a new variable; it replaces the stored value.`);
+    } else {
+      details.push(say`ISeeCode can't see a declaration of ${ref(name, "identifier")} before this line. In C++ a variable must be declared (for example ${code(`int ${name.text};`, "type")}) before it is assigned.`);
+    }
+    if (compound) details.push(say`${code(`${name.text} ${op.text} x`, "identifier")} is shorthand for ${code(`${name.text} = ${name.text} ${op.text[0]} x`, "identifier")}.`);
+    return {
+      state: decl || indexParts.length ? "recognized" : "recognized",
+      parts,
+      quick,
+      whole: say`The whole statement is an ${term("assignment")}: the right side is worked out, then stored in ${target}.`,
+      details,
+    };
+  },
+  theory: [
+    say`${term("Assignment")} stores a new value in a variable that already exists. The old value is replaced.`,
+    say`The right side is evaluated first, so ${code("count = count + 1;", "identifier")} reads the old value, adds 1 and stores the result.`,
+    say`${code("=", "operator")} assigns. ${code("==", "operator")} compares two values.`,
+  ],
+  example: { code: "int score = 0;\nscore = 10;\nscore += 5;", note: "score ends as 15: assigned 10, then 5 is added." },
+  commonMistakes: [
+    { mistake: say`Repeating the type: ${code("int score = 10;", "type")} again.`, hint: say`That declares a new variable. Assign with ${code("score = 10;", "identifier")}.` },
+    { mistake: say`Writing ${code("10 = score;", "literal")}.`, hint: say`The variable being changed goes on the left.` },
+  ],
+  lessonRefs: ["assignment", "variables"],
+  verification: [
+    { source: "int age = 45;\nage = 46;", item: 1, expect: { state: "recognized", quick: "Changes age to 46.", labels: { age: "Identifier", "=": "Assignment" } } },
+    { source: "int total = 0;\ntotal += 5;", item: 1, expect: { state: "recognized", quick: "Adds 5 to total." } },
+    { source: "age =", expect: { state: "incomplete" } },
+  ],
+};
+
+const incrementStatement = {
+  id: "cpp.increment",
+  conceptId: "variables.assignment",
+  title: "Increment or decrement",
+  kinds: ["statement"],
+  coverage: { supported: ["i++;", "++i;", "i--;"], limitations: [] },
+  match(item, ctx) {
+    const sig = ctx.sig(item);
+    const withoutSemi = lastIsSemicolon(sig) ? sig.slice(0, -1) : sig;
+    if (withoutSemi.length !== 2) return null;
+    const [a, b] = withoutSemi;
+    const op = a.type === "operator" && (a.text === "++" || a.text === "--") ? a : b.type === "operator" && (b.text === "++" || b.text === "--") ? b : null;
+    const name = op === a ? b : a;
+    if (!op || name.type !== "identifier") return null;
+    const semi = lastIsSemicolon(sig) ? sig[sig.length - 1] : null;
+    const parts = [
+      part(name, { role: "identifier", label: "Identifier", term: `Names the variable ${name.text}` }),
+      part(op, { role: "operator", label: OPERATORS[op.text][0], term: OPERATORS[op.text][1] }),
+      semi && terminatorPart(semi, "statement"),
+    ];
+    return {
+      state: semi ? "recognized" : "incomplete",
+      parts,
+      quick: semi
+        ? say`${op.text === "++" ? "Adds 1 to" : "Subtracts 1 from"} ${ref(name, "identifier")}.`
+        : say`End this statement with ${code(";", "delimiter")}.`,
+      whole: say`An ${op.text === "++" ? "increment" : "decrement"} statement: shorthand for ${code(`${name.text} = ${name.text} ${op.text[0]} 1;`, "identifier")}.`,
+      details: [],
+    };
+  },
+  theory: [say`${code("i++", "identifier")} and ${code("++i", "identifier")} both add 1. They differ only when used inside a larger expression.`],
+  example: { code: "int lives = 3;\nlives--;", note: "lives becomes 2." },
+  commonMistakes: [],
+  lessonRefs: ["assignment"],
+  verification: [{ source: "int i = 0;\ni++;", item: 1, expect: { state: "recognized", quick: "Adds 1 to i." } }],
+};
+
+function streamStatement(item, ctx, streamName, opText) {
+  const sig = ctx.sig(item);
+  const c = new Cursor(sig);
+  const streamTokens = [];
+  if (c.is("std") && c.is("::", 1)) streamTokens.push(c.next(), c.next());
+  if (!c.is(streamName)) return null;
+  streamTokens.push(c.next());
+  return { c, streamTokens, sig };
+}
+
+const output = {
+  id: "cpp.output",
+  conceptId: "output",
+  title: "Output with cout",
+  kinds: ["statement"],
+  coverage: {
+    supported: ['cout << "Hi";', "cout << age << endl;", 'std::cout << "Total: " << total << "\\n";'],
+    limitations: ["Formatting manipulators other than endl are named but not taught."],
+  },
+  match(item, ctx) {
+    const start = streamStatement(item, ctx, "cout", "<<");
+    if (!start) return null;
+    const { c, streamTokens } = start;
+    const parts = [
+      part(streamTokens, { role: "identifier", label: "Output stream", term: "std::cout, the standard output stream (usually the screen)" }),
+    ];
+    const values = [];
+    while (c.is("<<")) {
+      const op = c.next();
+      parts.push(part(op, { role: "operator", label: "Insertion", term: "Stream insertion operator: sends the value on its right to the stream" }));
+      const valueTokens = [];
+      let depth = 0;
+      while (!c.atEnd() && !(depth === 0 && (c.is("<<") || c.is(";")))) {
+        const token = c.next();
+        if (token.type === "punctuation" && "([".includes(token.text)) depth += 1;
+        if (token.type === "punctuation" && ")]".includes(token.text)) depth -= 1;
+        valueTokens.push(token);
+      }
+      values.push({ op, tokens: valueTokens });
+      if (valueTokens.length === 1 && valueTokens[0].text === "endl") {
+        parts.push(part(valueTokens[0], { role: "identifier", label: "End line", term: "std::endl: ends the line and flushes the output" }));
+      } else if (valueTokens.length === 1 && valueTokens[0].type === "string") {
+        parts.push(part(valueTokens[0], { role: "literal", label: "Text", term: "String literal: this text is printed exactly (without the quotes)" }));
+      } else {
+        parts.push(...exprParts(valueTokens, ctx));
+      }
+    }
+    const semi = c.accept(";");
+    if (semi) parts.push(terminatorPart(semi, "output statement"));
+    if (!c.atEnd()) return null;
+
+    if (!values.length || values.some((v) => !v.tokens.length)) {
+      return {
+        state: "incomplete",
+        parts,
+        quick: say`Printing with ${code("cout", "identifier")}: after ${code("<<", "operator")}, write what to print.`,
+        whole: say`An unfinished output statement.`,
+        details: [],
+      };
+    }
+    if (!semi) {
+      return {
+        state: "incomplete",
+        parts,
+        quick: say`Almost done: end this output statement with ${code(";", "delimiter")}.`,
+        whole: say`An output statement needs a semicolon at the end.`,
+        details: [],
+        missing: "terminator",
+      };
+    }
+
+    const described = values.map(({ tokens }) => {
+      if (tokens.length === 1 && tokens[0].text === "endl") return { endl: true };
+      if (tokens.length === 1 && tokens[0].type === "string") {
+        const raw = tokens[0].text;
+        if (raw === '"\\n"') return { endl: true, newline: true };
+        if (raw.endsWith('\\n"')) return { seg: code(raw, "literal", tokens[0].index), endl: true };
+        return { seg: code(raw, "literal", tokens[0].index) };
+      }
+      if (tokens.length === 1 && tokens[0].type === "identifier") {
+        return { seg: say`the value of ${ref(tokens[0], "identifier")}` };
+      }
+      const short = shorten(textOf(tokens, ctx.source), 24);
+      return { seg: short ? say`the result of ${code(short, null, tokens[0].index)}` : say`the result of an expression` };
+    });
+    const printed = described.filter((d) => d.seg).map((d) => d.seg);
+    const endsLine = Boolean(described.length && described[described.length - 1].endl);
+    let quick;
+    if (!printed.length) quick = say`Moves the output to a new line.`;
+    else if (printed.length <= 3) quick = say`Prints ${list(printed)}${endsLine ? ", then moves to a new line" : ""}.`;
+    else quick = say`Prints ${printed.length} values one after another${endsLine ? ", then moves to a new line" : ""}.`;
+
+    return {
+      state: "recognized",
+      parts,
+      quick,
+      whole: say`An ${term("output statement")}: each ${code("<<", "operator")} sends the next value to ${code("cout", "identifier")}, in order from left to right.`,
+      details: [
+        say`Here ${code("<<", "operator")} is the ${term("stream insertion operator")}. With numbers outside a stream it would mean a bit shift, so its meaning depends on context.`,
+        say`ISeeCode explains what this statement does; it has not run the program, so it does not show the printed values.`,
+      ],
+    };
+  },
+  theory: [
+    say`${code("cout", "identifier")} (from ${code("<iostream>", "literal")}) is the standard output stream. ${code("<<", "operator")} inserts values into it.`,
+    say`Text in double quotes is printed exactly. A variable name prints the value stored in it when the line runs.`,
+    say`${code("endl", "identifier")} or ${code('"\\n"', "literal")} moves to a new line.`,
+  ],
+  example: { code: 'int age = 45;\ncout << "Age: " << age << endl;', note: "When run, this prints Age: 45 (documented expectation, not executed here)." },
+  commonMistakes: [
+    { mistake: say`Using ${code(">>", "operator")} with cout.`, hint: say`Output uses ${code("<<", "operator")}; input with cin uses ${code(">>", "operator")}.` },
+    { mistake: say`Putting a variable in quotes: ${code('cout << "age";', "literal")}.`, hint: say`That prints the word age, not the value.` },
+  ],
+  lessonRefs: ["parts-of-code", "operators"],
+  verification: [
+    { source: 'cout << "Hello, world!" << endl;', expect: { state: "recognized", quick: "Prints \"Hello, world!\", then moves to a new line.", labels: { cout: "Output stream", "<<": "Insertion" } } },
+    { source: "int age = 1;\nstd::cout << age;", item: 1, expect: { state: "recognized", quick: "Prints the value of age." } },
+    { source: "cout <<", expect: { state: "incomplete" } },
+  ],
+};
+
+const input = {
+  id: "cpp.input",
+  conceptId: "input",
+  title: "Input with cin",
+  kinds: ["statement"],
+  coverage: { supported: ["cin >> age;", "cin >> a >> b;"], limitations: ["getline is not explained yet."] },
+  match(item, ctx) {
+    const start = streamStatement(item, ctx, "cin", ">>");
+    if (!start) return null;
+    const { c, streamTokens } = start;
+    const parts = [part(streamTokens, { role: "identifier", label: "Input stream", term: "std::cin, the standard input stream (usually the keyboard)" })];
+    const targets = [];
+    while (c.is(">>")) {
+      const op = c.next();
+      parts.push(part(op, { role: "operator", label: "Extraction", term: "Stream extraction operator: reads a value from the stream into the variable on its right" }));
+      const target = c.acceptType("identifier");
+      if (target) {
+        targets.push(target);
+        const decl = ctx.lookup(target.text, target.start);
+        parts.push(part(target, { role: "identifier", label: "Identifier", term: decl ? `Variable ${target.text} (declared on line ${decl.line}) receives the value` : `Variable ${target.text} receives the value` }));
+      }
+    }
+    const semi = c.accept(";");
+    if (semi) parts.push(terminatorPart(semi, "input statement"));
+    if (!c.atEnd()) return null;
+    if (!targets.length || !semi) {
+      return {
+        state: "incomplete",
+        parts,
+        quick: targets.length
+          ? say`Almost done: end this input statement with ${code(";", "delimiter")}.`
+          : say`Reading input with ${code("cin", "identifier")}: after ${code(">>", "operator")}, name the variable that will store the value.`,
+        whole: say`An unfinished input statement.`,
+        details: [],
+      };
+    }
+    return {
+      state: "recognized",
+      parts,
+      quick: say`Waits for the user to type ${targets.length === 1 ? "a value" : `${targets.length} values`} and stores ${targets.length === 1 ? "it" : "them"} in ${list(targets.map((t) => ref(t, "identifier")))}.`,
+      whole: say`An ${term("input statement")}: ${code(">>", "operator")} extracts a value from ${code("cin", "identifier")} into each variable, left to right.`,
+      details: [say`The variable must already be declared. Its type decides how the typed text is read (for example, ${code("int", "type")} reads a whole number).`],
+    };
+  },
+  theory: [say`${code("cin", "identifier")} reads what the user types. ${code(">>", "operator")} points from the stream into the variable.`],
+  example: { code: "int age;\ncin >> age;", note: "The program pauses until the user types a number." },
+  commonMistakes: [{ mistake: say`Using ${code("<<", "operator")} with cin.`, hint: say`Input uses ${code(">>", "operator")}.` }],
+  lessonRefs: ["operators"],
+  verification: [{ source: "int age;\ncin >> age;", item: 1, expect: { state: "recognized", quick: "Waits for the user to type a value and stores it in age." } }],
+};
+
+function conditionHeader(item, ctx, keywordTexts) {
+  const sig = ctx.sig(item);
+  const c = new Cursor(sig);
+  const keywords = [];
+  for (const text of keywordTexts) {
+    const token = c.accept(text);
+    if (!token) return null;
+    keywords.push(token);
+  }
+  const open = c.accept("(");
+  const cond = open ? c.until([")"]) : [];
+  const close = open ? c.accept(")") : null;
+  const brace = c.accept("{");
+  return { keywords, open, cond, close, brace, rest: c.rest(), sig };
+}
+
+function conditionSummary(cond, ctx) {
+  const short = shorten(textOf(cond, ctx.source), 40);
+  return short ? code(short, null, cond[0].index) : say`the condition`;
+}
+
+function makeConditional({ id, title, keywordTexts, conceptId, quick, whole, detailsFor, theory, example, mistakes, verification }) {
+  return {
+    id,
+    conceptId,
+    title,
+    kinds: ["header", "statement"],
+    coverage: { supported: [`${keywordTexts.join(" ")} (condition) {`], limitations: ["Bodies without braces are only partly explained."] },
+    match(item, ctx) {
+      const h = conditionHeader(item, ctx, keywordTexts);
+      if (!h) return null;
+      if (keywordTexts[0] === "else" && keywordTexts.length === 1 && h.keywords.length === 1 && ctx.sig(item)[1]?.text === "if") return null;
+      const parts = h.keywords.map((k) => part(k, { role: "keyword", label: "Keyword", term: `Keyword ${k.text}` }));
+      if (h.open) parts.push(part([h.open, h.close].filter(Boolean), { role: "delimiter", label: "Condition", term: "Parentheses around the condition" }));
+      parts.push(...exprParts(h.cond, ctx));
+      if (h.brace) parts.push(part(h.brace, { role: "delimiter", label: "Block starts", term: "Opening brace: the block that depends on this line starts here" }));
+      const needsCondition = keywordTexts[keywordTexts.length - 1] !== "else";
+      if (needsCondition && (!h.open || !h.cond.length || !h.close)) {
+        return {
+          state: "incomplete",
+          parts,
+          quick: say`Write the condition in parentheses after ${code(keywordTexts.join(" "), "keyword")}, for example ${code(`${keywordTexts.join(" ")} (age >= 18)`, "keyword")}.`,
+          whole: say`An unfinished ${title.toLowerCase()}.`,
+          details: [],
+        };
+      }
+      if (item.kind !== "header") {
+        if (h.brace) return null;
+        return {
+          state: item.terminated ? "recognized" : "incomplete",
+          parts,
+          quick: item.terminated
+            ? say`${quick(h, ctx)} (The body here is a single statement without braces.)`
+            : say`Add ${code("{", "delimiter")} to start the block that runs ${needsCondition ? "when the condition is true" : "otherwise"}.`,
+          whole: whole(h, ctx, item),
+          details: [],
+          coverageNote: item.terminated,
+        };
+      }
+      const closeItem = item.closeItem !== null && item.closeItem !== undefined ? ctx.item(item.closeItem) : null;
+      return {
+        state: "recognized",
+        parts,
+        quick: quick(h, ctx),
+        whole: whole(h, ctx, item),
+        details: [
+          ...(detailsFor ? detailsFor(h, ctx) : []),
+          closeItem
+            ? say`Its block runs from this ${code("{", "delimiter")} to the matching ${code("}", "delimiter")} on line ${closeItem.startLine}.`
+            : say`The matching ${code("}", "delimiter")} has not been written yet.`,
+        ],
+        block: { kind: id, title },
+      };
+    },
+    theory,
+    example,
+    commonMistakes: mistakes,
+    lessonRefs: ["conditions"],
+    verification,
+  };
+}
+
+const conditionMistakes = [
+  { mistake: say`${code("if (age = 18)", "keyword")} uses assignment.`, hint: say`Compare with ${code("==", "operator")}: ${code("if (age == 18)", "keyword")}.` },
+  { mistake: say`A semicolon after the condition: ${code("if (x > 0);", "keyword")}.`, hint: say`That ends the if with an empty statement, so the block below always runs.` },
+];
+
+const ifStatement = makeConditional({
+  id: "cpp.if",
+  title: "if statement",
+  conceptId: "conditions",
+  keywordTexts: ["if"],
+  quick: (h, ctx) => say`Checks whether ${conditionSummary(h.cond, ctx)} is true. If it is, the block below runs.`,
+  whole: () => say`An ${term("if statement")}: a ${term("condition")} in parentheses, then a ${term("body")} that runs only when the condition is true.`,
+  detailsFor: () => [say`The condition is an expression that is either true or false. Comparison operators such as ${code(">=", "operator")} produce true or false.`],
+  theory: [
+    say`An ${term("if statement")} chooses whether to run its body. The ${term("condition")} is worked out each time the line is reached.`,
+    say`Add ${code("else", "keyword")} after the closing brace for what to do when the condition is false.`,
+  ],
+  example: { code: "if (age >= 18) {\n    cout << \"Adult\";\n}", note: "The output line runs only when age is 18 or more." },
+  mistakes: conditionMistakes,
+  verification: [
+    { source: "int age = 20;\nif (age >= 18) {\n}", item: 1, expect: { state: "recognized", quick: "Checks whether age >= 18 is true. If it is, the block below runs.", labels: { if: "Keyword", ">=": "At least" } } },
+    { source: "if (", expect: { state: "incomplete" } },
+  ],
+});
+
+const elseIfStatement = makeConditional({
+  id: "cpp.else-if",
+  title: "else if",
+  conceptId: "conditions",
+  keywordTexts: ["else", "if"],
+  quick: (h, ctx) => say`If the earlier conditions were false, checks ${conditionSummary(h.cond, ctx)}; when it is true, the block below runs.`,
+  whole: () => say`An ${term("else if")} branch: tried only when every condition before it in the chain was false.`,
+  theory: [say`A chain of ${code("if", "keyword")} / ${code("else if", "keyword")} / ${code("else", "keyword")} runs at most one branch: the first whose condition is true.`],
+  example: { code: "if (score >= 90) {\n} else if (score >= 50) {\n} else {\n}", note: "Only one of the three blocks runs." },
+  mistakes: conditionMistakes,
+  verification: [{ source: "if (x > 1) {\n} else if (x > 0) {\n}", item: 2, expect: { state: "recognized" } }],
+});
+
+const elseStatement = makeConditional({
+  id: "cpp.else",
+  title: "else",
+  conceptId: "conditions",
+  keywordTexts: ["else"],
+  quick: () => say`Runs the block below when the condition of the ${code("if", "keyword")} before it was false.`,
+  whole: () => say`An ${term("else")} branch: the fallback for the preceding if.`,
+  theory: [say`${code("else", "keyword")} has no condition of its own. It belongs to the nearest ${code("if", "keyword")} before it.`],
+  example: { code: "if (age >= 18) {\n    cout << \"Adult\";\n} else {\n    cout << \"Minor\";\n}", note: "Exactly one of the two messages is printed." },
+  mistakes: [{ mistake: say`Giving else a condition: ${code("else (x > 0)", "keyword")}.`, hint: say`Use ${code("else if (x > 0)", "keyword")} instead.` }],
+  verification: [{ source: "if (x) {\n} else {\n}", item: 2, expect: { state: "recognized", quick: "Runs the block below when the condition of the if before it was false." } }],
+});
+
+const whileLoop = makeConditional({
+  id: "cpp.while",
+  title: "while loop",
+  conceptId: "loops",
+  keywordTexts: ["while"],
+  quick: (h, ctx) => say`Repeats the block below while ${conditionSummary(h.cond, ctx)} stays true.`,
+  whole: () => say`A ${term("while loop")}: the condition is checked before every repetition (iteration).`,
+  detailsFor: () => [say`Something inside the loop should eventually make the condition false; otherwise the loop never ends.`],
+  theory: [
+    say`A ${term("loop")} repeats statements. Each repetition is an ${term("iteration")}.`,
+    say`A ${code("while", "keyword")} loop checks its condition first, so the body may run zero times.`,
+  ],
+  example: { code: "int i = 0;\nwhile (i < 3) {\n    i++;\n}", note: "The body runs three times; then i < 3 is false." },
+  mistakes: [{ mistake: say`Forgetting to change the variable in the condition.`, hint: say`Without ${code("i++;", "identifier")} the condition stays true forever.` }],
+  verification: [{ source: "int i = 0;\nwhile (i < 3) {\n}", item: 1, expect: { state: "recognized", quick: "Repeats the block below while i < 3 stays true." } }],
+});
+whileLoop.lessonRefs = ["loops"];
+
+const forLoop = {
+  id: "cpp.for",
+  conceptId: "loops",
+  title: "for loop",
+  kinds: ["header", "statement"],
+  coverage: {
+    supported: ["for (int i = 0; i < 5; i++) {"],
+    limitations: ["Range-based for (for (int x : nums)) is recognised but explained briefly."],
+  },
+  match(item, ctx) {
+    const sig = ctx.sig(item);
+    const c = new Cursor(sig);
+    const forTok = c.accept("for");
+    if (!forTok) return null;
+    const open = c.accept("(");
+    const inner = open ? c.until([")"]) : [];
+    const close = open ? c.accept(")") : null;
+    const brace = c.accept("{");
+    const parts = [part(forTok, { role: "keyword", label: "Keyword", term: "Keyword for: starts a counting loop" })];
+    if (open) parts.push(part([open, close].filter(Boolean), { role: "delimiter", label: "Loop header", term: "Parentheses holding the three parts of the loop header" }));
+    if (brace) parts.push(part(brace, { role: "delimiter", label: "Body starts", term: "Opening brace: the loop body starts here" }));
+
+    const colon = inner.find((t) => t.text === ":");
+    if (colon && !inner.some((t) => t.text === ";")) {
+      const before = inner.slice(0, inner.indexOf(colon));
+      const after = inner.slice(inner.indexOf(colon) + 1);
+      const name = before[before.length - 1];
+      parts.push(part(colon, { role: "operator", label: "In", term: "In a range-based for, : means “each element of”" }));
+      parts.push(...exprParts(after, ctx));
+      if (name) parts.push(part(name, { role: "identifier", label: "Loop variable", term: "Holds each element in turn" }));
+      return {
+        state: close && brace ? "recognized" : "incomplete",
+        parts,
+        quick: say`Repeats the block below once for each element of ${refTokens(after, "identifier", ctx.source)}, storing it in ${name ? ref(name, "identifier") : "the loop variable"}.`,
+        whole: say`A ${term("range-based for loop")}.`,
+        details: [],
+        coverageNote: true,
+      };
+    }
+
+    const sections = [];
+    let currentSection = [];
+    const semis = [];
+    for (const token of inner) {
+      if (token.text === ";" && token.type === "punctuation") {
+        sections.push(currentSection);
+        semis.push(token);
+        currentSection = [];
+      } else {
+        currentSection.push(token);
+      }
+    }
+    sections.push(currentSection);
+    const [init = [], cond = [], update = []] = sections;
+    semis.forEach((semi, index) =>
+      parts.push(part(semi, { role: "delimiter", label: "Separator", term: index === 0 ? "Semicolon separating the initialization from the condition (it does not end a line here)" : "Semicolon separating the condition from the update" }))
+    );
+
+    // The initialization usually declares the loop counter.
+    const ic = new Cursor(init);
+    const type = parseType(ic);
+    const counter = type ? ic.acceptType("identifier") : null;
+    if (type && counter) {
+      parts.push(...typeParts(type));
+      parts.push(part(counter, { role: "identifier", label: "Loop counter", term: "Identifier naming the loop variable" }));
+      const eq = ic.accept("=");
+      if (eq) parts.push(part(eq, { role: "operator", label: "Initializer", term: "Gives the loop counter its starting value" }));
+      parts.push(...exprParts(ic.rest(), ctx));
+      const closeItem = item.closeItem !== null && item.closeItem !== undefined ? ctx.item(item.closeItem) : null;
+      ctx.declare({ name: counter.text, kind: "variable", type: type.text, line: item.startLine, offset: counter.start, scopeEnd: closeItem ? closeItem.end : null, parent: item.id });
+    } else {
+      parts.push(...exprParts(init, ctx));
+    }
+    parts.push(...exprParts(cond, ctx), ...exprParts(update, ctx));
+
+    if (!close || semis.length < 2 || !brace) {
+      return {
+        state: "incomplete",
+        parts,
+        quick: semis.length < 2
+          ? say`A for loop header has three parts separated by ${code(";", "delimiter")}: start; condition; update.`
+          : say`Close the header with ${code(")", "delimiter")} and start the body with ${code("{", "delimiter")}.`,
+        whole: say`An unfinished for loop.`,
+        details: [],
+      };
+    }
+
+    const condText = cond.length ? conditionSummary(cond, ctx) : say`(no condition: loops forever)`;
+    const closeItem = item.closeItem !== null && item.closeItem !== undefined ? ctx.item(item.closeItem) : null;
+    return {
+      state: "recognized",
+      parts,
+      quick: counter
+        ? say`Repeats the block below, starting ${ref(counter, "identifier")} at ${refTokens(init.slice(init.findIndex((t) => t.text === "=") + 1), "literal", ctx.source)}, while ${condText} is true, running ${refTokens(update, null, ctx.source)} after each repetition.`
+        : say`Repeats the block below while ${condText} is true.`,
+      whole: say`A ${term("for loop")}: ${term("initialization")}; ${term("condition")}; ${term("update")} — then the body.`,
+      details: [
+        say`Order: the initialization runs once; then the condition is checked; if true, the body runs, then the update; then the condition is checked again.`,
+        say`The two semicolons inside the parentheses are separators between the three parts; they do not end statements.`,
+        closeItem ? say`The loop body ends at the ${code("}", "delimiter")} on line ${closeItem.startLine}.` : say`The matching ${code("}", "delimiter")} has not been written yet.`,
+      ],
+      block: { kind: "cpp.for", title: "for loop" },
+    };
+  },
+  theory: [
+    say`A ${code("for", "keyword")} loop keeps its counter's start, test and step together in one header.`,
+    say`${code("for (int i = 0; i < 3; i++)", "keyword")} runs its body with i equal to 0, 1 and 2.`,
+  ],
+  example: { code: "for (int i = 0; i < 3; i++) {\n    cout << i << endl;\n}", note: "Prints 0, 1 and 2 on separate lines (documented expectation)." },
+  commonMistakes: [
+    { mistake: say`Using commas instead of semicolons in the header.`, hint: say`The three parts are separated by ${code(";", "delimiter")}.` },
+    { mistake: say`${code("i <= 3", "operator")} when you meant three repetitions starting at 0.`, hint: say`That runs four times (0, 1, 2, 3).` },
+  ],
+  lessonRefs: ["loops"],
+  verification: [
+    { source: "for (int i = 0; i < 3; i++) {\n}", expect: { state: "recognized", quick: "Repeats the block below, starting i at 0, while i < 3 is true, running i++ after each repetition." } },
+    { source: "for (int i = 0", expect: { state: "incomplete" } },
+  ],
+};
+
+const returnStatement = {
+  id: "cpp.return",
+  conceptId: "functions",
+  title: "return statement",
+  kinds: ["statement"],
+  coverage: { supported: ["return 0;", "return a + b;", "return;"], limitations: [] },
+  match(item, ctx) {
+    const sig = ctx.sig(item);
+    const c = new Cursor(sig);
+    const ret = c.accept("return");
+    if (!ret) return null;
+    const value = c.until([";"]);
+    const semi = c.accept(";");
+    const fn = functionOfItem(item, ctx);
+    const parts = [
+      part(ret, { role: "keyword", label: "Keyword", term: "Keyword return: ends the function and hands back a value" }),
+      ...exprParts(value, ctx),
+      semi && terminatorPart(semi, "return statement"),
+    ];
+    if (!semi) {
+      return { state: "incomplete", parts, quick: say`End the return statement with ${code(";", "delimiter")}.`, whole: say`An unfinished return statement.`, details: [] };
+    }
+    const valueText = value.length ? shorten(textOf(value, ctx.source)) : null;
+    let quick;
+    if (fn && fn.isMain && valueText === "0") quick = say`Ends ${code("main", "identifier")} and reports that the program finished successfully (${code("0", "literal", value[0].index)}).`;
+    else if (!value.length) quick = say`Ends the function here without returning a value.`;
+    else quick = say`Ends ${fn ? say`the function ${code(fn.name, "identifier")}` : "the function"} and gives back ${valueText ? code(valueText, value.length === 1 && value[0].type === "number" ? "literal" : null, value[0].index) : "the value of the expression"} to the caller.`;
+    return {
+      state: "recognized",
+      parts,
+      quick,
+      whole: say`A ${term("return statement")}: the function stops here and its ${term("return value")} goes back to where it was called.`,
+      details: fn && fn.returnType === "void" && value.length ? [say`${code(fn.name, "identifier")} is declared ${code("void", "type")}, so it should not return a value.`] : [],
+    };
+  },
+  theory: [say`${code("return", "keyword")} ends a function immediately. Statements after it in the same block do not run.`],
+  example: { code: "int square(int n) {\n    return n * n;\n}", note: "square(4) evaluates to 16." },
+  commonMistakes: [{ mistake: say`Returning a value from a ${code("void", "type")} function.`, hint: say`Either change the return type or remove the value.` }],
+  lessonRefs: ["functions"],
+  verification: [{ source: "int main() {\n    return 0;\n}", item: 1, expect: { state: "recognized", quick: "Ends main and reports that the program finished successfully (0)." } }],
+};
+
+const callStatement = {
+  id: "cpp.call",
+  conceptId: "functions.call",
+  title: "Function call",
+  kinds: ["statement"],
+  coverage: { supported: ["greet();", "greet(\"Sam\");", "add(2, 3);"], limitations: ["Calls on objects (obj.method()) are explained briefly."] },
+  match(item, ctx) {
+    const sig = ctx.sig(item);
+    const c = new Cursor(sig);
+    const name = c.acceptType("identifier");
+    if (!name || !c.is("(")) return null;
+    const open = c.next();
+    const args = c.until([")"]);
+    const close = c.accept(")");
+    const semi = c.accept(";");
+    if (!c.atEnd()) return null;
+    const fn = ctx.lookupFunction(name.text);
+    const argGroups = splitTopLevel(args);
+    const parts = [
+      part(name, { role: "identifier", label: "Function name", term: fn ? `Calls ${name.text} (defined on line ${fn.line})` : `Calls a function named ${name.text}` }),
+      part([open, close].filter(Boolean), { role: "delimiter", label: "Arguments", term: "Parentheses holding the arguments" }),
+      ...exprParts(args, ctx).map((p) => (p.role === "literal" || p.role === "identifier") && argGroups.some((g) => g.length === 1 && g[0].index === p.tokens[0]) ? { ...p, label: "Argument" } : p),
+      semi && terminatorPart(semi, "call statement"),
+    ];
+    if (!close || !semi) {
+      return { state: "incomplete", parts, quick: close ? say`End the call with ${code(";", "delimiter")}.` : say`Close the argument list with ${code(")", "delimiter")}.`, whole: say`An unfinished function call.`, details: [] };
+    }
+    const argSegs = argGroups.map((g) => refTokens(g, g.length === 1 && g[0].type !== "identifier" ? "literal" : "identifier", ctx.source));
+    return {
+      state: "recognized",
+      parts,
+      quick: argGroups.length
+        ? say`Calls ${ref(name, "identifier")}, passing ${list(argSegs)} as ${argGroups.length === 1 ? "the argument" : "arguments"}.`
+        : say`Calls the function ${ref(name, "identifier")}.`,
+      whole: say`A ${term("function call")}: the program runs the body of ${ref(name, "identifier")}, then continues with the next statement.`,
+      details: [
+        fn
+          ? say`${ref(name, "identifier")} is defined on line ${fn.line}${fn.params.length ? say` with parameters ${list(fn.params.map((p) => code(p, "identifier")))}` : ""}. Each ${term("argument")} gives its value to the matching ${term("parameter")}.`
+          : say`ISeeCode can't see a definition of ${ref(name, "identifier")} in this code. It may come from a library, or still need to be written.`,
+      ],
+    };
+  },
+  theory: [say`A ${term("call")} runs a function. ${term("Arguments")} in the parentheses are copied into the function's ${term("parameters")}.`],
+  example: { code: "void greet(std::string name) {\n    std::cout << \"Hi \" << name;\n}\n\nint main() {\n    greet(\"Sam\");\n}", note: "\"Sam\" is the argument; name is the parameter." },
+  commonMistakes: [{ mistake: say`Forgetting the parentheses: ${code("greet;", "identifier")}.`, hint: say`Without ${code("()", "delimiter")} the function is not called.` }],
+  lessonRefs: ["functions"],
+  verification: [{ source: "void greet() {\n}\ngreet();", item: 2, expect: { state: "recognized", quick: "Calls the function greet." } }],
+};
+
+const blockClose = {
+  id: "cpp.block-close",
+  conceptId: "blocks",
+  title: "Closing brace",
+  kinds: ["close"],
+  coverage: { supported: ["}"], limitations: [] },
+  match(item, ctx) {
+    const brace = ctx.sig(item)[0];
+    const header = item.opens !== null && item.opens !== undefined ? ctx.item(item.opens) : null;
+    const headerMatch = header ? ctx.matchOf(header.id) : null;
+    let what;
+    if (headerMatch && headerMatch.fn) what = headerMatch.fn.isMain ? say`the ${code("main", "identifier")} function` : say`the function ${code(headerMatch.fn.name, "identifier")}`;
+    else if (headerMatch && headerMatch.block) what = say`the ${headerMatch.block.title}`;
+    else what = say`the block`;
+    const parts = [part(brace, { role: "delimiter", label: "Block ends", term: header ? `Closing brace matching the { on line ${header.startLine}` : "Closing brace" })];
+    if (!header) return null;
+    const semi = item.endsStatement ? ctx.sig(item)[1] : null;
+    if (semi) parts.push(terminatorPart(semi, `statement that starts on line ${header.startLine}`));
+    return {
+      state: "recognized",
+      parts,
+      quick: say`Closes the body of ${what} that starts on line ${header.startLine}.`,
+      whole: say`A closing brace ends a ${term("block")}. Statements after it are outside that block.`,
+      details: headerMatch && headerMatch.fn && headerMatch.fn.isMain ? [say`When ${code("main", "identifier")} reaches this brace, the program ends.`] : [],
+    };
+  },
+  theory: [say`Braces come in pairs. Indenting the lines between them makes the pairs easy to see.`],
+  example: { code: "if (x > 0) {\n    x--;\n}", note: "The } closes the if block." },
+  commonMistakes: [{ mistake: say`A missing or extra ${code("}", "delimiter")}.`, hint: say`Each ${code("{", "delimiter")} needs exactly one matching ${code("}", "delimiter")}.` }],
+  lessonRefs: ["code-structure"],
+  verification: [{ source: "int main() {\n}", item: 1, expect: { state: "recognized", quick: "Closes the body of the main function that starts on line 1." } }],
+};
+
+const FOREIGN_SIGNS = [
+  { pattern: /^\s*(def|elif)\b|:\s*$/, hint: "Python" },
+  { pattern: /\bconsole\.log\b|^\s*(let|const)\s+\w+\s*=/, hint: "JavaScript" },
+  { pattern: /\bConsole\.Write(Line)?\b/, hint: "C#" },
+  { pattern: /^\s*print\s*\(.*\)\s*$/, hint: "Python" },
+];
+
+export const cppCatalogue = {
+  version: CATALOGUE_VERSION,
+  entries: [
+    comment,
+    include,
+    usingNamespace,
+    functionDefinition,
+    ifStatement,
+    elseIfStatement,
+    elseStatement,
+    whileLoop,
+    forLoop,
+    returnStatement,
+    output,
+    input,
+    incrementStatement,
+    callStatement,
+    variableDeclaration,
+    assignment,
+    blockClose,
+  ],
+  foreignHint(item, ctx) {
+    const text = ctx.text(item);
+    const sign = FOREIGN_SIGNS.find((s) => s.pattern.test(text));
+    if (!sign) return null;
+    return say`This doesn't look like C++ (it resembles ${sign.hint}). ISeeCode explains code only in the language you select, so it can't explain this line as C++.`;
+  },
+};

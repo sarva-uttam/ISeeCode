@@ -121,7 +121,7 @@ function unsupportedResult(language, item, ctx) {
     guidance: [],
     // An unfinished construct that no entry recognises yet: shown as "still
     // being written" while it is the line being edited.
-    pending: item.terminated ? null : say`This is still being written. ISeeCode will explain it once it recognises the ${language.label} statement.`,
+    pending: item.terminated || looksForeign ? null : say`This is still being written. ISeeCode will explain it once it recognises the ${language.label} statement.`,
   };
 }
 

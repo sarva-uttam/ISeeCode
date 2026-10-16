@@ -1,0 +1,230 @@
+/* Live view */
+.live-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.4rem;
+}
+
+.live-lines {
+  font-weight: 700;
+  color: var(--accent-strong);
+}
+
+.live-title {
+  font-size: 1.05rem;
+}
+
+.live-code,
+.walk-code,
+.example-code {
+  margin: 0 0 0.6rem;
+  padding: 0.6rem 0.75rem;
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 0.95rem;
+  line-height: 1.55;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.live-code .tok.is-current {
+  box-shadow: inset 0 -2px 0 var(--accent-strong);
+}
+
+.live-meaning {
+  font-size: 1.08rem;
+  line-height: 1.55;
+}
+
+.live-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.components {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  list-style: none;
+  margin: 0.4rem 0 0.5rem;
+  padding: 0;
+}
+
+.component {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  padding: 0.25rem 0.55rem;
+  min-height: 2.25rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.85rem;
+}
+
+.component code {
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.component-label {
+  color: var(--text-soft);
+}
+
+.component:hover,
+.component.is-selected {
+  border-color: var(--accent-strong);
+  background: var(--accent-soft);
+}
+
+.component.is-selected {
+  box-shadow: inset 0 0 0 1px var(--accent-strong);
+}
+
+.component-detail {
+  font-size: 0.95rem;
+  padding: 0.5rem 0.7rem;
+  border-left: 3px solid var(--accent);
+  background: var(--surface-2);
+}
+
+.live-hint {
+  margin-top: 0.75rem;
+}
+
+/* Detailed view */
+.stale-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.6rem 0.8rem;
+  margin-bottom: 0.75rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--state-incomplete-fg);
+  background: var(--state-incomplete-bg);
+  color: var(--state-incomplete-fg);
+  position: sticky;
+  top: 0;
+  z-index: 3;
+}
+
+.detail-view[data-stale="true"] .detail-body {
+  opacity: 0.55;
+  filter: grayscale(0.4);
+}
+
+.detail-section {
+  margin-bottom: 1.25rem;
+}
+
+.detail-section h3 {
+  font-size: 1.05rem;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.3rem;
+}
+
+.walkthrough {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.walk-item {
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 0.6rem 0.75rem;
+  background: var(--surface);
+}
+
+.walk-item.state-recognized { border-left-color: var(--state-recognized-fg); }
+.walk-item.state-incomplete { border-left-color: var(--state-incomplete-fg); }
+.walk-item.state-malformed { border-left-color: var(--state-malformed-fg); }
+.walk-item.state-unsupported { border-left-color: var(--state-unsupported-fg); }
+
+.walk-item.is-focus {
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 2px var(--accent-strong);
+}
+
+.walk-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.6rem;
+  margin-bottom: 0.4rem;
+}
+
+.walk-title {
+  font-weight: 650;
+}
+
+.here-badge {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #fff;
+  background: var(--accent-strong);
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+}
+
+.walk-blank {
+  font-size: 0.85rem;
+  color: var(--muted);
+  padding: 0 0.25rem;
+}
+
+.walk-blank p {
+  margin: 0;
+}
+
+.disclosure {
+  margin: 0.35rem 0;
+  border-top: 1px dashed var(--border);
+  padding-top: 0.35rem;
+}
+
+.disclosure > summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--accent-strong);
+  min-height: 1.75rem;
+}
+
+.disclosure > summary:focus-visible {
+  outline-offset: 0;
+}
+
+.components-table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.9rem;
+  margin: 0.4rem 0;
+}
+
+.components-table th,
+.components-table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.35rem 0.45rem;
+  border-top: 1px solid var(--border);
+}
+
+.components-table tr:focus-visible {
+  outline-offset: -2px;
+}
+
+.lesson-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}

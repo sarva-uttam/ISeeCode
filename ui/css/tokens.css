@@ -1,0 +1,82 @@
+/* Design tokens. Language accents are subtle identities for the selected
+   language; component-role colours are the same in every language.
+   Contrast for every text token is checked by Tests/unit/contrast.test.mjs. */
+
+:root {
+  --bg: #f4f6fa;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --code-bg: #fbfcfe;
+  --border: #d9e1ec;
+  --border-strong: #b9c5d6;
+  --text: #1c2533;
+  --text-soft: #46505f;
+  --muted: #5a6474;
+  --danger: #a12622;
+  --shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 6px 18px rgba(15, 23, 42, 0.06);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  --code-font-size: 16px;
+  --code-line: calc(var(--code-font-size) * 1.6);
+
+  /* Component roles (code tokens and matching references in explanations). */
+  --role-type: #0b6b70;
+  --role-keyword: #8a2b7d;
+  --role-identifier: #1d3f8a;
+  --role-operator: #a2361b;
+  --role-literal: #2a6912;
+  --role-delimiter: #535d6b;
+  --role-comment: #616b79;
+  --role-range: #36404f;
+  --linked-bg: #fff0a6;
+
+  /* State badges: text colour on its own tinted background. */
+  --state-recognized-fg: #1f5e2b;
+  --state-recognized-bg: #e3f3e6;
+  --state-incomplete-fg: #6b4a00;
+  --state-incomplete-bg: #fbf1d6;
+  --state-malformed-fg: #9a1f1b;
+  --state-malformed-bg: #fbe5e3;
+  --state-unsupported-fg: #3f4a5c;
+  --state-unsupported-bg: #e9edf3;
+}
+
+/* Language accent families (decided after contrast checks):
+   --accent        decorative fills and borders
+   --accent-strong text, primary buttons and focus rings (≥ 4.5:1 on white)
+   --accent-soft   tinted backgrounds */
+[data-language="cpp"] {
+  --accent: #5b7aa8;
+  --accent-strong: #34507a;
+  --accent-soft: #e7edf6;
+  --accent-border: #a5b8d4;
+}
+
+[data-language="python"] {
+  --accent: #c99a12;
+  --accent-strong: #6b5000;
+  --accent-soft: #fbf3d4;
+  --accent-border: #e3c565;
+}
+
+[data-language="javascript"] {
+  --accent: #e2853a;
+  --accent-strong: #8a4100;
+  --accent-soft: #fdeadb;
+  --accent-border: #efb07a;
+}
+
+[data-language="csharp"] {
+  --accent: #806cab;
+  --accent-strong: #564483;
+  --accent-soft: #efebf7;
+  --accent-border: #bcb0d8;
+}
+
+/* Swatches in the Languages menu show each language's own accent. */
+[data-language="cpp"] > .language-swatch, .language-option[data-language="cpp"] .language-swatch { background: #5b7aa8; }
+[data-language="python"] > .language-swatch, .language-option[data-language="python"] .language-swatch { background: #c99a12; }
+[data-language="javascript"] > .language-swatch, .language-option[data-language="javascript"] .language-swatch { background: #e2853a; }
+[data-language="csharp"] > .language-swatch, .language-option[data-language="csharp"] .language-swatch { background: #806cab; }

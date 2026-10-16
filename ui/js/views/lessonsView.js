@@ -1,0 +1,83 @@
+// Lessons view: the lesson list for the selected language and one lesson at
+// a time, with annotated examples, theory and a "Try it in the editor"
+// action that goes through the normal source pipeline.
+
+import { getLanguage } from "../catalogues/index.js";
+import { getLesson, listLessons } from "../content/lessons/index.js";
+import { createLessonFigure } from "./lessonFigure.js";
+import { clear, h, paragraph, renderSegments } from "./render.js";
+
+export function createLessonsView({ root, getLanguageId, onTry, onBack }) {
+  const list = root.querySelector("#lessonList");
+  const body = root.querySelector("#lessonBody");
+  const heading = root.querySelector("#lessonsHeading");
+  let currentId = "variables";
+  let figures = [];
+
+  function renderList() {
+    clear(list);
+    for (const lesson of listLessons(getLanguageId())) {
+      list.append(
+        h(
+          "li",
+          {},
+          h("button", {
+            type: "button",
+            class: "lesson-link",
+            "aria-current": lesson.id === currentId ? "true" : null,
+            onclick: () => open(lesson.id, { focus: true }),
+            text: lesson.title,
+          })
+        )
+      );
+    }
+  }
+
+  function renderLesson({ focus = false } = {}) {
+    const languageId = getLanguageId();
+    const lesson = getLesson(languageId, currentId);
+    const label = getLanguage(languageId).label;
+    heading.textContent = `Lessons · ${label}`;
+    clear(body);
+    figures = [];
+    if (!lesson) {
+      body.append(h("p", { text: "This lesson is not available for this language yet." }));
+      return;
+    }
+    const title = h("h3", { id: "lessonTitle", tabindex: "-1", text: lesson.title });
+    body.append(title, ...lesson.intro.map((p) => paragraph(p)));
+    for (const example of lesson.examples) {
+      const figure = createLessonFigure({ languageId, example });
+      figures.push(figure);
+      body.append(figure.element);
+    }
+    for (const section of lesson.sections) {
+      body.append(h("section", { class: "lesson-section" }, h("h4", { text: section.heading }), ...section.body.map((p) => paragraph(p))));
+    }
+    body.append(
+      h(
+        "div",
+        { class: "lesson-actions" },
+        h("button", { type: "button", class: "primary-btn", onclick: () => onTry(lesson.tryCode, lesson), text: "Try it in the editor" }),
+        h("button", { type: "button", class: "secondary-btn", onclick: onBack, text: "Back to editor" })
+      ),
+      h("p", { class: "muted small" }, renderSegments([`Lesson content is written for ${label}. Switch language from Languages to see the same lesson in another language.`]))
+    );
+    requestAnimationFrame(() => figures.forEach((f) => f.layout()));
+    if (focus) title.focus();
+  }
+
+  function open(id, options = {}) {
+    if (id) currentId = id;
+    renderList();
+    renderLesson(options);
+  }
+
+  return {
+    open,
+    refresh: () => open(currentId),
+    get figures() {
+      return figures;
+    },
+  };
+}

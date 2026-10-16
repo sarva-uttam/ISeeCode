@@ -1,0 +1,222 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { createSourceStore } from "../../ui/js/core/store.js";
+import { createLatestWins } from "../../ui/js/core/scheduler.js";
+import { createStorage } from "../../ui/js/core/storage.js";
+import { isLanguageId } from "../../ui/js/catalogues/index.js";
+
+// --- Store -------------------------------------------------------------------
+
+test("every source origin produces a new revision with its language", () => {
+  const store = createSourceStore({ languageId: "cpp" });
+  const seen = [];
+  store.subscribe((state, change) => seen.push([change.type, change.origin, state.revision, state.languageId]));
+  store.setSource("a", { origin: "typing" });
+  store.setSource("ab", { origin: "paste" });
+  store.load({ source: "x = 1", languageId: "python", origin: "upload" });
+  store.load({ source: "let a", origin: "example" });
+  store.load({ source: "y", origin: "draft" });
+  store.load({ source: "z", origin: "saved" });
+  store.setLanguage("csharp");
+  assert.deepEqual(seen, [
+    ["source", "typing", 2, "cpp"],
+    ["source", "paste", 3, "cpp"],
+    ["load", "upload", 4, "python"],
+    ["load", "example", 5, "python"],
+    ["load", "draft", 6, "python"],
+    ["load", "saved", 7, "python"],
+    ["language", "language", 8, "csharp"],
+  ]);
+});
+
+test("caret moves do not change the revision", () => {
+  const store = createSourceStore({ languageId: "cpp", source: "abc" });
+  const before = store.getState().revision;
+  store.setCaret(2);
+  assert.equal(store.getState().revision, before);
+  assert.deepEqual(store.getState().caret, { start: 2, end: 2 });
+});
+
+// --- Latest wins ---------------------------------------------------------------
+
+function fakeTimers() {
+  const queue = [];
+  return {
+    setTimer: (fn) => {
+      queue.push(fn);
+      return queue.length - 1;
+    },
+    clearTimer: (id) => {
+      queue[id] = null;
+    },
+    async flush() {
+      for (const fn of queue.splice(0)) if (fn) await fn();
+    },
+  };
+}
+
+test("LANG-06: an older job never applies over a newer revision", async () => {
+  const store = createSourceStore({ languageId: "cpp", source: "" });
+  const timers = fakeTimers();
+  const runner = createLatestWins({ getKey: () => ({ revision: store.getState().revision, languageId: store.getState().languageId }), ...timers });
+  const applied = [];
+  let release;
+  const slow = new Promise((resolve) => (release = resolve));
+
+  store.setSource("old");
+  runner.schedule(async () => { await slow; return "old result"; }, (r) => applied.push(r));
+  const pending = timers.flush();
+  store.setSource("new");
+  release();
+  await pending;
+  assert.deepEqual(applied, [], "the old result is discarded");
+
+  runner.schedule(() => "new result", (r) => applied.push(r));
+  await timers.flush();
+  assert.deepEqual(applied, ["new result"]);
+});
+
+test("a language change also invalidates pending work", async () => {
+  const store = createSourceStore({ languageId: "cpp", source: "x" });
+  const timers = fakeTimers();
+  const runner = createLatestWins({ getKey: () => ({ revision: store.getState().revision, languageId: store.getState().languageId }), ...timers });
+  const applied = [];
+  runner.schedule(() => "cpp", (r) => applied.push(r));
+  store.setLanguage("python");
+  await timers.flush();
+  assert.deepEqual(applied, []);
+});
+
+// --- Storage -------------------------------------------------------------------
+
+function memoryBackend(initial = {}) {
+  const data = new Map(Object.entries(initial));
+  return {
+    data,
+    getItem: (k) => (data.has(k) ? data.get(k) : null),
+    setItem: (k, v) => data.set(k, String(v)),
+    removeItem: (k) => data.delete(k),
+  };
+}
+
+test("drafts keep source, language and caret", () => {
+  const backend = memoryBackend();
+  const storage = createStorage(backend, { isLanguageId });
+  storage.saveDraft({ source: "age = 1", languageId: "python", caret: { start: 3, end: 3 } });
+  const draft = storage.loadDraft();
+  assert.equal(draft.source, "age = 1");
+  assert.equal(draft.languageId, "python");
+  assert.deepEqual(draft.caret, { start: 3, end: 3 });
+});
+
+test("a legacy plain-text draft is restored without a language", () => {
+  const storage = createStorage(memoryBackend({ "iseecode-current-draft": "let x = 1;" }), { isLanguageId });
+  const draft = storage.loadDraft();
+  assert.equal(draft.source, "let x = 1;");
+  assert.equal(draft.languageId, null);
+  assert.equal(draft.legacy, true);
+});
+
+test("legacy History migrates into saved work and the old key is kept", () => {
+  const legacy = JSON.stringify([{ id: "h1", name: "Loop", source: "while x", createdAt: "2025-01-01T00:00:00Z" }]);
+  const backend = memoryBackend({ "iseecode-history": legacy });
+  const storage = createStorage(backend, { isLanguageId });
+  const items = storage.listSaved();
+  assert.equal(items.length, 1);
+  assert.equal(items[0].name, "Loop");
+  assert.equal(items[0].languageId, null);
+  assert.ok(backend.data.has("iseecode-history"), "old data is not deleted");
+  assert.ok(backend.data.has("iseecode.saved.v2"));
+});
+
+test("saved work: save, rename, delete; unknown languages fall back to null", () => {
+  const storage = createStorage(memoryBackend(), { isLanguageId });
+  const { item } = storage.saveWork({ name: "  First  ", source: "int a;", languageId: "cpp" });
+  assert.equal(item.name, "First");
+  storage.renameWork(item.id, "Renamed");
+  assert.equal(storage.listSaved()[0].name, "Renamed");
+  storage.deleteWork(item.id);
+  assert.equal(storage.listSaved().length, 0);
+
+  const odd = createStorage(memoryBackend({ "iseecode.saved.v2": JSON.stringify([{ id: "1", name: "x", source: "s", languageId: "cobol" }]) }), { isLanguageId });
+  assert.equal(odd.listSaved()[0].languageId, null);
+});
+
+test("UX-07: quota and blocked storage fail softly", () => {
+  const full = { getItem: () => null, setItem: () => { const e = new Error("full"); e.name = "QuotaExceededError"; throw e; }, removeItem: () => {} };
+  const storage = createStorage(full, { isLanguageId });
+  assert.deepEqual(storage.saveWork({ name: "a", source: "b", languageId: "cpp" }), { ok: false, error: "quota" });
+  const blocked = { getItem: () => { throw new Error("no"); }, setItem: () => { throw new Error("no"); }, removeItem: () => { throw new Error("no"); } };
+  const s2 = createStorage(blocked, { isLanguageId });
+  assert.equal(s2.loadDraft(), null);
+  assert.deepEqual(s2.listSaved(), []);
+  assert.doesNotThrow(() => s2.clearDraft());
+  assert.equal(createStorage(null).saveDraft({ source: "x", languageId: "cpp", caret: { start: 0, end: 0 } }).ok, false);
+});
+
+// --- Colour contrast (WCAG 2.x relative luminance) -------------------------------
+
+const css = readFileSync(new URL("../../ui/css/tokens.css", import.meta.url), "utf8");
+
+function block(selector) {
+  const start = css.indexOf(`${selector} {`);
+  assert.ok(start >= 0, `${selector} exists`);
+  return css.slice(start, css.indexOf("}", start));
+}
+
+function vars(text) {
+  return Object.fromEntries([...text.matchAll(/--([\w-]+):\s*(#[0-9a-fA-F]{6})/g)].map((m) => [m[1], m[2]]));
+}
+
+function luminance(hex) {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function contrast(a, b) {
+  const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p);
+  return (x + 0.05) / (y + 0.05);
+}
+
+const root = vars(block(":root"));
+
+test("TERM-09: role colours meet 4.5:1 on code, surface and linked backgrounds", () => {
+  for (const role of ["type", "keyword", "identifier", "operator", "literal", "delimiter", "comment", "range"]) {
+    for (const bg of ["code-bg", "surface", "surface-2"]) {
+      assert.ok(contrast(root[`role-${role}`], root[bg]) >= 4.5, `${role} on ${bg}: ${contrast(root[`role-${role}`], root[bg]).toFixed(2)}`);
+    }
+    assert.ok(contrast(root[`role-${role}`], root["linked-bg"]) >= 4.5, `${role} on highlight`);
+  }
+});
+
+test("TERM-09: text and state badge colours meet 4.5:1", () => {
+  for (const fg of ["text", "text-soft", "muted"]) {
+    for (const bg of ["bg", "surface", "surface-2"]) assert.ok(contrast(root[fg], root[bg]) >= 4.5, `${fg} on ${bg}`);
+  }
+  for (const state of ["recognized", "incomplete", "malformed", "unsupported"]) {
+    assert.ok(contrast(root[`state-${state}-fg`], root[`state-${state}-bg`]) >= 4.5, state);
+  }
+});
+
+test("TERM-09: every language accent is readable and Python/JavaScript stay distinct", () => {
+  const accents = {};
+  for (const id of ["cpp", "python", "javascript", "csharp"]) {
+    const v = vars(block(`[data-language="${id}"]`));
+    accents[id] = v;
+    assert.ok(contrast(v["accent-strong"], "#ffffff") >= 4.5, `${id} strong on white`);
+    assert.ok(contrast(v["accent-strong"], v["accent-soft"]) >= 4.5, `${id} strong on soft`);
+    assert.ok(contrast(v["accent-strong"], root.surface) >= 4.5, `${id} focus ring/button`);
+    assert.ok(contrast(root.text, v["accent-soft"]) >= 4.5, `${id} body text on soft background`);
+  }
+  const hue = (hex) => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    const d = max - min;
+    let h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    return (h * 60 + 360) % 360;
+  };
+  const gap = Math.abs(hue(accents.python.accent) - hue(accents.javascript.accent));
+  assert.ok(gap >= 12, `Python and JavaScript accent hues differ by ${gap.toFixed(1)}°`);
+});

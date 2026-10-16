@@ -1,137 +1,182 @@
 .editor-toolbar {
   display: flex;
-  gap: 0.5rem;
   flex-wrap: wrap;
-  margin-bottom: 0.875rem;
-  min-width: 0;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.6rem;
 }
 
-.toolbar-btn {
-  border: 1px solid var(--border);
-  border-radius: 0.75rem;
-  transition: 0.18s ease;
-  background: var(--surface-soft);
-  min-width: 2.75rem;
-  min-height: 2.5rem;
-  padding: 0 0.75rem;
-  font-weight: 500;
-  flex: 0 0 auto;
-  color: var(--text-soft);
+.tool-btn {
+  padding: 0.35rem 0.7rem;
+  font-size: 0.9rem;
 }
 
-.toolbar-btn:hover {
-  background: #f8fbff;
-  border-color: var(--border-strong);
+.font-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-left: auto;
 }
 
-.toolbar-btn strong,
-.toolbar-btn em,
-.toolbar-btn span {
-  display: inline-block;
-  pointer-events: none;
+.font-size-label {
+  min-width: 3.2rem;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--muted);
 }
 
-.toolbar-underline {
-  text-decoration: underline;
-}
-
-.toolbar-btn.is-active {
-  background: #eaf2ff;
-  border-color: #9ec2ff;
-  color: var(--primary-dark);
-}
-
-.editor-area {
-  min-width: 0;
-  min-height: 0;
+.suggestion {
   display: flex;
-  flex-direction: column;
-  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-bottom: 0.6rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
 }
 
-.code-input {
-  width: 100%;
-  min-height: var(--panel-min-height);
-  height: 100%;
-  flex: 1 1 auto;
-  resize: vertical;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: #fcfdff;
-  color: var(--text);
-  padding: 1rem 1rem 1.05rem;
-  line-height: 1.68;
-  font-size: var(--editor-font-size);
-  font-family: "Cascadia Code", "Fira Code", Consolas, monospace;
-  outline: none;
-  overflow: auto;
-  caret-color: var(--primary-dark);
+.suggestion-actions {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
 }
 
-.code-input:focus {
-  border-color: #9ec2ff;
-  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.08);
+/* The editor: line numbers + a textarea layered over a highlight overlay. */
+.editor {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  height: clamp(16rem, 52vh, 42rem);
+  border: 1px solid var(--border-strong);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: var(--code-bg);
+  overflow: hidden;
 }
 
-.code-input.is-bold {
+.editor:focus-within {
+  outline: 3px solid var(--accent-strong);
+  outline-offset: 2px;
+}
+
+.gutter-wrap {
+  overflow: hidden;
+  padding: 0.75rem 0;
+  border-right: 1px solid var(--border);
+  background: var(--surface-2);
+  user-select: none;
+}
+
+.gutter-line {
+  height: var(--code-line);
+  line-height: var(--code-line);
+  font-family: var(--mono);
+  font-size: calc(var(--code-font-size) * 0.8);
+  color: var(--muted);
+  text-align: right;
+  padding: 0 0.55rem 0 0.75rem;
+}
+
+.gutter-line.is-focus {
+  color: var(--accent-strong);
+  font-weight: 700;
+  background: var(--accent-soft);
+}
+
+.gutter-line.has-problem {
+  color: var(--state-malformed-fg);
   font-weight: 700;
 }
 
-.code-input.is-italic {
-  font-style: italic;
+.code-surface {
+  position: relative;
+  overflow: hidden;
 }
 
-.code-input.is-underline {
-  text-decoration: underline;
+.code-overlay,
+.code-input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  border: 0;
+  padding: 0.75rem;
+  font-family: var(--mono);
+  font-size: var(--code-font-size);
+  line-height: var(--code-line);
+  letter-spacing: 0;
+  white-space: pre;
+  tab-size: 4;
+  font-variant-ligatures: none;
+  font-kerning: none;
 }
 
-.font-size-control {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.2rem;
-  border: 1px solid var(--border);
-  border-radius: 0.85rem;
-  background: #fbfdff;
-}
-
-.font-size-input {
-  width: 3.6rem;
-  height: 2.4rem;
-  border: 1px solid var(--border);
-  border-radius: 0.65rem;
-  background: white;
-  text-align: center;
+.code-overlay {
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
   color: var(--text);
-  font-weight: 600;
 }
 
-.font-size-input:focus {
+/* Extra room so the overlay can scroll as far as the textarea, whose
+   scrollbars take space the overlay doesn't have. */
+.code-overlay code {
+  display: block;
+  font: inherit;
+  padding: 0 2rem 2rem 0;
+  min-width: max-content;
+}
+
+.code-input {
+  z-index: 2;
+  overflow: auto;
+  resize: none;
+  color: transparent;
+  caret-color: var(--text);
+  background: transparent;
   outline: none;
-  border-color: #9ec2ff;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
 }
 
-.toolbar-divider {
-  width: 1px;
-  height: 2rem;
-  background: var(--border);
-  align-self: center;
+.code-input::selection {
+  color: transparent;
+  background: rgba(70, 110, 190, 0.28);
 }
 
-.toolbar-btn--soft {
-  min-width: 2.25rem;
-  padding: 0 0.65rem;
+.focus-band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 0;
+  background: var(--accent-soft);
+  pointer-events: none;
 }
 
-.toolbar-btn--format {
-  min-width: 2.5rem;
-  color: var(--text);
-  background: white;
+.tok.is-caret-token {
+  box-shadow: inset 0 -2px 0 var(--accent-strong);
 }
 
-.toolbar-btn--format.is-active {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: white;
+.tok.is-linked {
+  background: var(--linked-bg);
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px #c9a400;
+}
+
+.key-hint {
+  min-height: 1.25rem;
+  margin: 0.35rem 0 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* In Windows high-contrast (forced colours) mode, show the textarea's own
+   text and hide the overlay so code is never invisible. */
+@media (forced-colors: active) {
+  .code-input {
+    color: CanvasText;
+  }
+
+  .code-overlay,
+  .focus-band {
+    display: none;
+  }
 }

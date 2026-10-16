@@ -1,254 +1,485 @@
-import { createTutorialController } from "./tutorial.js";
+// ISeeCode application wiring.
+//
+// Every source change — typing, paste, upload, examples, lessons, draft
+// restore, saved work, clear — goes through the source store. One
+// subscriber then updates the editor, live explanation, stale markers,
+// language suggestion and draft persistence, so all origins behave alike.
 
-import { createGuidedModeController } from "./languages/cpp/guidedMode.js";
+import { analyzeSource, findFocus, effectiveState } from "./analysis/analyze.js";
+import { suggestLanguage } from "./analysis/detect.js";
+import { DEFAULT_LANGUAGE_ID, getLanguage, isLanguageId, languageForFileName, runAvailability } from "./catalogues/index.js";
+import { toPlainText } from "./catalogues/shared/text.js";
+import { createSourceStore } from "./core/store.js";
+import { createLatestWins } from "./core/scheduler.js";
+import { createStorage } from "./core/storage.js";
+import { getExamples } from "./content/examples.js";
+import { createEditorView } from "./views/editorView.js";
+import { createLearningPanel } from "./views/learningPanel.js";
+import { createNavigation } from "./views/navigation.js";
+import { createLessonsView } from "./views/lessonsView.js";
+import { createProfileView } from "./views/profileView.js";
+import { renderCoverage } from "./views/helpView.js";
+import { clear, h } from "./views/render.js";
 
-import { createCppDiagnosticsController } from "./languages/cpp/cppDiagnostics.js";
-
-import { createDraftStorageController } from "./draftStorage.js";
-
-import { createTemplatesController } from "./templates.js";
-
-import { createLibraryInfoController } from "./languages/cpp/libraryInfo.js";
-
-import { createLineNumbersController } from "./lineNumbers.js";
-
-import { createEditorIndentationController } from "./editorIndentation.js";
-
-import { getLanguageProfile } from "./languageProfiles/index.js";
-
-import { createModalController } from "./ui/modal.js";
-
-import { renderHistoryModal } from "./ui/historyModal.js";
-
-import { getDom } from "./dom.js";
-
-import { createEditorController } from "./editor.js";
-
-import {
-  renderAllModeBadges,
-  renderOutputModeBadge,
-  renderExplanationModeBadge,
-} from "./ui/modeBadges.js";
-
-import {
-  renderEmptyExplanationState,
-  renderLiveExplanationPreview,
-  renderRunExplanationPreview,
-} from "./explanations.js";
-
-import {
-  detectSourceProfile,
-  buildExplainOnlyHistoryMessage,
-  renderExplainOnlyExplanation,
-} from "./explainOnly.js";
-
-import { createRunner } from "./runner.js";
-
-import { createHistoryController } from "./history.js";
-
-import {
-  renderHowToUseModal,
-  renderAccountModal,
-} from "./ui/infoModals.js";
-
-import { bindUpload } from "./ui/upload.js";
-
-import { buildSourceModeNote } from "./ui/sourceModeNote.js";
-
-import { renderInlineNote } from "./ui/inlineNote.js";
-
-import { updateHistoryButtonState } from "./ui/historyButton.js";
-import { bindTopbarActions } from "./ui/topbarActions.js";
-
-import { handleLanguageChange } from "./ui/languageSwitch.js";
-
-import { handleEmptyRun } from "./ui/emptyRunGuard.js";
-
-import { handleNonRunnableLanguage } from "./ui/nonRunnableLanguageGuard.js";
-
-import { bindClearEditorAction } from "./ui/clearEditorAction.js";
-
-import { renderUnsupportedLanguageInputState } from "./ui/languageInputView.js";
-
-import { handleRunnableSource } from "./ui/runModeHandler.js";
-
-import { handleExplainOnlySource } from "./ui/explainOnlyRunHandler.js";
-
-import { handleLiveEditorInput } from "./ui/liveEditorInputHandler.js";
-
-import { handleRunClick } from "./ui/runClickHandler.js";
-
-import { createGuidesDropdownController } from "./ui/guidesDropdown.js";
-
-function bindEditorActions(
-  dom,
-  editor,
-  runner,
-  history,
-  guidedMode,
-  diagnostics,
-  draftStorage,
-  libraryInfo,
-  getActiveLanguage,
-  modal
-) {
-
-  dom.codeInput?.addEventListener("input", () => {
-    handleLiveEditorInput({
-      dom,
-      editor,
-      guidedMode,
-      diagnostics,
-      draftStorage,
-      libraryInfo,
-      getActiveLanguage,
-      detectSourceProfile,
-      renderAllModeBadges,
-      renderLiveExplanationPreview,
-    });
-  });
-
-  dom.runBtn?.addEventListener("click", async () => {
-    await handleRunClick({
-      dom,
-      editor,
-      runner,
-      history,
-      diagnostics,
-      getActiveLanguage,
-      modal,
-      handleEmptyRun,
-      handleNonRunnableLanguage,
-      detectSourceProfile,
-      handleExplainOnlySource: (args) =>
-        handleExplainOnlySource({
-          ...args,
-          dom,
-          runner,
-          history,
-          renderExplainOnlyExplanation,
-          buildExplainOnlyHistoryMessage,
-          renderOutputModeBadge,
-          renderExplanationModeBadge,
-          renderInlineNote,
-          updateHistoryButtonState,
-        }),
-      handleRunnableSource: (args) =>
-        handleRunnableSource({
-          ...args,
-          runner,
-          history,
-          dom,
-          renderOutputModeBadge,
-          renderExplanationModeBadge,
-          renderRunExplanationPreview,
-          updateHistoryButtonState,
-        }),
-      renderEmptyExplanationState,
-      renderInlineNote,
-    });
-  });
-}
+const MIN_FONT = 12;
+const MAX_FONT = 28;
+const MAX_UPLOAD_BYTES = 256 * 1024;
+const NARROW = "(max-width: 899px)";
 
 function initApp() {
+  // Reading localStorage itself can throw when site data is blocked.
+  let backend = null;
+  try {
+    backend = globalThis.localStorage;
+  } catch {
+    backend = null;
+  }
+  const storage = createStorage(backend, { isLanguageId });
+  const prefs = storage.loadPrefs();
+  const draft = storage.loadDraft();
+  const startLanguage = isLanguageId(draft?.languageId) ? draft.languageId : isLanguageId(prefs.languageId) ? prefs.languageId : DEFAULT_LANGUAGE_ID;
 
-  const dom = getDom();
-  const editor = createEditorController(dom);
-  const runner = createRunner(dom);
-  const history = createHistoryController();
-  const modal = createModalController(dom);
-  const tutorial = createTutorialController(dom);
-  const guidedMode = createGuidedModeController(dom, editor);
+  const store = createSourceStore({ languageId: startLanguage, source: "" });
+  const workspace = document.getElementById("workspace");
+  const announcer = document.getElementById("announcer");
+  const outputContent = document.getElementById("outputContent");
+  const suggestionEl = document.getElementById("suggestion");
 
-  const guidesDropdown = createGuidesDropdownController({
-    modal,
-    guidedMode,
+  let analysis = analyzeSource({ languageId: startLanguage, source: "" });
+  let analysisKey = { revision: 0, languageId: startLanguage };
+  let focusIndex = -1;
+  let detailed = false;
+  let savedEditorView = null;
+  let fontSize = Math.min(MAX_FONT, Math.max(MIN_FONT, Number(prefs.fontSize) || 16));
+  let declinedSuggestion = null;
+  let forcedSuggestion = null;
+  let draftTimer = null;
+  let suggestTimer = null;
+  let announceTimer = null;
+  let lastAnnouncedFocus = null;
+
+  function announce(message) {
+    announcer.textContent = "";
+    requestAnimationFrame(() => {
+      announcer.textContent = message;
+    });
+  }
+
+  // --- Views -----------------------------------------------------------------
+
+  const editor = createEditorView({
+    root: document.getElementById("editorRoot").closest(".editor-panel"),
+    store,
+    onExplain: explain,
   });
-  const diagnostics = createCppDiagnosticsController(dom);
-  const draftStorage = createDraftStorageController(editor);
-  const templates = createTemplatesController(
-    dom,
-    editor,
-    modal,
-    () => activeLanguage
-  );
-  const libraryInfo = createLibraryInfoController(dom);
-  const lineNumbers = createLineNumbersController(dom, editor);
-  const editorIndentation = createEditorIndentationController(dom);
 
+  const learning = createLearningPanel({
+    root: document.getElementById("learningPanel"),
+    onExplain: explain,
+    onBackToLive: backToLive,
+    onOpenLesson: (id) => {
+      nav.show("lessons");
+      lessons.open(id, { focus: true });
+    },
+    onShowConstruct: (item) => {
+      if (window.matchMedia(NARROW).matches) backToLive({ focus: false });
+      editor.moveCaretTo(item.start);
+    },
+    onLinkTokens: (tokens) => editor.setLinked(tokens),
+  });
 
-  let activeLanguage = getLanguageProfile(dom.languageSelect?.value || "cpp");
+  const nav = createNavigation({
+    getLanguageId: () => store.getState().languageId,
+    onLanguage: (id) => store.setLanguage(id),
+    onView: (view) => {
+      if (view === "workspace") {
+        requestAnimationFrame(() => editor.restoreView(savedEditorView, { focus: false }));
+        return;
+      }
+      if (!savedEditorView || document.activeElement === editor.textarea) savedEditorView = editor.getView();
+      if (view === "lessons") lessons.open(null, { focus: true });
+      if (view === "help") {
+        renderCoverage(document.getElementById("coverage"));
+        document.querySelector('[data-view="help"] h1')?.focus?.();
+      }
+      if (view === "profile") profile.render();
+    },
+  });
 
-  handleLanguageChange({
-  dom,
-  modal,
-  getLanguageProfile,
-  renderAllModeBadges,
-  setActiveLanguage: (nextLanguage) => {
-    activeLanguage = nextLanguage;
-  },
-});
+  const lessons = createLessonsView({
+    root: document.querySelector('[data-view="lessons"]'),
+    getLanguageId: () => store.getState().languageId,
+    onTry: (code) => {
+      if (!confirmReplace(code)) return;
+      store.load({ source: code, origin: "lesson" });
+      nav.show("workspace");
+      editor.textarea.focus();
+    },
+    onBack: () => nav.show("workspace"),
+  });
 
-  editor.init();
-  runner.init();
-  history.init();
-  modal.bindModalEvents();
-  guidesDropdown.init();
-  tutorial.init();
-  draftStorage.restore();
-  lineNumbers.init();
-  editorIndentation.init();
-  renderEmptyExplanationState(dom.explanationContent);
-  runner.renderClearedOutput();
-  renderAllModeBadges(dom, { mode: "empty" });
-  updateHistoryButtonState(dom, history);
+  const profile = createProfileView({
+    root: document.querySelector('[data-view="profile"]'),
+    storage,
+    getCurrent: () => ({ ...store.getState(), catalogueVersion: analysis.catalogueVersion }),
+    onOpen: (item) => {
+      if (!confirmReplace(item.source)) return;
+      if (item.languageId) {
+        store.load({ source: item.source, languageId: item.languageId, origin: "saved" });
+      } else {
+        // Saved before languages were recorded: keep the selected language
+        // and offer a switch if the code clearly looks like another one.
+        store.load({ source: item.source, origin: "saved" });
+      }
+      nav.show("workspace");
+      editor.textarea.focus();
+    },
+    onFontSize: setFontSize,
+    getFontSize: () => fontSize,
+    announce,
+  });
 
+  document.querySelectorAll("[data-back-to-editor]").forEach((b) => b.addEventListener("click", () => nav.show("workspace")));
 
-bindTopbarActions({
-  dom,
-  modal,
-  history,
-  editor,
-  tutorial,
-  guidedMode,
-  templates,
-  renderHistoryModal: (args) =>
-    renderHistoryModal({
-      ...args,
-      detectSourceProfile,
-      renderAllModeBadges,
-      renderLiveExplanationPreview,
-      buildSourceModeNote,
-      buildExplainOnlyHistoryMessage,
-      renderInlineNote,
-    }),
-  renderAccountModal,
-});
+  // --- Analysis (latest wins) -------------------------------------------------
 
-bindEditorActions(
-  dom,
-  editor,
-  runner,
-  history,
-  guidedMode,
-  diagnostics,
-  draftStorage,
-  libraryInfo,
-  () => activeLanguage,
-  modal
-);
+  const liveRunner = createLatestWins({
+    getKey: () => ({ revision: store.getState().revision, languageId: store.getState().languageId }),
+    delay: 40,
+  });
 
-bindClearEditorAction({
-  dom,
-  editor,
-  runner,
-  draftStorage,
-  renderEmptyExplanationState,
-  renderAllModeBadges,
-  renderInlineNote,
-});
+  function caretToken() {
+    const { caret } = store.getState();
+    const at = caret.start;
+    let best = -1;
+    for (const token of analysis.tokens) {
+      if (token.type === "whitespace" || token.type === "newline") continue;
+      if (token.start <= at && at <= token.end) best = token.index;
+      if (token.start > at) break;
+    }
+    return best;
+  }
 
-  bindUpload(dom, editor);
+  function problemLines() {
+    const lines = new Set();
+    analysis.results.forEach((r, i) => {
+      if (effectiveState(analysis, i, focusIndex) === "malformed") lines.add(r.item.startLine);
+    });
+    return lines;
+  }
+
+  function paint() {
+    focusIndex = findFocus(analysis, store.getState().caret.start);
+    const token = caretToken();
+    editor.render(analysis, { focusItem: focusIndex >= 0 ? analysis.results[focusIndex].item : null, caretToken: token, problemLines: problemLines() });
+    learning.renderLive({ analysis, focusIndex, caretToken: token });
+  }
+
+  function scheduleAnalysis(delay) {
+    const apply = (result, key) => {
+      analysis = result;
+      analysisKey = key;
+      paint();
+    };
+    const compute = (key) => analyzeSource({ languageId: key.languageId, source: store.getState().source });
+    if (delay === 0) {
+      const state = store.getState();
+      apply(compute({ languageId: state.languageId }), { revision: state.revision, languageId: state.languageId });
+      liveRunner.cancel();
+    } else {
+      liveRunner.schedule(compute, apply);
+    }
+  }
+
+  // --- Explain / detailed ------------------------------------------------------
+
+  function explain() {
+    const state = store.getState();
+    const fresh = analyzeSource({ languageId: state.languageId, source: state.source });
+    analysis = fresh;
+    analysisKey = { revision: state.revision, languageId: state.languageId };
+    paint();
+    if (window.matchMedia(NARROW).matches) savedEditorView = editor.getView();
+    learning.buildDetailed({ analysis: fresh, focusIndex, key: analysisKey });
+    setDetailed(true);
+    announce(`Detailed explanation ready: ${fresh.results.length} constructs.`);
+  }
+
+  function setDetailed(on) {
+    detailed = on;
+    workspace.classList.toggle("is-detailed", on);
+    document.getElementById("liveView").hidden = on;
+    document.getElementById("detailView").hidden = !on;
+    document.getElementById("backToLiveBtn").hidden = !on;
+    document.getElementById("learningMode").textContent = on ? "Detailed" : "Live";
+    if (on && window.matchMedia(NARROW).matches) document.getElementById("learningTitle").focus?.();
+  }
+
+  function backToLive({ focus = true } = {}) {
+    setDetailed(false);
+    paint();
+    if (focus) {
+      editor.restoreView(savedEditorView || editor.getView());
+      savedEditorView = null;
+    }
+  }
+
+  // --- Language suggestion -------------------------------------------------------
+
+  function renderSuggestion(suggested, reason) {
+    clear(suggestionEl);
+    if (!suggested) {
+      suggestionEl.hidden = true;
+      return;
+    }
+    const current = getLanguage(store.getState().languageId).label;
+    const label = getLanguage(suggested).label;
+    suggestionEl.append(
+      h("span", { text: reason || `This looks like ${label}. Switch to ${label}?` }),
+      h(
+        "span",
+        { class: "suggestion-actions" },
+        h("button", {
+          type: "button",
+          class: "primary-btn",
+          text: `Switch to ${label}`,
+          onclick: () => {
+            forcedSuggestion = null;
+            renderSuggestion(null);
+            store.setLanguage(suggested, { origin: "suggestion" });
+            editor.textarea.focus();
+          },
+        }),
+        h("button", {
+          type: "button",
+          class: "secondary-btn",
+          text: `Keep ${current}`,
+          onclick: () => {
+            declinedSuggestion = suggested;
+            forcedSuggestion = null;
+            renderSuggestion(null);
+            editor.textarea.focus();
+          },
+        })
+      )
+    );
+    suggestionEl.hidden = false;
+  }
+
+  function updateSuggestion() {
+    const state = store.getState();
+    if (forcedSuggestion && forcedSuggestion.languageId !== state.languageId) {
+      renderSuggestion(forcedSuggestion.languageId, forcedSuggestion.reason);
+      return;
+    }
+    const suggested = suggestLanguage(state.source, state.languageId);
+    renderSuggestion(suggested && suggested !== declinedSuggestion ? suggested : null);
+  }
+
+  // --- Store subscription: the one pipeline -------------------------------------
+
+  store.subscribe((state, change) => {
+    if (change.type === "caret") {
+      if (analysisKey.revision === state.revision && analysisKey.languageId === state.languageId) {
+        const before = focusIndex;
+        paint();
+        if (focusIndex !== before) scheduleAnnounce();
+      }
+      return;
+    }
+
+    const programmatic = !["typing", "paste", "keyboard"].includes(change.origin);
+    if (change.type === "load" || (change.type === "source" && programmatic)) {
+      editor.setValue(state.source, state.caret);
+    }
+    if (change.type === "language" || change.type === "load") {
+      applyLanguageChrome(state.languageId);
+      editor.repaintQuick();
+    }
+    if (change.type === "load") {
+      declinedSuggestion = null;
+      forcedSuggestion = null;
+    }
+
+    scheduleAnalysis(change.origin === "typing" ? 40 : 0);
+    if (detailed && learning.snapshot) {
+      learning.markStale(learning.snapshot.revision !== state.revision || learning.snapshot.languageId !== state.languageId);
+    }
+
+    clearTimeout(suggestTimer);
+    if (change.origin === "typing") suggestTimer = setTimeout(updateSuggestion, 1200);
+    else updateSuggestion();
+
+    clearTimeout(draftTimer);
+    draftTimer = setTimeout(() => {
+      const result = storage.saveDraft({ source: state.source, languageId: state.languageId, caret: store.getState().caret });
+      document.body.dataset.draft = result.ok ? "saved" : "unsaved";
+    }, change.origin === "typing" ? 400 : 0);
+  });
+
+  function scheduleAnnounce() {
+    clearTimeout(announceTimer);
+    announceTimer = setTimeout(() => {
+      if (focusIndex < 0 || focusIndex === lastAnnouncedFocus) return;
+      lastAnnouncedFocus = focusIndex;
+      const result = analysis.results[focusIndex];
+      if (result) announce(`Line ${result.item.startLine}: ${toPlainText(result.quick)}`);
+    }, 700);
+  }
+
+  function applyLanguageChrome(languageId) {
+    const label = getLanguage(languageId).label;
+    document.body.dataset.language = languageId;
+    document.getElementById("currentLanguage").textContent = label;
+    storage.savePrefs({ languageId });
+    if (nav.current === "lessons") lessons.refresh();
+    renderOutputIdle();
+  }
+
+  // --- Toolbar actions -------------------------------------------------------------
+
+  function confirmReplace(next) {
+    const current = store.getState().source;
+    if (!current.trim() || current === next) return true;
+    return window.confirm("Replace the code in the editor? (Saved work in Profile is not affected.)");
+  }
+
+  function setFontSize(px) {
+    fontSize = Math.min(MAX_FONT, Math.max(MIN_FONT, Math.round(px)));
+    editor.setFontSize(fontSize);
+    document.getElementById("fontSizeLabel").textContent = `${fontSize} px`;
+    storage.savePrefs({ fontSize });
+  }
+
+  document.getElementById("fontUpBtn").addEventListener("click", () => setFontSize(fontSize + 1));
+  document.getElementById("fontDownBtn").addEventListener("click", () => setFontSize(fontSize - 1));
+
+  document.getElementById("explainBtn").addEventListener("click", explain);
+
+  function renderOutputIdle() {
+    clear(outputContent);
+    outputContent.append(h("p", { class: "muted", id: "runNote", text: "Running code is not available yet. Output from a run would appear here, separate from explanations." }));
+  }
+
+  document.getElementById("runBtn").addEventListener("click", () => {
+    const run = runAvailability(store.getState().languageId);
+    clear(outputContent);
+    if (!run.available) {
+      outputContent.append(
+        h("p", { class: "output-unavailable" }, h("strong", { text: "Run is not available. " }), run.message),
+        h("p", { class: "muted small", text: "Nothing was run, so there is no output. See Help for how Explain and Run differ." })
+      );
+      announce(run.message);
+    }
+  });
+
+  document.getElementById("clearBtn").addEventListener("click", () => {
+    if (store.getState().source.trim() && !window.confirm("Clear the editor? (Saved work in Profile is not affected.)")) return;
+    clearTimeout(draftTimer);
+    clearTimeout(suggestTimer);
+    liveRunner.cancel();
+    storage.clearDraft();
+    store.load({ source: "", origin: "clear" });
+    if (detailed) setDetailed(false);
+    renderOutputIdle();
+    editor.textarea.focus();
+  });
+
+  // Examples menu
+  const examplesBtn = document.getElementById("examplesBtn");
+  const examplesMenu = document.getElementById("examplesMenu");
+  function closeExamples() {
+    examplesMenu.hidden = true;
+    examplesBtn.setAttribute("aria-expanded", "false");
+  }
+  examplesBtn.addEventListener("click", () => {
+    if (!examplesMenu.hidden) return closeExamples();
+    clear(examplesMenu);
+    for (const example of getExamples(store.getState().languageId)) {
+      examplesMenu.append(
+        h(
+          "button",
+          {
+            type: "button",
+            role: "menuitem",
+            class: "menu-item",
+            onclick: () => {
+              closeExamples();
+              if (!confirmReplace(example.code)) return;
+              store.load({ source: example.code, origin: "example", caret: { start: example.code.length, end: example.code.length } });
+              editor.textarea.focus();
+            },
+          },
+          h("span", { class: "menu-item-title", text: example.title }),
+          h("span", { class: "menu-item-status", text: example.status })
+        )
+      );
+    }
+    examplesMenu.hidden = false;
+    examplesBtn.setAttribute("aria-expanded", "true");
+    examplesMenu.querySelector("button")?.focus();
+  });
+  examplesMenu.addEventListener("keydown", (event) => {
+    const items = [...examplesMenu.querySelectorAll("button")];
+    const index = items.indexOf(document.activeElement);
+    if (event.key === "ArrowDown") { event.preventDefault(); items[(index + 1) % items.length].focus(); }
+    if (event.key === "ArrowUp") { event.preventDefault(); items[(index - 1 + items.length) % items.length].focus(); }
+    if (event.key === "Escape") { closeExamples(); examplesBtn.focus(); }
+    if (event.key === "Tab") closeExamples();
+  });
+  document.addEventListener("pointerdown", (event) => {
+    if (!examplesMenu.hidden && !examplesMenu.contains(event.target) && event.target !== examplesBtn) closeExamples();
+  });
+
+  // Upload
+  const fileInput = document.getElementById("fileInput");
+  document.getElementById("uploadBtn").addEventListener("click", () => fileInput.click());
+  fileInput.addEventListener("change", async () => {
+    const file = fileInput.files && fileInput.files[0];
+    fileInput.value = "";
+    if (!file) return;
+    if (file.size > MAX_UPLOAD_BYTES) {
+      renderSuggestion(null);
+      announce("That file is too large to open here.");
+      window.alert(`That file is larger than ${MAX_UPLOAD_BYTES / 1024} KB. Please open a smaller code file.`);
+      return;
+    }
+    const text = await file.text();
+    if (text.includes("\u0000")) {
+      window.alert("That doesn't look like a text code file.");
+      return;
+    }
+    if (!confirmReplace(text)) return;
+    store.load({ source: text, origin: "upload" });
+    const byExtension = languageForFileName(file.name);
+    if (byExtension && byExtension.id !== store.getState().languageId) {
+      forcedSuggestion = { languageId: byExtension.id, reason: `${file.name} looks like a ${byExtension.label} file. Switch to ${byExtension.label}?` };
+      updateSuggestion();
+    }
+    editor.textarea.focus();
+    announce(`Opened ${file.name}.`);
+  });
+
+  // Keyboard: Escape leaves detailed view.
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && detailed && document.getElementById("detailView").contains(document.activeElement)) backToLive();
+  });
+
+  // Narrow ↔ wide changes keep the right panel visible.
+  window.matchMedia(NARROW).addEventListener?.("change", () => {
+    if (detailed) setDetailed(true);
+  });
+
+  // --- Start --------------------------------------------------------------------
+
+  setFontSize(fontSize);
+  applyLanguageChrome(startLanguage);
+  if (draft && draft.source) {
+    store.load({ source: draft.source, languageId: startLanguage, origin: "draft", caret: draft.caret });
+  } else {
+    scheduleAnalysis(0);
+  }
+  window.__iseecode = { store, get analysis() { return analysis; } };
 }
 
 document.addEventListener("DOMContentLoaded", initApp);

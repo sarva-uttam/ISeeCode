@@ -1000,7 +1000,7 @@ const output = {
     { mistake: say`Using ${code(">>", "operator")} with cout.`, hint: say`Output uses ${code("<<", "operator")}; input with cin uses ${code(">>", "operator")}.` },
     { mistake: say`Putting a variable in quotes: ${code('cout << "age";', "literal")}.`, hint: say`That prints the word age, not the value.` },
   ],
-  lessonRefs: ["parts-of-code", "operators"],
+  lessonRefs: ["parts-of-code"],
   verification: [
     { source: 'cout << "Hello, world!" << endl;', expect: { state: "recognized", quick: "Prints \"Hello, world!\", then moves to a new line.", labels: { cout: "Output stream", "<<": "Insertion" } } },
     { source: "int age = 1;\nstd::cout << age;", item: 1, expect: { state: "recognized", quick: "Prints the value of age." } },
@@ -1055,7 +1055,7 @@ const input = {
   theory: [say`${code("cin", "identifier")} reads what the user types. ${code(">>", "operator")} points from the stream into the variable.`],
   example: { code: "int age;\ncin >> age;", note: "The program pauses until the user types a number." },
   commonMistakes: [{ mistake: say`Using ${code("<<", "operator")} with cin.`, hint: say`Input uses ${code(">>", "operator")}.` }],
-  lessonRefs: ["operators"],
+  lessonRefs: ["parts-of-code"],
   verification: [{ source: "int age;\ncin >> age;", item: 1, expect: { state: "recognized", quick: "Waits for the user to type a value and stores it in age." } }],
 };
 

@@ -15,3 +15,9 @@ bridge/temp_trace.jsonl
 .vscode/
 .DS_Storenode_modules/
 node_modules/
+
+# Generated test output
+test-results/
+playwright-report/
+program_tmp.txt
+trace_tmp.jsonl

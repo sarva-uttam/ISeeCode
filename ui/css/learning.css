@@ -9,11 +9,12 @@
 
 .live-lines {
   font-weight: 700;
-  color: var(--accent-strong);
+  color: var(--text-soft);
+  font-size: 0.9rem;
 }
 
 .live-title {
-  font-size: 1.05rem;
+  font-size: 1rem;
 }
 
 .live-code,
@@ -24,18 +25,19 @@
   background: var(--code-bg);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   line-height: 1.55;
   overflow-x: auto;
   white-space: pre;
+  max-width: 100%;
 }
 
 .live-code .tok.is-current {
-  box-shadow: inset 0 -2px 0 var(--accent-strong);
+  box-shadow: inset 0 -2px 0 var(--primary);
 }
 
 .live-meaning {
-  font-size: 1.08rem;
+  font-size: 1.02rem;
   line-height: 1.55;
 }
 
@@ -54,22 +56,33 @@
   padding: 0;
 }
 
+.components > li {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* A chip may wrap: a long name must not widen the panel. */
 .component {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: baseline;
+  max-width: 100%;
+  text-align: left;
   gap: 0.35rem;
   padding: 0.25rem 0.55rem;
   min-height: 2.25rem;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
-  background: var(--surface);
+  background: var(--surface-2);
   color: var(--text);
   font-size: 0.85rem;
 }
 
 .component code {
   font-weight: 700;
-  font-size: 0.95rem;
+  font-size: 0.92rem;
+  overflow-wrap: anywhere;
+  min-width: 0;
 }
 
 .component-label {
@@ -78,19 +91,20 @@
 
 .component:hover,
 .component.is-selected {
-  border-color: var(--accent-strong);
-  background: var(--accent-soft);
+  border-color: var(--primary);
+  background: var(--primary-soft);
 }
 
 .component.is-selected {
-  box-shadow: inset 0 0 0 1px var(--accent-strong);
+  box-shadow: inset 0 0 0 1px var(--primary);
 }
 
 .component-detail {
   font-size: 0.95rem;
   padding: 0.5rem 0.7rem;
-  border-left: 3px solid var(--accent);
+  border-left: 3px solid var(--border-strong);
   background: var(--surface-2);
+  overflow-wrap: anywhere;
 }
 
 .live-hint {
@@ -125,7 +139,7 @@
 }
 
 .detail-section h3 {
-  font-size: 1.05rem;
+  font-size: 1rem;
   border-bottom: 1px solid var(--border);
   padding-bottom: 0.3rem;
 }
@@ -135,7 +149,8 @@
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 0.6rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
 }
 
 .walk-item {
@@ -144,6 +159,7 @@
   border-radius: var(--radius-sm);
   padding: 0.6rem 0.75rem;
   background: var(--surface);
+  min-width: 0;
 }
 
 .walk-item.state-recognized { border-left-color: var(--state-recognized-fg); }
@@ -152,8 +168,8 @@
 .walk-item.state-unsupported { border-left-color: var(--state-unsupported-fg); }
 
 .walk-item.is-focus {
-  background: var(--accent-soft);
-  box-shadow: 0 0 0 2px var(--accent-strong);
+  background: var(--surface-2);
+  box-shadow: 0 0 0 1px var(--primary);
 }
 
 .walk-head {
@@ -171,8 +187,8 @@
 .here-badge {
   font-size: 0.75rem;
   font-weight: 700;
-  color: #fff;
-  background: var(--accent-strong);
+  color: var(--primary-ink);
+  background: var(--primary);
   padding: 0.1rem 0.5rem;
   border-radius: 999px;
 }
@@ -196,7 +212,7 @@
 .disclosure > summary {
   cursor: pointer;
   font-weight: 600;
-  color: var(--accent-strong);
+  color: var(--primary-text);
   min-height: 1.75rem;
 }
 
@@ -207,6 +223,7 @@
 .components-table {
   border-collapse: collapse;
   width: 100%;
+  overflow-wrap: anywhere;
   font-size: 0.9rem;
   margin: 0.4rem 0;
 }

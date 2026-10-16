@@ -1,5 +1,5 @@
-// Profile view: saved work (kept in this browser only) and display
-// preferences. There is no account, cloud backup or cross-device sync.
+// Profile view: saved work, kept in this browser only. There is no
+// account, cloud backup or cross-device sync.
 
 import { getLanguage, isLanguageId } from "../catalogues/index.js";
 import { clear, h } from "./render.js";
@@ -12,12 +12,11 @@ function formatDate(iso) {
   }
 }
 
-export function createProfileView({ root, storage, getCurrent, onOpen, onFontSize, getFontSize, announce }) {
+export function createProfileView({ root, storage, getCurrent, onOpen, announce }) {
   const listEl = root.querySelector("#savedList");
   const form = root.querySelector("#saveForm");
   const nameInput = root.querySelector("#saveName");
   const status = root.querySelector("#profileStatus");
-  const fontInput = root.querySelector("#prefFontSize");
 
   function say(message) {
     status.textContent = message;
@@ -27,7 +26,6 @@ export function createProfileView({ root, storage, getCurrent, onOpen, onFontSiz
   function render() {
     clear(listEl);
     const items = storage.listSaved();
-    fontInput.value = String(getFontSize());
     if (!items.length) {
       listEl.append(h("li", { class: "muted", text: "Nothing saved yet. Save your current code above to keep it in this browser." }));
       return;
@@ -95,12 +93,6 @@ export function createProfileView({ root, storage, getCurrent, onOpen, onFontSiz
       say(result.error === "quota" ? "Couldn't save: this browser's storage is full. Your code is still in the editor." : "Couldn't save: storage is blocked in this browser. Your code is still in the editor.");
     }
     render();
-  });
-
-  fontInput.addEventListener("change", () => {
-    const value = Number(fontInput.value);
-    if (Number.isFinite(value)) onFontSize(value);
-    fontInput.value = String(getFontSize());
   });
 
   return { render };

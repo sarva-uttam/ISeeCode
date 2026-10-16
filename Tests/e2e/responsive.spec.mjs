@@ -1,9 +1,19 @@
 import { test, expect } from "@playwright/test";
-import { freshPage, typeCode } from "./helpers.mjs";
+import { freshPage, typeCode, liveMeaning } from "./helpers.mjs";
 
 async function noHorizontalScroll(page) {
   const { scrollWidth, clientWidth } = await page.evaluate(() => ({ scrollWidth: document.documentElement.scrollWidth, clientWidth: document.documentElement.clientWidth }));
   expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
+}
+
+// Lines wide and numerous enough to need scrolling in every region.
+const LONG_CODE = Array.from({ length: 60 }, (_, i) => `int a_really_long_variable_name_number_${i} = ${i} * 2; // a long trailing comment that makes this line much wider than the editor`).join("\n");
+
+async function box(page, selector) {
+  return page.locator(selector).evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, width: r.width, height: r.height };
+  });
 }
 
 test.describe("layout", () => {
@@ -21,18 +31,115 @@ test.describe("layout", () => {
     await expect(page.locator(".editor-panel")).toBeVisible();
   });
 
-  for (const size of [{ width: 390, height: 844 }, { width: 768, height: 1024 }]) {
-    test(`no horizontal page scroll at ${size.width}px, on every view`, async ({ page }) => {
+  for (const size of [{ width: 1280, height: 720 }, { width: 1366, height: 768 }, { width: 1440, height: 900 }, { width: 1920, height: 1080 }]) {
+    test(`${size.width}×${size.height}: header, editor, explanation and output are all on screen and usable`, async ({ page }) => {
       await page.setViewportSize(size);
       await freshPage(page);
-      await typeCode(page, "int a_really_long_name_for_a_variable = 123456789;");
+      await page.locator("#codeInput").fill(LONG_CODE);
+      await expect(liveMeaning(page)).toBeVisible();
+
+      for (const mode of ["live", "detailed"]) {
+        if (mode === "detailed") {
+          await page.getByRole("button", { name: "Explain", exact: true }).click();
+          await expect(page.locator("#detailView")).toBeVisible();
+        }
+        const topbar = await box(page, ".topbar");
+        const editor = await box(page, ".editor");
+        const learning = await box(page, ".learning-panel");
+        const output = await box(page, ".output-panel");
+        expect(topbar.top).toBeGreaterThanOrEqual(0);
+        for (const [name, b] of [["editor", editor], ["learning", learning], ["output", output]]) {
+          expect(b.bottom, `${mode}: ${name} bottom`).toBeLessThanOrEqual(size.height);
+          expect(b.right, `${mode}: ${name} right`).toBeLessThanOrEqual(size.width);
+        }
+        // Meaningful minimum areas, not slivers.
+        expect(editor.height).toBeGreaterThanOrEqual(220);
+        expect(editor.width).toBeGreaterThanOrEqual(420);
+        expect(learning.width).toBeGreaterThanOrEqual(330);
+        expect(output.height).toBeGreaterThanOrEqual(100);
+        await expect(page.locator("#explainBtn")).toBeInViewport({ ratio: 1 });
+        await expect(page.locator("#runBtn")).toBeInViewport({ ratio: 1 });
+        await expect(page.locator("#outputTitle")).toBeInViewport({ ratio: 1 });
+
+        // The page itself does not scroll; long content scrolls in its own region.
+        const doc = await page.evaluate(() => ({ h: document.documentElement.scrollHeight, w: document.documentElement.scrollWidth }));
+        expect(doc.h).toBeLessThanOrEqual(size.height);
+        expect(doc.w).toBeLessThanOrEqual(size.width);
+      }
+
+      const editorScroll = await page.locator("#codeInput").evaluate((el) => [el.scrollHeight > el.clientHeight, el.scrollWidth > el.clientWidth]);
+      expect(editorScroll).toEqual([true, true]);
+      const detail = page.locator("#detailView");
+      expect(await detail.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
+      await detail.evaluate((el) => { el.scrollTop = el.scrollHeight; });
+      await expect(page.locator(".walk-item").last()).toBeInViewport();
+      // Walkthrough cards stay inside the panel even with very wide lines.
+      const panel = await box(page, ".learning-panel");
+      const widest = await page.locator(".walk-item").evaluateAll((els) => Math.max(...els.map((e) => e.getBoundingClientRect().right)));
+      expect(widest).toBeLessThanOrEqual(panel.right);
+    });
+  }
+
+  test("overlay, caret and line numbers stay aligned in the resized editor", async ({ page }) => {
+    await page.setViewportSize({ width: 1366, height: 768 });
+    await freshPage(page);
+    await page.locator("#codeInput").fill(LONG_CODE);
+    await page.locator("#codeInput").evaluate((el) => { el.scrollTop = 400; el.scrollLeft = 120; el.dispatchEvent(new Event("scroll")); });
+    const m = await page.evaluate(() => {
+      const ta = document.getElementById("codeInput");
+      const ov = document.getElementById("codeOverlay");
+      const gutter = document.getElementById("codeGutter");
+      return { ta: [ta.scrollTop, ta.scrollLeft], ov: [ov.scrollTop, ov.scrollLeft], gutter: gutter.style.transform, size: [ta.clientWidth, ov.clientWidth, ta.offsetHeight, ov.offsetHeight] };
+    });
+    expect(m.ov).toEqual(m.ta);
+    expect(m.gutter).toBe(`translateY(${-m.ta[0]}px)`);
+    expect(m.size[2]).toBe(m.size[3]);
+  });
+
+  for (const size of [{ width: 390, height: 844 }, { width: 768, height: 1024 }, { width: 683, height: 384 }]) {
+    test(`no horizontal page scroll at ${size.width}×${size.height}, on every view and after explanations render`, async ({ page }) => {
+      await page.setViewportSize(size);
+      await freshPage(page);
+      await typeCode(page, "int a_really_long_name_for_a_variable_that_keeps_going = 123456789;");
+      // Wait for the live explanation (and its component chips) to render.
+      await expect(liveMeaning(page)).toContainText("a_really_long_name_for_a_variable_that_keeps_going");
+      await expect(page.locator("#liveView .component")).not.toHaveCount(0);
       await noHorizontalScroll(page);
-      for (const view of ["Lessons", "Help", "Profile"]) {
-        await page.getByRole("button", { name: view }).click();
+      await page.locator("#codeInput").fill(LONG_CODE);
+      await page.getByRole("button", { name: "Explain", exact: true }).click();
+      await expect(page.locator(".walk-item").first()).toBeVisible();
+      await noHorizontalScroll(page);
+      await page.getByRole("button", { name: "Back to editing" }).click();
+      for (const view of ["Lessons", "Help", "Profile", "Settings"]) {
+        await page.getByRole("button", { name: view, exact: true }).first().click();
         await noHorizontalScroll(page);
       }
     });
   }
+
+  test("narrow and zoomed windows stack the panels in reading order", async ({ page }) => {
+    // 1366×768 at 200% zoom gives a 683×384 CSS viewport.
+    await page.setViewportSize({ width: 683, height: 384 });
+    await freshPage(page);
+    const editor = await box(page, ".editor-panel");
+    const learning = await box(page, ".learning-panel");
+    const output = await box(page, ".output-panel");
+    expect(learning.top).toBeGreaterThanOrEqual(editor.bottom);
+    expect(output.top).toBeGreaterThanOrEqual(learning.bottom);
+    expect((await box(page, ".editor")).height).toBeGreaterThanOrEqual(140);
+  });
+
+  test("menus open inside the viewport on a phone", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await freshPage(page);
+    await page.getByRole("button", { name: "Languages", exact: true }).click();
+    await expect(page.locator("#languagesMenu")).toBeInViewport({ ratio: 1 });
+    await page.keyboard.press("Escape");
+    await page.locator("#examplesBtn").click();
+    const menu = await box(page, "#examplesMenu");
+    expect(menu.left).toBeGreaterThanOrEqual(0);
+    expect(menu.right).toBeLessThanOrEqual(390);
+  });
 
   test("phone: detailed explanation becomes a reading view with a way back", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
@@ -51,9 +158,39 @@ test.describe("layout", () => {
   test("touch-size targets for primary controls", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await freshPage(page);
-    for (const name of ["Languages", "Lessons", "Help", "Profile", "Explain", "Run"]) {
+    for (const name of ["Languages", "Lessons", "Help", "Profile", "Settings", "Explain", "Run"]) {
       const box = await page.getByRole("button", { name, exact: true }).boundingBox();
       expect(box.height, name).toBeGreaterThanOrEqual(40);
     }
+  });
+});
+
+test.describe("settings", () => {
+  test("Settings opens from the top bar and its text size changes the editor", async ({ page }) => {
+    await freshPage(page);
+    await page.getByRole("button", { name: "Settings", exact: true }).click();
+    await expect(page.locator('[data-view="settings"]')).toBeVisible();
+    await expect(page.locator(".workspace")).toBeHidden();
+    const input = page.getByRole("spinbutton", { name: /Code text size/ });
+    await expect(input).toHaveValue("16");
+    await input.fill("20");
+    await input.press("Enter");
+    await input.blur();
+    await page.getByRole("button", { name: "Back to editor" }).last().click();
+    await expect(page.locator("#fontSizeLabel")).toHaveText("20 px");
+    expect(await page.locator("#codeInput").evaluate((el) => getComputedStyle(el).fontSize)).toBe("20px");
+    // Out-of-range values are clamped, not stored as-is.
+    await page.getByRole("button", { name: "Settings", exact: true }).click();
+    await input.fill("99");
+    await input.blur();
+    await expect(input).toHaveValue("28");
+  });
+
+  test("Profile keeps saved work and points to Settings for display options", async ({ page }) => {
+    await freshPage(page);
+    await page.getByRole("button", { name: "Profile", exact: true }).click();
+    await expect(page.locator('[data-view="profile"] #prefFontSize')).toHaveCount(0);
+    await page.locator('[data-view="profile"]').getByRole("button", { name: "Settings" }).click();
+    await expect(page.locator('[data-view="settings"]')).toBeVisible();
   });
 });

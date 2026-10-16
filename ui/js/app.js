@@ -18,13 +18,16 @@ import { createLearningPanel } from "./views/learningPanel.js";
 import { createNavigation } from "./views/navigation.js";
 import { createLessonsView } from "./views/lessonsView.js";
 import { createProfileView } from "./views/profileView.js";
+import { createSettingsView } from "./views/settingsView.js";
 import { renderCoverage } from "./views/helpView.js";
 import { clear, h } from "./views/render.js";
 
 const MIN_FONT = 12;
 const MAX_FONT = 28;
 const MAX_UPLOAD_BYTES = 256 * 1024;
-const NARROW = "(max-width: 899px)";
+// Below this width the workspace stacks and the detailed walkthrough becomes
+// a reading view (keep in step with layout.css).
+const NARROW = "(max-width: 1023px)";
 
 function initApp() {
   // Reading localStorage itself can throw when site data is blocked.
@@ -103,6 +106,7 @@ function initApp() {
         document.querySelector('[data-view="help"] h1')?.focus?.();
       }
       if (view === "profile") profile.render();
+      if (view === "settings") settings.render();
     },
   });
 
@@ -134,9 +138,13 @@ function initApp() {
       nav.show("workspace");
       editor.textarea.focus();
     },
+    announce,
+  });
+
+  const settings = createSettingsView({
+    root: document.querySelector('[data-view="settings"]'),
     onFontSize: setFontSize,
     getFontSize: () => fontSize,
-    announce,
   });
 
   document.querySelectorAll("[data-back-to-editor]").forEach((b) => b.addEventListener("click", () => nav.show("workspace")));
@@ -365,7 +373,7 @@ function initApp() {
 
   function renderOutputIdle() {
     clear(outputContent);
-    outputContent.append(h("p", { class: "muted", id: "runNote", text: "Running code is not available yet. Output from a run would appear here, separate from explanations." }));
+    outputContent.append(h("p", { class: "muted", id: "runNote", text: "Running code is not available yet. Program output will appear here, separate from explanations." }));
   }
 
   document.getElementById("runBtn").addEventListener("click", () => {

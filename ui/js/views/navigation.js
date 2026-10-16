@@ -1,4 +1,5 @@
-// Primary navigation: Languages · Lessons · Help · Profile.
+// Primary navigation: Languages · Lessons · Help · Profile, plus a Settings
+// utility button in the top bar that uses the same view switching.
 // Languages is a menu (it selects; it is not a page). The other three show a
 // view in place of the workspace; the workspace stays in the DOM so the
 // editor keeps its text, caret and scroll.
@@ -78,6 +79,7 @@ export function createNavigation({ onLanguage, onView, getLanguageId }) {
 
   function show(view) {
     current = view;
+    document.body.dataset.currentView = view;
     for (const el of views) el.hidden = el.dataset.view !== view;
     for (const nav of navButtons) {
       if (nav.dataset.navView === view) nav.setAttribute("aria-current", "page");

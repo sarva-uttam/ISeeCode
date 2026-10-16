@@ -179,44 +179,68 @@ function contrast(a, b) {
   return (x + 0.05) / (y + 0.05);
 }
 
-const root = vars(block(":root"));
+const THEMES = {
+  dark: { root: vars(block(":root")), lang: (id) => vars(block(`[data-language="${id}"]`)) },
+  light: { root: { ...vars(block(":root")), ...vars(block(':root[data-theme="light"]')) }, lang: (id) => vars(block(`[data-theme="light"] [data-language="${id}"]`)) },
+};
 
-test("TERM-09: role colours meet 4.5:1 on code, surface and linked backgrounds", () => {
-  for (const role of ["type", "keyword", "identifier", "operator", "literal", "delimiter", "comment", "range"]) {
-    for (const bg of ["code-bg", "surface", "surface-2"]) {
-      assert.ok(contrast(root[`role-${role}`], root[bg]) >= 4.5, `${role} on ${bg}: ${contrast(root[`role-${role}`], root[bg]).toFixed(2)}`);
+function hue(hex) {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+  const max = Math.max(r, g, b);
+  const d = max - Math.min(r, g, b);
+  const h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return (h * 60 + 360) % 360;
+}
+
+const atLeast = (fg, bg, min, label) => assert.ok(contrast(fg, bg) >= min, `${label}: ${contrast(fg, bg).toFixed(2)} < ${min}`);
+
+for (const [theme, { root, lang }] of Object.entries(THEMES)) {
+  test(`TERM-09 (${theme}): role colours meet 4.5:1 on code, surfaces and linked highlight`, () => {
+    for (const role of ["type", "keyword", "identifier", "operator", "literal", "delimiter", "comment", "range"]) {
+      for (const bg of ["code-bg", "surface", "surface-2", "linked-bg"]) atLeast(root[`role-${role}`], root[bg], 4.5, `${role} on ${bg}`);
     }
-    assert.ok(contrast(root[`role-${role}`], root["linked-bg"]) >= 4.5, `${role} on highlight`);
-  }
-});
+  });
 
-test("TERM-09: text and state badge colours meet 4.5:1", () => {
-  for (const fg of ["text", "text-soft", "muted"]) {
-    for (const bg of ["bg", "surface", "surface-2"]) assert.ok(contrast(root[fg], root[bg]) >= 4.5, `${fg} on ${bg}`);
-  }
-  for (const state of ["recognized", "incomplete", "malformed", "unsupported"]) {
-    assert.ok(contrast(root[`state-${state}-fg`], root[`state-${state}-bg`]) >= 4.5, state);
-  }
-});
+  test(`TERM-09 (${theme}): text, state badges and actions meet contrast minimums`, () => {
+    for (const fg of ["text", "text-soft", "muted"]) {
+      for (const bg of ["bg", "surface", "surface-2", "code-bg"]) atLeast(root[fg], root[bg], 4.5, `${fg} on ${bg}`);
+    }
+    for (const state of ["recognized", "incomplete", "malformed", "unsupported"]) {
+      atLeast(root[`state-${state}-fg`], root[`state-${state}-bg`], 4.5, state);
+    }
+    atLeast(root["primary-ink"], root.primary, 4.5, "primary button text");
+    atLeast(root["primary-ink"], root["primary-hover"], 4.5, "primary button text on hover");
+    for (const bg of ["bg", "surface", "surface-2", "primary-soft"]) atLeast(root["primary-text"], root[bg], 4.5, `primary text on ${bg}`);
+    atLeast(root.text, root["primary-soft"], 4.5, "text on selected background");
+    atLeast(root.danger, root["surface-2"], 4.5, "danger text");
+    // Non-text: focus rings and control borders need 3:1 (WCAG 1.4.11).
+    for (const bg of ["bg", "surface", "code-bg"]) atLeast(root.focus, root[bg], 3, `focus ring on ${bg}`);
+    for (const bg of ["surface", "surface-2", "code-bg"]) atLeast(root["border-strong"], root[bg], 3, `control border on ${bg}`);
+  });
 
-test("TERM-09: every language accent is readable and Python/JavaScript stay distinct", () => {
-  const accents = {};
+  test(`TERM-09 (${theme}): language identities are readable and Python/JavaScript stay distinct`, () => {
+    const langs = {};
+    for (const id of ["cpp", "python", "javascript", "csharp"]) {
+      const v = (langs[id] = lang(id));
+      for (const bg of ["bg", "surface"]) atLeast(v["lang-text"], root[bg], 4.5, `${id} text on ${bg}`);
+      atLeast(v["lang-text"], v["lang-soft"], 4.5, `${id} chip text`);
+      atLeast(root.text, v["lang-soft"], 4.5, `${id} body text on chip background`);
+      atLeast(v.lang, root.surface, 3, `${id} identity mark on surface`);
+    }
+    const gap = Math.abs(hue(langs.python.lang) - hue(langs.javascript.lang));
+    assert.ok(gap >= 12, `Python and JavaScript hues differ by ${gap.toFixed(1)}°`);
+  });
+}
+
+test("changing language changes only the identity tokens, not actions or focus", () => {
   for (const id of ["cpp", "python", "javascript", "csharp"]) {
-    const v = vars(block(`[data-language="${id}"]`));
-    accents[id] = v;
-    assert.ok(contrast(v["accent-strong"], "#ffffff") >= 4.5, `${id} strong on white`);
-    assert.ok(contrast(v["accent-strong"], v["accent-soft"]) >= 4.5, `${id} strong on soft`);
-    assert.ok(contrast(v["accent-strong"], root.surface) >= 4.5, `${id} focus ring/button`);
-    assert.ok(contrast(root.text, v["accent-soft"]) >= 4.5, `${id} body text on soft background`);
+    assert.deepEqual(Object.keys(THEMES.dark.lang(id)).sort(), ["lang", "lang-soft", "lang-text"]);
+    assert.deepEqual(Object.keys(THEMES.light.lang(id)).sort(), ["lang", "lang-soft", "lang-text"]);
   }
-  const hue = (hex) => {
-    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
-    const max = Math.max(r, g, b);
-    const min = Math.min(r, g, b);
-    const d = max - min;
-    let h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
-    return (h * 60 + 360) % 360;
-  };
-  const gap = Math.abs(hue(accents.python.accent) - hue(accents.javascript.accent));
-  assert.ok(gap >= 12, `Python and JavaScript accent hues differ by ${gap.toFixed(1)}°`);
+});
+
+test("the light theme defines every colour token the dark theme does", () => {
+  const dark = Object.keys(vars(block(":root")));
+  const light = Object.keys(vars(block(':root[data-theme="light"]')));
+  assert.deepEqual(dark.filter((k) => !light.includes(k)), []);
 });

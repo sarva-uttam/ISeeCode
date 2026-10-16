@@ -8,16 +8,13 @@
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="ui/css/app.css" />
 </head>
-<body data-language="cpp">
+<body data-language="cpp" data-current-view="workspace">
   <a class="skip-link" href="#codeInput">Skip to the code editor</a>
 
   <header class="topbar">
     <div class="brand">
       <span class="brand-mark" aria-hidden="true">◉</span>
-      <div class="brand-text">
-        <span class="brand-name">ISeeCode</span>
-        <span class="brand-tagline">See what your code means as you write it</span>
-      </div>
+      <span class="brand-name">ISeeCode</span>
     </div>
 
     <nav class="primary-nav" aria-label="Main">
@@ -32,37 +29,37 @@
       </ul>
     </nav>
 
-    <p class="current-language">
-      <span class="sr-only">Selected language:</span>
-      <span class="lang-chip" id="currentLanguage">C++</span>
-    </p>
+    <div class="topbar-utilities">
+      <p class="current-language">
+        <span class="sr-only">Selected language:</span>
+        <span class="lang-chip" id="currentLanguage">C++</span>
+      </p>
+      <button type="button" class="utility-btn" data-nav-view="settings" aria-label="Settings">
+        <svg class="utility-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.1 4.6-.1-1.1 2-1.6-2-3.4-2.4.9a7.6 7.6 0 0 0-1.9-1.1L15.3 4h-4l-.4 2.6c-.7.3-1.3.6-1.9 1.1l-2.4-.9-2 3.4 2 1.6a7.6 7.6 0 0 0 0 2.2l-2 1.6 2 3.4 2.4-.9c.6.5 1.2.8 1.9 1.1l.4 2.6h4l.4-2.6c.7-.3 1.3-.6 1.9-1.1l2.4.9 2-3.4-2-1.6.1-1.1Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        <span class="utility-label" aria-hidden="true">Settings</span>
+      </button>
+    </div>
   </header>
 
   <main id="main">
     <!-- Workspace: editor and learning guidance side by side; output separate. -->
     <div class="workspace" id="workspace" data-view="workspace">
       <section class="panel editor-panel" aria-labelledby="editorTitle">
-        <div class="panel-header">
+        <div class="panel-header editor-header">
           <h1 class="panel-title" id="editorTitle">Your code</h1>
+          <div class="editor-toolbar" role="toolbar" aria-label="Editor tools">
+            <div class="menu-wrap">
+              <button type="button" class="tool-btn" id="examplesBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="examplesMenu">Examples</button>
+              <div class="menu menu--wide" id="examplesMenu" role="menu" aria-label="Examples" hidden></div>
+            </div>
+            <button type="button" class="tool-btn" id="uploadBtn">Upload file</button>
+            <input type="file" id="fileInput" class="visually-hidden-input" tabindex="-1" aria-hidden="true"
+              accept=".cpp,.cc,.cxx,.hpp,.h,.py,.js,.mjs,.cs,.txt" />
+            <button type="button" class="tool-btn" id="clearBtn">Clear</button>
+          </div>
           <div class="editor-actions">
             <button type="button" class="primary-btn" id="explainBtn" aria-keyshortcuts="Control+Enter">Explain</button>
             <button type="button" class="secondary-btn run-btn" id="runBtn" aria-disabled="true" aria-describedby="runNote">Run</button>
-          </div>
-        </div>
-
-        <div class="editor-toolbar" role="toolbar" aria-label="Editor tools">
-          <div class="menu-wrap">
-            <button type="button" class="tool-btn" id="examplesBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="examplesMenu">Examples</button>
-            <div class="menu menu--wide" id="examplesMenu" role="menu" aria-label="Examples" hidden></div>
-          </div>
-          <button type="button" class="tool-btn" id="uploadBtn">Upload file</button>
-          <input type="file" id="fileInput" class="visually-hidden-input" tabindex="-1" aria-hidden="true"
-            accept=".cpp,.cc,.cxx,.hpp,.h,.py,.js,.mjs,.cs,.txt" />
-          <button type="button" class="tool-btn" id="clearBtn">Clear</button>
-          <div class="font-controls" role="group" aria-label="Code text size">
-            <button type="button" class="tool-btn" id="fontDownBtn" aria-label="Smaller code text">A−</button>
-            <span class="font-size-label" id="fontSizeLabel">16 px</span>
-            <button type="button" class="tool-btn" id="fontUpBtn" aria-label="Larger code text">A+</button>
           </div>
         </div>
 
@@ -87,7 +84,14 @@
           </div>
         </div>
         <p class="sr-only" id="editorHelp">Tab inserts spaces. Press Escape, then Tab, to leave the editor. Control plus Enter explains your code.</p>
-        <p class="key-hint" id="editorKeyHint" aria-live="polite"></p>
+        <div class="editor-footer">
+          <p class="key-hint" id="editorKeyHint" aria-live="polite"></p>
+          <div class="font-controls" role="group" aria-label="Code text size">
+            <button type="button" class="tool-btn" id="fontDownBtn" aria-label="Smaller code text">A−</button>
+            <span class="font-size-label" id="fontSizeLabel">16 px</span>
+            <button type="button" class="tool-btn" id="fontUpBtn" aria-label="Larger code text">A+</button>
+          </div>
+        </div>
       </section>
 
       <section class="panel learning-panel" id="learningPanel" aria-labelledby="learningTitle">
@@ -112,7 +116,7 @@
           <h2 class="panel-title" id="outputTitle">Output</h2>
         </div>
         <div class="output-content" id="outputContent" role="status">
-          <p class="muted" id="runNote">Running code is not available yet. Output from a run would appear here, separate from explanations.</p>
+          <p class="muted" id="runNote">Running code is not available yet. Program output will appear here, separate from explanations.</p>
         </div>
       </section>
     </div>
@@ -200,11 +204,23 @@
         <p class="profile-status" id="profileStatus" role="status"></p>
         <ul class="saved-list" id="savedList"></ul>
       </section>
-      <section aria-labelledby="prefsTitle" class="profile-section">
-        <h2 id="prefsTitle">Preferences</h2>
-        <label for="prefFontSize">Code text size (px)</label>
-        <input type="number" id="prefFontSize" min="12" max="28" step="1" inputmode="numeric" />
+      <p class="muted small">Display options such as code text size: <button type="button" class="link-btn" data-nav-view="settings">Settings</button></p>
+    </div>
+
+    <!-- Settings -->
+    <div class="page settings-page" data-view="settings" hidden>
+      <div class="page-header">
+        <h1>Settings</h1>
+        <button type="button" class="secondary-btn" data-back-to-editor>Back to editor</button>
+      </div>
+      <section aria-labelledby="editorSettingsTitle" class="profile-section settings-section">
+        <h2 id="editorSettingsTitle">Editor</h2>
+        <div class="setting-row">
+          <label for="prefFontSize">Code text size <span class="muted small">(12–28 px)</span></label>
+          <input type="number" id="prefFontSize" min="12" max="28" step="1" inputmode="numeric" />
+        </div>
       </section>
+      <p class="muted small">Settings are kept in this browser only.</p>
     </div>
   </main>
 

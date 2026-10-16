@@ -59,15 +59,18 @@ test.describe("navigation and language", () => {
     await expect(liveMeaning(page)).toHaveText("Defines a function called greet. It takes name as a parameter.");
   });
 
-  test("TERM-09: each language applies its own accent and label", async ({ page }) => {
+  test("TERM-09: each language has its own identity; actions and focus keep one colour", async ({ page }) => {
     await freshPage(page);
-    const accents = {};
+    const identities = {};
+    const actions = new Set();
     for (const label of ["C++", "Python", "JavaScript", "C#"]) {
       await selectLanguage(page, label);
-      accents[label] = await page.evaluate(() => getComputedStyle(document.body).getPropertyValue("--accent").trim());
+      identities[label] = await page.locator("#currentLanguage").evaluate((el) => getComputedStyle(el).borderTopColor);
+      actions.add(await page.locator("#explainBtn").evaluate((el) => `${getComputedStyle(el).backgroundColor} ${getComputedStyle(document.body).getPropertyValue("--focus")}`));
       await expect(page.locator("#currentLanguage")).toHaveText(label);
     }
-    expect(new Set(Object.values(accents)).size).toBe(4);
+    expect(new Set(Object.values(identities)).size).toBe(4);
+    expect(actions.size).toBe(1);
   });
 
   test("Help explains Run, storage and generated coverage", async ({ page }) => {

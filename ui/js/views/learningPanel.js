@@ -91,7 +91,7 @@ export function createLearningPanel({ root, onExplain, onBackToLive, onOpenLesso
     if (analysis.isEmpty) {
       live.append(
         h("h3", { class: "live-title", text: `Start writing ${analysis.languageLabel}` }),
-        h("p", { text: "As you type, the meaning of the line you are on appears here in a sentence or two. Press Explain for a detailed walkthrough." }),
+        h("p", { class: "muted", text: "The meaning of the line you're on appears here as you type." }),
         h(
           "div",
           { class: "live-actions" },

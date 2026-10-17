@@ -116,9 +116,9 @@ function initApp() {
   const lessons = createLessonsView({
     root: document.querySelector('[data-view="lessons"]'),
     getLanguageId: () => store.getState().languageId,
-    onTry: (code) => {
+    onTry: (code, languageId) => {
       if (!confirmReplace(code)) return;
-      store.load({ source: code, origin: "lesson" });
+      store.load({ source: code, languageId, origin: "lesson" });
       nav.show("workspace");
       editor.textarea.focus();
     },

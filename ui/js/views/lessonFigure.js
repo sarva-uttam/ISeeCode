@@ -3,9 +3,19 @@
 // element positions whenever the figure resizes (zoom, font size, wrapping,
 // responsive layout), so they stay anchored to the right text.
 //
+// Two arrangements, chosen from the measured layout:
+// - Row: when every label fits on one row, curved arrows run from the top
+//   of each label up to its token.
+// - Stacked: when the labels would wrap (narrow screens, long labels, large
+//   text), they become a column of cards and each arrow is a leader line
+//   that leaves its card on the right, runs up a gutter in its own lane and
+//   across to its token. Lanes are ordered by token position so no two lines
+//   cross and no line passes behind a label.
+//
 // The SVG is decorative (aria-hidden). The labels are buttons in reading
 // order and each names its code text, so the same mapping is available
-// without arrows or colour.
+// without arrows or colour. Code tokens and theory items can also be
+// clicked or tapped to select a component.
 
 import { analyzeSource } from "../analysis/analyze.js";
 import { resolveAnnotations } from "../content/lessons/resolve.js";
@@ -34,6 +44,13 @@ export function createLessonFigure({ languageId, example, onSelect }) {
   marker.append(svg("path", { d: "M 0 0 L 10 5 L 0 10 z", class: "arrow-head" }));
   defs.append(marker);
   arrows.append(defs);
+
+  // Which note each annotated token belongs to (for selecting from the code).
+  const noteOfToken = new Map();
+  notes.forEach((note, index) => note.tokens.forEach((t) => noteOfToken.set(t, index)));
+  for (const span of codeEl.querySelectorAll("[data-token]")) {
+    if (noteOfToken.has(Number(span.dataset.token))) span.classList.add("is-annotated");
+  }
 
   const labels = h("ol", { class: "lesson-labels", "aria-label": "Labelled parts of the example" });
   const theory = h("ol", { class: "lesson-theory" });
@@ -65,13 +82,33 @@ export function createLessonFigure({ languageId, example, onSelect }) {
     );
   });
 
+  // Pointer and touch: tapping a component's code or its theory selects it,
+  // unless the learner is selecting text to copy.
+  const selectingText = () => {
+    const s = window.getSelection?.();
+    return Boolean(s && !s.isCollapsed && s.toString().trim());
+  };
+  codeEl.addEventListener("click", (event) => {
+    const span = event.target.closest?.("[data-token]");
+    if (!span || selectingText()) return;
+    const index = noteOfToken.get(Number(span.dataset.token));
+    if (index !== undefined) select(index, { scroll: false });
+  });
+  theory.addEventListener("click", (event) => {
+    const item = event.target.closest?.(".theory-item");
+    if (!item || selectingText() || event.target.closest("a,button")) return;
+    const index = Number(item.dataset.index);
+    if (index !== selected) select(index, { scroll: false });
+  });
+
   const stage = h("div", { class: "lesson-stage" }, pre, labels, arrows);
   const figure = h(
     "figure",
     { class: "lesson-figure", dataset: { language: languageId } },
+    example.heading ? h("h4", { class: "figure-heading", text: example.heading }) : null,
     stage,
     example.caption ? h("figcaption", {}, renderSegments(example.caption)) : null,
-    h("h4", { class: "theory-title", text: "What each part is" }),
+    h("h5", { class: "theory-title", text: example.theoryTitle || "What each part is" }),
     theory
   );
 
@@ -79,7 +116,7 @@ export function createLessonFigure({ languageId, example, onSelect }) {
     return note.tokens.map((t) => codeEl.querySelector(`[data-token="${t}"]`)).filter(Boolean);
   }
 
-  function select(index) {
+  function select(index, { scroll = true } = {}) {
     selected = selected === index ? -1 : index;
     labels.querySelectorAll(".lesson-label").forEach((b, i) => {
       b.setAttribute("aria-pressed", String(i === selected));
@@ -88,41 +125,84 @@ export function createLessonFigure({ languageId, example, onSelect }) {
     theory.querySelectorAll(".theory-item").forEach((t, i) => t.classList.toggle("is-selected", i === selected));
     codeEl.querySelectorAll(".tok").forEach((t) => t.classList.remove("is-linked"));
     if (selected >= 0) tokenSpans(notes[selected]).forEach((t) => t.classList.add("is-linked"));
-    arrows.querySelectorAll(".arrow").forEach((a, i) => a.classList.toggle("is-selected", i === selected));
-    if (selected >= 0) theory.children[selected]?.scrollIntoView?.({ block: "nearest" });
+    arrows.querySelectorAll(".arrow").forEach((a) => a.classList.toggle("is-selected", Number(a.dataset.index) === selected));
+    if (scroll && selected >= 0) theory.children[selected]?.scrollIntoView?.({ block: "nearest" });
     onSelect?.(selected);
   }
 
-  // Arrow from the top-centre of a label to the bottom-centre of the first
-  // line of its target text.
+  // The first line of a note's text, relative to the stage.
+  function targetOf(note, box) {
+    const spans = tokenSpans(note);
+    if (!spans.length) return null;
+    const firstTop = spans[0].getBoundingClientRect().top;
+    const firstLine = spans.map((s) => s.getBoundingClientRect()).filter((r) => Math.abs(r.top - firstTop) < 2);
+    const left = Math.min(...firstLine.map((r) => r.left));
+    const right = Math.max(...firstLine.map((r) => r.right));
+    const bottom = Math.max(...firstLine.map((r) => r.bottom));
+    return { x: (left + right) / 2 - box.left, y: bottom - box.top + 2 };
+  }
+
+  // Labels wrap onto more than one row in the row arrangement?
+  function wouldWrap() {
+    stage.classList.remove("is-stacked");
+    const tops = [...labels.children].map((li) => Math.round(li.getBoundingClientRect().top));
+    return new Set(tops).size > 1;
+  }
+
+  function addArrow(index, d, target) {
+    arrows.append(svg("path", {
+      class: `arrow role-${notes[index].role}${index === selected ? " is-selected" : ""}`,
+      d,
+      "marker-end": `url(#${id}-head)`,
+      "data-index": String(index),
+      "data-x": target.x.toFixed(1),
+      "data-y": target.y.toFixed(1),
+    }));
+  }
+
   function layout() {
+    if (!stage.getBoundingClientRect().width) return;
+    const stacked = notes.length > 1 && wouldWrap();
+    stage.classList.toggle("is-stacked", stacked);
+    figure.dataset.arrangement = stacked ? "stacked" : "row";
     const box = stage.getBoundingClientRect();
-    if (!box.width) return;
     arrows.setAttribute("width", String(box.width));
     arrows.setAttribute("height", String(box.height));
     arrows.setAttribute("viewBox", `0 0 ${box.width} ${box.height}`);
     arrows.querySelectorAll(".arrow").forEach((a) => a.remove());
-    notes.forEach((note, index) => {
-      const spans = tokenSpans(note);
-      const button = labels.children[index]?.firstElementChild;
-      if (!spans.length || !button) return;
-      const firstLine = spans.filter((s) => Math.abs(s.getBoundingClientRect().top - spans[0].getBoundingClientRect().top) < 2);
-      const left = Math.min(...firstLine.map((s) => s.getBoundingClientRect().left));
-      const right = Math.max(...firstLine.map((s) => s.getBoundingClientRect().right));
-      const bottom = Math.max(...firstLine.map((s) => s.getBoundingClientRect().bottom));
-      const target = { x: (left + right) / 2 - box.left, y: bottom - box.top + 2 };
-      const b = button.getBoundingClientRect();
-      const start = { x: b.left + b.width / 2 - box.left, y: b.top - box.top - 1 };
-      const midY = (start.y + target.y) / 2;
-      const path = svg("path", {
-        class: `arrow role-${note.role}${index === selected ? " is-selected" : ""}`,
-        d: `M ${start.x} ${start.y} C ${start.x} ${midY}, ${target.x} ${midY}, ${target.x} ${target.y}`,
-        "marker-end": `url(#${id}-head)`,
-        "data-index": String(index),
-        "data-x": target.x.toFixed(1),
-        "data-y": target.y.toFixed(1),
+    const targets = notes.map((note) => targetOf(note, box));
+    const buttons = [...labels.children].map((li) => li.firstElementChild.getBoundingClientRect());
+
+    if (!stacked) {
+      // Curved arrow from the top-centre of each label to its token.
+      notes.forEach((note, index) => {
+        const target = targets[index];
+        const b = buttons[index];
+        if (!target || !b) return;
+        const start = { x: b.left + b.width / 2 - box.left, y: b.top - box.top - 1 };
+        const midY = (start.y + target.y) / 2;
+        addArrow(index, `M ${start.x} ${start.y} C ${start.x} ${midY}, ${target.x} ${midY}, ${target.x} ${target.y}`, target);
       });
-      arrows.append(path);
+      return;
+    }
+
+    // Leader lines: right edge of the card → own lane in the gutter → own
+    // level in the band under the code → up to the token. The token furthest
+    // right gets the outermost lane and the highest level.
+    const right = Math.max(...buttons.map((b) => b.right)) - box.left;
+    const labelsTop = Math.min(...buttons.map((b) => b.top)) - box.top;
+    const codeBottom = pre.getBoundingClientRect().bottom - box.top;
+    const order = notes.map((_, i) => i).filter((i) => targets[i]).sort((a, b) => targets[a].x - targets[b].x);
+    const gutter = Math.max(8, box.width - right - 4);
+    const laneStep = Math.min(9, gutter / (order.length + 1));
+    const levelStep = Math.max(3, (labelsTop - codeBottom - 6) / (order.length + 1));
+    order.forEach((index, rank) => {
+      const target = targets[index];
+      const b = buttons[index];
+      const startY = b.top + b.height / 2 - box.top;
+      const laneX = right + laneStep * (rank + 1);
+      const levelY = labelsTop - levelStep * (rank + 1);
+      addArrow(index, `M ${right} ${startY} H ${laneX} V ${levelY} H ${target.x} V ${target.y}`, target);
     });
   }
 
@@ -135,7 +215,6 @@ export function createLessonFigure({ languageId, example, onSelect }) {
     const observer = new ResizeObserver(scheduleLayout);
     observer.observe(stage);
     observer.observe(pre);
-    observer.observe(labels);
   }
   window.addEventListener("resize", scheduleLayout);
   document.fonts?.ready?.then(scheduleLayout);

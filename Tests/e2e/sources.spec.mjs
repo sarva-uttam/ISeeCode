@@ -57,7 +57,7 @@ test.describe("source pipeline", () => {
     await page.getByRole("button", { name: "Lessons" }).click();
     await page.getByRole("button", { name: "Try it in the editor" }).click();
     await expect(page.locator("#codeInput")).toBeVisible();
-    await expect(page.locator("#codeInput")).toHaveValue("int age = 45;\ndouble height = 1.75;\nbool student = true;");
+    await expect(page.locator("#codeInput")).toHaveValue("int age = 45;\nage = 46;\ndouble height = 1.75;");
     await expect(liveMeaning(page)).toHaveText("Creates a whole-number variable called age, starting at 45.");
   });
 

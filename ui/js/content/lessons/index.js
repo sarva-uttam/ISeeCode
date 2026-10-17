@@ -24,8 +24,10 @@ const BY_LANGUAGE = {
   csharp: csharpLessons,
 };
 
-export function lessonTitle(id) {
-  return LESSON_SEQUENCE.find((lesson) => lesson.id === id)?.title || id;
+// A language may give a lesson its own title (Python's variables lesson is
+// about names and assignment, not declarations).
+export function lessonTitle(id, languageId = null) {
+  return (languageId && BY_LANGUAGE[languageId]?.[id]?.title) || LESSON_SEQUENCE.find((lesson) => lesson.id === id)?.title || id;
 }
 
 export function getLesson(languageId, lessonId) {
@@ -36,5 +38,5 @@ export function getLesson(languageId, lessonId) {
 }
 
 export function listLessons(languageId) {
-  return LESSON_SEQUENCE.filter((lesson) => BY_LANGUAGE[languageId]?.[lesson.id]);
+  return LESSON_SEQUENCE.filter((lesson) => BY_LANGUAGE[languageId]?.[lesson.id]).map((lesson) => ({ ...lesson, title: lessonTitle(lesson.id, languageId) }));
 }

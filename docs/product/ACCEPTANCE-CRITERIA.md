@@ -45,17 +45,24 @@ a deployment or owner sign-off. Partial progress is noted under unticked boxes.
 
 ## Terminology and colour
 
-- [ ] TERM-01: `int age = 45;` has five meaningful component annotations; four main
+- [x] TERM-01: `int age = 45;` has five meaningful component annotations; four main
   parts plus semicolon. Arrows terminate at correct source ranges.
-- [ ] TERM-02: Type, identifier, literal, initialization and assignment are taught
+  *Verified on `feature/beginner-companion-v1` in Chromium (Stage 6A, variables lesson): `Tests/e2e/lessons.spec.mjs`, `Tests/unit/lessons.test.mjs`; not deployed.*
+- [x] TERM-02: Type, identifier, literal, initialization and assignment are taught
   accurately in context. A later `age = 46;` is distinguished from declaration.
-- [ ] TERM-03: Each token reference matches its code highlighting; labels remain
+  *Verified on `feature/beginner-companion-v1` in Chromium (Stage 6A, variables lesson): `Tests/e2e/lessons.spec.mjs`, `Tests/unit/lessons.test.mjs`; not deployed.* Python is taught as name binding and rebinding.
+- [x] TERM-03: Each token reference matches its code highlighting; labels remain
   understandable without colour.
-- [ ] TERM-04: Each selected language supplies its own worked example and theory.
+  *Verified on `feature/beginner-companion-v1` in Chromium (Stage 6A, variables lesson): `Tests/e2e/lessons.spec.mjs`, `Tests/unit/lessons.test.mjs`; not deployed.* Labels carry a number and the code text; selection adds a pressed state, outline and underline. Lesson labels come from the same catalogue as the editor.
+- [x] TERM-04: Each selected language supplies its own worked example and theory.
+  *Verified on `feature/beginner-companion-v1` in Chromium (Stage 6A, variables lesson): `Tests/e2e/lessons.spec.mjs`, `Tests/unit/lessons.test.mjs`; not deployed.*
 - [ ] TERM-05: Keywords, names and literals are not all labelled “keywords.”
 - [ ] TERM-06: Components can be selected by touch and keyboard; theory is linked.
+  *Partial (Stage 6A):* keyboard, pointer and emulated tap select the label, code, arrow and theory together in Chromium. Not tried on a real touch device.
 - [ ] TERM-07: Arrows/labels survive font resizing, wrapping, zoom and phone layout.
+  *Partial (Stage 6A):* verified in Chromium for root font scaling, long labels, phone width (360 px) and resizing; labels switch to stacked cards with non-crossing leader lines when they would wrap. Real browser zoom and other browsers are not verified.
 - [ ] TERM-08: Screen-reader/linear reading presents equivalent component mappings.
+  *Partial (Stage 6A):* the labels are an ordered list of buttons (number, code text, label) in reading order, the arrows are hidden from assistive technology, and theory follows in the same order. Not checked with a real screen reader.
 - [ ] TERM-09: Text contrast and focus treatment are verified for all palettes;
   Python/JavaScript accents remain distinguishable without relying on colour alone.
 

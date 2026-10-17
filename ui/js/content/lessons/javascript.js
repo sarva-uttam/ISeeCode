@@ -41,22 +41,52 @@ export const javascriptLessons = {
   },
 
   variables: {
-    intro: [say`A ${term("variable")} is a named place for a value. ${code("let", "keyword")} declares one that can change; ${code("const", "keyword")} declares one that can't be reassigned.`],
+    intro: [say`A ${term("variable")} is a named place for a value. ${code("let", "keyword")} declares one that can be reassigned; ${code("const", "keyword")} declares one that can't. JavaScript variables have no fixed type.`],
     examples: [
       {
+        heading: "Creating a variable",
         code: "let age = 45;",
-        caption: say`The whole line is a ${term("variable declaration with initialization")}.`,
+        caption: say`The whole line is a ${term("variable declaration with initialization")}: it creates a variable named ${code("age", "identifier")} and gives it the starting value ${code("45", "literal")}.`,
         annotate: [
-          { find: "let", theory: say`A declaration keyword, not a numeric type. JavaScript variables have no fixed type.` },
-          { find: "age", theory: say`The chosen name. Letters, digits, _ and $; it can't start with a digit.` },
-          { find: "=", theory: say`Introduces the initializer: the starting value.` },
-          { find: "45", theory: say`A number literal. JavaScript uses one number type for whole and decimal values.` },
-          { find: ";", theory: say`Ends the statement. Without it, JavaScript would insert one at the line break; writing it is a common style.` },
+          { find: "let", theory: say`Why it is here: it says “create a new variable here”. It is a ${term("declaration keyword")}, not a type: it doesn't say what kind of value ${code("age", "identifier")} will hold.` },
+          { find: "age", theory: say`Why it is here: the name lets later lines reach this variable. Names use letters, digits, _ and $, and can't start with a digit.` },
+          { find: "=", term: "The = token introduces the initializer in this declaration", theory: say`Why it is here: it separates the new variable's name from its starting value. “Initializer” is a short teaching label for this role of ${code("=", "operator")}; the initializer itself is ${code("45", "literal")}.` },
+          { find: "45", term: "Number literal; here also the whole initializer expression", theory: say`Why it is here: it supplies the starting value. JavaScript uses one number type for whole and decimal values.` },
+          { find: ";", theory: say`Why it is here: it ends the statement. If it were missing, JavaScript would usually insert one at the line break (${term("automatic semicolon insertion")}); writing it is common style and avoids rare surprises.` },
+        ],
+        after: [
+          {
+            heading: "How the parts work together",
+            body: [
+              say`${code("let", "keyword")} declares, ${code("age", "identifier")} names the variable, ${code("= 45", "literal")} gives it its first value and ${code(";", "delimiter")} ends the statement.`,
+              say`${code("let age;", "keyword")} would declare ${code("age", "identifier")} without a starting value, so it would hold ${code("undefined", "literal")}.`,
+            ],
+          },
+        ],
+      },
+      {
+        heading: "Changing it later",
+        code: "let age = 45;\nage = 46;",
+        caption: say`Line 2 is an ${term("assignment")}: no ${code("let", "keyword")} in front, so nothing new is declared; the existing variable is given the value ${code("46", "literal")}.`,
+        annotate: [
+          { find: "age", nth: 1, theory: say`Refers to the variable declared on line 1.` },
+          { find: "=", nth: 1, theory: say`Here ${code("=", "operator")} is the ${term("assignment operator")}: it replaces the variable's current value with the value on the right.` },
+          { find: "46", theory: say`The new value.` },
+          { find: ";", nth: 1, theory: say`Ends the assignment statement.` },
+        ],
+        after: [
+          {
+            heading: "Initialization or assignment?",
+            body: [
+              say`Line 1 declares ${code("age", "identifier")} and initializes it. Line 2 changes the value of the variable that already exists.`,
+              say`This works because line 1 used ${code("let", "keyword")}. With ${code("const age = 45;", "keyword")}, line 2 would be an error (a TypeError). Writing ${code("let age = 46;", "keyword")} again in the same block is also an error. The variable must be visible where it is assigned (in ${term("scope")}).`,
+            ],
+          },
         ],
       },
     ],
-    sections: [{ heading: "let, const or var?", body: [say`Prefer ${code("const", "keyword")} when the value won't be reassigned and ${code("let", "keyword")} when it will. ${code("var", "keyword")} is an older form.`] }],
-    tryCode: 'let age = 45;\nconst name = "Ana";',
+    sections: [{ heading: "let, const or var?", body: [say`Prefer ${code("const", "keyword")} when the value won't be reassigned and ${code("let", "keyword")} when it will. ${code("var", "keyword")} is an older form with different scope rules.`] }],
+    tryCode: 'let age = 45;\nage = 46;\nconst name = "Ana";',
   },
 
   assignment: {

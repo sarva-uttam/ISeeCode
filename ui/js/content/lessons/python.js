@@ -48,15 +48,44 @@ export const pythonLessons = {
   },
 
   variables: {
-    intro: [say`A ${term("variable")} in Python is a ${term("name")} that refers to a value. There is no type keyword and no separate declaration: the first assignment creates the name.`],
+    title: "Variables: names and assignment",
+    intro: [say`In Python a variable is a ${term("name")} that refers to a value. There is no type keyword and no separate declaration: an ${term("assignment")} binds a name to a value, creating the name if it doesn't exist yet.`],
     examples: [
       {
+        heading: "Binding a name",
         code: "age = 45",
-        caption: say`The whole line is an ${term("assignment")} that creates the name ${code("age", "identifier")}.`,
+        caption: say`The whole line is an ${term("assignment statement")}. Because ${code("age", "identifier")} didn't exist yet, it creates the name and makes it refer to the value ${code("45", "literal")}.`,
         annotate: [
-          { find: "age", label: "Identifier", theory: say`The name you chose. Names use letters, digits and _, can't start with a digit and can't be keywords.` },
-          { find: "=", theory: say`The assignment operator binds the name on the left to the value on the right.` },
-          { find: "45", theory: say`An integer literal. The value has the type ${code("int", "identifier")}; the name itself has no fixed type.` },
+          { find: "age", theory: say`Why it is here: this is the name (an ${term("identifier")}) that will refer to the value. Later lines use it to reach the value. Names use letters, digits and _, can't start with a digit and can't be keywords.` },
+          { find: "=", theory: say`Why it is here: the ${term("assignment operator")} binds the name on the left to the value on the right. Python has no separate initializer: the first assignment both creates the name and gives it a value.` },
+          { find: "45", theory: say`Why it is here: it is the value the name will refer to, written directly as an integer ${term("literal")}. The value has the type ${code("int", "identifier")}; the name itself has no fixed type.` },
+        ],
+        after: [
+          {
+            heading: "How the parts work together",
+            body: [
+              say`Python works out the right-hand side first (${code("45", "literal")}), then binds the name ${code("age", "identifier")} to that value. The statement ends at the end of the line; no ${code(";", "delimiter")} is needed.`,
+            ],
+          },
+        ],
+      },
+      {
+        heading: "Changing it later",
+        code: "age = 45\nage = 46",
+        caption: say`Line 2 has the same form, but ${code("age", "identifier")} already exists, so it is ${term("rebound")}: the name now refers to ${code("46", "literal")} instead of ${code("45", "literal")}.`,
+        annotate: [
+          { find: "age", nth: 1, theory: say`The same name as on line 1. Assigning to it again doesn't make a second ${code("age", "identifier")}.` },
+          { find: "=", nth: 1, theory: say`Still the assignment operator: it makes the name on the left refer to the value on the right.` },
+          { find: "46", theory: say`The new value the name refers to.` },
+        ],
+        after: [
+          {
+            heading: "First assignment or rebinding?",
+            body: [
+              say`Both lines are assignments. The difference is whether the name already exists: line 1 creates ${code("age", "identifier")}, line 2 changes which value it refers to.`,
+              say`Python lets a name be rebound to a value of another type (${code('age = "old"', "identifier")} would work), which C++ or C# would reject. Inside a function, assigning to a name makes it local to that function unless ${code("global", "keyword")} says otherwise.`,
+            ],
+          },
         ],
       },
     ],
@@ -64,7 +93,7 @@ export const pythonLessons = {
       { heading: "No semicolon, no type", body: [say`Python doesn't need ${code(";", "delimiter")} or a type. ${code("int age = 45", "type")} is C-style syntax and is an error in Python.`] },
       { heading: "Values have types", body: [say`${code("45", "literal")} is an ${code("int", "identifier")}, ${code("1.75", "literal")} a ${code("float", "identifier")}, ${code('"Ana"', "literal")} a ${code("str", "identifier")}, ${code("True", "literal")} a ${code("bool", "identifier")}.`] },
     ],
-    tryCode: 'age = 45\nheight = 1.75\nname = "Ana"',
+    tryCode: 'age = 45\nage = 46\nname = "Ana"',
   },
 
   assignment: {

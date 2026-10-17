@@ -235,7 +235,7 @@ export function createLearningPanel({ root, onExplain, onBackToLive, onOpenLesso
     const isFocus = index === focusIndex;
     const entry = result.entry;
     const lessonLinks = (entry?.lessonRefs || []).map((id) =>
-      h("button", { type: "button", class: "link-btn", onclick: () => onOpenLesson(id), text: `Lesson: ${lessonTitle(id)}` })
+      h("button", { type: "button", class: "link-btn", onclick: () => onOpenLesson(id), text: `Lesson: ${lessonTitle(id, analysis.languageId)}` })
     );
 
     const body = [

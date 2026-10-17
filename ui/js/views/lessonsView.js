@@ -46,19 +46,18 @@ export function createLessonsView({ root, getLanguageId, onTry, onBack }) {
     }
     const title = h("h3", { id: "lessonTitle", tabindex: "-1", text: lesson.title });
     body.append(title, ...lesson.intro.map((p) => paragraph(p)));
+    const section = (s) => h("section", { class: "lesson-section" }, h("h4", { text: s.heading }), ...s.body.map((p) => paragraph(p)));
     for (const example of lesson.examples) {
       const figure = createLessonFigure({ languageId, example });
       figures.push(figure);
-      body.append(figure.element);
+      body.append(figure.element, ...(example.after || []).map(section));
     }
-    for (const section of lesson.sections) {
-      body.append(h("section", { class: "lesson-section" }, h("h4", { text: section.heading }), ...section.body.map((p) => paragraph(p))));
-    }
+    body.append(...lesson.sections.map(section));
     body.append(
       h(
         "div",
         { class: "lesson-actions" },
-        h("button", { type: "button", class: "primary-btn", onclick: () => onTry(lesson.tryCode, lesson), text: "Try it in the editor" }),
+        h("button", { type: "button", class: "primary-btn", onclick: () => onTry(lesson.tryCode, lesson.languageId), text: "Try it in the editor" }),
         h("button", { type: "button", class: "secondary-btn", onclick: onBack, text: "Back to editor" })
       ),
       h("p", { class: "muted small" }, renderSegments([`Lesson content is written for ${label}. Switch language from Languages to see the same lesson in another language.`]))

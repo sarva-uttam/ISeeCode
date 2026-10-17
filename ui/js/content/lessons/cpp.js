@@ -49,17 +49,47 @@ export const cppLessons = {
   },
 
   variables: {
-    intro: [say`A ${term("variable")} is a named place that stores a value. In C++ you give each variable a type when you create it.`],
+    intro: [say`A ${term("variable")} is a named place that stores a value. In C++ you give each variable a ${term("type")} when you create it, and that type stays fixed.`],
     examples: [
       {
+        heading: "Creating a variable",
         code: "int age = 45;",
-        caption: say`The whole line is a ${term("variable declaration with initialization")}.`,
+        caption: say`The whole line is a ${term("variable declaration with initialization")}: it creates a variable named ${code("age", "identifier")} that holds whole numbers, and gives it the starting value ${code("45", "literal")}.`,
         annotate: [
-          { find: "int", theory: say`The variable stores whole numbers within this type's limits. The exact range depends on the platform, so don't assume one universal size.` },
-          { find: "age", theory: say`The programmer chooses this name. Later lines use ${code("age", "identifier")} to reach the variable. Names may use letters, digits and _, can't start with a digit and can't be keywords.` },
-          { find: "=", theory: say`Gives the new variable its starting value. “Initializer” names the role of ${code("=", "operator")} here; it is not a separate kind of token.` },
-          { find: "45", theory: say`A value written directly in the source. It supplies the starting value.` },
-          { find: ";", theory: say`Ends the declaration statement. It ends a statement, not necessarily a line.` },
+          { find: "int", theory: say`Why it is here: C++ must know what kind of value a variable holds before it creates it. ${code("int", "type")} means whole numbers within this type's limits; the exact range depends on the platform, so don't assume one universal size.` },
+          { find: "age", theory: say`Why it is here: the name lets later lines reach this variable. The programmer chooses it. Names may use letters, digits and _, can't start with a digit and can't be keywords.` },
+          { find: "=", term: "The = token introduces the initializer in this declaration", theory: say`Why it is here: it separates the new variable's name from its starting value. “Initializer” is a short teaching label for this role of ${code("=", "operator")}; the initializer itself is the expression after it, ${code("45", "literal")}. Nothing existing is being changed: the variable is created and given its first value in one step.` },
+          { find: "45", term: "Integer literal; here also the whole initializer expression", theory: say`Why it is here: it supplies the starting value. A ${term("literal")} is a value written directly in the code. Because it is the only thing after ${code("=", "operator")}, it is also the whole initializer expression.` },
+          { find: ";", theory: say`Why it is here: C++ statements end with ${code(";", "delimiter")}. It ends the statement, not necessarily the line: one line can hold several statements.` },
+        ],
+        after: [
+          {
+            heading: "How the parts work together",
+            body: [
+              say`Read left to right: ${code("int", "type")} says what kind of value, ${code("age", "identifier")} names the new variable, ${code("= 45", "literal")} gives it its first value, and ${code(";", "delimiter")} ends the statement. Together they declare and initialize the variable in one statement.`,
+              say`Without ${code("= 45", "literal")}, ${code("int age;", "type")} would declare ${code("age", "identifier")} without a starting value. Reading it before giving it one is a mistake: its value is not set.`,
+            ],
+          },
+        ],
+      },
+      {
+        heading: "Changing it later",
+        code: "int age = 45;\nage = 46;",
+        caption: say`Line 1 creates ${code("age", "identifier")}. Line 2 is an ${term("assignment")}: there is no type in front, so nothing new is created; the existing variable is given the value ${code("46", "literal")} instead of ${code("45", "literal")}.`,
+        annotate: [
+          { find: "age", nth: 1, theory: say`Refers to the variable created on line 1. Because no type comes first, this line uses that variable instead of creating one.` },
+          { find: "=", nth: 1, theory: say`Here ${code("=", "operator")} is the ${term("assignment operator")}: it replaces the variable's current value with the value on the right.` },
+          { find: "46", theory: say`The new value, written as an integer literal.` },
+          { find: ";", nth: 1, theory: say`Ends the assignment statement.` },
+        ],
+        after: [
+          {
+            heading: "Initialization or assignment?",
+            body: [
+              say`Line 1 creates ${code("age", "identifier")} and gives it its first value (${term("initialization")}). Line 2 changes the value of the variable that already exists (${term("assignment")}).`,
+              say`An assignment works only where the variable can be seen (its ${term("scope")}) and when the value fits its type: ${code('age = "old";', "identifier")} is an error, because ${code("age", "identifier")} holds an ${code("int", "type")}. Writing ${code("int age = 46;", "type")} again in the same block is also an error: it would try to create a second ${code("age", "identifier")}.`,
+            ],
+          },
         ],
       },
     ],
@@ -67,7 +97,7 @@ export const cppLessons = {
       { heading: "Three levels of description", body: [say`${code("45", "literal")} is a literal. Here it is also the whole initializer expression. The entire line is a declaration. They share text but describe different levels.`] },
       { heading: "Common types", body: [say`${code("int", "type")} whole numbers, ${code("double", "type")} decimals, ${code("char", "type")} one character, ${code("bool", "type")} true/false, ${code("std::string", "type")} text (from ${code("<string>", "literal")}).`] },
     ],
-    tryCode: "int age = 45;\ndouble height = 1.75;\nbool student = true;",
+    tryCode: "int age = 45;\nage = 46;\ndouble height = 1.75;",
   },
 
   assignment: {

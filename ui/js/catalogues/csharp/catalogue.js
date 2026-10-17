@@ -967,6 +967,14 @@ function readOnlyTarget(r) {
   return null;
 }
 
+// The name on the left of an assignment receives a value; it isn't read.
+function targetTerm(name, r, isElement) {
+  if (!r.decl || isElement) return null;
+  const t = knownType(r.decl);
+  const what = r.status === "parameter" ? "parameter" : r.status === "field" ? "field" : "variable";
+  return `Names the existing ${t ? `${t} ` : ""}${what} ${name.text} (declared on line ${r.decl.line}): the ${what} that receives the new value`;
+}
+
 const assignment = {
   id: "csharp.assignment",
   conceptId: "variables.assignment",
@@ -994,7 +1002,7 @@ const assignment = {
     const isElement = extra.length > 0 && extra[0].text === "[";
     const describedName = describe(ctx).name(name, { isMemberName: false, isObject: extra[0]?.text === ".", isCall: false, prev: null });
     const parts = [
-      part(name, { role: describedName.role || "identifier", label: describedName.label, term: describedName.term }),
+      part(name, { role: describedName.role || "identifier", label: describedName.label, term: targetTerm(name, r, isElement) || describedName.term }),
       ...exprParts(extra, ctx),
       part(op, { role: "operator", label: OPERATORS[op.text][0], term: op.text === "=" ? "Assignment operator: replaces the current value with the value on the right" : OPERATORS[op.text][1] }),
       ...exprParts(value, ctx),

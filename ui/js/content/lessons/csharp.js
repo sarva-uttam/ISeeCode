@@ -41,22 +41,55 @@ export const csharpLessons = {
   },
 
   variables: {
-    intro: [say`A ${term("variable")} is a named place that stores a value. In C# every variable has a type, fixed when it is declared.`],
+    intro: [say`A ${term("variable")} is a named place that stores a value. In C# every variable has a ${term("type")}, fixed when it is declared.`],
     examples: [
       {
+        heading: "Creating a variable",
         code: "int age = 45;",
-        caption: say`The whole line is a ${term("variable declaration with initialization")}.`,
+        caption: say`The whole line is a ${term("variable declaration with initialization")}: it creates an ${code("int", "type")} variable named ${code("age", "identifier")} and gives it the starting value ${code("45", "literal")}.`,
         annotate: [
-          { find: "int", theory: say`In C#, ${code("int", "type")} is always a 32-bit whole number (System.Int32).` },
-          { find: "age", theory: say`The chosen name. By convention, local variables use camelCase.` },
-          { find: "=", theory: say`Introduces the initializer: the starting value.` },
-          { find: "45", theory: say`An integer literal.` },
-          { find: ";", theory: say`Ends the declaration statement. C# requires it.` },
+          { find: "int", theory: say`Why it is here: C# must know the variable's type when it is declared. In C#, ${code("int", "type")} is always a 32-bit whole number (System.Int32), and ${code("age", "identifier")} can only ever hold int values.` },
+          { find: "age", theory: say`Why it is here: the name lets later lines reach this variable. Names use letters, digits and _, can't start with a digit and are case-sensitive; by convention local variables use camelCase.` },
+          { find: "=", term: "The = token introduces the initializer in this declaration", theory: say`Why it is here: it separates the new variable's name from its starting value. “Initializer” is a short teaching label for this role of ${code("=", "operator")}; the initializer itself is ${code("45", "literal")}. The variable is created and given its first value in one step.` },
+          { find: "45", term: "Integer literal; here also the whole initializer expression", theory: say`Why it is here: it supplies the starting value. A ${term("literal")} is a value written directly in the code; here it is also the whole initializer expression.` },
+          { find: ";", theory: say`Why it is here: C# requires ${code(";", "delimiter")} at the end of this statement. It ends the statement, not the line.` },
+        ],
+        after: [
+          {
+            heading: "How the parts work together",
+            body: [
+              say`${code("int", "type")} fixes the type, ${code("age", "identifier")} names the new variable, ${code("= 45", "literal")} gives it its first value and ${code(";", "delimiter")} ends the statement: one statement that declares and initializes.`,
+              say`${code("int age;", "type")} would declare ${code("age", "identifier")} without a value. C# then won't let you read it until it has definitely been given one.`,
+            ],
+          },
+        ],
+      },
+      {
+        heading: "Changing it later",
+        code: "int age = 45;\nage = 46;",
+        caption: say`Line 1 creates ${code("age", "identifier")}. Line 2 is an ${term("assignment")}: no type in front, so no new variable; the existing one is given the value ${code("46", "literal")}.`,
+        annotate: [
+          { find: "age", nth: 1, theory: say`Refers to the variable declared on line 1. Without a type in front, this line uses it instead of declaring a new one.` },
+          { find: "=", nth: 1, theory: say`Here ${code("=", "operator")} is the ${term("assignment operator")}: it replaces the variable's current value with the value on the right.` },
+          { find: "46", theory: say`The new value, an integer literal. It fits, because ${code("age", "identifier")} is an ${code("int", "type")}.` },
+          { find: ";", nth: 1, theory: say`Ends the assignment statement.` },
+        ],
+        after: [
+          {
+            heading: "Initialization or assignment?",
+            body: [
+              say`Line 1 declares ${code("age", "identifier")} and initializes it. Line 2 changes the value of the variable that already exists.`,
+              say`An assignment must fit the variable's type and its ${term("scope")}: ${code('age = "old";', "identifier")} is a compile error because ${code("age", "identifier")} is an ${code("int", "type")}, and declaring ${code("int age", "type")} a second time in the same method is an error too.`,
+            ],
+          },
         ],
       },
     ],
-    sections: [{ heading: "var", body: [say`${code("var age = 45;", "type")} still makes an ${code("int", "type")}: the compiler infers the type from the value.`] }],
-    tryCode: 'int age = 45;\ndouble height = 1.75;\nstring name = "Ana";',
+    sections: [
+      { heading: "Three levels of description", body: [say`${code("45", "literal")} is a literal. Here it is also the whole initializer expression. The entire line is a declaration.`] },
+      { heading: "var", body: [say`${code("var age = 45;", "type")} still makes an ${code("int", "type")}: the compiler infers the type from the value when it compiles, and the type is then fixed.`] },
+    ],
+    tryCode: "int age = 45;\nage = 46;\ndouble height = 1.75;",
   },
 
   assignment: {

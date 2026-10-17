@@ -109,6 +109,7 @@ verified as annotated lessons.
 |---|---|---|---|
 | Variables (Python: names and assignment) | 6A | Declaration with initializer (Python: binding); later assignment | Unit and Chromium browser tests; visual checks |
 | Lines, expressions, statements and blocks | 6B | Expression in a declaration (Python: assignment); one statement over two lines; two statements on one line (C++, C#); a block under `if` | Unit and Chromium browser tests; visual checks |
+| Conditions and comparisons | 6C | A comparison and its result; the `if` header; if/else branches (Python also `elif`); `=` versus `==` (`===` in JavaScript) | Unit and Chromium browser tests; visual checks |
 
 ### Lines, expressions, statements and blocks
 
@@ -136,14 +137,35 @@ verified as annotated lessons.
   an error); the block is one statement; examples go in `Main` or top-level
   statements, both valid. Try it uses top-level statements.
 
+### Conditions and comparisons (Stage 6C)
+
+- **Order.** A comparison and its true/false result come first, then the
+  `if` header (keyword, parentheses or colon, condition), then the branches,
+  then `=` versus `==`. Each is a separate small figure; the header figure
+  is labelled as only the first line.
+- **Branch walk-through.** Captions say what the code *would* do with the
+  values written above (with `age` 20, the first branch) and that ISeeCode
+  doesn't run it. There is no branch highlighting.
+- **C++.** The condition is converted to `bool` (zero false, anything else
+  true), so `if (score = 8)` compiles and is always true; a condition can be
+  a `bool` variable or a number, not only a comparison.
+- **Python.** Colon and indentation; `elif`; `if score = 8:` is a
+  `SyntaxError`; truthiness (`False`, `None`, zero, empty string or list are
+  false); `:=` mentioned, not taught.
+- **JavaScript.** `===` and `!==` taught first; `==` described as valid
+  loose equality that converts types; `if (score = 8)` assigns and is
+  truthy; falsy values listed once.
+- **C#.** Conditions must be `bool`; `if (score = 8)` and `if (count)` are
+  errors; no truthiness.
+
 ### Examples and Try it (Stage 6B.1)
 
 Figures show short fragments. Try it loads a complete example: C++ inside
 `int main()`; C# as top-level statements (with `using System;` where it uses
-`Console`); Python and JavaScript as scripts. The variables and structure Try
-it code is checked by `g++`, Python's parser and `node --check` in
-`Tests/unit/lesson-examples.test.mjs` (each skipped, never passed, when the
-tool is missing). No C# compiler was available, so the C# examples are
+`Console`); Python and JavaScript as scripts. Since Stage 6C every lesson's Try
+it code (C++, Python, JavaScript) is checked by `g++`, Python's parser and
+`node --check` in `Tests/unit/lesson-examples.test.mjs` (each skipped, never
+passed, when the tool is missing; C# is always reported as skipped). No C# compiler was available, so the C# examples are
 checked only by reading them against Microsoft's documentation.
 
 ### Figure layout limits
@@ -162,6 +184,24 @@ Not covered: labelled, jump, `switch` and loop statements; expression
 evaluation order; Python's `:=`; C++ preprocessor line rules beyond a mention.
 
 ### Sources consulted (17 October 2026)
+
+Stage 6C (conditions):
+
+- cppreference, "if statement": the condition is contextually converted to
+  `bool`; "Conversions": zero converts to `false`, any other value to
+  `true`. https://en.cppreference.com/w/cpp/language/if
+- Python Language Reference, "The if statement" and Library, "Truth Value
+  Testing" (false: `None`, `False`, zero, empty sequences and collections).
+  https://docs.python.org/3/reference/compound_stmts.html#the-if-statement,
+  https://docs.python.org/3/library/stdtypes.html#truth-value-testing
+- MDN, "if...else", "Equality comparisons and sameness" (`==` converts
+  operands, `===` doesn't) and "Falsy".
+  https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/if...else,
+  https://developer.mozilla.org/en-US/docs/Web/JavaScript/Equality_comparisons_and_sameness,
+  https://developer.mozilla.org/en-US/docs/Glossary/Falsy
+- Microsoft Learn, "Selection statements": `if` executes based on the value
+  of a Boolean expression.
+  https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/statements/selection-statements
 
 - cppreference, "Statements": statements are "fragments of the C++ program
   that are executed in sequence"; a compound statement or block "groups a

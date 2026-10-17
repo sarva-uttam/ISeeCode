@@ -579,4 +579,88 @@ test.describe("structure lessons", () => {
     await expect(page.locator(".wrap-note:visible, .list-note:visible")).toHaveCount(0);
     expect(await containment(page)).toEqual([]);
   });
+
+  // --- Stage 6C: conditions and comparisons --------------------------------------
+
+  async function openConditions(page, label) {
+    if (label) await selectLanguage(page, label);
+    await page.getByRole("button", { name: "Lessons" }).click();
+    await page.locator("#lessonList").getByRole("button", { name: /^Conditions/ }).click();
+    await page.waitForTimeout(150);
+  }
+
+  for (const [label, count] of [["C++", 4], ["Python", 5], ["JavaScript", 4], ["C#", 4]]) {
+    test(`Stage 6C ${label}: conditions figures are anchored in both themes at desktop and phone widths`, async ({ page }) => {
+      const errors = [];
+      page.on("pageerror", (e) => errors.push(e.message));
+      page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+      await freshPage(page);
+      await openConditions(page, label);
+      await expect(page.locator("#lessonTitle")).toHaveText("Conditions and comparisons");
+      await expect(page.locator(".lesson-figure")).toHaveCount(count);
+      for (const width of [1400, 360]) {
+        await page.setViewportSize({ width, height: 900 });
+        for (const theme of ["light", "dark"]) {
+          await page.evaluate((t) => (document.documentElement.dataset.theme = t), theme);
+          await page.waitForTimeout(200);
+          expectAnchored(await arrowOffsets(page));
+          expectSpansAnchored(await spanOffsets(page));
+          expect(await layoutProblems(page)).toEqual([]);
+          expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+        }
+      }
+      expect(errors).toEqual([]);
+    });
+  }
+
+  test("Stage 6C: selecting an operator, a branch by keyboard, and the linear order", async ({ page }) => {
+    await freshPage(page);
+    await openConditions(page, "C++");
+    const comparison = page.locator(".lesson-figure").first();
+    await comparison.locator(".lesson-code .tok", { hasText: ">=" }).click();
+    await expect(comparison.locator(".lesson-label.is-selected")).toContainText("Comparison operator");
+    // Tapping the selected part again clears the selection.
+    await comparison.locator(".lesson-code .tok", { hasText: ">=" }).click();
+    await expect(comparison.locator(".lesson-label.is-selected")).toHaveCount(0);
+    const branches = page.locator(".lesson-figure").nth(2);
+    await branches.locator(".lesson-label").first().focus();
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Space");
+    await expect(branches.locator(".lesson-label").nth(1)).toHaveAttribute("aria-pressed", "true");
+    expect((await branches.locator(".tok.is-linked").allTextContents()).join(" ")).toBe("{ price = 10 ; }");
+    await expect(branches.locator(".theory-item.is-selected")).toContainText("Branch if true");
+    const linear = (await branches.locator(".lesson-labels li").allInnerTexts()).map((t) => t.replace(/\s+/g, " ").trim());
+    expect(linear).toEqual(["1 if Keyword", "2 { … } Branch if true", "3 else { … } else branch", "4 if (…) { … } else { … } if statement"]);
+  });
+
+  test("Stage 6C: Try it loads a complete conditions program in the same language, after confirmation", async ({ page }) => {
+    await freshPage(page);
+    await selectLanguage(page, "JavaScript");
+    await page.locator("#codeInput").click();
+    await page.keyboard.insertText("let mine = 1;");
+    await openConditions(page);
+    page.once("dialog", (d) => d.dismiss());
+    await page.getByRole("button", { name: "Try it in the editor" }).click();
+    await page.locator("#lessonBody").getByRole("button", { name: "Back to editor" }).click();
+    await expect(page.locator("#codeInput")).toHaveValue("let mine = 1;");
+    await openConditions(page);
+    page.once("dialog", (d) => d.accept());
+    await page.getByRole("button", { name: "Try it in the editor" }).click();
+    await expect(page.locator("#currentLanguage")).toHaveText("JavaScript");
+    await expect(page.locator("#codeInput")).toHaveValue(/^let age = 20;\nlet adult = age >= 18;\nlet price = 0;\nif \(age >= 18\) \{/);
+    await page.getByRole("button", { name: "Explain", exact: true }).click();
+    await expect(page.locator('section[aria-labelledby="attTitle"]')).toHaveCount(0);
+    await expect(page.locator("body")).not.toContainText("Program output:");
+  });
+
+  test("Stage 6C: an if explanation links to the conditions lesson", async ({ page }) => {
+    await freshPage(page);
+    await selectLanguage(page, "C#");
+    await page.locator("#codeInput").click();
+    await page.keyboard.insertText("int age = 20;\nif (age >= 18)\n{\n}");
+    await page.getByRole("button", { name: "Explain", exact: true }).click();
+    await page.getByRole("button", { name: "Lesson: Conditions and comparisons" }).first().click();
+    await expect(page.locator("#lessonTitle")).toHaveText("Conditions and comparisons");
+    await expect(page.locator("#lessonsHeading")).toHaveText("Lessons · C#");
+  });
 });

@@ -11,7 +11,7 @@ export const LESSON_SEQUENCE = [
   { id: "parts-of-code", title: "Keywords, identifiers, literals, operators and punctuation" },
   { id: "variables", title: "Variables: declaration and initialization" },
   { id: "assignment", title: "Assignment: changing a variable" },
-  { id: "conditions", title: "Conditions" },
+  { id: "conditions", title: "Conditions and comparisons" },
   { id: "loops", title: "Loops" },
   { id: "functions", title: "Functions: parameters, arguments and return" },
   { id: "program-structure", title: "How a program is laid out" },

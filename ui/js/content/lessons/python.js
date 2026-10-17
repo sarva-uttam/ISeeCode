@@ -148,23 +148,76 @@ export const pythonLessons = {
   },
 
   conditions: {
-    intro: [say`An ${code("if", "keyword")} statement runs its indented block only when its condition is true.`],
+    intro: [
+      say`A ${term("condition")} lets a program choose what to do. Often it is a ${term("comparison")} such as ${code("age >= 18", "identifier")}, which works out to ${code("True", "literal")} or ${code("False", "literal")}.`,
+      say`An ${code("if", "keyword")} statement checks its condition. When it is true, the indented block under it runs; when it is false, that block is skipped. ${code("elif", "keyword")} adds more conditions to try in order, and ${code("else", "keyword")} covers everything left. At most one branch runs.`,
+    ],
     examples: [
       {
-        code: 'if age >= 18:\n    print("Adult")\nelse:\n    print("Minor")',
+        heading: "A comparison gives True or False",
+        code: "age = 20\nadult = age >= 18",
+        caption: say`Line 2 compares ${code("age", "identifier")} with ${code("18", "literal")} and assigns the answer to ${code("adult", "identifier")}. With ${code("age", "identifier")} set to 20 on line 1, the comparison would give ${code("True", "literal")}.`,
         annotate: [
-          { find: "if", theory: say`Starts the choice.` },
-          { find: "age >= 18", label: "Condition", term: "An expression that is True or False", role: "range", theory: say`Worked out each time this line runs.` },
-          { find: ">=", theory: say`Comparison: greater than or equal to.` },
-          { find: ":", theory: say`Ends the header; the indented block follows.` },
-          { find: "else", theory: say`The other branch: runs when the condition is false.` },
+          { find: "age", nth: 1, label: "Left operand", term: "The first value being compared", theory: say`Uses the value ${code("age", "identifier")} refers to.` },
+          { find: "age >= 18", span: "text", label: "Comparison", term: "Comparison expression: True or False", role: "range", theory: say`An expression whose value is a ${code("bool", "type")}: ${code("True", "literal")} if ${code("age", "identifier")} is at least 18, otherwise ${code("False", "literal")}.` },
+          { find: ">=", label: "Comparison operator", term: "Greater than or equal to", theory: say`The others are ${code("==", "operator")} equal, ${code("!=", "operator")} not equal, ${code("<", "operator")}, ${code(">", "operator")} and ${code("<=", "operator")}.` },
+          { find: "18", label: "Right operand", term: "The second value being compared", theory: say`An integer literal, compared with ${code("age", "identifier")}.` },
+        ],
+      },
+      {
+        heading: "The header of an if statement",
+        code: "if age >= 18:",
+        caption: say`Only the first line is shown here; the next figure shows the whole statement. Python needs no parentheses around the condition, but the line must end with a colon.`,
+        annotate: [
+          { find: "if", label: "Keyword", term: "Starts an if statement", theory: say`Tells Python that a choice follows.` },
+          { find: "age >= 18", span: "text", label: "Condition", term: "Decides whether the block runs", role: "range", theory: say`Here the condition is the comparison from the previous figure.` },
+          { find: ":", label: "Colon", term: "Ends the header", theory: say`The indented block that belongs to the ${code("if", "keyword")} starts on the next line.` },
+        ],
+      },
+      {
+        heading: "Two branches: if and else",
+        code: "if age >= 18:\n    price = 10\nelse:\n    price = 5",
+        caption: say`A ticket costs 10 for adults and 5 otherwise. With ${code("age", "identifier")} set to 20, the condition would be true, so ${code("price", "identifier")} would become 10 and the ${code("else", "keyword")} block would be skipped. (This describes what the program would do; ISeeCode doesn't run it.)`,
+        annotate: [
+          { find: "price = 10", span: "lines", label: "Branch if true", term: "Indented under the if", role: "range", theory: say`Runs only when the condition is true. Indentation, not braces, shows that it belongs to the ${code("if", "keyword")}.` },
+          { find: "else", label: "Keyword", term: "Starts the else branch", theory: say`Lined up with ${code("if", "keyword")} and followed by a colon. It has no condition of its own.` },
+          { find: "price = 5", span: "lines", label: "else branch", term: "Indented under else", role: "range", theory: say`Runs only when the condition is false. ${code("else", "keyword")} is optional.` },
+          { find: "if age >= 18:\n    price = 10\nelse:\n    price = 5", show: "if …: … else: …", span: "lines", label: "if statement", term: "Header, branches and else", role: "range", theory: say`One compound statement. Exactly one of its two branches runs.` },
+        ],
+      },
+      {
+        heading: "More choices: elif",
+        code: "if age >= 65:\n    price = 7\nelif age >= 18:\n    price = 10\nelse:\n    price = 5",
+        caption: say`Python checks the conditions from the top and runs the first branch whose condition is true. With ${code("age", "identifier")} 20, ${code("age >= 65", "identifier")} would be false and ${code("age >= 18", "identifier")} true, so ${code("price", "identifier")} would become 10.`,
+        annotate: [
+          { find: "if age >= 65:\n    price = 7", show: "if …:", span: "lines", label: "if branch", term: "Checked first", role: "range", theory: say`Runs when ${code("age >= 65", "identifier")} is true.` },
+          { find: "elif age >= 18:\n    price = 10", show: "elif …:", span: "lines", label: "elif branch", term: "Checked only if the branches above were false", role: "range", theory: say`${code("elif", "keyword")} is short for “else if”. There can be several.` },
+          { find: "else:\n    price = 5", show: "else:", span: "lines", label: "else branch", term: "When no condition was true", role: "range", theory: say`Optional. Without it, no branch runs when every condition is false.` },
+        ],
+      },
+      {
+        heading: "= assigns, == compares",
+        code: "score = 7\nsame = score == 7\nscore = 8",
+        caption: say`Line 2 asks a question: is ${code("score", "identifier")} equal to 7? Line 3 assigns 8 to ${code("score", "identifier")}.`,
+        annotate: [
+          { find: "=", nth: 2, label: "Assignment", term: "Binds the name to a new value", theory: say`One equals sign: ${code("score", "identifier")} now refers to 8.` },
+          { find: "score == 7", span: "text", label: "Comparison", term: "Equality test: True or False", role: "range", theory: say`Leaves ${code("score", "identifier")} unchanged.` },
+          { find: "==", label: "Equality operator", term: "Is equal to", theory: say`Two equals signs: compares.` },
         ],
       },
     ],
     sections: [
-      { heading: "Comparisons and logic", body: [say`${code("==", "operator")} ${code("!=", "operator")} ${code("<", "operator")} ${code(">", "operator")} ${code("<=", "operator")} ${code(">=", "operator")}. Combine with the keywords ${code("and", "operator")}, ${code("or", "operator")}, ${code("not", "operator")}. Use ${code("elif", "keyword")} for more branches.`] },
+      { heading: "= in a condition", body: [
+        say`${code("if score = 8:", "keyword")} is a ${code("SyntaxError", "identifier")} in Python: an assignment is a statement and can't be a condition. Write ${code("==", "operator")} to compare. (Python 3.8 added ${code(":=", "operator")}, which assigns inside an expression; it isn't needed here.)`,
+      ] },
+      { heading: "Conditions that aren't comparisons", body: [
+        say`Any value can be a condition. ${code("False", "literal")}, ${code("None", "literal")}, zero, an empty string ${code('""', "literal")} and an empty list ${code("[]", "delimiter")} count as false; almost everything else counts as true. So ${code("if name:", "keyword")} means “if name is not empty”. This is called ${term("truthiness")}.`,
+      ] },
+      { heading: "Combining conditions", body: [
+        say`${code("and", "operator")}, ${code("or", "operator")} and ${code("not", "operator")} combine conditions. Python also allows chains such as ${code("13 <= age < 20", "literal")}.`,
+      ] },
     ],
-    tryCode: 'age = 20\nif age >= 18:\n    print("Adult")\nelse:\n    print("Minor")',
+    tryCode: 'age = 20\nadult = age >= 18\nif age >= 65:\n    price = 7\nelif age >= 18:\n    price = 10\nelse:\n    price = 5\nprint(price)\nscore = 7\nsame = score == 7\nscore = 8',
   },
 
   loops: {

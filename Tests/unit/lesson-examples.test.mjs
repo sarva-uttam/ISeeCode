@@ -7,9 +7,10 @@ import { spawnSync } from "node:child_process";
 import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { getLesson } from "../../ui/js/content/lessons/index.js";
+import { getLesson, LESSON_SEQUENCE } from "../../ui/js/content/lessons/index.js";
 
-const LESSONS = ["variables", "code-structure"];
+// Every lesson's Try it code, in every language with a checking tool here.
+const LESSONS = LESSON_SEQUENCE.map((lesson) => lesson.id);
 const has = (cmd, args = ["--version"]) => spawnSync(cmd, args, { encoding: "utf8" }).status === 0;
 
 const CHECKS = {
@@ -36,6 +37,12 @@ for (const [languageId, check] of Object.entries(CHECKS)) {
 // C# is not compiled here: no C# compiler is assumed in this environment
 // (see docs/product/STRUCTURE-LESSONS.md, "Lesson coverage").
 
+// Lessons whose examples contain statements (assignments, if, for), which
+// C++ only allows inside a function. (Parts of code is declarations only,
+// which are valid at file level.)
 test("C++ Try it statements are inside main, not at file level", () => {
-  for (const lessonId of LESSONS) assert.match(getLesson("cpp", lessonId).tryCode, /^int main\(\) \{\n[\s\S]*\n    return 0;\n\}$/, lessonId);
+  for (const lessonId of ["variables", "code-structure", "assignment", "conditions", "loops", "functions", "program-structure"]) assert.match(getLesson("cpp", lessonId).tryCode, /(^|\n)int main\(\) \{\n[\s\S]*\n    return 0;\n\}$/, lessonId);
 });
+
+// C# is reported as skipped rather than silently ignored.
+test("csharp: Try it code compiles", { skip: "no C# compiler is assumed here (dotnet/csc not run by this suite)" }, () => {});

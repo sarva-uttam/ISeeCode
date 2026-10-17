@@ -210,4 +210,40 @@ test.describe("settings", () => {
     await page.locator('[data-view="profile"]').getByRole("button", { name: "Settings" }).click();
     await expect(page.locator('[data-view="settings"]')).toBeVisible();
   });
+
+  // Stage 6C: with very large text on a phone, the header controls wrap instead
+  // of overlapping, clipping their labels or pushing the page sideways.
+  for (const [width, font] of [[360, "26px"], [320, "26px"], [360, "16px"]]) {
+    test(`header controls stay readable and usable at ${width}px with ${font} text`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await freshPage(page);
+      await page.evaluate((f) => (document.documentElement.style.fontSize = f), font);
+      await page.waitForTimeout(150);
+      const r = await page.evaluate(() => {
+        const items = [...document.querySelectorAll(".brand, .nav-btn, .lang-chip, .utility-btn")].map((el) => ({ el, b: el.getBoundingClientRect() }));
+        const overlaps = [];
+        items.forEach((a, i) => items.forEach((c, j) => {
+          if (i < j && !a.el.contains(c.el) && !c.el.contains(a.el) && a.b.left < c.b.right - 1 && c.b.left < a.b.right - 1 && a.b.top < c.b.bottom - 1 && c.b.top < a.b.bottom - 1) overlaps.push(`${a.el.textContent.trim() || a.el.className} / ${c.el.textContent.trim() || c.el.className}`);
+        }));
+        return {
+          overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          clipped: [...document.querySelectorAll(".nav-btn, .lang-chip")].filter((b) => b.scrollWidth > b.clientWidth + 1).map((b) => b.textContent.trim()),
+          outside: items.filter(({ b }) => b.left < -1 || b.right > document.documentElement.clientWidth + 1).map(({ el }) => el.className),
+          overlaps,
+          logoInside: (() => { const i = document.querySelector(".brand-logo").getBoundingClientRect(); const b = document.querySelector(".brand").getBoundingClientRect(); return i.left >= b.left - 0.5 && i.right <= b.right + 0.5; })(),
+          skipLinkHidden: document.querySelector(".skip-link").getBoundingClientRect().bottom <= 0,
+        };
+      });
+      expect(r).toEqual({ overflow: 0, clipped: [], outside: [], overlaps: [], logoInside: true, skipLinkHidden: true });
+      // Every primary destination is still reachable.
+      for (const view of ["Lessons", "Help", "Profile"]) {
+        await page.getByRole("button", { name: view, exact: true }).first().click();
+        await expect(page.locator(`[data-view="${view.toLowerCase()}"] h1`).first()).toBeVisible();
+      }
+      await page.getByRole("button", { name: "Languages", exact: true }).click();
+      await expect(page.getByRole("menuitemradio", { name: /^Python/ })).toBeVisible();
+      await page.keyboard.press("Escape");
+      if (font === "16px") expect(await page.locator(".nav-btn").evaluateAll((b) => new Set(b.map((x) => Math.round(x.getBoundingClientRect().top))).size)).toBe(1);
+    });
+  }
 });

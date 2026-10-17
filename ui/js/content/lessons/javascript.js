@@ -147,21 +147,69 @@ export const javascriptLessons = {
   },
 
   conditions: {
-    intro: [say`An ${code("if", "keyword")} statement runs its block only when its condition is true.`],
+    intro: [
+      say`A ${term("condition")} lets a program choose what to do. Often it is a ${term("comparison")} such as ${code("age >= 18", "identifier")}, which works out to ${code("true", "literal")} or ${code("false", "literal")}.`,
+      say`An ${code("if", "keyword")} statement checks its condition. When it is true, the block after it runs; when it is false, that block is skipped and the ${code("else", "keyword")} block, if there is one, runs instead.`,
+    ],
     examples: [
       {
-        code: 'if (age >= 18) {\n  console.log("Adult");\n} else {\n  console.log("Minor");\n}',
+        heading: "A comparison gives true or false",
+        code: "let age = 20;\nlet adult = age >= 18;",
+        caption: say`Line 2 compares ${code("age", "identifier")} with ${code("18", "literal")} and stores the answer in ${code("adult", "identifier")}. With ${code("age", "identifier")} set to 20 on line 1, the comparison would give ${code("true", "literal")}.`,
         annotate: [
-          { find: "if", theory: say`Starts the choice.` },
-          { find: "age >= 18", label: "Condition", term: "An expression that is true or false", role: "range", theory: say`Worked out each time.` },
-          { find: ">=", theory: say`Greater than or equal to.` },
-          { find: "{", label: "Branch starts", theory: say`Runs when the condition is true.` },
-          { find: "else", theory: say`Runs when the condition is false.` },
+          { find: "age", nth: 1, label: "Left operand", term: "The first value being compared", theory: say`Reads the current value of ${code("age", "identifier")}.` },
+          { find: "age >= 18", span: "text", label: "Comparison", term: "Comparison expression: true or false", role: "range", theory: say`An expression whose value is a boolean: ${code("true", "literal")} if ${code("age", "identifier")} is at least 18, otherwise ${code("false", "literal")}.` },
+          { find: ">=", label: "Comparison operator", term: "Greater than or equal to", theory: say`The others are ${code("===", "operator")} equal, ${code("!==", "operator")} not equal, ${code("<", "operator")}, ${code(">", "operator")} and ${code("<=", "operator")}.` },
+          { find: "18", label: "Right operand", term: "The second value being compared", theory: say`A number literal, compared with ${code("age", "identifier")}.` },
+        ],
+      },
+      {
+        heading: "The first line of an if statement",
+        code: "if (age >= 18) {",
+        caption: say`Only the first line is shown here; the next figure shows the whole statement. The condition goes in parentheses after ${code("if", "keyword")}.`,
+        annotate: [
+          { find: "if", label: "Keyword", term: "Starts an if statement", theory: say`Tells JavaScript that a choice follows.` },
+          { find: "(", label: "Parenthesis", term: "Opens the condition", theory: say`JavaScript requires parentheses around an ${code("if", "keyword")} condition.` },
+          { find: "age >= 18", span: "text", label: "Condition", term: "Decides which branch runs", role: "range", theory: say`Here the condition is the comparison from the previous figure.` },
+          { find: ")", label: "Parenthesis", term: "Closes the condition", theory: say`The condition ends here.` },
+          { find: "{", label: "Block starts", term: "Opens the branch that runs when the condition is true", theory: say`The statements up to the matching ${code("}", "delimiter")} form the first branch.` },
+        ],
+      },
+      {
+        heading: "Two branches: if and else",
+        code: "if (age >= 18) {\n  price = 10;\n} else {\n  price = 5;\n}",
+        caption: say`A ticket costs 10 for adults and 5 otherwise (${code("price", "identifier")} was declared earlier with ${code("let", "keyword")}). With ${code("age", "identifier")} set to 20, the condition would be ${code("true", "literal")}, so ${code("price", "identifier")} would become 10 and the ${code("else", "keyword")} branch would be skipped. (This describes what the program would do; ISeeCode doesn't run it.)`,
+        annotate: [
+          { find: "if", label: "Keyword", term: "Starts the if statement", theory: say`The condition and the first branch follow it.` },
+          { find: "{\n  price = 10;\n}", show: "{ … }", span: "lines", label: "Branch if true", term: "Runs only when the condition is true", role: "range", theory: say`The block after the condition.` },
+          { find: "else {\n  price = 5;\n}", show: "else { … }", span: "lines", label: "else branch", term: "Runs only when the condition is false", role: "range", theory: say`${code("else", "keyword")} is optional. Without it, nothing extra happens when the condition is false.` },
+          { find: "if (age >= 18) {\n  price = 10;\n} else {\n  price = 5;\n}", show: "if (…) { … } else { … }", span: "lines", label: "if statement", term: "Condition plus both branches", role: "range", theory: say`The whole statement. Exactly one of its two branches runs each time it is reached.` },
+        ],
+      },
+      {
+        heading: "= assigns, === compares",
+        code: "let score = 7;\nlet same = score === 7;\nscore = 8;",
+        caption: say`Line 2 asks a question: is ${code("score", "identifier")} equal to 7? Line 3 stores 8 in ${code("score", "identifier")}.`,
+        annotate: [
+          { find: "=", nth: 2, label: "Assignment", term: "Stores a new value", theory: say`One equals sign: changes ${code("score", "identifier")} to 8.` },
+          { find: "score === 7", span: "text", label: "Comparison", term: "Strict equality test: true or false", role: "range", theory: say`Leaves ${code("score", "identifier")} unchanged.` },
+          { find: "===", label: "Strict equality", term: "Equal value and same type", theory: say`Three equals signs: true only when both sides are the same type and value.` },
         ],
       },
     ],
-    sections: [{ heading: "Logic", body: [say`${code("&&", "operator")} and, ${code("||", "operator")} or, ${code("!", "operator")} not.`] }],
-    tryCode: 'let age = 20;\nif (age >= 18) {\n  console.log("Adult");\n} else {\n  console.log("Minor");\n}',
+    sections: [
+      { heading: "=== and ==", body: [
+        say`JavaScript also has ${code("==", "operator")}, ${term("loose equality")}. It is valid, but it converts the two sides to a common type before comparing, so ${code('"7" == 7', "literal")} is ${code("true", "literal")} while ${code('"7" === 7', "literal")} is ${code("false", "literal")}. Beginners usually use ${code("===", "operator")} and ${code("!==", "operator")} to avoid surprises.`,
+      ] },
+      { heading: "= in a condition", body: [
+        say`${code("if (score = 8)", "keyword")} is allowed, but it doesn't compare: it stores 8 in ${code("score", "identifier")}, and 8 counts as true, so the branch always runs. To compare, write ${code("===", "operator")}.`,
+      ] },
+      { heading: "Conditions that aren't comparisons", body: [
+        say`Any value can be a condition. ${code("false", "literal")}, ${code("0", "literal")}, ${code('""', "literal")}, ${code("null", "literal")}, ${code("undefined", "literal")} and ${code("NaN", "literal")} count as false (${term("falsy")}); other values count as true (${term("truthy")}). So ${code("if (name)", "keyword")} means “if name is not empty or missing”.`,
+      ] },
+      { heading: "Combining conditions", body: [say`${code("&&", "operator")} and, ${code("||", "operator")} or, ${code("!", "operator")} not. For more than two choices, chain ${code("else if", "keyword")}.`] },
+    ],
+    tryCode: 'let age = 20;\nlet adult = age >= 18;\nlet price = 0;\nif (age >= 18) {\n  price = 10;\n} else {\n  price = 5;\n}\nconsole.log(price);\nlet score = 7;\nlet same = score === 7;\nscore = 8;',
   },
 
   loops: {

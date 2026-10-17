@@ -87,7 +87,9 @@ a {
 .skip-link {
   position: absolute;
   left: 1rem;
-  top: -3rem;
+  /* Hidden by its own height, which grows when large text wraps it. */
+  top: 0;
+  transform: translateY(-110%);
   z-index: 100;
   padding: 0.5rem 0.75rem;
   background: var(--surface);
@@ -98,6 +100,7 @@ a {
 
 .skip-link:focus {
   top: 0.5rem;
+  transform: none;
 }
 
 .muted {

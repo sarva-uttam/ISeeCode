@@ -649,16 +649,26 @@ main {
   margin-top: 0;
 }
 
-/* Phone header: brand and utilities on one row, four equal nav buttons below. */
+/* Phone header: brand and utilities on one row, four nav buttons below.
+   With large text, the utilities move under the brand and the nav buttons
+   wrap onto more rows instead of overlapping or clipping their labels. */
 @media (max-width: 599px) {
   .topbar {
-    display: grid;
-    grid-template-columns: 1fr auto;
+    display: flex;
+    flex-wrap: wrap;
     gap: 0.4rem;
   }
 
+  .brand {
+    flex: none;
+  }
+
+  .topbar-utilities {
+    margin-left: auto;
+  }
+
   .primary-nav {
-    grid-column: 1 / -1;
+    flex: 1 1 100%;
     order: 3;
   }
 
@@ -667,11 +677,16 @@ main {
     --logo-width: 130px;
   }
 
+  /* Shared width, but never narrower than a button's own label. */
   .nav-list {
-    display: grid;
-    /* "Languages" is the longest label, so it gets a little more room. */
-    grid-template-columns: minmax(0, 1.3fr) repeat(3, minmax(0, 1fr));
+    display: flex;
+    flex-wrap: wrap;
     gap: 0.3rem;
+  }
+
+  .nav-list > li {
+    flex: 1 1 0;
+    min-width: max-content;
   }
 
   /* Each primary label gets its own clearly separated 44px touch target. */

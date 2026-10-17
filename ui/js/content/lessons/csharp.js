@@ -157,21 +157,65 @@ export const csharpLessons = {
   },
 
   conditions: {
-    intro: [say`An ${code("if", "keyword")} statement runs its block only when its ${code("bool", "type")} condition is true.`],
+    intro: [
+      say`A ${term("condition")} lets a program choose what to do. In C# a condition must be a ${code("bool", "type")}: a value that is ${code("true", "literal")} or ${code("false", "literal")}. A ${term("comparison")} such as ${code("age >= 18", "identifier")} gives one.`,
+      say`An ${code("if", "keyword")} statement checks its condition. When it is ${code("true", "literal")}, the block after it runs; when it is ${code("false", "literal")}, that block is skipped and the ${code("else", "keyword")} block, if there is one, runs instead.`,
+    ],
     examples: [
       {
-        code: 'if (age >= 18)\n{\n    Console.WriteLine("Adult");\n}\nelse\n{\n    Console.WriteLine("Minor");\n}',
+        heading: "A comparison gives true or false",
+        code: "int age = 20;\nbool adult = age >= 18;",
+        caption: say`Line 2 compares ${code("age", "identifier")} with ${code("18", "literal")} and stores the answer in a ${code("bool", "type")}. With ${code("age", "identifier")} set to 20 on line 1, the comparison would give ${code("true", "literal")}.`,
         annotate: [
-          { find: "if", theory: say`Starts the choice.` },
-          { find: "age >= 18", label: "Condition", term: "A bool expression", role: "range", theory: say`Must be true or false; numbers are not accepted as conditions.` },
-          { find: ">=", theory: say`Greater than or equal to.` },
-          { find: "{", label: "Branch starts", theory: say`Runs when the condition is true.` },
-          { find: "else", theory: say`Runs when the condition is false.` },
+          { find: "age", nth: 1, label: "Left operand", term: "The first value being compared", theory: say`Reads the current value of ${code("age", "identifier")}.` },
+          { find: "age >= 18", span: "text", label: "Comparison", term: "Comparison expression: a bool", role: "range", theory: say`Its value is ${code("true", "literal")} if ${code("age", "identifier")} is at least 18, otherwise ${code("false", "literal")}.` },
+          { find: ">=", label: "Comparison operator", term: "Greater than or equal to", theory: say`The others are ${code("==", "operator")} equal, ${code("!=", "operator")} not equal, ${code("<", "operator")}, ${code(">", "operator")} and ${code("<=", "operator")}.` },
+          { find: "18", label: "Right operand", term: "The second value being compared", theory: say`An ${code("int", "type")} literal, compared with ${code("age", "identifier")}.` },
+        ],
+      },
+      {
+        heading: "The first line of an if statement",
+        code: "if (age >= 18)",
+        caption: say`Only the first line is shown here; the next figure shows the whole statement. The condition goes in parentheses after ${code("if", "keyword")}, and the block usually starts on the next line.`,
+        annotate: [
+          { find: "if", label: "Keyword", term: "Starts an if statement", theory: say`Tells C# that a choice follows.` },
+          { find: "(", label: "Parenthesis", term: "Opens the condition", theory: say`C# requires parentheses around an ${code("if", "keyword")} condition.` },
+          { find: "age >= 18", span: "text", label: "Condition", term: "A bool that decides which branch runs", role: "range", theory: say`Here the condition is the comparison from the previous figure.` },
+          { find: ")", label: "Parenthesis", term: "Closes the condition", theory: say`The condition ends here.` },
+        ],
+      },
+      {
+        heading: "Two branches: if and else",
+        code: "if (age >= 18)\n{\n    price = 10;\n}\nelse\n{\n    price = 5;\n}",
+        caption: say`A ticket costs 10 for adults and 5 otherwise (${code("price", "identifier")} is an ${code("int", "type")} declared earlier). With ${code("age", "identifier")} set to 20, the condition would be ${code("true", "literal")}, so ${code("price", "identifier")} would become 10 and the ${code("else", "keyword")} block would be skipped. (This describes what the program would do; ISeeCode doesn't run it.)`,
+        annotate: [
+          { find: "{\n    price = 10;\n}", show: "{ … }", span: "lines", label: "Branch if true", term: "Runs only when the condition is true", role: "range", theory: say`The block after the condition.` },
+          { find: "else", label: "Keyword", term: "Starts the else branch", theory: say`${code("else", "keyword")} has no condition of its own.` },
+          { find: "else\n{\n    price = 5;\n}", show: "else { … }", span: "lines", label: "else branch", term: "Runs only when the condition is false", role: "range", theory: say`Optional. Without it, nothing extra happens when the condition is ${code("false", "literal")}.` },
+          { find: "if (age >= 18)\n{\n    price = 10;\n}\nelse\n{\n    price = 5;\n}", show: "if (…) { … } else { … }", span: "lines", label: "if statement", term: "Condition plus both branches", role: "range", theory: say`The whole statement. Exactly one of its two branches runs each time it is reached.` },
+        ],
+      },
+      {
+        heading: "= assigns, == compares",
+        code: "int score = 7;\nbool same = score == 7;\nscore = 8;",
+        caption: say`Line 2 asks a question: is ${code("score", "identifier")} equal to 7? Line 3 stores 8 in ${code("score", "identifier")}.`,
+        annotate: [
+          { find: "=", nth: 2, label: "Assignment", term: "Stores a new value", theory: say`One equals sign: changes ${code("score", "identifier")} to 8.` },
+          { find: "score == 7", span: "text", label: "Comparison", term: "Equality test: a bool", role: "range", theory: say`Leaves ${code("score", "identifier")} unchanged.` },
+          { find: "==", label: "Equality operator", term: "Is equal to", theory: say`Two equals signs: compares.` },
         ],
       },
     ],
-    sections: [{ heading: "Logic", body: [say`${code("&&", "operator")} and, ${code("||", "operator")} or, ${code("!", "operator")} not.`] }],
-    tryCode: 'int age = 20;\nif (age >= 18)\n{\n    Console.WriteLine("Adult");\n}\nelse\n{\n    Console.WriteLine("Minor");\n}',
+    sections: [
+      { heading: "= in a condition", body: [
+        say`${code("if (score = 8)", "keyword")} is an error in C#: the assignment gives an ${code("int", "type")}, and a condition must be a ${code("bool", "type")}. Write ${code("==", "operator")} to compare.`,
+      ] },
+      { heading: "Only bool conditions", body: [
+        say`C# doesn't treat numbers, strings or ${code("null", "literal")} as true or false. ${code("if (count)", "keyword")} with an ${code("int", "type")} is an error; write ${code("if (count != 0)", "keyword")}. A ${code("bool", "type")} variable can be used directly: ${code("if (adult)", "keyword")}.`,
+      ] },
+      { heading: "Combining conditions", body: [say`${code("&&", "operator")} and, ${code("||", "operator")} or, ${code("!", "operator")} not. For more than two choices, chain ${code("else if", "keyword")}.`] },
+    ],
+    tryCode: 'using System;\n\nint age = 20;\nbool adult = age >= 18;\nint price = 0;\nif (age >= 18)\n{\n    price = 10;\n}\nelse\n{\n    price = 5;\n}\nConsole.WriteLine(price);\nint score = 7;\nbool same = score == 7;\nscore = 8;',
   },
 
   loops: {

@@ -161,27 +161,72 @@ export const cppLessons = {
       { heading: "Initialization or assignment?", body: [say`With a type in front (${code("int age = 45;", "type")}) the ${code("=", "operator")} is part of a declaration. Without one (${code("age = 46;", "identifier")}) it is an assignment.`] },
       { heading: "= is not ==", body: [say`${code("=", "operator")} stores a value. ${code("==", "operator")} asks whether two values are equal.`] },
     ],
-    tryCode: "int score = 0;\nscore = 10;\nscore += 5;",
+    tryCode: "int main() {\n    int score = 0;\n    score = 10;\n    score += 5;\n    return 0;\n}",
   },
 
   conditions: {
-    intro: [say`A ${term("condition")} lets a program choose. An ${code("if", "keyword")} statement runs its block only when its condition is true.`],
+    intro: [
+      say`A ${term("condition")} lets a program choose what to do. It is built from a ${term("comparison")} such as ${code("age >= 18", "identifier")}, which works out to ${code("true", "literal")} or ${code("false", "literal")}.`,
+      say`An ${code("if", "keyword")} statement checks the condition. When it is ${code("true", "literal")}, the block after it runs; when it is ${code("false", "literal")}, that block is skipped and the ${code("else", "keyword")} block, if there is one, runs instead. Exactly one of the two branches runs.`,
+    ],
     examples: [
       {
-        code: 'if (age >= 18) {\n    std::cout << "Adult";\n} else {\n    std::cout << "Minor";\n}',
+        heading: "A comparison gives true or false",
+        code: "int age = 20;\nbool adult = age >= 18;",
+        caption: say`Line 2 compares ${code("age", "identifier")} with ${code("18", "literal")} and stores the answer in a ${code("bool", "type")}, a variable that holds ${code("true", "literal")} or ${code("false", "literal")}. With ${code("age", "identifier")} set to 20 on line 1, the comparison would give ${code("true", "literal")}.`,
         annotate: [
-          { find: "if", theory: say`Starts the choice.` },
-          { find: "age >= 18", label: "Condition", term: "An expression that is true or false", role: "range", theory: say`Worked out each time this line runs.` },
-          { find: ">=", theory: say`Comparison: greater than or equal to.` },
-          { find: "{", label: "Branch starts", theory: say`The block that runs when the condition is true.` },
-          { find: "else", theory: say`The other branch: runs when the condition is false.` },
+          { find: "age", nth: 1, label: "Left operand", term: "The first value being compared", theory: say`Reads the current value of ${code("age", "identifier")}.` },
+          { find: "age >= 18", span: "text", label: "Comparison", term: "Comparison expression: gives true or false", role: "range", theory: say`The whole comparison is an expression whose value is a ${code("bool", "type")}: ${code("true", "literal")} if ${code("age", "identifier")} is at least 18, otherwise ${code("false", "literal")}.` },
+          { find: ">=", label: "Comparison operator", term: "Greater than or equal to", theory: say`Compares the values on its left and right. The others are ${code("==", "operator")} equal, ${code("!=", "operator")} not equal, ${code("<", "operator")}, ${code(">", "operator")} and ${code("<=", "operator")}.` },
+          { find: "18", label: "Right operand", term: "The second value being compared", theory: say`An integer literal, compared with ${code("age", "identifier")}.` },
+        ],
+      },
+      {
+        heading: "The first line of an if statement",
+        code: "if (age >= 18) {",
+        caption: say`Only the first line is shown here; the next figure shows the whole statement. The ${term("condition")} goes in parentheses after ${code("if", "keyword")}.`,
+        annotate: [
+          { find: "if", label: "Keyword", term: "Starts an if statement", theory: say`Tells C++ that a choice follows.` },
+          { find: "(", label: "Parenthesis", term: "Opens the condition", theory: say`C++ requires parentheses around an ${code("if", "keyword")} condition.` },
+          { find: "age >= 18", span: "text", label: "Condition", term: "Decides which branch runs", role: "range", theory: say`Here the condition is the comparison from the previous figure. It is checked once, when the ${code("if", "keyword")} statement is reached.` },
+          { find: ")", label: "Parenthesis", term: "Closes the condition", theory: say`The condition ends here.` },
+          { find: "{", label: "Block starts", term: "Opens the branch that runs when the condition is true", theory: say`The statements up to the matching ${code("}", "delimiter")} form the first branch.` },
+        ],
+      },
+      {
+        heading: "Two branches: if and else",
+        code: "if (age >= 18) {\n    price = 10;\n} else {\n    price = 5;\n}",
+        caption: say`A ticket costs 10 for adults and 5 otherwise (${code("price", "identifier")} is an ${code("int", "type")} declared earlier). With ${code("age", "identifier")} set to 20, the condition would be ${code("true", "literal")}, so the first branch would run and ${code("price", "identifier")} would become 10; the ${code("else", "keyword")} branch would be skipped. With an age under 18 it would be the other way round. (This describes what the program would do; ISeeCode doesn't run it.)`,
+        annotate: [
+          { find: "if", label: "Keyword", term: "Starts the if statement", theory: say`The condition and the first branch follow it.` },
+          { find: "{\n    price = 10;\n}", show: "{ … }", span: "lines", label: "Branch if true", term: "Runs only when the condition is true", role: "range", theory: say`The block after the condition. Its statements run only when the condition is ${code("true", "literal")}.` },
+          { find: "else {\n    price = 5;\n}", show: "else { … }", span: "lines", label: "else branch", term: "Runs only when the condition is false", role: "range", theory: say`${code("else", "keyword")} is optional. Without it, nothing extra happens when the condition is ${code("false", "literal")}; the program just carries on after the ${code("if", "keyword")} statement.` },
+          { find: "if (age >= 18) {\n    price = 10;\n} else {\n    price = 5;\n}", show: "if (…) { … } else { … }", span: "lines", label: "if statement", term: "Condition plus both branches", role: "range", theory: say`The whole statement. Exactly one of its two branches runs each time it is reached.` },
+        ],
+      },
+      {
+        heading: "= assigns, == compares",
+        code: "int score = 7;\nbool same = score == 7;\nscore = 8;",
+        caption: say`Line 2 asks a question: is ${code("score", "identifier")} equal to 7? Line 3 gives an order: store 8 in ${code("score", "identifier")}.`,
+        annotate: [
+          { find: "=", nth: 2, label: "Assignment", term: "Stores a new value", theory: say`One equals sign: changes ${code("score", "identifier")} to 8.` },
+          { find: "score == 7", span: "text", label: "Comparison", term: "Equality test: true or false", role: "range", theory: say`Leaves ${code("score", "identifier")} unchanged and gives ${code("true", "literal")} or ${code("false", "literal")}.` },
+          { find: "==", label: "Equality operator", term: "Is equal to", theory: say`Two equals signs: compares.` },
         ],
       },
     ],
     sections: [
-      { heading: "Comparison operators", body: [say`${code("==", "operator")} equal, ${code("!=", "operator")} not equal, ${code("<", "operator")} ${code(">", "operator")} ${code("<=", "operator")} ${code(">=", "operator")}. Combine conditions with ${code("&&", "operator")} (and) and ${code("||", "operator")} (or).`] },
+      { heading: "A common mistake: = in a condition", body: [
+        say`${code("if (score = 8)", "keyword")} compiles, but it doesn't compare: it stores 8 in ${code("score", "identifier")} and then uses that value as the condition. C++ converts a number to ${code("bool", "type")} (zero is ${code("false", "literal")}, anything else ${code("true", "literal")}), so this condition is always true. Many compilers warn about it. To compare, write ${code("==", "operator")}.`,
+      ] },
+      { heading: "Conditions that aren't comparisons", body: [
+        say`A condition doesn't have to be a comparison. It can be a ${code("bool", "type")} variable (${code("if (adult)", "keyword")}) or, because of that conversion to ${code("bool", "type")}, a number: ${code("if (count)", "keyword")} means “if count is not zero”. Writing ${code("if (count != 0)", "keyword")} says the same thing more clearly.`,
+      ] },
+      { heading: "Combining conditions", body: [
+        say`${code("&&", "operator")} (and) is true when both sides are true; ${code("||", "operator")} (or) when at least one is; ${code("!", "operator")} (not) flips true and false. For more than two choices, chain ${code("else if", "keyword")}.`,
+      ] },
     ],
-    tryCode: 'int age = 20;\nif (age >= 18) {\n    std::cout << "Adult";\n} else {\n    std::cout << "Minor";\n}',
+    tryCode: '#include <iostream>\n\nint main() {\n    int age = 20;\n    bool adult = age >= 18;\n    int price = 0;\n    if (age >= 18) {\n        price = 10;\n    } else {\n        price = 5;\n    }\n    std::cout << price;\n    int score = 7;\n    bool same = score == 7;\n    score = 8;\n    return 0;\n}',
   },
 
   loops: {
@@ -202,7 +247,7 @@ export const cppLessons = {
     sections: [
       { heading: "while loops", body: [say`${code("while (condition) { … }", "keyword")} repeats while the condition stays true. Make sure something in the body changes it.`] },
     ],
-    tryCode: "for (int i = 0; i < 3; i++) {\n    std::cout << i;\n}",
+    tryCode: "#include <iostream>\n\nint main() {\n    for (int i = 0; i < 3; i++) {\n        std::cout << i;\n    }\n    return 0;\n}",
   },
 
   functions: {

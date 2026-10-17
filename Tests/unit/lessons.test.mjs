@@ -244,3 +244,98 @@ test("Stage 6B: explanations of declarations and assignments link to the structu
     assert.ok(result.entry.lessonRefs.includes("code-structure"), id);
   }
 });
+
+// --- Stage 6C: conditions and comparisons --------------------------------------
+
+const conditions = (id) => getLesson(id, "conditions");
+const exampleNamed = (id, pattern) => conditions(id).examples.find((e) => pattern.test(e.heading));
+
+test("Stage 6C: one conditions lesson per language, teaching comparison, result, condition, branch and else", () => {
+  for (const { id } of LANGUAGES) {
+    const lesson = conditions(id);
+    assert.equal(lesson.title, "Conditions and comparisons", id);
+    const intro = lesson.intro.map((p) => toPlainText(p)).join(" ");
+    for (const word of [/comparison/, /true|True/, /condition/, /block/, /else/]) assert.match(intro, word, `${id}: ${word}`);
+    assert.doesNotMatch(allText(lesson), /\b(prints|outputs|the output is|click Run)\b|(?<!doesn't )\brun it\b/i, `${id}: no claim that anything ran`);
+    assert.match(allText(lesson), /ISeeCode doesn't run it/, `${id}: the branch walk-through is described as what would happen`);
+  }
+});
+
+test("Stage 6C: the comparison figure separates operands, operator and the whole comparison", () => {
+  for (const { id } of LANGUAGES) {
+    const example = exampleNamed(id, /^A comparison/);
+    const notes = notesOf(id, example);
+    const comparison = notes.find((n) => n.label === "Comparison");
+    assert.equal(comparison.text, "age >= 18", id);
+    for (const label of ["Left operand", "Comparison operator", "Right operand"]) {
+      const part = notes.find((n) => n.label === label);
+      assert.ok(part && !part.span && contains(comparison, part), `${id}: ${label} is a token inside the comparison`);
+    }
+    // The age it compares is declared in the same example.
+    assert.match(example.code.split("\n")[0], /age = 20/, id);
+  }
+});
+
+test("Stage 6C: if header and branches — keyword, condition, branch bodies and else", () => {
+  for (const { id } of LANGUAGES) {
+    const header = notesOf(id, exampleNamed(id, /^The (first line|header)/));
+    assert.ok(header.find((n) => n.text === "if" && n.label === "Keyword"), id);
+    assert.equal(header.find((n) => n.label === "Condition").text, "age >= 18", id);
+    if (id === "python") {
+      assert.ok(header.find((n) => n.text === ":" && n.label === "Colon"));
+      assert.ok(!header.some((n) => n.text === "("), "Python needs no parentheses");
+    } else {
+      assert.deepEqual(header.filter((n) => n.label === "Parenthesis").map((n) => n.text), ["(", ")"], id);
+    }
+    const branches = notesOf(id, exampleNamed(id, /^Two branches/));
+    const ifStatement = branches.find((n) => n.label === "if statement");
+    const whenTrue = branches.find((n) => n.label === "Branch if true");
+    const otherwise = branches.find((n) => n.label === "else branch");
+    assert.ok(contains(ifStatement, whenTrue) && contains(ifStatement, otherwise), `${id}: both branches are inside the if statement`);
+    assert.ok(whenTrue.end <= otherwise.start, `${id}: the branches don't overlap`);
+    assert.match(whenTrue.text, /price = 10/, id);
+    assert.match(otherwise.text, /price = 5/, id);
+    if (id === "python") {
+      assert.ok(!/[{}]/.test(ifStatement.text), "Python branches are indentation, not braces");
+      assert.equal(whenTrue.text, "price = 10");
+    } else {
+      assert.ok(whenTrue.text.startsWith("{") && whenTrue.text.endsWith("}"), id);
+      assert.ok(otherwise.text.startsWith("else") && otherwise.text.endsWith("}"), id);
+    }
+  }
+  const elif = notesOf("python", exampleNamed("python", /elif/));
+  assert.deepEqual(elif.map((n) => n.label), ["if branch", "elif branch", "else branch"]);
+});
+
+test("Stage 6C: = assigns, == (=== in JavaScript) compares", () => {
+  for (const { id } of LANGUAGES) {
+    const example = conditions(id).examples.find((e) => /assigns/.test(e.heading));
+    const notes = notesOf(id, example);
+    const assignment = notes.find((n) => n.label === "Assignment");
+    const comparison = notes.find((n) => n.label === "Comparison");
+    const equality = notes.find((n) => /equality/i.test(n.label));
+    assert.equal(equality.text, id === "javascript" ? "===" : "==", id);
+    assert.ok(contains(comparison, equality) && !contains(comparison, assignment), id);
+    assert.ok(assignment.start > example.code.lastIndexOf("\n"), `${id}: the assignment is the last line`);
+  }
+});
+
+test("Stage 6C: each language's own condition rules", () => {
+  const cpp = allText(conditions("cpp"));
+  assert.match(cpp, /if \(score = 8\) compiles/);
+  assert.match(cpp, /zero is false, anything else true/);
+  assert.match(cpp, /doesn't have to be a comparison/);
+  const py = allText(conditions("python"));
+  assert.match(py, /if score = 8: is a SyntaxError/);
+  assert.match(py, /truthiness/);
+  assert.match(py, /elif/);
+  const js = allText(conditions("javascript"));
+  assert.match(js, /==, loose equality\. It is valid/);
+  assert.doesNotMatch(js, /== is (invalid|wrong|an error)/i);
+  assert.match(js, /falsy/);
+  assert.match(js, /if \(score = 8\) is allowed/);
+  const cs = allText(conditions("csharp"));
+  assert.match(cs, /must be a bool/);
+  assert.match(cs, /if \(score = 8\) is an error/);
+  assert.doesNotMatch(cs, /truthy|falsy|truthiness|counts as (true|false)/i, "C# doesn't borrow truthiness");
+});

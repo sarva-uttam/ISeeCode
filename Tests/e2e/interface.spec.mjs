@@ -111,7 +111,9 @@ test.describe("safe rendering", () => {
     await page.getByRole("button", { name: "Explain", exact: true }).click();
     await expect(page.locator(".walk-item .walk-code")).toHaveText(payload);
     await expect(page.locator("#liveView")).toBeHidden();
-    expect(await page.locator("img").count()).toBe(0);
+    // The only image on the page is the header logo; no learner text became one.
+    expect(await page.locator("img:not(.brand-logo)").count()).toBe(0);
+    expect(await page.locator("img").count()).toBe(1);
     expect(await page.evaluate(() => window.__pwned)).toBeUndefined();
     const overlay = await page.locator("#codeOverlay code").textContent();
     expect(overlay.trimEnd()).toBe(payload);

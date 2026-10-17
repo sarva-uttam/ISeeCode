@@ -9,22 +9,32 @@
   border-bottom: 1px solid var(--border);
 }
 
+/* The supplied logo (raster PNG, eye-and-brackets symbol plus the full
+   wordmark) is drawn for a light background, so the brand sits on a light
+   surface in every theme (--logo-surface). */
 .brand {
   display: flex;
   align-items: center;
-  gap: 0.45rem;
+  justify-self: start;
+  min-width: 0;
+  padding: 0.3rem 0.5rem;
+  border-radius: var(--radius-sm);
+  background: var(--logo-surface);
+  /* Clips only the image's transparent top and bottom band (see below). */
+  overflow: hidden;
 }
 
-.brand-mark {
-  font-size: 1.2rem;
-  line-height: 1;
-  color: var(--primary-text);
-}
-
-.brand-name {
-  font-weight: 700;
-  font-size: 1.05rem;
-  letter-spacing: 0.01em;
+/* The artwork fills rows 196–505 of the 633-pixel-high image; the rest is
+   transparent. Negative margins let that empty band overlap the padding, so
+   the header is sized by the visible artwork. The image itself is unchanged
+   and keeps its aspect ratio. */
+.brand-logo {
+  --logo-width: clamp(106px, 12vw, 190px);
+  display: block;
+  width: var(--logo-width);
+  max-width: none;
+  height: auto;
+  margin-block: calc(var(--logo-width) * -0.0896) calc(var(--logo-width) * -0.0575);
 }
 
 .primary-nav {
@@ -650,6 +660,11 @@ main {
   .primary-nav {
     grid-column: 1 / -1;
     order: 3;
+  }
+
+  /* On phones the brand shares its row only with the utilities. */
+  .brand-logo {
+    --logo-width: 130px;
   }
 
   .nav-list {

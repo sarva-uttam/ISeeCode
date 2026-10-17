@@ -98,3 +98,86 @@ implementation choices.
 - Do not equate a source line with a statement.
 - Do not label a closing brace generically when its matching block is known.
 - Teach static code structure independently of observed runtime behaviour.
+
+## 8. Lesson coverage
+
+Updated 17 October 2026 (Stage 6B). Other lessons in the sequence exist in all
+four languages as short starter content; only these have been reworked and
+verified as annotated lessons.
+
+| Lesson | Stage | Examples per language | Verified |
+|---|---|---|---|
+| Variables (Python: names and assignment) | 6A | Declaration with initializer (Python: binding); later assignment | Unit and Chromium browser tests; visual checks |
+| Lines, expressions, statements and blocks | 6B | Expression in a declaration (Python: assignment); one statement over two lines; two statements on one line (C++, C#); a block under `if` | Unit and Chromium browser tests; visual checks |
+
+### Lines, expressions, statements and blocks
+
+- **Figures.** Token notes point at one token. Range notes have a marker: a
+  bracket under the exact text (expression, one-line statement) or a brace
+  right of the code beside the lines (multi-line statement, block, whole
+  `if`). Nested brackets go deeper; braces for larger structures sit further
+  right, each in its own column. Separate small figures keep each level
+  readable instead of one crowded diagram.
+- **C++.** Declaration statement and its initializer expression; the line
+  break is space; the block is a compound statement and counts as one
+  statement; `if (…);` makes an empty body. Try it is a complete `main`.
+- **Python.** Normally one statement per line; brackets join physical lines
+  into one logical line; assignment is a statement and `=` is not part of the
+  expression; the block is the indented lines under a `:` header; `;` is
+  allowed between simple statements but discouraged and never makes a block.
+- **JavaScript.** `let`/`const` lines are declarations, a separate grammar
+  category from statements; an assignment is an expression used as an
+  expression statement; automatic semicolon insertion and when it does not
+  happen (`+ 10` on the next line, lines starting with `(` or `[`); a
+  declaration can't be an unbraced `if` body.
+- **C#.** A statement is a complete command; the initializer is an expression
+  within the declaration statement; only assignment, call, increment and
+  decrement, `new` and `await` expressions can be statements (`price * 3;` is
+  an error); the block is one statement; examples go in `Main` or top-level
+  statements, both valid. Try it uses top-level statements.
+
+Not covered: labelled, jump, `switch` and loop statements; expression
+evaluation order; Python's `:=`; C++ preprocessor line rules beyond a mention.
+
+### Sources consulted (17 October 2026)
+
+- cppreference, "Statements": statements are "fragments of the C++ program
+  that are executed in sequence"; a compound statement or block "groups a
+  sequence of statements into a single statement"; "An expression statement
+  is an expression followed by a semicolon"; a declaration statement
+  "introduces one or more identifiers into a block".
+  https://en.cppreference.com/w/cpp/language/statements
+- cppreference, "Expressions": an expression is a sequence of operators and
+  operands that specifies a computation.
+  https://en.cppreference.com/w/cpp/language/expressions
+- Python Language Reference, "Lexical analysis": a logical line is built from
+  one or more physical lines; expressions in parentheses, brackets or braces
+  can be split over lines; leading whitespace determines the grouping of
+  statements (INDENT/DEDENT).
+  https://docs.python.org/3/reference/lexical_analysis.html
+- Python glossary ("expression", "statement") and "Simple statements" /
+  "Compound statements".
+  https://docs.python.org/3/glossary.html,
+  https://docs.python.org/3/reference/simple_stmts.html,
+  https://docs.python.org/3/reference/compound_stmts.html
+- PEP 8: compound statements on one line are discouraged; prefer implied
+  continuation inside brackets to backslashes.
+  https://peps.python.org/pep-0008/
+- MDN, "Statements and declarations": statements and declarations are
+  "technically two disjoint sets of grammars"; "A statement can span multiple
+  lines, and a line can contain multiple statements"; `if (c) let i = 0;` is a
+  SyntaxError.
+  https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements
+- MDN, "Lexical grammar", automatic semicolon insertion: inserted when the
+  next token is not allowed after a line terminator; not inserted when the
+  next line can continue the statement.
+  https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Lexical_grammar
+- MDN, "Expressions and operators": an expression "resolves to a value".
+  https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Expressions_and_operators
+- Microsoft Learn, "C# statements": "A statement is a complete command"; "The
+  initializer 5 is an expression within that statement"; the expression forms
+  that can be statements; `quantity + 1;` is not a valid statement; a block
+  is treated as one statement.
+  https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/statements/
+- Microsoft Learn, "Top-level statements".
+  https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/program-structure/top-level-statements

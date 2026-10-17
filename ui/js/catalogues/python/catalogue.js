@@ -573,7 +573,7 @@ const assignment = {
     { mistake: say`Writing a type first: ${code("int age = 45", "identifier")}.`, hint: say`That is C-style syntax. In Python write ${code("age = 45", "identifier")}.` },
     { mistake: say`Doing maths with ${code("input()", "identifier")} directly.`, hint: say`It returns text; wrap it in ${code("int(...)", "identifier")}.` },
   ],
-  lessonRefs: ["variables", "assignment"],
+  lessonRefs: ["variables", "assignment", "code-structure"],
   verification: [
     { source: "age = 45", expect: { state: "recognized", quick: "Creates a variable called age and gives it 45.", labels: { age: "Name", "=": "Assignment", 45: "Literal" } } },
     { source: "age = 45\nage = 46", item: 1, expect: { state: "recognized", quick: "Changes age so it now refers to 46." } },
@@ -838,7 +838,7 @@ const ifStatement = conditionalEntry({
   theory: [say`Python uses ${term("indentation")} to show which lines belong to the if. There are no braces.`],
   example: { code: "if age >= 18:\n    print(\"Adult\")", note: "The print line belongs to the if because it is indented." },
   mistakes: pyConditionMistakes,
-  lessonRefs: ["conditions"],
+  lessonRefs: ["conditions", "code-structure"],
   verification: [
     { source: "age = 20\nif age >= 18:\n    print(age)", item: 1, expect: { state: "recognized", quick: "Checks whether age >= 18 is true. If it is, the indented block below runs." } },
     { source: "if age >= 18", expect: { state: "incomplete" } },

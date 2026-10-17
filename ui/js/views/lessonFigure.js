@@ -12,6 +12,13 @@
 //   across to its token. Lanes are ordered by token position so no two lines
 //   cross and no line passes behind a label.
 //
+// Notes about larger structures (an expression, a whole statement, a block)
+// get a range marker: a bracket under their exact text, or a brace to the
+// right of the lines they occupy. Their arrow points at the marker, so a
+// statement's arrow never seems to point at one of its tokens. Nested
+// structures get deeper brackets or outer braces, and each brace has its
+// own column so no arrow runs along another brace.
+//
 // The SVG is decorative (aria-hidden). The labels are buttons in reading
 // order and each names its code text, so the same mapping is available
 // without arrows or colour. Code tokens and theory items can also be
@@ -46,8 +53,14 @@ export function createLessonFigure({ languageId, example, onSelect }) {
   arrows.append(defs);
 
   // Which note each annotated token belongs to (for selecting from the code).
+  // A token inside several notes (a literal inside an expression inside a
+  // statement) selects the smallest one; the larger ones are selected from
+  // their other tokens, their label or their theory.
   const noteOfToken = new Map();
-  notes.forEach((note, index) => note.tokens.forEach((t) => noteOfToken.set(t, index)));
+  notes.forEach((note, index) => note.tokens.forEach((t) => {
+    const current = noteOfToken.get(t);
+    if (current === undefined || notes[current].tokens.length > note.tokens.length) noteOfToken.set(t, index);
+  }));
   for (const span of codeEl.querySelectorAll("[data-token]")) {
     if (noteOfToken.has(Number(span.dataset.token))) span.classList.add("is-annotated");
   }
@@ -67,7 +80,7 @@ export function createLessonFigure({ languageId, example, onSelect }) {
         onclick: () => select(index),
       },
       h("span", { class: "label-number", text: String(note.number) }),
-      h("code", { class: `role-${note.role}`, text: note.text }),
+      h("code", { class: `role-${note.role}`, text: note.display }),
       h("span", { class: "label-text", text: note.label })
     );
     labels.append(h("li", {}, button));
@@ -75,7 +88,7 @@ export function createLessonFigure({ languageId, example, onSelect }) {
       h(
         "li",
         { id: `${id}-t${index}`, class: "theory-item", dataset: { index: String(index) } },
-        h("p", { class: "theory-head" }, h("span", { class: "label-number", text: String(note.number) }), h("code", { class: `ref role-${note.role}`, text: note.text }), " ", h("strong", { text: note.label })),
+        h("p", { class: "theory-head" }, h("span", { class: "label-number", text: String(note.number) }), h("code", { class: `ref role-${note.role}`, text: note.display }), " ", h("strong", { text: note.label })),
         note.term ? h("p", { class: "theory-term", text: note.term }) : null,
         note.theory ? h("p", {}, renderSegments(note.theory)) : null
       )
@@ -106,6 +119,7 @@ export function createLessonFigure({ languageId, example, onSelect }) {
     "figure",
     { class: "lesson-figure", dataset: { language: languageId } },
     example.heading ? h("h4", { class: "figure-heading", text: example.heading }) : null,
+    example.intro ? h("p", { class: "figure-intro" }, renderSegments(example.intro)) : null,
     stage,
     example.caption ? h("figcaption", {}, renderSegments(example.caption)) : null,
     h("h5", { class: "theory-title", text: example.theoryTitle || "What each part is" }),
@@ -125,7 +139,7 @@ export function createLessonFigure({ languageId, example, onSelect }) {
     theory.querySelectorAll(".theory-item").forEach((t, i) => t.classList.toggle("is-selected", i === selected));
     codeEl.querySelectorAll(".tok").forEach((t) => t.classList.remove("is-linked"));
     if (selected >= 0) tokenSpans(notes[selected]).forEach((t) => t.classList.add("is-linked"));
-    arrows.querySelectorAll(".arrow").forEach((a) => a.classList.toggle("is-selected", Number(a.dataset.index) === selected));
+    arrows.querySelectorAll(".arrow, .span-mark").forEach((a) => a.classList.toggle("is-selected", Number(a.dataset.index) === selected));
     if (scroll && selected >= 0) theory.children[selected]?.scrollIntoView?.({ block: "nearest" });
     onSelect?.(selected);
   }
@@ -142,6 +156,45 @@ export function createLessonFigure({ languageId, example, onSelect }) {
     return { x: (left + right) / 2 - box.left, y: bottom - box.top + 2 };
   }
 
+  // Rectangles of a note's text, one per source line.
+  function lineRects(note, box) {
+    const rows = new Map();
+    for (const r of tokenSpans(note).map((s) => s.getBoundingClientRect())) {
+      const key = [...rows.keys()].find((top) => Math.abs(top - r.top) < 2) ?? r.top;
+      const row = rows.get(key);
+      rows.set(key, row ? { left: Math.min(row.left, r.left), right: Math.max(row.right, r.right), top: row.top, bottom: Math.max(row.bottom, r.bottom) } : { left: r.left, right: r.right, top: r.top, bottom: r.bottom });
+    }
+    return [...rows.values()].sort((a, b) => a.top - b.top).map((r) => ({ left: r.left - box.left, right: r.right - box.left, top: r.top - box.top, bottom: r.bottom - box.top }));
+  }
+
+  // Range markers for span notes. Returns the arrow target of each span note.
+  function drawMarks(box) {
+    const targets = new Map();
+    const kind = (note) => (note.span === "lines" || (note.span && lineRects(note, box).length > 1) ? "lines" : note.span ? "text" : null);
+    const contains = (a, b) => a !== b && b.tokens.every((t) => a.tokens.includes(t)) && a.tokens.length > b.tokens.length;
+    const textNotes = notes.filter((n) => kind(n) === "text");
+    const lineNotes = notes.filter((n) => kind(n) === "lines");
+    const mark = (note, d) => arrows.append(svg("path", { class: `span-mark role-${note.role}${notes.indexOf(note) === selected ? " is-selected" : ""}`, d, "data-index": String(notes.indexOf(note)) }));
+    for (const note of textNotes) {
+      const [r] = lineRects(note, box);
+      const depth = textNotes.filter((other) => contains(note, other)).length;
+      const y = r.bottom + 3 + depth * 6;
+      mark(note, `M ${r.left + 1} ${y - 4} V ${y} H ${r.right - 1} V ${y - 4}`);
+      targets.set(note, { x: (r.left + r.right) / 2, y: y + 1.5, kind: "text" });
+    }
+    // Braces sit right of the widest line; smaller structures nearer the code.
+    const codeRight = Math.max(...[...codeEl.querySelectorAll("[data-token]")].filter((s) => s.textContent.trim()).map((s) => s.getBoundingClientRect().right)) - box.left;
+    [...lineNotes].sort((a, b) => lineRects(a, box).length - lineRects(b, box).length || a.start - b.start).forEach((note, column) => {
+      const rows = lineRects(note, box);
+      const x = codeRight + 14 + column * 12;
+      const top = rows[0].top + 3;
+      const bottom = rows[rows.length - 1].bottom - 3;
+      mark(note, `M ${x - 6} ${top} H ${x} V ${bottom} H ${x - 6}`);
+      targets.set(note, { x, y: bottom + 1.5, kind: "lines" });
+    });
+    return targets;
+  }
+
   // Labels wrap onto more than one row in the row arrangement?
   function wouldWrap() {
     stage.classList.remove("is-stacked");
@@ -155,6 +208,7 @@ export function createLessonFigure({ languageId, example, onSelect }) {
       d,
       "marker-end": `url(#${id}-head)`,
       "data-index": String(index),
+      "data-kind": target.kind || "token",
       "data-x": target.x.toFixed(1),
       "data-y": target.y.toFixed(1),
     }));
@@ -169,8 +223,9 @@ export function createLessonFigure({ languageId, example, onSelect }) {
     arrows.setAttribute("width", String(box.width));
     arrows.setAttribute("height", String(box.height));
     arrows.setAttribute("viewBox", `0 0 ${box.width} ${box.height}`);
-    arrows.querySelectorAll(".arrow").forEach((a) => a.remove());
-    const targets = notes.map((note) => targetOf(note, box));
+    arrows.querySelectorAll(".arrow, .span-mark").forEach((a) => a.remove());
+    const spanTargets = drawMarks(box);
+    const targets = notes.map((note) => spanTargets.get(note) || targetOf(note, box));
     const buttons = [...labels.children].map((li) => li.firstElementChild.getBoundingClientRect());
 
     if (!stacked) {

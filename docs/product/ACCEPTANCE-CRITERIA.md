@@ -59,10 +59,13 @@ a deployment or owner sign-off. Partial progress is noted under unticked boxes.
 - [ ] TERM-05: Keywords, names and literals are not all labelled “keywords.”
 - [ ] TERM-06: Components can be selected by touch and keyboard; theory is linked.
   *Partial (Stage 6A):* keyboard, pointer and emulated tap select the label, code, arrow and theory together in Chromium. Not tried on a real touch device.
+  *Stage 6B:* the same holds for the structure lesson's range markers (expressions, statements, blocks); tapping code inside nested ranges selects the smallest one. Same limits.
 - [ ] TERM-07: Arrows/labels survive font resizing, wrapping, zoom and phone layout.
   *Partial (Stage 6A):* verified in Chromium for root font scaling, long labels, phone width (360 px) and resizing; labels switch to stacked cards with non-crossing leader lines when they would wrap. Real browser zoom and other browsers are not verified.
+  *Stage 6B:* range brackets and braces re-anchor on resize, phone width and both themes (Chromium); same limits.
 - [ ] TERM-08: Screen-reader/linear reading presents equivalent component mappings.
   *Partial (Stage 6A):* the labels are an ordered list of buttons (number, code text, label) in reading order, the arrows are hidden from assistive technology, and theory follows in the same order. Not checked with a real screen reader.
+  *Stage 6B:* range labels carry a short code text (`{ … }`) and the theory names the range; the full range is in the code above. Not checked with a real screen reader.
 - [ ] TERM-09: Text contrast and focus treatment are verified for all palettes;
   Python/JavaScript accents remain distinguishable without relying on colour alone.
 

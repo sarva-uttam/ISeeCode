@@ -7,7 +7,7 @@ import { javascriptLessons } from "./javascript.js";
 import { csharpLessons } from "./csharp.js";
 
 export const LESSON_SEQUENCE = [
-  { id: "code-structure", title: "Code, statements, expressions and blocks" },
+  { id: "code-structure", title: "Lines, expressions, statements and blocks" },
   { id: "parts-of-code", title: "Keywords, identifiers, literals, operators and punctuation" },
   { id: "variables", title: "Variables: declaration and initialization" },
   { id: "assignment", title: "Assignment: changing a variable" },

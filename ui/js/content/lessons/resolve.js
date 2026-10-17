@@ -2,8 +2,14 @@
 // every arrow targets actual source text and uses the same terminology as
 // the editor's explanations.
 //
-// An annotation: { find, nth = 0, label?, term?, theory?, role? }
+// An annotation: { find, nth = 0, label?, term?, theory?, role?, span? }
 //   find  — exact source text to point at (its nth occurrence)
+//   span  — the note describes a larger structure (an expression, a whole
+//           statement, a block) rather than one token: "text" marks its exact
+//           text with a bracket underneath, "lines" marks the lines it
+//           occupies with a brace to the right of the code.
+//   show  — shorter text for the label of a long range ("{ … }"); defaults to
+//           the found text with line breaks and indentation collapsed.
 // When the text is exactly one catalogue part, its role, label and term are
 // used unless the lesson overrides them.
 
@@ -40,12 +46,14 @@ export function resolveAnnotations(analysis, annotations) {
       start: range.start,
       end: range.end,
       text: annotation.find,
+      display: annotation.show || annotation.find.replace(/\s+/g, " "),
       tokens,
       role,
       label: annotation.label || exact?.label || "Part",
       term: annotation.term || exact?.term || "",
       theory: annotation.theory || null,
       fromCatalogue: Boolean(exact),
+      span: annotation.span || null,
     };
   });
 }

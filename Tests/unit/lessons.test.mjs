@@ -137,3 +137,110 @@ test("annotation text matches token boundaries only", () => {
   const [note] = resolveAnnotations(analysis, [{ find: "a", label: "Parameter" }]);
   assert.equal(note.start, "int add(int ".length);
 });
+
+// --- Stage 6B: lines, expressions, statements and blocks -----------------------
+
+const structure = (id) => getLesson(id, "code-structure");
+const contains = (outer, inner) => outer.start <= inner.start && inner.end <= outer.end && outer.end - outer.start > inner.end - inner.start;
+const byLabel = (notes, label) => notes.filter((n) => n.label === label || n.label.startsWith(`${label} `));
+
+test("Stage 6B: one structure lesson per language, defining all four terms without line = statement", () => {
+  for (const { id } of LANGUAGES) {
+    const lesson = structure(id);
+    assert.equal(lesson.title, "Lines, expressions, statements and blocks", id);
+    assert.equal(listLessons(id).filter((l) => /statement/i.test(l.title) && /block/i.test(l.title)).length, 1, `${id}: no duplicate lesson`);
+    const intro = lesson.intro.map((p) => toPlainText(p)).join(" ");
+    assert.match(intro, /An expression .{0,60}(evaluated|resolves) to/i, id);
+    assert.match(intro, /statement (is (a|the)?\s*(unit|complete command)|performs an action)/i, id);
+    assert.match(intro, /block/i, id);
+    assert.match(intro, /line/i, id);
+    const text = allText(lesson);
+    assert.doesNotMatch(text, /statement is (a|one) line|line ending with a semicolon|every (line|statement) (ends|must end) with/i, id);
+    assert.doesNotMatch(text, /\b(prints|outputs|the output is|run it|click Run)\b/i, `${id}: no claim that anything ran`);
+  }
+});
+
+test("Stage 6B: the expression range sits inside the whole statement, and token roles stay separate", () => {
+  for (const { id } of LANGUAGES) {
+    const example = structure(id).examples[0];
+    const notes = notesOf(id, example);
+    const expression = byLabel(notes, "Expression")[0];
+    const statement = notes.find((n) => n.span && n !== expression);
+    assert.equal(expression.text, "price * 3", id);
+    assert.equal(expression.span, "text", id);
+    assert.ok(contains(statement, expression), `${id}: the expression is inside the statement`);
+    assert.equal(example.code.slice(statement.start, statement.end), example.code.split("\n")[1], `${id}: the statement is the whole of line 2`);
+    const name = notes.find((n) => n.text === "total");
+    assert.ok(!name.span && name.fromCatalogue && contains(statement, name) && !contains(expression, name), `${id}: total is a token in the statement, outside the expression`);
+    // The = is part of the statement but not of the expression.
+    assert.ok(!example.code.slice(expression.start, expression.end).includes("="), id);
+  }
+  assert.match(allText(structure("python")), /assignment is a statement/);
+  assert.match(allText(structure("javascript")), /assignment.{0,30}is itself an expression/);
+  assert.match(allText(structure("csharp")), /price \* 3;.{0,20}is an error/);
+});
+
+test("Stage 6B: one statement over two lines is one statement to the editor too", () => {
+  for (const { id } of LANGUAGES) {
+    const example = structure(id).examples[1];
+    const notes = notesOf(id, example);
+    const statement = notes.find((n) => n.span === "lines");
+    assert.ok(statement.text.includes("\n"), `${id}: the statement spans a line break`);
+    assert.equal(statement.end, example.code.length, `${id}: it ends on the last line`);
+    const results = analyzeSource({ languageId: id, source: example.code }).results;
+    assert.deepEqual(results.map((r) => [r.item.startLine, r.item.endLine, r.state]), [[1, 1, "recognized"], [2, 3, "recognized"]], id);
+  }
+  // A line with two statements, where the lesson shows one.
+  for (const id of ["cpp", "csharp"]) {
+    const example = structure(id).examples[2];
+    assert.ok(!example.code.includes("\n"));
+    assert.equal(analyzeSource({ languageId: id, source: example.code }).results.length, 2, id);
+    assert.equal(byLabel(notesOf(id, example), "Statement").length, 2, id);
+  }
+  assert.match(allText(structure("python")), /logical line/);
+  assert.match(allText(structure("javascript")), /automatic semicolon insertion/);
+  assert.match(allText(structure("javascript")), /not every line needs one/);
+});
+
+test("Stage 6B: blocks — braces in C++, JavaScript and C#, indentation in Python", () => {
+  for (const { id } of LANGUAGES) {
+    const example = structure(id).examples.at(-1);
+    const notes = notesOf(id, example);
+    const block = notes.find((n) => n.label === "Block");
+    const statements = byLabel(notes, "Statement");
+    const ifStatement = notes.find((n) => n.label === "if statement");
+    assert.equal(statements.length, 2, id);
+    assert.ok(statements.every((s) => contains(block, s)), `${id}: both statements are in the block`);
+    assert.ok(contains(ifStatement, block), `${id}: the block is inside the if statement`);
+    assert.ok(block.text.split("\n").length >= 2, `${id}: the block covers several lines`);
+    assert.ok(example.intro, `${id}: the if is introduced before it is used`);
+    if (id === "python") {
+      assert.ok(!/[{};]/.test(example.code), "no braces or semicolons in the Python block");
+      assert.ok(block.text.split("\n").slice(1).every((line) => line.startsWith("    ")), "the block is the indented lines");
+      assert.ok(!contains(ifStatement, notes.find((n) => n.text === "print(level)")), "print(level) is outside the if");
+      assert.doesNotMatch(allText(structure(id)), /braces (define|mark)|semicolons? (define|end) (a|the) block/i);
+    } else {
+      assert.ok(block.text.startsWith("{") && block.text.endsWith("}"), id);
+    }
+  }
+  // C#'s block starts on a different line from its if statement.
+  const cs = notesOf("csharp", structure("csharp").examples.at(-1));
+  assert.notEqual(cs.find((n) => n.label === "Block").text.split("\n").length, cs.find((n) => n.label === "if statement").text.split("\n").length);
+});
+
+test("Stage 6B: Try it code is a valid program in the lesson's language", () => {
+  assert.match(structure("cpp").tryCode, /^int main\(\) \{[\s\S]*return 0;\n\}$/);
+  assert.match(toPlainText(structure("csharp").intro[2]), /top-level statements.*Both are valid/);
+  assert.ok(!/[{};]/.test(structure("python").tryCode));
+  for (const { id } of LANGUAGES) {
+    const results = analyzeSource({ languageId: id, source: structure(id).tryCode }).results;
+    assert.ok(results.length > 5 && results.every((r) => r.state === "recognized"), id);
+  }
+});
+
+test("Stage 6B: explanations of declarations and assignments link to the structure lesson", () => {
+  for (const [id, source] of [["cpp", "int total = 4 * 3;"], ["javascript", "let total = 4 * 3;"], ["csharp", "int total = 4 * 3;"], ["python", "total = 4 * 3"]]) {
+    const [result] = analyzeSource({ languageId: id, source }).results;
+    assert.ok(result.entry.lessonRefs.includes("code-structure"), id);
+  }
+});

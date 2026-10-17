@@ -947,7 +947,7 @@ const declaration = {
     { mistake: say`Reading a variable before assigning it.`, hint: say`C# reports “use of unassigned local variable”.` },
     { mistake: say`${code("double half = 7 / 2;", "type")} expecting 3.5.`, hint: say`Both sides are int, so the division gives 3. Write ${code("7 / 2.0", "literal")}.` },
   ],
-  lessonRefs: ["variables", "parts-of-code"],
+  lessonRefs: ["variables", "parts-of-code", "code-structure"],
   verification: [
     { source: "int age = 45;", expect: { state: "recognized", quick: "Creates a whole-number variable called age, starting at 45.", roles: { int: "type", age: "identifier", "=": "operator", 45: "literal", ";": "delimiter" }, labels: { int: "Type", age: "Identifier", "=": "Initializer", 45: "Literal", ";": "Terminator" } } },
     { source: "string name = Console.ReadLine();", expect: { state: "recognized", quick: "When the program runs, waits for the user to type a line and stores the text in name.", labels: { Console: "Class", ReadLine: "Method name" } } },
@@ -1029,7 +1029,7 @@ const assignment = {
   theory: [say`${code("=", "operator")} assigns; ${code("==", "operator")} compares.`],
   example: { code: "int score = 0;\nscore = 10;\nscore += 5;", note: "score ends as 15." },
   commonMistakes: [{ mistake: say`Repeating the type when changing a value.`, hint: say`${code("int score = 10;", "type")} again would declare a second variable.` }],
-  lessonRefs: ["assignment", "variables"],
+  lessonRefs: ["assignment", "variables", "code-structure"],
   verification: [
     { source: "int age = 45;\nage = 46;", item: 1, expect: { state: "recognized", quick: "Changes age to 46.", labels: { "=": "Assignment" } } },
     { source: "const int Max = 5;\nMax = 6;", item: 1, expect: { state: "malformed" } },

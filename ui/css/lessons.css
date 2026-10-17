@@ -133,9 +133,17 @@
   border-left: 4px solid currentColor;
 }
 
+/* Break between words first; a long word breaks only if it can't fit. In a
+   narrow card the label text moves under the code instead of splitting. */
 .lesson-label .label-text,
 .lesson-label code {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+.lesson-stage.is-stacked .lesson-label {
+  flex-wrap: wrap;
+  row-gap: 0.15rem;
 }
 
 .lesson-label {
@@ -205,6 +213,21 @@
 
 .arrow.is-selected {
   stroke-width: 3;
+  opacity: 1;
+}
+
+/* Range markers for expressions, statements and blocks: a bracket under the
+   text or a brace beside the lines. Selection thickens them (not colour). */
+.span-mark {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  opacity: 0.85;
+}
+
+.span-mark.is-selected {
+  stroke-width: 4;
   opacity: 1;
 }
 

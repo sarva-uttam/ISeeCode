@@ -2,22 +2,68 @@ import { say, code, term } from "../../catalogues/shared/text.js";
 
 export const csharpLessons = {
   "code-structure": {
-    intro: [say`C# code is made of ${term("statements")}, each ended by ${code(";", "delimiter")}. Braces group statements into ${term("blocks")}.`],
+    intro: [
+      say`Code is written in ${term("lines")}, but C# reads ${term("expressions")}, ${term("statements")} and ${term("blocks")}, and none of them has to match a line. A line break is just space to C#.`,
+      say`An ${term("expression")} is a sequence of operands and operators that is evaluated to a value, such as ${code("price * 3", "identifier")}. A ${term("statement")} is a complete command: it performs an action or controls what runs next, such as declaring a variable, assigning to it, calling a method, or choosing with ${code("if", "keyword")}. A ${term("block")} is ${code("{", "delimiter")} … ${code("}", "delimiter")} around a group of statements.`,
+      say`These examples are statements. In a program they go inside a method such as ${code("Main", "identifier")}, or directly in the file when the project uses ${term("top-level statements")}. Both are valid C#.`,
+    ],
     examples: [
       {
-        code: 'if (age >= 18)\n{\n    Console.WriteLine("Adult");\n}',
-        caption: say`C# style often puts each brace on its own line. The meaning is the same.`,
+        heading: "An expression inside a statement",
+        code: "int price = 4;\nint total = price * 3;",
+        caption: say`Line 2 is a ${term("declaration statement")}. The initializer ${code("price * 3", "identifier")} is an expression within that statement: when the statement runs, it is evaluated and the result becomes the starting value of ${code("total", "identifier")}.`,
         annotate: [
-          { find: "if", theory: say`A ${term("keyword")}: it starts a choice.` },
-          { find: "age >= 18", label: "Expression", term: "Code that works out a value (a bool)", role: "range", theory: say`An ${term("expression")} produces a value.` },
-          { find: "{", label: "Block starts", theory: say`A ${term("block")} groups statements.` },
-          { find: 'Console.WriteLine("Adult");', label: "Statement", term: "A complete instruction", role: "range", theory: say`One complete instruction ending with ${code(";", "delimiter")}.` },
-          { find: "}", label: "Block ends", theory: say`Closes the block.` },
+          { find: "total", theory: say`The name of the new local variable. It is part of the statement, but not part of the expression.` },
+          { find: "int total = price * 3;", show: "int total = … ;", span: "text", label: "Statement", term: "Declaration statement with an initializer", role: "range", theory: say`The whole statement, from ${code("int", "type")} to ${code(";", "delimiter")}: declare ${code("total", "identifier")} and give it a first value.` },
+          { find: "price * 3", span: "text", label: "Expression", term: "Arithmetic expression; here the initializer", role: "range", theory: say`Reads ${code("price", "identifier")} and multiplies it by ${code("3", "literal")}. The expression produces a value; the statement stores it.` },
+          { find: ";", nth: 1, theory: say`Ends the declaration statement. It belongs to the statement, not to the expression.` },
+        ],
+      },
+      {
+        heading: "One statement over two lines",
+        code: "int price = 4;\nint total = price * 3\n    + 10;",
+        caption: say`Line 2 on its own is not a complete statement: the expression continues with ${code("+ 10", "operator")} on line 3, and the statement ends at the ${code(";", "delimiter")} there.`,
+        annotate: [
+          { find: "+", label: "Expression continues", theory: say`The line break before it is just space, so ${code("price * 3", "identifier")} and ${code("+ 10", "operator")} form one expression.` },
+          { find: ";", nth: 1, theory: say`Here the declaration statement ends, on line 3. C# looks for the ${code(";", "delimiter")}, not for the end of a line.` },
+          { find: "int total = price * 3\n    + 10;", show: "int total = … ;", span: "lines", label: "Statement", term: "One declaration statement written over lines 2 and 3", role: "range", theory: say`Splitting a long statement is allowed; the indent on line 3 is only for readability.` },
+        ],
+      },
+      {
+        heading: "Two statements on one line",
+        code: "int x = 3; int y = 2;",
+        caption: say`One line, two declaration statements. One statement per line is the usual style, but it is not a rule of C#.`,
+        annotate: [
+          { find: "int x = 3;", span: "text", label: "Statement 1", term: "Declaration statement", role: "range", theory: say`A complete statement that ends with its ${code(";", "delimiter")}.` },
+          { find: ";", label: "Terminator", theory: say`Ends statement 1, not the line.` },
+          { find: "int y = 2;", span: "text", label: "Statement 2", term: "Declaration statement", role: "range", theory: say`A second, separate statement on the same line.` },
+        ],
+      },
+      {
+        heading: "A block groups statements",
+        intro: say`${code("if (score > 10)", "keyword")} checks a condition, which must be a ${code("bool", "type")}: the code after it runs only when the condition is true. (The Conditions lesson covers ${code("if", "keyword")}.) Here, ${code("score", "identifier")} and ${code("level", "identifier")} are ${code("int", "type")} variables declared earlier, and what runs is a block.`,
+        code: "if (score > 10)\n{\n    level = 2;\n    score = 0;\n}",
+        caption: say`Five lines. C# style usually puts each brace on its own line, so here the block (lines 2–5) starts on a different line from the ${code("if", "keyword")} statement (lines 1–5). The block holds two statements, and C# treats the block itself as one statement: the body of the ${code("if", "keyword")}.`,
+        annotate: [
+          { find: "level = 2;", span: "lines", label: "Statement 1", term: "Expression statement: an assignment", role: "range", theory: say`An assignment expression followed by ${code(";", "delimiter")}. Only some expressions can be statements like this: assignments, method calls, ${code("++", "operator")}/${code("--", "operator")}, ${code("new", "keyword")} and ${code("await", "keyword")}.` },
+          { find: "score = 0;", span: "lines", label: "Statement 2", term: "Expression statement: an assignment", role: "range", theory: say`The second statement in the block. Statements in a block run in order.` },
+          { find: "{\n    level = 2;\n    score = 0;\n}", show: "{ … }", span: "lines", label: "Block", term: "Braces around a group of statements", role: "range", theory: say`From ${code("{", "delimiter")} to the matching ${code("}", "delimiter")}. A variable declared inside a block can be used only inside it. No ${code(";", "delimiter")} is needed after ${code("}", "delimiter")}.` },
+          { find: "if (score > 10)\n{\n    level = 2;\n    score = 0;\n}", show: "if (…) { … }", span: "lines", label: "if statement", term: "Selection statement: condition and body", role: "range", theory: say`The whole ${code("if", "keyword")} statement: the condition and its body, the block. It contains the block, which contains the two statements.` },
         ],
       },
     ],
-    sections: [{ heading: "Line or statement?", body: [say`${code("int a = 1; int b = 2;", "type")} is one line with two statements.`] }],
-    tryCode: 'int age = 20;\n\nif (age >= 18)\n{\n    Console.WriteLine("Adult");\n}',
+    sections: [
+      { heading: "Line, expression, statement, block", body: [
+        say`${term("Line")}: how the text is laid out. ${term("Expression")}: evaluated to a value (${code("price * 3", "identifier")}). ${term("Statement")}: a complete command (${code("int total = price * 3;", "type")}). ${term("Block")}: ${code("{ }", "delimiter")} around statements, and itself one statement.`,
+      ] },
+      { heading: "Not every expression can be a statement", body: [
+        say`${code("price * 3;", "identifier")} on its own is an error in C#: it works out a value and does nothing with it. Assignments, method calls, ${code("++", "operator")} and ${code("--", "operator")}, ${code("new", "keyword")} and ${code("await", "keyword")} expressions can stand alone as statements.`,
+      ] },
+      { heading: "Where semicolons go", body: [
+        say`Declaration and expression statements end with ${code(";", "delimiter")}. A block ends with ${code("}", "delimiter")} and needs no semicolon after it.`,
+      ] },
+    ],
+    tryCode: "int price = 4;\nint total = price * 3\n    + 10;\nint score = 12;\nint level = 1;\nif (score > 10)\n{\n    level = 2;\n    score = 0;\n}\nConsole.WriteLine(level);",
   },
 
   "parts-of-code": {

@@ -2,22 +2,58 @@ import { say, code, term } from "../../catalogues/shared/text.js";
 
 export const javascriptLessons = {
   "code-structure": {
-    intro: [say`JavaScript code is made of ${term("statements")}. Braces group statements into ${term("blocks")}. A statement may end with ${code(";", "delimiter")}; at a line break JavaScript can also insert it automatically.`],
+    intro: [
+      say`Code is written in ${term("lines")}, but JavaScript reads ${term("expressions")}, ${term("statements")} and ${term("declarations")}. A statement can span several lines, and a line can hold several statements.`,
+      say`An ${term("expression")} is code that resolves to a value, such as ${code("price * 3", "identifier")}. A ${term("statement")} performs an action or controls what runs next, such as ${code("if", "keyword")}. Lines that create variables with ${code("let", "keyword")} or ${code("const", "keyword")} are ${term("declarations")}: JavaScript's grammar keeps them separate from statements, although they appear in the same places and are often loosely called statements too.`,
+      say`A ${term("block")} is ${code("{", "delimiter")} … ${code("}", "delimiter")} around a group of statements and declarations.`,
+    ],
     examples: [
       {
-        code: 'if (age >= 18) {\n  console.log("Adult");\n}',
-        caption: say`Three lines; one statement inside the block.`,
+        heading: "An expression inside a declaration",
+        code: "let price = 4;\nlet total = price * 3;",
+        caption: say`Line 2 is a ${code("let", "keyword")} declaration. Its initializer, ${code("price * 3", "identifier")}, is an arithmetic expression: when the line runs, it is evaluated and the result becomes the starting value of ${code("total", "identifier")}.`,
         annotate: [
-          { find: "if", theory: say`A ${term("keyword")}: it starts a choice.` },
-          { find: "age >= 18", label: "Expression", term: "Code that works out a value (true or false)", role: "range", theory: say`An ${term("expression")} produces a value.` },
-          { find: "{", label: "Block starts", theory: say`A ${term("block")} groups statements between braces.` },
-          { find: 'console.log("Adult");', label: "Statement", term: "A complete instruction", role: "range", theory: say`One complete instruction.` },
-          { find: "}", label: "Block ends", theory: say`Closes the block opened on line 1.` },
+          { find: "total", theory: say`The name of the new variable. It is part of the declaration, but not part of the expression.` },
+          { find: "let total = price * 3;", show: "let total = … ;", span: "text", label: "Declaration", term: "let declaration with an initializer", role: "range", theory: say`The whole declaration, from ${code("let", "keyword")} to ${code(";", "delimiter")}: create ${code("total", "identifier")} and give it a starting value.` },
+          { find: "price * 3", span: "text", label: "Expression", term: "Arithmetic expression; here the initializer", role: "range", theory: say`Reads ${code("price", "identifier")} and multiplies it by ${code("3", "literal")}. The expression produces a value; the declaration stores it in ${code("total", "identifier")}.` },
+          { find: ";", nth: 1, term: "Semicolon ending this declaration", theory: say`Ends the declaration. It belongs to the declaration, not to the expression.` },
+        ],
+      },
+      {
+        heading: "One declaration over two lines",
+        code: "let price = 4;\nlet total = price * 3\n  + 10;",
+        caption: say`There is no ${code(";", "delimiter")} at the end of line 2, and JavaScript does not add one there: ${code("+ 10", "operator")} can continue the expression, so lines 2 and 3 are read as one declaration.`,
+        annotate: [
+          { find: "+", label: "Expression continues", theory: say`Because the next line starts with an operator that can continue ${code("price * 3", "identifier")}, the line break doesn't end anything.` },
+          { find: ";", nth: 1, term: "Semicolon ending this declaration", theory: say`The declaration ends here, on line 3.` },
+          { find: "let total = price * 3\n  + 10;", show: "let total = … ;", span: "lines", label: "Declaration", term: "One declaration written over lines 2 and 3", role: "range", theory: say`Splitting a long line like this is allowed; the indent on line 3 is only for readability.` },
+        ],
+      },
+      {
+        heading: "A block groups statements",
+        intro: say`${code("if (score > 10)", "keyword")} checks a condition: the code after it runs only when the condition is true. (The Conditions lesson covers ${code("if", "keyword")}.) Here, ${code("score", "identifier")} and ${code("level", "identifier")} were declared earlier with ${code("let", "keyword")}, and what runs is a block.`,
+        code: "if (score > 10) {\n  level = 2;\n  score = 0;\n}",
+        caption: say`Four lines. The block holds two statements. The block is itself one statement (a ${term("block statement")}): the body of the ${code("if", "keyword")}. The braces mark where it starts and ends; the indentation only helps people see it.`,
+        annotate: [
+          { find: "level = 2;", span: "lines", label: "Statement 1", term: "Expression statement: an assignment", role: "range", theory: say`In JavaScript an assignment such as ${code("level = 2", "identifier")} is itself an expression. Followed by ${code(";", "delimiter")}, it is used as a statement.` },
+          { find: "score = 0;", span: "lines", label: "Statement 2", term: "Expression statement: an assignment", role: "range", theory: say`The second statement in the block. Statements in a block run in order.` },
+          { find: "{\n  level = 2;\n  score = 0;\n}", show: "{ … }", span: "lines", label: "Block", term: "Block statement: { } around statements", role: "range", theory: say`From ${code("{", "delimiter")} to the matching ${code("}", "delimiter")}. No ${code(";", "delimiter")} is needed after ${code("}", "delimiter")}.` },
+          { find: "if (score > 10) {\n  level = 2;\n  score = 0;\n}", show: "if (…) { … }", span: "lines", label: "if statement", term: "Condition and body", role: "range", theory: say`The whole ${code("if", "keyword")} statement. It contains the block, which contains the two statements.` },
         ],
       },
     ],
-    sections: [{ heading: "Line or statement?", body: [say`${code("let a = 1; let b = 2;", "keyword")} is one line with two statements.`] }],
-    tryCode: 'let age = 20;\n\nif (age >= 18) {\n  console.log("Adult");\n}',
+    sections: [
+      { heading: "Line, expression, statement, block", body: [
+        say`${term("Line")}: how the text is laid out. ${term("Expression")}: resolves to a value (${code("price * 3", "identifier")}). ${term("Statement")} or ${term("declaration")}: does something or creates something (${code("let total = price * 3;", "keyword")}). ${term("Block")}: ${code("{ }", "delimiter")} around statements.`,
+      ] },
+      { heading: "Semicolons and line breaks", body: [
+        say`Writing ${code(";", "delimiter")} at the end of each statement is the clearest habit, but not every line needs one. If a line break is followed by something that can't continue the statement, JavaScript inserts the semicolon itself (${term("automatic semicolon insertion")}). If the next line can continue it, as with ${code("+ 10", "operator")} above, nothing is inserted. That is why a line starting with ${code("(", "delimiter")} or ${code("[", "delimiter")} can join onto the line before it unexpectedly. A block's ${code("}", "delimiter")} needs no semicolon after it.`,
+      ] },
+      { heading: "Declarations need a block", body: [
+        say`${code("if (ok) let x = 1;", "keyword")} is a syntax error: the body of an ${code("if", "keyword")} must be a statement, and a ${code("let", "keyword")} declaration isn't one. Inside braces it is fine, because the block is the statement.`,
+      ] },
+    ],
+    tryCode: "let price = 4;\nlet total = price * 3\n  + 10;\nlet score = 12;\nlet level = 1;\nif (score > 10) {\n  level = 2;\n  score = 0;\n}",
   },
 
   "parts-of-code": {

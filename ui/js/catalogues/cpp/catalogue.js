@@ -860,7 +860,7 @@ const variableDeclaration = {
     { mistake: say`Declaring the same name twice in one block.`, hint: say`Declare once, then assign: ${code("age = 46;", "identifier")}.` },
     { mistake: say`Forgetting the semicolon.`, hint: say`Every C++ declaration statement ends with ${code(";", "delimiter")}.` },
   ],
-  lessonRefs: ["variables", "parts-of-code"],
+  lessonRefs: ["variables", "parts-of-code", "code-structure"],
   verification: [
     { source: "int age = 45;", expect: { state: "recognized", quick: "Creates a whole-number variable called age, starting at 45.", roles: { int: "type", age: "identifier", "=": "operator", 45: "literal", ";": "delimiter" }, labels: { int: "Type", age: "Identifier", "=": "Initializer", 45: "Literal", ";": "Terminator" } } },
     { source: "int age;", expect: { state: "recognized", quick: "Creates a whole-number variable called age, without giving it a starting value yet." } },
@@ -979,7 +979,7 @@ const assignment = {
     { mistake: say`Repeating the type: ${code("int score = 10;", "type")} again.`, hint: say`That declares a new variable. Assign with ${code("score = 10;", "identifier")}.` },
     { mistake: say`Writing ${code("10 = score;", "literal")}.`, hint: say`The variable being changed goes on the left.` },
   ],
-  lessonRefs: ["assignment", "variables"],
+  lessonRefs: ["assignment", "variables", "code-structure"],
   verification: [
     { source: "int age = 45;\nage = 46;", item: 1, expect: { state: "recognized", quick: "Changes age to 46.", labels: { age: "Identifier", "=": "Assignment" } } },
     { source: "int total = 0;\ntotal += 5;", item: 1, expect: { state: "recognized", quick: "Adds 5 to total." } },

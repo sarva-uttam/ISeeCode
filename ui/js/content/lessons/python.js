@@ -3,26 +3,57 @@ import { say, code, term } from "../../catalogues/shared/text.js";
 export const pythonLessons = {
   "code-structure": {
     intro: [
-      say`Python code is made of ${term("statements")}, normally one per line. Instead of braces, Python uses ${term("indentation")} — spaces at the start of a line — to show which lines belong together in a ${term("block")}.`,
+      say`Python reads code as ${term("statements")}, and it uses lines more directly than many languages: normally one statement per line, and the line break ends it. But a statement can still continue onto more lines, and an ${code("if", "keyword")} statement covers several lines with its block.`,
+      say`An ${term("expression")} is a piece of code that is evaluated to a value, such as ${code("price * 3", "identifier")}. A ${term("statement")} is a unit of the program that does something or controls what runs next. ${term("Simple statements")} such as an assignment or a ${code("print(...)", "identifier")} call fit on one logical line; ${term("compound statements")} such as ${code("if", "keyword")}, ${code("for", "keyword")} and ${code("def", "keyword")} contain other statements in a ${term("block")}.`,
+      say`In Python a block is shown by ${term("indentation")}, not by braces: the lines indented under a header that ends with ${code(":", "delimiter")} belong to it.`,
     ],
     examples: [
       {
-        code: 'if age >= 18:\n    print("Adult")\nprint("Done")',
-        caption: say`The indented line belongs to the if. The last line is not indented, so it runs either way.`,
+        heading: "An expression inside an assignment",
+        code: "price = 4\ntotal = price * 3",
+        caption: say`Line 2 is an ${term("assignment statement")}. The expression on the right, ${code("price * 3", "identifier")}, is evaluated, and the name ${code("total", "identifier")} is bound to the result. In Python, assignment is a statement: the ${code("=", "operator")} is not part of the expression.`,
         annotate: [
-          { find: "if", theory: say`A ${term("keyword")} with a fixed meaning: it starts a choice.` },
-          { find: "age >= 18", label: "Expression", term: "Code that works out a value (here True or False)", role: "range", theory: say`An ${term("expression")} produces a value.` },
-          { find: ":", theory: say`The colon ends the header line. The block must follow, indented.` },
-          { find: 'print("Adult")', label: "Indented block", term: "Statements that belong to the if", role: "range", theory: say`Indented by four spaces, so it runs only when the condition is true.` },
-          { find: 'print("Done")', label: "Statement", term: "A complete instruction", role: "range", theory: say`Back at the left edge: outside the block.` },
+          { find: "total", theory: say`The name being assigned. It is part of the statement, but not part of the expression on the right.` },
+          { find: "total = price * 3", span: "text", label: "Statement", term: "Assignment statement", role: "range", theory: say`The whole line here: name, ${code("=", "operator")} and expression. It ends at the line break; no semicolon is needed.` },
+          { find: "price * 3", span: "text", label: "Expression", term: "Arithmetic expression: the value being assigned", role: "range", theory: say`Uses the value ${code("price", "identifier")} refers to and multiplies it by ${code("3", "literal")}. The expression produces a value; the assignment statement is what binds ${code("total", "identifier")} to it.` },
+        ],
+      },
+      {
+        heading: "One statement over two lines",
+        code: "price = 4\ntotal = (price * 3\n         + 10)",
+        caption: say`Normally a line break ends a statement. Inside brackets it doesn't: Python joins lines 2 and 3 into one ${term("logical line")}, so they form one assignment statement.`,
+        annotate: [
+          { find: "(", label: "Open bracket", term: "Opening parenthesis around the expression", theory: say`While a ${code("(", "delimiter")} is still open, a line break does not end the statement. That is why line 2 can stop after ${code("price * 3", "identifier")}.` },
+          { find: ")", label: "Close bracket", term: "Closing parenthesis: the expression is complete", theory: say`Closes the bracket. Now the next line break ends the statement.` },
+          { find: "total = (price * 3\n         + 10)", show: "total = ( … )", span: "lines", label: "Statement", term: "One assignment statement written over lines 2 and 3", role: "range", theory: say`Two physical lines, one logical line, one statement. The indent of line 3 is only for readability: inside brackets it has no meaning.` },
+        ],
+      },
+      {
+        heading: "A block is marked by indentation",
+        intro: say`${code("if score > 10:", "keyword")} checks a condition: the indented lines under it run only when the condition is true. (The Conditions lesson covers ${code("if", "keyword")}.) Here, ${code("score", "identifier")} and ${code("level", "identifier")} were assigned earlier.`,
+        code: "if score > 10:\n    level = 2\n    score = 0\nprint(level)",
+        caption: say`The header ends with ${code(":", "delimiter")}, and the two lines indented under it are its block. ${code("print(level)", "identifier")} is back at the indentation of the ${code("if", "keyword")}, so it is outside the block: it comes after the whole ${code("if", "keyword")} statement, whether or not the condition was true.`,
+        annotate: [
+          { find: "level = 2", span: "lines", label: "Statement 1", term: "Assignment statement in the block", role: "range", theory: say`Indented under the header, so it belongs to the ${code("if", "keyword")}.` },
+          { find: "score = 0", span: "lines", label: "Statement 2", term: "Assignment statement in the block", role: "range", theory: say`Indented by the same amount as statement 1, so it is in the same block. Statements in a block run in order.` },
+          { find: "level = 2\n    score = 0", show: "(indented lines)", span: "lines", label: "Block", term: "The indented statements under the header", role: "range", theory: say`Python shows where the block starts and ends by indentation alone. There are no braces, and no ${code(";", "delimiter")} or keyword ends it; the first line that is less indented does.` },
+          { find: "if score > 10:\n    level = 2\n    score = 0", show: "if …: (block)", span: "lines", label: "if statement", term: "Compound statement: header and block", role: "range", theory: say`The header line and its block together make one compound statement. It contains the block, which contains the two statements.` },
+          { find: "print(level)", span: "text", label: "After the block", term: "A statement outside the if", role: "range", theory: say`Not indented, so it is not part of the block. A line with an indent that matches no enclosing level is an ${code("IndentationError", "identifier")}.` },
         ],
       },
     ],
     sections: [
-      { heading: "Indentation matters", body: [say`In Python, indentation is part of the syntax. Use the same number of spaces (usually 4) for every line in a block.`] },
-      { heading: "No semicolons needed", body: [say`A new line ends a statement. A long expression may continue onto the next line inside brackets.`] },
+      { heading: "Line, expression, statement, block", body: [
+        say`${term("Line")}: how the text is laid out; normally one line holds one statement. ${term("Expression")}: produces a value (${code("price * 3", "identifier")}). ${term("Statement")}: does something or controls what runs (${code("total = price * 3", "identifier")}). ${term("Block")}: indented statements under a header ending in ${code(":", "delimiter")}.`,
+      ] },
+      { heading: "Semicolons and braces", body: [
+        say`A line break ends a simple statement, so Python doesn't need ${code(";", "delimiter")}. It does allow ${code("x = 3; y = 2", "identifier")} to put two simple statements on one line, but Python's style guide (PEP 8) discourages it, and a semicolon never starts or ends a block. Braces ${code("{ }", "delimiter")} in Python make dictionaries and sets, not blocks.`,
+      ] },
+      { heading: "Indentation must be consistent", body: [
+        say`Use the same indent (usually 4 spaces) for every line of a block. A backslash ${code("\\", "delimiter")} at the end of a line also continues a statement, but brackets are usually clearer.`,
+      ] },
     ],
-    tryCode: 'age = 20\nif age >= 18:\n    print("Adult")\nprint("Done")',
+    tryCode: 'price = 4\ntotal = (price * 3\n         + 10)\nscore = 12\nlevel = 1\nif score > 10:\n    level = 2\n    score = 0\nprint(level)',
   },
 
   "parts-of-code": {

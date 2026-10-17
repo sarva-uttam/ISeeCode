@@ -3,26 +3,65 @@ import { say, code, term } from "../../catalogues/shared/text.js";
 export const cppLessons = {
   "code-structure": {
     intro: [
-      say`${term("Code")} is the text of a program. It is written in ${term("lines")}, but C++ reads it as ${term("statements")}: one statement can span several lines, and one line can hold several statements.`,
+      say`Code is written in ${term("lines")}, but C++ doesn't read it line by line. It reads ${term("expressions")}, ${term("statements")} and ${term("blocks")}, and none of them has to match a line.`,
+      say`An ${term("expression")} is code that is evaluated to produce a value, such as ${code("price * 3", "identifier")}. (A few, like a call to a function that returns nothing, are used only for what they do.) A ${term("statement")} is a unit of the program that performs an action or controls what runs next: declaring a variable, assigning to it, calling a function, choosing with ${code("if", "keyword")}. Statements run in order. A ${term("block")} is ${code("{", "delimiter")} … ${code("}", "delimiter")} around a group of statements.`,
+      say`A ${term("line")} is only how the text is laid out. Outside ${code("#", "keyword")} lines and ${code("//", "comment")} comments, C++ treats a line break like a space.`,
     ],
     examples: [
       {
-        code: 'if (age >= 18) {\n    std::cout << "Adult";\n}',
-        caption: say`Three lines, but only one statement inside the block. The ${code("if", "keyword")} line starts a block; ${code("}", "delimiter")} ends it.`,
+        heading: "An expression inside a statement",
+        code: "int price = 4;\nint total = price * 3;",
+        caption: say`Line 2 is a ${term("declaration statement")}. Its initializer, ${code("price * 3", "identifier")}, is an arithmetic expression: when the statement runs, the expression is evaluated and the result becomes the starting value of ${code("total", "identifier")}.`,
         annotate: [
-          { find: "if", label: "Keyword", theory: say`A word with a fixed meaning in C++. ${code("if", "keyword")} starts a choice.` },
-          { find: "age >= 18", label: "Expression", term: "Code that works out a value (here true or false)", role: "range", theory: say`An ${term("expression")} produces a value. Expressions are parts of statements.` },
-          { find: "{", label: "Block starts", theory: say`A ${term("block")} is a group of statements between ${code("{", "delimiter")} and ${code("}", "delimiter")}.` },
-          { find: 'std::cout << "Adult";', label: "Statement", term: "A complete instruction, ended by ;", role: "range", theory: say`A ${term("statement")} is one complete instruction. Most C++ statements end with ${code(";", "delimiter")}.` },
-          { find: "}", label: "Block ends", theory: say`This closing brace ends the block opened on line 1.` },
+          { find: "total", theory: say`One token with its own role: the name of the new variable. It is part of the statement, but not part of the expression.` },
+          { find: "int total = price * 3;", show: "int total = … ;", span: "text", label: "Statement", term: "Declaration statement: declares total and initializes it", role: "range", theory: say`The whole statement, from ${code("int", "type")} to ${code(";", "delimiter")}. It is the complete action: create ${code("total", "identifier")} and give it a starting value.` },
+          { find: "price * 3", span: "text", label: "Expression", term: "Arithmetic expression; here the initializer", role: "range", theory: say`Reads the value of ${code("price", "identifier")} and multiplies it by ${code("3", "literal")}. An expression produces a value, but on its own it doesn't store it anywhere; the surrounding statement does that.` },
+          { find: ";", nth: 1, theory: say`Ends the declaration statement. The semicolon belongs to the statement, not to the expression.` },
+        ],
+      },
+      {
+        heading: "One statement over two lines",
+        code: "int price = 4;\nint total = price * 3\n    + 10;",
+        caption: say`Line 2 on its own is not a complete statement: the expression carries on with ${code("+ 10", "operator")} on line 3, and the statement ends at the ${code(";", "delimiter")} on line 3. Line 1 happens to hold exactly one statement.`,
+        annotate: [
+          { find: "+", label: "Expression continues", theory: say`An operator at the start of line 3. The line break before it is just space to C++, so ${code("price * 3", "identifier")} and ${code("+ 10", "operator")} form one expression.` },
+          { find: ";", nth: 1, theory: say`Here the declaration statement ends, on line 3. C++ looks for the ${code(";", "delimiter")}, not for the end of a line.` },
+          { find: "int total = price * 3\n    + 10;", show: "int total = … ;", span: "lines", label: "Statement", term: "One declaration statement written over lines 2 and 3", role: "range", theory: say`Splitting a long statement across lines is allowed; the indent on line 3 is only for people reading it.` },
+        ],
+      },
+      {
+        heading: "Two statements on one line",
+        code: "int x = 3; int y = 2;",
+        caption: say`One line, two declaration statements. One statement per line is easier to read, but it is a style choice, not a rule of C++.`,
+        annotate: [
+          { find: "int x = 3;", span: "text", label: "Statement 1", term: "Declaration statement", role: "range", theory: say`A complete statement that ends with its ${code(";", "delimiter")}.` },
+          { find: ";", label: "Terminator", theory: say`Ends statement 1, not the line: the line carries on with a second statement.` },
+          { find: "int y = 2;", span: "text", label: "Statement 2", term: "Declaration statement", role: "range", theory: say`A second, separate statement on the same line.` },
+        ],
+      },
+      {
+        heading: "A block groups statements",
+        intro: say`${code("if (score > 10)", "keyword")} checks a condition: the code after it runs only when the condition is true. (The Conditions lesson covers ${code("if", "keyword")}.) Here, ${code("score", "identifier")} and ${code("level", "identifier")} are ${code("int", "type")} variables declared earlier, and what runs is a block.`,
+        code: "if (score > 10) {\n    level = 2;\n    score = 0;\n}",
+        caption: say`Four lines. Inside the block are two assignment statements. The block itself counts as one statement (C++ calls it a ${term("compound statement")}): it is the body of the ${code("if", "keyword")}. The braces mark where the block starts and ends; the indentation only helps people see it.`,
+        annotate: [
+          { find: "level = 2;", span: "lines", label: "Statement 1", term: "Assignment statement inside the block", role: "range", theory: say`An ${term("expression statement")}: the assignment expression ${code("level = 2", "identifier")} followed by ${code(";", "delimiter")}.` },
+          { find: "score = 0;", span: "lines", label: "Statement 2", term: "Assignment statement inside the block", role: "range", theory: say`The second statement in the block. Statements in a block run in order, top to bottom.` },
+          { find: "{\n    level = 2;\n    score = 0;\n}", show: "{ … }", span: "lines", label: "Block", term: "Compound statement: { } around a group of statements", role: "range", theory: say`From ${code("{", "delimiter")} to the matching ${code("}", "delimiter")}. Grouping lets two statements act as the single body of the ${code("if", "keyword")}. No ${code(";", "delimiter")} is needed after ${code("}", "delimiter")}.` },
+          { find: "if (score > 10) {\n    level = 2;\n    score = 0;\n}", show: "if (…) { … }", span: "lines", label: "if statement", term: "Selection statement: condition and block", role: "range", theory: say`The whole ${code("if", "keyword")} statement: the condition in brackets and the block. It contains the block, which contains the two statements.` },
         ],
       },
     ],
     sections: [
-      { heading: "Line or statement?", body: [say`A line is how the text is laid out. A statement is how C++ understands it. ${code("int a = 1; int b = 2;", "type")} is one line holding two statements.`] },
-      { heading: "Indentation", body: [say`Spaces at the start of a line are for people. C++ ignores them, but indenting the inside of a block makes the structure easy to see.`] },
+      { heading: "Line, expression, statement, block", body: [
+        say`${term("Line")}: how the text is laid out. ${term("Expression")}: produces a value (${code("price * 3", "identifier")}). ${term("Statement")}: does something or controls what runs (${code("int total = price * 3;", "type")}). ${term("Block")}: ${code("{ }", "delimiter")} around statements, and itself one statement.`,
+        say`They nest: an expression sits inside a statement, a statement inside a block, and a block inside a larger statement such as ${code("if", "keyword")}.`,
+      ] },
+      { heading: "Where semicolons go", body: [
+        say`Declaration and expression statements end with ${code(";", "delimiter")}. A block ends with ${code("}", "delimiter")} and needs no semicolon after it. Watch out for ${code("if (score > 10);", "keyword")}: that ${code(";", "delimiter")} is an empty statement, which becomes the whole body of the ${code("if", "keyword")}, so the block after it is no longer controlled by the condition.`,
+      ] },
     ],
-    tryCode: 'int age = 20;\n\nif (age >= 18) {\n    std::cout << "Adult";\n}',
+    tryCode: "int main() {\n    int price = 4;\n    int total = price * 3\n        + 10;\n    int score = 12;\n    int level = 1;\n    if (score > 10) {\n        level = 2;\n        score = 0;\n    }\n    return 0;\n}",
   },
 
   "parts-of-code": {

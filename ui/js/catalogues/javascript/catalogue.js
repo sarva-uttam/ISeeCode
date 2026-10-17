@@ -385,7 +385,7 @@ const declaration = {
     { mistake: say`Reassigning a ${code("const", "keyword")}.`, hint: say`Use ${code("let", "keyword")} if the value must change.` },
     { mistake: say`Writing a type: ${code("int age = 45;", "type")}.`, hint: say`JavaScript has no type keywords for variables; use ${code("let", "keyword")}.` },
   ],
-  lessonRefs: ["variables", "parts-of-code"],
+  lessonRefs: ["variables", "parts-of-code", "code-structure"],
   verification: [
     { source: "let age = 45;", expect: { state: "recognized", quick: "Creates a variable called age, starting at 45.", roles: { let: "keyword", age: "identifier", "=": "operator", 45: "literal", ";": "delimiter" }, labels: { let: "Declaration", "=": "Initializer", ";": "Terminator" } } },
     { source: "let age = 45", expect: { state: "recognized" } },
@@ -457,7 +457,7 @@ const assignment = {
   theory: [say`${term("Assignment")} replaces the value stored in an existing variable. ${code("=", "operator")} assigns; ${code("===", "operator")} compares.`],
   example: { code: "let score = 0;\nscore = 10;\nscore += 5;", note: "score ends as 15." },
   commonMistakes: [{ mistake: say`Reassigning a constant.`, hint: say`Declare it with ${code("let", "keyword")} instead of ${code("const", "keyword")}.` }],
-  lessonRefs: ["assignment", "variables"],
+  lessonRefs: ["assignment", "variables", "code-structure"],
   verification: [
     { source: "let age = 45;\nage = 46;", item: 1, expect: { state: "recognized", quick: "Changes age to 46.", labels: { "=": "Assignment" } } },
     { source: "const MAX = 1;\nMAX = 2;", item: 1, expect: { state: "malformed" } },

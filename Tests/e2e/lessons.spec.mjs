@@ -8,7 +8,7 @@ async function arrowOffsets(page) {
     for (const figure of document.querySelectorAll(".lesson-figure")) {
       const stage = figure.querySelector(".lesson-stage").getBoundingClientRect();
       const labels = [...figure.querySelectorAll(".lesson-label")];
-      figure.querySelectorAll(".arrow").forEach((arrow) => {
+      figure.querySelectorAll('.arrow[data-kind="token"]').forEach((arrow) => {
         const index = Number(arrow.dataset.index);
         const tokens = labels[index].dataset.tokens.split(",");
         const spans = tokens.map((t) => figure.querySelector(`.lesson-code [data-token="${t}"]`));
@@ -32,6 +32,58 @@ function expectAnchored(offsets) {
     expect(o.dx).toBeLessThan(1);
     expect(o.dy).toBeGreaterThanOrEqual(0);
     expect(o.dy).toBeLessThan(6);
+  }
+}
+
+// Arrows for ranges (Stage 6B) end at their marker: a bracket just under the
+// text of a one-line range, or a brace right of the code beside its lines.
+async function spanOffsets(page) {
+  return page.evaluate(() => {
+    const out = [];
+    for (const figure of document.querySelectorAll(".lesson-figure")) {
+      const stage = figure.querySelector(".lesson-stage").getBoundingClientRect();
+      const labels = [...figure.querySelectorAll(".lesson-label")];
+      const codeRight = Math.max(...[...figure.querySelectorAll(".lesson-code [data-token]")].filter((s) => s.textContent.trim()).map((s) => s.getBoundingClientRect().right));
+      figure.querySelectorAll('.arrow:not([data-kind="token"])').forEach((arrow) => {
+        const index = Number(arrow.dataset.index);
+        const rects = labels[index].dataset.tokens.split(",").map((t) => figure.querySelector(`.lesson-code [data-token="${t}"]`).getBoundingClientRect());
+        const left = Math.min(...rects.map((r) => r.left));
+        const right = Math.max(...rects.map((r) => r.right));
+        const top = Math.min(...rects.map((r) => r.top));
+        const bottom = Math.max(...rects.map((r) => r.bottom));
+        const x = Number(arrow.dataset.x) + stage.left;
+        const y = Number(arrow.dataset.y) + stage.top;
+        const mark = figure.querySelector(`.span-mark[data-index="${index}"]`);
+        const box = mark?.getBBox();
+        out.push({
+          kind: arrow.dataset.kind,
+          hasMark: Boolean(mark),
+          centred: Math.abs(x - (left + right) / 2) < 1,
+          below: y - bottom,
+          rightOfCode: x - codeRight,
+          withinLines: y > top && y < bottom + 4,
+          markSpansText: box ? box.x + stage.left <= left + 2 && box.x + box.width + stage.left >= right - 2 : false,
+        });
+      });
+    }
+    return out;
+  });
+}
+
+function expectSpansAnchored(offsets) {
+  expect(offsets.length).toBeGreaterThan(0);
+  for (const o of offsets) {
+    expect(o.hasMark).toBe(true);
+    if (o.kind === "text") {
+      expect(o.centred).toBe(true);
+      expect(o.markSpansText).toBe(true);
+      expect(o.below).toBeGreaterThan(0);
+      expect(o.below).toBeLessThan(14);
+    } else {
+      expect(o.kind).toBe("lines");
+      expect(o.rightOfCode).toBeGreaterThan(4);
+      expect(o.withinLines).toBe(true);
+    }
   }
 }
 
@@ -284,5 +336,142 @@ test.describe("structure lessons", () => {
     await expect(page.locator("#lessonTitle")).toHaveText("Variables: declaration and initialization");
     await expect(page.locator("#lessonsHeading")).toHaveText("Lessons · C#");
     await expect(page.locator(".lesson-code").nth(1)).toHaveText("int age = 45;\nage = 46;");
+  });
+
+  // --- Stage 6B: lines, expressions, statements and blocks ----------------------
+
+  async function openStructure(page, label) {
+    if (label) await selectLanguage(page, label);
+    await page.getByRole("button", { name: "Lessons" }).click();
+    await page.getByRole("button", { name: /^Lines, expressions/ }).click();
+    await page.waitForTimeout(150);
+  }
+
+  const FIGURES = {
+    "C++": ["int price = 4;\nint total = price * 3;", "int price = 4;\nint total = price * 3\n    + 10;", "int x = 3; int y = 2;", "if (score > 10) {\n    level = 2;\n    score = 0;\n}"],
+    Python: ["price = 4\ntotal = price * 3", "price = 4\ntotal = (price * 3\n         + 10)", "if score > 10:\n    level = 2\n    score = 0\nprint(level)"],
+    JavaScript: ["let price = 4;\nlet total = price * 3;", "let price = 4;\nlet total = price * 3\n  + 10;", "if (score > 10) {\n  level = 2;\n  score = 0;\n}"],
+    "C#": ["int price = 4;\nint total = price * 3;", "int price = 4;\nint total = price * 3\n    + 10;", "int x = 3; int y = 2;", "if (score > 10)\n{\n    level = 2;\n    score = 0;\n}"],
+  };
+
+  for (const [label, codes] of Object.entries(FIGURES)) {
+    test(`Stage 6B ${label}: tokens and ranges are anchored in both themes at desktop and phone widths`, async ({ page }) => {
+      const errors = [];
+      page.on("pageerror", (e) => errors.push(e.message));
+      page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+      await freshPage(page);
+      await openStructure(page, label);
+      await expect(page.locator("#lessonTitle")).toHaveText("Lines, expressions, statements and blocks");
+      const figures = page.locator(".lesson-figure");
+      expect(await figures.locator(".lesson-code").allTextContents()).toEqual(codes);
+      for (const width of [1400, 360]) {
+        await page.setViewportSize({ width, height: 900 });
+        for (const theme of ["light", "dark"]) {
+          await page.evaluate((t) => (document.documentElement.dataset.theme = t), theme);
+          await page.waitForTimeout(200);
+          expectAnchored(await arrowOffsets(page));
+          expectSpansAnchored(await spanOffsets(page));
+          expect(await layoutProblems(page)).toEqual([]);
+          const visible = await figures.first().evaluate((figure) => {
+            const bg = getComputedStyle(document.querySelector(".lesson-body")).backgroundColor;
+            return [...figure.querySelectorAll(".span-mark, .arrow")].every((a) => getComputedStyle(a).stroke !== bg && getComputedStyle(a).stroke !== "none");
+          });
+          expect(visible).toBe(true);
+        }
+      }
+      expect(await figures.evaluateAll((f) => f.map((x) => x.dataset.arrangement))).toEqual(codes.map(() => "stacked"));
+      expect(errors).toEqual([]);
+    });
+  }
+
+  test("Stage 6B: nested ranges — the code selects the smallest part; labels, theory and keyboard select the larger ones", async ({ page }) => {
+    await freshPage(page);
+    await openStructure(page, "C++");
+    const first = page.locator(".lesson-figure").first();
+    // Tap * : inside both the expression and the statement → the expression.
+    await first.locator(".lesson-code .tok", { hasText: "*" }).click();
+    await expect(first.locator(".lesson-label.is-selected")).toContainText("Expression");
+    expect(await first.locator(".lesson-code .tok.is-linked").allTextContents()).toEqual(["price", "*", "3"]);
+    await expect(first.locator('.span-mark.is-selected')).toHaveAttribute("data-index", "2");
+    // Tap = : only in the statement → the whole statement, from int to ;.
+    await first.locator(".lesson-code .tok", { hasText: "=" }).nth(1).click();
+    await expect(first.locator(".lesson-label.is-selected")).toContainText("Statement");
+    expect(await first.locator(".lesson-code .tok.is-linked").allTextContents()).toEqual(["int", "total", "=", "price", "*", "3", ";"]);
+    // Tap total : its own token role, not the statement.
+    await first.locator(".lesson-code .tok", { hasText: "total" }).click();
+    await expect(first.locator(".lesson-label.is-selected")).toContainText("Identifier");
+    // The block figure, by keyboard: Tab to the Block label and press Space.
+    const block = page.locator(".lesson-figure").nth(3);
+    await block.locator(".lesson-label").nth(1).focus();
+    await page.keyboard.press("Tab");
+    await expect(block.locator(".lesson-label").nth(2)).toBeFocused();
+    await page.keyboard.press("Space");
+    await expect(block.locator(".lesson-label").nth(2)).toHaveAttribute("aria-pressed", "true");
+    expect((await block.locator(".lesson-code .tok.is-linked").allTextContents()).join(" ")).toBe("{ level = 2 ; score = 0 ; }");
+    await expect(block.locator(".theory-item.is-selected")).toContainText("Compound statement");
+    // Non-colour cues: thicker marker, underlined code, underlined label.
+    const cues = await block.evaluate((figure) => ({
+      mark: getComputedStyle(figure.querySelector(".span-mark.is-selected")).strokeWidth,
+      other: getComputedStyle(figure.querySelector(".span-mark:not(.is-selected)")).strokeWidth,
+      code: getComputedStyle(figure.querySelector(".tok.is-linked")).textDecorationLine,
+      label: getComputedStyle(figure.querySelector(".lesson-label.is-selected .label-text")).textDecorationLine,
+    }));
+    expect(parseFloat(cues.mark)).toBeGreaterThan(parseFloat(cues.other));
+    expect(cues.code).toContain("underline");
+    expect(cues.label).toContain("underline");
+    // Theory click selects the if statement.
+    await block.locator(".theory-item").nth(3).click();
+    await expect(block.locator(".lesson-label").nth(3)).toHaveAttribute("aria-pressed", "true");
+    // Linear reading order, without arrows.
+    const linear = (await block.locator(".lesson-labels li").allInnerTexts()).map((t) => t.replace(/\s+/g, " ").trim());
+    expect(linear).toEqual(["1 level = 2; Statement 1", "2 score = 0; Statement 2", "3 { … } Block", "4 if (…) { … } if statement"]);
+    const theory = (await block.locator(".theory-item .theory-head").allInnerTexts()).map((t) => t.replace(/\s+/g, " ").trim());
+    expect(theory).toEqual(linear);
+  });
+
+  test("Stage 6B: Python shows the block by indentation, with the line after it outside", async ({ page }) => {
+    await freshPage(page);
+    await openStructure(page, "Python");
+    const block = page.locator(".lesson-figure").nth(2);
+    await block.locator(".lesson-code .tok", { hasText: "print" }).click();
+    await expect(block.locator(".lesson-label.is-selected")).toContainText("After the block");
+    await block.getByRole("button", { name: /Block/ }).first().click();
+    expect((await block.locator(".lesson-code .tok.is-linked").allTextContents()).join(" ")).toBe("level = 2 score = 0");
+    await expect(block.locator(".lesson-code")).not.toContainText("{");
+  });
+
+  test("Stage 6B: Try it loads a valid program in the same language, after confirmation", async ({ page }) => {
+    await freshPage(page);
+    await selectLanguage(page, "C#");
+    await page.locator("#codeInput").click();
+    await page.keyboard.insertText("int mine = 1;");
+    await openStructure(page);
+    page.once("dialog", (d) => d.dismiss());
+    await page.getByRole("button", { name: "Try it in the editor" }).click();
+    await page.locator("#lessonBody").getByRole("button", { name: "Back to editor" }).click();
+    await expect(page.locator("#codeInput")).toHaveValue("int mine = 1;");
+    await openStructure(page);
+    page.once("dialog", (d) => d.accept());
+    await page.getByRole("button", { name: "Try it in the editor" }).click();
+    await expect(page.locator("#currentLanguage")).toHaveText("C#");
+    await expect(page.locator("#codeInput")).toHaveValue(/^int price = 4;\nint total = price \* 3\n    \+ 10;[\s\S]*Console\.WriteLine\(level\);$/);
+    await page.getByRole("button", { name: "Explain", exact: true }).click();
+    await expect(page.locator('section[aria-labelledby="attTitle"]')).toHaveCount(0);
+    await expect(page.locator(".walk-item").filter({ has: page.locator(".walk-lines", { hasText: /^Lines 2–3$/ }) })).toHaveCount(1);
+    await expect(page.locator("body")).not.toContainText("Program output:");
+  });
+
+  test("Stage 6B: a declaration's explanation links to the structure lesson; variables still opens", async ({ page }) => {
+    await freshPage(page);
+    await selectLanguage(page, "JavaScript");
+    await page.locator("#codeInput").click();
+    await page.keyboard.insertText("let total = 4 * 3;");
+    await page.getByRole("button", { name: "Explain", exact: true }).click();
+    await page.getByRole("button", { name: "Lesson: Lines, expressions, statements and blocks" }).first().click();
+    await expect(page.locator("#lessonTitle")).toHaveText("Lines, expressions, statements and blocks");
+    await expect(page.locator("#lessonsHeading")).toHaveText("Lessons · JavaScript");
+    await page.getByRole("button", { name: /^Variables/ }).click();
+    await expect(page.locator(".lesson-figure")).toHaveCount(2);
+    expectAnchored(await arrowOffsets(page));
   });
 });

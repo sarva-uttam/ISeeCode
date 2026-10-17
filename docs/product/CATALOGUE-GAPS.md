@@ -35,13 +35,44 @@ Run through the live and detailed views and checked in
   next line was explained as if the next declaration were its value. It is now
   "still being written" (and flagged once left behind).
 
+## Fixed in Stage 5A (C++ only)
+
+See [CPP-COVERAGE.md](CPP-COVERAGE.md) for the full C++ table and sources.
+
+- Calls inside expressions (initializers, `return`, `cout`, conditions): the
+  parentheses are now "Arguments", and single-token arguments are labelled
+  "Argument" and paired with their parameter when that is certain.
+- Uses of a parameter inside the body are labelled "Parameter" and linked to
+  the definition line. Shadowing locals, loop counters and globals resolve by
+  scope.
+- Call statements pair arguments with parameters ("sum" → label), quote
+  multi-line arguments compactly, and flag a wrong argument count, but only
+  with one definition, no default values and no `...`. Overloads are
+  acknowledged, not resolved; a prototype plus its definition is one function.
+- `if (x = 5)`/`while (x = 5)` is now "Check this", explained as an
+  assignment whose value becomes the condition.
+- The compound assignment detail was wrong ("x += x is shorthand for
+  x = x + x"). It now shows the real equivalent with grouping:
+  `x *= y + 1` works like `x = x * (y + 1)`.
+- `cin` is explained as what the program does when it runs; ISeeCode takes
+  no input.
+- Unfinished calls (`int x = add(`) were "Almost done … end with ;"; they now
+  say which bracket is missing.
+- Output no longer quotes literal values as printed text (`cout << true`
+  shows `1` by default; `2.50` shows as `2.5`).
+- Pointer and reference declarations no longer read "a int * variable"; they
+  name the type and say they aren't taught yet.
+- Brace-initialized declarations no longer mention an `=` they don't have.
+
 ## Open gaps
 
 | Area | Languages | Gap |
 |---|---|---|
-| Arguments | Python, JavaScript, C# | In call statements, arguments are labelled by their value role (Literal, Name) inside "Arguments" parentheses. Only C++ call statements label each one "Argument". Calls inside expressions label the callee "Function name" but not the arguments in any language. |
-| Callee naming | Python, JavaScript, C# | A call statement labels the callee "Name"/"Identifier", while the same call inside an initializer says "Function name". |
-| Parameter uses | All | Uses of a parameter inside the body are labelled "Identifier"/"Name", not linked back to the parameter (C++ assignment to a parameter is an exception). |
+| Arguments | Python, JavaScript, C# | Arguments are labelled by their value role (Literal, Name) inside "Arguments"/"Call parentheses". (C++: done in Stage 5A for single-token arguments; multi-token arguments keep their component labels.) |
+| Callee naming | Python, JavaScript, C# | A call statement labels the callee "Name"/"Identifier", while the same call inside an initializer says "Function name". (C++: consistent.) |
+| Parameter uses | Python, JavaScript, C# | Uses of a parameter inside the body are labelled "Identifier"/"Name", not linked back to the parameter. (C++: done in Stage 5A.) |
+| C++ argument counts | C++ | Wrong argument counts are flagged in call statements only, not in calls inside expressions. |
+| C++ types | C++ | Pointer and reference semantics, library templates (`vector<int>`), classes and structs are not taught. |
 | Expressions | All | Lambdas, ternaries, comprehensions, `new`, indexing chains, string formatting beyond f-strings, and compound boolean logic are explained only as "the result of …" or not covered. |
 | Statements | All | `switch`/`match`, `try`/`catch`, `do … while`, `else if` chains beyond the starter forms, classes beyond C# `class` headers, and imports beyond the starter forms are not covered. |
 | Python | Python | Unsupported multi-line constructs show "Not covered yet" for the whole logical line, without describing their parts. |

@@ -182,7 +182,8 @@ export function createLearningPanel({ root, onExplain, onBackToLive, onOpenLesso
       h(
         "tr",
         { dataset: { tokens: p.tokens.join(",") }, tabindex: "0" },
-        h("td", {}, h("code", { class: `ref role-${p.role}`, text: p.text })),
+        // Short parts stay on one line; long ones (strings, comments) may wrap.
+        h("td", { class: p.text.length > 16 ? "part-long" : null }, h("code", { class: `ref role-${p.role}`, text: p.text })),
         h("td", { text: p.label }),
         h("td", { text: p.term })
       )

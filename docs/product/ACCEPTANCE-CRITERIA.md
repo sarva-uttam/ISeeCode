@@ -30,8 +30,11 @@ a deployment or owner sign-off. Partial progress is noted under unticked boxes.
   *Verified on `feature/beginner-companion-v1` in Chromium (Stage 4); not deployed.* Coverage within each language is starter-level; see CATALOGUE-GAPS.md.
 - [x] EXP-04: Selecting an earlier line/construct updates focused teaching content.
   *Verified on `feature/beginner-companion-v1` in Chromium (Stage 4); not deployed.*
-- [ ] EXP-05: Edits/language changes mark old detail stale and offer refresh.
-  *Partial:* edits mark detail stale (links disabled, Explain again offered). A language change removes the old detail instead of marking it stale, per the Stage 1 instruction. The owner should confirm which behaviour this criterion intends.
+- [x] EXP-05: Editing the source within the same language marks the detailed
+  explanation stale and offers Explain again. Changing language removes the
+  previous walkthrough and returns to live guidance in the new language
+  (owner decision D17).
+  *Verified on `feature/beginner-companion-v1` in Chromium: `Tests/e2e/explain-detail.spec.mjs` (freshness), `Tests/e2e/stage1.spec.mjs` and `Tests/e2e/explain.spec.mjs` (language switch). Not deployed.*
 - [x] EXP-06: Empty, incomplete, malformed and unsupported input have distinct,
   non-misleading states; partial input does not crash rendering.
   *Verified on `feature/beginner-companion-v1` in Chromium (Stage 4); not deployed.*

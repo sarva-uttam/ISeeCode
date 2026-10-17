@@ -107,9 +107,10 @@ paragraph under every punctuation mark. Include comments, blank lines and closin
 delimiters appropriately: a blank line can aid readability; a closing delimiter
 should identify the block it closes when known.
 
-Expanded explanations refer to a source/language snapshot. After an edit or
-language change, show “Code changed — explain again” or equivalent and stop
-presenting old detail as current. Leave the live preview useful. Handle empty
+Expanded explanations refer to a source/language snapshot. After an edit in the
+same language, show “Code changed — explain again” or equivalent and stop
+presenting old detail as current. After a language change, remove the previous
+walkthrough and return to live guidance in the new language (decision D17). Leave the live preview useful. Handle empty
 code gracefully without manufacturing a lesson.
 
 ## 6. Matching colour and meaning

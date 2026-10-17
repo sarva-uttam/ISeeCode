@@ -87,6 +87,16 @@ function createContext(language, source, tokens, items) {
     lookupFunction(name) {
       return declarations.find((decl) => decl.name === name && decl.kind === "function") || null;
     },
+    // Every function declared with this name, once each (definitions are
+    // recorded in both passes), so overloads can be recognised as ambiguous.
+    lookupFunctions(name) {
+      const seen = new Set();
+      return declarations.filter((decl) => {
+        if (decl.name !== name || decl.kind !== "function" || seen.has(decl.offset)) return false;
+        seen.add(decl.offset);
+        return true;
+      });
+    },
     matchOf(id) {
       return matches.get(id) || null;
     },

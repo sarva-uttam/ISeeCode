@@ -1,0 +1,209 @@
+// Stage 5A: C++ functions, calls, parameters, arguments and the
+// introductory foundation.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { analyzeSource } from "../../ui/js/analysis/analyze.js";
+import { toPlainText } from "../../ui/js/catalogues/shared/text.js";
+
+const cpp = (source) => analyzeSource({ languageId: "cpp", source });
+const plain = (segments) => toPlainText(segments || []);
+const at = (analysis, text) => {
+  const r = analysis.results.find((x) => analysis.source.slice(x.item.start, x.item.end) === text);
+  assert.ok(r, `construct ${JSON.stringify(text)}`);
+  return r;
+};
+// [text, label] for every part, with exact source ranges checked.
+function labels(analysis, result) {
+  return result.parts.map((p) => {
+    for (const i of p.tokens) assert.equal(analysis.source.slice(analysis.tokens[i].start, analysis.tokens[i].end), analysis.tokens[i].text);
+    assert.ok(p.start >= result.item.start && p.end <= result.item.end, `${p.text} inside its construct`);
+    return [p.text, p.label];
+  });
+}
+const termOf = (result, text, n = 0) => result.parts.filter((p) => p.text === text)[n].term;
+
+const PROGRAM = `int add(int a, int b) {
+    int total = a + b;
+    return total;
+}
+
+int twice(int n) {
+    int n2 = n * 2;
+    {
+        int n = 7;
+        n2 = n;
+    }
+    return n2 + n;
+}
+
+void show(string label, int value) {
+    cout << label << ": " << value << endl;
+}
+
+int main() {
+    int a = 1;
+    int x = add(a, twice(3));
+    show("sum", add(x,
+                    2));
+    greet();
+    return 0;
+}`;
+
+test("definitions name parameters; calls name the function and label arguments", () => {
+  const a = cpp(PROGRAM);
+  assert.deepEqual(labels(a, at(a, "int add(int a, int b) {")), [
+    ["int", "Return type"], ["add", "Function name"], ["( )", "Parameter list"], ["int", "Parameter type"], ["a", "Parameter"], [",", "Separator"], ["int", "Parameter type"], ["b", "Parameter"], ["{", "Body starts"],
+  ]);
+  const decl = at(a, "int x = add(a, twice(3));");
+  assert.deepEqual(labels(a, decl), [
+    ["int", "Type"], ["x", "Identifier"], ["=", "Initializer"], ["add", "Function name"], ["( )", "Arguments"], ["a", "Argument"], [",", "Separator"], ["twice", "Function name"], ["( )", "Arguments"], ["3", "Argument"], [";", "Terminator"],
+  ]);
+  assert.match(termOf(decl, "a"), /^Argument 1 of the call to add, given to the parameter a\. Names the variable a \(declared on line 20\)/);
+  assert.match(termOf(decl, "3"), /^Argument 1 of the call to twice, given to the parameter n\./);
+  assert.match(termOf(decl, "( )", 0), /holding the 2 arguments of the call to add/);
+});
+
+test("a multi-line call: one construct, compact text, arguments paired with parameters", () => {
+  const a = cpp(PROGRAM);
+  const call = at(a, 'show("sum", add(x,\n                    2));');
+  assert.deepEqual([call.item.startLine, call.item.endLine], [22, 23]);
+  assert.equal(plain(call.quick), 'Calls show, passing "sum" and add(x, 2) as arguments.');
+  assert.equal(plain(call.details[0]), 'show is defined on line 15. Each argument gives its value to the matching parameter: "sum" → label and add(x, 2) → value.');
+  assert.deepEqual(labels(a, call).map(([, l]) => l), ["Function name", "Arguments", "Argument", "Separator", "Function name", "Arguments", "Argument", "Separator", "Argument", "Terminator"]);
+});
+
+test("parameter uses link to their parameter; shadowing and scope are respected", () => {
+  const a = cpp(PROGRAM);
+  assert.deepEqual(labels(a, at(a, "int total = a + b;")).filter(([t]) => t === "a" || t === "b"), [["a", "Parameter"], ["b", "Parameter"]]);
+  assert.match(termOf(at(a, "int total = a + b;"), "a"), /Uses the parameter a of the function add \(line 1\)/);
+  // Inside the inner block, n is the local variable; after it, the parameter again.
+  assert.deepEqual(labels(a, at(a, "n2 = n;")).find(([t]) => t === "n"), ["n", "Identifier"]);
+  assert.match(termOf(at(a, "n2 = n;"), "n"), /declared on line 9/);
+  assert.deepEqual(labels(a, at(a, "return n2 + n;")).find(([t]) => t === "n"), ["n", "Parameter"]);
+  assert.deepEqual(labels(a, at(a, 'cout << label << ": " << value << endl;')).filter(([, l]) => l === "Parameter").map(([t]) => t), ["label", "value"]);
+  // main's a is a variable, not add's parameter.
+  assert.match(termOf(at(a, "int x = add(a, twice(3));"), "a"), /Names the variable a \(declared on line 20\)/);
+
+  const s = cpp("int n = 1;\nint f(int n) {\n    for (int n = 0; n < 2; n++) {\n    }\n    return n;\n}\nint g = n;");
+  assert.deepEqual(s.results[2].parts.filter((p) => p.text === "n").map((p) => p.label), ["Loop counter", "Identifier", "Identifier"]);
+  assert.equal(s.results[4].parts.find((p) => p.text === "n").label, "Parameter");
+  assert.match(s.results[6].parts.find((p) => p.text === "n").term, /declared on line 1/);
+});
+
+test("zero, one and several arguments; wrong counts are flagged only when certain", () => {
+  const pre = "int add(int a, int b) {\n    return a + b;\n}\nvoid hi() {\n}\nvoid opt(int a, int b = 2) {\n}\nint many(int a, ...) {\n}\n";
+  const last = (s) => { const a = cpp(pre + s); return a.results[a.results.length - 1]; };
+  assert.equal(plain(last("hi();").quick), "Calls the function hi.");
+  assert.equal(plain(last("add(1, 2);").quick), "Calls add, passing 1 and 2 as arguments.");
+  assert.equal(last("add(1, 2);").state, "recognized");
+  assert.equal(last("add(1);").state, "malformed");
+  assert.equal(plain(last("add(1);").quick), "Calls add with 1 argument, but add (line 1) has 2 parameters: a and b.");
+  assert.equal(plain(last("hi(5);").quick), "Calls hi with 1 argument, but hi (line 4) has 0 parameters.");
+  assert.equal(last("opt(1);").state, "recognized", "a default argument may be left out");
+  assert.match(plain(last("opt(1);").details[1]), /default arguments/);
+  assert.equal(last("many(1, 2, 3);").state, "recognized", "variadic");
+  assert.match(plain(last("mystery(1);").details[0]), /can't see a definition of mystery/);
+});
+
+test("prototypes and overloads: no false certainty", () => {
+  const proto = cpp("int add(int a, int b);\nint main() {\n    add(1);\n}\nint add(int a, int b) {\n    return a + b;\n}");
+  assert.equal(proto.results[2].state, "malformed", "checked against the definition, not called an overload");
+  const onlyProto = cpp("int f(int);\nf(1, 2);");
+  assert.equal(onlyProto.results[1].state, "recognized");
+  assert.match(plain(onlyProto.results[1].details[0]), /declared on line 1 \(a prototype\).*doesn't check the arguments/);
+  const overloads = cpp("int f(int a) {\n}\nint f(double a) {\n}\nf(1);");
+  assert.equal(overloads.results[4].state, "recognized");
+  assert.match(plain(overloads.results[4].details[0]), /2 functions named f \(lines 1, 3\).*ISeeCode doesn't work out which/);
+  assert.match(overloads.results[4].parts[0].term, /There are 2 functions with this name/);
+});
+
+test("= in a condition is explained as assignment, not comparison", () => {
+  const a = cpp("int x = 1;\nif (x = 5) {\n}\nwhile (x == 5) {\n}\nif ((x = 5) > 1) {\n}");
+  const bad = a.results[1];
+  assert.equal(bad.state, "malformed");
+  assert.equal(plain(bad.quick), "This condition stores 5 in x instead of comparing them: = assigns. To compare, write ==.");
+  assert.match(plain(bad.details[0]), /any value other than 0 counts as true/);
+  assert.equal(a.results[3].state, "recognized", "== is a comparison");
+  assert.equal(a.results[5].state, "recognized", "a bracketed assignment inside a larger condition is not flagged");
+});
+
+test("initialization versus assignment; compound assignment shows its real equivalent", () => {
+  const a = cpp("int x = 1;\nx = 2;\nx += 3;\nx *= y + 1;");
+  assert.match(plain(at(a, "int x = 1;").details.at(-1)), /This = is part of the declaration/);
+  assert.match(plain(at(a, "x = 2;").details[0]), /already exists \(declared on line 1\)/);
+  assert.equal(plain(at(a, "x += 3;").details.at(-1)), "x += 3 works like x = x + 3.");
+  // The whole right side is worked out first (cppreference: E1 op= E2 behaves like E1 = E1 op E2).
+  assert.equal(plain(at(a, "x *= y + 1;").details.at(-1)), "x *= y + 1 works like x = x * (y + 1).");
+});
+
+test("cout insertion versus shift, cin without implying ISeeCode runs it", () => {
+  const a = cpp("int x = 2;\ncout << x << endl;\nint y = x << 2;\nint age;\ncin >> age;");
+  assert.deepEqual(labels(a, at(a, "cout << x << endl;")).filter(([t]) => t === "<<").map(([, l]) => l), ["Insertion", "Insertion"]);
+  assert.equal(labels(a, at(a, "int y = x << 2;")).find(([t]) => t === "<<")[1], "Shift left");
+  const cin = at(a, "cin >> age;");
+  assert.equal(plain(cin.quick), "When the program runs, reads a value typed by the user and stores it in age.");
+  assert.ok(cin.details.some((d) => /without running it, so there is no place to type input/.test(plain(d))));
+});
+
+test("strings and comments containing punctuation don't change structure", () => {
+  const src = 'cout << "a; b { } ) // not a comment" << endl; // trailing } ;\nint x = 1;';
+  const a = cpp(src);
+  assert.deepEqual(a.results.map((r) => r.entryId), ["cpp.output", "cpp.comment", "cpp.variable-declaration"]);
+  assert.ok(a.results.every((r) => r.state === "recognized"));
+  assert.equal(labels(a, a.results[0]).find(([, l]) => l === "Text")[0], '"a; b { } ) // not a comment"');
+});
+
+test("unfinished forms say what is missing without inventing meaning", () => {
+  const pre = "int add(int a, int b) {\n    return a + b;\n}\n";
+  const last = (s) => { const a = cpp(pre + s); return a.results[a.results.length - 1]; };
+  for (const [src, quick] of [
+    ["add(", "Close the argument list with )."],
+    ["add(1, 2)", "End the call with ;."],
+    ["int x = add(", "Still being written: the call to add needs its closing )."],
+    ["x = add(1", "Still being written: the call to add needs its closing )."],
+    ["cout << (1 + 2", "Still being written: this ( needs a matching )."],
+    ["int x = add(1, 2)", "Almost done: this declares a whole-number variable x starting at the result of add(1, 2). End the statement with ;."],
+  ]) {
+    const r = last(src);
+    assert.equal(r.state, "incomplete", src);
+    assert.equal(plain(r.quick), quick, src);
+  }
+});
+
+test("lines are not statements; for-header semicolons are separators", () => {
+  const a = cpp("int a = 1; int b = 2;\nfor (int i = 0; i < 3; i++) {\n}");
+  assert.equal(a.results.filter((r) => r.item.startLine === 1).length, 2);
+  const header = a.results.find((r) => r.entryId === "cpp.for");
+  assert.deepEqual(header.parts.filter((p) => p.text === ";").map((p) => p.label), ["Separator", "Separator"]);
+});
+
+test("other languages keep their own call labels (C++ changes don't leak)", () => {
+  const py = analyzeSource({ languageId: "python", source: "def f(n):\n    return n\nx = f(2)" });
+  assert.deepEqual(py.results[2].parts.map((p) => p.label), ["Name", "Assignment", "Function name", "Call parentheses", "Literal"]);
+  const js = analyzeSource({ languageId: "javascript", source: "function f(n) {\n  return n;\n}\nlet x = f(2);" });
+  assert.ok(js.results[3].parts.some((p) => p.label === "Call parentheses"));
+  assert.ok(!js.results[3].parts.some((p) => p.label === "Argument"));
+  const cs = analyzeSource({ languageId: "csharp", source: "static int F(int n) {\n    return n;\n}\nint x = F(2);" });
+  assert.ok(cs.results[3].parts.some((p) => p.label === "Call parentheses"));
+  assert.ok(!cs.results[1].parts.some((p) => p.label === "Parameter"), "C# parameter uses are unchanged in this stage");
+});
+
+test("output describes literal values instead of claiming printed text", () => {
+  const out = (s) => plain(cpp(s).results[0].quick);
+  assert.equal(out("cout << 1 << 2.50;"), "Prints the number 1 and the number 2.50.");
+  // cout shows true as 1 unless std::boolalpha is set (cppreference, std::boolalpha).
+  assert.equal(out("cout << true << 'c';"), "Prints the value true (which cout shows as 1 by default) and the character 'c'.");
+  assert.equal(out('cout << "Hi" << endl;'), 'Prints "Hi", then moves to a new line.');
+});
+
+test("pointers, references and brace initialization are described without overclaiming", () => {
+  const p = cpp("int* p = nullptr;").results[0];
+  assert.equal(plain(p.quick), "Creates a variable called p of type int*, starting with nullptr. Pointers and references aren't taught in ISeeCode yet.");
+  assert.equal(p.coverageNote, true);
+  const r = cpp("int x = 1;\nint& r = x;").results[1];
+  assert.ok(!r.details.some((d) => /changes the value of the variable/.test(plain(d))), "no assignment claim for a reference");
+  assert.match(plain(cpp("int* make() {\n}").results[0].quick), /returns a value of type int\* \(pointers and references aren't taught yet\)/);
+  const brace = cpp("double p{2.5};").results[0];
+  assert.ok(brace.details.some((d) => /brace initialization/.test(plain(d))));
+  assert.ok(!brace.details.some((d) => /This = is part of the declaration/.test(plain(d))));
+});

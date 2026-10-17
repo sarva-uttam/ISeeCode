@@ -44,6 +44,7 @@ learning paths for different audiences are deferred to a future improvement.
 | D14 | Accepted direction | Mark detailed explanations stale after edits; refresh against the current code. |
 | D15 | Proposed implementation detail | Initial accents: C++ slate blue, Python warm gold, JavaScript soft amber, C# muted violet. Exact tokens need contrast and differentiation checks. |
 | D16 | Proposed implementation detail | Stable catalogue IDs, source ranges, versioned explanation snapshots and centralized capability metadata, as detailed below. |
+| D17 | Owner confirmed (17 Oct 2026) | Explanation freshness: editing within the same language marks the detailed explanation stale; changing language removes the previous walkthrough and returns to live guidance in the new language. |
 
 “Accepted direction” records the preceding proposal followed by the owner's
 “Absolutely correct”; exact engineering mechanics remain recommendations. No

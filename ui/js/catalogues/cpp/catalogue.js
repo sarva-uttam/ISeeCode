@@ -9,7 +9,7 @@ import { Cursor, part, ref, refTokens, splitTopLevel, textOf, newDeclarationAfte
 const CPP_DECLARATION_STARTERS = new Set(["auto", "const", "unsigned", "signed", "static", "string", "std"]);
 import { expressionParts } from "../shared/expression.js";
 
-export const CATALOGUE_VERSION = "cpp-1.0.0";
+export const CATALOGUE_VERSION = "cpp-1.1.0";
 
 const LIB_HEADERS = {
   iostream: "input and output with streams such as cout and cin",
@@ -92,8 +92,13 @@ function typeKey(type) {
 }
 
 function typePhrase(type) {
-  if (type.tokens.some((t) => t.text === "&" || t.text === "*")) return `a ${type.text}`;
+  if (isPointerOrReference(type)) return "a";
   return TYPE_PHRASES[typeKey(type)] || `a ${type.text}`;
+}
+
+// Pointers and references are recognised but not taught yet.
+function isPointerOrReference(type) {
+  return type.tokens.some((t) => t.text === "&" || t.text === "*" || t.text === "&&");
 }
 
 function typeParts(type) {
@@ -207,16 +212,19 @@ function describe(ctx) {
       }
       if (STREAMS[token.text]) return { ...STREAMS[token.text] };
       if (info.isCall) {
-        const fn = ctx.lookupFunction(token.text);
-        return fn
-          ? { label: "Function name", term: `Calls the function ${token.text} (defined on line ${fn.line})` }
-          : { label: "Function name", term: `Calls a function named ${token.text}` };
+        const defs = functionsNamed(token.text, ctx);
+        if (defs.length > 1) return { label: "Function name", term: `Calls a function named ${token.text}. There are ${defs.length} functions with this name (lines ${defs.map((d) => d.line).join(", ")}); the argument types decide which one runs, which ISeeCode doesn't work out` };
+        return defs.length
+          ? { label: "Function name", term: `Calls the function ${token.text} (defined on line ${defs[0].line})` }
+          : { label: "Function name", term: `Calls a function named ${token.text}; ISeeCode can't see its definition in this code` };
       }
       if (info.isMemberName) return { label: "Member", term: `Member named ${token.text}` };
       const decl = ctx.lookup(token.text, token.start);
+      if (decl && decl.kind === "parameter") {
+        return { label: "Parameter", term: `Uses the parameter ${token.text} of ${decl.fn ? `the function ${decl.fn}` : "this function"} (line ${decl.line}): the value given by the caller` };
+      }
       if (decl) {
-        const what = decl.kind === "parameter" ? "parameter" : "variable";
-        return { label: "Identifier", term: `Names the ${what} ${token.text} (declared on line ${decl.line}); reads its value` };
+        return { label: "Identifier", term: `Names the variable ${token.text} (declared on line ${decl.line}); reads its value` };
       }
       return { label: "Identifier", term: `Names ${token.text}; ISeeCode can't see where it is declared` };
     },
@@ -224,7 +232,94 @@ function describe(ctx) {
 }
 
 function exprParts(tokens, ctx) {
-  return expressionParts(tokens, describe(ctx), ctx);
+  return labelCalls(expressionParts(tokens, describe(ctx), ctx), tokens, ctx);
+}
+
+// The first bracket in a statement that is never closed, or null.
+function unclosedBracket(tokens) {
+  const stack = [];
+  for (const t of tokens) {
+    if (t.type !== "punctuation") continue;
+    if ("([{".includes(t.text)) stack.push(t);
+    else if (")]}".includes(t.text)) stack.pop();
+  }
+  return stack[0] || null;
+}
+
+// "Still being written" guidance for an unclosed bracket, or null.
+function unclosedGuidance(tokens) {
+  const open = unclosedBracket(tokens);
+  if (!open) return null;
+  const closer = { "(": ")", "[": "]", "{": "}" }[open.text];
+  const i = tokens.indexOf(open);
+  const callee = open.text === "(" && tokens[i - 1]?.type === "identifier" ? tokens[i - 1] : null;
+  return callee
+    ? say`Still being written: the call to ${ref(callee, "identifier")} needs its closing ${code(closer, "delimiter")}.`
+    : say`Still being written: this ${code(open.text, "delimiter")} needs a matching ${code(closer, "delimiter")}.`;
+}
+
+// What a call refers to. Pairs arguments with parameters only when exactly
+// one definition with a known parameter list is visible; reports a count
+// mismatch only when no parameter has a default and there is no "...".
+// Functions a name can refer to. A prototype (declaration without a body)
+// and the definition of the same function are one function, so prototypes
+// count only when no definition is visible.
+function functionsNamed(nameText, ctx) {
+  const all = ctx.lookupFunctions(nameText);
+  const definitions = all.filter((d) => !d.unknownParams);
+  return definitions.length ? definitions : all.slice(0, 1);
+}
+
+function callInfo(nameText, argGroups, ctx) {
+  const defs = functionsNamed(nameText, ctx);
+  if (defs.length !== 1) return { fn: defs[0] || null, ambiguous: defs.length > 1, defs, pairs: [], mismatch: null };
+  const fn = defs[0];
+  const known = Array.isArray(fn.params) && !fn.unknownParams;
+  const pairs = known ? argGroups.slice(0, fn.params.length).map((group, i) => ({ group, param: fn.params[i] })) : [];
+  const mismatch = known && !fn.hasDefaults && !fn.variadic && argGroups.length !== fn.params.length ? { expected: fn.params.length, given: argGroups.length } : null;
+  return { fn, ambiguous: false, defs, pairs, mismatch };
+}
+
+// Single spaces between tokens that were separated in the source; text
+// inside a token (such as a string) is kept exactly.
+function compactText(tokens, source) {
+  return tokens.map((t, i) => (i && source.slice(tokens[i - 1].end, t.start).trim() === "" && t.start > tokens[i - 1].end ? " " : "") + t.text).join("");
+}
+
+// Every call in an expression: its parentheses hold "Arguments", and each
+// argument that is a single name or value is labelled "Argument" (and paired
+// with its parameter when that is certain). Longer arguments keep their
+// component labels; the parentheses say what they hold.
+function labelCalls(parts, tokens, ctx) {
+  const byToken = new Map();
+  parts.forEach((p, i) => { if (p) byToken.set(p.tokens[0], i); });
+  for (let i = 0; i + 1 < tokens.length; i += 1) {
+    const name = tokens[i];
+    const open = tokens[i + 1];
+    if (name.type !== "identifier" || open.type !== "punctuation" || open.text !== "(") continue;
+    let depth = 0;
+    let end = tokens.length;
+    for (let j = i + 1; j < tokens.length; j += 1) {
+      if (tokens[j].type !== "punctuation") continue;
+      if ("([{".includes(tokens[j].text)) depth += 1;
+      else if (")]}".includes(tokens[j].text) && --depth === 0) { end = j; break; }
+    }
+    const groups = splitTopLevel(tokens.slice(i + 2, end));
+    const info = callInfo(name.text, groups, ctx);
+    const parenIndex = byToken.get(open.index);
+    if (parenIndex !== undefined) {
+      const holding = groups.length ? `the ${groups.length === 1 ? "argument" : `${groups.length} arguments`}` : "no arguments";
+      parts[parenIndex] = { ...parts[parenIndex], label: "Arguments", term: `Parentheses holding ${holding} of the call to ${name.text}` };
+    }
+    groups.forEach((group, k) => {
+      if (group.length !== 1) return;
+      const at = byToken.get(group[0].index);
+      if (at === undefined) return;
+      const param = info.pairs[k]?.param;
+      parts[at] = { ...parts[at], label: "Argument", term: `Argument ${k + 1} of the call to ${name.text}${param ? `, given to the parameter ${param}` : ""}. ${parts[at].term}` };
+    });
+  }
+  return parts;
 }
 
 function shorten(text, max = 32) {
@@ -402,7 +497,13 @@ function parseParams(tokens, ctx) {
   const groups = splitTopLevel(tokens);
   const params = [];
   const parts = [];
+  let hasDefaults = false;
+  let variadic = false;
   for (const group of groups) {
+    if (group.some((t) => t.text === "...")) {
+      variadic = true;
+      continue;
+    }
     if (group.length === 1 && group[0].text === "void") {
       parts.push(part(group[0], { role: "type", label: "No parameters", term: "void here means the function takes no parameters" }));
       continue;
@@ -416,11 +517,14 @@ function parseParams(tokens, ctx) {
       parts.push(part(name, { role: "identifier", label: "Parameter", term: `Parameter ${name.text}: a variable that receives a value (an argument) when the function is called` }));
     }
     const rest = c.rest();
-    if (rest.length) parts.push(...exprParts(rest, ctx));
+    if (rest.length && rest[0].text === "=") {
+      hasDefaults = true;
+      parts.push(part(rest[0], { role: "operator", label: "Default argument", term: "= here gives the parameter a default value, used when a call leaves this argument out" }), ...exprParts(rest.slice(1), ctx));
+    } else if (rest.length) parts.push(...exprParts(rest, ctx));
   }
   const commas = tokens.filter((t) => t.text === "," && t.type === "punctuation");
   for (const comma of commas) parts.push(part(comma, { role: "delimiter", label: "Separator", term: "Comma separating parameters" }));
-  return { params, parts };
+  return { params, parts, hasDefaults, variadic };
 }
 
 const functionDefinition = {
@@ -429,8 +533,11 @@ const functionDefinition = {
   title: "Function definition",
   kinds: ["header", "statement"],
   coverage: {
-    supported: ["int main() {", "type name(type a, type b) {", "void name() {"],
-    limitations: ["Templates, default arguments, overloading and member functions are not explained yet."],
+    supported: ["int main() {", "type name(type a, type b) {", "void name() {", "type name(type a, type b = value) {", "type name(type a);"],
+    limitations: [
+      "Parameters are simple value parameters; references, pointers and arrays as parameters are not taught yet.",
+      "Templates and member functions are not explained yet. With overloads, calls are not resolved to one definition.",
+    ],
   },
   match(item, ctx) {
     const sig = ctx.sig(item);
@@ -457,7 +564,7 @@ const functionDefinition = {
         part([open, close].filter(Boolean), { role: "delimiter", label: "Parameter list", term: "Parentheses holding the parameter list" }),
       ];
       if (semi && close) {
-        ctx.declare({ name: name.text, kind: "function", line: item.startLine, offset: item.start, params: [], returnType: type.text });
+        ctx.declare({ name: name.text, kind: "function", line: item.startLine, offset: item.start, params: [], unknownParams: true, returnType: type.text });
         return {
           state: "recognized",
           parts: [...headerParts, terminatorPart(semi, "function declaration")],
@@ -478,12 +585,12 @@ const functionDefinition = {
       };
     }
     if (!close || !brace) return null;
-    const { params, parts: paramParts } = parseParams(paramTokens, ctx);
+    const { params, parts: paramParts, hasDefaults, variadic } = parseParams(paramTokens, ctx);
     const closeItem = item.closeItem !== null && item.closeItem !== undefined ? ctx.item(item.closeItem) : null;
     const scopeEnd = closeItem ? closeItem.end : null;
-    ctx.declare({ name: name.text, kind: "function", line: item.startLine, offset: item.start, params: params.map((p) => p.name), returnType: type.text });
+    ctx.declare({ name: name.text, kind: "function", line: item.startLine, offset: item.start, params: params.map((p) => p.name), hasDefaults, variadic, returnType: type.text });
     for (const p of params) {
-      ctx.declare({ name: p.name, kind: "parameter", type: p.type, line: item.startLine, offset: p.token.start, scopeEnd });
+      ctx.declare({ name: p.name, kind: "parameter", type: p.type, fn: name.text, line: item.startLine, offset: p.token.start, scopeEnd });
     }
 
     const returnsNothing = type.text === "void";
@@ -511,7 +618,9 @@ const functionDefinition = {
         ? say`Starts the ${code("main", "identifier", name.index)} function, where the program begins running.`
         : returnsNothing
           ? say`Defines a function called ${ref(name, "identifier")} that does not return a value.${paramPhrase}`
-          : say`Defines a function called ${ref(name, "identifier")} that returns ${typePhrase(type)} value.${paramPhrase}`,
+          : isPointerOrReference(type)
+            ? say`Defines a function called ${ref(name, "identifier")} that returns a value of type ${refTokens(type.tokens, "type", ctx.source)} (pointers and references aren't taught yet).${paramPhrase}`
+            : say`Defines a function called ${ref(name, "identifier")} that returns ${typePhrase(type)} value.${paramPhrase}`,
       whole: say`A function definition: the header (return type, name, parameters) followed by a body in braces.${closesAt}`,
       details: isMain
         ? [say`Every C++ program has exactly one ${code("main", "identifier")} function. When it finishes, the program ends. Its ${code("int", "type")} return type lets it report success (${code("0", "literal")}) to the operating system.`]
@@ -672,7 +781,7 @@ const variableDeclaration = {
         state: "incomplete",
         parts,
         quick: initTokens
-          ? say`Almost done: this declares ${sofar}. End the statement with ${code(";", "delimiter")}.`
+          ? unclosedGuidance(ctx.sig(item)) || say`Almost done: this declares ${sofar}. End the statement with ${code(";", "delimiter")}.`
           : say`Declares ${sofar}. Add ${code(";", "delimiter")} to finish, or ${code("=", "operator")} and a starting value.`,
         whole: say`An unfinished declaration: C++ needs a semicolon at the end of the statement.`,
         details: [],
@@ -707,6 +816,10 @@ const variableDeclaration = {
     if (type.text === "auto" && value) {
       quick = say`Creates a variable called ${ref(name, "identifier")}, starting at ${value}; ${code("auto", "type")} lets the compiler work out its type from that value.`;
     }
+    const pointerOrReference = isPointerOrReference(type);
+    if (pointerOrReference) {
+      quick = say`Creates a variable called ${ref(name, "identifier")} of type ${refTokens(type.tokens, "type", ctx.source)}${value ? say`, starting with ${value}` : ""}. Pointers and references aren't taught in ISeeCode yet.`;
+    }
 
     const details = [];
     if (initTokens) {
@@ -716,7 +829,9 @@ const variableDeclaration = {
           ? say`Three levels of description: ${code(initTokens[0].text, "literal", initTokens[0].index)} is a ${term("literal")}; here it is also the whole ${term("initializer")} expression; the entire statement is a ${term("declaration with initialization")}.`
           : say`The expression after ${code(initStyle === "braces" ? "{" : "=", initStyle === "braces" ? "delimiter" : "operator")} is the ${term("initializer")}: it is worked out once and becomes the starting value.`
       );
-      details.push(say`This ${code("=", "operator")} is part of the declaration. Later, ${code(`${name.text} = …;`, "identifier")} without a type is an ${term("assignment")}: it changes the value of the variable that already exists.`);
+      if (!pointerOrReference) details.push(initStyle === "braces"
+        ? say`The braces hold the starting value (${term("brace initialization")}). Later, ${code(`${name.text} = …;`, "identifier")} without a type is an ${term("assignment")}: it changes the value of the variable that already exists.`
+        : say`This ${code("=", "operator")} is part of the declaration. Later, ${code(`${name.text} = …;`, "identifier")} without a type is an ${term("assignment")}: it changes the value of the variable that already exists.`);
     } else {
       details.push(say`Until it is assigned, a local ${type.text} variable has no reliable value. Give it one before reading it, for example ${code(`${name.text} = …;`, "identifier")}.`);
     }
@@ -725,6 +840,7 @@ const variableDeclaration = {
 
     return {
       state: "recognized",
+      coverageNote: pointerOrReference,
       parts,
       quick,
       whole: initTokens
@@ -815,7 +931,7 @@ const assignment = {
       return {
         state: "incomplete",
         parts,
-        quick: say`Almost done: end this assignment with ${code(";", "delimiter")}.`,
+        quick: unclosedGuidance(ctx.sig(item)) || say`Almost done: end this assignment with ${code(";", "delimiter")}.`,
         whole: say`An assignment needs a semicolon at the end.`,
         details: [],
         missing: "terminator",
@@ -837,7 +953,14 @@ const assignment = {
     } else {
       details.push(say`ISeeCode can't see a declaration of ${ref(name, "identifier")} before this line. In C++ a variable must be declared (for example ${code(`int ${name.text};`, "type")}) before it is assigned.`);
     }
-    if (compound) details.push(say`${code(`${name.text} ${op.text} x`, "identifier")} is shorthand for ${code(`${name.text} = ${name.text} ${op.text[0]} x`, "identifier")}.`);
+    if (compound) {
+      const rhs = shorten(compactText(valueTokens, ctx.source), 24);
+      // The whole right side is worked out first: x *= y + 1 is x = x * (y + 1).
+      const grouped = valueTokens.length > 1 ? `(${rhs})` : rhs;
+      details.push(rhs
+        ? say`${code(`${name.text} ${op.text} ${rhs}`, "identifier")} works like ${code(`${name.text} = ${name.text} ${op.text.slice(0, -1)} ${grouped}`, "identifier")}.`
+        : say`${code(`${name.text} ${op.text} value`, "identifier")} works like ${code(`${name.text} = ${name.text} ${op.text.slice(0, -1)} value`, "identifier")}.`);
+    }
     return {
       state: decl || indexParts.length ? "recognized" : "recognized",
       parts,
@@ -965,7 +1088,7 @@ const output = {
       return {
         state: "incomplete",
         parts,
-        quick: say`Almost done: end this output statement with ${code(";", "delimiter")}.`,
+        quick: unclosedGuidance(ctx.sig(item)) || say`Almost done: end this output statement with ${code(";", "delimiter")}.`,
         whole: say`An output statement needs a semicolon at the end.`,
         details: [],
         missing: "terminator",
@@ -982,6 +1105,14 @@ const output = {
       }
       if (tokens.length === 1 && tokens[0].type === "identifier") {
         return { seg: say`the value of ${ref(tokens[0], "identifier")}` };
+      }
+      // Values written directly are described, not quoted as printed text:
+      // cout formats numbers (2.50 shows as 2.5) and shows true/false as 1/0
+      // unless std::boolalpha is set.
+      if (tokens.length === 1 && tokens[0].type === "number") return { seg: say`the number ${code(tokens[0].text, "literal", tokens[0].index)}` };
+      if (tokens.length === 1 && tokens[0].type === "char") return { seg: say`the character ${code(tokens[0].text, "literal", tokens[0].index)}` };
+      if (tokens.length === 1 && ["true", "false"].includes(tokens[0].text)) {
+        return { seg: say`the value ${code(tokens[0].text, "literal", tokens[0].index)} (which cout shows as ${tokens[0].text === "true" ? "1" : "0"} by default)` };
       }
       const short = shorten(textOf(tokens, ctx.source), 24);
       return { seg: short ? say`the result of ${code(short, null, tokens[0].index)}` : say`the result of an expression` };
@@ -1061,16 +1192,19 @@ const input = {
     return {
       state: "recognized",
       parts,
-      quick: say`Waits for the user to type ${targets.length === 1 ? "a value" : `${targets.length} values`} and stores ${targets.length === 1 ? "it" : "them"} in ${list(targets.map((t) => ref(t, "identifier")))}.`,
-      whole: say`An ${term("input statement")}: ${code(">>", "operator")} extracts a value from ${code("cin", "identifier")} into each variable, left to right.`,
-      details: [say`The variable must already be declared. Its type decides how the typed text is read (for example, ${code("int", "type")} reads a whole number).`],
+      quick: say`When the program runs, reads ${targets.length === 1 ? "a value" : `${targets.length} values`} typed by the user and stores ${targets.length === 1 ? "it" : "them"} in ${list(targets.map((t) => ref(t, "identifier")))}.`,
+      whole: say`An ${term("input statement")}: ${code(">>", "operator")} (the ${term("stream extraction")} operator) takes a value from ${code("cin", "identifier")} into each variable, left to right.`,
+      details: [
+        say`The variable must already be declared. Its type decides how the typed text is read (for example, ${code("int", "type")} reads a whole number).`,
+        say`ISeeCode explains the code without running it, so there is no place to type input here.`,
+      ],
     };
   },
   theory: [say`${code("cin", "identifier")} reads what the user types. ${code(">>", "operator")} points from the stream into the variable.`],
-  example: { code: "int age;\ncin >> age;", note: "The program pauses until the user types a number." },
+  example: { code: "int age;\ncin >> age;", note: "When this program runs, it pauses until the user types a number." },
   commonMistakes: [{ mistake: say`Using ${code("<<", "operator")} with cin.`, hint: say`Input uses ${code(">>", "operator")}.` }],
   lessonRefs: ["parts-of-code"],
-  verification: [{ source: "int age;\ncin >> age;", item: 1, expect: { state: "recognized", quick: "Waits for the user to type a value and stores it in age." } }],
+  verification: [{ source: "int age;\ncin >> age;", item: 1, expect: { state: "recognized", quick: "When the program runs, reads a value typed by the user and stores it in age." } }],
 };
 
 function conditionHeader(item, ctx, keywordTexts) {
@@ -1087,6 +1221,19 @@ function conditionHeader(item, ctx, keywordTexts) {
   const close = open ? c.accept(")") : null;
   const brace = c.accept("{");
   return { keywords, open, cond, close, brace, rest: c.rest(), sig };
+}
+
+// A single = at the top level of a condition: valid C++, but it assigns
+// instead of comparing. Returns { target, op, value } or null.
+function assignmentInCondition(cond) {
+  let depth = 0;
+  for (let i = 0; i < cond.length; i += 1) {
+    const t = cond[i];
+    if (t.type === "punctuation" && "([{".includes(t.text)) depth += 1;
+    else if (t.type === "punctuation" && ")]}".includes(t.text)) depth -= 1;
+    else if (depth === 0 && t.type === "operator" && t.text === "=") return { target: cond.slice(0, i), op: t, value: cond.slice(i + 1) };
+  }
+  return null;
 }
 
 function conditionSummary(cond, ctx) {
@@ -1133,6 +1280,24 @@ function makeConditional({ id, title, keywordTexts, conceptId, quick, whole, det
         };
       }
       const closeItem = item.closeItem !== null && item.closeItem !== undefined ? ctx.item(item.closeItem) : null;
+      const assigned = needsCondition ? assignmentInCondition(h.cond) : null;
+      if (assigned && assigned.target.length && assigned.value.length) {
+        const target = code(compactText(assigned.target, ctx.source), "identifier", assigned.target[0].index);
+        const value = code(compactText(assigned.value, ctx.source), null, assigned.value[0].index);
+        return {
+          state: "malformed",
+          parts,
+          quick: say`This condition stores ${value} in ${target} instead of comparing them: ${code("=", "operator")} assigns. To compare, write ${code("==", "operator")}.`,
+          whole: whole(h, ctx, item),
+          details: [
+            say`C++ accepts this: the assignment happens first, then the stored value is used as the condition, and any value other than 0 counts as true.`,
+            closeItem
+              ? say`Its block runs from this ${code("{", "delimiter")} to the matching ${code("}", "delimiter")} on line ${closeItem.startLine}.`
+              : say`The matching ${code("}", "delimiter")} has not been written yet.`,
+          ],
+          block: { kind: id, title },
+        };
+      }
       return {
         state: "recognized",
         parts,
@@ -1383,7 +1548,10 @@ const returnStatement = {
   example: { code: "int square(int n) {\n    return n * n;\n}", note: "square(4) evaluates to 16." },
   commonMistakes: [{ mistake: say`Returning a value from a ${code("void", "type")} function.`, hint: say`Either change the return type or remove the value.` }],
   lessonRefs: ["functions"],
-  verification: [{ source: "int main() {\n    return 0;\n}", item: 1, expect: { state: "recognized", quick: "Ends main and reports that the program finished successfully (0)." } }],
+  verification: [
+    { source: "int main() {\n    return 0;\n}", item: 1, expect: { state: "recognized", quick: "Ends main and reports that the program finished successfully (0)." } },
+    { source: "int twice(int n) {\n    return n * 2;\n}", item: 1, expect: { state: "recognized", quick: "Ends the function twice and gives back n * 2 to the caller.", roles: { n: "identifier" }, labels: { n: "Parameter" } } },
+  ],
 };
 
 const callStatement = {
@@ -1391,7 +1559,14 @@ const callStatement = {
   conceptId: "functions.call",
   title: "Function call",
   kinds: ["statement"],
-  coverage: { supported: ["greet();", "greet(\"Sam\");", "add(2, 3);"], limitations: ["Calls on objects (obj.method()) are explained briefly."] },
+  coverage: {
+    supported: ["greet();", "greet(\"Sam\");", "add(2, 3);", "show(\"sum\", add(x, 2));"],
+    limitations: [
+      "Calls on objects (obj.method()) are explained briefly.",
+      "With several functions of the same name (overloads), ISeeCode doesn't decide which one is called.",
+      "Arguments made of more than one token are described by their parts, not labelled as one argument.",
+    ],
+  },
   match(item, ctx) {
     const sig = ctx.sig(item);
     const c = new Cursor(sig);
@@ -1402,37 +1577,62 @@ const callStatement = {
     const close = c.accept(")");
     const semi = c.accept(";");
     if (!c.atEnd()) return null;
-    const fn = ctx.lookupFunction(name.text);
     const argGroups = splitTopLevel(args);
-    const parts = [
-      part(name, { role: "identifier", label: "Function name", term: fn ? `Calls ${name.text} (defined on line ${fn.line})` : `Calls a function named ${name.text}` }),
-      part([open, close].filter(Boolean), { role: "delimiter", label: "Arguments", term: "Parentheses holding the arguments" }),
-      ...exprParts(args, ctx).map((p) => (p.role === "literal" || p.role === "identifier") && argGroups.some((g) => g.length === 1 && g[0].index === p.tokens[0]) ? { ...p, label: "Argument" } : p),
-      semi && terminatorPart(semi, "call statement"),
-    ];
+    const info = callInfo(name.text, argGroups, ctx);
+    const parts = [...exprParts([name, open, ...args, close].filter(Boolean), ctx), semi && terminatorPart(semi, "call statement")];
     if (!close || !semi) {
       return { state: "incomplete", parts, quick: close ? say`End the call with ${code(";", "delimiter")}.` : say`Close the argument list with ${code(")", "delimiter")}.`, whole: say`An unfinished function call.`, details: [] };
     }
-    const argSegs = argGroups.map((g) => refTokens(g, g.length === 1 && g[0].type !== "identifier" ? "literal" : "identifier", ctx.source));
+    const argText = (g) => code(compactText(g, ctx.source), g.length === 1 && g[0].type !== "identifier" ? "literal" : g.length === 1 ? "identifier" : null, g[0].index);
+    const whole = say`A ${term("function call")}: the program runs the body of ${ref(name, "identifier")}, then continues with the next statement.`;
+    const n = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
+    if (info.mismatch) {
+      return {
+        state: "malformed",
+        parts,
+        quick: say`Calls ${ref(name, "identifier")} with ${n(info.mismatch.given, "argument")}, but ${code(name.text, "identifier")} (line ${info.fn.line}) has ${n(info.mismatch.expected, "parameter")}${info.fn.params.length ? say`: ${list(info.fn.params.map((p) => code(p, "identifier")))}` : ""}.`,
+        whole,
+        details: [say`A call gives one ${term("argument")} for each ${term("parameter")}, in order. Add or remove arguments so the numbers match.`],
+      };
+    }
+    const details = [];
+    if (info.ambiguous) {
+      details.push(say`There are ${info.defs.length} functions named ${code(name.text, "identifier")} (lines ${info.defs.map((d) => d.line).join(", ")}). C++ picks one by the argument types (${term("overload resolution")}); ISeeCode doesn't work out which.`);
+    } else if (info.fn) {
+      details.push(info.pairs.length
+        ? say`${ref(name, "identifier")} is defined on line ${info.fn.line}. Each ${term("argument")} gives its value to the matching ${term("parameter")}: ${list(info.pairs.map(({ group, param }) => say`${argText(group)} → ${code(param, "identifier")}`))}.`
+        : info.fn.unknownParams
+          ? say`${ref(name, "identifier")} is declared on line ${info.fn.line} (a prototype); its definition isn't in this code, so ISeeCode doesn't check the arguments against it.`
+          : say`${ref(name, "identifier")} is defined on line ${info.fn.line}${info.fn.params?.length ? say` with parameters ${list(info.fn.params.map((p) => code(p, "identifier")))}` : ""}.`);
+      if (info.fn.hasDefaults && argGroups.length < info.fn.params.length) details.push(say`Parameters left out use their ${term("default arguments")}.`);
+    } else {
+      details.push(say`ISeeCode can't see a definition of ${ref(name, "identifier")} in this code. It may come from a library, or still need to be written.`);
+    }
     return {
       state: "recognized",
       parts,
       quick: argGroups.length
-        ? say`Calls ${ref(name, "identifier")}, passing ${list(argSegs)} as ${argGroups.length === 1 ? "the argument" : "arguments"}.`
+        ? say`Calls ${ref(name, "identifier")}, passing ${list(argGroups.map(argText))} as ${argGroups.length === 1 ? "the argument" : "arguments"}.`
         : say`Calls the function ${ref(name, "identifier")}.`,
-      whole: say`A ${term("function call")}: the program runs the body of ${ref(name, "identifier")}, then continues with the next statement.`,
-      details: [
-        fn
-          ? say`${ref(name, "identifier")} is defined on line ${fn.line}${fn.params.length ? say` with parameters ${list(fn.params.map((p) => code(p, "identifier")))}` : ""}. Each ${term("argument")} gives its value to the matching ${term("parameter")}.`
-          : say`ISeeCode can't see a definition of ${ref(name, "identifier")} in this code. It may come from a library, or still need to be written.`,
-      ],
+      whole,
+      details,
     };
   },
-  theory: [say`A ${term("call")} runs a function. ${term("Arguments")} in the parentheses are copied into the function's ${term("parameters")}.`],
+  theory: [
+    say`A ${term("call")} runs a function. The values in the parentheses are ${term("arguments")}; the names in the function's definition are its ${term("parameters")}.`,
+    say`Arguments are matched to parameters by position: the first argument goes to the first parameter, and so on. For the parameter types taught here, each parameter starts as a copy of its argument.`,
+  ],
   example: { code: "void greet(std::string name) {\n    std::cout << \"Hi \" << name;\n}\n\nint main() {\n    greet(\"Sam\");\n}", note: "\"Sam\" is the argument; name is the parameter." },
-  commonMistakes: [{ mistake: say`Forgetting the parentheses: ${code("greet;", "identifier")}.`, hint: say`Without ${code("()", "delimiter")} the function is not called.` }],
+  commonMistakes: [
+    { mistake: say`Forgetting the parentheses: ${code("greet;", "identifier")}.`, hint: say`Without ${code("()", "delimiter")} the function is not called.` },
+    { mistake: say`Passing the wrong number of arguments, such as ${code("add(1);", "identifier")} for ${code("int add(int a, int b)", "type")}.`, hint: say`Give one argument per parameter, unless a parameter has a default value.` },
+  ],
   lessonRefs: ["functions"],
-  verification: [{ source: "void greet() {\n}\ngreet();", item: 2, expect: { state: "recognized", quick: "Calls the function greet." } }],
+  verification: [
+    { source: "void greet() {\n}\ngreet();", item: 2, expect: { state: "recognized", quick: "Calls the function greet." } },
+    { source: "int add(int a, int b) {\n    return a + b;\n}\nadd(1);", item: 3, expect: { state: "malformed", quick: "Calls add with 1 argument, but add (line 1) has 2 parameters: a and b." } },
+    { source: "void show(int a, int b = 2) {\n}\nshow(1);", item: 2, expect: { state: "recognized", quick: "Calls show, passing 1 as the argument." } },
+  ],
 };
 
 const blockClose = {

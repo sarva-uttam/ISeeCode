@@ -223,7 +223,6 @@
 .components-table {
   border-collapse: collapse;
   width: 100%;
-  overflow-wrap: anywhere;
   font-size: 0.9rem;
   margin: 0.4rem 0;
 }
@@ -251,4 +250,17 @@
   color: var(--muted);
   text-decoration: none;
   cursor: not-allowed;
+}
+
+/* Short part and name columns never break inside a word; only the longer
+   description column may wrap anywhere (it can hold long code text). */
+.components-table th:not(:last-child),
+.components-table td:not(:last-child) {
+  white-space: nowrap;
+}
+
+.components-table td:last-child,
+.components-table td.part-long {
+  white-space: normal;
+  overflow-wrap: anywhere;
 }

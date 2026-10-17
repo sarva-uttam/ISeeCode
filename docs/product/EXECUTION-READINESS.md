@@ -74,6 +74,10 @@ when the whole requirement was verified.
 | `tracer/run_tracer.js` | Node `vm` tracer for `test_program.js` | **Obsolete; unsafe** | Node's `vm` is not a security boundary; hard-coded file. |
 | `scripts/build-wasm.sh`, `scripts/verify-wasm.mjs` (untracked) | Rebuild and verify the teaching-runtime WASM | Not run (no Emscripten) | Owner of these files not confirmed; left untracked. |
 
+*Stage 7B cleanup:* `bridge/`, `tracer/` and `legacy/teaching-runtime-wasm/`
+were removed after checks showed nothing in the application, tests or build
+used them. The interpreter's native source, tests and `CMakeLists.txt` remain.
+
 ## 4. Local feasibility probes (17 October 2026)
 
 All probes were disposable, ran outside the repository (session scratch

@@ -101,7 +101,7 @@ a deployment or owner sign-off. Partial progress is noted under unticked boxes.
 - [ ] RUN-07: Input behaviour and unsupported features match interface claims.
   *Partial (Stage 7B):* JavaScript has no input; timers, async, modules and browser APIs are explained when used (tested). Other browsers not verified.
 - [ ] RUN-08: Source build and shipped runtime artifact have reproducible provenance.
-  *Partial (Stage 7B):* the QuickJS files are reproducible byte-for-byte from integrity-checked registry tarballs (`scripts/vendor-quickjs.sh`). The stale teaching-runtime artifact is handled separately.
+  *Partial (Stage 7B):* the QuickJS files are reproducible byte-for-byte from integrity-checked registry tarballs (`scripts/vendor-quickjs.sh`). The stale teaching-runtime browser artifact was removed (Stage 7B cleanup). Not ticked: other browsers and deployment are unverified.
 - [ ] RUN-09: Case-sensitive build works, wrapper tests execute, and relevant suite
   failures are resolved or explicitly reported as release blockers.
 - [ ] RUN-10: A deployed demo is verified separately from local source correctness.

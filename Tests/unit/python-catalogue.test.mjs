@@ -218,9 +218,13 @@ test("JavaScript and C# are not routed through Python rules", () => {
   assert.equal(js.results[3].entryId, "javascript.call");
   assert.deepEqual(js.results[3].parts.map((p) => p.label), ["Function name", "Arguments", "Argument", "Terminator"]);
   assert.doesNotMatch(js.results[3].parts[0].term, /defined on line/, "JavaScript wording, not Python's");
-  const cs = analyzeSource({ languageId: "csharp", source: "static int F(int n) {\n    return n;\n}\nint x = F(2);" });
-  assert.ok(cs.results[3].parts.some((p) => p.label === "Call parentheses"));
-  assert.ok(!cs.results[1].parts.some((p) => p.label === "Parameter"));
+  // C# labels calls itself (Stage 5D), by C#'s rules: a missing argument is
+  // an error only because F's declaration is visible and has no default.
+  const cs = analyzeSource({ languageId: "csharp", source: "static int F(int n) {\n    return n;\n}\nint x = F(2);\nF();" });
+  assert.equal(cs.results[3].entryId, "csharp.variable-declaration");
+  assert.deepEqual(cs.results[3].parts.slice(3, 6).map((p) => p.label), ["Method name", "Arguments", "Argument"]);
+  assert.equal(cs.results[4].state, "malformed");
+  assert.doesNotMatch(toPlainText(cs.results[4].quick), /TypeError|positional/, "C# wording, not Python's");
 });
 
 test("print's sep changes the separator; return and nonlocal outside their places are syntax errors", () => {

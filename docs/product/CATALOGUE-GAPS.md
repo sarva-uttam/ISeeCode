@@ -128,13 +128,56 @@ MDN references.
   are now a pattern inside one statement (a JavaScript-only rule in the shared
   structure builder).
 
+## Fixed in Stage 5D (C# only)
+
+See [CSHARP-COVERAGE.md](CSHARP-COVERAGE.md) for the full table and
+Microsoft Learn sources.
+
+- Names follow C#'s rules (`catalogues/csharp/scope.js`):
+  - A local's scope is its whole block, so using it above its declaration is
+    "Check this".
+  - A nested block can't reuse a local or parameter name from an enclosing
+    block. Before, an inner block written first was missed, and a local with
+    a parameter's name wasn't flagged. Blocks side by side may reuse names.
+  - Fields can be used anywhere in their class.
+- The callee is "Method name" everywhere. Before, call statements said
+  "Identifier", including `WriteLine`, which said "Method". `Console` is a
+  class.
+- Arguments are labelled and paired everywhere. Named arguments are
+  recognized; before, `greeting:` was labelled as the `?:` operator.
+- A method with a default parameter value was "Not covered yet". Defaults
+  are now labelled, and optional-before-required is "Check this".
+- Argument counts are checked only when every candidate method is visible
+  (one class, no base class, `partial` or `using static`). Overloads are
+  acknowledged, not resolved, and an error is claimed only when no version
+  fits.
+- Parameter uses are labelled "Parameter".
+- `if (age = 5)` was explained as a check. It is now an error for a known
+  non-bool, explained for a `bool`, and given no verdict when the type is
+  unknown. `if (count)` with an `int` is "Check this", because C# has no
+  truthiness.
+- `int / int` division is explained (with the fix) when both types are
+  certain. Casts are labelled.
+- `const` claimed a later assignment would work. That assignment is now
+  "Check this", and so is a non-constant value. `readonly` is contrasted,
+  fields are explained briefly, and modifiers on locals are flagged.
+- `var` is described as compiler-inferred static typing.
+- `nums[0] = 9` said it "replaces its value". It now changes one element.
+- Assigning to a `foreach` variable is "Check this".
+- `return` with a value in a `void` method was only a detail. It is now
+  "Check this", and so is a bare `return;` in a non-void method.
+- A non-static `Main`, or another unsupported signature, is no longer
+  presented as the entry point.
+- `using` is explained as not installing or running anything.
+  `Console.ReadLine` is described as what happens when the program runs.
+- `int x = x + 1;` is "Check this" (unassigned local). `int j = (j = 1);` is
+  not flagged.
+
 ## Open gaps
 
 | Area | Languages | Gap |
 |---|---|---|
-| Arguments | C# | Arguments are labelled by their value role inside "Call parentheses". (C++, Python, JavaScript: done for single-token arguments; multi-token arguments keep their component labels.) |
-| Callee naming | C# | A call statement labels the callee "Identifier", while the same call inside an initializer says "Method name". (C++, Python, JavaScript: consistent.) |
-| Parameter uses | C# | Uses of a parameter inside the body are labelled "Identifier", not linked back to the parameter. (C++, Python, JavaScript: done.) |
+| C# scopes and calls | C# | Definite assignment beyond a variable's own initializer, lambdas, pattern/out/catch variables, properties, inheritance and `using static` imports aren't modelled. Argument types and positional-after-named order (CS1738) aren't checked. |
 | JavaScript scopes | JavaScript | Classes, `this`, closures beyond parameters, catch parameters and destructured names aren't part of the scope model. |
 | Python argument counts | Python | Checked in call statements only, and only for plain defs (no decorators, `*args`, `**kwargs` or annotations). |
 | Python scopes | Python | Classes, comprehensions, lambdas, `:=`, `with`/`except` targets and `del` are not part of the scope model. |

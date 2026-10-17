@@ -188,6 +188,9 @@ test("return outside a function, and unsupported forms, are honest", () => {
 test("Python and C# are not routed through JavaScript rules", () => {
   const py = analyzeSource({ languageId: "python", source: "def f(n):\n    return n\nf()" });
   assert.equal(py.results[2].state, "malformed", "Python still checks missing arguments by its own rules");
-  const cs = analyzeSource({ languageId: "csharp", source: "static int F(int n) {\n    return n;\n}\nint x = F(2);" });
-  assert.ok(cs.results[3].parts.some((p) => p.label === "Call parentheses"), "C# is unchanged in this stage");
+  // C# never applies JavaScript's permissive argument rule.
+  const cs = analyzeSource({ languageId: "csharp", source: "static int F(int n) {\n    return n;\n}\nF();" });
+  assert.equal(cs.results[3].entryId, "csharp.call");
+  assert.equal(cs.results[3].state, "malformed", "a missing argument is a C# compile error");
+  assert.doesNotMatch(plain(cs.results[3].quick), /undefined/);
 });

@@ -188,9 +188,11 @@ test("other languages keep their own call labels (C++ changes don't leak)", () =
   assert.equal(js.results[3].entryId, "javascript.declaration");
   assert.ok(js.results[3].parts.some((p) => p.label === "Argument"));
   assert.equal(js.results[4].state, "recognized", "a missing argument is not an error in JavaScript");
+  // C# labels calls itself (Stage 5D): its own catalogue and wording.
   const cs = analyzeSource({ languageId: "csharp", source: "static int F(int n) {\n    return n;\n}\nint x = F(2);" });
-  assert.ok(cs.results[3].parts.some((p) => p.label === "Call parentheses"));
-  assert.ok(!cs.results[1].parts.some((p) => p.label === "Parameter"), "C# parameter uses are unchanged in this stage");
+  assert.equal(cs.results[3].entryId, "csharp.variable-declaration");
+  assert.equal(cs.results[3].parts.find((p) => p.text === "F").label, "Method name", "C# says method, not function");
+  assert.equal(cs.results[1].parts.find((p) => p.text === "n").label, "Parameter");
 });
 
 test("output describes literal values instead of claiming printed text", () => {

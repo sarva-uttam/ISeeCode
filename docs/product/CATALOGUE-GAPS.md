@@ -96,13 +96,46 @@ official sources.
 - `return` and `nonlocal` outside their allowed places are syntax errors
   ("Check this").
 
+## Fixed in Stage 5C (JavaScript only)
+
+See [JAVASCRIPT-COVERAGE.md](JAVASCRIPT-COVERAGE.md) for the full table and
+MDN references.
+
+- Names follow JavaScript's rules (`catalogues/javascript/scope.js`): block
+  scope for `let`/`const` (including inner names that hide outer ones from
+  the start of their block), function scope for `var` (before, a `var`
+  stayed visible after its function), hoisted function declarations.
+- The temporal dead zone is "Check this" (`ReferenceError`), but only when
+  certain. A use inside a function body is never claimed as an error.
+- Call statements label the callee "Function name" (was "Identifier").
+  Arguments are labelled everywhere and paired with parameters for certain
+  declarations. Missing arguments (`undefined`), defaults, extra arguments
+  and rest parameters are explained; **no count is ever flagged**, because
+  JavaScript allows these calls.
+- Parameter uses are labelled "Parameter". Default parameter values were
+  silently dropped from the parts; they are now labelled.
+- `if (x = 5)` is "Check this", explained as assignment with `===`/`==`
+  suggested.
+- `&&`/`||` now say they return an operand. `==` is described without
+  implying `===` is mandatory.
+- `const` explains that arrays/objects can still change; changing an element
+  of a `const` is not flagged. `var` is explained briefly.
+- Functions without a `return` value give back `undefined`; `return` outside
+  a function is "Check this".
+- Printed numbers and `null`/`undefined` are described as values. Templates
+  with `${…}` are no longer called fixed literals.
+- Destructuring braces were treated as a block (`}` "closes the block"); they
+  are now a pattern inside one statement (a JavaScript-only rule in the shared
+  structure builder).
+
 ## Open gaps
 
 | Area | Languages | Gap |
 |---|---|---|
-| Arguments | JavaScript, C# | Arguments are labelled by their value role (Literal, Name) inside "Arguments"/"Call parentheses". (C++ and Python: done for single-token arguments; multi-token arguments keep their component labels.) |
-| Callee naming | JavaScript, C# | A call statement labels the callee "Identifier", while the same call inside an initializer says "Function name". (C++, Python: consistent.) |
-| Parameter uses | JavaScript, C# | Uses of a parameter inside the body are labelled "Identifier", not linked back to the parameter. (C++, Python: done.) |
+| Arguments | C# | Arguments are labelled by their value role inside "Call parentheses". (C++, Python, JavaScript: done for single-token arguments; multi-token arguments keep their component labels.) |
+| Callee naming | C# | A call statement labels the callee "Identifier", while the same call inside an initializer says "Method name". (C++, Python, JavaScript: consistent.) |
+| Parameter uses | C# | Uses of a parameter inside the body are labelled "Identifier", not linked back to the parameter. (C++, Python, JavaScript: done.) |
+| JavaScript scopes | JavaScript | Classes, `this`, closures beyond parameters, catch parameters and destructured names aren't part of the scope model. |
 | Python argument counts | Python | Checked in call statements only, and only for plain defs (no decorators, `*args`, `**kwargs` or annotations). |
 | Python scopes | Python | Classes, comprehensions, lambdas, `:=`, `with`/`except` targets and `del` are not part of the scope model. |
 | C++ argument counts | C++ | Wrong argument counts are flagged in call statements only, not in calls inside expressions. |

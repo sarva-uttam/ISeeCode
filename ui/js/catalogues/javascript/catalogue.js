@@ -8,11 +8,12 @@ import {
   parseKeywordHeader, closeItemOf, enclosingFunction, newDeclarationAfter,
 } from "../shared/match.js";
 import { expressionParts } from "../shared/expression.js";
+import { resolveName, calledFunction, returnsValue, scopeModel } from "./scope.js";
 
 // Words that can begin a new declaration (besides type keywords).
 const JS_DECLARATION_STARTERS = new Set(["let", "const", "var", "function", "class"]);
 
-export const CATALOGUE_VERSION = "javascript-1.0.0";
+export const CATALOGUE_VERSION = "javascript-1.1.0";
 
 const OPERATORS = {
   "+": ["Addition", "Adds numbers; if either side is a string, joins them as text"],
@@ -23,14 +24,14 @@ const OPERATORS = {
   "**": ["Power", "Exponent: 2 ** 3 is 8"],
   "===": ["Strictly equal", "Strict equality: true when both value and type are the same (recommended)"],
   "!==": ["Strictly not equal", "Strict inequality: true when value or type differ"],
-  "==": ["Loosely equal", "Loose equality: converts types before comparing (\"5\" == 5 is true); prefer ==="],
-  "!=": ["Loosely not equal", "Loose inequality; prefer !=="],
+  "==": ["Loosely equal", "Loose equality: may convert types before comparing (\"5\" == 5 is true). === compares without converting, and many style guides prefer it"],
+  "!=": ["Loosely not equal", "Loose inequality: may convert types before comparing. !== compares without converting"],
   "<": ["Less than", "Comparison operator: true when the left is smaller"],
   ">": ["Greater than", "Comparison operator: true when the left is larger"],
   "<=": ["At most", "Comparison operator: less than or equal to"],
   ">=": ["At least", "Comparison operator: greater than or equal to"],
-  "&&": ["Logical AND", "Logical operator: true only when both sides are true"],
-  "||": ["Logical OR", "Logical operator: true when at least one side is true"],
+  "&&": ["Logical AND", "Logical AND: gives the left value if it is falsy, otherwise the right value. In a condition, that means both sides must be truthy"],
+  "||": ["Logical OR", "Logical OR: gives the left value if it is truthy, otherwise the right value (so maybe || \"default\" picks a fallback). In a condition, at least one side must be truthy"],
   "!": ["Logical NOT", "Logical operator: reverses true and false"],
   "??": ["Nullish default", "Uses the right value when the left is null or undefined"],
   "=": ["Assignment", "Assignment operator: stores the right-hand value in the variable on the left"],
@@ -52,7 +53,7 @@ const GLOBALS = {
   console: "console: the object for writing messages to the developer console",
   Math: "Math: the built-in object with maths functions",
   undefined: "undefined: the value of something that has not been given a value",
-  prompt: "prompt: a browser function that asks the user to type text",
+  prompt: "prompt: a browser function that shows a dialog asking the user to type text. ISeeCode doesn't run code, so no dialog appears here",
   alert: "alert: a browser function that shows a message box",
   parseInt: "parseInt: converts text to a whole number",
   Number: "Number: converts a value to a number",
@@ -86,25 +87,106 @@ function describe(ctx) {
         if (token.text === "log" && info.prev && info.ctx.tokens) return { label: "Method", term: "log: the console method that prints its arguments" };
         return { label: info.isCall ? "Method" : "Property", term: `${info.isCall ? "Method" : "Property"} ${token.text} of the object before the dot` };
       }
-      if (GLOBALS[token.text]) return { label: "Built-in", term: GLOBALS[token.text] };
+      const item = itemAt(ctx, token.start);
+      const r = resolveName(ctx, token.text, item, token.start);
       if (info.isCall) {
-        const fn = ctx.lookupFunction(token.text);
-        return fn
-          ? { label: "Function name", term: `Calls the function ${token.text} (defined on line ${fn.line})` }
-          : { label: "Function name", term: `Calls something named ${token.text}` };
+        if (r.status === "function") return { label: "Function name", term: `Calls the function ${token.text} (declared on line ${r.decl.line})` };
+        if (r.status === "global" && GLOBALS[token.text]) return { label: "Built-in function", term: GLOBALS[token.text] };
+        if (r.status === "variable" || r.status === "parameter") return { label: "Function name", term: `Calls the function held by ${token.text} (line ${r.decl.line})` };
+        return { label: "Function name", term: `Calls something named ${token.text}; ISeeCode can't see its declaration` };
       }
-      const decl = ctx.lookup(token.text, token.start);
-      if (decl) {
-        const what = decl.kind === "parameter" ? "parameter" : decl.keyword === "const" ? "constant" : "variable";
-        return { label: "Identifier", term: `Names the ${what} ${token.text} (declared on line ${decl.line}); reads its value` };
+      switch (r.status) {
+        case "parameter":
+          return { label: "Parameter", term: `Uses the parameter ${token.text} of ${r.fn ? `the function ${r.fn.name}` : "this function"} (line ${r.decl.line}): the value given by the caller, or undefined if none was given` };
+        case "tdz":
+          return { label: "Identifier", term: r.decl.item === item?.id
+            ? `${token.text} is still being declared on this line; reading it in its own starting value is an error (ReferenceError)`
+            : `${token.text} is declared with ${r.decl.kind} later in this block (line ${r.decl.line}). Using it before that line runs is an error (ReferenceError)` };
+        case "function":
+          return { label: "Identifier", term: `Names the function ${token.text} (line ${r.decl.line}) without calling it` };
+        case "variable":
+          return { label: "Identifier", term: `Names the ${r.decl.kind === "const" ? "constant" : "variable"} ${token.text} (declared with ${r.decl.kind} on line ${r.decl.line}); reads its value` };
+        case "global":
+          return { label: "Built-in", term: GLOBALS[token.text] || `${token.text} is a built-in name` };
+        default:
+          return { label: "Identifier", term: `Names ${token.text}; ISeeCode can't see where it is declared` };
       }
-      return { label: "Identifier", term: `Names ${token.text}; ISeeCode can't see where it is declared` };
     },
   };
 }
 
+// The item a token belongs to (names are resolved by where they are used).
+function itemAt(ctx, offset) {
+  let found = null;
+  for (const it of ctx.items) if (it.start <= offset && offset <= it.end && (!found || it.depth >= found.depth)) found = it;
+  return found;
+}
+
 function exprParts(tokens, ctx) {
-  return expressionParts(tokens, describe(ctx), ctx);
+  return labelCalls(expressionParts(tokens, describe(ctx), ctx), tokens, ctx);
+}
+
+function compactText(tokens, source) {
+  return tokens.map((t, i) => (i && t.start > tokens[i - 1].end ? " " : "") + t.text).join("");
+}
+
+// What a call does with its arguments. JavaScript doesn't reject a call for
+// having fewer or more arguments than parameters: a missing one leaves its
+// parameter undefined (or uses its default) and extra ones are ignored by
+// the parameters. Pairing is shown only when the declaration is certain.
+function callInfo(nameToken, groups, ctx) {
+  const item = itemAt(ctx, nameToken.start);
+  const { fn, certain, resolution } = calledFunction(ctx, nameToken.text, item, nameToken.start);
+  const spread = groups.some((g) => g[0]?.text === "...");
+  if (!fn || !certain || spread) return { fn, certain: false, resolution, pairs: [], missing: [], extra: [] };
+  const positional = fn.params.filter((p) => !p.rest);
+  const restParam = fn.params.find((p) => p.rest);
+  // Destructured or other complex parameters: don't pair.
+  if (!fn.simple && !(restParam && fn.params.every((p) => p.rest || p.token))) return { fn, certain: false, resolution, pairs: [], missing: [], extra: [] };
+  const pairs = groups.slice(0, positional.length).map((g, i) => ({ group: g, param: positional[i].name }));
+  const unfilled = positional.slice(groups.length);
+  return {
+    fn,
+    certain: true,
+    resolution,
+    pairs,
+    missing: unfilled.filter((p) => !p.hasDefault).map((p) => p.name),
+    defaults: unfilled.filter((p) => p.hasDefault).map((p) => p.name),
+    extra: restParam ? [] : groups.slice(positional.length),
+    rest: restParam && groups.length > positional.length ? restParam.name : null,
+  };
+}
+
+// Every call in an expression: "Arguments" parentheses, and single-token
+// arguments labelled "Argument" (paired with a parameter when certain).
+function labelCalls(parts, tokens, ctx) {
+  const byToken = new Map();
+  parts.forEach((p, i) => { if (p) byToken.set(p.tokens[0], i); });
+  for (let i = 0; i + 1 < tokens.length; i += 1) {
+    const name = tokens[i];
+    const open = tokens[i + 1];
+    if (name.type !== "identifier" || open.type !== "punctuation" || open.text !== "(") continue;
+    let end = tokens.length;
+    for (let j = i + 1, depth = 0; j < tokens.length; j += 1) {
+      if (tokens[j].type !== "punctuation") continue;
+      if ("([{".includes(tokens[j].text)) depth += 1;
+      else if (")]}".includes(tokens[j].text) && --depth === 0) { end = j; break; }
+    }
+    const groups = splitTopLevel(tokens.slice(i + 2, end));
+    const isMethod = i > 0 && (tokens[i - 1].text === "." || tokens[i - 1].text === "?.");
+    const info = isMethod ? { pairs: [] } : callInfo(name, groups, ctx);
+    const at = byToken.get(open.index);
+    const holding = groups.length ? `the ${groups.length === 1 ? "argument" : `${groups.length} arguments`}` : "no arguments";
+    if (at !== undefined) parts[at] = { ...parts[at], label: "Arguments", term: `Parentheses holding ${holding} of the call to ${name.text}` };
+    groups.forEach((g, k) => {
+      if (g.length !== 1) return;
+      const idx = byToken.get(g[0].index);
+      if (idx === undefined) return;
+      const param = info.pairs.find((p) => p.group === g)?.param;
+      parts[idx] = { ...parts[idx], label: "Argument", term: `Argument ${k + 1} of the call to ${name.text}${param ? `, given to the parameter ${param}` : ""}. ${parts[idx].term}` };
+    });
+  }
+  return parts;
 }
 
 function shorten(text, max = 32) {
@@ -112,7 +194,11 @@ function shorten(text, max = 32) {
   return oneLine.length > max ? null : oneLine;
 }
 
+// A template literal with ${…} builds its text from values when it runs.
+const isFilledTemplate = (token) => token.type === "string" && token.text.startsWith("`") && token.text.includes("${");
+
 function valuePhrase(tokens, ctx) {
+  if (tokens.length === 1 && isFilledTemplate(tokens[0])) return say`the text built from the template ${ref(tokens[0], "literal")} (its ${code("${…}", "literal")} parts are filled in when the line runs)`;
   if (tokens.length === 1) {
     const [token] = tokens;
     if (token.type === "identifier" && token.text !== "undefined") return say`the value of ${ref(token, "identifier")}`;
@@ -214,7 +300,9 @@ const declaration = {
       eq = c.next();
       value = item.kind === "header" ? c.rest().filter((t) => t.text !== "{") : c.rest();
       parts.push(part(eq, { role: "operator", label: "Initializer", term: "The = here introduces the initializer: the starting value" }));
-      parts.push(...exprParts(value, ctx));
+      const arrowAt = value.findIndex((t) => t.text === "=>");
+      const paramParen = arrowAt > 0 && value[arrowAt - 1].text === ")" ? value.find((t) => t.text === "(") : null;
+      parts.push(...exprParts(value, ctx).map((p) => (paramParen && p.tokens[0] === paramParen.index ? { ...p, label: "Parameter list", term: "Parentheses holding the arrow function's parameters" } : p)));
     } else if (c.is(",")) {
       return { state: "recognized", parts, quick: say`Declares several variables in one statement, starting with ${ref(name, "identifier")}.`, whole: say`A declaration of more than one name.`, details: [], coverageNote: true };
     } else if (!c.atEnd()) {
@@ -259,11 +347,16 @@ const declaration = {
     }
 
     const details = [];
-    if (eq && value.length === 1 && value[0].type !== "identifier") {
+    if (eq && value.length === 1 && value[0].type !== "identifier" && !isFilledTemplate(value[0])) {
       details.push(say`Three levels of description: ${code(value[0].text, "literal", value[0].index)} is a ${term("literal")}; here it is also the whole ${term("initializer")}; the entire statement is a ${term("declaration with initialization")}.`);
     }
     details.push(say`${ref(kw, "keyword")} is a ${term("declaration keyword")}, not a type. JavaScript variables have no fixed type; the value decides it.`);
-    if (kw.text === "const") details.push(say`Because it is ${code("const", "keyword")}, a later ${code(`${name.text} = …`, "identifier")} would be an error.`);
+    if (kw.text === "const") {
+      details.push(say`Because it is ${code("const", "keyword")}, a later ${code(`${name.text} = …`, "identifier")} would be an error: the name can't be pointed at a different value.`);
+      const first = value[0]?.text;
+      if (first === "[" || first === "{") details.push(say`${code("const", "keyword")} doesn't freeze the ${first === "[" ? "array" : "object"} itself: its contents can still change, for example ${code(first === "[" ? `${name.text}[0] = …` : `${name.text}.size = …`, "identifier")}${first === "[" ? say` or ${code(`${name.text}.push(…)`, "identifier")}` : ""}.`);
+    }
+    if (kw.text === "var") details.push(say`${code("var", "keyword")} is the older keyword. A ${code("var", "keyword")} variable belongs to the whole function (or the whole script), not just the block it is written in, and it exists from the start of the function with the value ${code("undefined", "literal")}. ISeeCode explains ${code("var", "keyword")} only briefly; ${code("let", "keyword")} and ${code("const", "keyword")} are recommended.`);
     if (kw.text === "let" && eq) details.push(say`Later, ${code(`${name.text} = …;`, "identifier")} without ${code("let", "keyword")} is an ${term("assignment")} that changes the value.`);
     const note = semicolonNote(semi);
     if (note && item.kind !== "header") details.push(note);
@@ -333,9 +426,10 @@ const assignment = {
     if (!op || op.type !== "operator" || !/^(=|\+=|-=|\*=|\/=|%=)$/.test(op.text)) return null;
     c.next();
     const value = c.rest();
-    const decl = ctx.lookup(name.text, name.start);
+    const resolved = resolveName(ctx, name.text, item, name.start);
+    const decl = ["variable", "parameter", "function"].includes(resolved.status) ? { ...resolved.decl, keyword: resolved.decl.kind } : null;
     const parts = [
-      part(name, { role: "identifier", label: "Identifier", term: decl ? `Names the existing ${decl.keyword === "const" ? "constant" : decl.kind === "parameter" ? "parameter" : "variable"} ${name.text} (declared on line ${decl.line})` : `Names ${name.text}` }),
+      part(name, { role: "identifier", label: resolved.status === "parameter" ? "Parameter" : "Identifier", term: decl ? `Names the existing ${decl.keyword === "const" ? "constant" : decl.kind === "parameter" ? "parameter" : "variable"} ${name.text} (declared on line ${decl.line})` : `Names ${name.text}` }),
       ...exprParts(targetExtra, ctx),
       part(op, { role: "operator", label: OPERATORS[op.text][0], term: op.text === "=" ? "Assignment operator: replaces the current value with the value on the right" : OPERATORS[op.text][1] }),
       ...exprParts(value, ctx),
@@ -353,7 +447,8 @@ const assignment = {
           : op.text === "-=" ? say`Subtracts ${v} from ${target}.`
             : say`Updates ${target} using ${code(op.text, "operator")} with ${v}.`;
     const details = [];
-    if (decl) details.push(say`${ref(name, "identifier")} was declared on line ${decl.line}. This statement changes its value; it does not create a new variable.`);
+    if (decl && decl.keyword === "const" && targetExtra.length) details.push(say`${ref(name, "identifier")} is a ${code("const", "keyword")} (line ${decl.line}), but this changes something inside it, not the name itself, so it is allowed.`);
+    else if (decl) details.push(say`${ref(name, "identifier")} was declared on line ${decl.line}. This statement changes its value; it does not create a new variable.`);
     else if (!targetExtra.length) details.push(say`ISeeCode can't see a declaration of ${ref(name, "identifier")}. Declare it first, for example ${code(`let ${name.text} = …;`, "keyword")}; assigning to an undeclared name is an error in strict mode.`);
     const note = semicolonNote(semi);
     if (note) details.push(note);
@@ -399,9 +494,11 @@ const increment = {
 function argPhrases(groups, ctx) {
   return groups.map((g) => {
     if (g.length === 1 && g[0].type === "string") return g[0].text.startsWith("`") ? say`the template ${ref(g[0], "literal")}` : ref(g[0], "literal");
-    if (g.length === 1 && g[0].type === "number") return ref(g[0], "literal");
+    // Numbers are described, not quoted as printed text (2.50 is shown as 2.5).
+    if (g.length === 1 && g[0].type === "number") return say`the number ${ref(g[0], "literal")}`;
+    if (g.length === 1 && ["null", "true", "false", "undefined"].includes(g[0].text)) return say`the value ${ref(g[0], "literal")}`;
     if (g.length === 1 && g[0].type === "identifier") return say`the value of ${ref(g[0], "identifier")}`;
-    const short = shorten(textOf(g, ctx.source), 24);
+    const short = shorten(compactText(g, ctx.source), 24);
     return short ? say`the result of ${code(short, null, g[0].index)}` : say`a value`;
   });
 }
@@ -428,7 +525,11 @@ const consoleLog = {
     const close = open ? c.accept(")") : null;
     if (!c.atEnd()) return null;
     if (open) parts.push(part([open, close].filter(Boolean), { role: "delimiter", label: "Arguments", term: "Parentheses holding the values to print" }));
-    parts.push(...exprParts(inner, ctx));
+    const argGroups = splitTopLevel(inner);
+    parts.push(...exprParts(inner, ctx).map((p) => {
+      const index = argGroups.findIndex((g) => g.length === 1 && g[0].index === p.tokens[0]);
+      return index >= 0 ? { ...p, label: "Argument", term: `Argument ${index + 1} of console.${method.text}. ${p.term}` } : p;
+    }));
     if (semi) parts.push(terminatorPart(semi, "statement"));
     if (!open || !close || unclosed(item)) return { state: "incomplete", parts, quick: say`Still being written: close the parentheses with ${code(")", "delimiter")}.`, whole: say`An unfinished call.`, details: [] };
     const phrases = argPhrases(splitTopLevel(inner), ctx);
@@ -479,12 +580,36 @@ function conditional({ id, title, keywordTexts, needsCondition, quick, whole, th
         return { state: "recognized", parts, quick: say`${quick(h, ctx)} (Its body is a single statement without braces.)`, whole: whole(), details: [], coverageNote: true };
       }
       const closeItem = closeItemOf(item, ctx);
+      const blockDetail = closeItem ? say`Its block runs to the matching ${code("}", "delimiter")} on line ${closeItem.startLine}.` : say`The matching ${code("}", "delimiter")} has not been written yet.`;
+      // A single = at the top level of the condition: valid JavaScript, but
+      // it assigns. Usually === (or ==) was meant.
+      let depth = 0;
+      const eqIndex = h.inner.findIndex((t) => {
+        if (t.type === "punctuation" && "([{".includes(t.text)) depth += 1;
+        else if (t.type === "punctuation" && ")]}".includes(t.text)) depth -= 1;
+        return depth === 0 && t.type === "operator" && t.text === "=";
+      });
+      if (needsCondition && eqIndex > 0 && eqIndex < h.inner.length - 1) {
+        const target = code(compactText(h.inner.slice(0, eqIndex), ctx.source), "identifier", h.inner[0].index);
+        const value = code(compactText(h.inner.slice(eqIndex + 1), ctx.source), null, h.inner[eqIndex + 1].index);
+        return {
+          state: "malformed",
+          parts,
+          quick: say`This condition stores ${value} in ${target} instead of comparing them: ${code("=", "operator")} assigns. To compare, write ${code("===", "operator")} (or ${code("==", "operator")}).`,
+          whole: whole(),
+          details: [
+            say`JavaScript allows this: the assignment happens, then the stored value is used as the condition. ${term("Falsy")} values such as ${code("0", "literal")}, ${code('""', "literal")}, ${code("null", "literal")}, ${code("undefined", "literal")}, ${code("NaN", "literal")} and ${code("false", "literal")} count as false; everything else counts as true.`,
+            blockDetail,
+          ],
+          block: { title },
+        };
+      }
       return {
         state: "recognized",
         parts,
         quick: quick(h, ctx),
         whole: whole(),
-        details: [closeItem ? say`Its block runs to the matching ${code("}", "delimiter")} on line ${closeItem.startLine}.` : say`The matching ${code("}", "delimiter")} has not been written yet.`],
+        details: [blockDetail],
         block: { title },
       };
     },
@@ -678,7 +803,13 @@ const functionDeclaration = {
       part(fnTok, { role: "keyword", label: "Keyword", term: "Keyword function: declares a function" }),
       name && part(name, { role: "identifier", label: "Function name", term: `Identifier naming the function ${name?.text}` }),
       open && part([open, close].filter(Boolean), { role: "delimiter", label: "Parameter list", term: params.length ? "Parentheses holding the parameters" : "Empty parentheses: no parameters" }),
-      ...params.map((p) => part(p, { role: "identifier", label: "Parameter", term: `Parameter ${p.text}: receives a value (an argument) when the function is called` })),
+      ...params.map((p) => part(p, { role: "identifier", label: "Parameter", term: `Parameter ${p.text}: receives a value (an argument) when the function is called, or undefined if none is given` })),
+      ...groups.filter((g) => g.length > 2 && g[0].type === "identifier" && g[1].text === "=").flatMap((g) => [
+        part(g[1], { role: "operator", label: "Default", term: `Gives ${g[0].text} a default value, used when the call gives no argument (or undefined) for it` }),
+        ...exprParts(g.slice(2), ctx),
+      ]),
+      ...groups.filter((g) => g[0]?.text === "..." && g[1]?.type === "identifier").map((g) => part([g[0], g[1]], { role: "identifier", label: "Rest parameter", term: `...${g[1].text} collects any further arguments into an array` })),
+      ...splitTopLevel(paramTokens).length > 1 ? paramTokens.filter((t) => t.text === "," && t.type === "punctuation").map((t) => part(t, { role: "delimiter", label: "Separator", term: "Comma separating parameters" })) : [],
       brace && part(brace, { role: "delimiter", label: "Body starts", term: "Opening brace: the function body starts here" }),
     ];
     if (!name || !close || item.kind !== "header") {
@@ -694,6 +825,7 @@ const functionDeclaration = {
       details: [
         say`Declaring a function does not run it; ${code(`${name.text}(${params.map(() => "…").join(", ")})`, "identifier")} calls it. JavaScript parameters have no types.`,
         closeItem ? say`The body ends at the ${code("}", "delimiter")} on line ${closeItem.startLine}.` : say`The matching ${code("}", "delimiter")} has not been written yet.`,
+        ...(closeItem && !returnsValue(ctx, item) && !ctx.sig(item).some((t) => t.text === "*") ? [say`It has no ${code("return", "keyword")} with a value, so a call to it gives back ${code("undefined", "literal")}.`] : []),
       ],
       block: { title: `function ${name.text}` },
     };
@@ -718,6 +850,16 @@ const returnStatement = {
     if (!ret) return null;
     const value = c.rest();
     const fn = enclosingFunction(item, ctx);
+    const inFunction = fn || scopeModel(ctx).ancestors(item).some((id) => scopeModel(ctx).isFunctionHeader(ctx.items[id]));
+    if (!inFunction) {
+      return {
+        state: "malformed",
+        parts: [part(ret, { role: "keyword", label: "Keyword", term: "Keyword return: ends a function and hands back a value" }), ...exprParts(value, ctx), semi && terminatorPart(semi, "return statement")],
+        quick: say`${code("return", "keyword")} belongs inside a function. In an ordinary script, a ${code("return", "keyword")} outside a function is a syntax error.`,
+        whole: say`A ${term("return statement")} outside a function.`,
+        details: [say`Move it inside a function body, between its braces.`],
+      };
+    }
     const short = value.length ? shorten(textOf(value, ctx.source)) : null;
     return {
       state: "recognized",
@@ -741,7 +883,13 @@ const callStatement = {
   conceptId: "functions.call",
   title: "Function call",
   kinds: ["statement"],
-  coverage: { supported: ["greet();", "greet(\"Sam\");", "items.push(4);"], limitations: ["Method chains are explained briefly."] },
+  coverage: {
+    supported: ["greet();", "greet(\"Sam\");", "add(1, 2);", "show(\"x\", add(a, 2));", "items.push(4);"],
+    limitations: [
+      "Method chains are explained briefly.",
+      "Arguments are paired with parameters only for a function declaration that is certain (declared once, never reassigned) with plain, default or rest parameters, and no ... spread in the call.",
+    ],
+  },
   match(item, ctx) {
     const { body, semi } = splitSemicolon(ctx.sig(item));
     const c = new Cursor(body);
@@ -757,32 +905,56 @@ const callStatement = {
     if (!c.atEnd()) return null;
     const callee = nameTokens[nameTokens.length - 1];
     const isMethod = nameTokens.length > 1;
-    const fn = !isMethod ? ctx.lookupFunction(callee.text) : null;
     const groups = splitTopLevel(args);
-    const parts = [
-      ...exprParts(nameTokens, ctx),
-      part([open, close].filter(Boolean), { role: "delimiter", label: "Arguments", term: "Parentheses holding the arguments" }),
-      ...exprParts(args, ctx),
-      semi && terminatorPart(semi, "call statement"),
-    ];
-    if (!close || unclosed(item)) return { state: "incomplete", parts, quick: say`Close the call with ${code(")", "delimiter")}.`, whole: say`An unfinished call.`, details: [] };
+    const parts = [...exprParts([...nameTokens, open, ...args, close].filter(Boolean), ctx), semi && terminatorPart(semi, "call statement")];
+    if (!close || unclosed(item)) return { state: "incomplete", parts, quick: say`Still being written: close the call with ${code(")", "delimiter")}.`, whole: say`An unfinished call.`, details: [] };
     const target = isMethod ? say`${code(callee.text, "identifier", callee.index)} on ${refTokens(nameTokens.slice(0, -2), "identifier", ctx.source)}` : ref(callee, "identifier");
-    const details = [fn ? say`${ref(callee, "identifier")} is declared on line ${fn.line}.` : isMethod ? say`A ${term("method")} is a function that belongs to an object.` : say`ISeeCode can't see a declaration of ${ref(callee, "identifier")} in this code.`];
+    const argText = (g) => code(compactText(g, ctx.source), g.length === 1 && g[0].type === "identifier" ? "identifier" : g.length === 1 ? "literal" : null, g[0].index);
+    const info = isMethod ? null : callInfo(callee, groups, ctx);
+    const details = [];
+    if (isMethod) {
+      details.push(say`A ${term("method")} is a function that belongs to an object.`);
+    } else if (info.fn && info.certain) {
+      details.push(info.pairs.length
+        ? say`${ref(callee, "identifier")} is declared on line ${info.fn.line}. Each ${term("argument")} gives a value to a ${term("parameter")}: ${list(info.pairs.map(({ group, param }) => say`${argText(group)} → ${code(param, "identifier")}`))}.`
+        : say`${ref(callee, "identifier")} is declared on line ${info.fn.line}.`);
+      if (info.missing.length) details.push(say`No argument is given for ${list(info.missing.map((n) => code(n, "identifier")))}, so ${info.missing.length === 1 ? "that parameter is" : "those parameters are"} ${code("undefined", "literal")} inside the function. JavaScript allows this.`);
+      if (info.defaults?.length) details.push(say`${list(info.defaults.map((n) => code(n, "identifier")))} ${info.defaults.length === 1 ? "uses its" : "use their"} ${term("default value")}.`);
+      if (info.extra.length) details.push(say`${list(info.extra.map(argText))} ${info.extra.length === 1 ? "has" : "have"} no matching parameter. JavaScript allows extra arguments; the function's parameters just don't receive ${info.extra.length === 1 ? "it" : "them"}.`);
+      if (info.rest) details.push(say`The remaining arguments are collected into the rest parameter ${code(info.rest, "identifier")} (an array).`);
+    } else if (info.fn) {
+      details.push(say`${ref(callee, "identifier")} is declared on line ${info.fn.line}, but ISeeCode doesn't pair the arguments here (the name is declared or assigned more than once, the parameters use destructuring, or the call uses ...).`);
+    } else if (info.resolution?.status === "variable" || info.resolution?.status === "parameter") {
+      details.push(say`${ref(callee, "identifier")} holds a function value (line ${info.resolution.decl.line}), so ISeeCode doesn't check its parameters.`);
+    } else if (GLOBALS[callee.text]) {
+      details.push(say`${GLOBALS[callee.text]}.`);
+    } else {
+      details.push(say`ISeeCode can't see a declaration of ${ref(callee, "identifier")} in this code.`);
+    }
     const note = semicolonNote(semi);
     if (note) details.push(note);
     return {
       state: "recognized",
       parts,
-      quick: groups.length ? say`Calls ${target}, passing ${list(argPhrases(groups, ctx))}.` : say`Calls ${target}.`,
-      whole: say`A ${term("function call")} used as a statement.`,
+      quick: groups.length ? say`Calls ${target}, passing ${list(groups.map(argText))}.` : say`Calls ${target}.`,
+      whole: say`A ${term("function call")} used as a statement: the function's body runs, then the next statement.`,
       details,
     };
   },
-  theory: [say`Calling a function runs its body with the given ${term("arguments")}.`],
-  example: { code: "function greet(name) {\n  console.log(\"Hi \" + name);\n}\ngreet(\"Sam\");", note: "\"Sam\" is the argument." },
-  commonMistakes: [{ mistake: say`Forgetting the parentheses.`, hint: say`${code("greet", "identifier")} alone only names the function.` }],
+  theory: [
+    say`Calling a function runs its body. The values in parentheses are ${term("arguments")}; the names in the declaration are its ${term("parameters")}.`,
+    say`Arguments fill parameters in order. A parameter with no argument is ${code("undefined", "literal")} unless it has a default; extra arguments are allowed.`,
+  ],
+  example: { code: "function greet(name, greeting = \"Hi\") {\n  return greeting + \", \" + name;\n}\ngreet(\"Sam\");", note: "\"Sam\" is the argument for name; greeting uses its default." },
+  commonMistakes: [
+    { mistake: say`Forgetting the parentheses.`, hint: say`${code("greet", "identifier")} alone only names the function.` },
+    { mistake: say`Leaving out an argument the function needs.`, hint: say`JavaScript won't stop you: the parameter is simply ${code("undefined", "literal")}, which can cause surprising results later.` },
+  ],
   lessonRefs: ["functions"],
-  verification: [{ source: "function greet() {\n}\ngreet();", item: 2, expect: { state: "recognized", quick: "Calls greet." } }],
+  verification: [
+    { source: "function greet() {\n}\ngreet();", item: 2, expect: { state: "recognized", quick: "Calls greet.", labels: { greet: "Function name" } } },
+    { source: "function add(a, b) {\n  return a + b;\n}\nadd(1);", item: 3, expect: { state: "recognized", quick: "Calls add, passing 1.", labels: { 1: "Argument" } } },
+  ],
 };
 
 const blockClose = {
@@ -825,6 +997,47 @@ const FOREIGN_SIGNS = [
   { pattern: /^\s*(int|double|float|bool|string|char)\s+\w+\s*(=|;)/, hint: "C++ or C#" },
 ];
 
+// The first name in a statement that is read before its let/const
+// declaration in the same block (temporal dead zone), or null. Declaration
+// names, parameters, property names and object keys are not reads.
+function temporalDeadZoneUse(item, ctx) {
+  const m = scopeModel(ctx);
+  const sig = ctx.sig(item);
+  for (let i = 0; i < sig.length; i += 1) {
+    const t = sig[i];
+    if (t.type !== "identifier") continue;
+    if (i > 0 && (sig[i - 1].text === "." || sig[i - 1].text === "?.")) continue;
+    if (sig[i + 1]?.text === ":" && (sig[i - 1]?.text === "{" || sig[i - 1]?.text === ",")) continue;
+    if (m.decls.some((d) => d.token === t)) continue;
+    const r = resolveName(ctx, t.text, item, t.start);
+    if (r.status === "tdz") return { token: t, decl: r.decl };
+  }
+  return null;
+}
+
+function withTemporalDeadZoneCheck(entry) {
+  return {
+    ...entry,
+    match(item, ctx) {
+      const result = entry.match(item, ctx);
+      if (!result || result.state !== "recognized") return result;
+      const use = temporalDeadZoneUse(item, ctx);
+      if (!use) return result;
+      return {
+        ...result,
+        state: "malformed",
+        quick: use.decl.item === item.id
+          ? say`${ref(use.token, "identifier")} is still being declared on this line, so reading it inside its own starting value is an error (${term("ReferenceError")}).`
+          : say`${ref(use.token, "identifier")} is declared with ${code(use.decl.kind, "keyword")} later in this block (line ${use.decl.line}). Using it before that line runs is an error (${term("ReferenceError")}).`,
+        details: [
+          say`A ${code("let", "keyword")} or ${code("const", "keyword")} name exists from the start of its block, but it can't be used until its declaration has run. This period is called the ${term("temporal dead zone")}. Move the declaration above this line.`,
+          ...(result.details || []),
+        ],
+      };
+    },
+  };
+}
+
 export const javascriptCatalogue = {
   version: CATALOGUE_VERSION,
   entries: [
@@ -842,7 +1055,7 @@ export const javascriptCatalogue = {
     assignment,
     callStatement,
     blockClose,
-  ],
+  ].map((entry) => ([comment, functionDeclaration, blockClose].includes(entry) ? entry : withTemporalDeadZoneCheck(entry))),
   foreignHint(item, ctx) {
     const text = ctx.text(item);
     const sign = FOREIGN_SIGNS.find((s) => s.pattern.test(text));

@@ -182,9 +182,12 @@ test("other languages keep their own call labels (C++ changes don't leak)", () =
   const py = analyzeSource({ languageId: "python", source: "def f(n):\n    return n\nx = f(2)" });
   assert.deepEqual(py.results[2].parts.map((p) => p.label), ["Name", "Assignment", "Function name", "Arguments", "Argument"]);
   assert.doesNotMatch(py.results[2].parts[2].term, /declared/, "Python wording, not C++'s");
-  const js = analyzeSource({ languageId: "javascript", source: "function f(n) {\n  return n;\n}\nlet x = f(2);" });
-  assert.ok(js.results[3].parts.some((p) => p.label === "Call parentheses"));
-  assert.ok(!js.results[3].parts.some((p) => p.label === "Argument"));
+  // JavaScript labels calls itself (Stage 5C): routed to its own catalogue,
+  // and it never applies C++'s argument-count check.
+  const js = analyzeSource({ languageId: "javascript", source: "function f(n) {\n  return n;\n}\nlet x = f(2);\nf();" });
+  assert.equal(js.results[3].entryId, "javascript.declaration");
+  assert.ok(js.results[3].parts.some((p) => p.label === "Argument"));
+  assert.equal(js.results[4].state, "recognized", "a missing argument is not an error in JavaScript");
   const cs = analyzeSource({ languageId: "csharp", source: "static int F(int n) {\n    return n;\n}\nint x = F(2);" });
   assert.ok(cs.results[3].parts.some((p) => p.label === "Call parentheses"));
   assert.ok(!cs.results[1].parts.some((p) => p.label === "Parameter"), "C# parameter uses are unchanged in this stage");

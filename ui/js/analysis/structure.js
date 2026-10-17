@@ -74,6 +74,8 @@ function isExpressionBrace(prev, current, tokens, languageId) {
   if (prev.type === "operator" && ["?", ":", "+=", "||", "&&", "??"].includes(prev.text)) return true;
   if (prev.type === "punctuation" && ["(", ",", "[", "{"].includes(prev.text)) return true;
   if (prev.type === "keyword" && ["return", "new", "yield"].includes(prev.text)) return true;
+  // JavaScript destructuring: const { a, b } = obj; is a pattern, not a block.
+  if (languageId === "javascript" && prev.type === "keyword" && ["let", "const", "var"].includes(prev.text)) return true;
   if (prev.type === "identifier" || (prev.type === "punctuation" && prev.text === "]")) {
     const words = current.map((index) => tokens[index].text);
     if (words.some((word) => BLOCK_DECLARATION_WORDS.has(word))) return false;

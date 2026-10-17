@@ -212,9 +212,12 @@ test("unfinished code says what is missing", () => {
   }
 });
 
-test("JavaScript and C# are unchanged by the Python work", () => {
+test("JavaScript and C# are not routed through Python rules", () => {
+  // JavaScript labels calls itself (Stage 5C), without Python's wording.
   const js = analyzeSource({ languageId: "javascript", source: "function f(n) {\n  return n;\n}\nf(2);" });
-  assert.deepEqual(js.results[3].parts.map((p) => p.label), ["Identifier", "Arguments", "Literal", "Terminator"]);
+  assert.equal(js.results[3].entryId, "javascript.call");
+  assert.deepEqual(js.results[3].parts.map((p) => p.label), ["Function name", "Arguments", "Argument", "Terminator"]);
+  assert.doesNotMatch(js.results[3].parts[0].term, /defined on line/, "JavaScript wording, not Python's");
   const cs = analyzeSource({ languageId: "csharp", source: "static int F(int n) {\n    return n;\n}\nint x = F(2);" });
   assert.ok(cs.results[3].parts.some((p) => p.label === "Call parentheses"));
   assert.ok(!cs.results[1].parts.some((p) => p.label === "Parameter"));

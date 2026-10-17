@@ -63,6 +63,7 @@ a deployment or owner sign-off. Partial progress is noted under unticked boxes.
 - [ ] TERM-07: Arrows/labels survive font resizing, wrapping, zoom and phone layout.
   *Partial (Stage 6A):* verified in Chromium for root font scaling, long labels, phone width (360 px) and resizing; labels switch to stacked cards with non-crossing leader lines when they would wrap. Real browser zoom and other browsers are not verified.
   *Stage 6B:* range brackets and braces re-anchor on resize, phone width and both themes (Chromium); same limits.
+  *Stage 6B.1:* long code wraps inside the figure instead of scrolling, and very narrow code falls back to a list without arrows (tested with wide code and 26 px text, Chromium). Real browser zoom and other browsers are still not verified.
 - [ ] TERM-08: Screen-reader/linear reading presents equivalent component mappings.
   *Partial (Stage 6A):* the labels are an ordered list of buttons (number, code text, label) in reading order, the arrows are hidden from assistive technology, and theory follows in the same order. Not checked with a real screen reader.
   *Stage 6B:* range labels carry a short code text (`{ … }`) and the theory names the range; the full range is in the code above. Not checked with a real screen reader.

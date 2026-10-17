@@ -57,6 +57,9 @@ export const cppLessons = {
         say`${term("Line")}: how the text is laid out. ${term("Expression")}: produces a value (${code("price * 3", "identifier")}). ${term("Statement")}: does something or controls what runs (${code("int total = price * 3;", "type")}). ${term("Block")}: ${code("{ }", "delimiter")} around statements, and itself one statement.`,
         say`They nest: an expression sits inside a statement, a statement inside a block, and a block inside a larger statement such as ${code("if", "keyword")}.`,
       ] },
+      { heading: "Examples and complete programs", body: [
+        say`The figures are ${term("fragments")}. In a complete program these statements go inside a function such as ${code("main", "identifier")}; an ${code("if", "keyword")} statement or an assignment can't stand at file level. ${term("Try it")} loads a complete program.`,
+      ] },
       { heading: "Where semicolons go", body: [
         say`Declaration and expression statements end with ${code(";", "delimiter")}. A block ends with ${code("}", "delimiter")} and needs no semicolon after it. Watch out for ${code("if (score > 10);", "keyword")}: that ${code(";", "delimiter")} is an empty statement, which becomes the whole body of the ${code("if", "keyword")}, so the block after it is no longer controlled by the condition.`,
       ] },
@@ -134,9 +137,10 @@ export const cppLessons = {
     ],
     sections: [
       { heading: "Three levels of description", body: [say`${code("45", "literal")} is a literal. Here it is also the whole initializer expression. The entire line is a declaration. They share text but describe different levels.`] },
+      { heading: "Examples and complete programs", body: [say`The examples above are ${term("fragments")}: statements shown on their own so each part is easy to see. In a complete C++ program, statements like ${code("age = 46;", "identifier")} must be inside a function such as ${code("main", "identifier")}; at file level only declarations are allowed. ${term("Try it")} loads a complete program with the statements inside ${code("main", "identifier")}.`] },
       { heading: "Common types", body: [say`${code("int", "type")} whole numbers, ${code("double", "type")} decimals, ${code("char", "type")} one character, ${code("bool", "type")} true/false, ${code("std::string", "type")} text (from ${code("<string>", "literal")}).`] },
     ],
-    tryCode: "int age = 45;\nage = 46;\ndouble height = 1.75;",
+    tryCode: "int main() {\n    int age = 45;\n    age = 46;\n    double height = 1.75;\n    return 0;\n}",
   },
 
   assignment: {

@@ -454,6 +454,9 @@ function initApp() {
   });
 
   document.getElementById("downloadBtn").addEventListener("click", () => {
+    // Save a draft still waiting from earlier typing now, so that save can't
+    // fire after this note and clear it as if work had continued.
+    if (draftTimer) saveDraftNow();
     const { source, languageId } = store.getState();
     if (!source) {
       setEditorStatus("There is no code to download yet.");

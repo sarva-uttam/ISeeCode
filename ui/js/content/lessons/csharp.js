@@ -63,7 +63,7 @@ export const csharpLessons = {
         say`Declaration and expression statements end with ${code(";", "delimiter")}. A block ends with ${code("}", "delimiter")} and needs no semicolon after it.`,
       ] },
     ],
-    tryCode: "int price = 4;\nint total = price * 3\n    + 10;\nint score = 12;\nint level = 1;\nif (score > 10)\n{\n    level = 2;\n    score = 0;\n}\nConsole.WriteLine(level);",
+    tryCode: "using System;\n\nint price = 4;\nint total = price * 3\n    + 10;\nint score = 12;\nint level = 1;\nif (score > 10)\n{\n    level = 2;\n    score = 0;\n}\nConsole.WriteLine(level);",
   },
 
   "parts-of-code": {

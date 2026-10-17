@@ -9,6 +9,21 @@ async function noHorizontalScroll(page) {
 // Lines wide and numerous enough to need scrolling in every region.
 const LONG_CODE = Array.from({ length: 60 }, (_, i) => `int a_really_long_variable_name_number_${i} = ${i} * 2; // a long trailing comment that makes this line much wider than the editor`).join("\n");
 
+// Long code arrives the way a learner brings it in: one real paste. (Playwright's
+// fill() and insertText() split multi-line text into one input event per line,
+// 119 here, and each one repaints the editor; under a fully parallel run that
+// setup alone could exceed the test timeout. See IMPLEMENTATION-STATUS, 6B.1.)
+test.use({ permissions: ["clipboard-read", "clipboard-write"] });
+
+async function pasteCode(page, text) {
+  await page.evaluate((t) => navigator.clipboard.writeText(t), text);
+  await page.locator("#codeInput").click();
+  // Replace whatever is there, as fill() did.
+  await page.keyboard.press("ControlOrMeta+A");
+  await page.keyboard.press("ControlOrMeta+V");
+  await expect(page.locator("#codeInput")).toHaveValue(text);
+}
+
 async function box(page, selector) {
   return page.locator(selector).evaluate((el) => {
     const r = el.getBoundingClientRect();
@@ -35,7 +50,7 @@ test.describe("layout", () => {
     test(`${size.width}×${size.height}: header, editor, explanation and output are all on screen and usable`, async ({ page }) => {
       await page.setViewportSize(size);
       await freshPage(page);
-      await page.locator("#codeInput").fill(LONG_CODE);
+      await pasteCode(page, LONG_CODE);
       await expect(liveMeaning(page)).toBeVisible();
 
       for (const mode of ["live", "detailed"]) {
@@ -71,7 +86,9 @@ test.describe("layout", () => {
       expect(editorScroll).toEqual([true, true]);
       const detail = page.locator("#detailView");
       expect(await detail.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
-      await detail.evaluate((el) => { el.scrollTop = el.scrollHeight; });
+      // Jump, don't animate: with motion allowed the panel scrolls smoothly,
+      // and asserting during that animation timed out under a parallel run.
+      await detail.evaluate((el) => el.scrollTo({ top: el.scrollHeight, behavior: "instant" }));
       await expect(page.locator(".walk-item").last()).toBeInViewport();
       // Walkthrough cards stay inside the panel even with very wide lines.
       const panel = await box(page, ".learning-panel");
@@ -83,7 +100,7 @@ test.describe("layout", () => {
   test("overlay, caret and line numbers stay aligned in the resized editor", async ({ page }) => {
     await page.setViewportSize({ width: 1366, height: 768 });
     await freshPage(page);
-    await page.locator("#codeInput").fill(LONG_CODE);
+    await pasteCode(page, LONG_CODE);
     await page.locator("#codeInput").evaluate((el) => { el.scrollTop = 400; el.scrollLeft = 120; el.dispatchEvent(new Event("scroll")); });
     const m = await page.evaluate(() => {
       const ta = document.getElementById("codeInput");
@@ -105,7 +122,7 @@ test.describe("layout", () => {
       await expect(liveMeaning(page)).toContainText("a_really_long_name_for_a_variable_that_keeps_going");
       await expect(page.locator("#liveView .component")).not.toHaveCount(0);
       await noHorizontalScroll(page);
-      await page.locator("#codeInput").fill(LONG_CODE);
+      await pasteCode(page, LONG_CODE);
       await page.getByRole("button", { name: "Explain", exact: true }).click();
       await expect(page.locator(".walk-item").first()).toBeVisible();
       await noHorizontalScroll(page);

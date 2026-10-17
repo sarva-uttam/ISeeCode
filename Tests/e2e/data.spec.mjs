@@ -268,6 +268,24 @@ test.describe("download", () => {
     });
   }
 
+  // Stage 6B.1: a draft save still pending from typing used to fire after the
+  // download and clear its note (seen as an intermittent full-suite failure).
+  test("downloading right after typing keeps the download note when the pending draft save fires", async ({ page }) => {
+    await page.clock.install();
+    await freshPage(page);
+    await page.locator("#codeInput").click();
+    await page.keyboard.insertText("int a = 1;");
+    const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download code" }).click()]);
+    expect(readFileSync(await download.path(), "utf8")).toBe("int a = 1;");
+    await page.clock.runFor(2000);
+    await expect(page.locator("#editorStatus")).toContainText("not saved work or settings");
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem("iseecode.draft.v2") || "null")?.source)).toBe("int a = 1;");
+    // Typing again retires the note once that change is saved.
+    await page.keyboard.insertText(" ");
+    await page.clock.runFor(1000);
+    await expect(page.locator("#editorStatus")).toHaveText("");
+  });
+
   test("an empty editor downloads nothing and says why", async ({ page }) => {
     await freshPage(page);
     let downloads = 0;

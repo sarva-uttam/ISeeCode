@@ -136,6 +136,28 @@ verified as annotated lessons.
   an error); the block is one statement; examples go in `Main` or top-level
   statements, both valid. Try it uses top-level statements.
 
+### Examples and Try it (Stage 6B.1)
+
+Figures show short fragments. Try it loads a complete example: C++ inside
+`int main()`; C# as top-level statements (with `using System;` where it uses
+`Console`); Python and JavaScript as scripts. The variables and structure Try
+it code is checked by `g++`, Python's parser and `node --check` in
+`Tests/unit/lesson-examples.test.mjs` (each skipped, never passed, when the
+tool is missing). No C# compiler was available, so the C# examples are
+checked only by reading them against Microsoft's documentation.
+
+### Figure layout limits
+
+- Long lines wrap inside the figure with a hanging indent, line numbers and
+  a note. Very narrow code (under 14 characters, e.g. a phone with very large
+  text) uses the list arrangement: no arrows or markers; numbered labels and
+  theory still select and highlight the code.
+- Stacked leader lines can cross at right angles when the reading order of
+  the labels differs from the left-to-right order of their targets (for
+  example Python's block figure, where "After the block" is last but leftmost).
+  They never overlap each other or cross a label.
+- Arrows to tokens on an earlier line pass between the rows of later lines.
+
 Not covered: labelled, jump, `switch` and loop statements; expression
 evaluation order; Python's `:=`; C++ preprocessor line rules beyond a mention.
 

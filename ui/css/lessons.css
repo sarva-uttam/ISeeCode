@@ -88,8 +88,86 @@
   border-radius: var(--radius-sm);
   font-size: clamp(1.05rem, 2.6vw, 1.5rem);
   line-height: 1.7;
-  overflow-x: auto;
-  white-space: pre;
+  /* Long lines wrap (see lessonFigure.js) so every arrow target stays in
+     view. */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Reserved only when the code would otherwise reach the braces' or the
+   leader-line lanes' space (lessonFigure.js decides). */
+.lesson-stage.is-reserved .lesson-code {
+  padding-right: calc(1.25rem + var(--mark-gutter, 0px));
+}
+
+/* A wrapped part hangs two characters in from its line's own text, but
+   never more than a quarter of the width, so deep indents can't squeeze it. */
+.lesson-code .code-line {
+  --hang: min(calc((var(--indent, 0) + 2) * 1ch), 25%);
+  display: block;
+  padding-left: var(--hang);
+  text-indent: calc(-1 * var(--hang));
+}
+
+/* When something wraps, number the source lines so a wrapped row is not
+   mistaken for a new line, and say so in words. */
+.lesson-figure.is-wrapped .lesson-code {
+  padding-left: 3ch;
+}
+
+.lesson-figure.is-wrapped .code-line {
+  position: relative;
+}
+
+.lesson-figure.is-wrapped .code-line::before {
+  content: attr(data-line);
+  position: absolute;
+  left: -3ch;
+  width: 2.6ch;
+  text-align: right;
+  text-indent: 0;
+  color: var(--muted);
+  font-size: 0.75em;
+}
+
+/* List fallback (very narrow code): no arrows or markers, so no gutters. */
+/* (The list arrangement is always also stacked; the extra class keeps these
+   rules ahead of the stacked ones.) */
+.lesson-stage.is-stacked.is-list.is-reserved .lesson-code {
+  padding-right: 1.25rem;
+}
+
+.lesson-stage.is-stacked.is-list .lesson-labels {
+  margin-top: 0.75rem;
+  padding-right: 0;
+}
+
+.lesson-stage.is-list .lesson-arrows {
+  display: none;
+}
+
+.list-note {
+  display: none;
+  margin: 0.5rem 0 0;
+}
+
+.lesson-stage.is-list + .list-note {
+  display: block;
+}
+
+.wrap-note {
+  display: none;
+  margin: 0.5rem 0 0;
+}
+
+.lesson-figure.is-wrapped .wrap-note {
+  display: block;
+}
+
+/* Stacked: also keep the code clear of the leader-line lanes, so the label
+   column can reach every target. */
+.lesson-stage.is-stacked.is-reserved .lesson-code {
+  padding-right: calc(1.25rem + var(--lane-gutter, 3.5rem) + var(--mark-gutter, 0px));
 }
 
 .lesson-code .tok.is-annotated {
@@ -122,7 +200,7 @@
   display: grid;
   grid-template-columns: minmax(0, 30rem);
   margin-top: 4rem;
-  padding-right: 3.5rem;
+  padding-right: var(--lane-gutter, 3.5rem);
 }
 
 .lesson-stage.is-stacked .lesson-label {

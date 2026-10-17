@@ -19,6 +19,19 @@
 // structures get deeper brackets or outer braces, and each brace has its
 // own column so no arrow runs along another brace.
 //
+// Long lines wrap inside the figure instead of scrolling, so every arrow
+// target stays visible. A wrapped part is indented under its own line, and
+// line numbers plus a short note appear, so a wrapped row is never mistaken
+// for a new line. When the code would reach into the space needed for range
+// braces or (stacked) the leader-line lanes, that space is reserved and the
+// code wraps narrower; the label column then widens to reach the furthest
+// target, so every leader line runs right to left and the lanes never cross.
+//
+// If even that leaves the code narrower than MIN_CODE_CHARS characters (a
+// phone with very large text), the figure falls back to a list: no arrows
+// or markers, the code at full width, and the numbered labels and theory,
+// which still highlight the code when selected.
+//
 // The SVG is decorative (aria-hidden). The labels are buttons in reading
 // order and each names its code text, so the same mapping is available
 // without arrows or colour. Code tokens and theory items can also be
@@ -29,7 +42,24 @@ import { resolveAnnotations } from "../content/lessons/resolve.js";
 import { h, renderCode, renderSegments } from "./render.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
+const MIN_CODE_CHARS = 14;
 let figureCount = 0;
+
+// One block per source line, carrying its indentation so a wrapped part can
+// hang under the line's own text. Each line keeps its newline, so the code's
+// text is exactly the example's source.
+function renderLines(analysis) {
+  const fragment = document.createDocumentFragment();
+  const lines = analysis.source.split("\n");
+  let start = 0;
+  lines.forEach((text, index) => {
+    const line = h("span", { class: "code-line", dataset: { line: String(index + 1) }, style: `--indent: ${text.match(/^[ \t]*/)[0].length}` }, renderCode(analysis, start, start + text.length));
+    if (index < lines.length - 1) line.append("\n");
+    fragment.append(line);
+    start += text.length + 1;
+  });
+  return fragment;
+}
 
 function svg(tag, attrs) {
   const el = document.createElementNS(SVG_NS, tag);
@@ -43,7 +73,7 @@ export function createLessonFigure({ languageId, example, onSelect }) {
   const id = `fig${(figureCount += 1)}`;
   let selected = -1;
 
-  const codeEl = h("code", {}, renderCode(analysis, 0, analysis.source.length));
+  const codeEl = h("code", {}, renderLines(analysis));
   const pre = h("pre", { class: "lesson-code", "aria-label": `${analysis.languageLabel} example` }, codeEl);
   const arrows = svg("svg", { class: "lesson-arrows", "aria-hidden": "true", focusable: "false" });
   const defs = svg("defs", {});
@@ -114,13 +144,19 @@ export function createLessonFigure({ languageId, example, onSelect }) {
     if (index !== selected) select(index, { scroll: false });
   });
 
-  const stage = h("div", { class: "lesson-stage" }, pre, labels, arrows);
+  // Room (when stacked) for one leader-line lane per note, in pixels so
+  // large text doesn't squeeze the code. The brace gutter is set in layout().
+  const stage = h("div", { class: "lesson-stage", style: `--lane-gutter: ${Math.min(56, 12 + notes.length * 9)}px` }, pre, labels, arrows);
+  const listNote = h("p", { class: "list-note muted small", text: "The arrows are hidden at this size. Select a numbered label to highlight its part of the code." });
+  const wrapNote = h("p", { class: "wrap-note muted small", text: "Long lines are wrapped to fit. Each numbered line continues on the indented rows below it until the next number." });
   const figure = h(
     "figure",
     { class: "lesson-figure", dataset: { language: languageId } },
     example.heading ? h("h4", { class: "figure-heading", text: example.heading }) : null,
     example.intro ? h("p", { class: "figure-intro" }, renderSegments(example.intro)) : null,
     stage,
+    listNote,
+    wrapNote,
     example.caption ? h("figcaption", {}, renderSegments(example.caption)) : null,
     h("h5", { class: "theory-title", text: example.theoryTitle || "What each part is" }),
     theory
@@ -167,13 +203,18 @@ export function createLessonFigure({ languageId, example, onSelect }) {
     return [...rows.values()].sort((a, b) => a.top - b.top).map((r) => ({ left: r.left - box.left, right: r.right - box.left, top: r.top - box.top, bottom: r.bottom - box.top }));
   }
 
+  // A range note's marker: a brace beside its lines, or a bracket under it.
+  function kind(note, box) {
+    if (!note.span) return null;
+    return note.span === "lines" || lineRects(note, box).length > 1 ? "lines" : "text";
+  }
+
   // Range markers for span notes. Returns the arrow target of each span note.
   function drawMarks(box) {
     const targets = new Map();
-    const kind = (note) => (note.span === "lines" || (note.span && lineRects(note, box).length > 1) ? "lines" : note.span ? "text" : null);
     const contains = (a, b) => a !== b && b.tokens.every((t) => a.tokens.includes(t)) && a.tokens.length > b.tokens.length;
-    const textNotes = notes.filter((n) => kind(n) === "text");
-    const lineNotes = notes.filter((n) => kind(n) === "lines");
+    const textNotes = notes.filter((n) => kind(n, box) === "text");
+    const lineNotes = notes.filter((n) => kind(n, box) === "lines");
     const mark = (note, d) => arrows.append(svg("path", { class: `span-mark role-${note.role}${notes.indexOf(note) === selected ? " is-selected" : ""}`, d, "data-index": String(notes.indexOf(note)) }));
     for (const note of textNotes) {
       const [r] = lineRects(note, box);
@@ -214,11 +255,51 @@ export function createLessonFigure({ languageId, example, onSelect }) {
     }));
   }
 
+  // Some source line takes more than one row. Checked with the line
+  // numbers' gutter as it currently is, so toggling it can't oscillate.
+  function codeWraps() {
+    const rowHeight = parseFloat(getComputedStyle(pre).lineHeight) || 0;
+    return [...codeEl.children].some((line) => line.getBoundingClientRect().height > rowHeight * 1.5);
+  }
+
+  // Width left for the code text once the gutters are reserved, in characters.
+  function codeChars() {
+    const style = getComputedStyle(pre);
+    const width = pre.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    return width / (parseFloat(style.fontSize) * 0.6);
+  }
+
+  // Would the code's right edge plus its braces run into the stage's right
+  // edge or, when stacked, past the furthest the label column can reach?
+  function needsReserve(stacked) {
+    const box = stage.getBoundingClientRect();
+    const style = getComputedStyle(stage);
+    const codeRight = Math.max(...[...codeEl.querySelectorAll("[data-token]")].filter((s) => s.textContent.trim()).map((s) => s.getBoundingClientRect().right)) - box.left;
+    // The outermost brace sits at codeRight + 14 + (count - 1) * 12 (drawMarks).
+    const braceCount = notes.filter((note) => kind(note, box) === "lines").length;
+    const furthest = codeRight + (braceCount ? 14 + (braceCount - 1) * 12 : 0);
+    stage.style.setProperty("--mark-gutter", `${braceCount ? 14 + braceCount * 12 : 0}px`);
+    const preRight = pre.getBoundingClientRect().right - box.left - 4;
+    const limit = stacked ? Math.min(preRight, box.width - (parseFloat(style.getPropertyValue("--lane-gutter")) || 0) - 6) : preRight;
+    return furthest > limit;
+  }
+
   function layout() {
     if (!stage.getBoundingClientRect().width) return;
+    labels.style.gridTemplateColumns = "";
+    stage.classList.remove("is-list", "is-reserved");
     const stacked = notes.length > 1 && wouldWrap();
     stage.classList.toggle("is-stacked", stacked);
+    if (needsReserve(stacked)) stage.classList.add("is-reserved");
+    if (stacked && stage.classList.contains("is-reserved") && codeChars() < MIN_CODE_CHARS) {
+      stage.classList.add("is-list");
+      figure.dataset.arrangement = "list";
+      arrows.querySelectorAll(".arrow, .span-mark").forEach((a) => a.remove());
+      figure.classList.toggle("is-wrapped", codeWraps());
+      return;
+    }
     figure.dataset.arrangement = stacked ? "stacked" : "row";
+    figure.classList.toggle("is-wrapped", codeWraps());
     const box = stage.getBoundingClientRect();
     arrows.setAttribute("width", String(box.width));
     arrows.setAttribute("height", String(box.height));
@@ -226,7 +307,23 @@ export function createLessonFigure({ languageId, example, onSelect }) {
     arrows.querySelectorAll(".arrow, .span-mark").forEach((a) => a.remove());
     const spanTargets = drawMarks(box);
     const targets = notes.map((note) => spanTargets.get(note) || targetOf(note, box));
-    const buttons = [...labels.children].map((li) => li.firstElementChild.getBoundingClientRect());
+    let buttons = [...labels.children].map((li) => li.firstElementChild.getBoundingClientRect());
+
+    if (stacked) {
+      // Widen the label column to reach the furthest target (the reserved
+      // gutters keep it inside the stage), so no line has to run rightwards.
+      const furthest = Math.max(...targets.filter(Boolean).map((t) => t.x));
+      const right = Math.max(...buttons.map((b) => b.right)) - box.left;
+      if (furthest + 6 > right) {
+        // The code sits above the labels, so the targets don't move; only
+        // the labels and the stage height change.
+        labels.style.gridTemplateColumns = `minmax(0, ${Math.ceil(furthest + 6)}px)`;
+        const height = stage.getBoundingClientRect().height;
+        arrows.setAttribute("height", String(height));
+        arrows.setAttribute("viewBox", `0 0 ${box.width} ${height}`);
+        buttons = [...labels.children].map((li) => li.firstElementChild.getBoundingClientRect());
+      }
+    }
 
     if (!stacked) {
       // Curved arrow from the top-centre of each label to its token.

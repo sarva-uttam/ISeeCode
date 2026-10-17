@@ -5,8 +5,14 @@ owner's decisions on [EXECUTION-READINESS.md](EXECUTION-READINESS.md):
 JavaScript first, QuickJS compiled to WebAssembly, browser-local execution,
 a sandboxed frame containing a dedicated worker, vendored runtime files.
 Python stays deferred; C++ and C# stay explain-only; the invented teaching
-language is not offered. **Verified in Chromium (Chrome for Testing 153) on
-Linux only.**
+language is not offered.
+
+**Engines tested (Stage 7B.1, 18 October 2026, Linux, Playwright 1.64.1):**
+Chromium (Chrome for Testing 153) and Firefox 157. **WebKit was not tested**:
+Playwright's WebKit build could not start on this machine without about 40
+extra system libraries (GTK 4, GStreamer and others), which were not
+installed. Even when it runs, Playwright's WebKit on Linux is not Safari on
+macOS or iOS. **No real phones or tablets were tested.**
 
 ## What Run does
 
@@ -113,19 +119,42 @@ QuickJS (WebAssembly)  ← learner source runs only here
 
 | Limit | Value | Enforced by | Controls | Doesn't control |
 |---|---|---|---|---|
-| Execution deadline | 2 s | QuickJS interrupt handler (called regularly while guest code runs) | Ordinary programs: loops, recursion, getters in printed values | A single long native operation (for example a huge BigInt `toString`) can't be interrupted part-way and may overrun until the watchdog |
-| Frame watchdog | deadline + 1 s | Sandbox frame: `worker.terminate()` | Anything the interrupt can't stop | — |
-| Application watchdog | deadline + 3 s | Application: removes the whole frame | A frame that stops answering | — |
-| Engine memory | 32 MiB | Fixed maximum on the engine's `WebAssembly.Memory` (512 × 64 KiB pages), passed to QuickJS | Everything the engine allocates: guest objects, strings, typed arrays, engine stack and data | The browser's total memory for the tab, the worker's own JavaScript heap, compiled code |
+| Execution deadline (cooperative) | 2 s | QuickJS's interrupt handler, which QuickJS calls regularly *between* operations of guest code; the program stops with "time limit" | Ordinary programs: loops, recursion, getters in printed values | It can't stop a single long native operation part-way (for example converting a huge BigInt to text); that runs on until it finishes or the watchdog terminates it |
+| Frame watchdog (termination) | 3 s after the run starts (deadline + 1 s) | Sandbox frame: `worker.terminate()`, regardless of what the worker is doing | Anything the cooperative deadline can't stop | — |
+| Application watchdog (termination) | 5 s (deadline + 3 s) | Application: removes the whole frame (and so its worker) | A frame that stops answering | — |
+| Engine memory | 32 MiB | Fixed maximum on the engine's `WebAssembly.Memory` (512 × 64 KiB pages), passed to QuickJS. **Fails closed:** if the engine doesn't use that memory, loading fails and nothing runs | Everything the engine allocates: guest objects, strings, typed arrays, engine stack and data (each result reports the engine's memory size; tests check it stays within 32 MiB) | Not a cap on total browser memory: the tab, the worker's own JavaScript heap and compiled code use memory of their own |
 | Allocator limit | 32 MiB | QuickJS `setMemoryLimit` | An earlier "out of memory" for ordinary objects | Not a real boundary: its accounting undercounts and excludes typed-array storage (probe: 32 MiB limit, about 145 MiB used; typed arrays reached 2 GiB) |
 | Guest stack | 128 KiB | QuickJS `setMaxStackSize` | Runaway recursion (about 740 nested calls) | If the browser's own stack runs out first, the run is still reported as a stack limit and the worker is replaced |
-| Output | 64 KiB | Worker, before sending (UTF-8 bytes of stdout + stderr) | Output floods; the program is stopped and output is cut at exactly 64 KiB | — |
+| Output | 64 KiB | The guest console cuts each line to the budget + 1 character before it crosses to the worker; the worker counts UTF-8 bytes of stdout + stderr and sends at most 16,384 characters per message; the frame and application drop anything larger | Output floods, including one huge line: the program is stopped and output is cut at exactly 64 KiB; the worker never copies more than the budget from the engine | Formatting inside the engine (bounded by engine memory) |
 | Loading | 20 s | Application | Downloading, checking and starting the runtime | — |
 | Source | 100,000 characters | Application and frame | Oversized programs | — |
 
 After a memory limit, an internal error or a watchdog or Stop termination,
 the worker is replaced; the checked files are kept, so the next run only
 re-instantiates the engine.
+
+### Limits demonstrated per engine
+
+The same tests (`Tests/e2e/run.spec.mjs`, `Tests/e2e/run-limits.spec.mjs`,
+real vendored runtime) ran in each engine.
+
+| Check | Chromium 153 | Firefox 157 | WebKit |
+|---|---|---|---|
+| Runtime loading, load failures, tampered files, load timeout, `/ISeeCode-VI/` subpath | Passed | Passed | Not run |
+| Exact output of lesson programs; syntax and runtime errors | Passed | Passed | Not run |
+| Stop, restart, cancel while loading, rapid Run/Stop | Passed | Passed | Not run |
+| Infinite loop stopped at the 2 s cooperative deadline, page responsive | Passed | Passed | Not run |
+| Frame watchdog terminates an uninterruptible native operation | Passed | Passed | Not run |
+| Recursion stopped at the 128 KiB stack limit (three times in a row) | Passed | Passed | Not run |
+| Four allocation patterns stop at "out of memory"; engine memory reported ≤ 32 MiB | Passed | Passed | Not run |
+| 64 KiB output limit, including one huge line | Passed | Passed | Not run |
+| Learner code can't reach host capabilities; sandbox policy blocks network and storage | Passed | Passed | Not run |
+| Editing marks results stale; language change cancels | Passed | Passed | Not run |
+| Lifecycle: mixed runs, failures and cancellations leave one frame, at most one worker, no outstanding object URLs or listeners | Passed | Passed | Not run |
+
+The lifecycle check counts frames, workers, object URLs, port listeners and
+active runs. It does not measure browser memory, and memory returning to an
+exact baseline is not claimed.
 
 ### Evidence (Chromium, 17 October 2026)
 
@@ -146,6 +175,26 @@ re-instantiates the engine.
   output, missing and tampered files, load timeout and a `/ISeeCode-VI/`
   subpath.
 
+## Unsupported environments
+
+Run needs WebAssembly, Web Workers created inside a sandboxed frame,
+`MessageChannel`, `WebAssembly.Memory` with a maximum, and `crypto.subtle`
+(HTTPS or localhost). If any of these is missing, or the engine doesn't use
+the capped memory, loading fails closed: "Couldn't start the JavaScript
+runtime…", nothing runs, and Explain and lessons keep working. Browsers not
+tested (WebKit/Safari, mobile browsers, older versions) are not known to be
+unsupported, only unverified.
+
+## Security-review status
+
+- **No independent security review** has been done of ISeeCode's runner or
+  its configuration. The evidence is the author's own review and the tests
+  above.
+- quickjs-emscripten states that it "has not been audited".
+- The design is defence in depth (engine with no host functions, opaque
+  sandbox frame, network-blocking policy, watchdogs), not a guarantee.
+  Nothing here is a security or compliance certification.
+
 ## Dependencies and privacy
 
 See [ui/vendor/quickjs/README.md](../../ui/vendor/quickjs/README.md) for the
@@ -154,14 +203,37 @@ reproduction script (`scripts/vendor-quickjs.sh`). Runtime files are served
 from this site; there is no CDN, analytics, account or server. The Privacy,
 Terms (both still drafts), Help and About pages describe Run.
 
+## Stage 7B.1 review findings
+
+- **Memory configuration now fails closed**: the worker checks that the
+  engine uses the capped memory, otherwise loading fails.
+- **Out-of-memory classification**: when the error itself couldn't be built
+  (a bare value with the heap at its cap), the run was reported as a runtime
+  error; now reported as the memory limit. A deliberate `throw undefined`
+  with a normal heap stays a runtime error (tested).
+- **Output limit before the bridge**: the guest console now cuts each line to
+  the budget before it crosses to the worker, so the worker never copies a
+  huge string into its own heap.
+- **Stop straight after Run**: the cancel could arrive before the run was
+  sent, so the program started anyway and the whole sandbox was torn down
+  after 500 ms. A run cancelled before it is sent is no longer sent.
+- **Timers**: the cancel fallback timer is cleared when a run settles.
+- **Lifecycle diagnostics**: the frame reports live workers and outstanding
+  object URLs over the same validated port, for tests.
+- Crash classification was checked: only a browser stack overflow
+  (`RangeError` about the call stack) is reported as a stack limit; other
+  worker crashes are internal errors.
+
 ## Remaining limitations
 
-- Verified in **Chromium on Linux only**. Firefox, Safari and mobile
-  browsers are not verified; their stack depth in particular may differ.
+- Verified in **Chromium 153 and Firefox 157 on Linux** only. WebKit,
+  Safari (macOS, iOS), Android browsers and real devices are not verified;
+  stack depth in particular may differ by engine and device.
 - quickjs-emscripten states that it "has not been audited". The sandboxed
   frame and its policy are the second layer if the engine has a flaw.
-- One long native operation can run past the 2 s deadline until the
-  watchdog (about 3 s).
+- The 2 s deadline is cooperative. One long native operation can run past
+  it until the frame watchdog terminates the worker (about 3 s after the run
+  starts), or the application removes the frame (about 5 s).
 - The memory cap bounds the engine, not the browser: the page, worker and
   compiled WebAssembly use memory of their own.
 - QuickJS is not V8 or SpiderMonkey; formatting is ISeeCode's own, similar

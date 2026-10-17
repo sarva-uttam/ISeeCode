@@ -77,6 +77,9 @@ test.describe("Run JavaScript", () => {
     expect(runtime.output).toBe("first\n");
     const thrown = await run(page, 'throw new TypeError("custom");');
     expect(thrown.status).toMatch(/^TypeError on line 1, column \d+: custom$/);
+    // A bare thrown value with plenty of memory is a runtime error, not "out of memory".
+    const bare = await run(page, "throw undefined;");
+    expect(bare.state).toBe("runtime");
   });
 
   test("unsupported features are explained, not hidden", async ({ page }) => {
@@ -276,13 +279,15 @@ test.describe("Run JavaScript: loading", () => {
   });
 
   test("runs under a /ISeeCode-VI/ subpath, loading the runtime from that path", async ({ page }) => {
+    // The test server serves the site under /ISeeCode-VI/ too (like GitHub
+    // Pages); these are the browser's real requests, not rewritten ones.
     const vendor = [];
-    await page.route("**/ISeeCode-VI/**", (route) => {
-      const url = route.request().url();
-      if (url.includes("/ui/vendor/quickjs/")) vendor.push(new URL(url).pathname);
-      return route.continue({ url: url.replace("/ISeeCode-VI/", "/") });
+    page.on("request", (request) => {
+      const url = new URL(request.url());
+      if (url.pathname.includes("/ui/vendor/quickjs/")) vendor.push(url.pathname);
     });
     await page.goto("/ISeeCode-VI/");
+    expect(new URL(page.url()).pathname).toBe("/ISeeCode-VI/");
     await page.evaluate(() => localStorage.clear());
     await page.reload();
     await selectLanguage(page, "JavaScript");

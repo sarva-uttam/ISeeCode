@@ -29,7 +29,13 @@ export function workerMain(LIMITS, GUEST_CONSOLE) {
       const wasmModule = await WebAssembly.compile(wasm);
       memory = new WebAssembly.Memory({ initial: LIMITS.memoryInitialPages, maximum: LIMITS.memoryMaxPages });
       const emscriptenModule = { print: () => {}, printErr: (message) => { engineMessage = text(message, 300); } };
-      quickjs = await Q.newQuickJSWASMModuleFromVariant(Q.newVariant(Q.variant, { wasmModule, wasmMemory: memory, emscriptenModule }));
+      const engine = await Q.newQuickJSWASMModuleFromVariant(Q.newVariant(Q.variant, { wasmModule, wasmMemory: memory, emscriptenModule }));
+      // Fail closed: the engine must be using the memory with the fixed
+      // maximum, or there is no memory boundary at all.
+      if (typeof engine.getWasmMemory !== "function" || engine.getWasmMemory() !== memory) {
+        throw new Error("the engine's memory limit could not be applied");
+      }
+      quickjs = engine;
       send({ type: "loaded", ms: Math.round(performance.now() - started) });
     } catch (error) {
       send({ type: "load-failed", message: text(error && error.message ? error.message : error) });
@@ -98,8 +104,8 @@ export function workerMain(LIMITS, GUEST_CONSOLE) {
       vm = runtime.newContext();
       const emit = vm.newFunction("emit", (streamHandle, textHandle) => {
         const stream = vm.getNumber(streamHandle) === 2 ? "stderr" : "stdout";
-        // Bounded copy, still longer than the output budget, so an oversized
-        // single message is counted (and stops the program) rather than cut.
+        // The guest console already cut the line to the budget plus one
+        // character; the length check guards against anything else.
         const full = vm.getString(textHandle);
         write(stream, full.length > LIMITS.outputBytes + 1 ? full.slice(0, LIMITS.outputBytes + 1) : full);
       });
@@ -152,10 +158,12 @@ export function workerMain(LIMITS, GUEST_CONSOLE) {
       }
     }
     flush();
-    send({ type: "result", runId, ...result, durationMs: Math.round(performance.now() - started), outputBytes: usedBytes });
+    send({ type: "result", runId, ...result, durationMs: Math.round(performance.now() - started), outputBytes: usedBytes, engineMemoryBytes: memory.buffer.byteLength });
 
+    // The heap stops growing once the next growth step wouldn't fit, so
+    // "full" means within 4 MiB (64 pages) of the maximum.
     function memoryNearlyFull() {
-      return memory.buffer.byteLength >= (LIMITS.memoryMaxPages - 16) * 65536;
+      return memory.buffer.byteLength >= (LIMITS.memoryMaxPages - 64) * 65536;
     }
 
     // Turn a guest exception into a status. Reading the error can run guest
@@ -168,7 +176,7 @@ export function workerMain(LIMITS, GUEST_CONSOLE) {
         const dumped = vm.dump(handle);
         info = dumped && typeof dumped === "object"
           ? { name: text(dumped.name, 80), message: text(dumped.message), stack: text(dumped.stack, 2000) }
-          : { name: "Uncaught", message: text(dumped) };
+          : { name: "Uncaught", message: text(dumped), notAnError: true };
       } catch (error) {
         info = null;
       }
@@ -177,7 +185,9 @@ export function workerMain(LIMITS, GUEST_CONSOLE) {
       const where = location ? { line: Number(location[1]), column: location[2] ? Number(location[2]) : null } : null;
       if (outputExceeded) return { status: "output-limit", failure: { category: "limit", message: "output limit reached" } };
       if (Date.now() > deadline || (info && info.message === "interrupted")) return { status: "timeout", failure: { category: "limit", message: "time limit reached" } };
-      if ((info && /out of memory/.test(info.message)) || (!info && memoryNearlyFull())) return { status: "memory", failure: { category: "limit", message: "out of memory" } };
+      // Out of memory: said so, or the exception couldn't even be built as an
+      // Error (unreadable or a bare value) while the heap was at its cap.
+      if ((info && /out of memory/.test(info.message)) || ((!info || info.notAnError) && memoryNearlyFull())) return { status: "memory", failure: { category: "limit", message: "out of memory" } };
       if (info && info.message === "stack overflow") return { status: "stack", failure: { category: "limit", message: "stack overflow" } };
       if (!info) return { status: "internal-error", failure: { category: "host", message: "the error could not be read" } };
       return { status: fallback, failure: { category: fallback, name: info.name, message: info.message, location: where } };

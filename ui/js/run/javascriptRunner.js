@@ -46,6 +46,8 @@ export function sanitizeResult(data) {
     failure,
     pendingJobs: data.pendingJobs === true,
     durationMs: Number.isFinite(data.durationMs) ? Math.max(0, Math.round(data.durationMs)) : null,
+    // Size of the engine's WebAssembly memory after the run (diagnostic).
+    engineMemoryBytes: Number.isFinite(data.engineMemoryBytes) ? data.engineMemoryBytes : null,
   };
 }
 
@@ -161,11 +163,13 @@ export function createJavaScriptRunner({ baseURI = document.baseURI, container =
     return new Promise((resolve) => {
       let settled = false;
       let watchdog = 0;
+      let cancelFallback = 0;
       let listener = null;
       const finish = (raw, { killSandbox = false } = {}) => {
         if (settled) return;
         settled = true;
         clearTimeout(watchdog);
+        clearTimeout(cancelFallback);
         if (sandbox && listener) sandbox.listeners.delete(listener);
         if (killSandbox) destroySandbox();
         active = null;
@@ -178,7 +182,8 @@ export function createJavaScriptRunner({ baseURI = document.baseURI, container =
           controller.abort(new Error("cancelled"));
           if (sandbox && sandbox.loaded) sandbox.port.postMessage({ type: "cancel", runId });
           // If the frame doesn't confirm promptly, remove it.
-          setTimeout(() => finish({ status: "cancelled", failure: { category: "cancelled", message: "stopped by the learner" } }, { killSandbox: true }), 500);
+          clearTimeout(cancelFallback);
+          cancelFallback = setTimeout(() => finish({ status: "cancelled", failure: { category: "cancelled", message: "stopped by the learner" } }, { killSandbox: true }), 500);
         },
       };
 
@@ -189,6 +194,12 @@ export function createJavaScriptRunner({ baseURI = document.baseURI, container =
         () => {
           clearTimeout(loadTimer);
           if (settled) return;
+          // Cancelled before the run was sent (for example Stop straight
+          // after Run): don't send it, and keep the loaded sandbox.
+          if (controller.signal.aborted) {
+            finish({ status: "cancelled", failure: { category: "cancelled", message: "stopped before it started" } });
+            return;
+          }
           if (needsLoad) firstLoadMs = loadMs;
           const box = sandbox;
           listener = (data) => {
@@ -227,8 +238,31 @@ export function createJavaScriptRunner({ baseURI = document.baseURI, container =
     });
   }
 
+  // Lifecycle diagnostics for tests: what this runner holds right now.
+  async function stats() {
+    const own = { sandbox: Boolean(sandbox), loaded: Boolean(sandbox && sandbox.loaded), listeners: sandbox ? sandbox.listeners.size : 0, active: Boolean(active) };
+    if (!sandbox || !sandbox.loaded) return { ...own, frame: null };
+    const box = sandbox;
+    const frame = await new Promise((resolve) => {
+      const timer = setTimeout(() => {
+        box.listeners.delete(listener);
+        resolve(null);
+      }, 1000);
+      const listener = (data) => {
+        if (!data || data.type !== "stats") return;
+        clearTimeout(timer);
+        box.listeners.delete(listener);
+        resolve({ workersAlive: Number(data.workersAlive), urlsOutstanding: Number(data.urlsOutstanding), running: data.running === true });
+      };
+      box.listeners.add(listener);
+      box.port.postMessage({ type: "stats" });
+    });
+    return { ...own, frame };
+  }
+
   return {
     run,
+    stats,
     cancel() {
       if (active) active.cancel();
     },

@@ -97,9 +97,9 @@ a deployment or owner sign-off. Partial progress is noted under unticked boxes.
 - [ ] RUN-05: Parameter/local assignment respects scope; logical operators handle
   both evaluated and skipped right operands correctly.
 - [ ] RUN-06: Execution and output are bounded; cancellation leaves UI responsive.
-  *Partial (Stage 7B):* demonstrated in Chromium only (deadline, watchdogs, 32 MiB engine memory, stack, 64 KiB output, Stop; the interface responds during a run). One native operation can overrun the deadline until the watchdog. Firefox, Safari and mobile not verified.
+  *Partial (Stage 7B.1):* demonstrated in Chromium 153 and Firefox 157 on Linux (cooperative 2 s deadline, frame and application watchdogs, 32 MiB engine memory, stack, 64 KiB output, Stop, lifecycle; the interface responds during a run). One native operation can overrun the deadline until the watchdog. WebKit/Safari, mobile and real devices not verified.
 - [ ] RUN-07: Input behaviour and unsupported features match interface claims.
-  *Partial (Stage 7B):* JavaScript has no input; timers, async, modules and browser APIs are explained when used (tested). Other browsers not verified.
+  *Partial (Stage 7B.1):* JavaScript has no input; timers, async, modules and browser APIs are explained when used (tested in Chromium and Firefox). WebKit/Safari and mobile not verified.
 - [ ] RUN-08: Source build and shipped runtime artifact have reproducible provenance.
   *Partial (Stage 7B):* the QuickJS files are reproducible byte-for-byte from integrity-checked registry tarballs (`scripts/vendor-quickjs.sh`). The stale teaching-runtime browser artifact was removed (Stage 7B cleanup). Not ticked: other browsers and deployment are unverified.
 - [ ] RUN-09: Case-sensitive build works, wrapper tests execute, and relevant suite

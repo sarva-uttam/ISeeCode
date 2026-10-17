@@ -17,9 +17,16 @@
 //   as [Array] / [Object]; more than 100 items or 50 keys are summarised;
 //   cycles as [Circular]; functions as [Function: name]; errors as Name: message
 
-export const GUEST_CONSOLE = String.raw`(function (emit) {
+// maxEmitChars: each finished line is cut to this many characters before it
+// crosses to the host, so the host never copies more than the output budget
+// (plus one character, so a too-long line still counts as over the limit).
+export function guestConsole(maxEmitChars) {
+  return GUEST_CONSOLE_TEMPLATE.replace("__MAX_EMIT__", String(Math.max(1, Math.floor(maxEmitChars))));
+}
+
+const GUEST_CONSOLE_TEMPLATE = String.raw`(function (emit) {
   "use strict";
-  var MAX_DEPTH = 2, MAX_ITEMS = 100, MAX_KEYS = 50, MAX_STRING = 10000;
+  var MAX_DEPTH = 2, MAX_ITEMS = 100, MAX_KEYS = 50, MAX_STRING = 10000, MAX_EMIT = __MAX_EMIT__;
   var objectToString = Object.prototype.toString;
   var keysOf = Object.keys;
   var isArray = Array.isArray;
@@ -101,7 +108,8 @@ export const GUEST_CONSOLE = String.raw`(function (emit) {
     return function () {
       var parts = [];
       for (var i = 0; i < arguments.length; i++) apply(push, parts, [format(arguments[i], 0, [])]);
-      emit(stream, apply(join, parts, [" "]) + "\n");
+      var line = apply(join, parts, [" "]) + "\n";
+      emit(stream, line.length > MAX_EMIT ? apply(slice, line, [0, MAX_EMIT]) : line);
     };
   }
   var console = {};

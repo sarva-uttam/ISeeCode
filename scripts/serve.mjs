@@ -31,6 +31,10 @@ const server = createServer(async (req, res) => {
   try {
     const url = new URL(req.url, `http://${req.headers.host}`);
     let pathname = decodeURIComponent(url.pathname);
+    // The site is also served under /ISeeCode-VI/, the GitHub Pages project
+    // path, so subpath behaviour can be checked locally.
+    if (pathname === "/ISeeCode-VI") pathname = "/ISeeCode-VI/";
+    if (pathname.startsWith("/ISeeCode-VI/")) pathname = pathname.slice("/ISeeCode-VI".length);
     if (pathname.endsWith("/")) pathname += "index.html";
     const filePath = normalize(join(ROOT, pathname));
     if (filePath !== ROOT && !filePath.startsWith(ROOT + sep)) {

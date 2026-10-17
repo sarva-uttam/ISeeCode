@@ -7,7 +7,8 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { QUICKJS_RUNTIME, RUN_LIMITS, RUN_STATUSES } from "../../ui/js/run/runtimeManifest.js";
 import { buildSandboxDocument, sandboxPolicy } from "../../ui/js/run/sandboxFrame.js";
-import { GUEST_CONSOLE } from "../../ui/js/run/guestConsole.js";
+import { guestConsole } from "../../ui/js/run/guestConsole.js";
+const GUEST_CONSOLE = guestConsole(RUN_LIMITS.outputBytes + 1);
 import { sanitizeResult } from "../../ui/js/run/javascriptRunner.js";
 import { describeResult, resultHints } from "../../ui/js/views/outputView.js";
 
@@ -70,6 +71,7 @@ test("results from the sandbox are shape-checked; anything unexpected is dropped
     failure: { category: "runtime", name: "ReferenceError", message: "x".repeat(500), location: { line: 2, column: 9 } },
     pendingJobs: false,
     durationMs: 12,
+    engineMemoryBytes: null,
   });
   assert.equal(sanitizeResult({ status: "syntax", failure: { message: "m", location: { line: -1 } } }).failure.location, null);
   assert.equal(sanitizeResult({ status: "succeeded", durationMs: "soon" }).durationMs, null);

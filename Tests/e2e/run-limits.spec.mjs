@@ -90,6 +90,25 @@ test.describe("Run limits", () => {
     await stillWorks(page);
   });
 
+  test("the shipped build really caps the engine's memory at 32 MiB", async ({ page }) => {
+    const sizes = await page.evaluate(async () => {
+      const { createJavaScriptRunner } = await import("./ui/js/run/javascriptRunner.js");
+      const runner = createJavaScriptRunner();
+      const out = [];
+      for (const program of ["let a = []; while (true) a.push(new Uint8Array(1 << 20));", "let a = []; while (true) a.push({ i: a.length });", 'console.log("small")']) {
+        const r = await runner.run(program);
+        out.push([r.status, r.engineMemoryBytes]);
+      }
+      runner.dispose();
+      return out;
+    });
+    expect(sizes.map(([status]) => status)).toEqual(["memory", "memory", "succeeded"]);
+    for (const [, bytes] of sizes) {
+      expect(bytes).toBeGreaterThan(0);
+      expect(bytes).toBeLessThanOrEqual(32 * 1024 * 1024);
+    }
+  });
+
   test("an output flood stops at 64 KB, keeping exactly what fits", async ({ page }) => {
     const result = await run(page, 'for (let i = 0; i < 100000; i++) console.log("line " + i);');
     expect(result.state).toBe("output-limit");
@@ -125,14 +144,82 @@ test.describe("Run limits", () => {
   });
 
   test("repeated failures and cancellations leave one sandbox and a working runtime", async ({ page }) => {
-    for (const program of ["while (true) {}", "function f() { f(); } f();", "let a = []; while (true) a.push(new Uint8Array(1 << 20));"]) {
-      await page.locator("#codeInput").fill(program);
-      await page.locator("#runBtn").click();
-      await expect(page.locator("#runBtn")).toHaveText("Stop");
-      await page.locator("#runBtn").click();
-      await page.locator(FINAL).waitFor({ timeout: 10000 });
+    // Fast failures run to their own result (they can finish before any
+    // click could stop them); the endless loop is stopped while running.
+    for (const [program, expected] of [["function f() { f(); } f();", "stack"], ["let a = []; while (true) a.push(new Uint8Array(1 << 20));", "memory"]]) {
+      expect((await run(page, program)).state).toBe(expected);
       await expect(page.locator("#runBtn")).toHaveText("Run");
     }
+    for (let i = 0; i < 3; i++) {
+      await page.locator("#codeInput").fill("while (true) {}");
+      await page.locator("#runBtn").click();
+      await expect(page.locator("#runStatus")).toHaveAttribute("data-state", "running");
+      await expect(page.locator("#runBtn")).toHaveText("Stop");
+      await page.locator("#runBtn").click();
+      await expect(page.locator("#runStatus")).toHaveAttribute("data-state", "cancelled");
+      await expect(page.locator("#runBtn")).toHaveText("Run");
+    }
+    await stillWorks(page);
+    await expect(page.locator("iframe.run-sandbox")).toHaveCount(1);
+  });
+
+  test("lifecycle: a bounded mix of runs, failures and cancellations leaves nothing piling up", async ({ page }) => {
+    const report = await page.evaluate(async () => {
+      const { createJavaScriptRunner } = await import("./ui/js/run/javascriptRunner.js");
+      const runner = createJavaScriptRunner();
+      const statuses = [];
+      const snapshots = [];
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+      // Cancel while loading, immediately, twice in a row.
+      const loading = runner.run('console.log("x")');
+      runner.cancel();
+      runner.cancel();
+      statuses.push((await loading).status);
+      for (let round = 0; round < 3; round++) {
+        statuses.push((await runner.run('console.log("ok")')).status);
+        statuses.push((await runner.run("let x = ;")).status);
+        statuses.push((await runner.run("null.x;")).status);
+        statuses.push((await runner.run("let a = []; while (true) a.push(new Uint8Array(1 << 20));")).status);
+        statuses.push((await runner.run("function f() { f(); } f();")).status);
+        statuses.push((await runner.run('for (;;) console.log("flood flood flood");')).status);
+        // Stop while running, then run again at once.
+        const busy = runner.run("while (true) {}");
+        await sleep(100);
+        runner.cancel();
+        statuses.push((await busy).status);
+        // Immediate repeated actions: start, cancel straight away, start again.
+        const quick = runner.run("while (true) {}");
+        runner.cancel();
+        statuses.push((await quick).status);
+        snapshots.push(await runner.stats());
+      }
+      statuses.push((await runner.run('console.log("still works")')).status);
+      const final = await runner.stats();
+      return { statuses, snapshots, final, frames: document.querySelectorAll("iframe.run-sandbox").length };
+    });
+    expect(report.statuses[0]).toBe("cancelled");
+    expect(report.statuses.slice(1, 9)).toEqual(["succeeded", "syntax", "runtime", "memory", "stack", "output-limit", "cancelled", "cancelled"]);
+    expect(report.statuses.at(-1)).toBe("succeeded");
+    // Nothing accumulates: one frame, at most one worker, no outstanding
+    // object URLs, no leftover listeners or active runs, round after round.
+    for (const s of [...report.snapshots, report.final]) {
+      expect(s.active).toBe(false);
+      expect(s.listeners).toBe(0);
+      expect(s.frame.workersAlive).toBeLessThanOrEqual(1);
+      expect(s.frame.urlsOutstanding).toBe(0);
+      expect(s.frame.running).toBe(false);
+    }
+    expect(report.frames).toBeLessThanOrEqual(2); // this runner's frame (plus the page's own, if it ran)
+  });
+
+  test("rapid Run/Stop clicks in the interface stay consistent", async ({ page }) => {
+    await page.locator("#codeInput").fill("while (true) {}");
+    for (let i = 0; i < 5; i++) {
+      await page.locator("#runBtn").click();
+      await page.locator("#runBtn").click();
+    }
+    await expect(page.locator("#runBtn")).toHaveText("Run");
+    await expect(page.locator("#runStatus")).toHaveAttribute("data-state", "cancelled");
     await stillWorks(page);
     await expect(page.locator("iframe.run-sandbox")).toHaveCount(1);
   });

@@ -10,14 +10,14 @@
 // Runtime files are not fetched by the frame: the application fetches and
 // checksums them (same origin) and transfers the bytes over a MessagePort.
 
-import { GUEST_CONSOLE } from "./guestConsole.js";
+import { guestConsole } from "./guestConsole.js";
 import { workerMain } from "./sandboxWorker.js";
 
 export function buildSandboxDocument({ token, nonce, limits }) {
   const config = {
     token,
     limits,
-    workerSource: `;(${workerMain.toString()})(${JSON.stringify(limits)}, ${JSON.stringify(GUEST_CONSOLE)});`,
+    workerSource: `;(${workerMain.toString()})(${JSON.stringify(limits)}, ${JSON.stringify(guestConsole(limits.outputBytes + 1))});`,
   };
   // Keep "</script>" (or any "<") out of the inline script.
   const json = JSON.stringify(config).replace(/</g, "\\u003c");
@@ -48,6 +48,9 @@ export function frameMain(config) {
   let workerReady = null;
   let current = null;
   let watchdog = 0;
+  // Lifecycle counters, reported on request (tests check nothing piles up).
+  let workersAlive = 0;
+  let urlsOutstanding = 0;
 
   // The only accepted way in: one init message from the parent window with
   // this document's session token and a single transferred MessagePort.
@@ -71,6 +74,7 @@ export function frameMain(config) {
     if (data.type === "load") return load(data);
     if (data.type === "run") return run(data);
     if (data.type === "cancel") return cancel(data);
+    if (data.type === "stats") return reply({ type: "stats", workersAlive, urlsOutstanding, running: Boolean(current) });
   }
 
   function load({ loader, wasm }) {
@@ -90,13 +94,18 @@ export function frameMain(config) {
       let url;
       try {
         url = URL.createObjectURL(new Blob([loaderSource, "\n", config.workerSource], { type: "text/javascript" }));
+        urlsOutstanding += 1;
         worker = new Worker(url);
+        workersAlive += 1;
       } catch (error) {
         workerReady = null;
         reject(error);
         return;
       } finally {
-        if (url) setTimeout(() => URL.revokeObjectURL(url), 0);
+        if (url) setTimeout(() => {
+          URL.revokeObjectURL(url);
+          urlsOutstanding -= 1;
+        }, 0);
       }
       const own = worker;
       own.onmessage = (event) => {
@@ -123,7 +132,10 @@ export function frameMain(config) {
   }
 
   function recycle() {
-    if (worker) worker.terminate();
+    if (worker) {
+      worker.terminate();
+      workersAlive -= 1;
+    }
     worker = null;
     workerReady = null;
   }

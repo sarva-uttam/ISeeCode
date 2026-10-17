@@ -11,7 +11,7 @@ import { javascriptLexicon } from "./javascript/lexicon.js";
 import { javascriptCatalogue } from "./javascript/catalogue.js";
 import { csharpLexicon } from "./csharp/lexicon.js";
 import { csharpCatalogue } from "./csharp/catalogue.js";
-import { QUICKJS_RUNTIME } from "../run/runtimeManifest.js";
+import { PYODIDE_RUNTIME, QUICKJS_RUNTIME } from "../run/runtimeManifest.js";
 
 const RUN_UNAVAILABLE =
   "Running {label} code is not available yet. ISeeCode can explain your code without running it.";
@@ -33,7 +33,8 @@ export const LANGUAGES = [
     structure: "indent",
     lexicon: pythonLexicon,
     catalogue: pythonCatalogue,
-    capabilities: { explain: "starter", diagnostics: "structural", run: null },
+    // Verified in Stage 7D: Pyodide in a sandboxed frame and worker.
+    capabilities: { explain: "starter", diagnostics: "structural", run: PYODIDE_RUNTIME },
   },
   {
     id: "javascript",

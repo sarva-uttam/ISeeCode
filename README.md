@@ -20,9 +20,11 @@ are already built. The overview below describes the earlier project design and
 should not be treated as verification that every advertised workflow currently
 works.
 
-**Current Run status (Stage 7B):** Run executes **JavaScript** on the learner's
-device with QuickJS in a sandboxed frame and worker
-([docs/product/EXECUTION.md](docs/product/EXECUTION.md)). The teaching-language
+**Current Run status (Stage 7D):** Run executes **JavaScript** (QuickJS) and
+**Python** (Pyodide, CPython 3.14) on the learner's device, each in a
+sandboxed frame and worker
+([docs/product/EXECUTION.md](docs/product/EXECUTION.md)). C++ and C# are
+explain-only. The teaching-language
 "Run Mode" described below is not offered; its old browser build, the local
 `bridge/` server and the `tracer/` script were removed as obsolete. The
 interpreter's native source and tests in `src/` and `Tests/` remain.

@@ -25,6 +25,7 @@ import { renderCoverage } from "./views/helpView.js";
 import { clear, h } from "./views/render.js";
 import { createOutputView } from "./views/outputView.js";
 import { createJavaScriptRunner } from "./run/javascriptRunner.js";
+import { createPythonRunner } from "./run/pythonRunner.js";
 
 const MAX_UPLOAD_BYTES = 256 * 1024;
 // Below this width the workspace stacks and the detailed walkthrough becomes
@@ -312,7 +313,7 @@ function initApp() {
     // Run output never silently sits under different code: another language
     // cancels the run and clears it; edits mark it as from older code.
     if (shownRun && shownRun.languageId !== state.languageId) {
-      jsRunner.cancel();
+      cancelRuns();
       renderOutputIdle();
     } else if (shownRun) {
       output.markStale(shownRun.revision !== state.revision);
@@ -435,17 +436,36 @@ function initApp() {
 
   document.getElementById("explainBtn").addEventListener("click", explain);
 
-  // --- Run (JavaScript only, Stage 7B) ---------------------------------------------
+  // --- Run (JavaScript since Stage 7B, Python since Stage 7D) -----------------------
   // Output belongs to one run of one source snapshot. A result for older code
   // is marked as such; a language change cancels the run and clears it.
+  // Each language has its own runner and runtime; Python's runtime is only
+  // downloaded when a Python program is first run.
 
   const runBtn = document.getElementById("runBtn");
   const output = createOutputView({ root: outputContent });
   const jsRunner = createJavaScriptRunner();
-  let shownRun = null; // { revision, languageId } of the output on screen
+  const pythonRunner = createPythonRunner();
+  const runners = { quickjs: jsRunner, pyodide: pythonRunner };
+  let shownRun = null; // { revision, languageId, runtimeId } of the output on screen
+
+  const runnerFor = (languageId) => {
+    const run = runAvailability(languageId);
+    return run.available ? runners[run.runtime.id] : null;
+  };
+  const anyBusy = () => jsRunner.busy || pythonRunner.busy;
+  function cancelRuns() {
+    jsRunner.cancel();
+    pythonRunner.cancel();
+  }
+
+  // A run that replaced the Python interpreter says so until it's ready again.
+  pythonRunner.subscribe((state) => {
+    if (shownRun && shownRun.runtimeId === "pyodide" && shownRun.finished && !pythonRunner.busy) output.lifecycle(state);
+  });
 
   function updateRunButton() {
-    const running = jsRunner.busy;
+    const running = anyBusy();
     const available = runAvailability(store.getState().languageId).available;
     runBtn.textContent = running ? "Stop" : "Run";
     runBtn.classList.toggle("is-running", running);
@@ -457,35 +477,45 @@ function initApp() {
   // to the old code, so it is stopped and its output cleared.
   function renderOutputIdle() {
     const { languageId } = store.getState();
-    jsRunner.cancel();
+    cancelRuns();
     shownRun = null;
-    output.idle({ runnable: runAvailability(languageId).available, label: getLanguage(languageId).label });
+    const run = runAvailability(languageId);
+    const note = run.available && run.runtime.id === "pyodide" && !pythonRunner.loaded
+      ? `The first Python run downloads the Python runtime (about ${Math.round(run.runtime.downloadBytes / 1e6)} MB) from this site.`
+      : "";
+    output.idle({ runnable: run.available, label: getLanguage(languageId).label, note });
     updateRunButton();
   }
 
   async function runProgram() {
     const snapshot = store.getState();
-    shownRun = { revision: snapshot.revision, languageId: snapshot.languageId };
-    output.start();
-    const running = jsRunner.run(snapshot.source, {
-      onState: (state) => output.state(state),
-      onOutput: (stream, text) => output.append(stream, text),
+    const runner = runnerFor(snapshot.languageId);
+    const runtimeId = runAvailability(snapshot.languageId).runtime.id;
+    const current = { revision: snapshot.revision, languageId: snapshot.languageId, runtimeId, finished: false };
+    shownRun = current;
+    output.start({ runtimeId });
+    const running = runner.run(snapshot.source, {
+      onState: (state, info) => shownRun === current && output.state(state, info),
+      onOutput: (stream, text) => shownRun === current && output.append(stream, text),
     });
     updateRunButton();
     const result = await running;
     // A newer run or a language change has replaced this output.
-    if (!shownRun || shownRun.revision !== snapshot.revision || shownRun.languageId !== snapshot.languageId) {
+    if (shownRun !== current) {
       updateRunButton();
       return;
     }
+    current.finished = true;
     output.finish(result, { stale: store.getState().revision !== snapshot.revision, source: snapshot.source });
+    // The restart may already have finished while the result was on its way.
+    if (result.restarting && pythonRunner.lifecycle !== "restarting") output.lifecycle(pythonRunner.lifecycle);
     updateRunButton();
     announce(document.getElementById("runStatus")?.textContent || "");
   }
 
   runBtn.addEventListener("click", () => {
-    if (jsRunner.busy) {
-      jsRunner.cancel();
+    if (anyBusy()) {
+      cancelRuns();
       return;
     }
     const run = runAvailability(store.getState().languageId);
@@ -505,7 +535,7 @@ function initApp() {
     draftTimer = null;
     clearTimeout(suggestTimer);
     liveRunner.cancel();
-    jsRunner.cancel();
+    cancelRuns();
     storage.clearDraft();
     store.load({ source: "", origin: "clear" });
     if (detailed) setDetailed(false);

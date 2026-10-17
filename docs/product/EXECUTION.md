@@ -1,12 +1,14 @@
-# Running JavaScript (Stage 7B)
+# Running code (Stages 7B and 7D)
 
-Implemented 17 October 2026 on `feature/beginner-companion-v1`, following the
-owner's decisions on [EXECUTION-READINESS.md](EXECUTION-READINESS.md):
-JavaScript first, QuickJS compiled to WebAssembly, browser-local execution,
-a sandboxed frame containing a dedicated worker, vendored runtime files.
-Python stays deferred; C++ and C# stay explain-only; the invented teaching
-language is not offered. Python feasibility was assessed in Stage 7C
-(not enabled): see [PYTHON-EXECUTION-FEASIBILITY.md](PYTHON-EXECUTION-FEASIBILITY.md).
+**JavaScript** (Stage 7B, 17 October 2026) runs with QuickJS and **Python**
+(Stage 7D, 18 October 2026) runs with Pyodide, both on the learner's device
+in a sandboxed frame containing a dedicated worker, with vendored runtime
+files. C++ and C# stay explain-only; the invented teaching language is not
+offered. The decisions are on [EXECUTION-READINESS.md](EXECUTION-READINESS.md)
+(JavaScript) and [PYTHON-EXECUTION-FEASIBILITY.md](PYTHON-EXECUTION-FEASIBILITY.md)
+(Python, approved with conditions). This page describes JavaScript first;
+Python is in [Running Python (Stage 7D)](#running-python-stage-7d), which
+lists where it differs.
 
 **Engines tested (Stage 7B.1, 18 October 2026, Linux, Playwright 1.64.1):**
 Chromium (Chrome for Testing 153) and Firefox 157. **WebKit was not tested**:
@@ -17,8 +19,8 @@ macOS or iOS. **No real phones or tablets were tested.**
 
 ## What Run does
 
-- **JavaScript only.** For C++, Python and C# the Run button still says Run
-  is not available.
+- **JavaScript and Python** (Python: see below). For C++ and C# the Run
+  button still says Run is not available.
 - Runs plain, synchronous JavaScript from top to bottom in **QuickJS**
   (quickjs-emscripten 0.32.0, release-sync build), not the browser's own
   engine. Results can differ from browsers in edge cases.
@@ -241,3 +243,206 @@ Terms (both still drafts), Help and About pages describe Run.
   to but not identical with browser consoles.
 - No input, timers, async, modules or browser APIs; no step-by-step tracing.
 - Requires a secure context (HTTPS or localhost) to check the files.
+
+---
+
+## Running Python (Stage 7D)
+
+Implemented 18 October 2026 on `feature/beginner-companion-v1`, following the
+approved design in [PYTHON-EXECUTION-FEASIBILITY.md](PYTHON-EXECUTION-FEASIBILITY.md)
+and the owner's conditions: one worker, no pre-started spare, external
+time limits, 64 MiB engine memory, no packages, network or browser
+integrations, a clear message for `input()`.
+
+### What Run does for Python
+
+- Runs synchronous Python with **Pyodide 314.0.7**, which is **CPython
+  3.14.2** compiled to WebAssembly: the standard interpreter, so output
+  matches CPython for the programs tested (all eight Python lesson programs,
+  exactly).
+- Output: `print` and anything else written to standard output, and
+  standard error (tracebacks), shown as plain text; standard error in
+  italics as well as colour.
+- Errors: syntax errors (`SyntaxError`, `IndentationError`, with line) are
+  reported without running anything; runtime errors give the exception name,
+  message and line, and the standard Python traceback, limited to the
+  learner's own file (`main.py`): frames from the runner never appear.
+  `exit()` / `sys.exit()` with no error code is a normal finish.
+- States: downloading (first run, with progress), starting, running,
+  restarting, then one of succeeded, syntax error, runtime error, input not
+  supported, timeout, memory limit, stack limit (`RecursionError` or the
+  browser's stack), output limit, stopped by you, sandbox violation, load
+  failure, internal error.
+- **`input()` is not supported yet.** The prompt is printed, then the program
+  stops with "this program asks for typed input (input()), which Run can't
+  provide yet"; it never receives an invented or empty value. Reading
+  `sys.stdin` does the same. The stop can't be caught by `except Exception`.
+- **Standard library:** the vendored `python_stdlib.zip`. Tested in Chromium
+  and Firefox: `math`, `random`, `string`, `collections`, `itertools`,
+  `functools`, `datetime`, `json`, `re`, `statistics`, `fractions`,
+  `decimal`, `textwrap`, `time`, `heapq`, `bisect`, `dataclasses`, `enum`,
+  `typing`, `copy`, `operator`. Other pure-Python modules are present but not
+  checked one by one. Modules that need the network (`urllib`, `http`,
+  `socket`, `ssl`), threads or processes (`threading`, `subprocess`,
+  `multiprocessing`) or a terminal don't work here.
+- **Not supported:** package installation (`micropip` isn't present, and the
+  package lock given to Pyodide lists no packages; `pyodide_js.loadPackage`
+  can't fetch anything), the network, the browser (the `js` module is an
+  empty object), threads, `asyncio` event loops, typed input.
+- Each run starts clean: a fresh `__main__`, and the runner undoes imports,
+  builtins, `sys.path`, the recursion limit, standard streams and files
+  written by the previous run. Changes a program makes *to modules Python
+  had already loaded before any learner code* (for example setting an
+  attribute on `json`) can carry over to later successful runs until the
+  interpreter restarts; any failure, timeout or Stop gives a new interpreter.
+- Python and JavaScript have separate runners, frames and runtimes; Run on
+  one never loads the other. Source snapshot, staleness, Stop, cancellation
+  on language change, Clear and loading other code behave as for JavaScript.
+
+### Isolation design (differences from JavaScript)
+
+```text
+Application page
+  │  first Python run only: fetches ui/vendor/pyodide/* (same origin),
+  │  checks each file's size and SHA-256; keeps the checked bytes in memory
+  │  MessageChannel + session token (as for JavaScript)
+  ▼
+<iframe sandbox="allow-scripts">  opaque origin; the same CSP as JavaScript:
+  │  default-src 'none'; script-src 'nonce-…' blob: 'wasm-unsafe-eval';
+  │  worker-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'
+  │  TRUSTED SIDE: re-checks the WebAssembly memory declaration, compiles it,
+  │  owns the 2 s watchdog, counts output, validates messages, restarts the worker
+  ▼
+Classic worker (blob:)  — prologue + bundled Pyodide loader + worker code
+  │  before any Python: keeps its private MessagePort, serves only the
+  │  checked standard library to Pyodide, uses the frame's compiled module,
+  │  removes Worker/SharedWorker, gives Pyodide an empty `js` object and an
+  │  empty package lock; blocks fetch after loading
+  ▼
+CPython (WebAssembly) — learner source runs here; the worker is untrusted from now on
+```
+
+- **The worker is untrusted once Python runs.** Pyodide's bridge lets Python
+  code reach JavaScript objects in the worker, and with `eval` it could reach
+  the worker's global object. The security boundary is therefore the frame
+  and its policy, not anything inside the worker. Under the shipped policy
+  (no `'unsafe-eval'`) the obvious route (`to_js([]).constructor.constructor`)
+  fails with `EvalError` (tested). Removing the `js` module's contents or
+  searching reachable objects is **not** relied on.
+- **Deliberate-escape tests** use the same sandbox with `'unsafe-eval'` added,
+  so Python certainly reaches the worker's global object, and check that the
+  outer boundary holds: no parent page, no `localStorage`, IndexedDB
+  `SecurityError`, `caches` unusable, synchronous XHR `NetworkError`,
+  `importScripts` blocked, no `Worker` constructor, the private port not
+  reachable from globals, and **no request reached the server** from
+  `fetch`, XHR, WebSocket or dynamic `import()` (Chromium reports some of
+  these as requests that fail with "csp" before leaving the browser; none
+  got a response). A message forged on the worker's default channel, and a
+  2 MB message trying to bypass the output cap, both stopped the run as a
+  **sandbox violation**, replaced the worker, and the next run worked.
+- **Messaging:** as for JavaScript (token, transferred port, random run id,
+  shape checks, `sanitizePythonResult`). The frame also rejects, as a
+  violation, any worker message with an unknown type, a wrong or missing run
+  id, an output chunk over 16,384 characters or an unknown status.
+- **Classic worker:** Chromium refuses module workers in an opaque-origin
+  frame, so Pyodide's two ES modules are bundled into one classic script and
+  the module factory is passed with `createPyodideModule` (documented as
+  experimental by Pyodide). A one-line prologue answers Pyodide's
+  classic-worker probe (`importScripts("data:…")`, which the policy blocks)
+  without a blocked request.
+
+### Python limits and what each one actually controls
+
+| Limit | Value | Enforced by | Controls | Doesn't control |
+|---|---|---|---|---|
+| Execution deadline | 2 s from sending the program | Sandbox frame: `worker.terminate()`. There is no cooperative interrupt (Pyodide's needs `SharedArrayBuffer`, which needs cross-origin isolation headers GitHub Pages can't send) | Everything the program does, including loops that catch every exception | — |
+| Application watchdog | 5 s (deadline + 3 s) after "started"; 33 s while waiting for a restarting worker | Application: removes the whole frame, then starts a new one | A frame that stops answering | — |
+| Engine memory | 64 MiB (1024 × 64 KiB pages) | The **maximum declared inside the vendored binary**, lowered from 4 GiB when the file was prepared. The frame parses the bytes it compiles and refuses to start unless the memory is defined in the module (not imported), exported, minimum 480 and maximum 1024 pages; a binary with another maximum is refused even if its checksum were accepted (tested with 2048 and 65536 pages) | All of CPython's memory: objects, the interpreter's stack and data | Not a cap on the browser's total memory: the worker's own JavaScript heap, compiled code and the page are outside it. The size reported by the worker is diagnostic only |
+| Recursion | Python's default limit, then the browser's stack | CPython (`RecursionError`); a browser stack overflow (after the program raises the limit) is caught and the worker replaced | Runaway recursion | — |
+| Output | 64 KiB (UTF-8 bytes, stdout + stderr) | The worker's writer cuts at the budget and stops the program; output is batched (sent at most every 50 ms or 16,384 characters, and also while a long loop runs); the frame counts bytes itself, forwards at most the budget, and replaces the worker on output-limit; the application drops anything over budget | Floods and huge lines: cut at exactly 64 KiB, at a whole character | — |
+| Download | 120 s | Application | Fetching and checking the 13.8 MB of runtime files | — |
+| Start | 30 s (frame) / 33 s (application) | Frame and application | Starting the interpreter (first time and every restart) | — |
+| Source | 100,000 characters | Application and frame | Oversized programs | — |
+
+After Stop, a timeout, a memory or stack failure, an output-limit stop, a
+sandbox violation or an internal error, the frame replaces the worker at
+once; the Output panel says "Python is restarting…" and then "Python is
+ready again". A run started meanwhile waits and says "Restarting Python…".
+After a successful run or an ordinary Python error the same interpreter is
+reused (state reset as above).
+
+### Download, start and restart costs
+
+Measured 18 October 2026 on Linux from the local test server (so without
+real network time), three rounds per engine:
+
+| | Bytes | gzip -9 |
+|---|---|---|
+| `pyodide-capped.asm.wasm` | 9,598,218 | 3,542,417 |
+| `python_stdlib.zip` | 2,545,637 | 2,501,808 |
+| `pyodide-runtime.js` | 1,615,343 | 289,937 |
+| **Total, first Python run only** | **13,759,198 (≈ 13.8 MB)** | **≈ 6.3 MB** if the host compresses |
+
+| | Chromium 153 | Firefox 157 |
+|---|---|---|
+| First Python run: download, check, compile, start, run | 3.0–3.7 s | 3.0–3.2 s |
+| Later runs (same interpreter) | 9–12 ms for `print("hi")` | 8–13 ms |
+| Restart after Stop (until ready) | 2.5–2.8 s | 2.1–2.4 s |
+| Restart after a timeout (after the 2 s deadline) | about 2.2–2.4 s | about 2.3–2.4 s |
+
+On a real connection the first run adds the download time (13.8 MB, or
+about 6.3 MB compressed; whether GitHub Pages compresses `.wasm` has not
+been verified). Nothing is downloaded on startup or for JavaScript (tested).
+The checked files stay in memory for the page's lifetime, so restarts
+don't download again.
+
+### Python checks per engine
+
+The same tests (`Tests/e2e/python-run.spec.mjs`,
+`Tests/e2e/python-run-limits.spec.mjs`, real vendored runtime) ran in each
+engine; `Tests/unit/python-runtime.test.mjs` checks the vendored files,
+memory declaration, licences, limits and wording.
+
+| Check | Chromium 153 | Firefox 157 | WebKit |
+|---|---|---|---|
+| All 8 Python lesson programs: exact CPython output | Passed | Passed | Not run |
+| Syntax/indentation and runtime errors, tracebacks limited to `main.py`, `sys.exit()` | Passed | Passed | Not run |
+| `input()` and `sys.stdin`: clear unsupported-input stop, no OSError, not catchable as `Exception` | Passed | Passed | Not run |
+| Documented standard-library modules work; `requests`, `micropip`, `urllib` network fail | Passed | Passed | Not run |
+| Strict policy: `js` is empty, constructor escape gives `EvalError`, no requests after loading | Passed | Passed | Not run |
+| Deliberately weakened sandbox (`'unsafe-eval'`): no page, storage, IndexedDB, caches, XHR, `importScripts`, workers or port; no request reached the server; forged message and 2 MB bypass stopped as violations; next run fine | Passed | Passed | Not run |
+| Infinite loop stopped at 2 s by worker termination; page responsive; restart shown | Passed | Passed | Not run |
+| Recursion: `RecursionError`; raised limit overflowing the browser stack stopped and replaced | Passed | Passed | Not run |
+| Four allocation patterns stop within 64 MiB (program's own count 32–63 MiB); next run fine | Passed | Passed | Not run |
+| Frame refuses a binary with a 2048- or 65536-page maximum even when its checksum is accepted | Passed | Passed | Not run |
+| Output: flood cut at exactly 65,536 bytes in < 100 messages; huge line; multi-byte characters cut whole | Passed | Passed | Not run |
+| Stop while running (output printed before the loop shown), run during restart, rapid Run/Stop | Passed | Passed | Not run |
+| Stop during download and during start; missing, altered (1 byte) and wrongly sized files; download timeout | Passed | Passed | Not run |
+| Clean state between runs; editing marks output stale; language change, Clear cancel | Passed | Passed | Not run |
+| Lazy loading; separate JavaScript and Python frames; `/ISeeCode-VI/` subpath | Passed | Passed | Not run |
+| Lifecycle: mixed runs, failures, Stops and restarts leave one frame, one worker, one port, no object URLs or listeners | Passed | Passed | Not run |
+
+WebKit was not run for the reason given at the top of this page. Timing
+assertions are sensitive to machine load: with more than 4 parallel
+browsers on an 8 GB machine, Pyodide pages exhausted memory, so the test
+configuration runs at most 4 workers (`PW_WORKERS` overrides it).
+
+### Python security-review status and remaining limitations
+
+- **No independent security review** has been done; this is the author's
+  own review and the tests above. Pyodide's documentation does not claim the
+  interpreter is a security boundary; ISeeCode relies on the opaque frame,
+  its policy and the frame's limits.
+- Verified in **Chromium 153 and Firefox 157 on Linux** only. WebKit,
+  Safari, Android browsers and real devices are not verified.
+- Every Stop and timeout costs a restart of a few seconds; there is one
+  worker and no spare (owner's condition).
+- The memory cap bounds the Python engine, not the browser.
+- Interpreter state in modules loaded before learner code can carry over
+  between successful runs (see above).
+- `createPyodideModule` is documented as experimental, and the classic-worker
+  bundle and the output flush through the interrupt-buffer check rely on
+  Pyodide 314.0.7's behaviour; both must be re-tested on every update
+  (`Tests/e2e/python-run*.spec.mjs`).
+- No typed input, packages, network, threads, `asyncio` or browser access;
+  no step-by-step tracing.

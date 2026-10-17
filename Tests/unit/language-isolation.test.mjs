@@ -103,15 +103,17 @@ test("HTML-like source text is carried through analysis unchanged", () => {
   assert.equal(analysis.tokens.map((t) => t.text).join(""), source);
 });
 
-// Stage 7B (owner decision): JavaScript runs with QuickJS; the others stay
-// explain-only. Run availability is independent of explanation support.
-test("Run is available for JavaScript only, independently of explanation support", () => {
+// Stage 7B and 7D (owner decisions): JavaScript runs with QuickJS and Python
+// with Pyodide; C++ and C# stay explain-only. Run availability is
+// independent of explanation support.
+test("Run is available for JavaScript and Python only, independently of explanation support", () => {
+  const runtimes = { javascript: "quickjs", python: "pyodide" };
   for (const language of LANGUAGES) {
     assert.ok(language.capabilities.explain);
     const run = runAvailability(language.id);
-    if (language.id === "javascript") {
+    if (runtimes[language.id]) {
       assert.equal(run.available, true);
-      assert.equal(run.runtime.id, "quickjs");
+      assert.equal(run.runtime.id, runtimes[language.id]);
     } else {
       assert.equal(run.available, false);
       assert.match(run.message, new RegExp(`Running ${language.label.replace("+", "\\+")} code is not available`));

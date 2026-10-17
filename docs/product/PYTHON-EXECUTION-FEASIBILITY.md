@@ -1,9 +1,19 @@
 # Python execution feasibility (Stage 7C)
 
 Assessment of 18 October 2026 on `feature/beginner-companion-v1` at
-`f7abd66`. **Status: recommendation for the owner's implementation decision.**
-Python Run stays unavailable; JavaScript execution is unchanged. Nothing here
-is integrated into the app.
+`f7abd66`. **Status: approved with conditions by the owner and implemented in
+Stage 7D** (see [EXECUTION.md](EXECUTION.md#running-python-stage-7d)). This
+document is kept as the assessment that was approved; where Stage 7D
+differs, EXECUTION.md says so:
+
+- the 64 MiB memory maximum is written into the vendored binary when it is
+  prepared (`scripts/vendor-pyodide.mjs`), not rewritten in the browser; the
+  frame re-checks it before compiling and refuses anything else;
+- there is one Python worker and no pre-started spare (owner's condition);
+  after successful runs the same interpreter is reused with its state reset;
+- the package lock given to Pyodide lists no packages;
+- output is batched, and sent while a program runs through Pyodide's
+  interrupt-buffer check, which never interrupts.
 
 ## 1. Recommendation
 

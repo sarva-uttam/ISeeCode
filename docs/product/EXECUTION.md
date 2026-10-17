@@ -5,7 +5,8 @@ owner's decisions on [EXECUTION-READINESS.md](EXECUTION-READINESS.md):
 JavaScript first, QuickJS compiled to WebAssembly, browser-local execution,
 a sandboxed frame containing a dedicated worker, vendored runtime files.
 Python stays deferred; C++ and C# stay explain-only; the invented teaching
-language is not offered.
+language is not offered. Python feasibility was assessed in Stage 7C
+(not enabled): see [PYTHON-EXECUTION-FEASIBILITY.md](PYTHON-EXECUTION-FEASIBILITY.md).
 
 **Engines tested (Stage 7B.1, 18 October 2026, Linux, Playwright 1.64.1):**
 Chromium (Chrome for Testing 153) and Firefox 157. **WebKit was not tested**:

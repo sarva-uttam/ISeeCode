@@ -5,9 +5,12 @@
 import { say, code, term, list } from "../shared/text.js";
 import {
   Cursor, part, ref, refTokens, splitTopLevel, textOf,
-  parseKeywordHeader, closeItemOf, enclosingFunction,
+  parseKeywordHeader, closeItemOf, enclosingFunction, newDeclarationAfter,
 } from "../shared/match.js";
 import { expressionParts } from "../shared/expression.js";
+
+// Words that can begin a new declaration (besides type keywords).
+const JS_DECLARATION_STARTERS = new Set(["let", "const", "var", "function", "class"]);
 
 export const CATALOGUE_VERSION = "javascript-1.0.0";
 
@@ -219,6 +222,10 @@ const declaration = {
     }
     if (semi) parts.push(terminatorPart(semi, "declaration statement"));
 
+    const next = newDeclarationAfter(eq, value, ctx, JS_DECLARATION_STARTERS);
+    if (next) {
+      return { state: "incomplete", parts: parts.filter((p) => p && p.start < next.start), quick: say`The declaration of ${ref(name, "identifier")} is still waiting for its starting value after ${code("=", "operator")}: line ${ctx.source.slice(0, next.start).split("\n").length} starts a new declaration.`, whole: say`An unfinished declaration.`, details: [], missing: "value" };
+    }
     if (eq && !value.length) {
       return { state: "incomplete", parts, quick: say`The declaration of ${ref(name, "identifier")} is still being written: a starting value is needed after ${code("=", "operator")}.`, whole: say`An unfinished declaration.`, details: [], missing: "value" };
     }

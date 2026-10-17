@@ -3,7 +3,10 @@
 // ISeeCode teaching-language interpreter in src/.
 
 import { say, code, term, list } from "../shared/text.js";
-import { Cursor, part, ref, refTokens, splitTopLevel, textOf } from "../shared/match.js";
+import { Cursor, part, ref, refTokens, splitTopLevel, textOf, newDeclarationAfter } from "../shared/match.js";
+
+// Words that can begin a new declaration (besides type keywords).
+const CPP_DECLARATION_STARTERS = new Set(["auto", "const", "unsigned", "signed", "static", "string", "std"]);
 import { expressionParts } from "../shared/expression.js";
 
 export const CATALOGUE_VERSION = "cpp-1.0.0";
@@ -640,6 +643,17 @@ const variableDeclaration = {
     if (leftovers.length) return null;
 
     // Stages of an unfinished declaration.
+    const next = initStyle === "equals" && initTokens ? newDeclarationAfter(assignTok, initTokens, ctx, CPP_DECLARATION_STARTERS) : null;
+    if (next) {
+      return {
+        state: "incomplete",
+        parts: parts.filter((p) => p && p.start < next.start),
+        quick: say`The declaration of ${ref(name, "identifier")} is still waiting for its starting value after ${code("=", "operator")}: line ${ctx.source.slice(0, next.start).split("\n").length} starts a new declaration.`,
+        whole: say`A declaration with an initializer, waiting for its value.`,
+        details: [],
+        missing: "value",
+      };
+    }
     if (initStyle === "equals" && (!initTokens || !initTokens.length)) {
       return {
         state: "incomplete",

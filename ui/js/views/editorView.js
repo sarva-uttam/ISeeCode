@@ -456,9 +456,20 @@ export function createEditorView({ root, store, onExplain, onCaret }) {
     get indent() {
       return INDENT.length;
     },
+    // Move the caret and scroll its line into view (focus() alone doesn't
+    // scroll a textarea to a caret placed programmatically).
     moveCaretTo(offset) {
-      textarea.focus();
+      textarea.focus({ preventScroll: true });
       textarea.setSelectionRange(offset, offset);
+      const line = textarea.value.slice(0, offset).split("\n").length;
+      const top = lineTop(line) - geometry.tops[0];
+      const bottom = lineBottom(line) - geometry.tops[0];
+      const view = textarea.clientHeight - 2 * geometry.tops[0];
+      if (top < textarea.scrollTop || bottom > textarea.scrollTop + view) {
+        textarea.scrollTop = Math.max(0, top - Math.round(view / 3));
+      }
+      if (!wrapping) textarea.scrollLeft = 0;
+      syncScroll();
       reportCaret();
     },
     get analysis() {

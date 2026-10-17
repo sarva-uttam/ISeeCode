@@ -245,3 +245,10 @@
   flex-wrap: wrap;
   gap: 0.25rem;
 }
+
+/* In a stale walkthrough, line links can't point at the current code. */
+.walk-lines[aria-disabled="true"] {
+  color: var(--muted);
+  text-decoration: none;
+  cursor: not-allowed;
+}

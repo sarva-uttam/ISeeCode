@@ -45,17 +45,17 @@ export class Cursor {
 
   // Consume tokens up to (not including) a top-level token with one of the
   // given texts. Returns the consumed tokens.
+  // Tokens up to (not including) the first stop text outside any brackets.
+  // The stop is checked before brackets are counted, so an opening "{" can
+  // be a stop, and a nested call's ")" never ends the outer one.
   until(stopTexts) {
     const taken = [];
     let depth = 0;
     while (!this.atEnd()) {
       const token = this.peek();
-      if (token.type === "punctuation" && "([{".includes(token.text)) depth += 1;
-      if (token.type === "punctuation" && ")]}".includes(token.text)) {
-        if (depth === 0 && stopTexts.includes(token.text)) break;
-        depth -= 1;
-      }
       if (depth === 0 && stopTexts.includes(token.text) && token.type !== "string") break;
+      if (token.type === "punctuation" && "([{".includes(token.text)) depth += 1;
+      else if (token.type === "punctuation" && ")]}".includes(token.text)) depth -= 1;
       taken.push(this.next());
     }
     return taken;
@@ -166,4 +166,15 @@ export function enclosingFunction(item, ctx) {
     parentId = ctx.item(parentId)?.parent ?? null;
   }
   return null;
+}
+
+// An unfinished "x =" followed, on a later line, by the start of another
+// declaration is not an initializer: the learner moved on before writing the
+// value. Returns the token that starts the new declaration, or null.
+export function newDeclarationAfter(eq, value, ctx, starters) {
+  const first = value[0];
+  if (!eq || !first) return null;
+  if (!ctx.source.slice(eq.end, first.start).includes("\n")) return null;
+  const startsDeclaration = starters.has(first.text) || ctx.lexicon.typeKeywords.has(first.text);
+  return startsDeclaration && value[1] && value[1].type === "identifier" ? first : null;
 }

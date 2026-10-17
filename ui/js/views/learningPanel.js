@@ -67,12 +67,14 @@ export function createLearningPanel({ root, onExplain, onBackToLive, onOpenLesso
   let selectedPart = -1;
   let lastLive = null;
   let snapshot = null;
+  let stale = false;
 
   // Hover/focus on any element carrying data-token(s) highlights the
-  // matching tokens in the editor.
+  // matching tokens in the editor. A stale walkthrough's token numbers refer
+  // to the earlier code, so it links nothing until Explain is pressed again.
   function linkHandler(event) {
     const el = event.target.closest("[data-token], [data-tokens]");
-    if (!el || !root.contains(el)) return onLinkTokens([]);
+    if (!el || !root.contains(el) || (stale && detail.contains(el))) return onLinkTokens([]);
     const tokens = el.dataset.tokens ? el.dataset.tokens.split(",").map(Number) : [Number(el.dataset.token)];
     onLinkTokens(tokens);
   }
@@ -256,7 +258,20 @@ export function createLearningPanel({ root, onExplain, onBackToLive, onOpenLesso
       h(
         "div",
         { class: "walk-head" },
-        h("button", { type: "button", class: "link-btn walk-lines", onclick: () => onShowConstruct(result.item), text: linesLabel(result.item), title: "Show in the editor" }),
+        h("button", {
+          type: "button",
+          class: "link-btn walk-lines",
+          text: linesLabel(result.item),
+          title: "Show in the editor",
+          onclick: () => {
+            // After an edit these lines may hold different code.
+            if (stale) {
+              staleBanner.querySelector("button")?.focus();
+              return;
+            }
+            onShowConstruct(result.item);
+          },
+        }),
         h("span", { class: "walk-title", text: entry ? entry.title : "Not covered yet" }),
         stateBadge(state),
         isFocus ? h("span", { class: "here-badge", text: "You are here" }) : null
@@ -290,6 +305,7 @@ export function createLearningPanel({ root, onExplain, onBackToLive, onOpenLesso
 
   function buildDetailed({ analysis, focusIndex, key }) {
     snapshot = key;
+    stale = false;
     clear(detailBody);
     detailMeta.textContent = `${analysis.languageLabel} · explained from the code as it was when you pressed Explain`;
     staleBanner.hidden = true;
@@ -318,6 +334,9 @@ export function createLearningPanel({ root, onExplain, onBackToLive, onOpenLesso
 
   function markStale(isStale) {
     if (!snapshot) return;
+    stale = isStale;
+    if (isStale) onLinkTokens([]);
+    for (const button of detailBody.querySelectorAll(".walk-lines")) button.setAttribute("aria-disabled", String(isStale));
     staleBanner.hidden = !isStale;
     if (isStale) detail.setAttribute("data-stale", "true");
     else detail.removeAttribute("data-stale");
@@ -327,6 +346,7 @@ export function createLearningPanel({ root, onExplain, onBackToLive, onOpenLesso
   // teach the current code with the wrong language's rules.
   function discard() {
     snapshot = null;
+    stale = false;
     clear(detailBody);
     detailMeta.textContent = "";
     staleBanner.hidden = true;

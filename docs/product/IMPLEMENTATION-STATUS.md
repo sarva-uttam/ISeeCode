@@ -12,13 +12,17 @@ whose boxes are deliberately left for owner review.
 | Stage 2A | `d287137` | Viewport-fitting workspace; graphite visual system; Settings entry point. |
 | Stage 2B | `4eb547a` | Working Settings: theme, editor display, indentation, word wrap, motion, reset. |
 | Stage 2C | `3fdd3fe` | About, Privacy (draft) and Terms (draft); footer links; URL routing for every page view. |
-| Stage 3 | this checkpoint | Dependable local data: verified legacy History migration (deletion now final), unreadable data kept rather than overwritten, honest save/rename/delete results, draft-save warnings and save-on-leave, Download code. See [LOCAL-DATA.md](LOCAL-DATA.md). |
+| Stage 3 | `fcd4f60` | Dependable local data: verified legacy History migration (deletion now final), unreadable data kept rather than overwritten, honest save/rename/delete results, draft-save warnings and save-on-leave, Download code. See [LOCAL-DATA.md](LOCAL-DATA.md). |
+| Stage 4 | this checkpoint | Dependable quick and detailed explanations: fixed nested-call and C# class parsing (shared `Cursor.until`), C# `Main` detail, and unfinished `x =` before a new declaration. A stale walkthrough no longer links to the wrong code. Walkthrough line buttons scroll the editor to the code. Wrapped editor headers no longer overlap the editor. EXP-01/02/03/04/06 verified; EXP-05/07/08 partial (see [ACCEPTANCE-CRITERIA.md](ACCEPTANCE-CRITERIA.md)). Gaps: [CATALOGUE-GAPS.md](CATALOGUE-GAPS.md). |
 
 ## Known not done
 
 - Real execution in any language (Run is unavailable). See the untracked
   draft `docs/architecture/ADR-0001-execution.md`.
-- Catalogue coverage is starter-level. Help lists exactly what each language covers.
+- Catalogue coverage is starter-level. Help lists exactly what each language
+  covers; known gaps are in [CATALOGUE-GAPS.md](CATALOGUE-GAPS.md).
+- The detailed overview lists constructs; it does not summarise what a whole
+  program does.
 - Privacy and Terms are drafts. Legal review has not been done, and operator,
   contact, jurisdiction, hosting and licence details are missing
   ([policy review record](../policy/POLICY-REVIEW.md)).

@@ -205,7 +205,10 @@ main {
   border-radius: var(--radius);
 }
 
+/* Headers keep their full height when they wrap; the editor or content
+   area below takes whatever space is left. */
 .panel-header {
+  flex: none;
   display: flex;
   flex-wrap: wrap;
   align-items: center;

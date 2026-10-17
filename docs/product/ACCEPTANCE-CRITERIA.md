@@ -1,7 +1,9 @@
 # Acceptance criteria
 
-These are future implementation checks, not passed-test claims. Use behavioural
-tests for correctness and browser/visual checks for layout and accessibility.
+These are implementation checks. Use behavioural tests for correctness and
+browser/visual checks for layout and accessibility. A ticked box means the whole
+requirement was verified on the feature branch, with its evidence noted. It is not
+a deployment or owner sign-off. Partial progress is noted under unticked boxes.
 
 ## Language and catalogue isolation
 
@@ -19,16 +21,24 @@ tests for correctness and browser/visual checks for layout and accessibility.
 
 ## Two explanation levels
 
-- [ ] EXP-01: Writing code gives a short live meaning without pressing Explain.
-- [ ] EXP-02: Explain expands into a materially more detailed walkthrough with
+- [x] EXP-01: Writing code gives a short live meaning without pressing Explain.
+  *Verified on `feature/beginner-companion-v1` in Chromium (Stage 4); not deployed.*
+- [x] EXP-02: Explain expands into a materially more detailed walkthrough with
   components, context, theory and relevant examples.
-- [ ] EXP-03: The contract works in each of the four selected languages.
-- [ ] EXP-04: Selecting an earlier line/construct updates focused teaching content.
+  *Verified on `feature/beginner-companion-v1` in Chromium (Stage 4); not deployed.*
+- [x] EXP-03: The contract works in each of the four selected languages.
+  *Verified on `feature/beginner-companion-v1` in Chromium (Stage 4); not deployed.* Coverage within each language is starter-level; see CATALOGUE-GAPS.md.
+- [x] EXP-04: Selecting an earlier line/construct updates focused teaching content.
+  *Verified on `feature/beginner-companion-v1` in Chromium (Stage 4); not deployed.*
 - [ ] EXP-05: Edits/language changes mark old detail stale and offer refresh.
-- [ ] EXP-06: Empty, incomplete, malformed and unsupported input have distinct,
+  *Partial:* edits mark detail stale (links disabled, Explain again offered). A language change removes the old detail instead of marking it stale, per the Stage 1 instruction. The owner should confirm which behaviour this criterion intends.
+- [x] EXP-06: Empty, incomplete, malformed and unsupported input have distinct,
   non-misleading states; partial input does not crash rendering.
+  *Verified on `feature/beginner-companion-v1` in Chromium (Stage 4); not deployed.*
 - [ ] EXP-07: Multiline constructs and closing delimiters refer to correct context.
+  *Partial:* verified for covered constructs in all four languages (multi-line statements, closing braces, Python block ends). Unsupported multi-line constructs only receive a "Not covered yet" note.
 - [ ] EXP-08: Static explanation never claims unobserved execution results.
+  *Partial:* checked for the representative programs (Stage 4 tests) and every output entry states that nothing was run. The full catalogue text has not been reviewed line by line.
 
 ## Terminology and colour
 

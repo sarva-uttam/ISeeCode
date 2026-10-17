@@ -35,7 +35,7 @@ test.describe("source pipeline", () => {
     await page.getByRole("button", { name: "Switch to Python" }).click();
     await expect(page.locator("#currentLanguage")).toHaveText("Python");
     await page.locator("#codeInput").evaluate((el) => { el.setSelectionRange(0, 0); document.dispatchEvent(new Event("selectionchange")); });
-    await expect(liveMeaning(page)).toHaveText('Shows "Name? ", waits for the user to type something and stores the typed text (a str) in name.');
+    await expect(liveMeaning(page)).toHaveText('When the program runs, shows "Name? ", reads a line the user types and stores it as text (a str) in name.');
     await expect.poll(async () => (await draftOf(page))?.languageId).toBe("python");
   });
 

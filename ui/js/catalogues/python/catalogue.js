@@ -5,8 +5,9 @@
 import { say, code, term, list } from "../shared/text.js";
 import { Cursor, part, ref, refTokens, splitTopLevel, textOf } from "../shared/match.js";
 import { expressionParts } from "../shared/expression.js";
+import { resolveName, calledFunction, returnShape, scopeModel } from "./scope.js";
 
-export const CATALOGUE_VERSION = "python-1.0.0";
+export const CATALOGUE_VERSION = "python-1.1.0";
 
 const BUILTINS = {
   print: "Built-in function print: shows values as text output",
@@ -37,7 +38,7 @@ const OPERATORS = {
   "-": ["Subtraction", "Arithmetic operator: subtracts the right operand from the left"],
   "*": ["Multiplication", "Arithmetic operator: multiplies (or repeats text: \"ab\" * 2 is \"abab\")"],
   "/": ["Division", "Division: always gives a decimal (float) result, so 7 / 2 is 3.5"],
-  "//": ["Floor division", "Floor division: divides and rounds down, so 7 // 2 is 3"],
+  "//": ["Floor division", "Floor division: divides and rounds down (towards minus infinity), so 7 // 2 is 3 and -7 // 2 is -4"],
   "%": ["Remainder", "Remainder (modulo): 7 % 2 is 1"],
   "**": ["Power", "Exponent: 2 ** 3 is 8"],
   "==": ["Equal to", "Comparison operator: True when both sides are equal"],
@@ -74,8 +75,55 @@ function blockEnd(header, ctx) {
   return end;
 }
 
-function firstBinding(name, ctx, offset) {
-  return ctx.lookup(name, offset);
+// The item a token belongs to (names are resolved by where they are used).
+function itemAt(ctx, offset) {
+  let found = null;
+  for (const it of ctx.items) if (it.start <= offset && offset <= it.end && (!found || it.depth >= found.depth)) found = it;
+  return found;
+}
+
+function where(r) {
+  return r.fn ? `the function ${r.fn.name}` : "this function";
+}
+
+// What a name refers to, in Python's terms.
+function describeName(token, ctx) {
+  const item = itemAt(ctx, token.start);
+  const r = item ? resolveName(ctx, token.text, item, token.start) : { status: "unknown" };
+  const b = r.binding;
+  switch (r.status) {
+    case "parameter":
+      return { label: "Parameter", term: `Uses the parameter ${token.text} of ${where(r)} (line ${b.line}): the value given by the caller` };
+    case "local":
+      return { label: "Name", term: `Names the local variable ${token.text} of ${where(r)} (assigned on line ${b.line}); reads its value` };
+    case "unbound-local":
+      return { label: "Name", term: `${token.text} is assigned in ${where(r)} (line ${b.line}), so it is a local name throughout the function. Here it has no value yet: reading it is an error (UnboundLocalError)` };
+    case "enclosing":
+      return { label: "Name", term: `Names ${token.text} from the enclosing function ${r.fn?.name ?? ""} (line ${b.line})` };
+    case "global":
+      return { label: "Name", term: `Names the global variable ${token.text} (assigned at module level on line ${b.line})${r.declaredGlobal ? ", declared global in this function" : ""}` };
+    case "module":
+      return { label: "Name", term: `Names the variable ${token.text} (first assigned on line ${b.line}); reads its value` };
+    case "later":
+      return { label: "Name", term: `${token.text} is first assigned later, on line ${b.line}. ISeeCode can't see an assignment before this line` };
+    case "builtin":
+      return { label: "Built-in name", term: `${token.text} is one of Python's built-in names` };
+    default:
+      return { label: "Name", term: `Names ${token.text}; ISeeCode can't see where it is assigned` };
+  }
+}
+
+// A module-level binding of a name (used to explain local versus global).
+function resolveGlobal(name, ctx) {
+  return scopeModel(ctx).bindings.find((b) => b.scope === "module" && b.name === name) || null;
+}
+
+// The binding an assignment target already has in its own scope, if any.
+function earlierBinding(name, item, ctx) {
+  const r = resolveName(ctx, name.text, item, item.start);
+  if (r.status === "parameter" || r.status === "local" || r.status === "module") return r.binding;
+  if (r.declaredGlobal && r.binding) return r.binding;
+  return null;
 }
 
 function describe(ctx) {
@@ -104,27 +152,144 @@ function describe(ctx) {
       return { label: "Literal", term: "Boolean literal (True or False, type bool)" };
     },
     name(token, info) {
-      if (info.isCall && BUILTINS[token.text]) return { label: "Built-in function", term: BUILTINS[token.text] };
+      if (info.isMemberName) return { label: info.isCall ? "Method" : "Attribute", term: info.isCall ? `Calls the method ${token.text} of the object before the dot` : `Attribute ${token.text} of the object before the dot` };
       if (info.isCall) {
-        const fn = ctx.lookupFunction(token.text);
-        return fn
-          ? { label: "Function name", term: `Calls the function ${token.text} (defined on line ${fn.line})` }
-          : { label: "Function name", term: `Calls something named ${token.text}` };
+        const item = itemAt(ctx, token.start);
+        const { resolution, fn } = item ? calledFunction(ctx, token.text, item, token.start) : { resolution: { status: "unknown" } };
+        if (fn) return { label: "Function name", term: `Calls the function ${token.text} (defined on line ${fn.line})` };
+        if (resolution.status === "builtin" && BUILTINS[token.text]) return { label: "Built-in function", term: BUILTINS[token.text] };
+        if (resolution.status === "builtin") return { label: "Built-in function", term: `Calls Python's built-in ${token.text}` };
+        return { label: "Function name", term: `Calls something named ${token.text}; ISeeCode can't see a def for it here` };
       }
-      if (info.isMemberName) return { label: "Attribute", term: `Attribute ${token.text} of the object before the dot` };
       if (info.isObject && MODULES[token.text]) return { label: "Module", term: `The ${token.text} module` };
-      const binding = firstBinding(token.text, ctx, token.start);
-      if (binding) {
-        const what = binding.kind === "parameter" ? "parameter" : binding.kind === "loop" ? "loop variable" : "variable";
-        return { label: "Name", term: `Names the ${what} ${token.text} (first assigned on line ${binding.line}); reads its value` };
-      }
-      return { label: "Name", term: `Names ${token.text}; ISeeCode can't see where it is first assigned` };
+      return describeName(token, ctx);
     },
   };
 }
 
 function exprParts(tokens, ctx) {
-  return expressionParts(tokens, describe(ctx), ctx);
+  return markUntaught(labelCalls(expressionParts(tokens, describe(ctx), ctx), tokens, ctx), tokens);
+}
+
+// Lambdas and comprehensions have their own scopes and rules that ISeeCode
+// doesn't teach yet. Returns the token ranges they cover.
+function untaughtRanges(tokens) {
+  const ranges = [];
+  tokens.forEach((t, i) => {
+    if (t.text === "lambda" && t.type === "keyword") ranges.push({ kind: "lambda", from: i, to: tokens.length - 1 });
+    if (t.type === "punctuation" && "([{".includes(t.text)) {
+      for (let j = i + 1, depth = 1; j < tokens.length; j += 1) {
+        if (tokens[j].type === "punctuation" && "([{".includes(tokens[j].text)) depth += 1;
+        if (tokens[j].type === "punctuation" && ")]}".includes(tokens[j].text) && --depth === 0) {
+          const inner = tokens.slice(i + 1, j);
+          let d = 0;
+          const forAtTop = inner.some((u) => {
+            if (u.type === "punctuation" && "([{".includes(u.text)) d += 1;
+            else if (u.type === "punctuation" && ")]}".includes(u.text)) d -= 1;
+            return d === 0 && u.text === "for" && u.type === "keyword";
+          });
+          if (forAtTop) ranges.push({ kind: "comprehension", from: i, to: j });
+          break;
+        }
+      }
+    }
+  });
+  return ranges;
+}
+
+function markUntaught(parts, tokens) {
+  const ranges = untaughtRanges(tokens);
+  if (!ranges.length) return parts;
+  const covered = (index) => ranges.find((r) => tokens.slice(r.from, r.to + 1).some((t) => t.index === index));
+  return parts.map((p) => {
+    const r = p && p.role === "identifier" && covered(p.tokens[0]);
+    return r ? { ...p, label: "Name", term: `A name inside a ${r.kind}. ISeeCode doesn't teach ${r.kind}s yet, so it doesn't work out what this name refers to` } : p;
+  });
+}
+
+// Single spaces where the source had whitespace between tokens; the text of
+// each token (such as a string) is kept exactly.
+function compactText(tokens, source) {
+  return tokens.map((t, i) => (i && t.start > tokens[i - 1].end ? " " : "") + t.text).join("");
+}
+
+const isKeywordArg = (g) => g.length >= 3 && g[0].type === "identifier" && g[1].type === "operator" && g[1].text === "=";
+const isUnpacking = (g) => g[0] && (g[0].text === "*" || g[0].text === "**");
+
+// What a call does with its arguments, following the Python reference's
+// binding rules: positional arguments fill the first slots, keyword
+// arguments fill the slot with their name, defaults fill what is left.
+// Problems are reported only when the def is certain (see calledFunction)
+// and the call has no *args/**kwargs unpacking.
+function callCheck(nameToken, groups, ctx) {
+  const item = itemAt(ctx, nameToken.start);
+  const called = item ? calledFunction(ctx, nameToken.text, item, nameToken.start) : { fn: null, certain: false };
+  const { fn, certain } = called;
+  const positional = groups.filter((g) => !isKeywordArg(g));
+  const keywords = groups.filter(isKeywordArg);
+  const pairs = [];
+  if (fn && certain) positional.forEach((g, i) => fn.params[i] && pairs.push({ group: g, param: fn.params[i].name }));
+  if (fn && certain) keywords.forEach((g) => fn.params.some((p) => p.name === g[0].text) && pairs.push({ group: g.slice(2), param: g[0].text, keyword: true }));
+  let problem = null;
+  if (fn && certain && !groups.some(isUnpacking) && positional.every((g) => groups.indexOf(g) < (keywords[0] ? groups.indexOf(keywords[0]) : Infinity))) {
+    const filled = new Set();
+    if (positional.length > fn.params.length) problem = { kind: "too-many", given: positional.length };
+    positional.slice(0, fn.params.length).forEach((g, i) => filled.add(fn.params[i].name));
+    for (const g of keywords) {
+      const nameText = g[0].text;
+      if (!fn.params.some((p) => p.name === nameText)) problem = problem || { kind: "unknown-keyword", name: nameText };
+      else if (filled.has(nameText)) problem = problem || { kind: "twice", name: nameText };
+      filled.add(nameText);
+    }
+    const missing = fn.params.filter((p) => !p.hasDefault && !filled.has(p.name)).map((p) => p.name);
+    if (!problem && missing.length) problem = { kind: "missing", names: missing };
+  }
+  return { fn, certain, pairs, problem };
+}
+
+// Every call in an expression: "Arguments" parentheses, single-token
+// arguments labelled "Argument", keyword arguments named as such. The = in
+// a keyword argument is not an assignment.
+function labelCalls(parts, tokens, ctx) {
+  const byToken = new Map();
+  parts.forEach((p, i) => { if (p) byToken.set(p.tokens[0], i); });
+  const relabel = (token, changes) => {
+    const at = byToken.get(token.index);
+    if (at !== undefined) parts[at] = { ...parts[at], ...changes(parts[at]) };
+  };
+  for (let i = 0; i + 1 < tokens.length; i += 1) {
+    const name = tokens[i];
+    const open = tokens[i + 1];
+    if (name.type !== "identifier" || open.type !== "punctuation" || open.text !== "(") continue;
+    let end = tokens.length;
+    for (let j = i + 1, depth = 0; j < tokens.length; j += 1) {
+      if (tokens[j].type !== "punctuation") continue;
+      if ("([{".includes(tokens[j].text)) depth += 1;
+      else if (")]}".includes(tokens[j].text) && --depth === 0) { end = j; break; }
+    }
+    const groups = splitTopLevel(tokens.slice(i + 2, end));
+    const isMethod = i > 0 && tokens[i - 1].text === ".";
+    const check = isMethod ? { pairs: [] } : callCheck(name, groups, ctx);
+    const paramFor = (g) => check.pairs.find((p) => p.group[0] === g[0])?.param;
+    const holding = groups.length ? `the ${groups.length === 1 ? "argument" : `${groups.length} arguments`}` : "no arguments";
+    relabel(open, () => ({ label: "Arguments", term: `Parentheses holding ${holding} of the call to ${name.text}` }));
+    let position = 0;
+    for (const g of groups) {
+      if (isKeywordArg(g)) {
+        relabel(g[0], () => ({ label: "Keyword argument", term: `Keyword argument ${g[0].text}: gives a value to the parameter named ${g[0].text}` }));
+        relabel(g[1], () => ({ label: "Keyword =", term: "In a call, = connects a keyword argument to its parameter. It does not assign a variable" }));
+        const value = g.slice(2);
+        if (value.length === 1) relabel(value[0], (p) => ({ label: "Argument", term: `Argument for the parameter ${g[0].text} of ${name.text}. ${p.term}` }));
+        continue;
+      }
+      position += 1;
+      if (g.length !== 1) continue;
+      const param = paramFor(g);
+      const n = position;
+      relabel(g[0], (p) => ({ label: "Argument", term: `Argument ${n} of the call to ${name.text}${param ? `, given to the parameter ${param}` : ""}. ${p.term}` }));
+    }
+  }
+  return parts;
 }
 
 function shorten(text, max = 32) {
@@ -143,6 +308,8 @@ function valuePhrase(tokens, ctx) {
   }
   const first = tokens[0];
   const last = tokens[tokens.length - 1];
+  const untaught = untaughtRanges(tokens).find((r) => r.from === 0);
+  if (untaught) return say`the result of a ${untaught.kind} (${untaught.kind}s aren't taught in ISeeCode yet)`;
   if (first.text === "[" && last.text === "]" && first.type === "punctuation") {
     const items = splitTopLevel(tokens.slice(1, -1));
     return items.length ? say`a list of ${items.length} ${items.length === 1 ? "item" : "items"} ${refTokens(tokens, "literal", ctx.source)}` : say`an empty list ${code("[]", "delimiter", first.index)}`;
@@ -314,8 +481,9 @@ const assignment = {
     const eq = c.next();
     const value = c.rest();
 
-    const earlier = firstBinding(name.text, ctx, name.start);
-    ctx.declare({ name: name.text, kind: "variable", line: item.startLine, offset: name.start, scopeEnd: null });
+    const earlier = earlierBinding(name, item, ctx);
+    const resolution = resolveName(ctx, name.text, item, item.start);
+    const globalShadowed = !earlier && resolution.status === "unbound-local" ? resolveGlobal(name.text, ctx) : null;
 
     const parts = [
       part(name, { role: "identifier", label: earlier ? "Name" : "Name", term: earlier ? `The variable ${name.text}, first assigned on line ${earlier.line}` : `Identifier: the name ${name.text}, created by this assignment` }),
@@ -336,14 +504,31 @@ const assignment = {
       return { state: "recognized", parts, quick: say`Assigns values to several names at once, starting with ${ref(name, "identifier")}.`, whole: say`A multiple assignment.`, details: [], coverageNote: true };
     }
 
+    // Reading this same name on the right before it has a value in this
+    // function (count = count + 1 inside a def without "global count").
+    const readsUnbound = value.find((t) => t.type === "identifier" && t.text === name.text && resolveName(ctx, t.text, item, t.start).status === "unbound-local");
+    if (readsUnbound) {
+      return {
+        state: "malformed",
+        parts,
+        quick: say`${ref(name, "identifier")} is assigned in this function, so Python treats it as a local name here. The right side reads it before it has a value, which is an error (${term("UnboundLocalError")}).`,
+        whole: say`An assignment that reads a local name before it is assigned.`,
+        details: [
+          globalShadowed
+            ? say`There is a global ${code(name.text, "identifier")} (line ${globalShadowed.line}), but assigning to a name inside a function makes a separate local name. To change the global one, start the function with ${code(`global ${name.text}`, "keyword")}.`
+            : say`Give ${ref(name, "identifier")} a value earlier in the function, or pass it in as a parameter.`,
+        ],
+      };
+    }
+
     const inputShape = inputCallShape(value);
     let quick;
     if (inputShape) {
       const prompt = inputShape.prompt.length === 1 && inputShape.prompt[0].type === "string" ? inputShape.prompt[0] : null;
-      const show = prompt ? say`Shows ${ref(prompt, "literal")}, waits` : say`Waits`;
+      const show = prompt ? say`shows ${ref(prompt, "literal")}, reads` : say`reads`;
       quick = inputShape.conversion
-        ? say`${show} for the user to type something, converts it to ${inputShape.conversion === "int" ? "a whole number (int)" : "a decimal number (float)"} and stores it in ${ref(name, "identifier")}.`
-        : say`${show} for the user to type something and stores the typed text (a str) in ${ref(name, "identifier")}.`;
+        ? say`When the program runs, ${show} a line the user types, converts it to ${inputShape.conversion === "int" ? "a whole number (int)" : "a decimal number (float)"} and stores it in ${ref(name, "identifier")}.`
+        : say`When the program runs, ${show} a line the user types and stores it as text (a str) in ${ref(name, "identifier")}.`;
     } else if (earlier) {
       quick = say`Changes ${ref(name, "identifier")} so it now refers to ${valuePhrase(value, ctx)}.`;
     } else {
@@ -352,12 +537,18 @@ const assignment = {
 
     const details = [];
     if (earlier) {
-      details.push(say`${ref(name, "identifier")} was first assigned on line ${earlier.line}. This line ${term("rebinds")} the name: it now refers to the new value, and the old value is no longer reachable through it.`);
+      details.push(earlier.kind === "parameter"
+        ? say`${ref(name, "identifier")} is a parameter of this function (line ${earlier.line}). This line ${term("rebinds")} it to a new value inside the function.`
+        : say`${ref(name, "identifier")} was first assigned on line ${earlier.line}. This line ${term("rebinds")} the name: it now refers to the new value, and the old value is no longer reachable through it.`);
     } else {
       details.push(say`Python has no separate declaration step: the first assignment to a name creates the variable. There is no type keyword; the value itself has a type.`);
+      if (resolution.fn) details.push(globalShadowed
+        ? say`${ref(name, "identifier")} is local to the function ${code(resolution.fn.name, "identifier")}. The global ${code(name.text, "identifier")} on line ${globalShadowed.line} is a different name and is not changed (unless the function says ${code(`global ${name.text}`, "keyword")}).`
+        : say`${ref(name, "identifier")} is local to the function ${code(resolution.fn.name, "identifier")}: it exists only while the function runs.`);
     }
-    if (inputShape && !inputShape.conversion) {
-      details.push(say`${code("input()", "identifier")} always returns text. To do arithmetic with it, convert it first, for example ${code(`int(input())`, "identifier")}.`);
+    if (inputShape) {
+      details.push(say`${code("input()", "identifier")} returns the typed line as text (a str), without the final newline.${inputShape.conversion ? "" : say` To do arithmetic with it, convert it first, for example ${code("int(input())", "identifier")}.`}`);
+      details.push(say`ISeeCode explains the code without running it, so there is no place to type input here.`);
     }
     details.push(say`${code("=", "operator")} assigns. To compare two values, use ${code("==", "operator")}.`);
     if (semi) details.push(say`The ${code(";", "delimiter")} at the end is allowed but unusual in Python; a new line already ends the statement.`);
@@ -387,8 +578,8 @@ const assignment = {
     { source: "age = 45", expect: { state: "recognized", quick: "Creates a variable called age and gives it 45.", labels: { age: "Name", "=": "Assignment", 45: "Literal" } } },
     { source: "age = 45\nage = 46", item: 1, expect: { state: "recognized", quick: "Changes age so it now refers to 46." } },
     { source: "names = []", expect: { state: "recognized", quick: "Creates a variable called names and gives it an empty list []." } },
-    { source: "name = input(\"Name? \")", expect: { state: "recognized", quick: "Shows \"Name? \", waits for the user to type something and stores the typed text (a str) in name." } },
-    { source: "age = int(input())", expect: { state: "recognized", quick: "Waits for the user to type something, converts it to a whole number (int) and stores it in age." } },
+    { source: "name = input(\"Name? \")", expect: { state: "recognized", quick: "When the program runs, shows \"Name? \", reads a line the user types and stores it as text (a str) in name." } },
+    { source: "age = int(input())", expect: { state: "recognized", quick: "When the program runs, reads a line the user types, converts it to a whole number (int) and stores it in age." } },
     { source: "age =", expect: { state: "incomplete" } },
   ],
 };
@@ -407,7 +598,8 @@ const augmented = {
     if (!name || !op || op.type !== "operator" || !OPERATORS[op.text] || !op.text.endsWith("=") || ["==", "!=", "<=", ">=", "="].includes(op.text)) return null;
     c.next();
     const value = c.rest();
-    const earlier = firstBinding(name.text, ctx, name.start);
+    const earlier = earlierBinding(name, item, ctx);
+    const resolution = resolveName(ctx, name.text, item, item.start);
     const parts = [
       part(name, { role: "identifier", label: "Name", term: earlier ? `The variable ${name.text}, first assigned on line ${earlier.line}` : `The variable ${name.text}` }),
       part(op, { role: "operator", label: OPERATORS[op.text][0], term: OPERATORS[op.text][1] }),
@@ -415,14 +607,34 @@ const augmented = {
       semi && semicolonPart(semi),
     ];
     if (!value.length) return { state: "incomplete", parts, quick: say`Write the value after ${code(op.text, "operator")}.`, whole: say`An unfinished augmented assignment.`, details: [] };
+    // The whole right side is worked out first: x *= y + 1 is x = x * (y + 1).
+    const rhs = shorten(compactText(value, ctx.source), 24);
+    const grouped = rhs && value.length > 1 ? `(${rhs})` : rhs;
+    const whole = rhs
+      ? say`An ${term("augmented assignment")}: ${code(`${name.text} ${op.text} ${rhs}`, "identifier")} works like ${code(`${name.text} = ${name.text} ${op.text.slice(0, -1)} ${grouped}`, "identifier")}.`
+      : say`An ${term("augmented assignment")}: it updates ${ref(name, "identifier")} using its current value.`;
+    if (resolution.status === "unbound-local") {
+      const global = resolveGlobal(name.text, ctx);
+      return {
+        state: "malformed",
+        parts,
+        quick: say`${ref(name, "identifier")} is assigned in this function, so Python treats it as a local name here, and ${code(op.text, "operator")} reads it before it has a value. That is an error (${term("UnboundLocalError")}).`,
+        whole,
+        details: [
+          global
+            ? say`To update the global ${code(name.text, "identifier")} (line ${global.line}), start the function with ${code(`global ${name.text}`, "keyword")}.`
+            : say`Give ${ref(name, "identifier")} a starting value earlier in the function.`,
+        ],
+      };
+    }
     const v = valuePhrase(value, ctx);
     const quick = op.text === "+=" ? say`Adds ${v} to ${ref(name, "identifier")}.` : op.text === "-=" ? say`Subtracts ${v} from ${ref(name, "identifier")}.` : say`Updates ${ref(name, "identifier")} using ${code(op.text, "operator")} with ${v}.`;
     return {
       state: "recognized",
       parts,
       quick,
-      whole: say`An ${term("augmented assignment")}: ${code(`${name.text} ${op.text} x`, "identifier")} is shorthand for ${code(`${name.text} = ${name.text} ${op.text.slice(0, -1)} x`, "identifier")}.`,
-      details: earlier ? [] : [say`ISeeCode can't see ${ref(name, "identifier")} being assigned earlier. Python raises a NameError if the name has no value yet.`],
+      whole,
+      details: earlier || resolution.status === "local" || resolution.declaredGlobal ? [] : [say`ISeeCode can't see ${ref(name, "identifier")} being assigned before this line. If it has no value when this runs, Python reports an error.`],
     };
   },
   theory: [say`Python has no ${code("++", "operator")} operator. Use ${code("count += 1", "identifier")}.`],
@@ -437,7 +649,9 @@ function argumentPhrases(args, ctx) {
     if (group.length === 1 && group[0].type === "string") {
       return /^[fF]|^[rR][fF]/.test(group[0].text) ? say`a formatted text ${ref(group[0], "literal")}` : ref(group[0], "literal");
     }
-    if (group.length === 1 && group[0].type === "number") return ref(group[0], "literal");
+    // A number is described, not quoted as printed text (print(2.50) shows 2.5).
+    if (group.length === 1 && group[0].type === "number") return say`the number ${ref(group[0], "literal")}`;
+    if (group.length === 1 && ["None", "True", "False"].includes(group[0].text)) return say`the value ${ref(group[0], "literal")}`;
     if (group.length === 1 && group[0].type === "identifier") return say`the value of ${ref(group[0], "identifier")}`;
     const short = shorten(textOf(group, ctx.source), 24);
     return short ? say`the result of ${code(short, null, group[0].index)}` : say`a value`;
@@ -475,7 +689,10 @@ const printCall = {
     const parts = [
       part(fn, { role: "identifier", label: "Built-in function", term: BUILTINS.print }),
       part([open, close].filter(Boolean), { role: "delimiter", label: "Arguments", term: "Parentheses holding the values to print" }),
-      ...exprParts(inner.filter((t) => !keywordArgs.some((g) => g[0] === t || g[1] === t)), ctx),
+      ...exprParts(inner.filter((t) => !keywordArgs.some((g) => g[0] === t || g[1] === t)), ctx).map((p) => {
+        const index = positional.findIndex((g) => g.length === 1 && g[0].index === p.tokens[0]);
+        return index >= 0 ? { ...p, label: "Argument", term: `Argument ${index + 1} of print. ${p.term}` } : p;
+      }),
       ...keywordArgs.map((g) => part(g[0], { role: "identifier", label: "Keyword argument", term: g[0].text === "end" ? "end=: what to print after the values (a new line by default)" : g[0].text === "sep" ? "sep=: what to put between values (a space by default)" : `Keyword argument ${g[0].text}` })),
       semi && semicolonPart(semi),
     ];
@@ -488,8 +705,13 @@ const printCall = {
     const lineEnd = !endArg ? ", then starts a new line" : endValue ? say`, followed by ${ref(endValue, "literal")} instead of a new line` : "";
     let quick;
     if (!phrases.length) quick = say`Prints an empty line.`;
-    else if (phrases.length <= 3) quick = say`Prints ${list(phrases)}${phrases.length > 1 ? " separated by spaces" : ""}${lineEnd}.`;
-    else quick = say`Prints ${phrases.length} values separated by spaces${lineEnd}.`;
+    // sep= replaces the space between values.
+    const sepArg = keywordArgs.find((g) => g[0].text === "sep");
+    const sepValue = sepArg && sepArg.length === 3 && sepArg[2].type === "string" ? sepArg[2] : null;
+    const separated = !sepArg ? " separated by spaces" : sepValue ? say` separated by ${ref(sepValue, "literal")}` : " separated by the sep value";
+    if (!phrases.length) quick = quick;
+    else if (phrases.length <= 3) quick = say`Prints ${list(phrases)}${phrases.length > 1 ? separated : ""}${lineEnd}.`;
+    else quick = say`Prints ${phrases.length} values${separated}${lineEnd}.`;
     return {
       state: "recognized",
       parts,
@@ -515,7 +737,7 @@ const printCall = {
     { source: "print(\"Hello\")", expect: { state: "recognized", quick: "Prints \"Hello\", then starts a new line.", labels: { print: "Built-in function" } } },
     { source: "age = 1\nprint(\"Age:\", age)", item: 1, expect: { state: "recognized", quick: "Prints \"Age:\" and the value of age separated by spaces, then starts a new line." } },
     { source: "print(\"Hi\"", expect: { state: "incomplete" } },
-    { source: "print(1, end=\" \")", expect: { state: "recognized", quick: "Prints 1, followed by \" \" instead of a new line." } },
+    { source: "print(1, end=\" \")", expect: { state: "recognized", quick: "Prints the number 1, followed by \" \" instead of a new line." } },
     { source: "print \"Hi\"", expect: { state: "malformed" } },
   ],
 };
@@ -545,6 +767,34 @@ function conditionalEntry({ id, keyword, title, conceptId, needsCondition, quick
       ];
       if (needsCondition && !condition.length) {
         return { state: "incomplete", parts, quick: say`Write a condition after ${code(keyword, "keyword")}, then end the line with ${code(":", "delimiter")}.`, whole: say`An unfinished ${title}.`, details: [] };
+      }
+      // Python's grammar allows an expression (or :=) here, never a plain =.
+      const topLevel = condition.filter((t, i) => {
+        let depth = 0;
+        for (const u of condition.slice(0, i)) {
+          if (u.type === "punctuation" && "([{".includes(u.text)) depth += 1;
+          else if (u.type === "punctuation" && ")]}".includes(u.text)) depth -= 1;
+        }
+        return depth === 0;
+      });
+      const plainEquals = topLevel.find((t) => t.type === "operator" && t.text === "=");
+      if (plainEquals) {
+        return {
+          state: "malformed",
+          parts,
+          quick: say`In Python, ${code("=", "operator")} can't be used in a condition: this line is a syntax error. To compare, write ${code("==", "operator")}.`,
+          whole: say`A ${code(keyword, "keyword")} line whose condition contains ${code("=", "operator")}.`,
+          details: [say`${code("=", "operator")} assigns and ${code("==", "operator")} compares. Python doesn't allow a plain assignment where a condition is expected.`],
+        };
+      }
+      if (condition.some((t) => t.text === ":=")) {
+        return {
+          state: "unsupported",
+          parts,
+          quick: say`This condition uses ${code(":=", "operator")} (an assignment expression), which ISeeCode doesn't teach yet. That doesn't mean the code is wrong.`,
+          whole: say`A ${code(keyword, "keyword")} line with an assignment expression.`,
+          details: [],
+        };
       }
       if (!colon) {
         return { state: "incomplete", parts, quick: say`End the ${code(keyword, "keyword")} line with a colon ${code(":", "delimiter")}; then indent the lines that belong to it.`, whole: say`A block header needs a colon.`, details: [], missing: "colon" };
@@ -689,11 +939,19 @@ const forLoop = {
     }
     if (!colon) return { state: "incomplete", parts, quick: say`End the line with ${code(":", "delimiter")}, then indent the block to repeat.`, whole: say`A block header needs a colon.`, details: [] };
     let over;
+    let rangeArgs = null;
     if (iterable[0].text === "range" && iterable[1]?.text === "(" && iterable[iterable.length - 1].text === ")") {
-      const args = splitTopLevel(iterable.slice(2, -1));
-      over = rangeDescription(args, ctx);
+      rangeArgs = splitTopLevel(iterable.slice(2, -1));
+      over = rangeDescription(rangeArgs, ctx);
       if (over) over = say`${over} (from ${refTokens(iterable, "identifier", ctx.source)})`;
     }
+    const rangeDetail = rangeArgs
+      ? {
+          1: say`${code("range(stop)", "identifier")} counts from 0 up to, but not including, stop.`,
+          2: say`${code("range(start, stop)", "identifier")} counts from start up to, but not including, stop.`,
+          3: say`${code("range(start, stop, step)", "identifier")} counts from start in steps of step, stopping before it reaches stop.`,
+        }[rangeArgs.length] || null
+      : null;
     const missingBody = item.problems.find((p) => p.kind === "missingBody");
     const quick = over
       ? say`Repeats the indented block below for ${over}, storing it in ${ref(target, "identifier")}.`
@@ -703,10 +961,7 @@ const forLoop = {
       parts,
       quick: missingBody ? say`${quick} Next, write the indented block.` : quick,
       whole: say`A ${term("for loop")}: on each ${term("iteration")}, ${ref(target, "identifier")} refers to the next item.`,
-      details: [
-        say`${code("range(n)", "identifier")} produces the numbers 0 up to, but not including, n.`,
-        blockDetail(item, ctx),
-      ],
+      details: [rangeDetail, blockDetail(item, ctx)].filter(Boolean),
       block: { title: "for loop" },
     };
   },
@@ -766,6 +1021,10 @@ const functionDef = {
       details: [
         say`Defining a function does not run it. It runs when called, for example ${code(`${name.text}(${params.map(() => "…").join(", ")})`, "identifier")}.`,
         blockDetail(item, ctx),
+        ...(() => {
+          const shape = returnShape(ctx, item);
+          return !missingBody && !shape.value && !shape.yields ? [say`It has no ${code("return", "keyword")} with a value, so a call to it gives back ${code("None", "literal")}.`] : [];
+        })(),
       ],
       block: { title: `function ${name.text}` },
     };
@@ -803,6 +1062,15 @@ const returnStatement = {
       parentId = ctx.item(parentId)?.parent ?? null;
     }
     const parts = [part(ret, { role: "keyword", label: "Keyword", term: "Keyword return: ends the function and hands back a value" }), ...exprParts(value, ctx), semi && semicolonPart(semi)];
+    if (!fnName) {
+      return {
+        state: "malformed",
+        parts,
+        quick: say`${code("return", "keyword")} can only be used inside a function. Outside one, this line is a syntax error.`,
+        whole: say`A ${term("return statement")} outside a function.`,
+        details: [say`Indent this line under a ${code("def", "keyword")} line so it belongs to that function's body.`],
+      };
+    }
     const short = value.length ? shorten(textOf(value, ctx.source)) : null;
     return {
       state: "recognized",
@@ -811,7 +1079,7 @@ const returnStatement = {
         ? say`Ends ${fnName ? say`the function ${code(fnName, "identifier")}` : "the function"} and gives back ${short ? code(short, value.length === 1 && value[0].type !== "identifier" ? "literal" : null, value[0].index) : "the value of the expression"} to the caller.`
         : say`Ends the function here; the caller receives ${code("None", "literal")}.`,
       whole: say`A ${term("return statement")}.`,
-      details: fnName ? [] : [say`${code("return", "keyword")} is only allowed inside a function body.`],
+      details: [],
     };
   },
   theory: [say`A function without a return statement gives back ${code("None", "literal")}.`],
@@ -826,7 +1094,13 @@ const callStatement = {
   conceptId: "functions.call",
   title: "Function call",
   kinds: ["statement"],
-  coverage: { supported: ["greet()", "greet(\"Sam\")", "names.append(\"Ana\")"], limitations: ["Method calls are explained briefly."] },
+  coverage: {
+    supported: ["greet()", "greet(\"Sam\")", "add(2, 3)", "greet(name=\"Sam\")", "names.append(\"Ana\")"],
+    limitations: [
+      "Method calls are explained briefly.",
+      "Arguments are checked against a def only when it is certain: one plain def with that name, no decorator, no *args/**kwargs/annotations, and no * or ** unpacking in the call.",
+    ],
+  },
   match(item, ctx) {
     const { tokens, semi } = withoutSemicolon(ctx.sig(item));
     const c = new Cursor(tokens);
@@ -842,38 +1116,64 @@ const callStatement = {
     if (!c.atEnd()) return null;
     const callee = nameTokens[nameTokens.length - 1];
     const isMethod = nameTokens.length > 1;
-    const fn = !isMethod ? ctx.lookupFunction(callee.text) : null;
     const groups = splitTopLevel(args);
-    const parts = [
-      ...exprParts(nameTokens, ctx).map((p) => (p.tokens[0] === callee.index ? { ...p, label: isMethod ? "Method" : p.label } : p)),
-      part([open, close].filter(Boolean), { role: "delimiter", label: "Arguments", term: "Parentheses holding the arguments" }),
-      ...exprParts(args, ctx),
-      semi && semicolonPart(semi),
-    ];
-    if (!close || unclosed(item)) return { state: "incomplete", parts, quick: say`Close the call with ${code(")", "delimiter")}.`, whole: say`An unfinished call.`, details: [] };
-    const argPhrases = argumentPhrases(groups, ctx);
+    const parts = [...exprParts([...nameTokens, open, ...args, close].filter(Boolean), ctx), semi && semicolonPart(semi)];
+    if (!close || unclosed(item)) return { state: "incomplete", parts, quick: say`Still being written: close the call with ${code(")", "delimiter")}.`, whole: say`An unfinished call.`, details: [] };
+    const argText = (g) => code(compactText(g, ctx.source), g.length === 1 && g[0].type === "identifier" ? "identifier" : g.length === 1 ? "literal" : null, g[0].index);
     const target = isMethod ? say`${code(callee.text, "identifier", callee.index)} on ${refTokens(nameTokens.slice(0, -2), "identifier", ctx.source)}` : ref(callee, "identifier");
+    const whole = say`A ${term("function call")} used as a statement: Python runs the function's body, then continues with the next line.`;
+    const check = isMethod ? { fn: null, pairs: [] } : callCheck(callee, groups, ctx);
+    if (check.problem) {
+      const fn = check.fn;
+      const p = check.problem;
+      const n = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
+      const quick = {
+        "too-many": say`Calls ${ref(callee, "identifier")} with ${n(p.given, "positional argument")}, but ${code(fn.name, "identifier")} (line ${fn.line}) takes at most ${n(fn.params.length, "parameter")}.`,
+        missing: say`Calls ${ref(callee, "identifier")} without a value for ${list(p.names?.map((x) => code(x, "identifier")) || [])}, a parameter of ${code(fn.name, "identifier")} (line ${fn.line}) with no default.`,
+        "unknown-keyword": say`Calls ${ref(callee, "identifier")} with the keyword ${code(p.name, "identifier")}, but ${code(fn.name, "identifier")} (line ${fn.line}) has no parameter with that name.`,
+        twice: say`Gives the parameter ${code(p.name, "identifier")} a value twice: once by position and once by keyword.`,
+      }[p.kind];
+      return { state: "malformed", parts, quick, whole, details: [say`When a call doesn't match the parameters this way, Python reports an error (${term("TypeError")}).`] };
+    }
+    const details = [];
+    if (check.fn) {
+      details.push(check.pairs.length
+        ? say`${ref(callee, "identifier")} is defined on line ${check.fn.line}. Each ${term("argument")} gives a value to a ${term("parameter")}: ${list(check.pairs.map(({ group, param }) => say`${argText(group)} → ${code(param, "identifier")}`))}.`
+        : say`${ref(callee, "identifier")} is defined on line ${check.fn.line}.`);
+      const usedDefaults = check.certain ? check.fn.params.filter((p) => p.hasDefault && !check.pairs.some((x) => x.param === p.name)) : [];
+      if (usedDefaults.length) details.push(say`${list(usedDefaults.map((p) => code(p.name, "identifier")))} ${usedDefaults.length === 1 ? "uses its" : "use their"} ${term("default value")}.`);
+      if (!check.certain) details.push(say`This def uses forms ISeeCode doesn't check (such as *args, annotations or a decorator), so the arguments aren't checked against it.`);
+    } else if (BUILTINS[callee.text] && !isMethod) {
+      details.push(say`${code(callee.text, "identifier")}: ${BUILTINS[callee.text]}.`);
+    } else if (isMethod) {
+      details.push(say`A ${term("method")} is a function that belongs to an object.`);
+    } else {
+      details.push(say`ISeeCode can't see a def for ${ref(callee, "identifier")} in this code.`);
+    }
+    const describedArgs = groups.map((g) => (isKeywordArg(g) ? say`${code(g[0].text, "identifier", g[0].index)}=${argText(g.slice(2))}` : argText(g)));
     return {
       state: "recognized",
       parts,
-      quick: groups.length ? say`Calls ${target}, passing ${list(argPhrases)}.` : say`Calls ${target}.`,
-      whole: say`A ${term("function call")} used as a statement.`,
-      details: [
-        fn
-          ? say`${ref(callee, "identifier")} is defined on line ${fn.line}. Each argument is given to the matching parameter.`
-          : BUILTINS[callee.text]
-            ? say`${code(callee.text, "identifier")}: ${BUILTINS[callee.text]}.`
-            : isMethod
-              ? say`A ${term("method")} is a function that belongs to an object.`
-              : say`ISeeCode can't see a definition of ${ref(callee, "identifier")} in this code.`,
-      ],
+      quick: groups.length ? say`Calls ${target}, passing ${list(describedArgs)}.` : say`Calls ${target}.`,
+      whole,
+      details,
     };
   },
-  theory: [say`Calling a function runs its body. The values in parentheses are ${term("arguments")}.`],
+  theory: [
+    say`Calling a function runs its body. The values in parentheses are ${term("arguments")}; the names in the def are its ${term("parameters")}.`,
+    say`Positional arguments fill the parameters in order. A ${term("keyword argument")} such as ${code("greet(name=\"Sam\")", "identifier")} fills the parameter with that name.`,
+  ],
   example: { code: "def greet(name):\n    print(\"Hi\", name)\n\ngreet(\"Sam\")", note: "\"Sam\" is the argument; name is the parameter." },
-  commonMistakes: [{ mistake: say`Forgetting the parentheses: ${code("greet", "identifier")}.`, hint: say`Without ${code("()", "delimiter")} the function is not called.` }],
+  commonMistakes: [
+    { mistake: say`Forgetting the parentheses: ${code("greet", "identifier")}.`, hint: say`Without ${code("()", "delimiter")} the function is not called.` },
+    { mistake: say`Passing too few or too many arguments.`, hint: say`Give a value for every parameter that has no default.` },
+  ],
   lessonRefs: ["functions"],
-  verification: [{ source: "def greet(name):\n    pass\ngreet(\"Sam\")", item: 2, expect: { state: "recognized", quick: "Calls greet, passing \"Sam\"." } }],
+  verification: [
+    { source: "def greet(name):\n    pass\ngreet(\"Sam\")", item: 2, expect: { state: "recognized", quick: "Calls greet, passing \"Sam\".", labels: { greet: "Function name", "\"Sam\"": "Argument" } } },
+    { source: "def add(a, b):\n    return a + b\nadd(1)", item: 2, expect: { state: "malformed", quick: "Calls add without a value for b, a parameter of add (line 1) with no default." } },
+    { source: "def greet(name, greeting=\"Hi\"):\n    pass\ngreet(name=\"Ann\")", item: 2, expect: { state: "recognized", quick: "Calls greet, passing name=\"Ann\"." } },
+  ],
 };
 
 const simpleKeyword = {
@@ -906,6 +1206,63 @@ const simpleKeyword = {
   verification: [{ source: "pass", expect: { state: "recognized", quick: "Does nothing. It holds a place where Python needs at least one statement." } }],
 };
 
+const globalStatement = {
+  id: "python.global",
+  conceptId: "functions",
+  title: "global and nonlocal",
+  kinds: ["statement"],
+  coverage: { supported: ["global count", "nonlocal total"], limitations: [] },
+  match(item, ctx) {
+    const { tokens, semi } = withoutSemicolon(ctx.sig(item));
+    const kw = tokens[0];
+    if (!kw || !["global", "nonlocal"].includes(kw.text)) return null;
+    const names = tokens.slice(1).filter((t) => t.type === "identifier");
+    const parts = [
+      part(kw, { role: "keyword", label: "Keyword", term: kw.text === "global" ? "Keyword global: the listed names refer to module-level variables" : "Keyword nonlocal: the listed names refer to variables of the enclosing function" }),
+      ...names.map((n) => part(n, { role: "identifier", label: "Name", term: `The name ${n.text}` })),
+      ...tokens.filter((t) => t.text === ",").map((t) => part(t, { role: "delimiter", label: "Separator", term: "Comma separating names" })),
+      semi && semicolonPart(semi),
+    ];
+    if (!names.length) return { state: "incomplete", parts, quick: say`Name the variable after ${code(kw.text, "keyword")}.`, whole: say`An unfinished ${kw.text} statement.`, details: [] };
+    const resolved = resolveName(ctx, names[0].text, item, item.start);
+    const inFunction = Boolean(resolved.fn);
+    if (kw.text === "nonlocal" && (!inFunction || names.some((n) => resolveName(ctx, n.text, item, item.start).status !== "enclosing"))) {
+      return {
+        state: "malformed",
+        parts,
+        quick: inFunction
+          ? say`${code("nonlocal", "keyword")} needs a variable of an enclosing function with that name, and ISeeCode can't find one. Python reports this as a syntax error.`
+          : say`${code("nonlocal", "keyword")} can only be used inside a nested function. Here it is a syntax error.`,
+        whole: say`A ${code("nonlocal", "keyword")} statement.`,
+        details: [],
+      };
+    }
+    if (!inFunction) {
+      return {
+        state: "recognized",
+        parts,
+        quick: say`At module level, ${code("global", "keyword")} changes nothing: the names here are already global. It belongs at the start of a function body.`,
+        whole: say`A ${code("global", "keyword")} statement.`,
+        details: [],
+      };
+    }
+    return {
+      state: "recognized",
+      parts,
+      quick: kw.text === "global"
+        ? say`In this function, ${list(names.map((n) => ref(n, "identifier")))} ${names.length === 1 ? "means" : "mean"} the module-level (global) ${names.length === 1 ? "variable" : "variables"}, so assigning ${names.length === 1 ? "it" : "them"} here changes the global value.`
+        : say`In this function, ${list(names.map((n) => ref(n, "identifier")))} ${names.length === 1 ? "means" : "mean"} the variable of the enclosing function, so assigning here changes that variable.`,
+      whole: say`A ${code(kw.text, "keyword")} statement.`,
+      details: [],
+    };
+  },
+  theory: [say`Assigning to a name inside a function normally creates a local name. ${code("global", "keyword")} lets the function change a module-level variable instead.`],
+  example: { code: "count = 0\n\ndef bump():\n    global count\n    count += 1", note: "Without global count, count += 1 would be an error inside bump." },
+  commonMistakes: [{ mistake: say`Using ${code("global", "keyword")} after the name has been used in the function.`, hint: say`Put it at the start of the function body.` }],
+  lessonRefs: ["functions"],
+  verification: [{ source: "count = 0\ndef bump():\n    global count\n    count += 1", item: 2, expect: { state: "recognized", quick: "In this function, count means the module-level (global) variable, so assigning it here changes the global value." } }],
+};
+
 const FOREIGN_SIGNS = [
   { pattern: /^\s*#include\b|\bcout\s*<<|\bstd::/, hint: "C++" },
   { pattern: /\bconsole\.log\b|^\s*(let|const|var)\s+\w+/, hint: "JavaScript" },
@@ -927,6 +1284,7 @@ export const pythonCatalogue = {
     forLoop,
     returnStatement,
     simpleKeyword,
+    globalStatement,
     printCall,
     augmented,
     assignment,

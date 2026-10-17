@@ -178,8 +178,10 @@ test("lines are not statements; for-header semicolons are separators", () => {
 });
 
 test("other languages keep their own call labels (C++ changes don't leak)", () => {
+  // Python has its own call labelling (Stage 5B), worded by Python's rules.
   const py = analyzeSource({ languageId: "python", source: "def f(n):\n    return n\nx = f(2)" });
-  assert.deepEqual(py.results[2].parts.map((p) => p.label), ["Name", "Assignment", "Function name", "Call parentheses", "Literal"]);
+  assert.deepEqual(py.results[2].parts.map((p) => p.label), ["Name", "Assignment", "Function name", "Arguments", "Argument"]);
+  assert.doesNotMatch(py.results[2].parts[2].term, /declared/, "Python wording, not C++'s");
   const js = analyzeSource({ languageId: "javascript", source: "function f(n) {\n  return n;\n}\nlet x = f(2);" });
   assert.ok(js.results[3].parts.some((p) => p.label === "Call parentheses"));
   assert.ok(!js.results[3].parts.some((p) => p.label === "Argument"));

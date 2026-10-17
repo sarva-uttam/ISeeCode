@@ -27,10 +27,11 @@
 // code wraps narrower; the label column then widens to reach the furthest
 // target, so every leader line runs right to left and the lanes never cross.
 //
-// If even that leaves the code narrower than MIN_CODE_CHARS characters (a
-// phone with very large text), the figure falls back to a list: no arrows
-// or markers, the code at full width, and the numbered labels and theory,
-// which still highlight the code when selected.
+// If even that leaves the code narrower than MIN_CODE_CHARS characters, or
+// would break a single name, number or string across rows (a phone, large
+// text), the figure falls back to a list: no arrows or markers, the code at
+// full width, and the numbered labels and theory, which still highlight the
+// code when selected.
 //
 // The SVG is decorative (aria-hidden). The labels are buttons in reading
 // order and each names its code text, so the same mapping is available
@@ -43,6 +44,10 @@ import { h, renderCode, renderSegments } from "./render.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const MIN_CODE_CHARS = 14;
+// Spacing of range braces beside the code and of leader-line lanes.
+const BRACE_OFFSET = 12;
+const BRACE_STEP = 10;
+const LANE_STEP = 8;
 let figureCount = 0;
 
 // One block per source line, carrying its indentation so a wrapped part can
@@ -146,7 +151,7 @@ export function createLessonFigure({ languageId, example, onSelect }) {
 
   // Room (when stacked) for one leader-line lane per note, in pixels so
   // large text doesn't squeeze the code. The brace gutter is set in layout().
-  const stage = h("div", { class: "lesson-stage", style: `--lane-gutter: ${Math.min(56, 12 + notes.length * 9)}px` }, pre, labels, arrows);
+  const stage = h("div", { class: "lesson-stage", style: `--lane-gutter: ${Math.min(56, 10 + notes.length * LANE_STEP)}px` }, pre, labels, arrows);
   const listNote = h("p", { class: "list-note muted small", text: "The arrows are hidden at this size. Select a numbered label to highlight its part of the code." });
   const wrapNote = h("p", { class: "wrap-note muted small", text: "Long lines are wrapped to fit. Each numbered line continues on the indented rows below it until the next number." });
   const figure = h(
@@ -223,11 +228,14 @@ export function createLessonFigure({ languageId, example, onSelect }) {
       mark(note, `M ${r.left + 1} ${y - 4} V ${y} H ${r.right - 1} V ${y - 4}`);
       targets.set(note, { x: (r.left + r.right) / 2, y: y + 1.5, kind: "text" });
     }
-    // Braces sit right of the widest line; smaller structures nearer the code.
+    // Braces sit right of the widest line. A brace that contains others sits
+    // further out than they do; otherwise braces follow the labels' order, so
+    // their leader lines don't cross.
     const codeRight = Math.max(...[...codeEl.querySelectorAll("[data-token]")].filter((s) => s.textContent.trim()).map((s) => s.getBoundingClientRect().right)) - box.left;
-    [...lineNotes].sort((a, b) => lineRects(a, box).length - lineRects(b, box).length || a.start - b.start).forEach((note, column) => {
+    const nested = (note) => lineNotes.filter((other) => contains(note, other)).length;
+    [...lineNotes].sort((a, b) => nested(a) - nested(b) || notes.indexOf(a) - notes.indexOf(b)).forEach((note, column) => {
       const rows = lineRects(note, box);
-      const x = codeRight + 14 + column * 12;
+      const x = codeRight + BRACE_OFFSET + column * BRACE_STEP;
       const top = rows[0].top + 3;
       const bottom = rows[rows.length - 1].bottom - 3;
       mark(note, `M ${x - 6} ${top} H ${x} V ${bottom} H ${x - 6}`);
@@ -255,11 +263,23 @@ export function createLessonFigure({ languageId, example, onSelect }) {
     }));
   }
 
-  // Some source line takes more than one row. Checked with the line
-  // numbers' gutter as it currently is, so toggling it can't oscillate.
+  // Some source line takes more than one row (with the figure's current
+  // gutters).
   function codeWraps() {
     const rowHeight = parseFloat(getComputedStyle(pre).lineHeight) || 0;
     return [...codeEl.children].some((line) => line.getBoundingClientRect().height > rowHeight * 1.5);
+  }
+
+  // Some single token (a name, number or string) is broken across rows that
+  // would fit on one row if the code had the figure's full width (a token
+  // longer than that splits anyway, so the list wouldn't help).
+  function splitsToken() {
+    const style = getComputedStyle(pre);
+    const full = pre.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.fontSize) * 1.25;
+    return [...codeEl.querySelectorAll(".tok")].some((t) => {
+      const rects = [...t.getClientRects()];
+      return rects.length > 1 && rects.reduce((sum, r) => sum + r.width, 0) <= full;
+    });
   }
 
   // Width left for the code text once the gutters are reserved, in characters.
@@ -275,31 +295,41 @@ export function createLessonFigure({ languageId, example, onSelect }) {
     const box = stage.getBoundingClientRect();
     const style = getComputedStyle(stage);
     const codeRight = Math.max(...[...codeEl.querySelectorAll("[data-token]")].filter((s) => s.textContent.trim()).map((s) => s.getBoundingClientRect().right)) - box.left;
-    // The outermost brace sits at codeRight + 14 + (count - 1) * 12 (drawMarks).
+    // The outermost brace sits at codeRight + BRACE_OFFSET + (count - 1) * BRACE_STEP (drawMarks).
     const braceCount = notes.filter((note) => kind(note, box) === "lines").length;
-    const furthest = codeRight + (braceCount ? 14 + (braceCount - 1) * 12 : 0);
-    stage.style.setProperty("--mark-gutter", `${braceCount ? 14 + braceCount * 12 : 0}px`);
+    const furthest = codeRight + (braceCount ? BRACE_OFFSET + (braceCount - 1) * BRACE_STEP : 0);
+    stage.style.setProperty("--mark-gutter", `${braceCount ? BRACE_OFFSET + braceCount * BRACE_STEP : 0}px`);
     const preRight = pre.getBoundingClientRect().right - box.left - 4;
     const limit = stacked ? Math.min(preRight, box.width - (parseFloat(style.getPropertyValue("--lane-gutter")) || 0) - 6) : preRight;
     return furthest > limit;
   }
 
+  // Every pass starts from a clean state and decides in a fixed order
+  // (wrapping, reserved space, wrapping again, list or not), so the result
+  // depends only on the figure's size and content, never on the previous
+  // pass. (Carrying the line-number gutter over made figures flip between
+  // stacked and list on every frame.)
   function layout() {
     if (!stage.getBoundingClientRect().width) return;
     labels.style.gridTemplateColumns = "";
     stage.classList.remove("is-list", "is-reserved");
+    figure.classList.remove("is-wrapped");
     const stacked = notes.length > 1 && wouldWrap();
     stage.classList.toggle("is-stacked", stacked);
-    if (needsReserve(stacked)) stage.classList.add("is-reserved");
-    if (stacked && stage.classList.contains("is-reserved") && codeChars() < MIN_CODE_CHARS) {
+    if (codeWraps()) figure.classList.add("is-wrapped");
+    if (needsReserve(stacked)) {
+      stage.classList.add("is-reserved");
+      if (codeWraps()) figure.classList.add("is-wrapped");
+    }
+    if (stacked && stage.classList.contains("is-reserved") && (codeChars() < MIN_CODE_CHARS || splitsToken())) {
       stage.classList.add("is-list");
       figure.dataset.arrangement = "list";
       arrows.querySelectorAll(".arrow, .span-mark").forEach((a) => a.remove());
-      figure.classList.toggle("is-wrapped", codeWraps());
+      figure.classList.remove("is-wrapped");
+      if (codeWraps()) figure.classList.add("is-wrapped");
       return;
     }
     figure.dataset.arrangement = stacked ? "stacked" : "row";
-    figure.classList.toggle("is-wrapped", codeWraps());
     const box = stage.getBoundingClientRect();
     arrows.setAttribute("width", String(box.width));
     arrows.setAttribute("height", String(box.height));
@@ -346,7 +376,7 @@ export function createLessonFigure({ languageId, example, onSelect }) {
     const codeBottom = pre.getBoundingClientRect().bottom - box.top;
     const order = notes.map((_, i) => i).filter((i) => targets[i]).sort((a, b) => targets[a].x - targets[b].x);
     const gutter = Math.max(8, box.width - right - 4);
-    const laneStep = Math.min(9, gutter / (order.length + 1));
+    const laneStep = Math.min(LANE_STEP, gutter / (order.length + 1));
     const levelStep = Math.max(3, (labelsTop - codeBottom - 6) / (order.length + 1));
     order.forEach((index, rank) => {
       const target = targets[index];

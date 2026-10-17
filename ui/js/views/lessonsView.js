@@ -46,7 +46,15 @@ export function createLessonsView({ root, getLanguageId, onTry, onBack }) {
     }
     const title = h("h3", { id: "lessonTitle", tabindex: "-1", text: lesson.title });
     body.append(title, ...lesson.intro.map((p) => paragraph(p)));
-    const section = (s) => h("section", { class: "lesson-section" }, h("h4", { text: s.heading }), ...s.body.map((p) => paragraph(p)));
+    // A section may end with numbered steps (a teaching walkthrough).
+    const section = (s) =>
+      h(
+        "section",
+        { class: "lesson-section" },
+        h("h4", { text: s.heading }),
+        ...(s.body || []).map((p) => paragraph(p)),
+        s.steps ? h("ol", { class: "lesson-steps" }, ...s.steps.map((step) => h("li", {}, renderSegments(step)))) : null
+      );
     for (const example of lesson.examples) {
       const figure = createLessonFigure({ languageId, example });
       figures.push(figure);

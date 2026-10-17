@@ -64,8 +64,8 @@ test("TERM-04: each language has its own variables example", () => {
 const notesOf = (languageId, example) => resolveAnnotations(analyzeSource({ languageId, source: example.code }), example.annotate);
 const allText = (lesson) => [
   ...lesson.intro,
-  ...lesson.examples.flatMap((e) => [e.caption, ...e.annotate.map((a) => a.theory), ...(e.after || []).flatMap((s) => s.body)]),
-  ...lesson.sections.flatMap((s) => s.body),
+  ...lesson.examples.flatMap((e) => [e.intro, e.caption, ...e.annotate.map((a) => a.theory), ...(e.after || []).flatMap((s) => [...(s.body || []), ...(s.steps || [])])]),
+  ...lesson.sections.flatMap((s) => [...(s.body || []), ...(s.steps || [])]),
 ].map((x) => toPlainText(x || [])).join(" ");
 
 test("Stage 6A: variables lesson labels per language, from the same catalogue as the editor", () => {
@@ -338,4 +338,101 @@ test("Stage 6C: each language's own condition rules", () => {
   assert.match(cs, /must be a bool/);
   assert.match(cs, /if \(score = 8\) is an error/);
   assert.doesNotMatch(cs, /truthy|falsy|truthiness|counts as (true|false)/i, "C# doesn't borrow truthiness");
+});
+
+// --- Stage 6D: loops and repetition --------------------------------------------
+
+const loops = (id) => getLesson(id, "loops");
+const loopFigure = (id, pattern) => loops(id).examples.find((e) => pattern.test(e.heading));
+
+test("Stage 6D: one loops lesson per language, starting from repetition by hand", () => {
+  for (const { id } of LANGUAGES) {
+    const lesson = loops(id);
+    assert.equal(lesson.title, "Loops", id);
+    assert.equal(listLessons(id).filter((l) => /loop/i.test(l.title)).length, 1, `${id}: no duplicate lesson`);
+    const intro = lesson.intro.map((p) => toPlainText(p)).join(" ");
+    for (const word of [/repeat/, /iteration/, /condition|values of a sequence/, /body/]) assert.match(intro, word, `${id}: ${word}`);
+    const [manual] = lesson.examples;
+    assert.equal(manual.heading, "Repeating by hand", id);
+    assert.equal(manual.code.split("\n").length, 3, id);
+    assert.deepEqual(notesOf(id, manual).map((n) => n.label), ["Time 1", "Time 2", "Time 3"], id);
+  }
+});
+
+test("Stage 6D: while loop parts — starting value, condition, update inside the body", () => {
+  for (const { id } of LANGUAGES) {
+    const example = loopFigure(id, /while loop/);
+    const notes = notesOf(id, example);
+    const get = (label) => notes.find((n) => n.label === label);
+    assert.ok(get("Keyword").text === "while", id);
+    const start = get("Starting value");
+    const condition = get("Condition");
+    const update = get("Update");
+    const body = get("Body");
+    assert.equal(condition.text, "count <= 3", id);
+    assert.ok(start.end < example.code.indexOf("while"), `${id}: the starting value comes before the loop`);
+    assert.ok(contains(body, update) && !contains(body, condition) && !contains(body, start), `${id}: only the update is inside the body`);
+    assert.match(update.text, /^count = count \+ 1;?$/, id);
+    if (id === "python") assert.ok(!/[{}]/.test(body.text) && body.text.split("\n").every((l, i) => i === 0 || l.startsWith("    ")), "Python body is the indented lines");
+    else assert.ok(body.text.startsWith("{") && body.text.endsWith("}"), id);
+  }
+});
+
+test("Stage 6D: the loop body versus the statement after the loop", () => {
+  for (const { id } of LANGUAGES) {
+    const example = loopFigure(id, /Inside the loop or after it/);
+    const notes = notesOf(id, example);
+    const after = notes.find((n) => n.label === "After the loop");
+    const inside = notes.filter((n) => n.label === "In the body");
+    assert.ok(inside.length >= 1, id);
+    assert.ok(inside.every((n) => n.end < after.start), id);
+    assert.ok(after.end === example.code.length && !example.code.slice(after.start).includes("\n"), `${id}: the following statement is the last line`);
+    if (id === "python") assert.ok(!example.code.split("\n").at(-1).startsWith(" "), "Python: the statement after the loop is not indented");
+    else assert.ok(example.code.lastIndexOf("}") < after.start, `${id}: it comes after the closing brace`);
+  }
+});
+
+test("Stage 6D: counting for loops — a C-style header in C++, JavaScript and C#; iteration over range in Python", () => {
+  for (const id of ["cpp", "javascript", "csharp"]) {
+    const notes = notesOf(id, loopFigure(id, /counting for loop/));
+    const labels = notes.map((n) => n.label);
+    for (const label of ["Initialization", "Condition", "Update"]) assert.ok(labels.includes(label), `${id}: ${label}`);
+    const [init, cond, update] = ["Initialization", "Condition", "Update"].map((l) => notes.find((n) => n.label === l));
+    assert.ok(init.end < cond.start && cond.end < update.start, `${id}: header sections in order`);
+  }
+  assert.equal(notesOf("javascript", loopFigure("javascript", /counting for loop/)).find((n) => n.label === "Initialization").text, "let i = 1");
+  assert.match(allText(loops("csharp")), /must be a bool/);
+  const py = notesOf("python", loopFigure("python", /for loop over range/));
+  assert.deepEqual(py.map((n) => n.label), ["Keyword", "Loop variable", "Keyword", "Values to go through", "Colon"]);
+  assert.ok(!py.some((n) => /Initialization|Condition|Update/.test(n.label)), "Python's for is not described as a C-style header");
+  const pyText = allText(loops("python"));
+  assert.match(pyText, /stops before 4/);
+  assert.match(pyText, /there is no update to write/);
+  assert.doesNotMatch(allText(loops("javascript")), /for\.\.\.in|iterator/);
+});
+
+test("Stage 6D: the walkthrough is labelled as what the code would do, and stops at the boundary", () => {
+  for (const { id } of LANGUAGES) {
+    const walkthrough = loops(id).sections.find((s) => /^Teaching walkthrough/.test(s.heading));
+    assert.ok(walkthrough, id);
+    assert.match(toPlainText(walkthrough.body[0]), /ISeeCode doesn't run it/, id);
+    const steps = walkthrough.steps.map((s) => toPlainText(s));
+    assert.equal(steps.length, 5, id);
+    assert.match(steps[0], /starts at 1/, id);
+    assert.ok(steps.slice(1, 4).every((s) => /is (true|True)/.test(s) && /would/.test(s)), `${id}: three iterations, described with "would"`);
+    assert.match(steps[4], /4 <= 3 is false, so the loop stops/, id);
+    assert.doesNotMatch(allText(loops(id)), /ISeeCode (ran|runs) (it|this)|the output (is|was)|click Run/i, id);
+  }
+});
+
+test("Stage 6D: common mistakes — missing update, off by one, zero iterations, outside the body", () => {
+  for (const { id } of LANGUAGES) {
+    const text = allText(loops(id));
+    assert.match(text, /infinite loop/, id);
+    assert.match(text, /on purpose/, `${id}: not every infinite loop is a mistake`);
+    assert.match(text, /Off by one/, id);
+    assert.match(text, /zero times/, id);
+    assert.match(text, /if checks its condition once/, `${id}: repeating versus choosing`);
+    assert.match(text, id === "python" ? /were not indented/ : /moved after the }/, id);
+  }
 });

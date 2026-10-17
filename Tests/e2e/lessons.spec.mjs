@@ -663,4 +663,109 @@ test.describe("structure lessons", () => {
     await expect(page.locator("#lessonTitle")).toHaveText("Conditions and comparisons");
     await expect(page.locator("#lessonsHeading")).toHaveText("Lessons · C#");
   });
+
+  // --- Stage 6D: loops ------------------------------------------------------------
+
+  async function openLoops(page, label) {
+    if (label) await selectLanguage(page, label);
+    await page.getByRole("button", { name: "Lessons" }).click();
+    await page.locator("#lessonList").getByRole("button", { name: /^Loops/ }).click();
+    await page.waitForTimeout(150);
+  }
+
+  // Figure arrangements sampled over 30 frames: a stable layout never changes.
+  async function arrangementFlips(page) {
+    return page.evaluate(() => new Promise((resolve) => {
+      const figures = [...document.querySelectorAll(".lesson-figure")];
+      const first = figures.map((f) => f.dataset.arrangement + f.className);
+      let frames = 0;
+      const flips = new Set();
+      const tick = () => {
+        figures.forEach((f, i) => { if (f.dataset.arrangement + f.className !== first[i]) flips.add(i + 1); });
+        if (++frames < 30) requestAnimationFrame(tick);
+        else resolve([...flips]);
+      };
+      requestAnimationFrame(tick);
+    }));
+  }
+
+  for (const label of ["C++", "Python", "JavaScript", "C#"]) {
+    test(`Stage 6D ${label}: loop figures are anchored and stable in both themes at desktop and phone widths`, async ({ page }) => {
+      const errors = [];
+      page.on("pageerror", (e) => errors.push(e.message));
+      page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+      await freshPage(page);
+      await openLoops(page, label);
+      await expect(page.locator("#lessonTitle")).toHaveText("Loops");
+      await expect(page.locator(".lesson-figure")).toHaveCount(4);
+      await expect(page.locator(".lesson-steps li")).toHaveCount(5);
+      for (const width of [1400, 360]) {
+        await page.setViewportSize({ width, height: 900 });
+        for (const theme of ["light", "dark"]) {
+          await page.evaluate((t) => (document.documentElement.dataset.theme = t), theme);
+          await page.waitForTimeout(200);
+          expect(await arrangementFlips(page)).toEqual([]);
+          expectAnchored(await arrowOffsets(page));
+          const spans = await spanOffsets(page);
+          if (spans.length) expectSpansAnchored(spans);
+          expect(await layoutProblems(page)).toEqual([]);
+          expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+          // A figure keeps its arrows only if no name, number or string is split across rows
+          // (these examples' tokens are all short enough to fit on one row).
+          const split = await page.evaluate(() => [...document.querySelectorAll('.lesson-figure:not([data-arrangement="list"]) .lesson-code .tok')].filter((t) => t.getClientRects().length > 1).map((t) => t.textContent));
+          expect(split).toEqual([]);
+        }
+      }
+      expect(errors).toEqual([]);
+    });
+  }
+
+  test("Stage 6D: selecting the update and the body by keyboard and tap; linear order", async ({ page }) => {
+    await freshPage(page);
+    await openLoops(page, "Python");
+    const loop = page.locator(".lesson-figure").nth(3);
+    await loop.locator(".lesson-code .tok", { hasText: "+" }).click();
+    await expect(loop.locator(".lesson-label.is-selected")).toContainText("Update");
+    expect(await loop.locator(".tok.is-linked").allTextContents()).toEqual(["count", "=", "count", "+", "1"]);
+    await loop.locator(".lesson-label").nth(3).focus();
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Space");
+    await expect(loop.locator(".lesson-label").nth(4)).toHaveAttribute("aria-pressed", "true");
+    expect((await loop.locator(".tok.is-linked").allTextContents()).join(" ")).toBe("print ( count ) count = count + 1");
+    const linear = (await loop.locator(".lesson-labels li").allInnerTexts()).map((t) => t.replace(/\s+/g, " ").trim());
+    expect(linear).toEqual(["1 while Keyword", "2 count = 1 Starting value", "3 count <= 3 Condition", "4 count = count + 1 Update", "5 (indented lines) Body"]);
+    const steps = await page.locator(".lesson-steps li").allInnerTexts();
+    expect(steps[4]).toContain("4 <= 3 is false, so the loop stops");
+  });
+
+  test("Stage 6D: Try it loads a complete loops program in the same language, after confirmation", async ({ page }) => {
+    await freshPage(page);
+    await selectLanguage(page, "C#");
+    await page.locator("#codeInput").click();
+    await page.keyboard.insertText("int mine = 1;");
+    await openLoops(page);
+    page.once("dialog", (d) => d.dismiss());
+    await page.getByRole("button", { name: "Try it in the editor" }).click();
+    await page.locator("#lessonBody").getByRole("button", { name: "Back to editor" }).click();
+    await expect(page.locator("#codeInput")).toHaveValue("int mine = 1;");
+    await openLoops(page);
+    page.once("dialog", (d) => d.accept());
+    await page.getByRole("button", { name: "Try it in the editor" }).click();
+    await expect(page.locator("#currentLanguage")).toHaveText("C#");
+    await expect(page.locator("#codeInput")).toHaveValue(/^using System;\n\nint count = 1;\nwhile \(count <= 3\)/);
+    await page.getByRole("button", { name: "Explain", exact: true }).click();
+    await expect(page.locator('section[aria-labelledby="attTitle"]')).toHaveCount(0);
+    await expect(page.locator("body")).not.toContainText("Program output:");
+  });
+
+  test("Stage 6D: a while explanation links to the loops lesson", async ({ page }) => {
+    await freshPage(page);
+    await selectLanguage(page, "JavaScript");
+    await page.locator("#codeInput").click();
+    await page.keyboard.insertText("let count = 1;\nwhile (count <= 3) {\n  count = count + 1;\n}");
+    await page.getByRole("button", { name: "Explain", exact: true }).click();
+    await page.getByRole("button", { name: "Lesson: Loops" }).first().click();
+    await expect(page.locator("#lessonTitle")).toHaveText("Loops");
+    await expect(page.locator("#lessonsHeading")).toHaveText("Lessons · JavaScript");
+  });
 });

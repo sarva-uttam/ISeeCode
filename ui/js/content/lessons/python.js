@@ -221,21 +221,77 @@ export const pythonLessons = {
   },
 
   loops: {
-    intro: [say`A ${term("loop")} repeats a block. Python's ${code("for", "keyword")} goes through the items of a collection; ${code("while", "keyword")} repeats while a condition is true.`],
+    intro: [
+      say`Programs often do the same action several times. You could write the action out once for each time, but a ${term("loop")} writes it once and repeats it. Each repetition is an ${term("iteration")}.`,
+      say`Python has two loops. A ${code("for", "keyword")} loop takes the values of a sequence one at a time, such as the numbers from ${code("range(...)", "identifier")}, and runs its body once for each. A ${code("while", "keyword")} loop repeats while a condition stays true. In both, the ${term("body")} is the indented block under the header.`,
+    ],
     examples: [
       {
-        code: "for i in range(3):\n    print(i)",
+        heading: "Repeating by hand",
+        code: "print(1)\nprint(2)\nprint(3)",
+        caption: say`Three statements doing the same action with a different number. Fine for three, tiresome for a hundred.`,
         annotate: [
-          { find: "for", theory: say`Starts the loop.` },
-          { find: "i", label: "Loop variable", theory: say`Refers to the current number on each repetition.` },
-          { find: "in", theory: say`Separates the loop variable from what is looped over.` },
-          { find: "range(3)", label: "Sequence", term: "The numbers 0, 1 and 2", role: "range", theory: say`${code("range(3)", "identifier")} stops before 3.` },
-          { find: ":", theory: say`Ends the header; the indented body repeats.` },
+          { find: "print(1)", span: "lines", label: "Time 1", term: "The action, with 1", role: "range", theory: say`Prints 1 when the program runs.` },
+          { find: "print(2)", span: "lines", label: "Time 2", term: "The same action, with 2", role: "range", theory: say`Only the number changes.` },
+          { find: "print(3)", span: "lines", label: "Time 3", term: "The same action, with 3", role: "range", theory: say`A loop can do this with one copy of the action.` },
+        ],
+      },
+      {
+        heading: "A for loop over range",
+        code: "for n in range(1, 4):",
+        caption: say`Only the header is shown; the indented body follows (next figure). ${code("range(1, 4)", "identifier")} gives the numbers 1, 2 and 3: it starts at 1 and stops ${term("before")} 4.`,
+        annotate: [
+          { find: "for", label: "Keyword", term: "Starts a for loop", theory: say`Repeats the body once for each value.` },
+          { find: "n", label: "Loop variable", term: "Takes each value in turn", theory: say`On each iteration ${code("n", "identifier")} refers to the next number: 1, then 2, then 3. Python sets it; there is no update to write.` },
+          { find: "in", label: "Keyword", term: "Separates the variable from the values", theory: say`Read it as “for each n in …”.` },
+          { find: "range(1, 4)", span: "text", label: "Values to go through", term: "The numbers 1, 2, 3", role: "range", theory: say`${code("range(start, stop)", "identifier")} counts from start up to, but not including, stop. ${code("range(3)", "identifier")} would give 0, 1, 2.` },
+          { find: ":", label: "Colon", term: "Ends the header", theory: say`The indented body starts on the next line.` },
+        ],
+      },
+      {
+        heading: "Inside the loop or after it?",
+        code: 'for n in range(1, 4):\n    print(n)\nprint("Done")',
+        caption: say`Indentation decides what repeats. The last line is back at the left edge, so it is not part of the loop: it would run once, after the loop has finished.`,
+        annotate: [
+          { find: ":", label: "Colon", term: "The body follows", theory: say`Every line indented under the header belongs to the loop.` },
+          { find: "print(n)", span: "lines", label: "In the body", term: "Indented: repeats", role: "range", theory: say`Runs once for each value of ${code("n", "identifier")}.` },
+          { find: 'print("Done")', span: "lines", label: "After the loop", term: "Not indented: runs once", role: "range", theory: say`Back at the indentation of ${code("for", "keyword")}: after the loop.` },
+        ],
+      },
+      {
+        heading: "A while loop",
+        code: "count = 1\nwhile count <= 3:\n    print(count)\n    count = count + 1",
+        caption: say`The same counting with ${code("while", "keyword")}. Here you write the starting value, the condition and the update yourself.`,
+        annotate: [
+          { find: "while", label: "Keyword", term: "Starts a while loop", theory: say`Repeats while the condition is true.` },
+          { find: "count = 1", span: "lines", label: "Starting value", term: "Assigned before the loop", role: "range", theory: say`The condition needs ${code("count", "identifier")} to exist before the loop starts.` },
+          { find: "count <= 3", span: "lines", label: "Condition", term: "Checked before every iteration", role: "range", theory: say`Checked before the body each time, including the first. When it is false, the loop ends.` },
+          { find: "count = count + 1", span: "lines", label: "Update", term: "Moves towards the stopping point", role: "range", theory: say`Without it ${code("count", "identifier")} would stay 1 and the loop would never stop. It must be indented to be part of the body.` },
+          { find: "print(count)\n    count = count + 1", show: "(indented lines)", span: "lines", label: "Body", term: "The indented statements that repeat", role: "range", theory: say`Both indented lines run once per iteration, in order.` },
         ],
       },
     ],
-    sections: [{ heading: "while loops", body: [say`${code("while count < 3:", "keyword")} repeats while the condition stays true. Change something in the body so it can end.`] }],
-    tryCode: "for i in range(3):\n    print(i)",
+    sections: [
+      {
+        heading: "Teaching walkthrough: what the while loop would do",
+        body: [say`A step-by-step description of the last figure when the program runs. It follows from the code; ISeeCode doesn't run it.`],
+        steps: [
+          say`${code("count", "identifier")} starts at 1.`,
+          say`1 ${code("<=", "operator")} 3 is true, so the body runs: it would print 1, and ${code("count", "identifier")} becomes 2.`,
+          say`2 ${code("<=", "operator")} 3 is true: it would print 2, and ${code("count", "identifier")} becomes 3.`,
+          say`3 ${code("<=", "operator")} 3 is true: it would print 3, and ${code("count", "identifier")} becomes 4.`,
+          say`4 ${code("<=", "operator")} 3 is false, so the loop stops. The program carries on with the next line that isn't indented under the loop.`,
+        ],
+      },
+      { heading: "Repeating or choosing?", body: [say`${code("if", "keyword")} checks its condition once and runs its block at most once. ${code("while", "keyword")} checks again after every iteration and keeps going while the condition is true.`] },
+      { heading: "Common mistakes", body: [
+        say`${term("No update")}: if nothing in the body changes ${code("count", "identifier")}, the condition stays true and the loop never ends. That is an ${term("infinite loop")}. Some programs loop forever on purpose, but here it would be a mistake.`,
+        say`${term("Off by one")}: ${code("range(1, 3)", "identifier")} gives only 1 and 2, because the stop value is left out. To include 3, the stop must be 4. With ${code("while", "keyword")}, ${code("count < 3", "identifier")} instead of ${code("count <= 3", "identifier")} has the same effect.`,
+        say`${term("False from the start")}: with ${code("count = 5", "identifier")} the condition is false straight away, so the body runs zero times. ${code("range(4, 4)", "identifier")} is empty for the same reason.`,
+        say`${term("Indentation")}: if ${code("count = count + 1", "identifier")} were not indented, it would be after the loop, not in it, and the loop would never end. Lines in one body must use the same indentation.`,
+      ] },
+    ],
+    tryCode: 'for n in range(1, 4):\n    print(n)\nprint("Done")\ncount = 1\nwhile count <= 3:\n    print(count)\n    count = count + 1',
   },
 
   functions: {

@@ -230,24 +230,77 @@ export const cppLessons = {
   },
 
   loops: {
-    intro: [say`A ${term("loop")} repeats a block. Each repetition is an ${term("iteration")}.`],
+    intro: [
+      say`Programs often do the same action several times. You could write the action out once for each time, but a ${term("loop")} writes it once and repeats it. Each repetition is an ${term("iteration")}.`,
+      say`Every loop here has the same parts: a ${term("starting value")}, a ${term("condition")} checked before each iteration (when it is false, the loop stops), a ${term("body")} that repeats, and an ${term("update")} that moves towards the stopping point.`,
+    ],
     examples: [
       {
-        code: "for (int i = 0; i < 3; i++) {\n    std::cout << i;\n}",
+        heading: "Repeating by hand",
+        code: "std::cout << 1;\nstd::cout << 2;\nstd::cout << 3;",
+        caption: say`Three statements doing the same action with a different number. Fine for three, tiresome for a hundred.`,
         annotate: [
-          { find: "for", theory: say`Starts a counting loop.` },
-          { find: "int i = 0", label: "Initialization", term: "Runs once before the loop starts", role: "range", theory: say`Creates the loop counter ${code("i", "identifier")} at 0.` },
-          { find: ";", label: "Separator", theory: say`Separates the parts of the header. It does not end a statement here.` },
-          { find: "i < 3", label: "Condition", term: "Checked before every iteration", role: "range", theory: say`While true, the body runs.` },
-          { find: "i++", label: "Update", term: "Runs after every iteration", role: "range", theory: say`Adds 1 to ${code("i", "identifier")}.` },
-          { find: "{", label: "Body starts", theory: say`The body is the block that repeats.` },
+          { find: "std::cout << 1;", span: "lines", label: "Time 1", term: "The action, with 1", role: "range", theory: say`Prints 1 when the program runs.` },
+          { find: "std::cout << 2;", span: "lines", label: "Time 2", term: "The same action, with 2", role: "range", theory: say`Only the number changes.` },
+          { find: "std::cout << 3;", span: "lines", label: "Time 3", term: "The same action, with 3", role: "range", theory: say`A loop can do this with one copy of the action and a variable that counts.` },
+        ],
+      },
+      {
+        heading: "The parts of a while loop",
+        code: "int count = 1;\nwhile (count <= 3) {\n    std::cout << count;\n    count = count + 1;\n}",
+        caption: say`The same three actions as a ${code("while", "keyword")} loop: ${code("count", "identifier")} goes 1, 2, 3, and the loop stops once it reaches 4.`,
+        annotate: [
+          { find: "while", label: "Keyword", term: "Starts a while loop", theory: say`${code("while", "keyword")} means “repeat while the condition is true”.` },
+          { find: "int count = 1;", span: "lines", label: "Starting value", term: "Declared before the loop", role: "range", theory: say`The counter starts at 1. It is declared before the loop so the condition can use it.` },
+          { find: "count <= 3", span: "lines", label: "Condition", term: "Checked before every iteration", role: "range", theory: say`Checked before the body each time, including the first. When it is ${code("false", "literal")}, the loop ends.` },
+          { find: "count = count + 1;", span: "lines", label: "Update", term: "Moves towards the stopping point", role: "range", theory: say`Without this line ${code("count", "identifier")} would stay 1, the condition would stay true, and the loop would never stop.` },
+          { find: "{\n    std::cout << count;\n    count = count + 1;\n}", show: "{ … }", span: "lines", label: "Body", term: "The statements that repeat", role: "range", theory: say`Everything between the braces runs once per iteration, in order.` },
+        ],
+      },
+      {
+        heading: "Inside the loop or after it?",
+        code: 'while (count <= 3) {\n    std::cout << count;\n    count = count + 1;\n}\nstd::cout << "Done";',
+        caption: say`The braces decide what repeats. The last line is after the closing ${code("}", "delimiter")}, so it is not part of the loop: it would run once, after the loop has finished.`,
+        annotate: [
+          { find: "std::cout << count;", span: "lines", label: "In the body", term: "Repeats", role: "range", theory: say`Inside the braces: runs on every iteration.` },
+          { find: "count = count + 1;", span: "lines", label: "In the body", term: "Repeats", role: "range", theory: say`Also inside: the update happens every iteration.` },
+          { find: 'std::cout << "Done";', span: "lines", label: "After the loop", term: "Runs once, when the loop ends", role: "range", theory: say`After the ${code("}", "delimiter")}: not repeated.` },
+        ],
+      },
+      {
+        heading: "A counting for loop",
+        code: "for (int i = 1; i <= 3; i++) {",
+        caption: say`Only the first line is shown. A ${code("for", "keyword")} loop puts the starting value, condition and update of a counting loop together in its header; the body follows in braces, as with ${code("while", "keyword")}.`,
+        annotate: [
+          { find: "for", label: "Keyword", term: "Starts a for loop", theory: say`Used when the loop counts.` },
+          { find: "int i = 1", span: "text", label: "Initialization", term: "Runs once, before the first check", role: "range", theory: say`Creates the counter ${code("i", "identifier")}. It exists only inside the loop.` },
+          { find: "i <= 3", span: "text", label: "Condition", term: "Checked before every iteration", role: "range", theory: say`The body runs while this is ${code("true", "literal")}.` },
+          { find: "i++", span: "text", label: "Update", term: "Runs after every iteration", role: "range", theory: say`Adds 1 to ${code("i", "identifier")}, then the condition is checked again.` },
+          { find: "{", label: "Body starts", term: "Opens the block that repeats", theory: say`The body ends at the matching ${code("}", "delimiter")}.` },
         ],
       },
     ],
     sections: [
-      { heading: "while loops", body: [say`${code("while (condition) { … }", "keyword")} repeats while the condition stays true. Make sure something in the body changes it.`] },
+      {
+        heading: "Teaching walkthrough: what the while loop would do",
+        body: [say`A step-by-step description of the second figure when the program runs. It follows from the code; ISeeCode doesn't run it.`],
+        steps: [
+          say`${code("count", "identifier")} starts at 1.`,
+          say`1 ${code("<=", "operator")} 3 is true, so the body runs: it would print 1, and ${code("count", "identifier")} becomes 2.`,
+          say`2 ${code("<=", "operator")} 3 is true: it would print 2, and ${code("count", "identifier")} becomes 3.`,
+          say`3 ${code("<=", "operator")} 3 is true: it would print 3, and ${code("count", "identifier")} becomes 4.`,
+          say`4 ${code("<=", "operator")} 3 is false, so the loop stops. The program carries on after the closing ${code("}", "delimiter")}.`,
+        ],
+      },
+      { heading: "Repeating or choosing?", body: [say`${code("if", "keyword")} checks its condition once and runs its block at most once. ${code("while", "keyword")} checks again after every iteration and keeps going while the condition is true.`] },
+      { heading: "Common mistakes", body: [
+        say`${term("No update")}: if nothing in the body changes ${code("count", "identifier")}, the condition never becomes false and the loop never ends. That is an ${term("infinite loop")}. Some programs loop forever on purpose (a game waiting for input, for example), but here it would be a mistake.`,
+        say`${term("Off by one")}: ${code("count < 3", "identifier")} instead of ${code("count <= 3", "identifier")} stops after 2, one iteration too early. Check the last value the condition allows.`,
+        say`${term("False from the start")}: with ${code("int count = 5;", "type")} the condition ${code("count <= 3", "identifier")} is already false, so the body runs zero times. That isn't an error: a while loop's body can run zero times.`,
+        say`${term("Outside the braces")}: if ${code("count = count + 1;", "identifier")} were moved after the ${code("}", "delimiter")}, it would no longer repeat, and the loop would never end.`,
+      ] },
     ],
-    tryCode: "#include <iostream>\n\nint main() {\n    for (int i = 0; i < 3; i++) {\n        std::cout << i;\n    }\n    return 0;\n}",
+    tryCode: '#include <iostream>\n\nint main() {\n    int count = 1;\n    while (count <= 3) {\n        std::cout << count;\n        count = count + 1;\n    }\n    std::cout << "Done";\n    for (int i = 1; i <= 3; i++) {\n        std::cout << i;\n    }\n    return 0;\n}',
   },
 
   functions: {

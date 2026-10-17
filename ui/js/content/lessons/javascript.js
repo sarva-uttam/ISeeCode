@@ -213,22 +213,78 @@ export const javascriptLessons = {
   },
 
   loops: {
-    intro: [say`A ${term("loop")} repeats a block.`],
+    intro: [
+      say`Programs often do the same action several times. You could write the action out once for each time, but a ${term("loop")} writes it once and repeats it. Each repetition is an ${term("iteration")}.`,
+      say`Every loop here has the same parts: a ${term("starting value")}, a ${term("condition")} checked before each iteration (when it is false, the loop stops), a ${term("body")} that repeats, and an ${term("update")} that moves towards the stopping point.`,
+    ],
     examples: [
       {
-        code: "for (let i = 0; i < 3; i++) {\n  console.log(i);\n}",
+        heading: "Repeating by hand",
+        code: "console.log(1);\nconsole.log(2);\nconsole.log(3);",
+        caption: say`Three statements doing the same action with a different number. Fine for three, tiresome for a hundred.`,
         annotate: [
-          { find: "for", theory: say`Starts a counting loop.` },
-          { find: "let i = 0", label: "Initialization", term: "Runs once before the loop", role: "range", theory: say`Creates the counter.` },
-          { find: ";", label: "Separator", theory: say`Separates header parts; not the end of a statement.` },
-          { find: "i < 3", label: "Condition", term: "Checked before every iteration", role: "range", theory: say`While true, the body runs.` },
-          { find: "i++", label: "Update", term: "Runs after every iteration", role: "range", theory: say`Adds 1.` },
-          { find: "{", label: "Body starts", theory: say`The block that repeats.` },
+          { find: "console.log(1);", span: "lines", label: "Time 1", term: "The action, with 1", role: "range", theory: say`Logs 1 when the program runs.` },
+          { find: "console.log(2);", span: "lines", label: "Time 2", term: "The same action, with 2", role: "range", theory: say`Only the number changes.` },
+          { find: "console.log(3);", span: "lines", label: "Time 3", term: "The same action, with 3", role: "range", theory: say`A loop can do this with one copy of the action and a variable that counts.` },
+        ],
+      },
+      {
+        heading: "The parts of a while loop",
+        code: "let count = 1;\nwhile (count <= 3) {\n  console.log(count);\n  count = count + 1;\n}",
+        caption: say`The same three actions as a ${code("while", "keyword")} loop: ${code("count", "identifier")} goes 1, 2, 3, and the loop stops once it reaches 4.`,
+        annotate: [
+          { find: "while", label: "Keyword", term: "Starts a while loop", theory: say`Repeats while the condition is true.` },
+          { find: "let count = 1;", span: "lines", label: "Starting value", term: "Declared before the loop", role: "range", theory: say`${code("let", "keyword")} declares a variable that can change, which a counter must.` },
+          { find: "count <= 3", span: "lines", label: "Condition", term: "Checked before every iteration", role: "range", theory: say`Checked before the body each time, including the first. When it is false, the loop ends.` },
+          { find: "count = count + 1;", span: "lines", label: "Update", term: "Moves towards the stopping point", role: "range", theory: say`Without this line the condition would stay true and the loop would never stop.` },
+          { find: "{\n  console.log(count);\n  count = count + 1;\n}", show: "{ … }", span: "lines", label: "Body", term: "The statements that repeat", role: "range", theory: say`Everything between the braces runs once per iteration, in order.` },
+        ],
+      },
+      {
+        heading: "Inside the loop or after it?",
+        code: 'while (count <= 3) {\n  console.log(count);\n  count = count + 1;\n}\nconsole.log("Done");',
+        caption: say`The braces decide what repeats. The last line is after the closing ${code("}", "delimiter")}, so it is not part of the loop: it would run once, after the loop has finished.`,
+        annotate: [
+          { find: "console.log(count);", span: "lines", label: "In the body", term: "Repeats", role: "range", theory: say`Inside the braces: runs on every iteration.` },
+          { find: "count = count + 1;", span: "lines", label: "In the body", term: "Repeats", role: "range", theory: say`Also inside: the update happens every iteration.` },
+          { find: 'console.log("Done");', span: "lines", label: "After the loop", term: "Runs once, when the loop ends", role: "range", theory: say`After the ${code("}", "delimiter")}: not repeated.` },
+        ],
+      },
+      {
+        heading: "A counting for loop",
+        code: "for (let i = 1; i <= 3; i++) {",
+        caption: say`Only the first line is shown. The ${code("for", "keyword")} header has three sections separated by ${code(";", "delimiter")}: the starting value, the condition and the update. The body follows in braces.`,
+        annotate: [
+          { find: "for", label: "Keyword", term: "Starts a for loop", theory: say`Used when the loop counts.` },
+          { find: "let i = 1", span: "text", label: "Initialization", term: "Runs once, before the first check", role: "range", theory: say`With ${code("let", "keyword")}, ${code("i", "identifier")} belongs to the loop and each iteration gets its own copy.` },
+          { find: "i <= 3", span: "text", label: "Condition", term: "Checked before every iteration", role: "range", theory: say`The body runs while this is ${code("true", "literal")}.` },
+          { find: "i++", span: "text", label: "Update", term: "Runs after every iteration", role: "range", theory: say`Adds 1 to ${code("i", "identifier")}, then the condition is checked again.` },
+          { find: "{", label: "Body starts", term: "Opens the block that repeats", theory: say`The body ends at the matching ${code("}", "delimiter")}.` },
         ],
       },
     ],
-    sections: [{ heading: "for...of", body: [say`${code("for (const item of items)", "keyword")} visits each value of an array.`] }],
-    tryCode: "for (let i = 0; i < 3; i++) {\n  console.log(i);\n}",
+    sections: [
+      {
+        heading: "Teaching walkthrough: what the while loop would do",
+        body: [say`A step-by-step description of the second figure when the program runs. It follows from the code; ISeeCode doesn't run it.`],
+        steps: [
+          say`${code("count", "identifier")} starts at 1.`,
+          say`1 ${code("<=", "operator")} 3 is true, so the body runs: it would log 1, and ${code("count", "identifier")} becomes 2.`,
+          say`2 ${code("<=", "operator")} 3 is true: it would log 2, and ${code("count", "identifier")} becomes 3.`,
+          say`3 ${code("<=", "operator")} 3 is true: it would log 3, and ${code("count", "identifier")} becomes 4.`,
+          say`4 ${code("<=", "operator")} 3 is false, so the loop stops. The program carries on after the closing ${code("}", "delimiter")}.`,
+        ],
+      },
+      { heading: "Repeating or choosing?", body: [say`${code("if", "keyword")} checks its condition once and runs its block at most once. ${code("while", "keyword")} checks again after every iteration and keeps going while the condition is true.`] },
+      { heading: "Common mistakes", body: [
+        say`${term("No update")}: if nothing in the body changes ${code("count", "identifier")}, the condition stays true and the loop never ends. That is an ${term("infinite loop")}; in a browser it can make the page stop responding. Some programs loop forever on purpose, but here it would be a mistake.`,
+        say`${term("Off by one")}: ${code("count < 3", "identifier")} instead of ${code("count <= 3", "identifier")} stops after 2, one iteration too early.`,
+        say`${term("False from the start")}: with ${code("let count = 5;", "keyword")} the condition is already false, so the body runs zero times. That isn't an error.`,
+        say`${term("Outside the braces")}: if ${code("count = count + 1;", "identifier")} were moved after the ${code("}", "delimiter")}, it would no longer repeat, and the loop would never end.`,
+      ] },
+      { heading: "for...of", body: [say`${code("for (const item of items)", "keyword")} visits each value of an array.`] },
+    ],
+    tryCode: 'let count = 1;\nwhile (count <= 3) {\n  console.log(count);\n  count = count + 1;\n}\nconsole.log("Done");\nfor (let i = 1; i <= 3; i++) {\n  console.log(i);\n}',
   },
 
   functions: {

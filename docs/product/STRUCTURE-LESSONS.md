@@ -110,6 +110,7 @@ verified as annotated lessons.
 | Variables (Python: names and assignment) | 6A | Declaration with initializer (Python: binding); later assignment | Unit and Chromium browser tests; visual checks |
 | Lines, expressions, statements and blocks | 6B | Expression in a declaration (Python: assignment); one statement over two lines; two statements on one line (C++, C#); a block under `if` | Unit and Chromium browser tests; visual checks |
 | Conditions and comparisons | 6C | A comparison and its result; the `if` header; if/else branches (Python also `elif`); `=` versus `==` (`===` in JavaScript) | Unit and Chromium browser tests; visual checks |
+| Loops | 6D | Repeating by hand; a `while` loop's parts; body versus the statement after the loop; a counting `for` header (Python: `for … in range`, then `while`); numbered teaching walkthrough; common mistakes | Unit and Chromium browser tests; visual checks |
 
 ### Lines, expressions, statements and blocks
 
@@ -158,6 +159,29 @@ verified as annotated lessons.
 - **C#.** Conditions must be `bool`; `if (score = 8)` and `if (count)` are
   errors; no truthiness.
 
+### Loops (Stage 6D)
+
+- **Order.** Repeating an action by hand, then the same action as a
+  `while` loop with its parts, then what is inside the body versus after
+  it, then a counting `for` (the first line only). Python shows
+  `for n in range(1, 4):` before its `while`.
+- **Walkthrough.** A numbered list headed "Teaching walkthrough: what the
+  while loop would do", stating that ISeeCode doesn't run it. It ends at
+  the boundary (`4 <= 3 is false, so the loop stops`).
+- **C++ / JavaScript / C#.** The condition is checked before every
+  iteration, including the first; the `for` header's three sections;
+  JavaScript's `let` counter; C# conditions must be `bool`. JavaScript's
+  existing one-line `for...of` note and C#'s `foreach` note are kept, not
+  expanded.
+- **Python.** `for` takes each value of `range(start, stop)` (stop
+  excluded) and has no condition or update to write; `while` needs the
+  update indented inside the body.
+- **Mistakes.** Missing update (infinite loop; some programs loop forever
+  on purpose), off by one, false from the start (zero iterations),
+  statement outside the body, indentation.
+- **Not covered.** `do … while`, `break`/`continue`, nested loops,
+  `for...in`/`for...of` beyond the existing note, iterators.
+
 ### Examples and Try it (Stage 6B.1)
 
 Figures show short fragments. Try it loads a complete example: C++ inside
@@ -171,9 +195,11 @@ checked only by reading them against Microsoft's documentation.
 ### Figure layout limits
 
 - Long lines wrap inside the figure with a hanging indent, line numbers and
-  a note. Very narrow code (under 14 characters, e.g. a phone with very large
-  text) uses the list arrangement: no arrows or markers; numbered labels and
-  theory still select and highlight the code.
+  a note. When the code would be under 14 characters wide, or keeping the
+  arrows would split a name, number or string that fits the full width
+  (since Stage 6D), the figure uses the list arrangement: no arrows or
+  markers; numbered labels and theory still select and highlight the code.
+  At 360 px a few Loops figures use it.
 - Stacked leader lines can cross at right angles when the reading order of
   the labels differs from the left-to-right order of their targets (for
   example Python's block figure, where "After the block" is last but leftmost).
@@ -184,6 +210,22 @@ Not covered: labelled, jump, `switch` and loop statements; expression
 evaluation order; Python's `:=`; C++ preprocessor line rules beyond a mention.
 
 ### Sources consulted (17 October 2026)
+
+Stage 6D (loops):
+
+- cppreference, "while loop" and "for loop": the condition is evaluated
+  before each iteration; the for header's init-statement, condition and
+  expression. https://en.cppreference.com/w/cpp/language/while,
+  https://en.cppreference.com/w/cpp/language/for
+- Python Language Reference, "The for statement" and "The while
+  statement"; Library, `range` (the stop value is not included).
+  https://docs.python.org/3/reference/compound_stmts.html#the-for-statement,
+  https://docs.python.org/3/library/stdtypes.html#range
+- MDN, "while" and "for". https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/while,
+  https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/for
+- Microsoft Learn, "Iteration statements" (`while` and `for` conditions are
+  Boolean expressions).
+  https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/statements/iteration-statements
 
 Stage 6C (conditions):
 

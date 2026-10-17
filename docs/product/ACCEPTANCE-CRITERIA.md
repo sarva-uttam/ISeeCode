@@ -84,17 +84,24 @@ a deployment or owner sign-off. Partial progress is noted under unticked boxes.
 
 ## Execution and release
 
-- [ ] RUN-01: Run availability reflects verified runtime capability, independently
+- [x] RUN-01: Run availability reflects verified runtime capability, independently
   from whether explanations are supported.
-- [ ] RUN-02: Lexer/parser/runtime failure cannot report success; locations and
+  *Verified (Stage 7B, Chromium): JavaScript runs; C++, Python and C# report Run unavailable (`Tests/unit/language-isolation.test.mjs`, `Tests/e2e/stage1.spec.mjs`).*
+- [x] RUN-02: Lexer/parser/runtime failure cannot report success; locations and
   messages are preserved in structured results.
-- [ ] RUN-03: Tests assert exact output in the output area, not matching source text.
-- [ ] RUN-04: Pupil output containing HTML displays literally; no markup execution.
+  *Verified for JavaScript (Stage 7B, Chromium): syntax and runtime errors return distinct statuses with line, column and message (`Tests/e2e/run.spec.mjs`). The unused teaching interpreter is not part of this.*
+- [x] RUN-03: Tests assert exact output in the output area, not matching source text.
+  *Verified (Stage 7B): lesson programs' exact output in `#runOutput` (`Tests/e2e/run.spec.mjs`).*
+- [x] RUN-04: Pupil output containing HTML displays literally; no markup execution.
+  *Verified (Stage 7B, Chromium): program output with `<b>` and `<img onerror>` is plain text; no elements created.*
 - [ ] RUN-05: Parameter/local assignment respects scope; logical operators handle
   both evaluated and skipped right operands correctly.
 - [ ] RUN-06: Execution and output are bounded; cancellation leaves UI responsive.
+  *Partial (Stage 7B):* demonstrated in Chromium only (deadline, watchdogs, 32 MiB engine memory, stack, 64 KiB output, Stop; the interface responds during a run). One native operation can overrun the deadline until the watchdog. Firefox, Safari and mobile not verified.
 - [ ] RUN-07: Input behaviour and unsupported features match interface claims.
+  *Partial (Stage 7B):* JavaScript has no input; timers, async, modules and browser APIs are explained when used (tested). Other browsers not verified.
 - [ ] RUN-08: Source build and shipped runtime artifact have reproducible provenance.
+  *Partial (Stage 7B):* the QuickJS files are reproducible byte-for-byte from integrity-checked registry tarballs (`scripts/vendor-quickjs.sh`). The stale teaching-runtime artifact is handled separately.
 - [ ] RUN-09: Case-sensitive build works, wrapper tests execute, and relevant suite
   failures are resolved or explicitly reported as release blockers.
 - [ ] RUN-10: A deployed demo is verified separately from local source correctness.

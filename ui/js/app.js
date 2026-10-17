@@ -23,6 +23,8 @@ import { createProfileView } from "./views/profileView.js";
 import { createSettingsView } from "./views/settingsView.js";
 import { renderCoverage } from "./views/helpView.js";
 import { clear, h } from "./views/render.js";
+import { createOutputView } from "./views/outputView.js";
+import { createJavaScriptRunner } from "./run/javascriptRunner.js";
 
 const MAX_UPLOAD_BYTES = 256 * 1024;
 // Below this width the workspace stacks and the detailed walkthrough becomes
@@ -307,6 +309,16 @@ function initApp() {
       applyLanguageChrome(state.languageId);
       editor.repaintQuick();
     }
+    // Run output never silently sits under different code: another language
+    // cancels the run and clears it; edits mark it as from older code.
+    if (shownRun && shownRun.languageId !== state.languageId) {
+      jsRunner.cancel();
+      renderOutputIdle();
+    } else if (shownRun) {
+      output.markStale(shownRun.revision !== state.revision);
+    } else {
+      updateRunButton();
+    }
     if (change.type === "load") {
       declinedSuggestion = null;
       forcedSuggestion = null;
@@ -423,21 +435,68 @@ function initApp() {
 
   document.getElementById("explainBtn").addEventListener("click", explain);
 
-  function renderOutputIdle() {
-    clear(outputContent);
-    outputContent.append(h("p", { class: "muted", id: "runNote", text: "Running code is not available yet. Program output will appear here, separate from explanations." }));
+  // --- Run (JavaScript only, Stage 7B) ---------------------------------------------
+  // Output belongs to one run of one source snapshot. A result for older code
+  // is marked as such; a language change cancels the run and clears it.
+
+  const runBtn = document.getElementById("runBtn");
+  const output = createOutputView({ root: outputContent });
+  const jsRunner = createJavaScriptRunner();
+  let shownRun = null; // { revision, languageId } of the output on screen
+
+  function updateRunButton() {
+    const running = jsRunner.busy;
+    const available = runAvailability(store.getState().languageId).available;
+    runBtn.textContent = running ? "Stop" : "Run";
+    runBtn.classList.toggle("is-running", running);
+    runBtn.setAttribute("aria-disabled", String(!available && !running));
+    runBtn.setAttribute("aria-describedby", shownRun ? "runStatus" : "runNote");
   }
 
-  document.getElementById("runBtn").addEventListener("click", () => {
-    const run = runAvailability(store.getState().languageId);
-    clear(outputContent);
-    if (!run.available) {
-      outputContent.append(
-        h("p", { class: "output-unavailable" }, h("strong", { text: "Run is not available. " }), run.message),
-        h("p", { class: "muted small", text: "Nothing was run, so there is no output. See Help for how Explain and Run differ." })
-      );
-      announce(run.message);
+  // New code was loaded or the language changed: any run in progress belongs
+  // to the old code, so it is stopped and its output cleared.
+  function renderOutputIdle() {
+    const { languageId } = store.getState();
+    jsRunner.cancel();
+    shownRun = null;
+    output.idle({ runnable: runAvailability(languageId).available, label: getLanguage(languageId).label });
+    updateRunButton();
+  }
+
+  async function runProgram() {
+    const snapshot = store.getState();
+    shownRun = { revision: snapshot.revision, languageId: snapshot.languageId };
+    output.start();
+    const running = jsRunner.run(snapshot.source, {
+      onState: (state) => output.state(state),
+      onOutput: (stream, text) => output.append(stream, text),
+    });
+    updateRunButton();
+    const result = await running;
+    // A newer run or a language change has replaced this output.
+    if (!shownRun || shownRun.revision !== snapshot.revision || shownRun.languageId !== snapshot.languageId) {
+      updateRunButton();
+      return;
     }
+    output.finish(result, { stale: store.getState().revision !== snapshot.revision, source: snapshot.source });
+    updateRunButton();
+    announce(document.getElementById("runStatus")?.textContent || "");
+  }
+
+  runBtn.addEventListener("click", () => {
+    if (jsRunner.busy) {
+      jsRunner.cancel();
+      return;
+    }
+    const run = runAvailability(store.getState().languageId);
+    if (!run.available) {
+      shownRun = null;
+      output.unavailable(run.message);
+      updateRunButton();
+      announce(run.message);
+      return;
+    }
+    runProgram();
   });
 
   document.getElementById("clearBtn").addEventListener("click", () => {
@@ -446,6 +505,7 @@ function initApp() {
     draftTimer = null;
     clearTimeout(suggestTimer);
     liveRunner.cancel();
+    jsRunner.cancel();
     storage.clearDraft();
     store.load({ source: "", origin: "clear" });
     if (detailed) setDetailed(false);

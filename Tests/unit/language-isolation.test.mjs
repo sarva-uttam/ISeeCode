@@ -103,11 +103,18 @@ test("HTML-like source text is carried through analysis unchanged", () => {
   assert.equal(analysis.tokens.map((t) => t.text).join(""), source);
 });
 
-test("Run is unavailable for every language, independently of explanation support", () => {
+// Stage 7B (owner decision): JavaScript runs with QuickJS; the others stay
+// explain-only. Run availability is independent of explanation support.
+test("Run is available for JavaScript only, independently of explanation support", () => {
   for (const language of LANGUAGES) {
     assert.ok(language.capabilities.explain);
     const run = runAvailability(language.id);
-    assert.equal(run.available, false);
-    assert.match(run.message, new RegExp(`Running ${language.label.replace("+", "\\+")} code is not available`));
+    if (language.id === "javascript") {
+      assert.equal(run.available, true);
+      assert.equal(run.runtime.id, "quickjs");
+    } else {
+      assert.equal(run.available, false);
+      assert.match(run.message, new RegExp(`Running ${language.label.replace("+", "\\+")} code is not available`));
+    }
   }
 });

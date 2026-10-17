@@ -246,12 +246,13 @@ test("detection suggests a switch only with clear evidence", () => {
 
 // --- Capabilities --------------------------------------------------------------
 
-test("Run is reported unavailable for every language until a runtime is verified", () => {
-  for (const language of LANGUAGES) {
+test("Run is reported unavailable for every language without a verified runtime", () => {
+  for (const language of LANGUAGES.filter((l) => l.id !== "javascript")) {
     const run = runAvailability(language.id);
     assert.equal(run.available, false);
     assert.match(run.message, new RegExp(language.label.replace("+", "\\+")));
   }
+  assert.equal(runAvailability("javascript").available, true);
 });
 
 test("file extensions map to languages", () => {

@@ -134,14 +134,15 @@ test.describe("stage 1", () => {
     expect(errors).toEqual([]);
   });
 
-  test("Run is identified as unavailable before and after clicking, in every language", async ({ page }) => {
+  // Stage 7B: JavaScript runs (Tests/e2e/run.spec.mjs); the others don't.
+  test("Run is identified as unavailable before and after clicking, in every language without a runtime", async ({ page }) => {
     const errors = trackErrors(page);
     await freshPage(page);
     const run = page.getByRole("button", { name: "Run", exact: true });
-    for (const label of ["C++", "Python", "JavaScript", "C#"]) {
+    for (const label of ["C++", "Python", "C#"]) {
       await selectLanguage(page, label);
       await expect(run).toHaveAttribute("aria-disabled", "true");
-      await expect(page.locator("#runNote")).toContainText("Running code is not available yet");
+      await expect(page.locator("#runNote")).toContainText(`Running ${label} code is not available yet`);
       await run.click({ force: true });
       await expect(page.locator("#outputContent")).toContainText(`Running ${label} code is not available yet.`);
       await expect(page.locator("#outputContent")).toContainText("Nothing was run");

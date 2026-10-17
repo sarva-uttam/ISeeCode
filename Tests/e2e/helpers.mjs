@@ -2,6 +2,9 @@ import { expect } from "@playwright/test";
 
 export async function freshPage(page, storage = {}) {
   await page.addInitScript((entries) => {
+    // Init scripts run in every frame; the Run sandbox frame (opaque origin)
+    // has no storage, by design.
+    if (window.top !== window) return;
     if (sessionStorage.getItem("__seeded")) return;
     localStorage.clear();
     for (const [k, v] of Object.entries(entries)) localStorage.setItem(k, v);

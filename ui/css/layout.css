@@ -278,6 +278,62 @@ main {
   background: var(--surface-2);
 }
 
+/* Run (Stage 7B): status line, plain-text program output, notes. */
+.run-status {
+  font-weight: 600;
+}
+
+.run-status.is-problem {
+  padding: 0.35rem 0.6rem;
+  border-left: 3px solid var(--danger);
+  background: var(--surface-2);
+}
+
+.run-output {
+  margin: 0.4rem 0;
+  padding: 0.5rem 0.65rem;
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: var(--mono);
+}
+
+/* stderr: italic as well as coloured, so it doesn't rely on colour alone. */
+.run-output .run-stderr {
+  color: var(--danger);
+  font-style: italic;
+}
+
+.run-hint {
+  padding: 0.35rem 0.6rem;
+  border-left: 3px solid var(--border-strong);
+}
+
+.run-stale {
+  font-weight: 600;
+}
+
+@media (max-width: 1023px) {
+  .run-output {
+    max-height: 20rem;
+    overflow: auto;
+  }
+}
+
+/* The sandbox that runs programs: present (so its scripts run) but never
+   visible, focusable or announced. */
+.run-sandbox {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  border: 0;
+  left: -10000px;
+  top: 0;
+  clip-path: inset(50%);
+}
+
 /* Wide screens: header, editor, explanations and output all on screen.
    Each region scrolls inside itself; nothing is clipped. When the window
    is too short for usable panels, the shell keeps a minimum height and the

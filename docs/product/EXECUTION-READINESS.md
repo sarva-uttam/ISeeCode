@@ -1,8 +1,13 @@
 # Execution readiness and recommendation (Stage 7A)
 
 Assessment of 17 October 2026 on `feature/beginner-companion-v1` at `172714a`.
-**Status: recommendation for the owner's architecture decision.** Nothing here
-has been implemented; Run stays unavailable for every language.
+**Status: decided.** The owner approved JavaScript via QuickJS in a sandboxed
+frame and worker, with vendored files; Python deferred; C++ and C#
+explain-only; the teaching language not offered. Implemented in Stage 7B:
+see [EXECUTION.md](EXECUTION.md). The assessment below is kept as written on
+17 October 2026, except that probe B's open memory question was resolved in
+Stage 7B (QuickJS's own memory limit is unreliable; a fixed WebAssembly memory
+maximum is the boundary).
 
 An earlier, untracked draft (`docs/architecture/ADR-0001-execution.md`,
 16 October 2026) proposed browser runtimes for Python and JavaScript. It was

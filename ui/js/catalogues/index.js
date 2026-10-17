@@ -11,6 +11,7 @@ import { javascriptLexicon } from "./javascript/lexicon.js";
 import { javascriptCatalogue } from "./javascript/catalogue.js";
 import { csharpLexicon } from "./csharp/lexicon.js";
 import { csharpCatalogue } from "./csharp/catalogue.js";
+import { QUICKJS_RUNTIME } from "../run/runtimeManifest.js";
 
 const RUN_UNAVAILABLE =
   "Running {label} code is not available yet. ISeeCode can explain your code without running it.";
@@ -41,7 +42,8 @@ export const LANGUAGES = [
     structure: "brace",
     lexicon: javascriptLexicon,
     catalogue: javascriptCatalogue,
-    capabilities: { explain: "starter", diagnostics: "structural", run: null },
+    // Verified in Stage 7B: QuickJS in a sandboxed frame and worker.
+    capabilities: { explain: "starter", diagnostics: "structural", run: QUICKJS_RUNTIME },
   },
   {
     id: "csharp",

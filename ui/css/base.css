@@ -181,6 +181,12 @@ a {
   border-color: var(--border-strong);
 }
 
+/* While a program runs, Run becomes Stop. */
+.run-btn.is-running {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
 input[type="text"],
 input[type="number"] {
   background: var(--code-bg);

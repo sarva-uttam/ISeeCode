@@ -45,7 +45,7 @@ test.describe("source pipeline", () => {
     await page.getByRole("button", { name: "Examples" }).click();
     const practice = page.getByRole("menuitem", { name: /Practice/ });
     await expect(practice).toContainText("Incomplete on purpose");
-    await expect(page.getByRole("menuitem", { name: /Variables/ })).toContainText("Explainable · not runnable yet");
+    await expect(page.getByRole("menuitem", { name: /Variables/ })).toContainText("Explainable · runnable");
     await practice.click();
     await expect(page.locator("#codeInput")).toHaveValue("let age =");
     await expect(page.locator("#liveView .state-badge")).toHaveText("Still being written");

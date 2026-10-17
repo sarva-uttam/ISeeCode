@@ -2,6 +2,7 @@
 // matches; each states what ISeeCode can do with it.
 
 import { getLesson, listLessons } from "./lessons/index.js";
+import { runAvailability } from "../catalogues/index.js";
 
 const PRACTICE = {
   cpp: { title: "Practice: finish the declaration", code: "int age =" },
@@ -11,11 +12,12 @@ const PRACTICE = {
 };
 
 export function getExamples(languageId) {
+  const runnable = runAvailability(languageId).available;
   const fromLessons = listLessons(languageId).map((lesson) => ({
     id: `lesson:${lesson.id}`,
     title: lesson.title,
     code: getLesson(languageId, lesson.id).tryCode,
-    status: "Explainable · not runnable yet",
+    status: runnable ? "Explainable · runnable" : "Explainable · not runnable yet",
   }));
   const practice = PRACTICE[languageId];
   return [

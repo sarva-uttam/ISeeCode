@@ -242,18 +242,18 @@ export const csharpLessons = {
           { find: "while", label: "Keyword", term: "Starts a while loop", theory: say`Repeats while the condition is ${code("true", "literal")}.` },
           { find: "int count = 1;", span: "lines", label: "Starting value", term: "Declared before the loop", role: "range", theory: say`The counter starts at 1. It is declared before the loop so the condition can use it.` },
           { find: "count <= 3", span: "lines", label: "Condition", term: "A bool, checked before every iteration", role: "range", theory: say`Checked before the body each time, including the first. It must be a ${code("bool", "type")}: ${code("while (count)", "keyword")} with an ${code("int", "type")} is an error in C#.` },
-          { find: "count = count + 1;", span: "lines", label: "Update", term: "Moves towards the stopping point", role: "range", theory: say`Without this line the condition would stay ${code("true", "literal")} and the loop would never stop.` },
+          { find: "count = count + 1;", span: "lines", label: "Update", term: "Moves towards the stopping point", role: "range", theory: say`Without this line the condition would stay ${code("true", "literal")}, and the loop could keep going indefinitely, since nothing else in it ends it.` },
           { find: "{\n    Console.Write(count);\n    count = count + 1;\n}", show: "{ … }", span: "lines", label: "Body", term: "The statements that repeat", role: "range", theory: say`Everything between the braces runs once per iteration, in order.` },
         ],
       },
       {
         heading: "Inside the loop or after it?",
         code: 'while (count <= 3)\n{\n    Console.Write(count);\n    count = count + 1;\n}\nConsole.Write("Done");',
-        caption: say`The braces decide what repeats. The last line is after the closing ${code("}", "delimiter")}, so it is not part of the loop: it would run once, after the loop has finished.`,
+        caption: say`The braces decide what repeats. The last line is after the closing ${code("}", "delimiter")}, so it is not part of the loop: it would run once, after the loop has finished (if the program gets that far).`,
         annotate: [
           { find: "Console.Write(count);", span: "lines", label: "In the body", term: "Repeats", role: "range", theory: say`Inside the braces: runs on every iteration.` },
           { find: "count = count + 1;", span: "lines", label: "In the body", term: "Repeats", role: "range", theory: say`Also inside: the update happens every iteration.` },
-          { find: 'Console.Write("Done");', span: "lines", label: "After the loop", term: "Runs once, when the loop ends", role: "range", theory: say`After the ${code("}", "delimiter")}: not repeated.` },
+          { find: 'Console.Write("Done");', span: "lines", label: "After the loop", term: "Runs once, if the loop ends", role: "range", theory: say`After the ${code("}", "delimiter")}: not repeated.` },
         ],
       },
       {
@@ -282,10 +282,10 @@ export const csharpLessons = {
       },
       { heading: "Repeating or choosing?", body: [say`${code("if", "keyword")} checks its condition once and runs its block at most once. ${code("while", "keyword")} checks again after every iteration and keeps going while the condition is ${code("true", "literal")}.`] },
       { heading: "Common mistakes", body: [
-        say`${term("No update")}: if nothing in the body changes ${code("count", "identifier")}, the condition stays ${code("true", "literal")} and the loop never ends. That is an ${term("infinite loop")}. Some programs loop forever on purpose, but here it would be a mistake.`,
+        say`${term("No update")}: if nothing in the body changes ${code("count", "identifier")}, the condition stays ${code("true", "literal")}, so the loop keeps going until something else ends it, such as a ${code("break", "keyword")} or the program being stopped. That is an ${term("infinite loop")}. Some programs loop forever on purpose, but here it would be a mistake.`,
         say`${term("Off by one")}: ${code("count < 3", "identifier")} instead of ${code("count <= 3", "identifier")} stops after 2, one iteration too early.`,
         say`${term("False from the start")}: with ${code("int count = 5;", "type")} the condition is already ${code("false", "literal")}, so the body runs zero times. That isn't an error.`,
-        say`${term("Outside the braces")}: if ${code("count = count + 1;", "identifier")} were moved after the ${code("}", "delimiter")}, it would no longer repeat, and the loop would never end.`,
+        say`${term("Outside the braces")}: if ${code("count = count + 1;", "identifier")} were moved after the ${code("}", "delimiter")}, it would no longer repeat, and nothing inside the loop would bring the condition to false.`,
       ] },
       { heading: "foreach", body: [say`${code("foreach (int n in nums)", "keyword")} visits every item of an array or list.`] },
     ],
@@ -293,22 +293,95 @@ export const csharpLessons = {
   },
 
   functions: {
-    intro: [say`In C#, a function that belongs to a class is called a ${term("method")}.`],
+    title: "Methods: parameters, arguments and return",
+    intro: [
+      say`In C#, a named piece of work that belongs to a class is a ${term("method")}. Here the work is adding two numbers, and the method is called ${code("Add", "identifier")}.`,
+      say`There are two separate steps. The ${term("method declaration")} says what ${code("Add", "identifier")} does; writing it doesn't run its body. A ${term("call")}, such as ${code("Add(2, 3)", "identifier")}, asks for the work to be done: only then does the body run, with the values the call supplies. The method can ${term("return")} a result to the code that called it.`,
+    ],
     examples: [
       {
-        code: "static int Add(int a, int b)\n{\n    return a + b;\n}\n\nint total = Add(2, 3);",
+        heading: "The declaration's first line",
+        code: "static int Add(int a, int b)",
+        caption: say`The header of the method declaration: what the method gives back, its name and the ${term("parameters")} it expects. The body follows on the next lines (next figure).`,
         annotate: [
-          { find: "static", theory: say`Belongs to the class itself, so no object is needed to call it.` },
-          { find: "int", label: "Return type", theory: say`The type of value the method gives back.` },
-          { find: "Add", theory: say`The method's name (C# methods use PascalCase).` },
-          { find: "a", label: "Parameter", theory: say`A ${term("parameter")} with its own type.` },
-          { find: "return", theory: say`Gives back the result.` },
-          { find: "2", label: "Argument", term: "A value passed in a call", theory: say`An ${term("argument")}: goes to ${code("a", "identifier")}.` },
+          { find: "static", label: "Modifier", term: "Belongs to the class itself", theory: say`A ${code("static", "keyword")} method can be called without creating an object first, which is why the static ${code("Main", "identifier")} method can call it directly.` },
+          { find: "int", label: "Return type", term: "The type of value Add gives back", theory: say`${code("Add", "identifier")} returns an ${code("int", "type")}.` },
+          { find: "Add", label: "Method name", term: "The name used to call it", theory: say`C# method names usually start with a capital letter.` },
+          { find: "int a", span: "text", label: "Parameter 1", term: "Typed parameter: receives the first value", role: "range", theory: say`A ${term("parameter")} is a variable that belongs to the method. ${code("a", "identifier")} receives the first value given in each call.` },
+          { find: "int b", span: "text", label: "Parameter 2", term: "Typed parameter: receives the second value", role: "range", theory: say`${code("b", "identifier")} receives the second value.` },
+        ],
+      },
+      {
+        heading: "The body and return",
+        code: "static int Add(int a, int b)\n{\n    int result = a + b;\n    return result;\n}",
+        caption: say`The body adds the two parameters and returns the result. Declaring ${code("Add", "identifier")} like this runs none of it: the body runs each time ${code("Add", "identifier")} is called.`,
+        annotate: [
+          { find: "return", label: "return", term: "Gives a value back and ends the call", theory: say`${code("return", "keyword")} hands the value after it back to the caller, and the method stops there.` },
+          { find: "result", nth: 1, label: "Returned value", term: "The value given back", theory: say`Its type must fit the return type, ${code("int", "type")}.` },
+          { find: "{\n    int result = a + b;\n    return result;\n}", show: "{ … }", span: "lines", label: "Body", term: "What the method does", role: "range", theory: say`Runs from top to bottom each time the method is called.` },
+        ],
+      },
+      {
+        heading: "Calling the method",
+        code: "int total = Add(2, 3);",
+        caption: say`This line, inside ${code("Main", "identifier")}, ${term("calls")} ${code("Add", "identifier")}. The values in the brackets are the ${term("arguments")}. The call's value is whatever ${code("Add", "identifier")} returns, which becomes the starting value of ${code("total", "identifier")}.`,
+        annotate: [
+          { find: "total", label: "Uses the result", term: "Initialized with the returned value", theory: say`${code("total", "identifier")} gets whatever ${code("Add", "identifier")} returns.` },
+          { find: "Add", label: "Method name", term: "Which method to call", theory: say`The same name as in the declaration.` },
+          { find: "2", label: "Argument 1", term: "First value supplied by the call", theory: say`Goes to the first parameter, ${code("a", "identifier")}.` },
+          { find: "3", label: "Argument 2", term: "Second value supplied by the call", theory: say`Goes to the second parameter, ${code("b", "identifier")}.` },
+          { find: "Add(2, 3)", span: "lines", label: "Call", term: "Runs Add with these arguments", role: "range", theory: say`An expression: its value is what ${code("Add", "identifier")} returns.` },
+        ],
+      },
+      {
+        heading: "Showing is not returning",
+        code: "static void ShowSum(int a, int b)\n{\n    Console.WriteLine(a + b);\n}\nShowSum(2, 3);",
+        caption: say`${code("ShowSum", "identifier")} writes the sum but gives nothing back: its return type is ${code("void", "type")}, meaning “returns no value”. That is not the same as returning ${code("null", "literal")}: there is no value at all, so ${code("int x = ShowSum(2, 3);", "type")} would be an error.`,
+        annotate: [
+          { find: "ShowSum(2, 3)", span: "text", label: "Call", term: "Runs ShowSum; no value comes back", role: "range", theory: say`Used as a statement on its own, because a ${code("void", "type")} method has no result to use.` },
+          { find: "Console.WriteLine(a + b);", span: "lines", label: "Displays", term: "Output, not a returned value", role: "range", theory: say`Writing a value to the console doesn't hand it back to the caller.` },
+          { find: "{\n    Console.WriteLine(a + b);\n}", show: "{ … }", span: "lines", label: "Body", term: "No return statement", role: "range", theory: say`A ${code("void", "type")} method can end at its closing brace.` },
+        ],
+      },
+      {
+        heading: "Local names",
+        code: "static int Add(int a, int b)\n{\n    int result = a + b;\n    return result;\n}",
+        caption: say`${code("a", "identifier")}, ${code("b", "identifier")} and ${code("result", "identifier")} are ${term("local")}: they exist only inside ${code("Add", "identifier")}. Writing ${code("Console.WriteLine(result);", "identifier")} in ${code("Main", "identifier")} would be an error, because ${code("Main", "identifier")} has no ${code("result", "identifier")}.`,
+        annotate: [
+          { find: "int result = a + b;", span: "lines", label: "Local variable", term: "Declared inside the method", role: "range", theory: say`Created during each call and gone when the call ends.` },
+          { find: "return result;", span: "lines", label: "Used inside", term: "Still inside the body", role: "range", theory: say`To get the value out, the method returns it.` },
+          { find: "{\n    int result = a + b;\n    return result;\n}", show: "{ … }", span: "lines", label: "Scope", term: "Where a, b and result exist", role: "range", theory: say`The parameters belong here too: ${code("a", "identifier")} and ${code("b", "identifier")} can't be used outside the method.` },
         ],
       },
     ],
-    sections: [{ heading: "Parameter or argument?", body: [say`Parameters are typed names in the declaration; arguments are values in the call.`] }],
-    tryCode: "static int Add(int a, int b)\n{\n    return a + b;\n}\n\nint total = Add(2, 3);\nConsole.WriteLine(total);",
+    sections: [
+      {
+        heading: "Which argument goes to which parameter",
+        body: [say`Parameters are in the declaration; arguments are in the call. They are matched by position. The parameter receives the argument's ${term("value")}: in ${code("Add(x, y)", "identifier")} with ${code("x", "identifier")} holding 2, ${code("a", "identifier")} would receive 2, not the name ${code("x", "identifier")}.`],
+        table: {
+          caption: say`Matching for the call ${code("Add(2, 3)", "identifier")}`,
+          head: [say`Order`, say`Parameter`, say`Argument`],
+          rows: [
+            [say`1st`, say`${code("int a", "type")}`, say`${code("2", "literal")}`],
+            [say`2nd`, say`${code("int b", "type")}`, say`${code("3", "literal")}`],
+          ],
+        },
+      },
+      {
+        heading: "Teaching walkthrough: what the call would do",
+        body: [say`An explanation of the example when the program runs; ISeeCode doesn't run it.`],
+        steps: [
+          say`${code("Main", "identifier")} reaches ${code("int total = Add(2, 3);", "type")} and calls ${code("Add", "identifier")}.`,
+          say`${code("a", "identifier")} receives 2 and ${code("b", "identifier")} receives 3.`,
+          say`The body sets ${code("result", "identifier")} to 5.`,
+          say`${code("return result;", "keyword")} ends this call of ${code("Add", "identifier")} and gives 5 back.`,
+          say`Back in ${code("Main", "identifier")}, ${code("total", "identifier")} starts at 5.`,
+        ],
+      },
+      { heading: "return or Console.WriteLine?", body: [say`${code("return", "keyword")} gives a result back to the caller and ends that call of the method. ${code("Console.WriteLine", "identifier")} displays something. A method can do either, both or neither; writing a value doesn't return it.`] },
+      { heading: "Where the methods live", body: [say`In the complete example, ${code("Add", "identifier")}, ${code("ShowSum", "identifier")} and ${code("Main", "identifier")} are all inside ${code("class Program", "keyword")}. ${code("Main", "identifier")} is where the program starts.`] },
+    ],
+    tryCode: 'using System;\n\nclass Program\n{\n    static int Add(int a, int b)\n    {\n        int result = a + b;\n        return result;\n    }\n\n    static void ShowSum(int a, int b)\n    {\n        Console.WriteLine(a + b);\n    }\n\n    static void Main()\n    {\n        int total = Add(2, 3);\n        Console.WriteLine(total);\n        ShowSum(4, 5);\n    }\n}',
   },
 
   "program-structure": {

@@ -111,6 +111,7 @@ verified as annotated lessons.
 | Lines, expressions, statements and blocks | 6B | Expression in a declaration (Python: assignment); one statement over two lines; two statements on one line (C++, C#); a block under `if` | Unit and Chromium browser tests; visual checks |
 | Conditions and comparisons | 6C | A comparison and its result; the `if` header; if/else branches (Python also `elif`); `=` versus `==` (`===` in JavaScript) | Unit and Chromium browser tests; visual checks |
 | Loops | 6D | Repeating by hand; a `while` loop's parts; body versus the statement after the loop; a counting `for` header (Python: `for … in range`, then `while`); numbered teaching walkthrough; common mistakes | Unit and Chromium browser tests; visual checks |
+| Functions (C#: Methods) | 6E | The definition's first line; body and `return`; the call and its arguments; showing versus returning; local names; parameter–argument table; walkthrough of the call | Unit and Chromium browser tests; visual checks |
 
 ### Lines, expressions, statements and blocks
 
@@ -182,6 +183,31 @@ verified as annotated lessons.
 - **Not covered.** `do … while`, `break`/`continue`, nested loops,
   `for...in`/`for...of` beyond the existing note, iterators.
 
+### Functions and methods (Stage 6E)
+
+- **Order.** Purpose (adding two numbers), the definition's first line,
+  the body and `return`, the call, showing versus returning, local names.
+  Defining a function doesn't run its body; a call does.
+- **Parameters and arguments.** Parameters are labelled in the header
+  figure and arguments in the call figure; a table (caption, column and
+  row headers) matches them by position. Parameters receive values, not
+  the caller's variable names. There are no arrows between figures.
+- **Return versus display.** `return` gives a result back and ends that
+  call; output only displays. C++ and C# `void` (not `null`), Python
+  `None`, JavaScript `undefined`.
+- **Local names.** Parameters and locals exist only inside the function.
+  Python: the whole function, not a smaller block. JavaScript: `let`
+  belongs to its block; `var` is said to differ and isn't taught.
+- **Language terms.** C# says "method" throughout and explains `static`
+  only so `Main` can call `Add`. JavaScript doesn't check argument counts
+  (`add(2)` makes `b` `undefined`). The existing arrow-function note is
+  kept as "not covered here".
+- **Not covered.** Overloads, default/named/rest arguments, recursion,
+  lambdas, closures, `global`/`nonlocal`, references and mutation.
+- **Table on small screens.** At 320 px the table is a few pixels wider
+  than the column and scrolls inside its own container (the page itself
+  doesn't scroll sideways); from 360 px it fits.
+
 ### Examples and Try it (Stage 6B.1)
 
 Figures show short fragments. Try it loads a complete example: C++ inside
@@ -210,6 +236,22 @@ Not covered: labelled, jump, `switch` and loop statements; expression
 evaluation order; Python's `:=`; C++ preprocessor line rules beyond a mention.
 
 ### Sources consulted (17 October 2026)
+
+Stage 6E (functions):
+
+- cppreference, "Function declaration" and "return statement".
+  https://en.cppreference.com/w/cpp/language/function,
+  https://en.cppreference.com/w/cpp/language/return
+- Python Tutorial, "Defining Functions": a function without `return`
+  returns `None`; Python Language Reference, "Naming and binding" (names
+  bound in a function are local to it).
+  https://docs.python.org/3/tutorial/controlflow.html#defining-functions,
+  https://docs.python.org/3/reference/executionmodel.html#naming-and-binding
+- MDN, "Functions" guide (missing arguments are `undefined`; a function
+  without `return` returns `undefined`) and "function declaration".
+  https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Functions
+- Microsoft Learn, "Methods" (return type, `void`, parameters and
+  arguments) and "static". https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/classes-and-structs/methods
 
 Stage 6D (loops):
 

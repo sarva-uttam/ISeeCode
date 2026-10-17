@@ -436,3 +436,113 @@ test("Stage 6D: common mistakes — missing update, off by one, zero iterations,
     assert.match(text, id === "python" ? /were not indented/ : /moved after the }/, id);
   }
 });
+
+// --- Stage 6E: functions and methods -------------------------------------------
+
+const functionsLesson = (id) => getLesson(id, "functions");
+const fnFigure = (id, pattern) => functionsLesson(id).examples.find((e) => pattern.test(e.heading));
+
+test("Stage 6E: titles, and definition versus call explained before the figures", () => {
+  assert.equal(lessonTitle("functions", "csharp"), "Methods: parameters, arguments and return");
+  for (const id of ["cpp", "python", "javascript"]) assert.equal(lessonTitle("functions", id), "Functions: parameters, arguments and return", id);
+  for (const { id } of LANGUAGES) {
+    const intro = functionsLesson(id).intro.map((p) => toPlainText(p)).join(" ");
+    assert.match(intro, /doesn't run/, `${id}: defining doesn't run the body`);
+    assert.match(intro, /only then does the body run/, `${id}: the call starts the work`);
+    assert.deepEqual(functionsLesson(id).examples.map((e) => e.heading.replace(/function|method/, "X")), ["The " + (id === "csharp" ? "declaration" : "definition") + "'s first line", "The body and return", "Calling the X", "Showing is not returning", "Local names"], id);
+  }
+});
+
+test("Stage 6E: header parts per language — typed parameters in C++ and C#, names only in Python and JavaScript", () => {
+  for (const { id } of LANGUAGES) {
+    const notes = notesOf(id, functionsLesson(id).examples[0]);
+    const labels = notes.map((n) => n.label);
+    const p1 = notes.find((n) => n.label === "Parameter 1");
+    const p2 = notes.find((n) => n.label === "Parameter 2");
+    assert.ok(p1.start < p2.start, id);
+    if (id === "cpp" || id === "csharp") {
+      assert.ok(labels.includes("Return type"), id);
+      assert.deepEqual([p1.text, p2.text], ["int a", "int b"], id);
+    } else {
+      assert.ok(!labels.includes("Return type"), `${id}: no return type`);
+      assert.deepEqual([p1.text, p2.text], ["a", "b"], id);
+    }
+    assert.ok(labels.includes(id === "csharp" ? "Method name" : "Function name"), id);
+  }
+  assert.ok(notesOf("csharp", functionsLesson("csharp").examples[0]).some((n) => n.text === "static" && /without creating an object/.test(toPlainText(n.theory))));
+  const pyText = allText(functionsLesson("python"));
+  assert.doesNotMatch(pyText, /return type|typed parameter/i, "Python doesn't borrow typed-declaration terms");
+  const csText = allText(functionsLesson("csharp"));
+  assert.doesNotMatch(csText, /\bfunction\b/i, "C# says method throughout");
+});
+
+test("Stage 6E: return inside the body; arguments in the call, matched by position in the table", () => {
+  for (const { id } of LANGUAGES) {
+    const body = notesOf(id, fnFigure(id, /^The body and return/));
+    const block = body.find((n) => n.label === "Body");
+    for (const label of ["return", "Returned value"]) assert.ok(contains(block, body.find((n) => n.label === label)), `${id}: ${label} inside the body`);
+    const call = notesOf(id, fnFigure(id, /^Calling/));
+    const callSpan = call.find((n) => n.label === "Call");
+    const args = ["Argument 1", "Argument 2"].map((l) => call.find((n) => n.label === l));
+    assert.deepEqual(args.map((a) => a.text), ["2", "3"], id);
+    assert.ok(args.every((a) => contains(callSpan, a)), `${id}: arguments are inside the call`);
+    assert.ok(!contains(callSpan, call.find((n) => n.label === "Uses the result")), `${id}: the variable receiving the result is outside the call`);
+    // The mapping table pairs the header's parameters with the call's arguments, in order.
+    const table = functionsLesson(id).sections.find((s) => s.table).table;
+    const params = notesOf(id, functionsLesson(id).examples[0]).filter((n) => /^Parameter/.test(n.label)).map((n) => n.text);
+    assert.deepEqual(table.rows.map((r) => toPlainText(r[1])), params, id);
+    assert.deepEqual(table.rows.map((r) => toPlainText(r[2])), args.map((a) => a.text), id);
+    assert.deepEqual(table.head.map((c) => toPlainText(c)), ["Order", "Parameter", "Argument"], id);
+    assert.match(allText(functionsLesson(id)), /not (to )?the name x/, `${id}: parameters receive values, not the caller's names`);
+  }
+});
+
+test("Stage 6E: return is not display; None, undefined and void", () => {
+  const expectations = { cpp: /void, meaning “returns no value”/, python: /returns None, so shown would be None/, javascript: /gives back undefined, so shown would be undefined/, csharp: /That is not the same as returning null/ };
+  for (const { id } of LANGUAGES) {
+    const figure = fnFigure(id, /^Showing is not returning/);
+    const notes = notesOf(id, figure);
+    const display = notes.find((n) => n.label === "Displays");
+    assert.ok(display && !/return/.test(display.text), id);
+    assert.match(toPlainText(figure.caption), expectations[id], id);
+    assert.match(allText(functionsLesson(id)), /ends that call of the (function|method)/, id);
+    assert.match(allText(functionsLesson(id)), /(displaying|printing|logging|writing) a value doesn't return it/, id);
+    assert.doesNotMatch(allText(functionsLesson(id)), /ISeeCode (ran|runs) (it|this)|the output (is|was)|click Run/i, id);
+  }
+});
+
+test("Stage 6E: local names stay inside the function or method", () => {
+  for (const { id } of LANGUAGES) {
+    const notes = notesOf(id, fnFigure(id, /^Local names/));
+    const scope = notes.find((n) => n.label === "Scope");
+    const local = notes.find((n) => n.label === "Local variable");
+    assert.ok(contains(scope, local), id);
+    assert.match(toPlainText(fnFigure(id, /^Local names/).caption), /(error|Error)/, `${id}: using the local outside is an error`);
+  }
+  assert.match(allText(functionsLesson("python")), /not to a smaller block inside it/);
+  assert.match(allText(functionsLesson("javascript")), /var follows different rules/);
+});
+
+test("Stage 6E: JavaScript doesn't claim argument-count errors", () => {
+  const text = allText(functionsLesson("javascript"));
+  assert.match(text, /doesn't check the number of arguments/);
+  assert.doesNotMatch(text, /TypeError|argument.count error|too (many|few) arguments is an error/i);
+});
+
+test("Stage 6E: walkthrough of the call is labelled as an explanation", () => {
+  for (const { id } of LANGUAGES) {
+    const walk = functionsLesson(id).sections.find((s) => /^Teaching walkthrough/.test(s.heading));
+    assert.match(toPlainText(walk.body[0]), /ISeeCode doesn't run it/, id);
+    assert.equal(walk.steps.length, 5, id);
+    assert.match(toPlainText(walk.steps[3]), /ends this call/, id);
+  }
+});
+
+test("Stage 6E: Loops wording is qualified (no absolute 'never ends'; after-loop runs if reached)", () => {
+  for (const { id } of LANGUAGES) {
+    const text = allText(getLesson(id, "loops"));
+    assert.doesNotMatch(text, /never ends|never stop|loop would never end/, id);
+    assert.match(text, /until something else ends it/, id);
+    assert.match(text, /if the program gets that far/, id);
+  }
+});

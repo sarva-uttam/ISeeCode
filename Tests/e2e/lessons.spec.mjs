@@ -768,4 +768,100 @@ test.describe("structure lessons", () => {
     await expect(page.locator("#lessonTitle")).toHaveText("Loops");
     await expect(page.locator("#lessonsHeading")).toHaveText("Lessons · JavaScript");
   });
+
+  // --- Stage 6E: functions and methods ---------------------------------------------
+
+  async function openFunctions(page, label) {
+    if (label) await selectLanguage(page, label);
+    await page.getByRole("button", { name: "Lessons" }).click();
+    await page.locator("#lessonList").getByRole("button", { name: /^(Functions|Methods)/ }).click();
+    await page.waitForTimeout(150);
+  }
+
+  for (const [label, title] of [["C++", "Functions"], ["Python", "Functions"], ["JavaScript", "Functions"], ["C#", "Methods"]]) {
+    test(`Stage 6E ${label}: ${title.toLowerCase()} figures and the mapping table at desktop and phone widths in both themes`, async ({ page }) => {
+      const errors = [];
+      page.on("pageerror", (e) => errors.push(e.message));
+      page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+      await freshPage(page);
+      await openFunctions(page, label);
+      await expect(page.locator("#lessonTitle")).toHaveText(`${title}: parameters, arguments and return`);
+      await expect(page.locator(".lesson-figure")).toHaveCount(5);
+      // The parameter–argument table: a caption, column headers and row headers.
+      const table = page.locator(".lesson-table");
+      await expect(table.locator("caption")).toContainText("Matching for the call");
+      expect(await table.locator('thead th[scope="col"]').allInnerTexts()).toEqual(["Order", "Parameter", "Argument"]);
+      expect((await table.locator("tbody tr").allInnerTexts()).map((t) => t.replace(/\s+/g, " ").trim())).toEqual(label === "C++" || label === "C#" ? ["1st int a 2", "2nd int b 3"] : ["1st a 2", "2nd b 3"]);
+      await expect(table.locator('tbody th[scope="row"]')).toHaveCount(2);
+      for (const width of [1400, 360]) {
+        await page.setViewportSize({ width, height: 900 });
+        for (const theme of ["light", "dark"]) {
+          await page.evaluate((t) => (document.documentElement.dataset.theme = t), theme);
+          await page.waitForTimeout(200);
+          expect(await arrangementFlips(page)).toEqual([]);
+          expectAnchored(await arrowOffsets(page));
+          const spans = await spanOffsets(page);
+          if (spans.length) expectSpansAnchored(spans);
+          expect(await layoutProblems(page)).toEqual([]);
+          expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+          expect(await page.evaluate(() => { const w = document.querySelector(".lesson-table-wrap"); return w.scrollWidth <= w.clientWidth + 1; })).toBe(true);
+        }
+      }
+      expect(errors).toEqual([]);
+    });
+  }
+
+  test("Stage 6E: arguments and parameters are selectable by keyboard and tap, with a linear order", async ({ page }) => {
+    await freshPage(page);
+    await openFunctions(page, "JavaScript");
+    const call = page.locator(".lesson-figure").nth(2);
+    await call.locator(".lesson-label").nth(1).focus();
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Space");
+    await expect(call.locator(".lesson-label").nth(2)).toHaveAttribute("aria-pressed", "true");
+    expect(await call.locator(".tok.is-linked").allTextContents()).toEqual(["2"]);
+    await expect(call.locator(".theory-item.is-selected")).toContainText("Goes to the first parameter, a.");
+    // Tapping ( inside the call selects the whole call, not an argument.
+    await call.locator(".lesson-code .tok", { hasText: "(" }).click();
+    await expect(call.locator(".lesson-label.is-selected")).toContainText("Call");
+    const header = page.locator(".lesson-figure").first();
+    await header.locator(".lesson-code .tok", { hasText: "b" }).click();
+    await expect(header.locator(".lesson-label.is-selected")).toContainText("Parameter 2");
+    const linear = (await call.locator(".lesson-labels li").allInnerTexts()).map((t) => t.replace(/\s+/g, " ").trim());
+    expect(linear).toEqual(["1 total Uses the result", "2 add Function name", "3 2 Argument 1", "4 3 Argument 2", "5 add(2, 3) Call"]);
+  });
+
+  test("Stage 6E: Try it loads a complete program in the same language, after confirmation", async ({ page }) => {
+    await freshPage(page);
+    await selectLanguage(page, "Python");
+    await page.locator("#codeInput").click();
+    await page.keyboard.insertText("mine = 1");
+    await openFunctions(page);
+    page.once("dialog", (d) => d.dismiss());
+    await page.getByRole("button", { name: "Try it in the editor" }).click();
+    await page.locator("#lessonBody").getByRole("button", { name: "Back to editor" }).click();
+    await expect(page.locator("#codeInput")).toHaveValue("mine = 1");
+    await openFunctions(page);
+    page.once("dialog", (d) => d.accept());
+    await page.getByRole("button", { name: "Try it in the editor" }).click();
+    await expect(page.locator("#currentLanguage")).toHaveText("Python");
+    await expect(page.locator("#codeInput")).toHaveValue(/^def add\(a, b\):\n    result = a \+ b\n    return result\n/);
+    await page.getByRole("button", { name: "Explain", exact: true }).click();
+    await expect(page.locator('section[aria-labelledby="attTitle"]')).toHaveCount(0);
+    await expect(page.locator("body")).not.toContainText("Program output:");
+  });
+
+  test("Stage 6E: definition explanations link to the lesson under each language's own title", async ({ page }) => {
+    await freshPage(page);
+    await selectLanguage(page, "C#");
+    await page.locator("#codeInput").click();
+    await page.keyboard.insertText("class Program\n{\n    static int Add(int a, int b)\n    {\n        return a + b;\n    }\n}");
+    await page.getByRole("button", { name: "Explain", exact: true }).click();
+    await page.getByRole("button", { name: "Lesson: Methods: parameters, arguments and return" }).first().click();
+    await expect(page.locator("#lessonTitle")).toHaveText("Methods: parameters, arguments and return");
+    await expect(page.locator("#lessonsHeading")).toHaveText("Lessons · C#");
+    await selectLanguage(page, "C++");
+    await page.locator("#lessonList").getByRole("button", { name: /^Functions/ }).click();
+    await expect(page.locator("#lessonTitle")).toHaveText("Functions: parameters, arguments and return");
+  });
 });

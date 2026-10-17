@@ -253,18 +253,18 @@ export const cppLessons = {
           { find: "while", label: "Keyword", term: "Starts a while loop", theory: say`${code("while", "keyword")} means “repeat while the condition is true”.` },
           { find: "int count = 1;", span: "lines", label: "Starting value", term: "Declared before the loop", role: "range", theory: say`The counter starts at 1. It is declared before the loop so the condition can use it.` },
           { find: "count <= 3", span: "lines", label: "Condition", term: "Checked before every iteration", role: "range", theory: say`Checked before the body each time, including the first. When it is ${code("false", "literal")}, the loop ends.` },
-          { find: "count = count + 1;", span: "lines", label: "Update", term: "Moves towards the stopping point", role: "range", theory: say`Without this line ${code("count", "identifier")} would stay 1, the condition would stay true, and the loop would never stop.` },
+          { find: "count = count + 1;", span: "lines", label: "Update", term: "Moves towards the stopping point", role: "range", theory: say`Without this line ${code("count", "identifier")} would stay 1, the condition would stay true, and the loop could keep going indefinitely, since nothing else in it ends it.` },
           { find: "{\n    std::cout << count;\n    count = count + 1;\n}", show: "{ … }", span: "lines", label: "Body", term: "The statements that repeat", role: "range", theory: say`Everything between the braces runs once per iteration, in order.` },
         ],
       },
       {
         heading: "Inside the loop or after it?",
         code: 'while (count <= 3) {\n    std::cout << count;\n    count = count + 1;\n}\nstd::cout << "Done";',
-        caption: say`The braces decide what repeats. The last line is after the closing ${code("}", "delimiter")}, so it is not part of the loop: it would run once, after the loop has finished.`,
+        caption: say`The braces decide what repeats. The last line is after the closing ${code("}", "delimiter")}, so it is not part of the loop: it would run once, after the loop has finished (if the program gets that far).`,
         annotate: [
           { find: "std::cout << count;", span: "lines", label: "In the body", term: "Repeats", role: "range", theory: say`Inside the braces: runs on every iteration.` },
           { find: "count = count + 1;", span: "lines", label: "In the body", term: "Repeats", role: "range", theory: say`Also inside: the update happens every iteration.` },
-          { find: 'std::cout << "Done";', span: "lines", label: "After the loop", term: "Runs once, when the loop ends", role: "range", theory: say`After the ${code("}", "delimiter")}: not repeated.` },
+          { find: 'std::cout << "Done";', span: "lines", label: "After the loop", term: "Runs once, if the loop ends", role: "range", theory: say`After the ${code("}", "delimiter")}: not repeated.` },
         ],
       },
       {
@@ -294,34 +294,103 @@ export const cppLessons = {
       },
       { heading: "Repeating or choosing?", body: [say`${code("if", "keyword")} checks its condition once and runs its block at most once. ${code("while", "keyword")} checks again after every iteration and keeps going while the condition is true.`] },
       { heading: "Common mistakes", body: [
-        say`${term("No update")}: if nothing in the body changes ${code("count", "identifier")}, the condition never becomes false and the loop never ends. That is an ${term("infinite loop")}. Some programs loop forever on purpose (a game waiting for input, for example), but here it would be a mistake.`,
+        say`${term("No update")}: if nothing in the body changes ${code("count", "identifier")}, the condition never becomes false, so the loop keeps going until something else ends it, such as a ${code("break", "keyword")} or the program being stopped. That is an ${term("infinite loop")}. Some programs loop forever on purpose (a game waiting for input, for example), but here it would be a mistake.`,
         say`${term("Off by one")}: ${code("count < 3", "identifier")} instead of ${code("count <= 3", "identifier")} stops after 2, one iteration too early. Check the last value the condition allows.`,
         say`${term("False from the start")}: with ${code("int count = 5;", "type")} the condition ${code("count <= 3", "identifier")} is already false, so the body runs zero times. That isn't an error: a while loop's body can run zero times.`,
-        say`${term("Outside the braces")}: if ${code("count = count + 1;", "identifier")} were moved after the ${code("}", "delimiter")}, it would no longer repeat, and the loop would never end.`,
+        say`${term("Outside the braces")}: if ${code("count = count + 1;", "identifier")} were moved after the ${code("}", "delimiter")}, it would no longer repeat, and nothing inside the loop would bring the condition to false.`,
       ] },
     ],
     tryCode: '#include <iostream>\n\nint main() {\n    int count = 1;\n    while (count <= 3) {\n        std::cout << count;\n        count = count + 1;\n    }\n    std::cout << "Done";\n    for (int i = 1; i <= 3; i++) {\n        std::cout << i;\n    }\n    return 0;\n}',
   },
 
   functions: {
-    intro: [say`A ${term("function")} is a named, reusable block. You ${term("define")} it once and ${term("call")} it when needed.`],
+    intro: [
+      say`A ${term("function")} is a named piece of work you can ask for whenever you need it. Here the work is adding two numbers, and the function is called ${code("add", "identifier")}.`,
+      say`There are two separate steps. The ${term("definition")} says what ${code("add", "identifier")} does; writing it doesn't run anything. A ${term("call")}, such as ${code("add(2, 3)", "identifier")}, asks for the work to be done: only then does the body run, with the values the call supplies. The function can ${term("return")} a result to the code that called it.`,
+    ],
     examples: [
       {
-        code: "int add(int a, int b) {\n    return a + b;\n}\n\nint total = add(2, 3);",
+        heading: "The definition's first line",
+        code: "int add(int a, int b) {",
+        caption: say`The ${term("header")} of the definition: what the function gives back, its name, and the ${term("parameters")} it expects. The body follows (next figure).`,
         annotate: [
-          { find: "int", label: "Return type", theory: say`The type of value the function gives back.` },
-          { find: "add", theory: say`The function's name.` },
-          { find: "a", nth: 0, label: "Parameter", theory: say`A ${term("parameter")} is a variable in the definition that receives a value.` },
-          { find: "return", theory: say`Ends the function and gives back ${code("a + b", null)}.` },
-          { find: "2", label: "Argument", term: "A value passed in a call", theory: say`An ${term("argument")} is the actual value given in the call. ${code("2", "literal")} goes to ${code("a", "identifier")}.` },
-          { find: "3", label: "Argument", term: "A value passed in a call", theory: say`${code("3", "literal")} goes to ${code("b", "identifier")}.` },
+          { find: "int", label: "Return type", term: "The type of value add gives back", theory: say`${code("add", "identifier")} returns a whole number.` },
+          { find: "add", label: "Function name", term: "The name used to call it", theory: say`Chosen by the programmer, like a variable name.` },
+          { find: "int a", span: "text", label: "Parameter 1", term: "Typed parameter: receives the first value", role: "range", theory: say`A ${term("parameter")} is a variable that belongs to the function. ${code("a", "identifier")} receives the first value given in each call.` },
+          { find: "int b", span: "text", label: "Parameter 2", term: "Typed parameter: receives the second value", role: "range", theory: say`${code("b", "identifier")} receives the second value. Parameters are separated by commas.` },
+          { find: "{", label: "Body starts", term: "Opens the function's body", theory: say`The statements up to the matching ${code("}", "delimiter")} are what the function does.` },
+        ],
+      },
+      {
+        heading: "The body and return",
+        code: "int add(int a, int b) {\n    int result = a + b;\n    return result;\n}",
+        caption: say`The body adds the two parameters and returns the result. Defining ${code("add", "identifier")} like this runs none of it: the body runs each time ${code("add", "identifier")} is called.`,
+        annotate: [
+          { find: "return", label: "return", term: "Gives a value back and ends the call", theory: say`${code("return", "keyword")} hands the value after it back to the caller, and the function stops there.` },
+          { find: "result", nth: 1, label: "Returned value", term: "The value given back", theory: say`Its type must fit the return type, ${code("int", "type")}.` },
+          { find: "{\n    int result = a + b;\n    return result;\n}", show: "{ … }", span: "lines", label: "Body", term: "What the function does", role: "range", theory: say`Runs from top to bottom each time the function is called.` },
+        ],
+      },
+      {
+        heading: "Calling the function",
+        code: "int total = add(2, 3);",
+        caption: say`This line, inside ${code("main", "identifier")}, ${term("calls")} ${code("add", "identifier")}. The values in the brackets are the ${term("arguments")}. The call is replaced by the value ${code("add", "identifier")} returns, which becomes the starting value of ${code("total", "identifier")}.`,
+        annotate: [
+          { find: "total", label: "Uses the result", term: "Initialized with the returned value", theory: say`${code("total", "identifier")} gets whatever ${code("add", "identifier")} returns.` },
+          { find: "add", label: "Function name", term: "Which function to call", theory: say`The same name as in the definition.` },
+          { find: "2", label: "Argument 1", term: "First value supplied by the call", theory: say`Goes to the first parameter, ${code("a", "identifier")}.` },
+          { find: "3", label: "Argument 2", term: "Second value supplied by the call", theory: say`Goes to the second parameter, ${code("b", "identifier")}.` },
+          { find: "add(2, 3)", span: "lines", label: "Call", term: "Runs add with these arguments", role: "range", theory: say`An expression: its value is what ${code("add", "identifier")} returns.` },
+        ],
+      },
+      {
+        heading: "Showing is not returning",
+        code: "void showSum(int a, int b) {\n    std::cout << a + b;\n}\nshowSum(2, 3);",
+        caption: say`${code("showSum", "identifier")} displays the sum but gives nothing back: its return type is ${code("void", "type")}, meaning “returns no value”. So ${code("int x = showSum(2, 3);", "type")} would be an error.`,
+        annotate: [
+          { find: "showSum(2, 3)", span: "text", label: "Call", term: "Runs showSum; no value comes back", role: "range", theory: say`Used as a statement on its own, because there is no result to use.` },
+          { find: "std::cout << a + b;", span: "lines", label: "Displays", term: "Output, not a returned value", role: "range", theory: say`Showing a value on the screen doesn't hand it back to the caller.` },
+          { find: "{\n    std::cout << a + b;\n}", show: "{ … }", span: "lines", label: "Body", term: "No return statement", role: "range", theory: say`A ${code("void", "type")} function can end at its closing brace.` },
+        ],
+      },
+      {
+        heading: "Local names",
+        code: "int add(int a, int b) {\n    int result = a + b;\n    return result;\n}",
+        caption: say`${code("a", "identifier")}, ${code("b", "identifier")} and ${code("result", "identifier")} are ${term("local")}: they exist only inside ${code("add", "identifier")}, while a call is running. Writing ${code("std::cout << result;", "identifier")} in ${code("main", "identifier")} would be an error, because ${code("main", "identifier")} has no ${code("result", "identifier")}.`,
+        annotate: [
+          { find: "int result = a + b;", span: "lines", label: "Local variable", term: "Declared inside the function", role: "range", theory: say`Created during each call and gone when the call ends.` },
+          { find: "return result;", span: "lines", label: "Used inside", term: "Still inside the body", role: "range", theory: say`Only code inside ${code("add", "identifier")} can use ${code("result", "identifier")}. To get its value out, the function returns it.` },
+          { find: "{\n    int result = a + b;\n    return result;\n}", show: "{ … }", span: "lines", label: "Scope", term: "Where a, b and result exist", role: "range", theory: say`The parameters belong here too: ${code("a", "identifier")} and ${code("b", "identifier")} can't be used outside the function.` },
         ],
       },
     ],
     sections: [
-      { heading: "Parameter or argument?", body: [say`Parameters are names in the definition (${code("a", "identifier")}, ${code("b", "identifier")}). Arguments are values in the call (${code("2", "literal")}, ${code("3", "literal")}).`] },
+      {
+        heading: "Which argument goes to which parameter",
+        body: [say`Parameters are in the definition; arguments are in the call. They are matched by position. The parameter receives the argument's ${term("value")}: if the call were ${code("add(x, y)", "identifier")} with ${code("x", "identifier")} holding 2, ${code("a", "identifier")} would receive 2, not the name ${code("x", "identifier")}.`],
+        table: {
+          caption: say`Matching for the call ${code("add(2, 3)", "identifier")}`,
+          head: [say`Order`, say`Parameter`, say`Argument`],
+          rows: [
+            [say`1st`, say`${code("int a", "type")}`, say`${code("2", "literal")}`],
+            [say`2nd`, say`${code("int b", "type")}`, say`${code("3", "literal")}`],
+          ],
+        },
+      },
+      {
+        heading: "Teaching walkthrough: what the call would do",
+        body: [say`An explanation of the example when the program runs; ISeeCode doesn't run it.`],
+        steps: [
+          say`${code("main", "identifier")} reaches ${code("int total = add(2, 3);", "type")} and calls ${code("add", "identifier")}.`,
+          say`${code("a", "identifier")} receives 2 and ${code("b", "identifier")} receives 3.`,
+          say`The body sets ${code("result", "identifier")} to 5.`,
+          say`${code("return result;", "keyword")} ends this call of ${code("add", "identifier")} and gives 5 back.`,
+          say`Back in ${code("main", "identifier")}, ${code("total", "identifier")} starts at 5.`,
+        ],
+      },
+      { heading: "return or display?", body: [say`${code("return", "keyword")} gives a result back to the caller and ends that call of the function. ${code("std::cout", "identifier")} displays something. A function can do either, both or neither; displaying a value doesn't return it.`] },
     ],
-    tryCode: "int add(int a, int b) {\n    return a + b;\n}\n\nint main() {\n    int total = add(2, 3);\n    return 0;\n}",
+    tryCode: '#include <iostream>\n\nint add(int a, int b) {\n    int result = a + b;\n    return result;\n}\n\nvoid showSum(int a, int b) {\n    std::cout << a + b;\n}\n\nint main() {\n    int total = add(2, 3);\n    std::cout << total;\n    showSum(4, 5);\n    return 0;\n}',
   },
 
   "program-structure": {

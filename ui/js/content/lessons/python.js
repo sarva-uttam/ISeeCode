@@ -251,7 +251,7 @@ export const pythonLessons = {
       {
         heading: "Inside the loop or after it?",
         code: 'for n in range(1, 4):\n    print(n)\nprint("Done")',
-        caption: say`Indentation decides what repeats. The last line is back at the left edge, so it is not part of the loop: it would run once, after the loop has finished.`,
+        caption: say`Indentation decides what repeats. The last line is back at the left edge, so it is not part of the loop: it would run once, after the loop has finished (if the program gets that far).`,
         annotate: [
           { find: ":", label: "Colon", term: "The body follows", theory: say`Every line indented under the header belongs to the loop.` },
           { find: "print(n)", span: "lines", label: "In the body", term: "Indented: repeats", role: "range", theory: say`Runs once for each value of ${code("n", "identifier")}.` },
@@ -266,7 +266,7 @@ export const pythonLessons = {
           { find: "while", label: "Keyword", term: "Starts a while loop", theory: say`Repeats while the condition is true.` },
           { find: "count = 1", span: "lines", label: "Starting value", term: "Assigned before the loop", role: "range", theory: say`The condition needs ${code("count", "identifier")} to exist before the loop starts.` },
           { find: "count <= 3", span: "lines", label: "Condition", term: "Checked before every iteration", role: "range", theory: say`Checked before the body each time, including the first. When it is false, the loop ends.` },
-          { find: "count = count + 1", span: "lines", label: "Update", term: "Moves towards the stopping point", role: "range", theory: say`Without it ${code("count", "identifier")} would stay 1 and the loop would never stop. It must be indented to be part of the body.` },
+          { find: "count = count + 1", span: "lines", label: "Update", term: "Moves towards the stopping point", role: "range", theory: say`Without it ${code("count", "identifier")} would stay 1, and the loop could keep going indefinitely, since nothing else in it ends it. It must be indented to be part of the body.` },
           { find: "print(count)\n    count = count + 1", show: "(indented lines)", span: "lines", label: "Body", term: "The indented statements that repeat", role: "range", theory: say`Both indented lines run once per iteration, in order.` },
         ],
       },
@@ -285,32 +285,103 @@ export const pythonLessons = {
       },
       { heading: "Repeating or choosing?", body: [say`${code("if", "keyword")} checks its condition once and runs its block at most once. ${code("while", "keyword")} checks again after every iteration and keeps going while the condition is true.`] },
       { heading: "Common mistakes", body: [
-        say`${term("No update")}: if nothing in the body changes ${code("count", "identifier")}, the condition stays true and the loop never ends. That is an ${term("infinite loop")}. Some programs loop forever on purpose, but here it would be a mistake.`,
+        say`${term("No update")}: if nothing in the body changes ${code("count", "identifier")}, the condition stays true, so the loop keeps going until something else ends it, such as a ${code("break", "keyword")} or the program being stopped. That is an ${term("infinite loop")}. Some programs loop forever on purpose, but here it would be a mistake.`,
         say`${term("Off by one")}: ${code("range(1, 3)", "identifier")} gives only 1 and 2, because the stop value is left out. To include 3, the stop must be 4. With ${code("while", "keyword")}, ${code("count < 3", "identifier")} instead of ${code("count <= 3", "identifier")} has the same effect.`,
         say`${term("False from the start")}: with ${code("count = 5", "identifier")} the condition is false straight away, so the body runs zero times. ${code("range(4, 4)", "identifier")} is empty for the same reason.`,
-        say`${term("Indentation")}: if ${code("count = count + 1", "identifier")} were not indented, it would be after the loop, not in it, and the loop would never end. Lines in one body must use the same indentation.`,
+        say`${term("Indentation")}: if ${code("count = count + 1", "identifier")} were not indented, it would be after the loop, not in it, and nothing inside the loop would bring the condition to false. Lines in one body must use the same indentation.`,
       ] },
     ],
     tryCode: 'for n in range(1, 4):\n    print(n)\nprint("Done")\ncount = 1\nwhile count <= 3:\n    print(count)\n    count = count + 1',
   },
 
   functions: {
-    intro: [say`A ${term("function")} is a named, reusable block. ${code("def", "keyword")} defines it; a ${term("call")} runs it.`],
+    intro: [
+      say`A ${term("function")} is a named piece of work you can ask for whenever you need it. Here the work is adding two numbers, and the function is called ${code("add", "identifier")}.`,
+      say`There are two separate steps. The ${term("definition")}, starting with ${code("def", "keyword")}, says what ${code("add", "identifier")} does; Python creates the function but doesn't run its body. A ${term("call")}, such as ${code("add(2, 3)", "identifier")}, asks for the work to be done: only then does the body run, with the values the call supplies. The function can ${term("return")} a result to the code that called it.`,
+    ],
     examples: [
       {
-        code: "def add(a, b):\n    return a + b\n\ntotal = add(2, 3)",
+        heading: "The definition's first line",
+        code: "def add(a, b):",
+        caption: say`The header of the definition: the function's name and the ${term("parameters")} it expects. Python doesn't write types here. The indented body follows (next figure).`,
         annotate: [
-          { find: "def", theory: say`Starts a function definition.` },
-          { find: "add", theory: say`The function's name.` },
-          { find: "a", label: "Parameter", theory: say`A ${term("parameter")} receives a value when the function is called.` },
-          { find: "return", theory: say`Gives the result back to the caller.` },
-          { find: "2", label: "Argument", term: "A value passed in a call", theory: say`An ${term("argument")}: ${code("2", "literal")} goes to ${code("a", "identifier")}.` },
-          { find: "3", label: "Argument", term: "A value passed in a call", theory: say`${code("3", "literal")} goes to ${code("b", "identifier")}.` },
+          { find: "def", label: "Keyword", term: "Starts a function definition", theory: say`Short for “define”.` },
+          { find: "add", label: "Function name", term: "The name used to call it", theory: say`Chosen by the programmer, like a variable name.` },
+          { find: "a", label: "Parameter 1", term: "Receives the first value", theory: say`A ${term("parameter")} is a name that belongs to the function. ${code("a", "identifier")} refers to the first value given in each call.` },
+          { find: "b", label: "Parameter 2", term: "Receives the second value", theory: say`${code("b", "identifier")} refers to the second value.` },
+          { find: ":", label: "Colon", term: "Ends the header", theory: say`The body is the indented block that follows.` },
+        ],
+      },
+      {
+        heading: "The body and return",
+        code: "def add(a, b):\n    result = a + b\n    return result",
+        caption: say`The indented body adds the two parameters and returns the result. Defining ${code("add", "identifier")} like this runs none of it: the body runs each time ${code("add", "identifier")} is called.`,
+        annotate: [
+          { find: "return", label: "return", term: "Gives a value back and ends the call", theory: say`${code("return", "keyword")} hands the value after it back to the caller, and the function stops there.` },
+          { find: "result", nth: 1, label: "Returned value", term: "The value given back", theory: say`Any value can be returned.` },
+          { find: "result = a + b\n    return result", show: "(indented lines)", span: "lines", label: "Body", term: "What the function does", role: "range", theory: say`Indented under the header. Runs from top to bottom each time the function is called.` },
+        ],
+      },
+      {
+        heading: "Calling the function",
+        code: "total = add(2, 3)",
+        caption: say`This line ${term("calls")} ${code("add", "identifier")}. The values in the brackets are the ${term("arguments")}. The call's value is whatever ${code("add", "identifier")} returns, and ${code("total", "identifier")} is assigned that value.`,
+        annotate: [
+          { find: "total", label: "Uses the result", term: "Assigned the returned value", theory: say`${code("total", "identifier")} refers to whatever ${code("add", "identifier")} returns.` },
+          { find: "add", label: "Function name", term: "Which function to call", theory: say`The same name as in the definition.` },
+          { find: "2", label: "Argument 1", term: "First value supplied by the call", theory: say`Goes to the first parameter, ${code("a", "identifier")}.` },
+          { find: "3", label: "Argument 2", term: "Second value supplied by the call", theory: say`Goes to the second parameter, ${code("b", "identifier")}.` },
+          { find: "add(2, 3)", span: "lines", label: "Call", term: "Runs add with these arguments", role: "range", theory: say`An expression: its value is what ${code("add", "identifier")} returns.` },
+        ],
+      },
+      {
+        heading: "Showing is not returning",
+        code: "def show_sum(a, b):\n    print(a + b)\n\nshown = show_sum(2, 3)",
+        caption: say`${code("show_sum", "identifier")} displays the sum but has no ${code("return", "keyword")}. A function that doesn't return a value returns ${code("None", "literal")}, so ${code("shown", "identifier")} would be ${code("None", "literal")}, not 5.`,
+        annotate: [
+          { find: "shown", label: "Gets None", term: "No value was returned", theory: say`${code("None", "literal")} means “no value”.` },
+          { find: "show_sum(2, 3)", span: "text", label: "Call", term: "Runs show_sum", role: "range", theory: say`The call still runs the body, which displays 5.` },
+          { find: "print(a + b)", span: "lines", label: "Displays", term: "Output, not a returned value", role: "range", theory: say`Showing a value doesn't hand it back to the caller.` },
+        ],
+      },
+      {
+        heading: "Local names",
+        code: "def add(a, b):\n    result = a + b\n    return result",
+        caption: say`${code("a", "identifier")}, ${code("b", "identifier")} and ${code("result", "identifier")} are ${term("local")} to ${code("add", "identifier")}: they exist only inside the function, while a call is running. Using ${code("result", "identifier")} outside the function would be a ${code("NameError", "identifier")}, unless something else outside has that name.`,
+        annotate: [
+          { find: "result = a + b", span: "lines", label: "Local variable", term: "Assigned inside the function", role: "range", theory: say`A name assigned inside a function belongs to that function.` },
+          { find: "return result", span: "lines", label: "Used inside", term: "Still inside the body", role: "range", theory: say`To get the value out, the function returns it.` },
+          { find: "result = a + b\n    return result", show: "(indented lines)", span: "lines", label: "Scope", term: "The whole function body", role: "range", theory: say`In Python a local name belongs to the whole function, not to a smaller block inside it.` },
         ],
       },
     ],
-    sections: [{ heading: "Parameter or argument?", body: [say`Parameters are names in the definition; arguments are values in the call.`] }],
-    tryCode: "def add(a, b):\n    return a + b\n\ntotal = add(2, 3)\nprint(total)",
+    sections: [
+      {
+        heading: "Which argument goes to which parameter",
+        body: [say`Parameters are in the definition; arguments are in the call. Here they are matched by position. The parameter refers to the argument's ${term("value")}: in ${code("add(x, y)", "identifier")} with ${code("x", "identifier")} referring to 2, ${code("a", "identifier")} would refer to 2, not to the name ${code("x", "identifier")}.`],
+        table: {
+          caption: say`Matching for the call ${code("add(2, 3)", "identifier")}`,
+          head: [say`Order`, say`Parameter`, say`Argument`],
+          rows: [
+            [say`1st`, say`${code("a", "identifier")}`, say`${code("2", "literal")}`],
+            [say`2nd`, say`${code("b", "identifier")}`, say`${code("3", "literal")}`],
+          ],
+        },
+      },
+      {
+        heading: "Teaching walkthrough: what the call would do",
+        body: [say`An explanation of the example when the program runs; ISeeCode doesn't run it.`],
+        steps: [
+          say`Python reaches ${code("total = add(2, 3)", "identifier")} and calls ${code("add", "identifier")}.`,
+          say`${code("a", "identifier")} refers to 2 and ${code("b", "identifier")} to 3.`,
+          say`The body assigns 5 to ${code("result", "identifier")}.`,
+          say`${code("return result", "keyword")} ends this call of ${code("add", "identifier")} and gives 5 back.`,
+          say`${code("total", "identifier")} is assigned 5.`,
+        ],
+      },
+      { heading: "return or print?", body: [say`${code("return", "keyword")} gives a result back to the caller and ends that call of the function. ${code("print", "identifier")} displays something. A function can do either, both or neither; printing a value doesn't return it.`] },
+    ],
+    tryCode: 'def add(a, b):\n    result = a + b\n    return result\n\n\ndef show_sum(a, b):\n    print(a + b)\n\n\ntotal = add(2, 3)\nprint(total)\nshown = show_sum(4, 5)\nprint(shown)',
   },
 
   "program-structure": {

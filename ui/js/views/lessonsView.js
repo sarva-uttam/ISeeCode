@@ -46,14 +46,30 @@ export function createLessonsView({ root, getLanguageId, onTry, onBack }) {
     }
     const title = h("h3", { id: "lessonTitle", tabindex: "-1", text: lesson.title });
     body.append(title, ...lesson.intro.map((p) => paragraph(p)));
-    // A section may end with numbered steps (a teaching walkthrough).
+    // A small table: a caption, column headings, and rows whose first cell
+    // heads the row (for example, which argument goes to which parameter).
+    const table = (t) =>
+      h(
+        "div",
+        { class: "lesson-table-wrap" },
+        h(
+          "table",
+          { class: "lesson-table" },
+          h("caption", {}, renderSegments(t.caption)),
+          h("thead", {}, h("tr", {}, ...t.head.map((cell) => h("th", { scope: "col" }, renderSegments(cell))))),
+          h("tbody", {}, ...t.rows.map((row) => h("tr", {}, h("th", { scope: "row" }, renderSegments(row[0])), ...row.slice(1).map((cell) => h("td", {}, renderSegments(cell))))))
+        )
+      );
+
+    // A section may end with numbered steps (a teaching walkthrough) or a table.
     const section = (s) =>
       h(
         "section",
         { class: "lesson-section" },
         h("h4", { text: s.heading }),
         ...(s.body || []).map((p) => paragraph(p)),
-        s.steps ? h("ol", { class: "lesson-steps" }, ...s.steps.map((step) => h("li", {}, renderSegments(step)))) : null
+        s.steps ? h("ol", { class: "lesson-steps" }, ...s.steps.map((step) => h("li", {}, renderSegments(step)))) : null,
+        s.table ? table(s.table) : null
       );
     for (const example of lesson.examples) {
       const figure = createLessonFigure({ languageId, example });

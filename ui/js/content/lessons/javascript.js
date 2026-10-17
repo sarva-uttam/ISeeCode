@@ -236,18 +236,18 @@ export const javascriptLessons = {
           { find: "while", label: "Keyword", term: "Starts a while loop", theory: say`Repeats while the condition is true.` },
           { find: "let count = 1;", span: "lines", label: "Starting value", term: "Declared before the loop", role: "range", theory: say`${code("let", "keyword")} declares a variable that can change, which a counter must.` },
           { find: "count <= 3", span: "lines", label: "Condition", term: "Checked before every iteration", role: "range", theory: say`Checked before the body each time, including the first. When it is false, the loop ends.` },
-          { find: "count = count + 1;", span: "lines", label: "Update", term: "Moves towards the stopping point", role: "range", theory: say`Without this line the condition would stay true and the loop would never stop.` },
+          { find: "count = count + 1;", span: "lines", label: "Update", term: "Moves towards the stopping point", role: "range", theory: say`Without this line the condition would stay true, and the loop could keep going indefinitely, since nothing else in it ends it.` },
           { find: "{\n  console.log(count);\n  count = count + 1;\n}", show: "{ … }", span: "lines", label: "Body", term: "The statements that repeat", role: "range", theory: say`Everything between the braces runs once per iteration, in order.` },
         ],
       },
       {
         heading: "Inside the loop or after it?",
         code: 'while (count <= 3) {\n  console.log(count);\n  count = count + 1;\n}\nconsole.log("Done");',
-        caption: say`The braces decide what repeats. The last line is after the closing ${code("}", "delimiter")}, so it is not part of the loop: it would run once, after the loop has finished.`,
+        caption: say`The braces decide what repeats. The last line is after the closing ${code("}", "delimiter")}, so it is not part of the loop: it would run once, after the loop has finished (if the program gets that far).`,
         annotate: [
           { find: "console.log(count);", span: "lines", label: "In the body", term: "Repeats", role: "range", theory: say`Inside the braces: runs on every iteration.` },
           { find: "count = count + 1;", span: "lines", label: "In the body", term: "Repeats", role: "range", theory: say`Also inside: the update happens every iteration.` },
-          { find: 'console.log("Done");', span: "lines", label: "After the loop", term: "Runs once, when the loop ends", role: "range", theory: say`After the ${code("}", "delimiter")}: not repeated.` },
+          { find: 'console.log("Done");', span: "lines", label: "After the loop", term: "Runs once, if the loop ends", role: "range", theory: say`After the ${code("}", "delimiter")}: not repeated.` },
         ],
       },
       {
@@ -277,10 +277,10 @@ export const javascriptLessons = {
       },
       { heading: "Repeating or choosing?", body: [say`${code("if", "keyword")} checks its condition once and runs its block at most once. ${code("while", "keyword")} checks again after every iteration and keeps going while the condition is true.`] },
       { heading: "Common mistakes", body: [
-        say`${term("No update")}: if nothing in the body changes ${code("count", "identifier")}, the condition stays true and the loop never ends. That is an ${term("infinite loop")}; in a browser it can make the page stop responding. Some programs loop forever on purpose, but here it would be a mistake.`,
+        say`${term("No update")}: if nothing in the body changes ${code("count", "identifier")}, the condition stays true, so the loop keeps going until something else ends it, such as a ${code("break", "keyword")} or the program being stopped. That is an ${term("infinite loop")}; in a browser it can make the page stop responding. Some programs loop forever on purpose, but here it would be a mistake.`,
         say`${term("Off by one")}: ${code("count < 3", "identifier")} instead of ${code("count <= 3", "identifier")} stops after 2, one iteration too early.`,
         say`${term("False from the start")}: with ${code("let count = 5;", "keyword")} the condition is already false, so the body runs zero times. That isn't an error.`,
-        say`${term("Outside the braces")}: if ${code("count = count + 1;", "identifier")} were moved after the ${code("}", "delimiter")}, it would no longer repeat, and the loop would never end.`,
+        say`${term("Outside the braces")}: if ${code("count = count + 1;", "identifier")} were moved after the ${code("}", "delimiter")}, it would no longer repeat, and nothing inside the loop would bring the condition to false.`,
       ] },
       { heading: "for...of", body: [say`${code("for (const item of items)", "keyword")} visits each value of an array.`] },
     ],
@@ -288,22 +288,98 @@ export const javascriptLessons = {
   },
 
   functions: {
-    intro: [say`A ${term("function")} is a named, reusable block.`],
+    intro: [
+      say`A ${term("function")} is a named piece of work you can ask for whenever you need it. Here the work is adding two numbers, and the function is called ${code("add", "identifier")}.`,
+      say`There are two separate steps. The ${term("function declaration")} says what ${code("add", "identifier")} does; writing it doesn't run its body. A ${term("call")}, such as ${code("add(2, 3)", "identifier")}, asks for the work to be done: only then does the body run, with the values the call supplies. The function can ${term("return")} a result to the code that called it.`,
+    ],
     examples: [
       {
-        code: "function add(a, b) {\n  return a + b;\n}\n\nlet total = add(2, 3);",
+        heading: "The definition's first line",
+        code: "function add(a, b) {",
+        caption: say`The start of a function declaration: the keyword, the name and the ${term("parameters")} it expects. JavaScript doesn't write types here. The body follows (next figure).`,
         annotate: [
-          { find: "function", theory: say`Declares a function.` },
-          { find: "add", theory: say`The function's name.` },
-          { find: "a", label: "Parameter", theory: say`A ${term("parameter")}: receives a value in each call. No type is written.` },
-          { find: "return", theory: say`Gives back the result.` },
-          { find: "2", label: "Argument", term: "A value passed in a call", theory: say`An ${term("argument")}: goes to ${code("a", "identifier")}.` },
-          { find: "3", label: "Argument", term: "A value passed in a call", theory: say`Goes to ${code("b", "identifier")}.` },
+          { find: "function", label: "Keyword", term: "Starts a function declaration", theory: say`Declares a function with a name.` },
+          { find: "add", label: "Function name", term: "The name used to call it", theory: say`Chosen by the programmer, like a variable name.` },
+          { find: "a", label: "Parameter 1", term: "Receives the first value", theory: say`A ${term("parameter")} is a variable that belongs to the function. ${code("a", "identifier")} holds the first value given in each call.` },
+          { find: "b", label: "Parameter 2", term: "Receives the second value", theory: say`${code("b", "identifier")} holds the second value.` },
+          { find: "{", label: "Body starts", term: "Opens the function's body", theory: say`The statements up to the matching ${code("}", "delimiter")} are what the function does.` },
+        ],
+      },
+      {
+        heading: "The body and return",
+        code: "function add(a, b) {\n  let result = a + b;\n  return result;\n}",
+        caption: say`The body adds the two parameters and returns the result. Declaring ${code("add", "identifier")} like this runs none of it: the body runs each time ${code("add", "identifier")} is called.`,
+        annotate: [
+          { find: "return", label: "return", term: "Gives a value back and ends the call", theory: say`${code("return", "keyword")} hands the value after it back to the caller, and the function stops there.` },
+          { find: "result", nth: 1, label: "Returned value", term: "The value given back", theory: say`Any value can be returned.` },
+          { find: "{\n  let result = a + b;\n  return result;\n}", show: "{ … }", span: "lines", label: "Body", term: "What the function does", role: "range", theory: say`Runs from top to bottom each time the function is called.` },
+        ],
+      },
+      {
+        heading: "Calling the function",
+        code: "let total = add(2, 3);",
+        caption: say`This line ${term("calls")} ${code("add", "identifier")}. The values in the brackets are the ${term("arguments")}. The call's value is whatever ${code("add", "identifier")} returns, which becomes the starting value of ${code("total", "identifier")}.`,
+        annotate: [
+          { find: "total", label: "Uses the result", term: "Initialized with the returned value", theory: say`${code("total", "identifier")} gets whatever ${code("add", "identifier")} returns.` },
+          { find: "add", label: "Function name", term: "Which function to call", theory: say`The same name as in the declaration.` },
+          { find: "2", label: "Argument 1", term: "First value supplied by the call", theory: say`Goes to the first parameter, ${code("a", "identifier")}.` },
+          { find: "3", label: "Argument 2", term: "Second value supplied by the call", theory: say`Goes to the second parameter, ${code("b", "identifier")}.` },
+          { find: "add(2, 3)", span: "lines", label: "Call", term: "Runs add with these arguments", role: "range", theory: say`An expression: its value is what ${code("add", "identifier")} returns.` },
+        ],
+      },
+      {
+        heading: "Showing is not returning",
+        code: "function showSum(a, b) {\n  console.log(a + b);\n}\nlet shown = showSum(2, 3);",
+        caption: say`${code("showSum", "identifier")} logs the sum but has no ${code("return", "keyword")}. A function that doesn't return a value gives back ${code("undefined", "literal")}, so ${code("shown", "identifier")} would be ${code("undefined", "literal")}, not 5.`,
+        annotate: [
+          { find: "shown", label: "Gets undefined", term: "No value was returned", theory: say`${code("undefined", "literal")} means “no value”.` },
+          { find: "showSum(2, 3)", span: "text", label: "Call", term: "Runs showSum", role: "range", theory: say`The call still runs the body, which logs 5.` },
+          { find: "console.log(a + b);", span: "lines", label: "Displays", term: "Output, not a returned value", role: "range", theory: say`Logging a value doesn't hand it back to the caller.` },
+          { find: "{\n  console.log(a + b);\n}", show: "{ … }", span: "lines", label: "Body", term: "No return statement", role: "range", theory: say`The function ends at its closing brace.` },
+        ],
+      },
+      {
+        heading: "Local names",
+        code: "function add(a, b) {\n  let result = a + b;\n  return result;\n}",
+        caption: say`${code("a", "identifier")}, ${code("b", "identifier")} and ${code("result", "identifier")} are ${term("local")}: they exist only inside ${code("add", "identifier")}, while a call is running. Using ${code("result", "identifier")} outside the function would be a ${code("ReferenceError", "identifier")}, unless something outside has that name.`,
+        annotate: [
+          { find: "let result = a + b;", span: "lines", label: "Local variable", term: "Declared inside the function", role: "range", theory: say`Declared with ${code("let", "keyword")}, it belongs to the block it is in, here the function body. (${code("var", "keyword")} follows different rules, not covered here.)` },
+          { find: "return result;", span: "lines", label: "Used inside", term: "Still inside the body", role: "range", theory: say`To get the value out, the function returns it.` },
+          { find: "{\n  let result = a + b;\n  return result;\n}", show: "{ … }", span: "lines", label: "Scope", term: "Where a, b and result exist", role: "range", theory: say`The parameters belong here too: ${code("a", "identifier")} and ${code("b", "identifier")} can't be used outside the function.` },
         ],
       },
     ],
-    sections: [{ heading: "Arrow functions", body: [say`${code("const add = (a, b) => a + b;", "keyword")} is a shorter way to write a function value.`] }],
-    tryCode: "function add(a, b) {\n  return a + b;\n}\n\nlet total = add(2, 3);\nconsole.log(total);",
+    sections: [
+      {
+        heading: "Which argument goes to which parameter",
+        body: [
+          say`Parameters are in the declaration; arguments are in the call. They are matched by position. The parameter receives the argument's ${term("value")}: in ${code("add(x, y)", "identifier")} with ${code("x", "identifier")} holding 2, ${code("a", "identifier")} would hold 2, not the name ${code("x", "identifier")}.`,
+          say`JavaScript doesn't check the number of arguments. In ${code("add(2)", "identifier")}, ${code("b", "identifier")} would be ${code("undefined", "literal")} (and ${code("2 + undefined", "literal")} is ${code("NaN", "literal")}); an extra argument is simply not given to any parameter.`,
+        ],
+        table: {
+          caption: say`Matching for the call ${code("add(2, 3)", "identifier")}`,
+          head: [say`Order`, say`Parameter`, say`Argument`],
+          rows: [
+            [say`1st`, say`${code("a", "identifier")}`, say`${code("2", "literal")}`],
+            [say`2nd`, say`${code("b", "identifier")}`, say`${code("3", "literal")}`],
+          ],
+        },
+      },
+      {
+        heading: "Teaching walkthrough: what the call would do",
+        body: [say`An explanation of the example when the program runs; ISeeCode doesn't run it.`],
+        steps: [
+          say`The program reaches ${code("let total = add(2, 3);", "keyword")} and calls ${code("add", "identifier")}.`,
+          say`${code("a", "identifier")} receives 2 and ${code("b", "identifier")} receives 3.`,
+          say`The body sets ${code("result", "identifier")} to 5.`,
+          say`${code("return result;", "keyword")} ends this call of ${code("add", "identifier")} and gives 5 back.`,
+          say`${code("total", "identifier")} starts at 5.`,
+        ],
+      },
+      { heading: "return or console.log?", body: [say`${code("return", "keyword")} gives a result back to the caller and ends that call of the function. ${code("console.log", "identifier")} displays something. A function can do either, both or neither; logging a value doesn't return it.`] },
+      { heading: "Arrow functions", body: [say`${code("const add = (a, b) => a + b;", "keyword")} is a shorter way to write a function value. Not covered here.`] },
+    ],
+    tryCode: 'function add(a, b) {\n  let result = a + b;\n  return result;\n}\n\nfunction showSum(a, b) {\n  console.log(a + b);\n}\n\nlet total = add(2, 3);\nconsole.log(total);\nlet shown = showSum(4, 5);\nconsole.log(shown);',
   },
 
   "program-structure": {

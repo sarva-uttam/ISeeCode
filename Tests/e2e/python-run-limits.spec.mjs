@@ -8,7 +8,7 @@ import { freshPage, selectLanguage } from "./helpers.mjs";
 // spin a CPU for seconds, so they get more time than the default.
 test.describe.configure({ mode: "serial", timeout: 120000 });
 
-const FINAL = "#runStatus:not([data-state='starting']):not([data-state='loading']):not([data-state='running']):not([data-state='restarting'])";
+const FINAL = "#runStatus:not([data-state='starting']):not([data-state='loading']):not([data-state='running']):not([data-state='preparing'])";
 
 async function run(page, code) {
   await page.locator("#codeInput").fill(code);
@@ -46,7 +46,7 @@ async function withRunner(page, programs, { weaken = false } = {}) {
     for (const source of programs) {
       let messages = 0;
       const r = await runner.run(source, { onOutput: () => (messages += 1) });
-      results.push({ status: r.status, failure: r.failure, output: r.output.map((o) => o.text).join(""), stderr: r.output.filter((o) => o.stream === "stderr").map((o) => o.text).join(""), messages, durationMs: r.durationMs, restarting: r.restarting, engineMemoryBytes: r.engineMemoryBytes });
+      results.push({ status: r.status, failure: r.failure, output: r.output.map((o) => o.text).join(""), stderr: r.output.filter((o) => o.stream === "stderr").map((o) => o.text).join(""), messages, durationMs: r.durationMs, preparing: r.preparing, engineMemoryBytes: r.engineMemoryBytes });
     }
     const stats = await runner.stats();
     return { results, stats, frames: document.querySelectorAll("iframe.run-sandbox").length };
@@ -72,7 +72,7 @@ test.describe("Run Python: limits", () => {
     await expect(page.locator("#runOutput")).toHaveText("looping\n");
     expect(elapsed).toBeGreaterThanOrEqual(1900);
     expect(elapsed).toBeLessThan(6000);
-    await expect(page.locator("#runLifecycle")).toHaveText("Python is ready again.", { timeout: 30000 });
+    await expect(page.locator("#runLifecycle")).toHaveText("A fresh Python is ready for the next run.", { timeout: 30000 });
     await stillWorks(page);
   });
 
@@ -110,7 +110,7 @@ test.describe("Run Python: limits", () => {
     expect(huge.status).toBe("memory");
     expect(after.status).toBe("succeeded");
     expect(after.output).toBe("after memory\n");
-    for (const r of [blocks, small, retry, huge]) expect(r.restarting).toBe(true);
+    for (const r of [blocks, small, retry, huge]) expect(r.preparing).toBe(true);
     // Diagnostic only (reported by the untrusted worker): never above the cap.
     expect(after.engineMemoryBytes).toBeLessThanOrEqual(64 * 1024 * 1024);
     expect(stats.frame.workersAlive).toBe(1);
@@ -222,8 +222,8 @@ test.describe("Run Python: limits", () => {
       const statuses = [];
       const snapshots = [];
       const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-      // A restarting worker holds its script URL until it is ready; counts
-      // are taken once Python is ready again.
+      // A worker being prepared holds its script URL until it is ready; counts
+      // are taken once the fresh worker is ready.
       const ready = async () => {
         for (let i = 0; i < 300 && runner.lifecycle !== "ready"; i++) await sleep(100);
       };
@@ -244,7 +244,7 @@ test.describe("Run Python: limits", () => {
         await sleep(300);
         runner.cancel();
         statuses.push((await busy).status);
-        // Immediately again while the worker restarts, then stop straight away.
+        // Immediately again while the fresh worker is prepared, then stop straight away.
         const quick = runner.run("while True:\n    pass");
         runner.cancel();
         statuses.push((await quick).status);
@@ -264,13 +264,17 @@ test.describe("Run Python: limits", () => {
       expect(s.active).toBe(false);
       expect(s.listeners).toBe(0);
       expect(s.frame.workersAlive).toBe(1);
+      expect(s.frame.workersAliveMax).toBe(1);
       expect(s.frame.portsOpen).toBe(1);
       expect(s.frame.urlsOutstanding).toBe(0);
       expect(s.frame.running).toBe(false);
     }
-    // Replaced after memory, output-limit and timeout in each round (a Stop
-    // that arrives while Python is still restarting has nothing to replace).
-    expect(report.final.frame.workersCreated).toBeGreaterThanOrEqual(7);
+    // A new worker after every run that reached Python: up to 9 per round,
+    // plus the first and the last run. A Stop that arrives while the fresh
+    // worker is still being prepared (both Stops in a round, on a fast
+    // machine) has run nothing, so that worker is kept.
+    expect(report.final.frame.workersCreated).toBeGreaterThanOrEqual(1 + 7 * 2 + 1);
+    expect(report.final.frame.workersCreated).toBeLessThanOrEqual(1 + 9 * 2 + 1);
     expect(report.frames).toBe(1);
   });
 

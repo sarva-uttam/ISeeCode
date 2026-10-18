@@ -22,7 +22,7 @@ const LESSON_OUTPUT = {
 // rather than all at once.
 test.describe.configure({ mode: "default", timeout: 120000 });
 
-const FINAL = "#runStatus:not([data-state='starting']):not([data-state='loading']):not([data-state='running']):not([data-state='restarting'])";
+const FINAL = "#runStatus:not([data-state='starting']):not([data-state='loading']):not([data-state='running']):not([data-state='preparing'])";
 
 function trackErrors(page) {
   const errors = [];
@@ -48,16 +48,18 @@ async function run(page, code) {
   };
 }
 
-// Starts an endless program and presses Stop while it runs. The 2-second
-// deadline is real, so if a slow, heavily loaded test machine misses that
-// window (the run times out first), the attempt is repeated.
-async function runThenStop(page, code) {
+// Starts an endless program and presses Stop while it runs (once it has
+// printed `printed`, if given). The 2-second deadline is real, so if a slow,
+// heavily loaded test machine misses that window (the run times out first),
+// the attempt is repeated.
+async function runThenStop(page, code, printed = null) {
   await expect(async () => {
     await page.locator(FINAL).or(page.locator("#runNote")).first().waitFor({ timeout: 60000 });
     await expect(page.locator("#runBtn")).toHaveText("Run");
     await setCode(page, code);
     await page.locator("#runBtn").click();
     await expect(page.locator("#runStatus")).toHaveAttribute("data-state", "running", { timeout: 10000 });
+    if (printed) await expect(page.locator("#runOutput")).toHaveText(printed, { timeout: 1500 });
     await page.locator("#runBtn").click();
     await expect(page.locator("#runStatus")).toHaveAttribute("data-state", "cancelled", { timeout: 10000 });
   }).toPass({ timeout: 100000 });
@@ -88,7 +90,7 @@ test.describe("Run Python", () => {
       expect(result.output, id).toBe(LESSON_OUTPUT[id]);
       expect(result.status, id).toBe(LESSON_OUTPUT[id] ? "Finished." : "Finished. The program printed nothing.");
     }
-    await expect(page.locator(".run-meta")).toContainText("Ran on this device with Pyodide 314.0.7 (CPython 3.14.2 compiled to WebAssembly).");
+    await expect(page.locator(".run-meta")).toContainText("Ran on this device with Pyodide 314.0.7 (CPython 3.14.2 compiled to WebAssembly), in a fresh interpreter used only for this run.");
     await expect(page.locator(".run-meta")).toContainText("Limits: 2 s, 64 MB engine memory, 64 KB output.");
     expect(errors).toEqual([]);
   });
@@ -229,7 +231,7 @@ test.describe("Run Python", () => {
     expect(second.output).toBe("False False True False\n");
   });
 
-  test("Run becomes Stop while running; Stop cancels, keeps earlier output, says Python is restarting, and the next run works", async ({ page }) => {
+  test("Run becomes Stop while running; Stop cancels, keeps earlier output, says a fresh Python is being prepared, and the next run works", async ({ page }) => {
     await run(page, 'print("warm")');
     // Output printed before the loop arrives while it runs (not only at the end).
     await setCode(page, 'print("started")\nwhile True:\n    pass');
@@ -237,26 +239,32 @@ test.describe("Run Python", () => {
     await expect(page.locator("#runBtn")).toHaveText("Stop");
     await expect(page.locator("#runOutput")).toHaveText("started\n");
     await page.locator(FINAL).waitFor({ timeout: 60000 });
-    await expect(page.locator("#runLifecycle")).toHaveText("Python is ready again.", { timeout: 30000 });
-    await runThenStop(page, 'print("started")\nwhile True:\n    pass');
+    await expect(page.locator("#runLifecycle")).toHaveText("A fresh Python is ready for the next run.", { timeout: 30000 });
+    await runThenStop(page, 'print("started")\nwhile True:\n    pass', "started\n");
     await expect(page.locator("#runStatus")).toHaveText("Stopped by you.");
     await expect(page.locator("#runOutput")).toHaveText("started\n");
     await expect(page.locator("#runBtn")).toHaveText("Run");
-    // Stopping replaced the interpreter: the panel says so until it's ready.
-    await expect(page.locator("#runLifecycle")).toHaveText("Python is restarting after this run (a few seconds). Run will wait for it.");
-    await expect(page.locator("#runLifecycle")).toHaveText("Python is ready again.", { timeout: 30000 });
+    // A fresh interpreter follows every run: the panel says so until it's ready.
+    await expect(page.locator("#runLifecycle")).toHaveText("Preparing a fresh Python for the next run (a few seconds). Run will wait for it.");
+    await expect(page.locator("#runLifecycle")).toHaveText("A fresh Python is ready for the next run.", { timeout: 30000 });
     expect((await run(page, 'print("next")')).output).toBe("next\n");
   });
 
-  test("a run started while Python restarts says so, then runs", async ({ page }) => {
+  test("a run started while a fresh Python is being prepared says so, then runs (after Stop and after a normal finish)", async ({ page }) => {
     await run(page, 'print("warm")');
     await runThenStop(page, "while True:\n    pass");
-    await setCode(page, 'print("after restart")');
+    await setCode(page, 'print("after stop")');
     await page.locator("#runBtn").click();
-    await expect(page.locator("#runStatus")).toHaveAttribute("data-state", "restarting");
-    await expect(page.locator("#runStatus")).toHaveText("Restarting Python after the last stop or error (this takes a few seconds)…");
+    await expect(page.locator("#runStatus")).toHaveAttribute("data-state", "preparing");
+    await expect(page.locator("#runStatus")).toHaveText("Preparing a fresh Python for this run (a few seconds)…");
     await page.locator(FINAL).waitFor({ timeout: 60000 });
-    await expect(page.locator("#runOutput")).toHaveText("after restart\n");
+    await expect(page.locator("#runOutput")).toHaveText("after stop\n");
+    // Straight after a run that finished normally, the next run waits too.
+    await setCode(page, 'print("next")');
+    await page.locator("#runBtn").click();
+    await expect(page.locator("#runStatus")).toHaveAttribute("data-state", "preparing");
+    await page.locator(FINAL).waitFor({ timeout: 60000 });
+    await expect(page.locator("#runOutput")).toHaveText("next\n");
   });
 
   test("editing marks output from older code; switching language or loading other code cancels the run and clears it", async ({ page }) => {

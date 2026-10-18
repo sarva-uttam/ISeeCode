@@ -548,7 +548,7 @@ const assignment = {
     }
     if (inputShape) {
       details.push(say`${code("input()", "identifier")} returns the typed line as text (a str), without the final newline.${inputShape.conversion ? "" : say` To do arithmetic with it, convert it first, for example ${code("int(input())", "identifier")}.`}`);
-      details.push(say`ISeeCode explains the code without running it, so there is no place to type input here.`);
+      details.push(say`Explain reads the code without running it, and Run can't provide typed input yet, so there is no place to type input here.`);
     }
     details.push(say`${code("=", "operator")} assigns. To compare two values, use ${code("==", "operator")}.`);
     if (semi) details.push(say`The ${code(";", "delimiter")} at the end is allowed but unusual in Python; a new line already ends the statement.`);
@@ -719,7 +719,7 @@ const printCall = {
       whole: say`A ${term("function call")} statement: ${code("print", "identifier")} is a built-in function, not a keyword.`,
       details: [
         say`Each ${term("argument")} is converted to text. Several arguments are printed with a space between them.`,
-        say`ISeeCode explains this line without running it, so it doesn't show the printed values.`,
+        say`Explain reads this line without running it, so it doesn't show the printed values; Run shows what the program actually prints.`,
       ],
     };
   },

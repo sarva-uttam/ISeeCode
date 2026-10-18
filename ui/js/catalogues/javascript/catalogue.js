@@ -53,7 +53,7 @@ const GLOBALS = {
   console: "console: the object for writing messages to the developer console",
   Math: "Math: the built-in object with maths functions",
   undefined: "undefined: the value of something that has not been given a value",
-  prompt: "prompt: a browser function that shows a dialog asking the user to type text. ISeeCode doesn't run code, so no dialog appears here",
+  prompt: "prompt: a browser function that shows a dialog asking the user to type text. Explain doesn't run code, and Run doesn't provide prompt, so no dialog appears here",
   alert: "alert: a browser function that shows a message box",
   parseInt: "parseInt: converts text to a whole number",
   Number: "Number: converts a value to a number",
@@ -540,7 +540,7 @@ const consoleLog = {
         : say`Prints ${phrases.length} values to the console.`;
     const details = [
       say`${code("console.log", "identifier")} writes to the developer console (in a browser's developer tools, or the terminal in Node.js). It is a ${term("method call")}: ${code("log", "identifier")} belongs to the ${code("console", "identifier")} object.`,
-      say`ISeeCode explains this line without running it, so it doesn't show the printed values.`,
+      say`Explain reads this line without running it, so it doesn't show the printed values; Run shows what the program actually prints.`,
     ];
     const note = semicolonNote(semi);
     if (note) details.push(note);

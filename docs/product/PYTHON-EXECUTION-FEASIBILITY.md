@@ -10,7 +10,9 @@ differs, EXECUTION.md says so:
   prepared (`scripts/vendor-pyodide.mjs`), not rewritten in the browser; the
   frame re-checks it before compiling and refuses anything else;
 - there is one Python worker and no pre-started spare (owner's condition);
-  after successful runs the same interpreter is reused with its state reset;
+  since Stage 7D.1 every run gets a fresh interpreter (Stage 7D reused it
+  after successful runs with a partial state reset, which let module
+  changes carry over);
 - the package lock given to Pyodide lists no packages;
 - output is batched, and sent while a program runs through Pyodide's
   interrupt-buffer check, which never interrupts.

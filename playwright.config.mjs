@@ -27,10 +27,10 @@ export default defineConfig({
         ...(process.env.CHROMIUM_PATH ? { launchOptions: { executablePath: process.env.CHROMIUM_PATH } } : {}),
       },
     },
-    // Stage 7B.1 and 7D: the JavaScript and Python runners in the other engines Playwright ships.
+    // Stage 7B.1, 7D and 7D.1: the JavaScript and Python runners in the other engines Playwright ships.
     // Playwright's WebKit is not Safari or iOS; see docs/product/EXECUTION.md.
-    { name: "firefox", testMatch: ["**/run.spec.mjs", "**/run-limits.spec.mjs", "**/python-run.spec.mjs", "**/python-run-limits.spec.mjs"], use: { ...devices["Desktop Firefox"], viewport: { width: 1400, height: 900 } } },
-    { name: "webkit", testMatch: ["**/run.spec.mjs", "**/run-limits.spec.mjs", "**/python-run.spec.mjs", "**/python-run-limits.spec.mjs"], use: { ...devices["Desktop Safari"], viewport: { width: 1400, height: 900 } } },
+    { name: "firefox", testMatch: ["**/run.spec.mjs", "**/run-limits.spec.mjs", "**/python-run.spec.mjs", "**/python-run-limits.spec.mjs", "**/python-run-independence.spec.mjs"], use: { ...devices["Desktop Firefox"], viewport: { width: 1400, height: 900 } } },
+    { name: "webkit", testMatch: ["**/run.spec.mjs", "**/run-limits.spec.mjs", "**/python-run.spec.mjs", "**/python-run-limits.spec.mjs", "**/python-run-independence.spec.mjs"], use: { ...devices["Desktop Safari"], viewport: { width: 1400, height: 900 } } },
   ].filter((project) => BROWSERS.has(project.name)),
   webServer: {
     command: `node scripts/serve.mjs --port ${PORT}`,

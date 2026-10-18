@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs";
 import { PYODIDE_RUNTIME, PYTHON_RUN_LIMITS, PYTHON_RUN_STATUSES } from "../../ui/js/run/runtimeManifest.js";
 import { readWasmMemoryLimits, setWasmMemoryMaximum } from "../../ui/js/run/wasmMemory.js";
 import { buildPythonSandboxDocument } from "../../ui/js/run/pythonSandboxFrame.js";
-import { PYTHON_DRIVER } from "../../ui/js/run/pythonSandboxWorker.js";
+import { PYTHON_DRIVER, pythonWorkerMain } from "../../ui/js/run/pythonSandboxWorker.js";
 import { sanitizePythonResult } from "../../ui/js/run/pythonRunner.js";
 import { describeResult, resultHints } from "../../ui/js/views/outputView.js";
 import { getLanguage } from "../../ui/js/catalogues/index.js";
@@ -115,18 +115,29 @@ test("the Python sandbox document: the same strict policy, no eval, one script, 
 test("the Python driver handles input, exit and errors without inventing values", () => {
   assert.match(PYTHON_DRIVER, /class _InputNotSupported\(BaseException\)/);
   assert.match(PYTHON_DRIVER, /builtins\.input = _input/);
-  assert.match(PYTHON_DRIVER, /if sys\.platform == "emscripten":/, "files are only ever wiped inside the worker");
   assert.doesNotMatch(PYTHON_DRIVER, /return ""|return None\s*$/m);
+});
+
+test("Stage 7D.1: independence comes from a fresh interpreter per run, not from undoing changes", () => {
+  // No list of things to reset: the interpreter that ran a program is never used again.
+  assert.doesNotMatch(PYTHON_DRIVER, /_reset|_baseline|_wipe|rmtree|os\.chdir/);
+  // The worker accepts one program only; the frame replaces it after every result.
+  const worker = pythonWorkerMain.toString();
+  assert.match(worker, /\|\| used\) return;\s*used = true;/);
+  assert.doesNotMatch(worker, /recycle/);
+  // The result is reported with json.dumps kept from before learner code.
+  assert.match(PYTHON_DRIVER, /_dumps = json\.dumps/);
+  assert.match(PYTHON_DRIVER, /return _dumps\(/);
 });
 
 test("Python results are shape-checked; each status has its own wording", () => {
   assert.equal(sanitizePythonResult({ status: "pwned" }), null);
-  assert.deepEqual(sanitizePythonResult({ status: "runtime", failure: { category: "runtime", name: "NameError", message: "x".repeat(900), location: { line: 3 } }, durationMs: 4.6, restarting: "yes" }), {
+  assert.deepEqual(sanitizePythonResult({ status: "runtime", failure: { category: "runtime", name: "NameError", message: "x".repeat(900), location: { line: 3 } }, durationMs: 4.6, preparing: "yes" }), {
     status: "runtime",
     failure: { category: "runtime", name: "NameError", message: "x".repeat(500), location: { line: 3, column: null } },
     durationMs: 5,
     engineMemoryBytes: null,
-    restarting: false,
+    preparing: false,
   });
   for (const status of PYTHON_RUN_STATUSES) assert.ok(sanitizePythonResult({ status }), status);
   const base = { output: [], limits: PYTHON_RUN_LIMITS, runtime: PYODIDE_RUNTIME, failure: null };

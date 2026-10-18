@@ -20,9 +20,9 @@ are already built. The overview below describes the earlier project design and
 should not be treated as verification that every advertised workflow currently
 works.
 
-**Current Run status (Stage 7D):** Run executes **JavaScript** (QuickJS) and
+**Current Run status (Stage 7D.1):** Run executes **JavaScript** (QuickJS) and
 **Python** (Pyodide, CPython 3.14) on the learner's device, each in a
-sandboxed frame and worker
+sandboxed frame and worker; every Python run uses a fresh interpreter
 ([docs/product/EXECUTION.md](docs/product/EXECUTION.md)). C++ and C# are
 explain-only. The teaching-language
 "Run Mode" described below is not offered; its old browser build, the local

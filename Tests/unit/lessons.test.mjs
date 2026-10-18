@@ -61,6 +61,23 @@ test("TERM-04: each language has its own variables example", () => {
 });
 
 // Stage 6A: the variables lesson in every language.
+// Stage 7D.1: lesson figures and walkthroughs are explanations, never
+// recorded executions; where Run exists they point to it, where it doesn't
+// they say so.
+const RUNNABLE = new Set(["javascript", "python"]);
+const LABELS = { cpp: "C++", csharp: "C#", javascript: "JavaScript", python: "Python" };
+function assertExecutionNote(id, text) {
+  assert.ok(text.includes("it is not a recorded execution"), `${id}: not a recorded execution`);
+  assert.doesNotMatch(text, /ISeeCode doesn't run it/, `${id}: no claim that nothing can run`);
+  if (RUNNABLE.has(id)) {
+    assert.ok(text.includes("Use Try it, then Run in the editor, to execute supported code."), `${id}: points to Run`);
+    assert.doesNotMatch(text, /not available/, id);
+  } else {
+    assert.ok(text.includes(`Running ${LABELS[id]} code is not available in ISeeCode yet.`), `${id}: Run unavailable`);
+    assert.doesNotMatch(text, /Run in the editor/, id);
+  }
+}
+
 const notesOf = (languageId, example) => resolveAnnotations(analyzeSource({ languageId, source: example.code }), example.annotate);
 const allText = (lesson) => [
   ...lesson.intro,
@@ -257,7 +274,9 @@ test("Stage 6C: one conditions lesson per language, teaching comparison, result,
     const intro = lesson.intro.map((p) => toPlainText(p)).join(" ");
     for (const word of [/comparison/, /true|True/, /condition/, /block/, /else/]) assert.match(intro, word, `${id}: ${word}`);
     assert.doesNotMatch(allText(lesson), /\b(prints|outputs|the output is|click Run)\b|(?<!doesn't )\brun it\b/i, `${id}: no claim that anything ran`);
-    assert.match(allText(lesson), /ISeeCode doesn't run it/, `${id}: the branch walk-through is described as what would happen`);
+    const branch = lesson.examples.map((e) => toPlainText(e.caption)).find((c) => /recorded execution/.test(c));
+    assert.ok(branch, `${id}: the branch figure is described as what would happen`);
+    assertExecutionNote(id, branch);
   }
 });
 
@@ -415,7 +434,7 @@ test("Stage 6D: the walkthrough is labelled as what the code would do, and stops
   for (const { id } of LANGUAGES) {
     const walkthrough = loops(id).sections.find((s) => /^Teaching walkthrough/.test(s.heading));
     assert.ok(walkthrough, id);
-    assert.match(toPlainText(walkthrough.body[0]), /ISeeCode doesn't run it/, id);
+    assertExecutionNote(id, toPlainText(walkthrough.body[0]));
     const steps = walkthrough.steps.map((s) => toPlainText(s));
     assert.equal(steps.length, 5, id);
     assert.match(steps[0], /starts at 1/, id);
@@ -532,7 +551,7 @@ test("Stage 6E: JavaScript doesn't claim argument-count errors", () => {
 test("Stage 6E: walkthrough of the call is labelled as an explanation", () => {
   for (const { id } of LANGUAGES) {
     const walk = functionsLesson(id).sections.find((s) => /^Teaching walkthrough/.test(s.heading));
-    assert.match(toPlainText(walk.body[0]), /ISeeCode doesn't run it/, id);
+    assertExecutionNote(id, toPlainText(walk.body[0]));
     assert.equal(walk.steps.length, 5, id);
     assert.match(toPlainText(walk.steps[3]), /ends this call/, id);
   }
@@ -544,5 +563,15 @@ test("Stage 6E: Loops wording is qualified (no absolute 'never ends'; after-loop
     assert.doesNotMatch(text, /never ends|never stop|loop would never end/, id);
     assert.match(text, /until something else ends it/, id);
     assert.match(text, /if the program gets that far/, id);
+  }
+});
+
+test("Stage 7D.1: no lesson says ISeeCode can't run code where Run is available", () => {
+  for (const { id } of LANGUAGES) {
+    for (const { id: lessonId } of listLessons(id)) {
+      const text = allText(getLesson(id, lessonId));
+      assert.doesNotMatch(text, /ISeeCode (doesn't|does not|can't|cannot) run/, `${id}/${lessonId}`);
+      if (!RUNNABLE.has(id)) assert.doesNotMatch(text, /Run in the editor/, `${id}/${lessonId}`);
+    }
   }
 });

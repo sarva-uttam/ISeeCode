@@ -19,7 +19,7 @@ function describePythonResult(result) {
     case "runtime": return f.message ? `${f.name || "Error"}${at}: ${f.message}` : `${f.name || "Error"}${at}.`;
     case "input-unsupported": return `Stopped${at}: this program asks for typed input (input()), which Run can't provide yet. Nothing was typed in for it, so it stopped there.`;
     case "timeout": return f.message === "the sandbox stopped responding"
-      ? "Stopped: Python stopped responding, so it is being restarted. Press Run to try again."
+      ? "Stopped: Python stopped responding, so it is being replaced. Press Run to try again."
       : `Stopped: the program ran for more than ${result.limits.deadlineMs / 1000} seconds. Check for a loop that never ends.`;
     case "memory": return `Stopped: the program used more memory than Run allows (${mb} MB for the Python engine).`;
     case "stack": return f.name === "RecursionError"
@@ -133,19 +133,20 @@ export function createOutputView({ root }) {
           ? `Downloading the Python runtime (first run only): ${megabytes(info.loaded || 0)} of ${megabytes(info.total)} MB…`
           : "Downloading the Python runtime (first run only)…";
       } else if (state === "starting") status.textContent = "Starting Python…";
-      else if (state === "restarting") status.textContent = "Restarting Python after the last stop or error (this takes a few seconds)…";
+      else if (state === "preparing") status.textContent = "Preparing a fresh Python for this run (a few seconds)…";
       else status.textContent = "Running…";
     },
 
-    // After a run that needed a new Python interpreter: says so until it's ready.
+    // After every Python run a fresh interpreter is prepared for the next
+    // one: says so until it's ready.
     lifecycle(state) {
       if (!status || current !== "pyodide") return;
-      const message = state === "restarting"
-        ? "Python is restarting after this run (a few seconds). Run will wait for it."
+      const message = state === "preparing"
+        ? "Preparing a fresh Python for the next run (a few seconds). Run will wait for it."
         : state === "ready"
-          ? "Python is ready again."
+          ? "A fresh Python is ready for the next run."
           : state === "failed"
-            ? "Python couldn't restart. Press Run to try again."
+            ? "Python couldn't be prepared. Press Run to try again."
             : null;
       if (!message) return;
       if (!lifecycleNote) {
@@ -178,10 +179,10 @@ export function createOutputView({ root }) {
       const timing = [result.loadMs != null ? `runtime loaded in ${result.loadMs} ms` : null, result.durationMs != null ? `ran for ${result.durationMs} ms` : null].filter(Boolean).join(" · ");
       const mb = Math.round((result.limits.memoryMaxPages * 65536) / (1024 * 1024));
       const ranWith = isPython(result)
-        ? `Ran on this device with ${result.runtime.version} (${result.runtime.python} compiled to WebAssembly).`
+        ? `Ran on this device with ${result.runtime.version} (${result.runtime.python} compiled to WebAssembly), in a fresh interpreter used only for this run.`
         : `Ran on this device with ${result.runtime.label} (${result.runtime.version}, ${result.runtime.build} build), not your browser's own JavaScript engine.`;
       root.append(h("p", { class: "muted small run-meta", text: `${ranWith}${timing ? ` ${timing[0].toUpperCase()}${timing.slice(1)}.` : ""} Limits: ${result.limits.deadlineMs / 1000} s, ${mb} MB engine memory, ${result.limits.outputBytes / 1024} KB output.` }));
-      if (isPython(result) && result.restarting) this.lifecycle("restarting");
+      if (isPython(result) && result.preparing) this.lifecycle("preparing");
       this.markStale(isStale);
     },
 

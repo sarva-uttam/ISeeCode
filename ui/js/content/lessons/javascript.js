@@ -178,7 +178,7 @@ export const javascriptLessons = {
       {
         heading: "Two branches: if and else",
         code: "if (age >= 18) {\n  price = 10;\n} else {\n  price = 5;\n}",
-        caption: say`A ticket costs 10 for adults and 5 otherwise (${code("price", "identifier")} was declared earlier with ${code("let", "keyword")}). With ${code("age", "identifier")} set to 20, the condition would be ${code("true", "literal")}, so ${code("price", "identifier")} would become 10 and the ${code("else", "keyword")} branch would be skipped. (This describes what the program would do; ISeeCode doesn't run it.)`,
+        caption: say`A ticket costs 10 for adults and 5 otherwise (${code("price", "identifier")} was declared earlier with ${code("let", "keyword")}). With ${code("age", "identifier")} set to 20, the condition would be ${code("true", "literal")}, so ${code("price", "identifier")} would become 10 and the ${code("else", "keyword")} branch would be skipped. (This figure explains what the code would do; it is not a recorded execution. Use Try it, then Run in the editor, to execute supported code.)`,
         annotate: [
           { find: "if", label: "Keyword", term: "Starts the if statement", theory: say`The condition and the first branch follow it.` },
           { find: "{\n  price = 10;\n}", show: "{ … }", span: "lines", label: "Branch if true", term: "Runs only when the condition is true", role: "range", theory: say`The block after the condition.` },
@@ -266,7 +266,7 @@ export const javascriptLessons = {
     sections: [
       {
         heading: "Teaching walkthrough: what the while loop would do",
-        body: [say`A step-by-step description of the second figure when the program runs. It follows from the code; ISeeCode doesn't run it.`],
+        body: [say`A step-by-step description of the second figure when the program runs. It follows from the code; it is not a recorded execution. Use Try it, then Run in the editor, to execute supported code.`],
         steps: [
           say`${code("count", "identifier")} starts at 1.`,
           say`1 ${code("<=", "operator")} 3 is true, so the body runs: it would log 1, and ${code("count", "identifier")} becomes 2.`,
@@ -367,7 +367,7 @@ export const javascriptLessons = {
       },
       {
         heading: "Teaching walkthrough: what the call would do",
-        body: [say`An explanation of the example when the program runs; ISeeCode doesn't run it.`],
+        body: [say`An explanation of what the example would do when the program runs; it is not a recorded execution. Use Try it, then Run in the editor, to execute supported code.`],
         steps: [
           say`The program reaches ${code("let total = add(2, 3);", "keyword")} and calls ${code("add", "identifier")}.`,
           say`${code("a", "identifier")} receives 2 and ${code("b", "identifier")} receives 3.`,

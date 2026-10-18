@@ -5,12 +5,14 @@
 // downloaded only when Python is first run, and are checked against their
 // SHA-256 before use.
 //
-// One run at a time. Every run has two stops: the frame's watchdog, which
-// terminates the worker at the deadline (Python has no cooperative interrupt
-// here), and this controller's watchdog, which removes the whole frame if
-// the frame itself stops answering. Stop, a timeout or any failure replaces
-// the worker, which takes a few seconds; the runner reports that as
-// "restarting" so the interface never implies Python is ready before it is.
+// One run at a time, and every run gets a fresh interpreter: after each run,
+// whatever its outcome, the frame terminates the worker and prepares a new
+// one from the same verified bytes (nothing is downloaded again). That takes
+// a few seconds; the runner reports it as "preparing" so the interface never
+// implies Python is ready before it is. Every run has two stops: the frame's
+// watchdog, which terminates the worker at the deadline (Python has no
+// cooperative interrupt here), and this controller's watchdog, which removes
+// the whole frame if the frame itself stops answering.
 
 import { PYODIDE_RUNTIME, PYTHON_RUN_LIMITS, PYTHON_RUN_STATUSES } from "./runtimeManifest.js";
 import { buildPythonSandboxDocument } from "./pythonSandboxFrame.js";
@@ -53,7 +55,8 @@ export function sanitizePythonResult(data) {
     // (diagnostic only: the worker is untrusted; the cap is enforced by the
     // binary's declared maximum, which the frame checks before compiling).
     engineMemoryBytes: Number.isFinite(data.engineMemoryBytes) ? data.engineMemoryBytes : null,
-    restarting: data.restarting === true,
+    // A fresh interpreter is being prepared for the next run.
+    preparing: data.preparing === true,
   };
 }
 
@@ -72,7 +75,8 @@ export function createPythonRunner({
   let loading = null; // { promise, controller, background, box }: the load in progress
   let active = null; // the current run
   let loadMs = null;
-  // "unloaded" | "downloading" | "starting" | "ready" | "restarting" | "running" | "failed"
+  let prepareMs = null; // how long the last fresh interpreter took to prepare
+  // "unloaded" | "downloading" | "starting" | "ready" | "preparing" | "running" | "failed"
   let lifecycle = "unloaded";
   const lifecycleListeners = new Set();
 
@@ -147,9 +151,11 @@ export function createPythonRunner({
     box.port.onmessage = (event) => {
       const data = event.data;
       if (data && data.type === "python-state" && box === sandbox) {
-        if (data.state === "restarting") setLifecycle(active ? "running" : "restarting");
-        else if (data.state === "ready") setLifecycle(active ? "running" : "ready");
-        else if (data.state === "restart-failed") setLifecycle("failed", { message: text(data.message) });
+        if (data.state === "preparing") setLifecycle(active ? "running" : "preparing");
+        else if (data.state === "ready") {
+          if (Number.isFinite(data.prepareMs)) prepareMs = Math.max(0, Math.round(data.prepareMs));
+          setLifecycle(active ? "running" : "ready");
+        } else if (data.state === "prepare-failed") setLifecycle("failed", { message: text(data.message) });
       }
       for (const listener of box.listeners) listener(data);
     };
@@ -222,7 +228,7 @@ export function createPythonRunner({
         }
       }
       if (controller.signal.aborted) throw controller.signal.reason;
-      setLifecycle(background ? "restarting" : "starting");
+      setLifecycle(background ? "preparing" : "starting");
       const timer = setTimeout(() => controller.abort(new Error("Python took too long to start")), limits.startTimeoutMs + limits.parentGraceMs);
       try {
         if (controller.signal.aborted) throw controller.signal.reason;
@@ -305,9 +311,9 @@ export function createPythonRunner({
         if (sandbox && listener) sandbox.listeners.delete(listener);
         active = null;
         if (killSandbox) restartSandbox();
-        else if (sandbox && sandbox.loaded && lifecycle === "running") setLifecycle(raw && raw.restarting ? "restarting" : "ready");
+        else if (sandbox && sandbox.loaded && lifecycle === "running") setLifecycle(raw && raw.preparing ? "preparing" : "ready");
         const result = sanitizePythonResult(raw) || { status: "internal-error", failure: { category: "host", message: "the runner sent an unexpected reply" } };
-        if (killSandbox) result.restarting = Boolean(files);
+        if (killSandbox) result.preparing = Boolean(files);
         resolve({ ...result, runId, output, loadMs: firstLoadMs, runtime, limits });
       };
       const runSignal = new AbortController();
@@ -330,10 +336,10 @@ export function createPythonRunner({
 
       const needsLoad = !(sandbox && sandbox.loaded);
       const initial = needsLoad && !(loading && loading.background);
-      if (needsLoad) onState(lifecycle === "restarting" || (loading && loading.background) ? "restarting" : files ? "starting" : "loading", {});
+      if (needsLoad) onState(lifecycle === "preparing" || (loading && loading.background) ? "preparing" : files ? "starting" : "loading", {});
       const progress = (loaded, total) => onState("loading", { loaded, total });
       const unsubscribe = needsLoad ? subscribe((state) => {
-        if (state === "starting" || state === "restarting") onState(state, {});
+        if (state === "starting" || state === "preparing") onState(state, {});
       }) : () => {};
       abortable(ensureLoaded({ onProgress: progress }), runSignal.signal).then(
         () => {
@@ -349,7 +355,7 @@ export function createPythonRunner({
           listener = (data) => {
             if (!data || typeof data !== "object" || data.runId !== runId) return;
             if (data.type === "waiting") {
-              onState("restarting", {});
+              onState("preparing", {});
             } else if (data.type === "started") {
               sent = true;
               onState("running", {});
@@ -369,7 +375,7 @@ export function createPythonRunner({
             }
           };
           box.listeners.add(listener);
-          // Covers waiting for a restarting worker before "started".
+          // Covers waiting for a fresh worker being prepared before "started".
           watchdog = setTimeout(() => finish({ status: "timeout", failure: { category: "limit", message: "the sandbox stopped responding" } }, { killSandbox: true }), limits.startTimeoutMs + limits.parentGraceMs);
           box.port.postMessage({ type: "run", runId, source });
           sent = true;
@@ -392,7 +398,7 @@ export function createPythonRunner({
 
   // Lifecycle diagnostics for tests: what this runner holds right now.
   async function stats() {
-    const own = { sandbox: Boolean(sandbox), loaded: Boolean(sandbox && sandbox.loaded), listeners: sandbox ? sandbox.listeners.size : 0, active: Boolean(active), lifecycle, filesCached: Boolean(files) };
+    const own = { sandbox: Boolean(sandbox), loaded: Boolean(sandbox && sandbox.loaded), listeners: sandbox ? sandbox.listeners.size : 0, active: Boolean(active), lifecycle, filesCached: Boolean(files), loadMs, prepareMs };
     if (!sandbox || !sandbox.loaded) return { ...own, frame: null };
     const box = sandbox;
     const frame = await new Promise((resolve) => {
@@ -407,6 +413,7 @@ export function createPythonRunner({
         resolve({
           workersCreated: Number(data.workersCreated),
           workersAlive: Number(data.workersAlive),
+          workersAliveMax: Number(data.workersAliveMax),
           portsOpen: Number(data.portsOpen),
           urlsOutstanding: Number(data.urlsOutstanding),
           violations: Number(data.violations),

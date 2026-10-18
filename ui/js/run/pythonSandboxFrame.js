@@ -11,7 +11,9 @@
 //   - accepts results only on a private MessagePort; anything on the worker's
 //     default channel, or any malformed message, stops the run as a sandbox
 //     violation and replaces the worker,
-//   - replaces the worker after every failure, timeout and Stop.
+//   - gives every run a new worker: after each run (finished, failed, timed
+//     out or stopped) the worker is terminated and a fresh interpreter is
+//     prepared from the same verified bytes. One worker exists at a time.
 // Runtime files are not fetched by the frame: the application fetches and
 // checksums them and transfers the bytes over the application's private port.
 
@@ -48,7 +50,8 @@ export function pythonFrameMain(config, readWasmMemoryLimits) {
   let current = null; // the run in progress
   let watchdog = 0;
   // Lifecycle counters, reported on request (tests check nothing piles up).
-  const counters = { workersCreated: 0, workersAlive: 0, portsOpen: 0, urlsOutstanding: 0, violations: 0 };
+  // workersAliveMax: the most workers ever alive at once (always 1).
+  const counters = { workersCreated: 0, workersAlive: 0, workersAliveMax: 0, portsOpen: 0, urlsOutstanding: 0, violations: 0 };
 
   window.addEventListener("message", (event) => {
     const data = event.data;
@@ -116,6 +119,7 @@ export function pythonFrameMain(config, readWasmMemoryLimits) {
       own = new Worker(url);
       counters.workersCreated += 1;
       counters.workersAlive += 1;
+      counters.workersAliveMax = Math.max(counters.workersAliveMax, counters.workersAlive);
       channel = new MessageChannel();
       counters.portsOpen += 1;
     } catch (error) {
@@ -199,13 +203,14 @@ export function pythonFrameMain(config, readWasmMemoryLimits) {
     workerReady = null;
   }
 
-  // Replace the worker now, so the next run doesn't start the wait.
-  function restart() {
+  // The used worker goes first, then a fresh one is prepared at once, so the
+  // next run waits as little as possible (never two workers at a time).
+  function replaceWorker() {
     recycle();
-    reply({ type: "python-state", state: "restarting" });
+    reply({ type: "python-state", state: "preparing" });
     startWorker().then(
-      () => reply({ type: "python-state", state: "ready" }),
-      (error) => reply({ type: "python-state", state: "restart-failed", message: errorText(error) })
+      (startMs) => reply({ type: "python-state", state: "ready", prepareMs: startMs }),
+      (error) => reply({ type: "python-state", state: "prepare-failed", message: errorText(error) })
     );
   }
 
@@ -213,14 +218,14 @@ export function pythonFrameMain(config, readWasmMemoryLimits) {
     if (source !== worker) return;
     counters.violations += 1;
     if (current && current.sent) finish({ status: "sandbox-violation", failure: { category: "sandbox", message: detail } }, true);
-    else if (!current) restart();
+    else if (!current) replaceWorker();
   }
 
   function run({ runId, source }) {
     if (!files || current || typeof runId !== "string" || !RUN_ID.test(runId) || typeof source !== "string" || source.length > LIMITS.sourceChars) return;
     current = { runId, sent: false, outputBytes: 0, startedAt: 0 };
-    const restarting = !(workerReady && workerReady.settled);
-    if (restarting) reply({ type: "waiting", runId });
+    const preparing = !(workerReady && workerReady.settled);
+    if (preparing) reply({ type: "waiting", runId });
     startWorker().then(
       () => {
         if (!current || current.runId !== runId) return;
@@ -239,7 +244,8 @@ export function pythonFrameMain(config, readWasmMemoryLimits) {
   function cancel({ runId }) {
     if (!current || current.runId !== runId) return;
     // Stopping Python means terminating its worker (there is no interrupt).
-    // Before the program was sent (Python still starting), nothing needs replacing.
+    // Before the program was sent (Python still being prepared), the worker
+    // has run nothing and is kept for the next run.
     finish({ status: "cancelled", failure: { category: "cancelled", message: "stopped by the learner" } }, current.sent);
   }
 
@@ -268,16 +274,16 @@ export function pythonFrameMain(config, readWasmMemoryLimits) {
         status: m.status,
         failure: f ? { category: String(f.category || "").slice(0, 40), name: f.name ? String(f.name).slice(0, 80) : undefined, message: String(f.message || "").slice(0, 500), location: line ? { line, column: Number.isInteger(f.column) && f.column > 0 ? f.column : null } : null } : null,
         engineMemoryBytes: Number.isFinite(m.engineMemoryBytes) ? m.engineMemoryBytes : null,
-      }, m.recycle === true || m.status !== "succeeded" && m.status !== "syntax" && m.status !== "runtime" && m.status !== "input-unsupported" && m.status !== "stack");
+      }, true);
     }
     return violation(source, "an unknown message arrived");
   }
 
-  function finish(result, replaceWorker) {
+  function finish(result, replace) {
     clearTimeout(watchdog);
     const done = current;
     current = null;
-    reply({ type: "result", runId: done.runId, durationMs: done.startedAt ? Math.round(performance.now() - done.startedAt) : null, restarting: Boolean(replaceWorker), ...result });
-    if (replaceWorker) restart();
+    reply({ type: "result", runId: done.runId, durationMs: done.startedAt ? Math.round(performance.now() - done.startedAt) : null, preparing: Boolean(replace), ...result });
+    if (replace) replaceWorker();
   }
 }

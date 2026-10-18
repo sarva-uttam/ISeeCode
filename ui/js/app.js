@@ -459,7 +459,8 @@ function initApp() {
     pythonRunner.cancel();
   }
 
-  // A run that replaced the Python interpreter says so until it's ready again.
+  // Every Python run is followed by a fresh interpreter; the panel says so
+  // until it's ready.
   pythonRunner.subscribe((state) => {
     if (shownRun && shownRun.runtimeId === "pyodide" && shownRun.finished && !pythonRunner.busy) output.lifecycle(state);
   });
@@ -507,8 +508,8 @@ function initApp() {
     }
     current.finished = true;
     output.finish(result, { stale: store.getState().revision !== snapshot.revision, source: snapshot.source });
-    // The restart may already have finished while the result was on its way.
-    if (result.restarting && pythonRunner.lifecycle !== "restarting") output.lifecycle(pythonRunner.lifecycle);
+    // The fresh interpreter may already be ready while the result was on its way.
+    if (result.preparing && pythonRunner.lifecycle !== "preparing") output.lifecycle(pythonRunner.lifecycle);
     updateRunButton();
     announce(document.getElementById("runStatus")?.textContent || "");
   }

@@ -177,7 +177,7 @@ export const pythonLessons = {
       {
         heading: "Two branches: if and else",
         code: "if age >= 18:\n    price = 10\nelse:\n    price = 5",
-        caption: say`A ticket costs 10 for adults and 5 otherwise. With ${code("age", "identifier")} set to 20, the condition would be true, so ${code("price", "identifier")} would become 10 and the ${code("else", "keyword")} block would be skipped. (This describes what the program would do; ISeeCode doesn't run it.)`,
+        caption: say`A ticket costs 10 for adults and 5 otherwise. With ${code("age", "identifier")} set to 20, the condition would be true, so ${code("price", "identifier")} would become 10 and the ${code("else", "keyword")} block would be skipped. (This figure explains what the code would do; it is not a recorded execution. Use Try it, then Run in the editor, to execute supported code.)`,
         annotate: [
           { find: "price = 10", span: "lines", label: "Branch if true", term: "Indented under the if", role: "range", theory: say`Runs only when the condition is true. Indentation, not braces, shows that it belongs to the ${code("if", "keyword")}.` },
           { find: "else", label: "Keyword", term: "Starts the else branch", theory: say`Lined up with ${code("if", "keyword")} and followed by a colon. It has no condition of its own.` },
@@ -274,7 +274,7 @@ export const pythonLessons = {
     sections: [
       {
         heading: "Teaching walkthrough: what the while loop would do",
-        body: [say`A step-by-step description of the last figure when the program runs. It follows from the code; ISeeCode doesn't run it.`],
+        body: [say`A step-by-step description of the last figure when the program runs. It follows from the code; it is not a recorded execution. Use Try it, then Run in the editor, to execute supported code.`],
         steps: [
           say`${code("count", "identifier")} starts at 1.`,
           say`1 ${code("<=", "operator")} 3 is true, so the body runs: it would print 1, and ${code("count", "identifier")} becomes 2.`,
@@ -370,7 +370,7 @@ export const pythonLessons = {
       },
       {
         heading: "Teaching walkthrough: what the call would do",
-        body: [say`An explanation of the example when the program runs; ISeeCode doesn't run it.`],
+        body: [say`An explanation of what the example would do when the program runs; it is not a recorded execution. Use Try it, then Run in the editor, to execute supported code.`],
         steps: [
           say`Python reaches ${code("total = add(2, 3)", "identifier")} and calls ${code("add", "identifier")}.`,
           say`${code("a", "identifier")} refers to 2 and ${code("b", "identifier")} to 3.`,

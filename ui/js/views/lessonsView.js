@@ -2,7 +2,7 @@
 // a time, with annotated examples, theory and a "Try it in the editor"
 // action that goes through the normal source pipeline.
 
-import { getLanguage } from "../catalogues/index.js";
+import { getLanguage, runAvailability } from "../catalogues/index.js";
 import { getLesson, listLessons } from "../content/lessons/index.js";
 import { createLessonFigure } from "./lessonFigure.js";
 import { clear, h, paragraph, renderSegments } from "./render.js";
@@ -84,6 +84,10 @@ export function createLessonsView({ root, getLanguageId, onTry, onBack }) {
         h("button", { type: "button", class: "primary-btn", onclick: () => onTry(lesson.tryCode, lesson.languageId), text: "Try it in the editor" }),
         h("button", { type: "button", class: "secondary-btn", onclick: onBack, text: "Back to editor" })
       ),
+      // Figures are explanations, never recordings of a run; say what Run can do here.
+      h("p", { class: "muted small lesson-execution-note" }, renderSegments([runAvailability(languageId).available
+        ? "The figures explain what the code would do; they are not recorded executions. Use Try it, then Run in the editor, to execute supported code."
+        : `The figures explain what the code would do; they are not recorded executions. Running ${label} code is not available in ISeeCode yet.`])),
       h("p", { class: "muted small" }, renderSegments([`Lesson content is written for ${label}. Switch language from Languages to see the same lesson in another language.`]))
     );
     requestAnimationFrame(() => figures.forEach((f) => f.layout()));

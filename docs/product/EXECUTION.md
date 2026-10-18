@@ -1,4 +1,4 @@
-# Running code (Stages 7B and 7D)
+# Running code (Stages 7B, 7D and 7D.1)
 
 **JavaScript** (Stage 7B, 17 October 2026) runs with QuickJS and **Python**
 (Stage 7D, 18 October 2026) runs with Pyodide, both on the learner's device
@@ -254,6 +254,14 @@ and the owner's conditions: one worker, no pre-started spare, external
 time limits, 64 MiB engine memory, no packages, network or browser
 integrations, a clear message for `input()`.
 
+**Stage 7D.1 (18 October 2026):** every Python run now gets a **fresh
+interpreter**. Stage 7D reused the interpreter after successful runs and
+undid known changes, which let changes to already-loaded modules carry over
+(reproduced: `math.pi = 3`, an environment variable and an attribute on
+`json` were still there in the next run). That reset list is gone; the
+worker that ran a program is always terminated, and the next run uses a new
+one. See [Independent runs](#independent-runs-stage-7d1).
+
 ### What Run does for Python
 
 - Runs synchronous Python with **Pyodide 314.0.7**, which is **CPython
@@ -268,8 +276,9 @@ integrations, a clear message for `input()`.
   message and line, and the standard Python traceback, limited to the
   learner's own file (`main.py`): frames from the runner never appear.
   `exit()` / `sys.exit()` with no error code is a normal finish.
-- States: downloading (first run, with progress), starting, running,
-  restarting, then one of succeeded, syntax error, runtime error, input not
+- States: downloading (first run, with progress), starting, preparing (a
+  fresh interpreter, before a run that would otherwise wait), running, then
+  one of succeeded, syntax error, runtime error, input not
   supported, timeout, memory limit, stack limit (`RecursionError` or the
   browser's stack), output limit, stopped by you, sandbox violation, load
   failure, internal error.
@@ -289,12 +298,12 @@ integrations, a clear message for `input()`.
   package lock given to Pyodide lists no packages; `pyodide_js.loadPackage`
   can't fetch anything), the network, the browser (the `js` module is an
   empty object), threads, `asyncio` event loops, typed input.
-- Each run starts clean: a fresh `__main__`, and the runner undoes imports,
-  builtins, `sys.path`, the recursion limit, standard streams and files
-  written by the previous run. Changes a program makes *to modules Python
-  had already loaded before any learner code* (for example setting an
-  attribute on `json`) can carry over to later successful runs until the
-  interpreter restarts; any failure, timeout or Stop gives a new interpreter.
+- **Each run is independent:** it runs in a new interpreter in a new
+  worker, so nothing a previous program changed (variables, module
+  attributes and functions, built-ins, `sys.modules` and the import
+  machinery, environment variables, the working directory, files in the
+  in-memory file system, standard streams) can affect it. Nothing is reset
+  or undone: the interpreter that ran a program is never used again.
 - Python and JavaScript have separate runners, frames and runtimes; Run on
   one never loads the other. Source snapshot, staleness, Stop, cancellation
   on language change, Clear and loading other code behave as for JavaScript.
@@ -311,7 +320,8 @@ Application page
   │  default-src 'none'; script-src 'nonce-…' blob: 'wasm-unsafe-eval';
   │  worker-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'
   │  TRUSTED SIDE: re-checks the WebAssembly memory declaration, compiles it,
-  │  owns the 2 s watchdog, counts output, validates messages, restarts the worker
+  │  owns the 2 s watchdog, counts output, validates messages, and replaces
+  │  the worker after every run (one worker at a time)
   ▼
 Classic worker (blob:)  — prologue + bundled Pyodide loader + worker code
   │  before any Python: keeps its private MessagePort, serves only the
@@ -344,6 +354,8 @@ CPython (WebAssembly) — learner source runs here; the worker is untrusted from
   shape checks, `sanitizePythonResult`). The frame also rejects, as a
   violation, any worker message with an unknown type, a wrong or missing run
   id, an output chunk over 16,384 characters or an unknown status.
+- **One program per worker:** the worker ignores any second `run` message,
+  and the frame terminates it as soon as its run ends, whatever the outcome.
 - **Classic worker:** Chromium refuses module workers in an opaque-origin
   frame, so Pyodide's two ES modules are bundled into one classic script and
   the module factory is passed with `createPyodideModule` (documented as
@@ -356,22 +368,48 @@ CPython (WebAssembly) — learner source runs here; the worker is untrusted from
 | Limit | Value | Enforced by | Controls | Doesn't control |
 |---|---|---|---|---|
 | Execution deadline | 2 s from sending the program | Sandbox frame: `worker.terminate()`. There is no cooperative interrupt (Pyodide's needs `SharedArrayBuffer`, which needs cross-origin isolation headers GitHub Pages can't send) | Everything the program does, including loops that catch every exception | — |
-| Application watchdog | 5 s (deadline + 3 s) after "started"; 33 s while waiting for a restarting worker | Application: removes the whole frame, then starts a new one | A frame that stops answering | — |
+| Application watchdog | 5 s (deadline + 3 s) after "started"; 33 s while waiting for a fresh worker being prepared | Application: removes the whole frame, then starts a new one | A frame that stops answering | — |
 | Engine memory | 64 MiB (1024 × 64 KiB pages) | The **maximum declared inside the vendored binary**, lowered from 4 GiB when the file was prepared. The frame parses the bytes it compiles and refuses to start unless the memory is defined in the module (not imported), exported, minimum 480 and maximum 1024 pages; a binary with another maximum is refused even if its checksum were accepted (tested with 2048 and 65536 pages) | All of CPython's memory: objects, the interpreter's stack and data | Not a cap on the browser's total memory: the worker's own JavaScript heap, compiled code and the page are outside it. The size reported by the worker is diagnostic only |
 | Recursion | Python's default limit, then the browser's stack | CPython (`RecursionError`); a browser stack overflow (after the program raises the limit) is caught and the worker replaced | Runaway recursion | — |
 | Output | 64 KiB (UTF-8 bytes, stdout + stderr) | The worker's writer cuts at the budget and stops the program; output is batched (sent at most every 50 ms or 16,384 characters, and also while a long loop runs); the frame counts bytes itself, forwards at most the budget, and replaces the worker on output-limit; the application drops anything over budget | Floods and huge lines: cut at exactly 64 KiB, at a whole character | — |
 | Download | 120 s | Application | Fetching and checking the 13.8 MB of runtime files | — |
-| Start | 30 s (frame) / 33 s (application) | Frame and application | Starting the interpreter (first time and every restart) | — |
+| Start | 30 s (frame) / 33 s (application) | Frame and application | Starting the interpreter (first time and the fresh one prepared after every run) | — |
 | Source | 100,000 characters | Application and frame | Oversized programs | — |
 
-After Stop, a timeout, a memory or stack failure, an output-limit stop, a
-sandbox violation or an internal error, the frame replaces the worker at
-once; the Output panel says "Python is restarting…" and then "Python is
-ready again". A run started meanwhile waits and says "Restarting Python…".
-After a successful run or an ordinary Python error the same interpreter is
-reused (state reset as above).
+After **every** run (finished, Python error, Stop, timeout, memory or stack
+failure, output-limit stop, sandbox violation or internal error), the frame
+terminates the worker and at once prepares a fresh one from the bytes it
+already holds; the Output panel says "Preparing a fresh Python for the next
+run…" and then "A fresh Python is ready for the next run." A run started
+meanwhile waits and says "Preparing a fresh Python for this run…". The
+only exception is a Stop that arrives before the program reached the
+worker (while the fresh worker was still being prepared): that worker has
+run nothing and is kept.
 
-### Download, start and restart costs
+### Independent runs (Stage 7D.1)
+
+- **How it is enforced:** one interpreter per run. The frame keeps the
+  compiled WebAssembly module and the checked standard library; each new
+  worker instantiates the module with its own memory, file system,
+  environment and Python state. There is no list of things to reset, so
+  nothing depends on knowing what a program might change.
+- **One worker at a time, no spare:** the used worker is terminated before
+  the fresh one is created (the frame counts the most workers ever alive at
+  once; tests require 1). Preparing it straight after a run is not a second
+  worker; there is never one ready alongside one running.
+- **Nothing is downloaded again:** the runtime files are fetched and
+  checksummed once per page; tests check that no further requests for them
+  are made across later runs.
+- **Unchanged:** the 2 s deadline (worker termination), the application
+  watchdog, the 64 MiB memory maximum, the 64 KiB output cap, Stop,
+  message validation and cleanup (one frame, one worker, one port, no
+  outstanding object URLs or listeners).
+- **Reporting:** the driver keeps `json.dumps` from before learner code and
+  tolerates a program that breaks `traceback`'s helpers, so a program that
+  replaces them still gets its own result (for example a runtime error)
+  rather than an internal error.
+
+### Download, start and per-run preparation costs
 
 Measured 18 October 2026 on Linux from the local test server (so without
 real network time), three rounds per engine:
@@ -383,18 +421,35 @@ real network time), three rounds per engine:
 | `pyodide-runtime.js` | 1,615,343 | 289,937 |
 | **Total, first Python run only** | **13,759,198 (≈ 13.8 MB)** | **≈ 6.3 MB** if the host compresses |
 
-| | Chromium 153 | Firefox 157 |
+| Stage 7D (reused interpreter) | Chromium 153 | Firefox 157 |
 |---|---|---|
 | First Python run: download, check, compile, start, run | 3.0–3.7 s | 3.0–3.2 s |
-| Later runs (same interpreter) | 9–12 ms for `print("hi")` | 8–13 ms |
+| Later runs (same interpreter; **no longer how Run works**) | 9–12 ms for `print("hi")` | 8–13 ms |
 | Restart after Stop (until ready) | 2.5–2.8 s | 2.1–2.4 s |
 | Restart after a timeout (after the 2 s deadline) | about 2.2–2.4 s | about 2.3–2.4 s |
+
+Stage 7D.1, fresh interpreter per run, measured by
+`Tests/e2e/python-run-independence.spec.mjs` ("timing"), one runner per
+engine running alone (`print("hi")`, 4 runs of each kind):
+
+| Stage 7D.1 (fresh interpreter per run) | Chromium 153 | Firefox 157 |
+|---|---|---|
+| First Python run (download from the local server, check, compile, start, run) | 1.96 s | 2.47 s |
+| Preparing the fresh interpreter after a run (until ready) | 1.24–1.27 s | 1.99–2.09 s |
+| Run started straight after the previous one finished (waits for the fresh interpreter) | 1.26–1.30 s | 2.00–2.20 s |
+| Run started once the fresh interpreter is ready | 9–10 ms | 6–11 ms |
+
+So the new cost is the preparation time: a learner who presses Run again
+within about 1.3 s (Chromium) or 2 s (Firefox) of the previous result waits
+for the rest of it, shown as "Preparing a fresh Python…"; later runs start
+as quickly as before. Under the full parallel test suite (4 browsers at
+once) preparation took 2.2–2.6 s (Chromium) and 2.4–2.9 s (Firefox). Real devices, especially phones, have not been measured.
 
 On a real connection the first run adds the download time (13.8 MB, or
 about 6.3 MB compressed; whether GitHub Pages compresses `.wasm` has not
 been verified). Nothing is downloaded on startup or for JavaScript (tested).
-The checked files stay in memory for the page's lifetime, so restarts
-don't download again.
+The checked files stay in memory for the page's lifetime, so preparing a
+fresh interpreter never downloads them again.
 
 ### Python checks per engine
 
@@ -411,16 +466,18 @@ memory declaration, licences, limits and wording.
 | Documented standard-library modules work; `requests`, `micropip`, `urllib` network fail | Passed | Passed | Not run |
 | Strict policy: `js` is empty, constructor escape gives `EvalError`, no requests after loading | Passed | Passed | Not run |
 | Deliberately weakened sandbox (`'unsafe-eval'`): no page, storage, IndexedDB, caches, XHR, `importScripts`, workers or port; no request reached the server; forged message and 2 MB bypass stopped as violations; next run fine | Passed | Passed | Not run |
-| Infinite loop stopped at 2 s by worker termination; page responsive; restart shown | Passed | Passed | Not run |
+| Infinite loop stopped at 2 s by worker termination; page responsive; fresh interpreter shown as being prepared | Passed | Passed | Not run |
 | Recursion: `RecursionError`; raised limit overflowing the browser stack stopped and replaced | Passed | Passed | Not run |
 | Four allocation patterns stop within 64 MiB (program's own count 32–63 MiB); next run fine | Passed | Passed | Not run |
 | Frame refuses a binary with a 2048- or 65536-page maximum even when its checksum is accepted | Passed | Passed | Not run |
 | Output: flood cut at exactly 65,536 bytes in < 100 messages; huge line; multi-byte characters cut whole | Passed | Passed | Not run |
-| Stop while running (output printed before the loop shown), run during restart, rapid Run/Stop | Passed | Passed | Not run |
+| Stop while running (output printed before the loop shown), run while a fresh interpreter is prepared (after Stop and after a normal finish), rapid Run/Stop | Passed | Passed | Not run |
 | Stop during download and during start; missing, altered (1 byte) and wrongly sized files; download timeout | Passed | Passed | Not run |
 | Clean state between runs; editing marks output stale; language change, Clear cancel | Passed | Passed | Not run |
+| Stage 7D.1 independence: after a program changes module attributes and functions, built-ins, `sys.modules`/`sys.path`/`meta_path`/`path_hooks`, recursion limit, `argv`, hooks, environment, working directory, files (home and `/tmp`) and standard streams, then ends normally, with an exception, by Stop, by timeout or by memory failure, the next run's observations and output equal a new runner's; 2 workers created for 2 runs, at most 1 alive, no new runtime requests | Passed | Passed | Not run |
+| Stage 7D.1 in the interface: module, built-in and file changes don't reach the next run; "Preparing a fresh Python…" shown after a run, and before a run started straight after one | Passed | Passed | Not run |
 | Lazy loading; separate JavaScript and Python frames; `/ISeeCode-VI/` subpath | Passed | Passed | Not run |
-| Lifecycle: mixed runs, failures, Stops and restarts leave one frame, one worker, one port, no object URLs or listeners | Passed | Passed | Not run |
+| Lifecycle: mixed runs, failures and Stops leave one frame, one worker (never more than one alive), one port, no object URLs or listeners; a new worker for every run that reached Python | Passed | Passed | Not run |
 
 WebKit was not run for the reason given at the top of this page. Timing
 assertions are sensitive to machine load: with more than 4 parallel
@@ -435,11 +492,10 @@ configuration runs at most 4 workers (`PW_WORKERS` overrides it).
   its policy and the frame's limits.
 - Verified in **Chromium 153 and Firefox 157 on Linux** only. WebKit,
   Safari, Android browsers and real devices are not verified.
-- Every Stop and timeout costs a restart of a few seconds; there is one
+- Every run is followed by preparing a fresh interpreter (about 1.2–2.1 s
+  measured on this machine); a run started during that waits. There is one
   worker and no spare (owner's condition).
 - The memory cap bounds the Python engine, not the browser.
-- Interpreter state in modules loaded before learner code can carry over
-  between successful runs (see above).
 - `createPyodideModule` is documented as experimental, and the classic-worker
   bundle and the output flush through the interrupt-buffer check rely on
   Pyodide 314.0.7's behaviour; both must be re-tested on every update

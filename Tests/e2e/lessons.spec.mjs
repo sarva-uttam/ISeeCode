@@ -160,6 +160,24 @@ test.describe("structure lessons", () => {
     expect(examples.JavaScript[0]).toBe("Declaration");
   });
 
+  test("Stage 7D.1: each lesson says its figures are not recorded executions, and whether Run is available", async ({ page }) => {
+    await freshPage(page);
+    const RUN = "The figures explain what the code would do; they are not recorded executions. Use Try it, then Run in the editor, to execute supported code.";
+    for (const [label, note] of [
+      ["JavaScript", RUN],
+      ["Python", RUN],
+      ["C++", "The figures explain what the code would do; they are not recorded executions. Running C++ code is not available in ISeeCode yet."],
+      ["C#", "The figures explain what the code would do; they are not recorded executions. Running C# code is not available in ISeeCode yet."],
+    ]) {
+      await selectLanguage(page, label);
+      await page.getByRole("button", { name: "Lessons" }).click();
+      await page.getByRole("button", { name: /^Conditions/ }).click();
+      await expect(page.locator(".lesson-execution-note")).toHaveText(note);
+      await expect(page.locator("#lessonBody")).not.toContainText("ISeeCode doesn't run it");
+      await page.getByRole("button", { name: "Lessons" }).click();
+    }
+  });
+
   test("lesson links from explanations open the lesson in the current language", async ({ page }) => {
     await freshPage(page);
     await selectLanguage(page, "Python");

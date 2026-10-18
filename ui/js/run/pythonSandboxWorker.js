@@ -12,17 +12,13 @@
 // Once Python runs, everything here is untrusted (Pyodide's bridge reaches
 // this realm); the frame enforces the limits. The work done here is for
 // correct behaviour: exact output, structured errors, a clear message for
-// input(), output batching, and a reset between runs.
+// input() and output batching. Each worker runs one program only: the frame
+// replaces it after every run, so no run sees another's interpreter.
 
-// The Python side of each run. It runs once, at load, in a private namespace.
+// The Python side of the run. It runs once, at load, in a private namespace.
 export const PYTHON_DRIVER = String.raw`
-import builtins, gc, io, json, linecache, os, shutil, sys, traceback
+import builtins, io, json, linecache, sys, traceback
 
-_baseline_modules = set(sys.modules)
-_baseline_builtins = dict(builtins.__dict__)
-_baseline_path = list(sys.path)
-_baseline_limit = sys.getrecursionlimit()
-_home = os.getcwd()
 _FILE = "main.py"
 
 class _InputNotSupported(BaseException):
@@ -47,50 +43,26 @@ class _NoInput(io.TextIOBase):
         raise _InputNotSupported()
 
 _streams = (sys.stdout, sys.stderr, _NoInput())
+# Kept before learner code exists, so a program that replaces json.dumps
+# still gets its own result reported.
+_dumps = json.dumps
 
-def _wipe(path):
-    try:
-        for entry in os.listdir(path):
-            full = os.path.join(path, entry)
-            if os.path.isdir(full) and not os.path.islink(full):
-                shutil.rmtree(full, ignore_errors=True)
-            else:
-                try:
-                    os.remove(full)
-                except OSError:
-                    pass
-    except OSError:
-        pass
-
-def _reset():
-    # Interpreter state left by an earlier run (imports, builtins, files,
-    # settings) is undone; a run that failed gets a new interpreter anyway.
-    for name in [n for n in sys.modules if n not in _baseline_modules]:
-        del sys.modules[name]
-    added = [k for k in builtins.__dict__ if k not in _baseline_builtins]
-    for key in added:
-        del builtins.__dict__[key]
-    builtins.__dict__.update(_baseline_builtins)
+def _prepare():
+    # Each interpreter runs exactly one program (the frame then replaces the
+    # worker), so nothing is undone here: there is no earlier run to undo.
     builtins.input = _input
-    sys.path[:] = _baseline_path
-    sys.setrecursionlimit(_baseline_limit)
     sys.stdout, sys.stderr, sys.stdin = _streams
     sys.argv[:] = [_FILE]
-    try:
-        os.chdir(_home)
-    except OSError:
-        pass
-    if sys.platform == "emscripten":  # only ever the worker's in-memory files
-        _wipe(_home)
-        _wipe("/tmp")
-    linecache.cache.pop(_FILE, None)
-    gc.collect()
 
 def _learner_line(tb):
+    # The program may have replaced built-ins that traceback relies on.
     line = None
-    for frame in traceback.extract_tb(tb):
-        if frame.filename == _FILE:
-            line = frame.lineno
+    try:
+        for frame in traceback.extract_tb(tb):
+            if frame.filename == _FILE:
+                line = frame.lineno
+    except BaseException:
+        pass
     return line
 
 def _only_learner_frames(te):
@@ -127,10 +99,10 @@ def _report(status, error=None, line=None, column=None):
         except BaseException:
             pass
         failure = {"name": type(error).__name__, "message": message[:500], "line": line, "column": column}
-    return json.dumps({"status": status, "failure": failure})
+    return _dumps({"status": status, "failure": failure})
 
 def _run(source):
-    _reset()
+    _prepare()
     linecache.cache[_FILE] = (len(source), None, source.splitlines(True), _FILE)
     try:
         code = compile(source, _FILE, "exec", dont_inherit=True)
@@ -196,6 +168,7 @@ export function pythonWorkerMain(LIMITS, lockContents, PythonDriver) {
     let pyodide = null;
     let inputRequested = false;
     let out = null; // output state of the run in progress
+    let used = false; // this interpreter has been given its one program
 
     try {
       const stdlib = init.stdlib;
@@ -297,7 +270,8 @@ export function pythonWorkerMain(LIMITS, lockContents, PythonDriver) {
 
       port.onmessage = (event) => {
         const m = event.data;
-        if (!m || m.type !== "run" || typeof m.runId !== "string" || typeof m.source !== "string" || out) return;
+        if (!m || m.type !== "run" || typeof m.runId !== "string" || typeof m.source !== "string" || out || used) return;
+        used = true;
         out = { runId: m.runId, used: 0, exceeded: false, pending: [], pendingChars: 0, lastFlush: now(), decoders: { stdout: new Decoder(), stderr: new Decoder() } };
         inputRequested = false;
         let result;
@@ -306,14 +280,14 @@ export function pythonWorkerMain(LIMITS, lockContents, PythonDriver) {
         } catch (error) {
           // Not a Python exception: the engine itself failed (the browser's
           // stack overflowed, memory ran out inside the runtime, or Pyodide
-          // stopped). The frame replaces this worker.
+          // stopped). The frame replaces this worker, as after every run.
           const text = String(error && error.message ? error.message : error);
           const bytes = memoryBytes();
           const nearlyFull = bytes != null && bytes >= (LIMITS.memoryMaxPages - 64) * 65536;
           const stack = error instanceof RangeError || /call stack|stack overflow|too much recursion/i.test(text);
-          result = { status: stack ? "stack" : nearlyFull || /out of memory|Cannot enlarge memory|MemoryError/i.test(text) ? "memory" : "internal-error", failure: { message: stack ? "too many nested calls for the browser's stack" : text.slice(0, 300) }, recycle: true };
+          result = { status: stack ? "stack" : nearlyFull || /out of memory|Cannot enlarge memory|MemoryError/i.test(text) ? "memory" : "internal-error", failure: { message: stack ? "too many nested calls for the browser's stack" : text.slice(0, 300) } };
         }
-        if (out.exceeded) result = { status: "output-limit", failure: { message: "output limit reached" }, recycle: true };
+        if (out.exceeded) result = { status: "output-limit", failure: { message: "output limit reached" } };
         else {
           for (const stream of ["stdout", "stderr"]) {
             const tail = out.decoders[stream].decode();
@@ -323,11 +297,10 @@ export function pythonWorkerMain(LIMITS, lockContents, PythonDriver) {
         }
         if (inputRequested && result.status === "runtime") result = { status: "input-unsupported", failure: result.failure ? { ...result.failure, name: undefined, message: "" } : null };
         if (result.status === "input-unsupported" && !result.failure) result.failure = { message: "" };
-        if (result.status === "memory") result.recycle = true;
         const failure = result.failure ? { category: result.status, name: result.failure.name || undefined, message: String(result.failure.message || ""), line: result.failure.line || null, column: result.failure.column || null } : null;
         const runId = out.runId;
         out = null;
-        post({ type: "result", runId, status: result.status, failure, recycle: result.recycle === true, engineMemoryBytes: memoryBytes() });
+        post({ type: "result", runId, status: result.status, failure, engineMemoryBytes: memoryBytes() });
       };
       post({ type: "ready" });
     } catch (error) {

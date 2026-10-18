@@ -1,0 +1,14 @@
+:root { color-scheme: light dark; --bg: #fff; --fg: #1a1a1a; --muted: #555; --ok: #136c2e; --bad: #b00020; --line: #ccc; }
+@media (prefers-color-scheme: dark) { :root { --bg: #121212; --fg: #eee; --muted: #aaa; --ok: #6fd18b; --bad: #ff8a8a; --line: #444; } }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.45 system-ui, sans-serif; }
+main { max-width: 46rem; margin: 0 auto; padding: 16px; }
+h1 { font-size: 1.4rem; }
+button, select { font: inherit; padding: 0.5rem 0.9rem; min-height: 44px; }
+.buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.note { color: var(--muted); font-size: 0.9rem; }
+.warning { border-left: 4px solid var(--bad); padding-left: 0.6rem; }
+.status { font-weight: 600; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td { text-align: left; padding: 0.35rem 0.3rem; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
+.ok { color: var(--ok); }
+.bad { color: var(--bad); font-weight: 600; }

@@ -8,25 +8,20 @@
 //
 //   node scripts/cpp-feasibility/run.mjs [--browsers chromium,firefox]
 //        [--compiler-cap-pages 8192] [--base /ISeeCode-VI/] [--out report.json]
-//        [--only name,...]
+//        [--only name,...]  (sections: lessons, input, capabilities, errors, stress,
+//        compile-stress, template-depth, load-cancel, independence, isolation, fresh-compiler)
 //
 // CHROMIUM_PATH selects a Chromium executable, as for the test suite.
 
 import { createServer } from "node:http";
-import { readFile, mkdir, writeFile } from "node:fs/promises";
-import { existsSync } from "node:fs";
+import { readFile, writeFile } from "node:fs/promises";
 import { join, dirname, extname } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { execFileSync, spawnSync } from "node:child_process";
-import { createHash } from "node:crypto";
-import { gzipSync, brotliCompressSync, constants as zlib } from "node:zlib";
 import { chromium, firefox } from "playwright";
-import { readWasmMemoryLimits, setWasmMemoryMaximum } from "../../ui/js/run/wasmMemory.js";
+import { PACKAGE, VERSION, INTEGRITY, PROGRAM_MAX_PAGES, COMPILE_ARGS, ALLOWED_IMPORTS, SUPPORT, LIMITS, ensurePackage, prepare } from "./toolchain.mjs";
 
-const PACKAGE = "@yowasp/clang";
-const VERSION = "22.0.0-git20542-10"; // reports clang 22.1.0 (YoWASP llvm-project 9560ae0f)
-const INTEGRITY = "sha512-V31/z9GrJECKeACTDUyvg2llbEUiFi3bxtL5HSg7H/6sydSxdI/AoVAD9F5ozrfLjotWl0B9rghR87m+DUM/zg==";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "..", "..");
 const args = process.argv.slice(2);
@@ -39,86 +34,6 @@ const ONLY = arg("only", null)?.split(",") || null;
 const BASE = arg("base", "/").replace(/\/?$/, "/");
 // 64 KiB pages. The compiler binary declares 65536 (4 GiB); the probe lowers it.
 const COMPILER_CAP_PAGES = Number(arg("compiler-cap-pages", 8192)); // 512 MiB
-const PROGRAM_MAX_PAGES = 1024; // 64 MiB for the compiled program
-
-// Learners control only the source; these flags are fixed by the host.
-const COMPILE_ARGS = [
-  "clang++", "-std=c++17", "-O1", "-fno-exceptions", "-fno-color-diagnostics", "-ferror-limit=20",
-  // Clang's defaults (1024) let deep instantiation overflow the browser's
-  // stack inside the compiler before Clang reports its own error. Measured:
-  // in Chromium 192 and 256 still crash the compiler; 128 is a normal error
-  // in both browsers (the template-depth section).
-  "-ftemplate-depth=128", "-fbracket-depth=256",
-  // Trapping sanitizers (no runtime library) stop out-of-bounds array
-  // indexing, signed overflow and integer division by zero. They do not stop
-  // a null pointer write: WebAssembly has no null page, so it succeeds
-  // silently (the runtime-failures section).
-  "-fsanitize=undefined", "-fsanitize-trap=undefined",
-  `-Wl,--max-memory=${PROGRAM_MAX_PAGES * 65536}`, "-Wl,-z,stack-size=1048576", "-Wl,--stack-first",
-  // wasm-ld links a program with no main (wasi-libc refers to it weakly) and
-  // it then traps; exporting main lets the frame report a link error instead.
-  "-Wl,--export-if-defined=main,--export-if-defined=__main_argc_argv",
-];
-// Every WASI preview 1 function. Only standard streams, arguments, clocks,
-// random and exit are implemented; the rest answer an error (ENOSYS), and with
-// no preopened directory there is no file system to reach. Anything not in
-// this list (another module, or an unknown name) is refused before running.
-const ALLOWED_IMPORTS = ["args_get", "args_sizes_get", "environ_get", "environ_sizes_get", "clock_res_get", "clock_time_get", "fd_advise", "fd_allocate", "fd_close", "fd_datasync", "fd_fdstat_get", "fd_fdstat_set_flags", "fd_fdstat_set_rights", "fd_filestat_get", "fd_filestat_set_size", "fd_filestat_set_times", "fd_pread", "fd_prestat_get", "fd_prestat_dir_name", "fd_pwrite", "fd_read", "fd_readdir", "fd_renumber", "fd_seek", "fd_sync", "fd_tell", "fd_write", "path_create_directory", "path_filestat_get", "path_filestat_set_times", "path_link", "path_open", "path_readlink", "path_remove_directory", "path_rename", "path_symlink", "path_unlink_file", "poll_oneoff", "proc_exit", "proc_raise", "random_get", "sched_yield", "sock_accept", "sock_recv", "sock_send", "sock_shutdown"];
-
-// Compiled with every program: reports a failed allocation to the host (the
-// standard library is built without exceptions, so std::bad_alloc can't be
-// thrown and a failure would otherwise be an anonymous trap).
-const SUPPORT = `#include <cstdlib>
-#include <new>
-extern "C" __attribute__((import_module("iseecode"), import_name("out_of_memory"))) void iseecode_out_of_memory(std::size_t);
-void* operator new(std::size_t n) {
-    if (void* p = std::malloc(n ? n : 1)) return p;
-    iseecode_out_of_memory(n);
-    __builtin_trap();
-}
-void* operator new[](std::size_t n) { return ::operator new(n); }
-`;
-const LIMITS = { compileDeadlineMs: 20000, runDeadlineMs: 2000, outputBytes: 64 * 1024, diagnosticsBytes: 16 * 1024 };
-
-async function ensurePackage() {
-  const dir = join(tmpdir(), `iseecode-yowasp-clang-${VERSION}`);
-  const pkg = join(dir, "package");
-  if (existsSync(join(pkg, "gen", "llvm.core.wasm"))) return pkg;
-  await mkdir(dir, { recursive: true });
-  const tgz = execFileSync("npm", ["pack", "--silent", `${PACKAGE}@${VERSION}`], { cwd: dir, encoding: "utf8" }).trim().split("\n").pop();
-  const actual = "sha512-" + createHash("sha512").update(await readFile(join(dir, tgz))).digest("base64");
-  if (actual !== INTEGRITY) throw new Error(`${PACKAGE} tarball integrity mismatch: ${actual}`);
-  execFileSync("tar", ["-xzf", tgz], { cwd: dir });
-  return pkg;
-}
-
-// The bundle is an ES module only because of import.meta.url and its export
-// list; Chromium refuses module workers in an opaque-origin frame, so both
-// are rewritten into a classic script (no build tool needed).
-async function prepare(pkg) {
-  const out = join(pkg, `prepared-${COMPILER_CAP_PAGES}`);
-  await mkdir(out, { recursive: true });
-  let bundle = await readFile(join(pkg, "gen", "bundle.js"), "utf8");
-  const exportBlock = /export \{\s*Exit,\s*commands,\s*runClang,\s*runLLVM,\s*version\s*\};\s*$/;
-  if (!exportBlock.test(bundle)) throw new Error("unexpected bundle export block");
-  bundle = bundle.replace(exportBlock, "self.ISeeCodeClang = { Exit, commands, runClang, runLLVM, version };\n");
-  const metaCount = bundle.split("import.meta.url").length - 1;
-  bundle = bundle.replaceAll("import.meta.url", '"https://clang.invalid/gen/bundle.js"');
-  await writeFile(join(out, "clang-classic.js"), bundle);
-  const original = await readFile(join(pkg, "gen", "llvm.core.wasm"));
-  const originalLimits = readWasmMemoryLimits(original);
-  const capped = setWasmMemoryMaximum(original, COMPILER_CAP_PAGES).bytes;
-  await writeFile(join(out, "llvm.core.wasm"), capped);
-  for (const f of ["llvm.core2.wasm", "llvm.core3.wasm", "llvm.core4.wasm", "llvm-resources.tar"]) await writeFile(join(out, f), await readFile(join(pkg, "gen", f)));
-  const files = {};
-  const sizes = {};
-  for (const name of ["clang-classic.js", "llvm.core.wasm", "llvm.core2.wasm", "llvm.core3.wasm", "llvm.core4.wasm", "llvm-resources.tar"]) {
-    const body = await readFile(join(out, name));
-    files[name === "clang-classic.js" ? "loader" : name] = { path: `${BASE}clang/${name}`, sha256: createHash("sha256").update(body).digest("hex") };
-    sizes[name] = { bytes: body.length, gzip9: gzipSync(body, { level: 9 }).length, brotli11: brotliCompressSync(body, { params: { [zlib.BROTLI_PARAM_QUALITY]: 11, [zlib.BROTLI_PARAM_SIZE_HINT]: body.length } }).length };
-  }
-  return { dir: out, manifest: { files }, sizes, importMetaRewrites: metaCount, compilerMemory: { original: { min: originalLimits.min, max: originalLimits.max }, capped: COMPILER_CAP_PAGES } };
-}
 
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".wasm": "application/wasm", ".tar": "application/x-tar", ".json": "application/json" };
 
@@ -244,6 +159,17 @@ const INPUT = {
   stdin: "Ana 12\n",
 };
 
+// Properties of the target a learner would notice (compared with GCC on x86-64 Linux).
+const CAPABILITIES = {
+  "type sizes": { source: '#include <climits>\n#include <cstdio>\nint main() {\n    std::printf("int %zu long %zu long long %zu pointer %zu size_t %zu long double %zu wchar_t %zu\\n", sizeof(int), sizeof(long), sizeof(long long), sizeof(void*), sizeof(std::size_t), sizeof(long double), sizeof(wchar_t));\n    std::printf("LONG_MAX %ld\\n", LONG_MAX);\n    return 0;\n}\n' },
+  "long reaches 2^31": { source: "#include <iostream>\nint main() {\n    long big = 2147483647;\n    big = big + 1;\n    std::cout << big << std::endl;\n    return 0;\n}\n" },
+  "sleep_for and steady_clock": { source: '#include <chrono>\n#include <iostream>\n#include <thread>\nint main() {\n    auto t0 = std::chrono::steady_clock::now();\n    std::this_thread::sleep_for(std::chrono::milliseconds(100));\n    auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count();\n    std::cout << "slept " << (ms >= 100 ? "100+" : "less than 100") << " ms" << std::endl;\n    return 0;\n}\n' },
+  "random_device, rand, time": { source: '#include <cstdlib>\n#include <ctime>\n#include <iostream>\n#include <random>\nint main() {\n    std::random_device rd;\n    unsigned a = rd(), b = rd();\n    std::srand(unsigned(std::time(nullptr)));\n    std::cout << "random_device differs=" << (a != b) << " time>0=" << (std::time(nullptr) > 0) << " rand<=RAND_MAX=" << (std::rand() <= RAND_MAX) << std::endl;\n    return 0;\n}\n' },
+  "long double output": { source: '#include <cstdio>\n#include <iostream>\nint main() {\n    long double x = 1.5L;\n    std::cout << x << std::endl;\n    std::printf("%Lf\\n", x);\n    return 0;\n}\n' },
+  "getline until EOF": { source: '#include <iostream>\n#include <string>\nint main() {\n    std::string line;\n    int n = 0;\n    while (std::getline(std::cin, line)) n++;\n    std::cout << n << " lines" << std::endl;\n    return 0;\n}\n', stdin: "first\nsecond\nthird" },
+  "C++20 code is rejected (-std=c++17)": { source: "#include <iostream>\nstruct P { int x; int y; };\nint main() {\n    P p{.x = 1, .y = 2};\n    auto f = [](auto a) requires (sizeof(a) > 0) { return a; };\n    std::cout << f(p.x) << std::endl;\n    return 0;\n}\n" },
+};
+
 const ERRORS = {
   "missing semicolon": "#include <iostream>\nint main() {\n    int age = 45\n    std::cout << age;\n    return 0;\n}\n",
   "undeclared name": "#include <iostream>\nint main() {\n    int total = 1;\n    std::cout << totl;\n    return 0;\n}\n",
@@ -358,6 +284,16 @@ async function probeBrowser(name, launch, prepared, origin) {
     const empty = await run(INPUT.source, { stdin: "" });
     const refEmpty = native(INPUT.source, "");
     report.input = { withInput: { ...brief(r), matchesGcc: r.stdout === ref.stdout }, withoutInput: { ...brief(empty), matchesGcc: empty.stdout === refEmpty.stdout, gcc: refEmpty.stdout } };
+  }
+
+  // --- What the target means for beginner programs (wasm32, WASI preview 1) ---
+  if (want("capabilities")) {
+    report.capabilities = {};
+    for (const [label, { source, stdin }] of Object.entries(CAPABILITIES)) {
+      const r = await run(source, { stdin: stdin || "" });
+      const ref = native(source, stdin || "");
+      report.capabilities[label] = { ...brief(r), gcc: ref.compiled ? { stdout: ref.stdout, exitCode: ref.exitCode } : ref.available ? { compiled: false, first: firstError(ref.diagnostics) } : ref, first: firstError(r.diagnostics) };
+    }
   }
 
   // --- Compile errors versus runtime failures ---
@@ -529,6 +465,7 @@ async function probeBrowser(name, launch, prepared, origin) {
   report.lifecycle = { ...(await page.evaluate(() => window.probe.stats(window.box))), frames: await page.evaluate(() => document.querySelectorAll("iframe").length) };
   report.peakRssMiB = null; // per-measurement peaks are reported with each section
   report.pageErrors = pageErrors;
+  rss?.stop(); // the sampler started on page load must not keep the process alive
   await browser.close();
   return report;
 }
@@ -557,7 +494,7 @@ async function nodeReference(pkg) {
 }
 
 const pkg = await ensurePackage();
-const prepared = await prepare(pkg);
+const prepared = await prepare(pkg, COMPILER_CAP_PAGES);
 const { server, hits, port } = await serve(prepared.dir);
 const origin = `http://127.0.0.1:${port}`;
 const launchers = {

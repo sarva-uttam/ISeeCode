@@ -7,9 +7,9 @@ files. C++ and C# stay explain-only; the invented teaching language is not
 offered. The decisions are on [EXECUTION-READINESS.md](EXECUTION-READINESS.md)
 (JavaScript) and [PYTHON-EXECUTION-FEASIBILITY.md](PYTHON-EXECUTION-FEASIBILITY.md)
 (Python, approved with conditions). C++ in the browser has been assessed
-(Stage 7E, [CPP-EXECUTION-FEASIBILITY.md](CPP-EXECUTION-FEASIBILITY.md):
-feasible only with conditions, awaiting the owner's decision); C++ Run is
-not implemented. This page describes JavaScript first;
+(Stages 7E and 7F, [CPP-EXECUTION-FEASIBILITY.md](CPP-EXECUTION-FEASIBILITY.md):
+feasible only with conditions; on hold until the owner's real-device review
+and decisions); C++ Run is not implemented. This page describes JavaScript first;
 Python is in [Running Python (Stage 7D)](#running-python-stage-7d), which
 lists where it differs.
 

@@ -10,15 +10,20 @@ import { frameMain, compilerPrologue, compilerMain, programMain } from "./sandbo
 const hex = (buf) => Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, "0")).join("");
 const random = () => hex(crypto.getRandomValues(new Uint8Array(16)));
 
-async function fetchToolchain(manifest) {
+// The browser checks each file against its SHA-256 (fetch integrity), which
+// also works on a plain-http page such as a phone on the local network, where
+// crypto.subtle doesn't exist; where it does, the digest is checked again.
+// onFile(name, bytes) is called as each file arrives.
+async function fetchToolchain(manifest, onFile = () => {}) {
   const started = performance.now();
-  const out = { wasm: {}, sizes: {} };
-  await Promise.all(Object.entries(manifest.files).map(async ([name, { path, sha256 }]) => {
-    const response = await fetch(path);
+  const out = { wasm: {}, sizes: {}, subtleChecked: Boolean(globalThis.crypto && crypto.subtle) };
+  await Promise.all(Object.entries(manifest.files).map(async ([name, { path, sha256, integrity }]) => {
+    const response = await fetch(path, integrity ? { integrity } : {});
     if (!response.ok) throw new Error(`${path}: HTTP ${response.status}`);
     const buffer = await response.arrayBuffer();
-    const actual = hex(await crypto.subtle.digest("SHA-256", buffer));
-    if (actual !== sha256) throw new Error(`${path}: checksum mismatch`);
+    if (out.subtleChecked && hex(await crypto.subtle.digest("SHA-256", buffer)) !== sha256) throw new Error(`${path}: checksum mismatch`);
+    if (!out.subtleChecked && !integrity) throw new Error(`${path}: no way to check this file`);
+    onFile(name, buffer.byteLength);
     out.sizes[name] = buffer.byteLength;
     if (name === "loader") out.loader = new TextDecoder().decode(buffer);
     else if (name === "llvm-resources.tar") out.tar = buffer;

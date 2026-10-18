@@ -1,9 +1,11 @@
-# C++ execution feasibility (Stage 7E)
+# C++ execution feasibility (Stages 7E and 7F)
 
-Assessment of 18 October 2026 on `feature/beginner-companion-v1` at
-`23fc0ca`. **Status: for the owner's decision. C++ Run remains unavailable**;
-nothing here is production code, no toolchain is vendored, and the
-JavaScript and Python runners are unchanged.
+Stage 7E assessment of 18 October 2026 on `feature/beginner-companion-v1` at
+`23fc0ca`; Stage 7F adoption-blocker review the same day at `b17979f`
+(section 0). **Status: hold for the owner's decision. C++ Run remains
+unavailable**; nothing here is production code, no toolchain is vendored or
+added to the deployment, and the JavaScript and Python runners are
+unchanged. Nothing here is legal advice or legal approval.
 
 Evidence is from real runtime probes (`scripts/cpp-feasibility/`) in
 Chromium 153.0.8010.12 (Chrome for Testing, headless shell) and Firefox 157.0
@@ -13,10 +15,34 @@ WebKit, Safari, real phones and tablets, and real network downloads were
 *measured* (by these probes), *upstream* (a claim in the supplier's or a
 standard's documentation, not checked here) or *assumed* (neither).
 
+## 0. Stage 7F: adoption blockers
+
+Stage 7F asked whether the tested toolchain can be distributed and whether it
+is usable on learner devices. Short answer: **distribution looks achievable
+under permissive licences, and the notice set and a pinned, verifiable
+acquisition can be assembled, but device usability is unproven because no
+real phone or tablet was available here.** Recommendation: **hold** — don't
+start a C++ Run implementation until the owner has run the device review
+(section 15) on at least one Android phone and one iPhone or iPad and has
+taken the decisions in section 9.
+
+| Blocker (from Stage 7E) | Stage 7F result | State |
+|---|---|---|
+| Licence mismatch: npm says ISC, repository says Apache-2.0 | Explained, not resolved: the ISC field comes from YoWASP's npm template (`npmjs/package-in.json`); the repository's `LICENSE.txt` is the Apache-2.0 text without a copyright line. Both are permissive; neither covers LLVM or wasi-libc, which carry their own licences (2.2). Which one governs YoWASP's own glue code is a question for the maintainer or a lawyer | **Open** (shipping both texts is the conservative option; not a legal conclusion) |
+| No licence notices in the package | Every component inside the four files identified, with its upstream licence file (2.2). A complete notice bundle can be assembled from primary sources; one gap: the exact third-party code compiled into `llvm.core.wasm` (stripped) needs a source-level audit | **Assemblable, not assembled** |
+| Provenance of the tested files | Traced: npm tarball → YoWASP release commit `409b7dfd` → LLVM `llvmorg-22.1.0` (`4434dabb`) plus one YoWASP patch (`9560ae0f`) and wasi-libc `2fc32bc8` (2.1). Registry signature verified. Not cryptographically proven (no npm provenance attestation); not rebuilt from source | **Mostly resolved** |
+| Supplier risk (GitHub repository archived) | Development moved to Codeberg (active in March 2026); same maintainer and CI. Still a small unofficial project; the repository has no security policy file and promises no support | **Accepted risk, owner decision** |
+| Download size; GitHub Pages compression unknown | Measured on GitHub Pages: `.wasm` is served gzip (not Brotli), `cache-control: max-age=600`. Measured transfer of the toolchain with gzip: 27.1 MB (local server serving gzip like Pages). Large-file and `.tar` behaviour on Pages not measured (7) | **Partly resolved** |
+| Hosting in the repository (75.5 MB file) | Recommended instead: fetch, verify and prepare during the Pages build, not committed (7.3) | **Plan written; owner decision** |
+| Cache between visits | Options and costs written (8); nothing added | **Owner decision** |
+| Device memory and tab stability | Review harness built and checked on desktop; **no real device tested** (15) | **Open — owner test needed** |
+| Undefined-behaviour gaps, crash locations, exceptions, threads | Documented as limits of the supported subset, with what "succeeded" means (4.1). New in 7F (measured): `long` is 32-bit, so a `long` passing 2147483647 stops with an overflow trap where GCC prints the value; `long double` output stops the program unless an extra library is linked; `sleep_for` doesn't wait in the probe's WASI host | **Documented; exceptions and crash locations not fixable without changing the toolchain** |
+
 ## 1. Recommendation
 
-**Feasible only with conditions (conditional go), and the conditions are
-heavier than for Python.** A beginner slice of C++17 can be compiled and run
+*Stage 7E wording; Stage 7F (section 0) changes the next step to a hold
+until real devices are tested.* **Feasible only with conditions (conditional
+go), and the conditions are heavier than for Python.** A beginner slice of C++17 can be compiled and run
 on the learner's device, on static hosting under `/ISeeCode-VI/`, without
 sending source anywhere and without access to the application's data, using
 **Clang/LLD 22.1.0 compiled to WebAssembly** (the YoWASP package) in the same
@@ -35,10 +61,11 @@ browsers:
 The conditions (section 9 has the owner decisions):
 
 1. **Download: about 105.5 MB raw, 27.1 MB with gzip, 17.8 MB with Brotli**
-   (one file is 75.5 MB). That is about 7.6 times Python's. Whether GitHub
-   Pages compresses `.wasm` and `.tar` is not verified, and the browsers'
-   HTTP caches did not reliably keep the files between loads (measured: on a
-   second load Chromium fetched 2 of the 6 files again, Firefox 1).
+   (one file is 75.5 MB). That is about 7.6 times Python's. GitHub Pages
+   serves `.wasm` with gzip (measured in Stage 7F; large files and `.tar`
+   not measured), so expect about 27 MB in transit. The browsers' HTTP caches
+   did not reliably keep the files between loads (measured: on a second load
+   Chromium fetched 2 of the 6 files again, Firefox 1).
 2. **Memory on the device is large and only partly bounded.** The compiler's
    WebAssembly memory is capped (512 MiB probed; lesson programs also
    compile at 256 MiB), but the browser process tree peaked at 1.0–1.5 GiB in
@@ -57,7 +84,7 @@ The conditions (section 9 has the owner decisions):
    repository was archived on 11 March 2026; development continues on
    Codeberg (last commit 13 March 2026 when checked). The npm package ships
    no licence notices, and the package (ISC) and repository (Apache-2.0)
-   state different licences.
+   state different licences (section 2.2).
 6. Fixed compiler flags chosen from measurements, in particular
    `-ftemplate-depth=128` (with Clang's default, or 192 or 256, deep
    templates crash the compiler in Chromium instead of giving an error).
@@ -86,6 +113,66 @@ SHA-256 of the files probed (original package, `gen/`):
 | `llvm.core3.wasm` | 5,458 | `63680c043192abac4700bbda6a78e4c19b139fa086b1e872d1c6915d37a428a8` |
 | `llvm.core4.wasm` | 787 | `f544dc9cc46f88a0f22d1b839a4fb0853dce2d6e231d880bd19754c59a5a234d` |
 | `bundle.js` | 253,926 | `c7ce70fb627eedc9bd6159928743da85eac7b4729aa2e776ae3771ae76c91dd6` |
+
+### 2.1 Provenance chain (Stage 7F, primary sources)
+
+| Link | Evidence | Strength |
+|---|---|---|
+| Tarball → registry | sha512 integrity pinned in `toolchain.mjs` and checked on every download; `npm audit signatures` on a clean install: "1 package has a verified registry signature". **No provenance attestation** is published for this version | Verified (registry signature), not a build attestation |
+| Tarball → YoWASP release commit | The YoWASP CI (`.forgejo/workflows/package.yml`) publishes to npm only from the `release` branch; `npmjs/prepare.py` sets the version to `<llvm git describe>-<YoWASP commit count − 1>`. The `release` branch head `409b7dfdbd5e` ("[autorelease] Upgrade to LLVM 22.1.0", 12 March 2026) has 11 commits, giving `-10`; npm publish time 10:56 UTC the same day; the bundle's `version` constant matches | Strong but circumstantial |
+| YoWASP commit → LLVM | Submodule `llvm-src` at `9560ae0f2cc440e4fc891fddbc119da6f56daa59` (codeberg.org/YoWASP/llvm-project), the exact revision `clang --version` reports. That commit is one patch, "Conditionalize use of POSIX features missing on WASI/WebAssembly" (23 files, +164/−30), on parent `4434dabb69916856b824f68a64b029c67175e532`, which is upstream `llvmorg-22.1.0` ("Bump version to 22.1.0") | Verified against upstream |
+| YoWASP commit → wasi-libc | Submodule `wasi-libc-src` at `2fc32bc81b9f07f8d9525edea59bfbaf760c06d6` (github.com/WebAssembly/wasi-libc), the commit upstream tags `wasi-sdk-31` and `wasi-sdk-32` | Verified against upstream |
+| Build environment | `build.sh` downloads the prebuilt **wasi-sdk 29** release (no checksum) to compile Clang itself, so wasi-sdk 29's sysroot (its wasi-libc, libc++, compiler-rt) is linked into `llvm.core.wasm`. The learner-program sysroot in `llvm-resources.tar` is built separately from the pinned LLVM and wasi-libc sources: libc++/libc++abi with `LIBCXX_ENABLE_EXCEPTIONS=OFF`, threads enabled against an external thread API, filesystem enabled, ABI v2. LLVM is built `MinSizeRel` with assertions, threads off, LTO, `--max-memory=4294967296`, 8 MiB stack | Read from the build script at `409b7dfd` |
+| JavaScript and adapter | `bundle.js` (esbuild) contains YoWASP's `lib/api.js`, `@yowasp/runtime` 11.0.67, nanotar 0.2.1 (identified by comparing code) and jco 1.15.1's generated bindings; `llvm.core2.wasm` is the WASI preview 1 → 0.2.3 adapter that `jco new --wasi-command` adds (its imports are `wasi:*@0.2.3`) | Measured from the files |
+
+**Reproducible acquisition: yes** (pinned version, sha512, verified registry
+signature, pinned SHA-256 of every prepared file). **Reproducible build from
+source: not established.** Rebuilding LLVM was not attempted; the build uses
+an unpinned prebuilt wasi-sdk download and a CI cache, and upstream doesn't
+claim byte-for-byte reproducibility. The source revisions are pinned and
+public, which is what the permissive licences need; nothing obliges
+ISeeCode to offer source.
+
+### 2.2 Components, licences and notices to ship
+
+Every licence below is as stated by the upstream file named; whether these
+statements are sufficient is for the owner (and, if wanted, a lawyer).
+
+| Component | Where it is | Exact source | Licence (upstream file) | Notice text to ship |
+|---|---|---|---|---|
+| YoWASP Clang packaging and `lib/api.js` | `bundle.js` | codeberg.org/YoWASP/clang `409b7dfd` | npm `package.json`: ISC; repository `LICENSE.txt`: Apache-2.0 (no copyright line, no NOTICE file) | Both texts, with the npm author attribution (open question 1) |
+| `@yowasp/runtime` 11.0.67 (WASI host for the compiler) | `bundle.js` | npm, `LICENSE.txt` in its package | ISC | Its `LICENSE.txt` |
+| nanotar 0.2.1 (tar reader) | `bundle.js` | npm, `LICENSE` in its package | MIT | Its `LICENSE` |
+| jco 1.15.1 generated bindings and WASI adapter | `bundle.js`, `llvm.core2.wasm` (and the small `core3`/`core4` modules) | github.com/bytecodealliance/jco | Apache-2.0 WITH LLVM-exception (npm metadata; root `LICENSE`, no NOTICE) | jco's `LICENSE`. The adapter's own origin and version inside jco are not traced (open question 4) |
+| LLVM, Clang, LLD 22.1.0 + YoWASP patch | `llvm.core.wasm` | `llvmorg-22.1.0` + `9560ae0f` | Apache-2.0 WITH LLVM-exception; legacy NCSA text in each `LICENSE.TXT`; no NOTICE file at the repository root | `llvm/LICENSE.TXT`, `clang/LICENSE.TXT`, `lld/LICENSE.TXT`, plus third-party code compiled in, for example `llvm/lib/Support/COPYRIGHT.regex` (Henry Spencer regex), `llvm/lib/Support/BLAKE3/LICENSE` (CC0-1.0 or Apache-2.0), `third-party/siphash`. **The complete list needs a source audit** (open question 3) |
+| wasi-sdk 29 sysroot linked into the compiler | `llvm.core.wasm` | github.com/WebAssembly/wasi-sdk release 29 (wasi-libc tag `wasi-sdk-29` = `ac020b86`) | as the two rows below | as the two rows below |
+| libc++, libc++abi, compiler-rt builtins 22.1.0, Clang resource headers | `llvm-resources.tar`; **linked into every compiled learner program** | `llvmorg-22.1.0` + `9560ae0f` | Apache-2.0 WITH LLVM-exception (the exception is written for runtime code embedded in compiled programs); legacy dual NCSA/MIT text in `libcxx`, `libcxxabi`, `compiler-rt` `LICENSE.TXT` | Those three `LICENSE.TXT` files |
+| wasi-libc | `llvm-resources.tar`; **linked into every compiled learner program** | `2fc32bc8` | "multi-licensed under Apache-2.0 WITH LLVM-exception, Apache-2.0 and MIT"; third-party parts: dlmalloc (CC0), emmalloc (MIT), cloudlibc (BSD-2-Clause), musl (MIT), musl-fts (BSD-3-Clause) | `LICENSE`, `LICENSE-APACHE`, `LICENSE-APACHE-LLVM`, `LICENSE-MIT`, `libc-top-half/musl/COPYRIGHT`, `libc-bottom-half/cloudlibc/LICENSE`, `fts/musl-fts/COPYING`, dlmalloc and emmalloc notices from their source files |
+
+**Redistribution readiness: assemblable, not assembled.** No component found
+forbids redistributing these files on a public site, and the obligations
+found are notice obligations. An implementation stage would collect the
+files above at the pinned revisions (as Stage 7D did for Pyodide), ship
+them with the toolchain and link them from About. Open questions, not
+answered here and not to be assumed:
+
+1. Which licence the YoWASP project intends for its own code (ISC in npm,
+   Apache-2.0 in the repository). Shipping both texts is the conservative
+   option; only the maintainer can say which is intended. Contacting the maintainer
+   needs the owner's authorisation.
+2. Whether ISeeCode's About/notice page is the right place for binary
+   notices (Apache-2.0 and the BSD licences ask for notices "in the
+   documentation and/or other materials provided with the distribution").
+3. The exact third-party code linked into `llvm.core.wasm` and wasi-sdk
+   29's sysroot (needs a build-configuration audit of LLVM's sources, or the
+   maintainer's list).
+4. The WASI adapter's upstream source and version inside jco 1.15.1.
+5. Learner programs contain libc++ and wasi-libc object code. They are
+   built and run only on the learner's device and not distributed by
+   ISeeCode; the LLVM exception is designed for this case, but this is an
+   interpretation, not legal approval.
+
+### 2.3 Prepared files
 
 The harness prepares two derived files: `llvm.core.wasm` with its memory
 maximum lowered from 65,536 pages (4 GiB) to 8,192 (512 MiB), 2 bytes
@@ -158,6 +245,42 @@ Compile flags (fixed by the host; learners control only the source):
 stack first in memory, and `main` exported. A small support file is compiled
 with every program so a failed `new` reports "an allocation of N bytes
 failed" instead of an anonymous trap.
+
+### 4.1 Supported capabilities and what "succeeded" means (Stage 7F)
+
+**Tested target:** Clang 22.1.0 and libc++ 22.1.0 compiling for
+`wasm32-unknown-wasip1`: 32-bit WebAssembly, WASI preview 1, one thread,
+`-std=c++17 -O1` with the fixed flags above, run by a minimal WASI host
+written for the probe (standard output and error, input given before the
+run, clocks, random; no files, environment, network or sleeping). **This is
+not "C++17 support".** Selected C++17 programs produce GCC's output; the
+language and library are restricted as follows, and anything not listed in
+this section was not tested.
+
+| Area | What happens | Evidence |
+|---|---|---|
+| Exceptions | `try`, `throw`, `catch` are compile errors ("cannot use 'throw' with exceptions disabled"). libc++ itself is built without exceptions upstream (`LIBCXX_ENABLE_EXCEPTIONS=OFF`), so library errors that would throw (for example `vector::at` out of range) print a message on standard error and stop the program; they can't be caught. A failed `new` is reported as the memory limit | measured; build script |
+| Threads | `<thread>` compiles; creating a `std::thread` stops the program ("thread constructor failed"). No parallelism | measured |
+| Waiting | `std::this_thread::sleep_for(100ms)` returned at once ("slept less than 100 ms"; GCC: 100+). The probe's WASI host answers `poll_oneoff` with "not supported" | measured (a host limitation, fixable in an implementation) |
+| `long` and pointers | `long`, pointers and `size_t` are 32-bit (GCC on x86-64 Linux: 64-bit); `LONG_MAX` is 2147483647. `long big = 2147483647; big + 1` **stops with an overflow trap** where GCC prints 2147483648. `long long` is 64-bit as usual | measured |
+| `long double` output | `cout << 1.5L` and `printf("%Lf")` stop the program: "Support for formatting long double values is currently disabled. To enable it, add -lc-printscan-long-double to the link". `long double` is 16 bytes | measured (adding that library was not tested) |
+| Random numbers and time | `std::random_device`, `rand`/`srand`, `time` work (two `random_device` values differed; `time` > 0) | measured |
+| Input | Input typed before Run; reading to end of input works (`getline` loop counted 3 lines, as GCC) | measured |
+| Files, environment, network | Opening files fails, environment variables are absent, no network functions | measured |
+| Newer C++ | C++20 code is rejected under `-std=c++17`, but with a less helpful first error than GCC's ("expected body of lambda expression" vs GCC's "'requires' only available with '-std=c++20'") | measured |
+| Compile errors | Clang diagnostics with `main.cpp:line:column`, a caret and often a fix-it; capped at 20 errors and 16 KiB. Notes can point inside library headers (`/usr/include/c++/v1/…`) | measured |
+| Link errors | `wasm-ld` messages without a source line, naming a temporary object file (for example "undefined symbol: helper()") | measured |
+| Runtime failures | Reported as a kind (trap, stack, memory, timeout, output limit, exit code) with the program's output so far; **no source line or column**, only WebAssembly function names from the engine's stack (for example `__original_main`). Debug information was not added or mapped | measured |
+| Undefined behaviour **caught** | Signed integer overflow, out-of-bounds indexing of arrays of known size, integer division by zero (all stop the program with a trap, no line) | measured |
+| Undefined behaviour **not caught** | Writing through a null pointer (address 0 is ordinary memory in WebAssembly; the program carries on and exits 0), reading uninitialised variables. Not tested, so not claimed either way: use after free, double free, heap buffer overruns through pointers, dangling references, invalidated iterators, shifts and other `-fsanitize=undefined` checks | measured / not tested |
+
+**What a "succeeded" run means here:** the program compiled with these fixed
+flags, ran to the end of `main` (or called `exit(0)`) within 2 s, 64 MiB of
+memory and 64 KiB of output, and no sanitizer check or WebAssembly trap
+stopped it. It does **not** mean the program is correct or free of undefined
+behaviour (a null pointer write can still "succeed"), nor that it behaves
+the same with another compiler or on a 64-bit system (`long` is 32-bit
+here). A non-zero exit code is reported as that exit code, not as a crash.
 
 ### Programs compared with GCC (`g++ 15.2.0 -std=c++17 -O1`)
 
@@ -340,61 +463,134 @@ Firefox):
 These are desktop figures. A phone browser may refuse or kill a tab long
 before this; **no device was tested**.
 
-## 7. Hosting
+## 7. Loading and hosting (updated in Stage 7F)
 
-- **Static hosting works (measured).** Everything is served as plain files;
-  no server code, no COOP/COEP headers, no `SharedArrayBuffer`.
-- **The `/ISeeCode-VI/` subpath works (measured):** with `--base
-  /ISeeCode-VI/` the server refuses everything outside the prefix; both
-  browsers loaded, compiled the lesson programs (all identical to GCC) and
-  ran the stress cases, with no request outside it except Firefox's own
-  `/favicon.ico` for the page.
-- **GitHub limits (upstream):** files over 50 MiB give a warning on push and
-  files over 100 MiB are blocked; a published Pages site may be at most
-  1 GB; soft bandwidth limit 100 GB per month. `llvm.core.wasm` (75.5 MB) is
-  under the block but over the warning, and each toolchain version adds
-  about 105 MB to the repository history if committed.
-- The site deploys from `main` with the Jekyll Pages workflow, which copies
-  the repository. Committing the toolchain, or downloading it with integrity
-  checks in the workflow instead, is an owner decision.
-- At the 100 GB monthly soft limit, 105 MB per uncached learner (or 27 MB if
-  compressed in transit) is roughly 950 (or 3,700) first loads a month.
-- Whether GitHub Pages compresses `.wasm` and `.tar` **was not verified**.
+### 7.1 What is loaded
 
-## 8. Privacy
+| File | Raw bytes | gzip -9 (computed) | Transferred with gzip (measured, local server serving gzip as Pages does) | Brotli 11 (computed) |
+|---|---|---|---|---|
+| `llvm.core.wasm` (memory maximum lowered) | 75,532,134 | 22,804,749 | 22,804,749 (+300 B headers) | 15,100,695 |
+| `llvm-resources.tar` | 29,665,280 | 4,264,980 | 4,264,980 | 2,710,347 |
+| `clang-classic.js` (prepared loader) | 254,062 | 24,913 | 24,913 | 18,851 |
+| `llvm.core2.wasm` (WASI adapter) | 37,626 | 13,932 | 13,932 | 11,656 |
+| `llvm.core3.wasm` | 5,458 | 1,599 | 1,599 | 1,391 |
+| `llvm.core4.wasm` | 787 | 478 | 478 | 384 |
+| **Total** | **105,495,347** | **27,110,651** | **27,110,651** | **17,843,324** |
+
+"Measured" is the browser's own Resource Timing (`encodedBodySize`,
+`decodedBodySize`) in Chromium loading from the device-review server, which
+sends the gzip copies when the browser accepts gzip. It shows the browser
+decompressed and accepted the files; it is not a measurement of GitHub
+Pages.
+
+**What GitHub Pages does (measured 18 October 2026 with `curl`, sending
+`Accept-Encoding: gzip, deflate, br`):** `application/wasm` files on two
+Pages sites (628,731 B and 338,756 B) were sent with `content-encoding:
+gzip`, never Brotli, with `cache-control: max-age=600` and a weak ETag.
+Not measured: a file anywhere near 75 MB, `application/x-tar`, or this
+project's site (it currently returns 404). **So plan for about 27 MB in
+transit, and verify on a test deployment before release.**
+
+### 7.2 Constraints
+
+- **Static hosting works (measured).** Plain files; no server code, no
+  COOP/COEP headers, no `SharedArrayBuffer`.
+- **The `/ISeeCode-VI/` subpath works (measured)** with the desktop probe
+  and with the device review, both served under the prefix with everything
+  outside it refused.
+- **GitHub limits (upstream):** Git warns above 50 MiB and blocks files above
+  100 MiB; a published Pages site may be at most 1 GB; deployments time out
+  after 10 minutes; soft bandwidth limit 100 GB per month — roughly 3,700
+  first loads a month at 27 MB, before the rest of the site.
+- **File checks work without a secure context (measured in desktop
+  Chromium at a non-local address):** the device review on a plain-http address (`isSecureContext` false, no
+  `crypto.subtle`) loaded every file through `fetch` integrity (SHA-256).
+  The real site is HTTPS, so it can check both ways.
+
+### 7.3 Recommendation: acquire during the Pages build, don't commit
+
+Committing the toolchain would put a 75.5 MB file and about 105 MB per
+toolchain version into the repository's history permanently. Instead, a
+later implementation stage would add one build step (not added now) that,
+before the Pages artifact is uploaded:
+
+1. runs `npm pack @yowasp/clang@22.0.0-git20542-10` and checks the
+   tarball's sha512 against the value pinned in the repository (and
+   `npm audit signatures` on a lockfile install);
+2. prepares the files exactly as `scripts/cpp-feasibility/toolchain.mjs`
+   does (memory maximum, classic loader) and checks each prepared file's
+   SHA-256 against values pinned in the repository;
+3. copies them and the notice bundle into the site output under a
+   versioned path (for example `vendor/clang-22.1.0-yowasp10/`), so a
+   toolchain change is a new URL and old caches never mix versions.
+
+**Failure behaviour:** any mismatch, a registry outage or a missing file
+fails the build, and the previous deployment stays online (fail closed).
+In the browser, a missing, truncated or altered file fails its integrity
+check and C++ Run reports a load failure; nothing partial is used (standard
+`fetch` integrity behaviour; the C++ harnesses didn't test a tampered
+file, the Python runner's tests did for its own files). The
+workflow change, a 10-minute deployment budget check and a test deployment
+are owner decisions for that stage. An unchanged `npm` registry is an
+external dependency of every build; mirroring the tarball (for example as
+a release asset of this repository) would remove it but is again a
+repository-size decision.
+
+## 8. Privacy and caching (updated in Stage 7F)
 
 - Source never leaves the device: the sandbox has `connect-src 'none'`, the
   compiler's fetch only answers from memory, and the compiled program has
-  no network import. Both runs logged only the expected toolchain, page and
+  no network import. Every run logged only the expected toolchain, page and
   app-module requests.
 - No access to the application's storage: the frame has an opaque origin
   (reading the parent document gives `SecurityError`), the program has no
   files or environment, and the compiler's file system is in memory and
   rebuilt for every compilation.
-- Keeping the 105 MB toolchain between visits would need the application to
-  store it (Cache Storage or IndexedDB on the app's origin), because the
-  HTTP cache didn't reliably keep it. That is persistent storage on the
-  learner's device and would need to be stated in Privacy; it isn't proposed
-  without the owner's decision.
+
+**Caching without persistent storage (today's model):** the browser's HTTP
+cache only. Pages sends `max-age=600` and an ETag, so within 10 minutes a
+cached file is reused, and later it can be revalidated cheaply (a 304) —
+if the browser kept it. Measured: on a second load Chromium fetched 2 of the
+6 files again and Firefox 1, so large files may simply be dropped from the
+HTTP cache. Expect the 27 MB download again on some visits.
+
+**Optional persistent cache (not added; owner decision).** The application
+(not the sandbox, which has no storage) could keep the verified files in the
+Cache API or IndexedDB on the site's origin:
+
+| Aspect | What it means here |
+|---|---|
+| Storage cost | About 105.5 MB on the device (the files are stored decompressed). |
+| Quota (upstream, MDN) | Chromium: up to 60% of disk per origin; Firefox: the smaller of 10% of disk or 10 GiB per site in best-effort mode; Safari browser: about 60% of disk (earlier versions: 1 GiB initially). Exceeding it fails with `QuotaExceededError`, which must fall back to downloading. |
+| Eviction (upstream, MDN) | Best-effort data is evicted least-recently-used under storage pressure. Safari, with tracking prevention on, deletes script-created data of an origin with no user interaction in the last seven days of browser use. `navigator.storage.persist()` exempts it from automatic eviction; Firefox asks the user, Chromium and Safari decide silently. |
+| Integrity | Re-check SHA-256 when reading from the cache (as from the network), keyed by the versioned path, and delete older versions. |
+| Privacy | Persistent storage of program files (not learner data) on the learner's device. Privacy must say so, give the size and offer a way to remove it (Profile or Help); the existing local-data documentation must be updated. A `persist()` prompt in Firefox would be a new permission request. |
+| Not affected | Learner source and drafts; the sandbox still has no storage. |
+
+Recommended default if C++ Run is adopted: HTTP cache only, with the
+download size stated before the first C++ Run, and the persistent cache as
+a separate, explicit later decision.
 
 ## 9. Owner decisions required
 
-1. **Accept the download** (≈ 105.5 MB, 17.8–27.1 MB if compressed),
-   downloaded only on the first C++ Run, with the size stated before it
-   starts — or keep C++ explain-only.
-2. **Accept the device-memory risk**, or require a phone/tablet test before
-   any release (recommended either way).
-3. **How the toolchain is hosted:** committed to the repository (a 75.5 MB
-   file and ~105 MB per version) or fetched and checked during the Pages
-   build.
-4. **Whether to store the toolchain on the device between visits** (Cache
-   Storage), with a Privacy note, or accept downloading it again.
-5. **The supported subset**: C++17, no exceptions, no threads, no files,
-   input before the run, undefined behaviour only partly detected (null
-   writes and uninitialised reads not).
-6. **The supplier risk and licences**: an unofficial, recently moved
-   packaging project; notices must be collected and the ISC/Apache-2.0
-   difference settled before vendoring.
+1. **Run the device review (section 15)** on at least one Android phone and
+   one iPhone or iPad, ideally including a low-memory one, and decide
+   whether the results meet the proceed criteria. Until then: hold.
+2. **Accept the download** (about 27 MB in transit with gzip, 105.5 MB
+   decompressed), downloaded only on the first C++ Run with the size stated
+   before it starts — or keep C++ explain-only.
+3. **Hosting:** build-time acquisition with pinned checks (recommended, 7.3)
+   or committing the files; whether the build may depend on the npm registry
+   or should use a mirrored copy.
+4. **Caching:** HTTP cache only (recommended first) or a persistent cache
+   with a Privacy update (8).
+5. **The supported subset** and its wording (4.1): C++17, no exceptions, no
+   threads, no files, input before the run, 32-bit `long`, undefined
+   behaviour only partly detected, no crash locations.
+6. **Licences and supplier:** accept shipping both YoWASP licence texts
+   pending the maintainer's answer, the notice bundle of 2.2, and the
+   supplier risk; and whether to authorise contacting the maintainer about
+   the licence question and the third-party list.
 
 ## 10. If not approved: alternatives without remote execution
 
@@ -408,12 +604,15 @@ before this; **no device was tested**.
 
 ## 11. Proposed bounded implementation checkpoint (only if approved)
 
-**Stage 7F, C++ Run for the beginner slice**, following sections 3–5:
+**A later stage (not 7F), C++ Run for the beginner slice**, only after the
+device review (section 15) passes and the section 9 decisions are taken,
+following sections 3–5 and 7.3:
 
-1. Vendor (or build-fetch, per decision 3) `@yowasp/clang@22.0.0-git20542-10`
-   with registry integrity, original and prepared SHA-256, complete licence
-   notices and a reproduction script; lower the compiler memory maximum to
-   512 MiB (or 256 MiB) when preparing and re-check it in the frame.
+1. Acquire `@yowasp/clang@22.0.0-git20542-10` during the Pages build
+   (7.3) with registry integrity, signature check, pinned prepared SHA-256,
+   the complete notice bundle (2.2) and a reproduction script; lower the
+   compiler memory maximum (256 MiB if the device review allows it) when
+   preparing and re-check it in the frame.
 2. Reuse the existing sandbox policy and messaging. Two workers with
    separate limits: compiler (20 s, capped memory, 16 KiB diagnostics,
    fixed flags including `-ftemplate-depth=128`, a fresh compiler for every
@@ -434,15 +633,22 @@ before this; **no device was tested**.
 
 ## 12. Measured, upstream and unverified, in one place
 
-- **Measured here:** everything in sections 4–6, the subpath and request
-  logs, the reported versions and checksums, the template-depth crash.
-- **Upstream claims relied on:** licences of LLVM, libc++ and wasi-libc;
-  GitHub's file, site and bandwidth limits; the YoWASP driver's note that it
-  deviates from the real Clang driver; workers ending with their document.
-- **Not verified:** WebKit/Safari, any phone or tablet, real network
-  download times, GitHub Pages compression, interactive input, exceptions
-  with `-fexceptions` (not attempted), headers beyond those listed, an
-  independent security review.
+- **Measured here:** everything in sections 4–6; the subpath and request
+  logs; the reported versions and checksums; the template-depth crash; the
+  provenance chain of 2.1 (against Codeberg, GitHub and the npm registry);
+  the registry signature; GitHub Pages' gzip and `max-age=600` for small
+  `.wasm` files; gzip transfer and integrity checks on a non-secure origin
+  (desktop Chromium, device-review server).
+- **Upstream claims relied on:** the licence statements in 2.2; GitHub's
+  file, site, deployment and bandwidth limits; browser storage quotas and
+  eviction (MDN); the YoWASP driver's note that it deviates from the real
+  Clang driver; workers ending with their document; `fetch` integrity
+  rejecting altered files.
+- **Not verified:** any phone or tablet; WebKit/Safari; GitHub Pages with a
+  75 MB file or a `.tar`; real network download times; a byte-for-byte
+  rebuild from source; the third-party code compiled into the compiler;
+  interactive input; exceptions with `-fexceptions`; headers beyond those
+  listed; an independent security review; any legal review.
 
 ## 13. Sources (accessed 18 October 2026)
 
@@ -458,6 +664,21 @@ before this; **no device was tested**.
   `LICENSE-APACHE`, `LICENSE-APACHE-LLVM`, `LICENSE-MIT`).
 - GitHub Docs, [GitHub Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)
   and [About large files on GitHub](https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github).
+- Stage 7F primary sources: YoWASP Clang at `409b7dfd`: `build.sh`,
+  `package-npmjs.sh`, `npmjs/prepare.py`, `npmjs/package-in.json`,
+  `.forgejo/workflows/package.yml`, `.gitmodules`, `LICENSE.txt`
+  (<https://codeberg.org/YoWASP/clang/src/commit/409b7dfdbd5e>); LLVM
+  `9560ae0f` on codeberg.org/YoWASP/llvm-project and `llvmorg-22.1.0` on
+  github.com/llvm/llvm-project (`llvm`, `clang`, `lld`, `libcxx`,
+  `libcxxabi`, `compiler-rt` `LICENSE.TXT`; `llvm/lib/Support/COPYRIGHT.regex`,
+  `llvm/lib/Support/BLAKE3/LICENSE`); wasi-libc `2fc32bc8` (`LICENSE` and
+  the files it names) and its `wasi-sdk-*` tags; npm packages
+  `@yowasp/runtime@11.0.67` (`LICENSE.txt`), `nanotar@0.2.1` (`LICENSE`),
+  `@bytecodealliance/jco@1.15.1` (licence metadata); `npm audit signatures`.
+- MDN, [Storage quotas and eviction criteria](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria).
+- Response headers from `webassembly.github.io/wabt/demo/libwabt.wasm` and
+  `sql.js.org/dist/sql-wasm.wasm` (both GitHub Pages), and
+  `sarva-uttam.github.io/ISeeCode-VI/` (404).
 
 ## 14. Probes and how to reproduce
 
@@ -474,6 +695,11 @@ node scripts/cpp-feasibility/run.mjs --compiler-cap-pages 4096 \
 node scripts/cpp-feasibility/run.mjs --only compile-stress             # with the compile-deadline probe
 ```
 
+Stage 7F runs (same day): `--only capabilities` in both browsers (4.1), a
+Chromium regression check of the refactored harness (`--only isolation
+--base /ISeeCode-VI/`, results identical), and one functional check of the
+device review in desktop Chromium at a non-secure address (section 15).
+
 The first full run used `-ftemplate-depth=256`; that setting crashed the
 compiler in Chromium, so the harness now uses 128 and the compiler-stress,
 template-depth, lesson and load-cancel sections were run again with it (the
@@ -481,3 +707,52 @@ sections in the tables above that mention depth come from those runs). The
 other sections don't involve deep templates and weren't repeated. Reports
 are JSON written to the given path; they include local process
 measurements and are not committed.
+
+## 15. Real-device review (Stage 7F)
+
+**No real phone or tablet was available for this stage, so there is no
+device evidence yet.** Desktop measurements (section 6) are not a substitute,
+and a desktop browser with a phone-sized window is not a mobile test.
+
+The review harness is `scripts/cpp-feasibility/device-review.mjs` with
+`page/device.js`; the owner-run steps (starting the server, reaching it
+from Android over USB with `adb reverse` or from an iPhone/iPad over Wi-Fi,
+the WSL2 port forwarding, the order of runs, and what to send back) are in
+its [README](../../scripts/cpp-feasibility/README.md#real-device-review-device-reviewmjs--owner-run-steps).
+It is bounded like the desktop probe (20 s compile, 2 s run, 64 MiB program
+memory, compiler memory 256 or 512 MiB, 64 KiB output) and records each step
+before starting it, so a tab the browser kills is detected on the next visit
+and its partial report can still be sent.
+
+What it measures per device: cold download and preparation (with transfer
+sizes from Resource Timing), compile and run of three programs against GCC,
+a warm compile, a compile error's line and column, Stop while compiling,
+while running and while loading, the run time and program memory limits,
+recovery after each, and (separately, last) the compiler memory limit. It
+can't measure process or WebAssembly memory on a phone; Chromium reports
+only its JavaScript heap. Optional remote DevTools steps are in the README.
+
+**Functional check only (desktop Chromium 153, WSL2 address, plain http,
+`isSecureContext` false, 256 MiB compiler):** all 17 steps as expected —
+download 0.7 s and preparation 0.2 s locally, compile 0.8 s (no
+`<iostream>`) to 1.8 s, Stop while compiling at 300 ms, Stop while running at
+294 ms, 2.0 s timeout, program memory failure, compiler out of memory after
+3.7 s, every recovery run succeeded; the report reached the server. This
+shows the harness works; it says nothing about phones.
+
+**Proposed proceed criteria (for the owner to accept or change):**
+
+1. On every device tested, the standard review finishes with every step as
+   expected at 256 MiB, without the tab being reloaded or killed, cold and
+   warm.
+2. Compiling a lesson program with `<iostream>` takes at most about 10 s
+   on a mid-range phone (a figure for the owner to set).
+3. The compiler memory test stops the compiler without killing the tab on
+   at least the mid-range devices; on a low-memory device a killed tab is
+   acceptable only if the review's recovery (reopening the page) works and
+   the owner accepts telling learners that C++ Run may not work there.
+4. Tested at least: one Android phone with Chrome and one iPhone or iPad
+   with Safari, with the device model, RAM and browser versions recorded.
+
+If these fail, the honest outcome is to keep C++ explain-only (section 10)
+or to support C++ Run on desktop browsers only, stated as such.

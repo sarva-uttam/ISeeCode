@@ -699,14 +699,8 @@ All with the shipped runtime (`Tests/e2e/csharp-run.spec.mjs`,
 `Tests/e2e/csharp-run-limits.spec.mjs`, 20 tests per engine), Linux,
 Playwright 1.64.1.
 
-Final full suite on 18 October 2026 (every spec, Chromium and Firefox, 3
-parallel workers): 340 passed, 1 failed, 6 not run. The failure was the
-unchanged Python test that a 2 s loop ends within 6 s of wall time, at 6.1 s
-in Firefox while C# pages ran in parallel (each C# page holds two .NET
-runtimes); the 6 tests after it in that serial file were skipped. Run alone,
-all 7 tests in that file passed. Running C# and Python browser tests in
-parallel on an 8 GB machine makes timing assertions less reliable; use
-`PW_WORKERS=2` or fewer for the full suite.
+Full-suite results and the sustainable test configuration: see
+[Stage 8B.1](#stage-8b1-integrated-verification-and-resources).
 
 | Check | Chromium 153 | Firefox 157 | WebKit |
 |---|---|---|---|
@@ -752,3 +746,139 @@ parallel on an 8 GB machine makes timing assertions less reliable; use
   loader; both must be re-tested on every update (`Tests/e2e/csharp-run*.spec.mjs`).
 - Not deployed: compression and caching on the real Pages site are
   unmeasured.
+
+## Stage 8B.1: integrated verification and resources
+
+18 October 2026, with the shipped app and runtimes (not the Stage 8A probe),
+Linux (WSL2), 16 CPU threads, 7.6 GiB RAM, Chromium 153 and Firefox 157.
+
+### The full-suite timing failure (diagnosed)
+
+Stage 8B's final run had one failure: the Python test that an endless loop
+is stopped at the 2-second deadline measured 6.1 s against its 6 s ceiling
+in Firefox, and the 6 tests after it in that serial file did not run.
+
+- **Not a deadline or cancellation defect.** A timeline of the run's states
+  (page-side observer, 3 rounds idle and 6 under parallel C# tests) showed
+  running → timeout at 2.0–2.1 s in every round, idle or loaded.
+- **Test synchronisation.** The test timed from the click, but the warm-up
+  run before it leaves a fresh interpreter being prepared, so the interval
+  also contained "preparing": 2.6–2.8 s idle (total about 5.0 s, about 1 s
+  short of the ceiling) and 5.1–5.7 s with C# tests running alongside
+  (totals 7.7–8.2 s). The test now waits for "A fresh Python is ready"
+  before clicking; the 1.9–6 s bounds are unchanged and now measure the run.
+- **Scheduling under contention.** The full suite then ran with 2 workers
+  (348 of 349 passed) and showed a second contention effect: in Firefox,
+  `new long[200_000_000]` ended at the 2 s deadline instead of with
+  `OutOfMemoryException`, and that 14-run test took 1.3 minutes instead of
+  about 15 s. Alone, the same sequence was correct 5 times out of 5 (the
+  exception arrives within 1 ms; the run takes 0.27–0.37 s), and 15 single
+  runs under load were all correct. At that moment the other worker was
+  running the other C# file in a second Firefox browser (its lesson test
+  took 35 s instead of about 11 s): two browsers each holding two .NET
+  runtimes. The machine never had less than 1.4 GiB available, so this was
+  CPU scheduling, not memory exhaustion. The run deadline is wall-clock and
+  includes the fresh runtime loading the program, which is intended; a
+  starved browser can therefore exceed it.
+
+### Test configuration
+
+- `workers: 2` overall (was 4; `PW_WORKERS` overrides).
+- The 7 runtime spec files (`run`, `run-limits`, `python-run*`,
+  `csharp-run*`) run in their own projects, `chromium-run` and `firefox`,
+  each with `workers: 1`, so at most one runtime-heavy Chromium browser and
+  one runtime-heavy Firefox browser are alive together. The other Chromium
+  specs (`chromium` project) run in parallel with them. The same 349 tests
+  run; none was removed or loosened (the deadline and ceilings are as
+  before).
+- **Full suite with this configuration (18 October 2026): 349 tests, 349
+  passed, 0 failed, 0 skipped, 0 not run, in 11.1 minutes** (185
+  `chromium`, 82 `chromium-run`, 82 `firefox`), including every dependent
+  test of the serial files. The machine's available memory never fell below
+  2.1 GiB (1.4 GiB in the earlier 2-worker run without the split). Unit
+  suite: 489 passed with a .NET SDK (`DOTNET`), 481 passed and 8 skipped
+  (the native C# lesson checks) without one; native suite passed.
+- More parallelism is possible on a larger machine; on 8 GB it measurably
+  starved the runtimes.
+
+### Shipped C# integration: resources
+
+Browser process tree, resident memory (Linux `ps`, summed over the
+browser's processes; an **upper bound**, because shared pages are counted
+once per process). The guest limits (512 MiB compiler, 128 MiB program
+WebAssembly memory) bound each runtime's own heap, not this total.
+Sequence through the real interface; values after each step settled for
+1.5 s, with the peak since the previous step in brackets.
+
+| Step | Chromium 153 | Firefox 157 |
+|---|---|---|
+| Page loaded, nothing run | 661 MiB | 875 MiB |
+| JavaScript run (QuickJS frame) | 700 | 936 |
+| Python cold run (Pyodide frame, 1 worker) | 837 (878) | 1,102 (1,165) |
+| C# cold run: download from the local server, start, compile, run (2.4 s / 2.9 s) | 1,167 (1,198) | 1,621 (1,739) |
+| 10 repeated C# runs (0.31–0.85 s each / 0.32–0.89 s) | 1,193 (1,227) | 1,547 (1,743) |
+| Stop during a loop (after 1 s), then a recovery run (0.32 s / 0.35 s) | 1,293 (1,322) | 1,489 (1,685) |
+| JavaScript → Python → C#, running each | 1,216 (1,294) | 1,532 (1,664) |
+| JavaScript selected, Python and C# inactive, 8 s idle | 1,188 | 1,406 |
+| Measurement only: C# runner disposed | 992 | 1,217 |
+| Measurement only: Python runner disposed | 950 | 1,075 |
+
+- **Workers alive** after every step: C# 2 (the compiler and the next
+  program's prepared runtime; never more), Python 1, one frame per runtime;
+  ports equal workers; no object URLs outstanding. The repeated runs that
+  took about 0.85 s were runs that waited for the fresh runtime to finish
+  preparing.
+- **No growth over time:** 70 mixed C# runs (successes, timeouts, compile
+  errors, exceptions, `Environment.Exit`, output floods) sampled every 7
+  runs: Chromium 1,001 → 1,017 MiB, levelling off; Firefox 1,419 → about
+  1,330 MiB. Still 1 compiler created, 2 workers alive.
+- **Inactive runtimes stay resident by design.** After switching away from
+  C#, its frame keeps the warm compiler and the next program's runtime:
+  disposing them returned about 196 MiB (Chromium) and 189 MiB (Firefox);
+  Python about 42 and 142 MiB. This is not a leak (it doesn't grow) and was
+  not changed: releasing C# on every language change would make returning
+  to C# start a compiler again (about 1–2 s). Whether to release inactive
+  runtimes is an owner decision. The verified runtime bytes (about 40 MB)
+  also stay in the page so a restart needs no download.
+- Not measured: a real network download, GitHub Pages compression, phones,
+  WebKit.
+
+### C# isolation coverage (shipped runtime, both browsers)
+
+| Area | Covered by |
+|---|---|
+| Learner JavaScript interop | Reflection on `JSHost` (no reference needed) reads `globalThis.origin` = `null`; direct calls through `JSFunctionBinding` |
+| Page and application storage | Stage 8B.1: `document`, `parent`, `top`, `localStorage`, `sessionStorage` and `opener` don't exist in the worker; IndexedDB `SecurityError`; Cache storage absent (Chromium) or refused (Firefox) |
+| Network | `fetch`, `importScripts`, dynamic `import` of a server URL and `HttpClient`: no request reached the server (checked with the browser's own request events). `navigator.sendBeacon` doesn't exist in workers |
+| New code and child workers | `eval` blocked by the policy; Stage 8B.1: dynamic `import` of a `data:` URL blocked; `Worker` can't be constructed through interop; the policy allows only `blob:` workers, and the learner has no way to create blobs |
+| Forged control messages | Messages on the worker's default channel, a malformed exit report: sandbox violations. The private port is held in a closure the program can't reach |
+| Oversized messages and output bypass | A 20,000-character output message and an unknown stream: violations; 50 maximum-size messages sent directly: output still cut at exactly 64 KB |
+| Fresh state and recovery | Environment, `AppContext`, files, statics, `Console.SetOut`, `ProcessExit` handlers; a working run after every failure, Stop and violation |
+| Switching languages | Stage 8B.1: three rounds of JavaScript → Python → C#, cancelling a C# run by switching: one frame per runtime, Python ≤ 1 worker, C# ≤ 2, one compiler created |
+
+### Packaging decision and repository size
+
+- **Committed in the repository** (owner direction for Stage 8B), not
+  fetched at build time as Stage 8A proposed: 179 framework files and the
+  reference bundle in `ui/vendor/dotnet/`, plus notices and the manifest.
+- **Size:** 225 files, 40.7 MB uncompressed, 16.3 MB in Git's compressed
+  storage (measured locally on the Stage 8B commit). The local `.git` is now
+  33 MB. GitHub reported 9,981 KB for the repository on 18 October 2026,
+  which may not yet include the latest push. The largest file is 7.1 MB
+  (Roslyn); none is near GitHub's 50 MB warning.
+- **Every runtime update adds its files to the history permanently** (about
+  16 MB compressed per .NET/Roslyn update). History was not rewritten; moving
+  to build-time fetching is a later owner decision, not done here.
+
+### Differences from the Stage 8A proposal
+
+| Stage 8A proposed | Shipped |
+|---|---|
+| Acquire the runtime during the Pages build | Committed (owner direction), reproducible byte-for-byte with `scripts/vendor-dotnet.mjs --check` |
+| 12 reference assemblies | All 167 of a .NET 10 console project |
+| Possibly add the SDK's implicit usings | None added: source compiled exactly as written, with hints |
+| Program runtime started inside each run | The next program's runtime is prepared right after each run (2 workers alive) |
+| Output sent per write | Batched (line break or 1 KB in the worker; 25 ms or 16 KB in the frame) |
+| Exit and fatal ends not told apart | `Environment.Exit` distinguished through `ProcessExit`; fatal ends neutral |
+| Debug symbols for line numbers | Not emitted (Roslyn's symbol writer blocks in this runtime; no line numbers either way) |
+| — | A compiled program over 8 MB is reported "too large" and not run |

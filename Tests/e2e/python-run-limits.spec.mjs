@@ -61,6 +61,12 @@ test.describe("Run Python: limits", () => {
 
   test("an infinite loop is stopped at the 2-second deadline by terminating the worker; the page stays responsive", async ({ page }) => {
     await run(page, 'print("warm")');
+    // Every run is followed by preparing a fresh interpreter (1–3 s, several
+    // more when the machine is busy). Wait for it, so the time below measures
+    // the run and its 2-second deadline, not that preparation (Stage 8B.1:
+    // measured 2.6–2.8 s idle and 5.1–5.7 s under parallel C# tests, while
+    // running → timeout stayed 2.0–2.1 s).
+    await expect(page.locator("#runLifecycle")).toHaveText("A fresh Python is ready for the next run.", { timeout: 30000 });
     await page.locator("#codeInput").fill('print("looping")\nwhile True:\n    pass');
     const started = Date.now();
     await page.locator("#runBtn").click();

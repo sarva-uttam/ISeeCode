@@ -252,6 +252,44 @@ test.describe("Run C#", () => {
     expect((await run(page, 'System.Console.WriteLine("back");')).output).toBe("back\n");
   });
 
+  test("switching between JavaScript, Python and C# keeps one sandbox per runtime and nothing piles up", async ({ page }) => {
+    await freshPage(page);
+    const stats = () => page.evaluate(async () => {
+      const r = window.__iseecode.runners;
+      return {
+        frames: [...document.querySelectorAll("iframe.run-sandbox")].map((f) => f.dataset.runtime || "quickjs").sort(),
+        python: (await r.python.stats()).frame,
+        csharp: (await r.csharp.stats()).frame,
+        busy: r.javascript.busy || r.python.busy || r.csharp.busy,
+      };
+    });
+    for (let round = 0; round < 3; round++) {
+      await selectLanguage(page, "JavaScript");
+      expect((await run(page, 'console.log("js")')).output).toBe("js\n");
+      await selectLanguage(page, "Python");
+      expect((await run(page, 'print("py")')).output).toBe("py\n");
+      await selectLanguage(page, "C#");
+      expect((await run(page, 'System.Console.WriteLine("cs");')).output).toBe("cs\n");
+      // A C# run in progress when the language changes is cancelled.
+      await page.locator("#codeInput").fill("while (true) { }");
+      await page.locator("#runBtn").click();
+      await expect(page.locator("#runStatus")).toHaveAttribute("data-state", /compiling|preparing|running/);
+      await selectLanguage(page, "JavaScript");
+      await expect(page.locator("#runBtn")).toHaveText("Run");
+    }
+    await expect.poll(async () => (await stats()).busy).toBe(false);
+    const s = await stats();
+    expect(s.frames).toEqual(["dotnet", "python", "quickjs"]);
+    expect(s.python.workersAlive).toBe(1);
+    expect(s.python.workersAliveMax).toBe(1);
+    expect(s.csharp.workersAlive).toBeLessThanOrEqual(2);
+    expect(s.csharp.workersAliveMax).toBe(2);
+    expect(s.csharp.compilersCreated).toBe(1);
+    expect(s.csharp.portsOpen).toBe(s.csharp.workersAlive);
+    expect(s.csharp.urlsOutstanding).toBe(0);
+    expect(s.csharp.violations).toBe(0);
+  });
+
   test("program output is plain text", async ({ page }) => {
     await freshPage(page);
     await selectLanguage(page, "C#");

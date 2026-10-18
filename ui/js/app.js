@@ -657,7 +657,8 @@ function initApp() {
     scheduleAnalysis(0);
   }
   nav.start();
-  window.__iseecode = { store, preferences, get analysis() { return analysis; } };
+  // Diagnostics for tests and measurements (runners: lifecycle and stats).
+  window.__iseecode = { store, preferences, runners: { javascript: jsRunner, python: pythonRunner, csharp: csharpRunner }, get analysis() { return analysis; } };
 }
 
 document.addEventListener("DOMContentLoaded", initApp);

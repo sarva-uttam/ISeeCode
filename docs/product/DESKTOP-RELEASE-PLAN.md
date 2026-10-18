@@ -93,6 +93,15 @@ recorded output.
    under `/ISeeCode-VI/`, checked for every runtime's download, compression
    and integrity (RUN-10, 8F).
 
+9. **Owner decisions from Stage 8B.1** — whether inactive runtimes (C#
+   about 190 MiB, Python about 40–140 MiB) should be released when the
+   learner changes language, and whether the committed runtime (about 16 MB
+   of Git history per update) should later move to build-time fetching.
+
+Status after Stage 8B.1: C# Run is verified in desktop Chromium and Firefox
+with the full suite passing under the documented test configuration;
+blockers 2–8 are unchanged.
+
 Not blockers for desktop (deferred, section 4): real phones and tablets,
 WebKit/Safari, persistent caching, interactive input.
 

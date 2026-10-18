@@ -246,12 +246,18 @@ test.describe("Run C#: limits, Stop and boundaries", () => {
       'var t = Type.GetType("System.Runtime.InteropServices.JavaScript.JSHost, System.Runtime.InteropServices.JavaScript");',
       'var g = t.GetProperty("GlobalThis").GetValue(null);',
       'Console.WriteLine("origin: " + g.GetType().GetMethod("GetPropertyAsString").Invoke(g, new object[] { "origin" }));',
+      // The page's and the application's things aren't there at all.
+      'var has = g.GetType().GetMethod("HasProperty");',
+      'foreach (var n in new[] { "document", "parent", "top", "localStorage", "sessionStorage", "opener" }) Console.WriteLine("has " + n + ": " + has.Invoke(g, new object[] { n }));',
       attempt("fetch", callJs("globalThis.fetch", leak)),
       attempt("importScripts", callJs("globalThis.importScripts", leak)),
       attempt("eval", callJs("globalThis.eval", "1+1")),
       attempt("indexedDB", callJs("globalThis.indexedDB.open", "iseecode")),
       attempt("worker", callJs("globalThis.Worker", "data:text/javascript,1")),
+      attempt("caches", callJs("globalThis.caches.open", "iseecode")),
       `try { await System.Runtime.InteropServices.JavaScript.JSHost.ImportAsync("m", "${leak}"); Console.WriteLine("import: loaded"); } catch (Exception e) { Console.WriteLine("import: " + e.GetType().Name); }`,
+      // Code from a data: URL (a way to get new JavaScript without eval).
+      'try { await System.Runtime.InteropServices.JavaScript.JSHost.ImportAsync("d", "data:text/javascript,export default 1"); Console.WriteLine("import-data: loaded"); } catch (Exception e) { Console.WriteLine("import-data: " + e.GetType().Name); }',
       `try { var s = await new HttpClient().GetStringAsync("${leak}"); Console.WriteLine("http: " + s.Length); } catch (Exception e) { Console.WriteLine("http: " + e.GetType().Name); }`,
       'try { System.IO.File.ReadAllText("/etc/passwd"); Console.WriteLine("file: read"); } catch (Exception e) { Console.WriteLine("file: " + e.GetType().Name); }',
     ].join("\n");
@@ -277,6 +283,11 @@ test.describe("Run C#: limits, Stop and boundaries", () => {
     expect(escape.status).toBe("succeeded");
     const seen = Object.fromEntries(escape.output.trim().split("\n").map((line) => [line.slice(0, line.indexOf(":")), line.slice(line.indexOf(":") + 2)]));
     expect(seen.origin).toBe("null");
+    for (const n of ["document", "parent", "top", "localStorage", "sessionStorage", "opener"]) expect(seen[`has ${n}`], n).toBe("False");
+    // Cache storage: absent in Chromium's opaque-origin worker, refused in
+    // Firefox's.
+    expect(seen.caches).toMatch(/^JSException/);
+    expect(seen["import-data"]).toBe("JSException");
     expect(seen.eval).toMatch(/^JSException .*(Content Security Policy|CSP|eval)/i);
     expect(seen.indexedDB).toMatch(/^JSException .*(SecurityError|insecure|denied)/i);
     expect(seen.importScripts).toMatch(/^JSException/);

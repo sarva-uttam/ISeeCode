@@ -264,7 +264,7 @@ test.describe("Run Python: limits", () => {
       return { statuses, snapshots, final, frames: document.querySelectorAll("iframe.run-sandbox").length };
     });
     expect(report.statuses[0]).toBe("cancelled");
-    expect(report.statuses.slice(1, 11)).toEqual(["succeeded", "syntax", "runtime", "input-unsupported", "memory", "stack", "output-limit", "cancelled", "cancelled", "timeout"]);
+    expect(report.statuses.slice(1, 11)).toEqual(["succeeded", "syntax", "runtime", "runtime", "memory", "stack", "output-limit", "cancelled", "cancelled", "timeout"]);
     expect(report.statuses.at(-1)).toBe("succeeded");
     for (const s of [...report.snapshots, report.final]) {
       expect(s.active).toBe(false);

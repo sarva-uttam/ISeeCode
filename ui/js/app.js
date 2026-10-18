@@ -27,6 +27,7 @@ import { createOutputView } from "./views/outputView.js";
 import { createJavaScriptRunner } from "./run/javascriptRunner.js";
 import { createPythonRunner } from "./run/pythonRunner.js";
 import { createCSharpRunner } from "./run/csharpRunner.js";
+import { checkProgramInput, PROGRAM_INPUT_MAX_BYTES } from "./run/programInput.js";
 
 const MAX_UPLOAD_BYTES = 256 * 1024;
 // Below this width the workspace stacks and the detailed walkthrough becomes
@@ -308,6 +309,10 @@ function initApp() {
       editor.setValue(state.source, state.caret);
     }
     if (change.type === "language" || change.type === "load") {
+      // Program input belongs to the code it was typed for: another language
+      // or replaced code (a lesson, example, saved work, upload or Clear)
+      // starts with none.
+      clearProgramInput();
       applyLanguageChrome(state.languageId);
       editor.repaintQuick();
     }
@@ -317,7 +322,7 @@ function initApp() {
       cancelRuns();
       renderOutputIdle();
     } else if (shownRun) {
-      output.markStale(shownRun.revision !== state.revision);
+      output.markStale(staleness());
     } else {
       updateRunButton();
     }
@@ -400,6 +405,7 @@ function initApp() {
   function applyLanguageChrome(languageId) {
     const label = getLanguage(languageId).label;
     document.body.dataset.language = languageId;
+    showProgramInput(takesInput(languageId));
     document.getElementById("currentLanguage").textContent = label;
     storage.savePrefs({ languageId });
     if (nav.current === "lessons") lessons.refresh();
@@ -444,6 +450,64 @@ function initApp() {
   // are only downloaded when a program in that language is first run.
 
   const runBtn = document.getElementById("runBtn");
+
+  // --- Program input (Stage 8C) ---------------------------------------------------
+  // Standard input for Python and C#, typed before Run. It is held only in
+  // this text box: never in the draft, saved work, downloads, the address or
+  // anywhere else, and it is cleared when the language changes or the code
+  // is replaced. Each run takes the text as it is when Run is pressed.
+  const inputArea = document.getElementById("programInputArea");
+  const inputBox = document.getElementById("programInput");
+  const inputStatus = document.getElementById("programInputStatus");
+  inputBox.value = "";
+
+  function takesInput(languageId) {
+    const run = runAvailability(languageId);
+    return Boolean(run.available && run.runtime.stdin);
+  }
+
+  function showProgramInput(shown) {
+    inputArea.hidden = !shown;
+    workspace.classList.toggle("has-program-input", shown);
+  }
+
+  function inputProblem(check = checkProgramInput(inputBox.value)) {
+    if (check.ok) return "";
+    if (check.reason === "too-large") {
+      const bytes = new TextEncoder().encode(inputBox.value).length;
+      return `This input is ${bytes.toLocaleString("en")} bytes. Run accepts at most ${PROGRAM_INPUT_MAX_BYTES.toLocaleString("en")} bytes (64 KiB) of input, so the program won't run with it. Nothing has been cut off: remove some text to run.`;
+    }
+    return "This input contains a broken character that can't be given to a program as text. Retype or remove the last characters you pasted.";
+  }
+
+  function renderInputStatus() {
+    const problem = inputProblem();
+    inputStatus.textContent = problem;
+    inputStatus.classList.toggle("is-problem", Boolean(problem));
+    inputBox.setAttribute("aria-invalid", String(Boolean(problem)));
+  }
+
+  function clearProgramInput() {
+    if (!inputBox.value) return;
+    inputBox.value = "";
+    renderInputStatus();
+  }
+
+  // What has changed since the run on screen: its code, its input or both.
+  function staleness() {
+    if (!shownRun) return { code: false, input: false };
+    return { code: shownRun.revision !== store.getState().revision, input: shownRun.input !== null && shownRun.input !== inputBox.value };
+  }
+
+  inputBox.addEventListener("input", () => {
+    renderInputStatus();
+    if (shownRun) output.markStale(staleness());
+  });
+  document.getElementById("clearInputBtn").addEventListener("click", () => {
+    clearProgramInput();
+    if (shownRun) output.markStale(staleness());
+    inputBox.focus();
+  });
   const output = createOutputView({ root: outputContent });
   const jsRunner = createJavaScriptRunner();
   const pythonRunner = createPythonRunner();
@@ -494,13 +558,17 @@ function initApp() {
   }
 
   async function runProgram() {
+    // The run's snapshot: the code and, where the language reads it, the
+    // program input, both as they are now. Later edits only mark the result.
     const snapshot = store.getState();
     const runner = runnerFor(snapshot.languageId);
     const runtimeId = runAvailability(snapshot.languageId).runtime.id;
-    const current = { revision: snapshot.revision, languageId: snapshot.languageId, runtimeId, finished: false };
+    const input = takesInput(snapshot.languageId) ? inputBox.value : null;
+    const current = { revision: snapshot.revision, languageId: snapshot.languageId, runtimeId, input, finished: false };
     shownRun = current;
     output.start({ runtimeId });
     const running = runner.run(snapshot.source, {
+      ...(input !== null ? { input } : {}),
       onState: (state, info) => shownRun === current && output.state(state, info),
       onOutput: (stream, text) => shownRun === current && output.append(stream, text),
     });
@@ -512,7 +580,7 @@ function initApp() {
       return;
     }
     current.finished = true;
-    output.finish(result, { stale: store.getState().revision !== snapshot.revision, source: snapshot.source });
+    output.finish(result, { stale: staleness(), source: snapshot.source, input });
     // The fresh interpreter may already be ready while the result was on its way.
     if (result.preparing && pythonRunner.lifecycle !== "preparing") output.lifecycle(pythonRunner.lifecycle);
     updateRunButton();
@@ -530,6 +598,16 @@ function initApp() {
       output.unavailable(run.message);
       updateRunButton();
       announce(run.message);
+      return;
+    }
+    // Input that can't be given to the program in full isn't cut down: the
+    // program isn't run.
+    const problem = takesInput(store.getState().languageId) ? inputProblem() : "";
+    if (problem) {
+      shownRun = null;
+      output.notRun(problem);
+      updateRunButton();
+      announce(`Not run. ${problem}`);
       return;
     }
     runProgram();

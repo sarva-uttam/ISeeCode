@@ -4,11 +4,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, writeFileSync, rmSync, existsSync, readdirSync } from "node:fs";
+import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { getLesson, LESSON_SEQUENCE } from "../../ui/js/content/lessons/index.js";
 import { CSHARP_LESSON_OUTPUT } from "../fixtures/csharp-lesson-output.mjs";
+import { findDotnet } from "./dotnet-sdk.mjs";
 
 // Every lesson's Try it code, in every language with a checking tool here.
 const LESSONS = LESSON_SEQUENCE.map((lesson) => lesson.id);
@@ -49,22 +50,6 @@ test("C++ Try it statements are inside main, not at file level", () => {
 // the browser tests also expect from Run. Uses DOTNET, or dotnet on the PATH;
 // without an SDK each test is reported as a skip, never a pass.
 
-function findDotnet() {
-  const exe = process.env.DOTNET || "dotnet";
-  const sdks = spawnSync(exe, ["--list-sdks"], { encoding: "utf8" });
-  if (sdks.status !== 0) return null;
-  const line = sdks.stdout.trim().split("\n").filter((l) => l.startsWith("10.")).pop();
-  if (!line) return null;
-  const [, version, base] = /^(\S+) \[(.+)\]$/.exec(line);
-  const root = join(base, "..");
-  const csc = join(base, version, "Roslyn", "bincore", "csc.dll");
-  const refPacks = join(root, "packs", "Microsoft.NETCore.App.Ref");
-  const runtimes = spawnSync(exe, ["--list-runtimes"], { encoding: "utf8" }).stdout.split("\n").map((l) => /^Microsoft\.NETCore\.App (10\.\S+)/.exec(l)).filter(Boolean).map((m) => m[1]);
-  if (!existsSync(csc) || !existsSync(refPacks) || !runtimes.length) return null;
-  const refVersion = readdirSync(refPacks).filter((v) => v.startsWith("10.")).sort().pop();
-  const refDir = join(refPacks, refVersion, "ref", "net10.0");
-  return { exe, csc, refs: readdirSync(refDir).filter((f) => f.endsWith(".dll")).map((f) => join(refDir, f)), runtime: runtimes.pop() };
-}
 const dotnet = findDotnet();
 
 for (const lessonId of LESSONS) {

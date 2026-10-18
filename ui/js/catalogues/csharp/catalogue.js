@@ -438,7 +438,8 @@ function readLineShape(tokens) {
   return null;
 }
 
-const NO_INPUT_NOTE = say`ISeeCode explains C# without running it, so nothing is read here and no input box appears.`;
+const NO_INPUT_NOTE = say`Explain reads the code without running it, so nothing is read here. To try it with Run, type the lines into Program input first: Run gives the program that text as its input, and there is no typing while it runs.`;
+const NO_KEY_NOTE = say`Run gives a program its input before it runs, so there is no key to press: ${code("Console.ReadKey()", "identifier")} isn't supported there.`;
 
 // The first bracket in a statement that is never closed, or null.
 function unclosedBracket(tokens) {
@@ -1516,7 +1517,7 @@ const callStatement = {
       const known = KNOWN_METHODS[`${nameTokens[0].text}.${callee.text}`];
       details.push(known ? say`${known}.` : say`The part before the dot names the class or object the method belongs to.`);
       if (nameTokens[0].text === "Console" && callee.text === "ReadLine") details.push(say`Used as a statement, the line it reads is not stored anywhere; programs often use this to wait for Enter.`, NO_INPUT_NOTE);
-      if (nameTokens[0].text === "Console" && callee.text === "ReadKey") details.push(NO_INPUT_NOTE);
+      if (nameTokens[0].text === "Console" && callee.text === "ReadKey") details.push(NO_KEY_NOTE);
     } else if (info && info.candidates.length > 1) {
       details.push(say`There are ${info.candidates.length} methods named ${ref(callee, "identifier")} (lines ${linesOf(info.candidates)}). C# chooses one by the number and types of the arguments (${term("overload resolution")}); ISeeCode doesn't work out which one runs.`);
     } else if (info && info.method) {

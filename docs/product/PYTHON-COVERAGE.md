@@ -41,7 +41,7 @@ execution model:
 | Literals and expressions | `7 / 2`, `7 // 2`, `True and not False`, `x is None`, `"a" in s` | `/` always gives a float; `//` floors (`-7 // 2` is `-4`). `True`, `False`, `None` described as values. f-strings named. | Tested |
 | Lists and indexing (reading) | `items = [1, 2]`, `print(items[0])` | Introductory only; list methods explained briefly as method calls. | Tested |
 | `print()` | `print("Age:", age)`, `print(x, end="")`, `sep="-"` | Arguments labelled; numbers and `True`/`False`/`None` described as values, not quoted as printed text. Never claims output. | Tested, Browser |
-| `input()` | `name = input("Name? ")`, `age = int(input())` | Explained as what the program does when it runs; returns a str (newline stripped); conversion is a separate call. ISeeCode takes no input. | Tested |
+| `input()` | `name = input("Name? ")`, `age = int(input())` | Explained as what the program does when it runs; returns a str (newline stripped); conversion is a separate call. Explain takes no input; Run reads the Program input box (Stage 8C, [RUN-INPUT.md](RUN-INPUT.md)). | Tested |
 | `if` / `elif` / `else` | `if age >= 18:` | Plain `=` in a condition is a syntax error ("Check this"). `:=` is not taught (coverage boundary). Body on the same line is explained briefly. | Tested, Browser |
 | `while` | `while count < 3:` | As for `if`. | Tested |
 | `for … in` / `range()` | `for i in range(1, 6):`, `for n in names:` | Literal `range` arguments are listed (stop excluded); the detail matches the 1-, 2- or 3-argument form. Unpacking several loop variables is brief. | Tested, Browser |

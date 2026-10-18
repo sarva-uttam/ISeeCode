@@ -548,7 +548,7 @@ const assignment = {
     }
     if (inputShape) {
       details.push(say`${code("input()", "identifier")} returns the typed line as text (a str), without the final newline.${inputShape.conversion ? "" : say` To do arithmetic with it, convert it first, for example ${code("int(input())", "identifier")}.`}`);
-      details.push(say`Explain reads the code without running it, and Run can't provide typed input yet, so there is no place to type input here.`);
+      details.push(say`Explain reads the code without running it, so nothing is read here. To try it with Run, type the line into Program input first: Run gives the program that text as its input, and there is no typing while it runs.`);
     }
     details.push(say`${code("=", "operator")} assigns. To compare two values, use ${code("==", "operator")}.`);
     if (semi) details.push(say`The ${code(";", "delimiter")} at the end is allowed but unusual in Python; a new line already ends the statement.`);

@@ -341,6 +341,71 @@ main {
   }
 }
 
+/* Program input (Stage 8C): standard input typed before Run, beside the
+   output on wide screens and above it on narrow ones. */
+.program-input {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  min-width: 0;
+}
+
+.program-input[hidden] {
+  display: none;
+}
+
+.program-input-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.program-input-label,
+.program-input-head .tool-btn {
+  white-space: nowrap;
+}
+
+.program-input-label {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.program-input-text {
+  width: 100%;
+  min-height: 3.6rem;
+  resize: vertical;
+  padding: 0.35rem 0.5rem;
+  font-family: var(--mono);
+  font-size: 0.9rem;
+  line-height: 1.4;
+  color: var(--text);
+  background: var(--code-bg);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+}
+
+.program-input-text[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.program-input-help,
+.program-input-status {
+  margin: 0;
+}
+
+.program-input-status:empty {
+  display: none;
+}
+
+.program-input-status.is-problem {
+  padding: 0.25rem 0.5rem;
+  border-left: 3px solid var(--danger);
+  background: var(--surface-2);
+}
+
 /* The sandbox that runs programs: present (so its scripts run) but never
    visible, focusable or announced. */
 .run-sandbox {
@@ -385,6 +450,34 @@ main {
 
   .workspace.is-detailed {
     grid-template-columns: minmax(0, 0.9fr) minmax(24rem, 1.1fr);
+  }
+
+  /* A little more room for the output row when it also holds the program
+     input. */
+  .workspace.has-program-input {
+    grid-template-rows: minmax(0, 1fr) clamp(10rem, 26vh, 16rem);
+  }
+
+  .output-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+  }
+
+  .program-input {
+    flex: 0 0 clamp(15rem, 36%, 24rem);
+    border-bottom: 0;
+    border-right: 1px solid var(--border);
+    overflow: auto;
+  }
+
+  .program-input-text {
+    flex: 1 1 auto;
+    resize: none;
+  }
+
+  .output-content {
+    min-width: 0;
   }
 
   .editor-panel,

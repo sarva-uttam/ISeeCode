@@ -77,9 +77,8 @@ recorded output.
 1. ~~**C# Run**~~ — done in Stage 8B (desktop Chromium and Firefox).
 2. **C++ Run** — owner answers on the YoWASP licence reading, accepted
    provenance gaps and hosting (CPP section 0A.4), then implementation (8D).
-3. **Input** — approve [RUN-INPUT.md](RUN-INPUT.md) or explicitly release
-   without input; beginner programs commonly read input, so leaving it out
-   must be a stated choice (8C).
+3. ~~**Input**~~ — done in Stage 8C: pre-supplied standard input for Python
+   and C# ([RUN-INPUT.md](RUN-INPUT.md)); interactive input stays deferred.
 4. **Firefox parity** — the whole browser suite, not just Run, passing in
    Firefox (8E).
 5. **Accessibility** — contrast for every palette, focus management, one real
@@ -102,6 +101,9 @@ Status after Stage 8B.1: C# Run is verified in desktop Chromium and Firefox
 with the full suite passing under the documented test configuration;
 blockers 2–8 are unchanged.
 
+Status after Stage 8C: blocker 3 (input) is done for Python and C#; blockers
+2 and 4–9 are unchanged.
+
 Not blockers for desktop (deferred, section 4): real phones and tablets,
 WebKit/Safari, persistent caching, interactive input.
 
@@ -113,14 +115,14 @@ catalogues or lessons except where named.
 | Checkpoint | Scope | Needs first |
 |---|---|---|
 | **8B C# Run (desktop)** — **done** (Stage 8B; vendored with pinned hashes and a reproducible build, as the owner directed, rather than acquired at build time) | Build-time acquisition of the .NET runtime and Roslyn with the committed lock file and pinned hashes; compiler and fresh-program workers in the existing sandbox; states and wording; notices; Chromium and Firefox tests including all C# lesson programs; C# Try it compile check added to the unit suite where an SDK exists | Owner adoption decision (CSHARP section 9) |
-| **8C Pre-supplied input** | The Input box; Python first (`sys.stdin`, real `input()`); then C# and C++ through the same interface as they arrive; tests per language | Owner approval of RUN-INPUT.md |
+| **8C Pre-supplied input** — **done** (Stage 8C, Python and C#) | The Input box; Python first (`sys.stdin`, real `input()`); then C# and C++ through the same interface as they arrive; tests per language | Owner approval of RUN-INPUT.md |
 | **8D C++ Run (desktop)** | CPP section 11 with the desktop conditions of 0A.1: explicit load with "about 27 MB" stated first, no startup download, HTTP cache only | Owner decisions in CPP 0A.4 |
 | **8E Desktop verification** | Full suite in Firefox and fixes; contrast, focus, zoom, one screen-reader pass; acceptance evidence pass | None (can run before or alongside 8B) |
 | **8F Release readiness** | Policy details, licence, notices in About, test deployment, size and integrity checks on Pages | Owner policy inputs |
 | Then | Final frontend redesign, then Kid Mode | Functionality complete |
 
-**Stage 8B is done.** Next: 8C (pre-supplied input) if the owner approves
-RUN-INPUT.md, otherwise 8E, which needs no decision.
+**Stages 8B and 8C are done.** Next: 8E, which needs no decision, or 8D
+once the owner has decided on C++.
 
 ## 4. Explicitly deferred mobile work
 
@@ -139,8 +141,9 @@ RUN-INPUT.md, otherwise 8E, which needs no decision.
 2. C++: accept the Apache-2.0 reading of the YoWASP package or authorise
    contacting the maintainer; accept the recorded provenance gaps; hosting
    and registry dependency (CPP 0A.4).
-3. Approve, change or decline the pre-supplied input proposal, including
-   the in-memory-only storage default.
+3. ~~Approve the pre-supplied input proposal~~ — implemented in Stage 8C
+   with the in-memory-only default; saving input with saved work remains a
+   possible later decision.
 4. Which catalogue gaps and starter lessons a desktop release must cover.
 5. Whether RUN-05 and RUN-09 still apply now that the teaching interpreter
    is retired.

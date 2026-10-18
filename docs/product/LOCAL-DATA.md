@@ -16,6 +16,11 @@ and the draft handling in `ui/js/app.js`. Updated 17 October 2026 (Stage 3).
 
 No other keys are read, written or removed.
 
+**Program input** (Stage 8C, [RUN-INPUT.md](RUN-INPUT.md)) is not stored
+anywhere: it exists only as the Program input box's value while the page is
+open, is not part of the draft, saved work or Download, and is emptied when
+the language changes, the code is replaced or cleared, and at every start.
+
 ## Source changes
 
 Typing, paste, upload, examples, lesson "Try it", opening saved work, draft

@@ -5,7 +5,7 @@ const PORT = Number(process.env.E2E_PORT || 4174);
 // because it needs extra system libraries (npx playwright install-deps webkit).
 const BROWSERS = new Set((process.env.PW_BROWSERS || "chromium,firefox").split(",").map((b) => b.trim()));
 // Specs that start real runtimes in the browser.
-const RUNTIME_SPECS = ["**/run.spec.mjs", "**/run-limits.spec.mjs", "**/python-run.spec.mjs", "**/python-run-limits.spec.mjs", "**/python-run-independence.spec.mjs", "**/csharp-run.spec.mjs", "**/csharp-run-limits.spec.mjs"];
+const RUNTIME_SPECS = ["**/run.spec.mjs", "**/run-limits.spec.mjs", "**/python-run.spec.mjs", "**/python-run-limits.spec.mjs", "**/python-run-independence.spec.mjs", "**/csharp-run.spec.mjs", "**/csharp-run-limits.spec.mjs", "**/program-input.spec.mjs"];
 const CHROMIUM = {
   ...devices["Desktop Chrome"],
   viewport: { width: 1400, height: 900 },

@@ -1,4 +1,4 @@
-# Running code (Stages 7B, 7D, 7D.1 and 8B)
+# Running code (Stages 7B, 7D, 7D.1, 8B and 8C)
 
 **JavaScript** (Stage 7B, 17 October 2026) runs with QuickJS, **Python**
 (Stage 7D, 18 October 2026) with Pyodide and **C#** (Stage 8B, 18 October
@@ -283,14 +283,14 @@ one. See [Independent runs](#independent-runs-stage-7d1).
   `exit()` / `sys.exit()` with no error code is a normal finish.
 - States: downloading (first run, with progress), starting, preparing (a
   fresh interpreter, before a run that would otherwise wait), running, then
-  one of succeeded, syntax error, runtime error, input not
-  supported, timeout, memory limit, stack limit (`RecursionError` or the
+  one of succeeded, syntax error, runtime error, timeout, memory limit, stack limit (`RecursionError` or the
   browser's stack), output limit, stopped by you, sandbox violation, load
-  failure, internal error.
-- **`input()` is not supported yet.** The prompt is printed, then the program
-  stops with "this program asks for typed input (input()), which Run can't
-  provide yet"; it never receives an invented or empty value. Reading
-  `sys.stdin` does the same. The stop can't be caught by `except Exception`.
+  failure, internal error; and "not run" when the program input is refused.
+- **Input (Stage 8C):** the program reads the Program input box as its
+  standard input, typed before Run: `input()`, `sys.stdin` and file
+  descriptor 0 behave as with input redirected from a file, and at end of
+  input `input()` raises `EOFError` (a normal Python exception, which a
+  program may catch). Nothing is invented. See [RUN-INPUT.md](RUN-INPUT.md).
 - **Standard library:** the vendored `python_stdlib.zip`. Tested in Chromium
   and Firefox: `math`, `random`, `string`, `collections`, `itertools`,
   `functools`, `datetime`, `json`, `re`, `statistics`, `fractions`,
@@ -302,7 +302,7 @@ one. See [Independent runs](#independent-runs-stage-7d1).
 - **Not supported:** package installation (`micropip` isn't present, and the
   package lock given to Pyodide lists no packages; `pyodide_js.loadPackage`
   can't fetch anything), the network, the browser (the `js` module is an
-  empty object), threads, `asyncio` event loops, typed input.
+  empty object), threads, `asyncio` event loops, interactive input.
 - **Each run is independent:** it runs in a new interpreter in a new
   worker, so nothing a previous program changed (variables, module
   attributes and functions, built-ins, `sys.modules` and the import
@@ -467,7 +467,7 @@ memory declaration, licences, limits and wording.
 |---|---|---|---|
 | All 8 Python lesson programs: exact CPython output | Passed | Passed | Not run |
 | Syntax/indentation and runtime errors, tracebacks limited to `main.py`, `sys.exit()` | Passed | Passed | Not run |
-| `input()` and `sys.stdin`: clear unsupported-input stop, no OSError, not catchable as `Exception` | Passed | Passed | Not run |
+| `input()` and `sys.stdin` (Stage 7D: a clear unsupported-input stop; since Stage 8C: the Program input, `EOFError` at end of input, see below) | Passed | Passed | Not run |
 | Documented standard-library modules work; `requests`, `micropip`, `urllib` network fail | Passed | Passed | Not run |
 | Strict policy: `js` is empty, constructor escape gives `EvalError`, no requests after loading | Passed | Passed | Not run |
 | Deliberately weakened sandbox (`'unsafe-eval'`): no page, storage, IndexedDB, caches, XHR, `importScripts`, workers or port; no request reached the server; forged message and 2 MB bypass stopped as violations; next run fine | Passed | Passed | Not run |
@@ -546,12 +546,12 @@ phones are deferred and **not tested**.
   `Environment.Exit(n)`; ended unexpectedly; compile timeout; run timeout;
   compiler failure (for example out of memory); compiled program too large;
   output limit; stopped; sandbox violation; load failure.
-- **Standard input** is at end of input from the start: `Console.ReadLine()`
-  returns `null`, `Console.Read()` returns -1, `Console.In.ReadToEnd()`
-  returns "". The Output panel says so whenever the program reads input;
-  nothing is typed in for it. `Console.ReadKey()` throws
-  `PlatformNotSupportedException` in the browser runtime. Typed input is the
-  separate checkpoint in [RUN-INPUT.md](RUN-INPUT.md).
+- **Standard input (Stage 8C)** is the Program input box, typed before Run:
+  `Console.ReadLine()`, `Console.Read()` and `Console.In` read it, and at end
+  of input return `null`, -1 and "" (with an empty box, from the first read).
+  Nothing is typed in for the program. `Console.ReadKey()` and
+  `Console.OpenStandardInput()` throw `PlatformNotSupportedException` in the
+  browser runtime. See [RUN-INPUT.md](RUN-INPUT.md).
 - Standard output and standard error are shown in order, error output in
   italics, as plain text.
 
@@ -710,7 +710,7 @@ Full-suite results and the sustainable test configuration: see
 | Source compiled as written: missing `using` is CS0103/CS0246/CS1061 with a hint, no Main is CS5001, two Mains CS0017, Main beside top-level statements CS7022 | Passed | Passed | Not run |
 | Compile errors with Roslyn's ID, line and column; warnings listed separately | Passed | Passed | Not run |
 | Unhandled exceptions (type, message, frames, no invented lines), caught exceptions, `Environment.Exit` reported as such, stack overflow and `FailFast` as ended unexpectedly with the runtime's message, standard error | Passed | Passed | Not run |
-| Standard input at end of input, said so; `ReadKey` explained | Passed | Passed | Not run |
+| Standard input at end of input with an empty Program input; `null`/-1 explained; `ReadKey` explained (Stage 8C wording) | Passed | Passed | Not run |
 | `Thread.Sleep` waits (5 × 150 ms); `Sleep(5000)` is a timeout | Passed | Passed | Not run |
 | Stop while running; stale output after edits; language change cancels and clears | Passed | Passed | Not run |
 | Output is plain text | Passed | Passed | Not run |
@@ -732,7 +732,7 @@ Full-suite results and the sustainable test configuration: see
   its policy and the frame's limits.
 - Verified in **Chromium 153 and Firefox 157 on Linux** only; WebKit, Safari,
   phones and tablets are deferred and not verified.
-- No typed input, threads, network, named cultures or `Console.ReadKey`; no
+- No interactive input, threads, network, named cultures or `Console.ReadKey`; no
   line numbers in runtime errors (the runtime reports none without debug
   symbols, and Roslyn's symbol writer can't run in this single-threaded
   runtime); no step-by-step tracing.
@@ -882,3 +882,67 @@ Sequence through the real interface; values after each step settled for
 | Exit and fatal ends not told apart | `Environment.Exit` distinguished through `ProcessExit`; fatal ends neutral |
 | Debug symbols for line numbers | Not emitted (Roslyn's symbol writer blocks in this runtime; no line numbers either way) |
 | — | A compiled program over 8 MB is reported "too large" and not run |
+
+## Stage 8C: pre-supplied input
+
+Python and C# read a **Program input** box, typed before Run, as their
+standard input (19 October 2026). The interface, text rules, per-language
+behaviour, contract and native comparison are specified in
+[RUN-INPUT.md](RUN-INPUT.md); this section records what changed in the
+runners and how it was verified.
+
+### Runner changes
+
+- **Python:** the worker serves file descriptor 0 from the input
+  (`pyodide.setStdin({ isatty: false, read })`), so CPython's own `input()`
+  and `sys.stdin` are used unchanged. The Stage 7D replacement `input()` and
+  `sys.stdin`, and the `input-unsupported` status, are removed; at end of
+  input `input()` raises `EOFError`, reported as an ordinary runtime error.
+- **C#:** `Runner.Run(image, input)` installs a reader over the text with
+  `Console.SetIn` (previously `TextReader.Null`). Only the runner assembly was
+  rebuilt; `scripts/vendor-dotnet.mjs --check` reproduced every file
+  byte-for-byte (manifest SHA-256 `5f8e686a…`, 39,975,991 bytes to download).
+- **Contract:** `{ type: "run", runId, source, input }` on the existing
+  private ports. The application, the runner and each sandbox frame check the
+  input (string, well formed, at most 65,536 UTF-8 bytes); a refusal is the
+  status `input-refused` and nothing runs. Time, memory and output limits,
+  Stop and the fresh worker per run are unchanged.
+- **JavaScript** is unchanged and has no input; **C++** still doesn't run.
+
+### Verification
+
+| Check | Chromium 153 | Firefox 157 | WebKit |
+|---|---|---|---|
+| 13 Python and 12 C# input programs print exactly what native CPython 3.14.4 and .NET 10.0.13 print, with the same ending exception (also checked natively in the unit suite) | Passed | Passed | Not run |
+| Box shown for Python and C# only; JavaScript has no `input`, `prompt`, `process` or `readline` and runs as before; C++ Run unavailable | Passed | Passed | Not run |
+| Prompts in the output, input not echoed, "Program input: …" summary; conversion errors are the program's own; input kept across runs | Passed | Passed | Not run |
+| Input edited during a run affects only the next run; stale marks for input, code and both; changing it back clears the mark | Passed | Passed | Not run |
+| Cleared on language change, accepted example and confirmed Clear; kept when the replacement or Clear is cancelled; Clear input | Passed | Passed | Not run |
+| 65,536 bytes accepted (ASCII, `é`, emoji); 65,537 refused with a message and "Not run.", nothing cut off | Passed | Passed | Not run |
+| Oversized input refused by the runner before sending, and by each sandbox frame itself (runner limit raised in the test); broken and non-text input refused; next run fine, no violations | Passed | Passed | Not run |
+| Not in localStorage, sessionStorage, the address or Download; no request carries it; reload restores the draft but not the input | Passed | Passed | Not run |
+| Reading after end of input forever is a timeout; Stop during a run; every later run reads its input from the start (Python and C#) | Passed | Passed | Not run |
+| Empty input: Python `EOFError` explained and catchable; C# `null`/-1 and the end-of-input hint; `Console.ReadKey` explained | Passed | Passed | Not run |
+
+**Full suite** (documented configuration: 2 workers, runtime specs one file
+at a time per engine): **369 tests, 369 passed, 0 failed, 0 skipped, 0 not
+run**, in 12.0 minutes (185 `chromium`, 92 `chromium-run`, 92 `firefox`;
+`Tests/e2e/program-input.spec.mjs` adds 10 per engine). Lowest available
+memory during the run: 2.9 GiB. Unit suite: 519 passed with a .NET 10 SDK;
+without one, 499 passed and 20 skipped (the native C# lesson and input
+checks). Native suite passed.
+
+Two earlier full runs are recorded for completeness. The first had 262 tests
+that couldn't start Chromium (the test command lost `CHROMIUM_PATH`; Firefox's
+92 passed). The second had 2 failures in `data.spec.mjs` and
+`sources.spec.mjs`: `getByRole("button", { name: "Clear" })` also matched
+the new **Clear input** button. Those lookups now use `exact: true`; the
+buttons' accessible names are distinct.
+
+Separately, during development the existing C# `Thread.Sleep` test failed
+once in Firefox: its `Stopwatch` measured 150 ms, but the `DateTime.UtcNow`
+difference fell just under the 149 ms the test requires (probably Firefox's
+reduced timer precision for the clock `DateTime` reads; not investigated
+further). It passed in the full run and 5 of 5 repeats.
+The test is unchanged; it is recorded as a known timing sensitivity, not a
+defect in `Thread.Sleep`.

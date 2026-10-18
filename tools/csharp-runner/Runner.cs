@@ -133,16 +133,36 @@ public static partial class Runner
         }
     }
 
-    // Runs a compiled program once. Standard input is at end of input from
-    // the start (Run doesn't take typed input yet), so Console.ReadLine
-    // returns null. Returns JSON: { status: "returned" | "exception",
-    // exitCode, exception: { type, message, frames } }.
+    // Standard input: the program input given before the run, read as text
+    // (Stage 8C). It behaves like a StringReader over that text, which is
+    // what Console.In is when input is redirected from a file: ReadLine ends
+    // a line at "\n", "\r" or "\r\n" and returns null at end of input,
+    // Read returns each character (line breaks included) and -1 at end of
+    // input. It also notes whether a read found end of input, which the
+    // Output panel uses to explain a failure (a diagnostic only).
+    sealed class ProgramInput : TextReader
+    {
+        readonly StringReader reader;
+        public bool ReadPastEnd;
+        public ProgramInput(string text) { reader = new StringReader(text); }
+        public override int Peek() => reader.Peek();
+        public override int Read() { var c = reader.Read(); if (c < 0) ReadPastEnd = true; return c; }
+        public override int Read(char[] buffer, int index, int count) { var n = reader.Read(buffer, index, count); if (n == 0 && count > 0) ReadPastEnd = true; return n; }
+        public override int Read(Span<char> buffer) { var n = reader.Read(buffer); if (n == 0 && buffer.Length > 0) ReadPastEnd = true; return n; }
+        public override string ReadLine() { var line = reader.ReadLine(); if (line == null) ReadPastEnd = true; return line; }
+        public override string ReadToEnd() => reader.ReadToEnd();
+    }
+
+    // Runs a compiled program once, with input as its standard input.
+    // Returns JSON: { status: "returned" | "exception", exitCode,
+    // exception: { type, message, frames }, endOfInput }.
     [JSExport]
-    public static async Task<string> Run(byte[] image)
+    public static async Task<string> Run(byte[] image, string input)
     {
         Console.SetOut(new FrameWriter("stdout"));
         Console.SetError(new FrameWriter("stderr"));
-        Console.SetIn(TextReader.Null);
+        var stdin = new ProgramInput(input ?? "");
+        Console.SetIn(stdin);
         AppDomain.CurrentDomain.ProcessExit += (_, _) => Exiting(Environment.ExitCode);
         var exitCode = 0;
         try
@@ -167,7 +187,7 @@ public static partial class Runner
             }
             catch (Exception e)
             {
-                return Failure(e);
+                return Failure(e, stdin.ReadPastEnd);
             }
             if (returned is Task task)
             {
@@ -177,7 +197,7 @@ public static partial class Runner
                 }
                 catch (Exception e)
                 {
-                    return Failure(e);
+                    return Failure(e, stdin.ReadPastEnd);
                 }
                 if (task.GetType().GetProperty("Result") is PropertyInfo p && p.PropertyType == typeof(int)) returned = p.GetValue(task);
             }
@@ -188,10 +208,10 @@ public static partial class Runner
             Console.Out.Flush();
             Console.Error.Flush();
         }
-        return JsonSerializer.Serialize(new Dictionary<string, object> { ["status"] = "returned", ["exitCode"] = exitCode });
+        return JsonSerializer.Serialize(new Dictionary<string, object> { ["status"] = "returned", ["exitCode"] = exitCode, ["endOfInput"] = stdin.ReadPastEnd });
     }
 
-    static string Failure(Exception e)
+    static string Failure(Exception e, bool endOfInput)
     {
         Console.Out.Flush();
         Console.Error.Flush();
@@ -214,6 +234,7 @@ public static partial class Runner
                 ["message"] = Truncate(e.Message ?? "", MaxMessageChars),
                 ["frames"] = frames,
             },
+            ["endOfInput"] = endOfInput,
         });
     }
 

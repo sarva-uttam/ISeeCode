@@ -16,6 +16,7 @@
 
 import { PYODIDE_RUNTIME, PYTHON_RUN_LIMITS, PYTHON_RUN_STATUSES } from "./runtimeManifest.js";
 import { buildPythonSandboxDocument } from "./pythonSandboxFrame.js";
+import { checkProgramInput, refusedInput } from "./programInput.js";
 
 const STREAMS = new Set(["stdout", "stderr"]);
 const STATUSES = new Set(PYTHON_RUN_STATUSES);
@@ -286,11 +287,14 @@ export function createPythonRunner({
     else setLifecycle("unloaded");
   }
 
-  function run(source, { onState = () => {}, onOutput = () => {} } = {}) {
+  // input: the program's standard input, given before it runs (Stage 8C).
+  function run(source, { input = "", onState = () => {}, onOutput = () => {} } = {}) {
     if (active) return Promise.reject(new Error("a program is already running"));
     if (typeof source !== "string" || source.length > limits.sourceChars) {
       return Promise.resolve({ status: "load-failure", failure: { category: "host", message: "the program is too long to run here" }, output: [], runtime, limits });
     }
+    const inputCheck = checkProgramInput(input, limits.inputBytes);
+    if (!inputCheck.ok) return Promise.resolve({ ...refusedInput(inputCheck, limits.inputBytes), output: [], runtime, limits });
     const runId = randomToken();
     const output = [];
     let outputBytes = 0;
@@ -377,7 +381,7 @@ export function createPythonRunner({
           box.listeners.add(listener);
           // Covers waiting for a fresh worker being prepared before "started".
           watchdog = setTimeout(() => finish({ status: "timeout", failure: { category: "limit", message: "the sandbox stopped responding" } }, { killSandbox: true }), limits.startTimeoutMs + limits.parentGraceMs);
-          box.port.postMessage({ type: "run", runId, source });
+          box.port.postMessage({ type: "run", runId, source, input });
           sent = true;
         },
         (error) => {

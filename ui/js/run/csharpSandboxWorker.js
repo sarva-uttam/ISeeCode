@@ -5,7 +5,8 @@
 // assembly (tools/csharp-runner), in one of two roles:
 //   - "compiler": Roslyn compiles learner source text and returns the
 //     compiled program (no learner code runs here);
-//   - "program": loads one compiled program and runs it, once.
+//   - "program": loads one compiled program and runs it, once, with the
+//     program input given before the run as its standard input.
 // Every runtime file was fetched and checked by the application and handed
 // over by the frame; the loader is answered from memory, so nothing is
 // fetched. The worker is not trusted by the frame once a program runs in it.
@@ -93,10 +94,11 @@ export function csharpWorkerMain() {
           } catch (error) {
             post({ type: "compiled", seq: m.seq, error: errorText(error), log: runtimeLog.slice(0, 10) });
           }
-        } else if (d.role === "program" && m.type === "run" && currentSeq === null) {
+        } else if (d.role === "program" && m.type === "run" && typeof m.input === "string" && currentSeq === null) {
           currentSeq = m.seq;
           try {
-            const json = await runner.Run(new Uint8Array(m.image));
+            // m.input is the program's standard input (Stage 8C).
+            const json = await runner.Run(new Uint8Array(m.image), m.input);
             flush();
             post({ type: "finished", seq: m.seq, json });
           } catch (error) {

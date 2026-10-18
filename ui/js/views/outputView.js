@@ -18,7 +18,6 @@ function describePythonResult(result) {
     case "succeeded": return result.output.length ? "Finished." : "Finished. The program printed nothing.";
     case "syntax": return `${f.name || "SyntaxError"}${at}: ${f.message}. Nothing was run.`;
     case "runtime": return f.message ? `${f.name || "Error"}${at}: ${f.message}` : `${f.name || "Error"}${at}.`;
-    case "input-unsupported": return `Stopped${at}: this program asks for typed input (input()), which Run can't provide yet. Nothing was typed in for it, so it stopped there.`;
     case "timeout": return f.message === "the sandbox stopped responding"
       ? "Stopped: Python stopped responding, so it is being replaced. Press Run to try again."
       : `Stopped: the program ran for more than ${result.limits.deadlineMs / 1000} seconds. Check for a loop that never ends.`;
@@ -29,6 +28,7 @@ function describePythonResult(result) {
     case "output-limit": return `Stopped: the program printed more than ${result.limits.outputBytes / 1024} KB. The output below is cut off there.`;
     case "cancelled": return "Stopped by you.";
     case "sandbox-violation": return "Stopped: the program tried to get around Run's sandbox, so it was stopped.";
+    case "input-refused": return `Not run: ${f.message}.`;
     case "load-failure": return `Couldn't start the Python runtime: ${f.message}. Nothing was run. Press Run to try again.`;
     default: return "The runner stopped unexpectedly. Press Run to try again.";
   }
@@ -40,8 +40,10 @@ function pythonHints(result, source) {
   if (f.name === "ModuleNotFoundError" || f.name === "ImportError") {
     hints.push("Run includes Python's standard library only. Packages such as requests or numpy can't be installed, and modules that need the network, threads or the browser don't work here.");
   }
-  if (result.status === "input-unsupported") {
-    hints.push('To try the rest of the program, replace input() with a fixed value for now, for example name = "Ana".');
+  // input() found end of input: the program asked for more lines than the
+  // program input has (Python raises EOFError; ISeeCode doesn't invent one).
+  if (result.status === "runtime" && f.name === "EOFError") {
+    hints.push("The program asked for more input than the Program input box holds. input() reads one line each time; when the text has ended, it raises EOFError. Add a line for each input() call, then run again.");
   }
   if (result.status === "runtime" && f.name === "OSError" && /\b(socket|urllib|http|requests)\b/.test(source)) {
     hints.push("Run has no network access.");
@@ -87,6 +89,7 @@ function describeCSharpResult(result) {
     case "output-limit": return `Stopped: the program printed more than ${l.outputBytes / 1024} KB. The output below is cut off there.`;
     case "cancelled": return "Stopped by you.";
     case "sandbox-violation": return "Stopped: the program tried to get around Run's sandbox, so it was stopped.";
+    case "input-refused": return `Not run: ${f.message}.`;
     case "load-failure": return `Couldn't start C#: ${f.message}. Nothing was run. Press Run to try again.`;
     default: return "The runner stopped unexpectedly. Press Run to try again.";
   }
@@ -131,14 +134,19 @@ function csharpHints(result, source) {
     if (d.id === "CS8803") add("Top-level statements must come before any class or other type declarations in the file.");
   }
   const f = result.failure || {};
-  if (result.status === "exception" && f.name === "System.PlatformNotSupportedException") {
+  if (result.status === "exception" && f.name === "System.PlatformNotSupportedException" && !/Console\s*\.\s*ReadKey\b/.test(source)) {
     add("That feature isn't available in the browser version of .NET that Run uses (for example starting a thread, or Console.ReadKey).");
   }
   if (result.status === "exception" && /System\.(Globalization\.)?CultureNotFoundException/.test(f.name || "")) {
     add("Run uses the invariant culture only; named cultures such as \"fr-FR\" aren't included.");
   }
-  if (/Console\s*\.\s*(ReadLine|Read|In\b)/.test(source) && result.status !== "compile-error") {
-    add("Run doesn't take typed input yet. Standard input is empty, so Console.ReadLine() returns null (end of input) and Console.Read() returns -1. Nothing is typed in for the program.");
+  // A read found end of input before the exception: usually the program
+  // used a missing line (Console.ReadLine() returned null).
+  if (result.status === "exception" && result.endOfInput) {
+    add("The program read past the end of its input: after the last line of the Program input box, Console.ReadLine() returns null and Console.Read() returns -1. Add the lines the program needs, or check for null before using a line.");
+  }
+  if (result.status === "exception" && f.name === "System.PlatformNotSupportedException" && /Console\s*\.\s*ReadKey\b/.test(source)) {
+    add("Console.ReadKey() waits for a key press, which Run can't provide: input is given before the program runs. Use Console.ReadLine() to read a line of the Program input instead.");
   }
   if (result.status === "ended") {
     const report = runtimeReport(f);
@@ -155,6 +163,19 @@ function csharpDiagnosticList(list) {
     `${d.severity === "error" ? "error" : "warning"} `,
     h("code", { text: d.id }),
     `: ${d.message}`)));
+}
+
+// What the program was given as input (Stage 8C). The output shows only what
+// the program printed, so the input isn't repeated there.
+export function describeInput(input) {
+  if (input == null) return null;
+  if (input === "") return "Program input: none. A program that reads input finds end of input at once.";
+  const lines = input.split("\n");
+  const unterminated = !input.endsWith("\n");
+  if (!unterminated) lines.pop();
+  const bytes = new TextEncoder().encode(input).length;
+  const count = `${lines.length} ${lines.length === 1 ? "line" : "lines"}`;
+  return `Program input: ${count} (${bytes} ${bytes === 1 ? "byte" : "bytes"})${unterminated ? ", with no line break at the end" : ""}, given before the run. The output shows only what the program printed, not the input.`;
 }
 
 export function describeResult(result) {
@@ -221,10 +242,18 @@ export function createOutputView({ root }) {
       );
     },
 
+    // Run was pressed but the program wasn't started (its input can't be
+    // given to it in full).
+    notRun(message) {
+      reset(
+        h("p", { class: "run-status is-problem", id: "runStatus", role: "status", "data-state": "not-run" }, h("strong", { text: "Not run. " }), message)
+      );
+    },
+
     start({ runtimeId = "quickjs" } = {}) {
       current = runtimeId;
       const nextStatus = h("p", { class: "run-status", id: "runStatus", role: "status", "data-state": "starting", text: "Starting…" });
-      const nextStale = h("p", { class: "run-stale", hidden: true, text: "The code has changed since this run. Run again to see the output for the current code." });
+      const nextStale = h("p", { class: "run-stale", hidden: true });
       const nextPre = h("pre", { class: "run-output", id: "runOutput", tabindex: "0", "aria-label": "Program output" });
       reset(nextStatus, nextStale, nextPre);
       status = nextStatus;
@@ -286,7 +315,7 @@ export function createOutputView({ root }) {
       else pre.append(h("span", { class: `run-${stream}`, dataset: { stream }, text }));
     },
 
-    finish(result, { stale: isStale = false, source = "" } = {}) {
+    finish(result, { stale: isStale = false, source = "", input = null } = {}) {
       if (!status) return;
       status.dataset.state = result.status;
       status.textContent = describeResult(result);
@@ -311,6 +340,8 @@ export function createOutputView({ root }) {
           : h("p", { class: "muted small run-legend" }, "Lines from ", h("code", { text: "console.error" }), " and ", h("code", { text: "console.warn" }), " are shown in italics."));
       }
       for (const hint of resultHints(result, source)) root.append(h("p", { class: "run-hint", text: hint }));
+      const given = result.status === "input-refused" ? null : describeInput(input);
+      if (given) root.append(h("p", { class: "muted small run-input", text: given }));
       const timing = [result.loadMs != null ? `runtime loaded in ${result.loadMs} ms` : null, result.compileMs != null ? `compiled in ${result.compileMs} ms` : null, result.durationMs != null ? `ran for ${result.durationMs} ms` : null].filter(Boolean).join(" · ");
       if (isCSharp(result)) {
         const programMb = Math.round((result.limits.programMaxPages * 65536) / (1024 * 1024));
@@ -327,8 +358,16 @@ export function createOutputView({ root }) {
       this.markStale(isStale);
     },
 
+    // isStale: true (the code changed) or { code, input }: what changed.
     markStale(isStale) {
-      if (stale) stale.hidden = !isStale;
+      if (!stale) return;
+      const { code, input } = typeof isStale === "object" && isStale ? isStale : { code: Boolean(isStale), input: false };
+      stale.hidden = !(code || input);
+      stale.textContent = code && input
+        ? "The code and the program input have changed since this run. Run again to see the output for them."
+        : input
+          ? "The program input has changed since this run. Run again to see the output for the current input."
+          : "The code has changed since this run. Run again to see the output for the current code.";
     },
   };
 }

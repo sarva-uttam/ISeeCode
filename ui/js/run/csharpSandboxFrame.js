@@ -264,10 +264,21 @@ export function csharpFrameMain(config, readWasmMemoryLimits, setWasmMemoryMaxim
     }
   }
 
-  function run({ runId, source }) {
+  // The program's standard input (Stage 8C) is checked here too, whatever
+  // the application checked: text, well formed, at most inputBytes of UTF-8.
+  const inputProblem = (input) => {
+    if (typeof input !== "string") return "the program input is not text";
+    if (typeof input.isWellFormed === "function" && !input.isWellFormed()) return "the program input contains a broken character";
+    if (input.length > LIMITS.inputBytes || encoder.encode(input).length > LIMITS.inputBytes) return "the program input is too large";
+    return null;
+  };
+
+  function run({ runId, source, input }) {
     if (!files || current || typeof runId !== "string" || !RUN_ID.test(runId) || typeof source !== "string" || source.length > LIMITS.sourceChars) return;
+    const refused = inputProblem(input);
+    if (refused) return reply({ type: "result", runId, phase: null, timings: {}, warnings: [], counts: null, status: "input-refused", failure: { category: "input", message: refused } });
     seq += 1;
-    current = { runId, seq, phase: "compile", outputBytes: 0, startedAt: performance.now(), timer: 0, timings: {}, warnings: [], exiting: null };
+    current = { runId, seq, input, phase: "compile", outputBytes: 0, startedAt: performance.now(), timer: 0, timings: {}, warnings: [], exiting: null };
     const mine = current;
     const own = () => current === mine;
     const waiting = !(compiler && compiler.ready.settled && compiler.ready.ok);
@@ -328,7 +339,7 @@ export function csharpFrameMain(config, readWasmMemoryLimits, setWasmMemoryMaxim
         mine.timer = setTimeout(() => finish({ status: "timeout", failure: { category: "limit", phase: "run", message: "the program ran too long" } }), LIMITS.runDeadlineMs);
         p.handler = (msg) => fromProgram(p, msg);
         mine.sentToProgram = true;
-        p.port.postMessage({ type: "run", seq: mine.seq, image: m.image }, [m.image]);
+        p.port.postMessage({ type: "run", seq: mine.seq, image: m.image, input: mine.input }, [m.image]);
       },
       (error) => {
         if (current === mine) finish({ status: "load-failure", failure: { category: "host", message: errorText(error) } });
@@ -396,7 +407,10 @@ export function csharpFrameMain(config, readWasmMemoryLimits, setWasmMemoryMaxim
     } catch {
       return violation(box, "the program's result was malformed");
     }
-    if (r.status === "returned" && Number.isInteger(r.exitCode)) return finish({ status: r.exitCode === 0 ? "succeeded" : "exit-code", exitCode: r.exitCode });
+    // endOfInput: a read found end of input (reported by the worker, so a
+    // diagnostic for the explanation only).
+    const endOfInput = r.endOfInput === true;
+    if (r.status === "returned" && Number.isInteger(r.exitCode)) return finish({ status: r.exitCode === 0 ? "succeeded" : "exit-code", exitCode: r.exitCode, endOfInput });
     if (r.status === "exception" && r.exception && typeof r.exception === "object") {
       const e = r.exception;
       return finish({
@@ -407,6 +421,7 @@ export function csharpFrameMain(config, readWasmMemoryLimits, setWasmMemoryMaxim
           message: typeof e.message === "string" ? e.message.slice(0, 500) : "",
           frames: Array.isArray(e.frames) ? e.frames.filter((f) => typeof f === "string").slice(0, 20).map((f) => f.slice(0, 300)) : [],
         },
+        endOfInput,
       });
     }
     return violation(box, "the program's result was malformed");

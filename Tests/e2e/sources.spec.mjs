@@ -87,7 +87,7 @@ test.describe("source pipeline", () => {
 
     await page.getByRole("button", { name: "Back to editor" }).first().click();
     page.once("dialog", (d) => d.accept());
-    await page.getByRole("button", { name: "Clear" }).click();
+    await page.getByRole("button", { name: "Clear", exact: true }).click();
     await selectLanguage(page, "Python");
 
     await page.getByRole("button", { name: "Profile" }).click();
@@ -114,7 +114,7 @@ test.describe("source pipeline", () => {
     await typeCode(page, "int a = 1;");
     await page.getByRole("button", { name: "Explain", exact: true }).click();
     page.once("dialog", (d) => d.accept());
-    await page.getByRole("button", { name: "Clear" }).click();
+    await page.getByRole("button", { name: "Clear", exact: true }).click();
     await page.waitForTimeout(700);
     expect(await draftOf(page)).toBeNull();
     await expect(page.locator("#detailView")).toBeHidden();

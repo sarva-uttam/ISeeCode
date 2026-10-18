@@ -59,6 +59,8 @@ export const PYODIDE_RUNTIME = {
   label: "Pyodide",
   version: "Pyodide 314.0.7",
   python: "CPython 3.14.2",
+  // Takes program input (standard input) given before the run (Stage 8C).
+  stdin: true,
   // Total download on the first Python run, in bytes (shown to learners).
   downloadBytes: 1615343 + 9598218 + 2545637,
   files: {
@@ -89,6 +91,8 @@ export const PYODIDE_RUNTIME = {
 // - outputBytes: combined stdout and stderr, in UTF-8 bytes.
 // - chunkChars: largest output message; flushMs: how often output is sent
 //   while a program runs.
+// - inputBytes: largest program input (standard input given before the run),
+//   in UTF-8 bytes; checked by the application and again by the frame.
 export const PYTHON_RUN_LIMITS = {
   deadlineMs: 2000,
   parentGraceMs: 3000,
@@ -99,9 +103,10 @@ export const PYTHON_RUN_LIMITS = {
   sourceChars: 100000,
   chunkChars: 16384,
   flushMs: 50,
+  inputBytes: 64 * 1024,
 };
 
-export const PYTHON_RUN_STATUSES = ["succeeded", "syntax", "runtime", "input-unsupported", "timeout", "memory", "stack", "output-limit", "cancelled", "sandbox-violation", "load-failure", "internal-error"];
+export const PYTHON_RUN_STATUSES = ["succeeded", "syntax", "runtime", "timeout", "memory", "stack", "output-limit", "cancelled", "sandbox-violation", "input-refused", "load-failure", "internal-error"];
 
 // --- C# (Stage 8B) -------------------------------------------------------------
 // The vendored C# runtime: the .NET 10.0.13 browser runtime (Mono compiled to
@@ -117,10 +122,12 @@ export const DOTNET_RUNTIME = {
   version: ".NET 10.0.13",
   compiler: "Roslyn 5.9.0",
   language: "C# 14",
-  manifest: { path: "ui/vendor/dotnet/manifest.json", sha256: "4269f03d213e21db403cb88cd54fba834d00cb24fd7f93620d42bd2b63598713", bytes: 61647 },
+  // Takes program input (standard input) given before the run (Stage 8C).
+  stdin: true,
+  manifest: { path: "ui/vendor/dotnet/manifest.json", sha256: "5f8e686a2984ac423fcbe647afd69c3914da7f42c1ceb6c4089b8a6850c1df6a", bytes: 61647 },
   // Total download on the first C# run, in bytes, before any compression
   // the server applies (shown to learners before it starts).
-  downloadBytes: 39913320 + 61647,
+  downloadBytes: 39914344 + 61647,
   // The memory limits declared by the vendored (unmodified) runtime binary,
   // checked by the sandbox frame before it writes each worker's own maximum.
   native: { minPages: 512, maxPages: 32768 },
@@ -143,6 +150,8 @@ export const DOTNET_RUNTIME = {
 // - chunkChars: largest output message; resultChars: largest compile or run
 //   reply; diagnostics: most compiler messages kept; imageBytes: largest
 //   compiled program accepted.
+// - inputBytes: largest program input (standard input given before the run),
+//   in UTF-8 bytes; checked by the application and again by the frame.
 export const CSHARP_RUN_LIMITS = {
   compileDeadlineMs: 20000,
   runDeadlineMs: 2000,
@@ -157,6 +166,7 @@ export const CSHARP_RUN_LIMITS = {
   resultChars: 256 * 1024,
   diagnostics: 50,
   imageBytes: 8 * 1024 * 1024,
+  inputBytes: 64 * 1024,
 };
 
-export const CSHARP_RUN_STATUSES = ["succeeded", "exit-code", "compile-error", "exception", "exited", "ended", "timeout", "compiler-failure", "too-large", "output-limit", "cancelled", "sandbox-violation", "load-failure", "internal-error"];
+export const CSHARP_RUN_STATUSES = ["succeeded", "exit-code", "compile-error", "exception", "exited", "ended", "timeout", "compiler-failure", "too-large", "output-limit", "cancelled", "sandbox-violation", "input-refused", "load-failure", "internal-error"];

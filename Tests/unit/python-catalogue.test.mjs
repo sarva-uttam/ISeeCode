@@ -146,7 +146,7 @@ test("input returns text; ISeeCode doesn't take input; print describes values", 
   const a = py('name = input("Name? ")\nage = int(input())\nprint(None, True, 2.50)');
   assert.equal(plain(a.results[0].quick), 'When the program runs, shows "Name? ", reads a line the user types and stores it as text (a str) in name.');
   assert.ok(a.results[0].details.some((d) => /returns the typed line as text \(a str\), without the final newline/.test(plain(d))));
-  assert.ok(a.results[0].details.some((d) => /no place to type input here/.test(plain(d))));
+  assert.ok(a.results[0].details.some((d) => /type the line into Program input first/.test(plain(d))));
   assert.match(plain(a.results[1].quick), /converts it to a whole number \(int\)/);
   assert.equal(plain(a.results[2].quick), "Prints the value None, the value True and the number 2.50 separated by spaces, then starts a new line.");
 });

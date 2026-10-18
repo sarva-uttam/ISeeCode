@@ -198,20 +198,22 @@ test.describe("Run C#", () => {
     expect(stderr.output).toBe("to stderr\nto stdout\n");
   });
 
-  test("input is at end of input, said so, and nothing is invented", async ({ page }) => {
+  test("with no Program input, reads are at end of input, the failure is explained, and nothing is invented", async ({ page }) => {
     await freshPage(page);
     await selectLanguage(page, "C#");
     const read = await run(page, 'using System;\nstring line = Console.ReadLine();\nConsole.WriteLine(line == null ? "null" : "got " + line);\nConsole.WriteLine(Console.Read());\nConsole.WriteLine(Console.In.ReadToEnd().Length);\n');
     expect(read.state).toBe("succeeded");
     expect(read.output).toBe("null\n-1\n0\n");
-    expect(read.hints.join(" ")).toContain("Run doesn't take typed input yet");
+    expect(read.hints).toEqual([]);
+    await expect(page.locator(".run-input")).toHaveText("Program input: none. A program that reads input finds end of input at once.");
     const parse = await run(page, "using System;\nint age = int.Parse(Console.ReadLine());\n");
     expect(parse.state).toBe("exception");
     expect(parse.status).toContain("System.ArgumentNullException");
+    expect(parse.hints.join(" ")).toContain("The program read past the end of its input");
     const key = await run(page, "using System;\nConsole.ReadKey();\n");
     expect(key.state).toBe("exception");
     expect(key.status).toContain("System.PlatformNotSupportedException");
-    expect(key.hints.join(" ")).toContain("isn't available in the browser version of .NET");
+    expect(key.hints.join(" ")).toContain("Console.ReadKey() waits for a key press, which Run can't provide");
   });
 
   test("Thread.Sleep waits for the time asked, and counts towards the time limit", async ({ page }) => {

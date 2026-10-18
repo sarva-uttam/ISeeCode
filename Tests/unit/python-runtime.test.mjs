@@ -112,9 +112,15 @@ test("the Python sandbox document: the same strict policy, no eval, one script, 
 });
 
 test("the Python driver handles input, exit and errors without inventing values", () => {
-  assert.match(PYTHON_DRIVER, /class _InputNotSupported\(BaseException\)/);
-  assert.match(PYTHON_DRIVER, /builtins\.input = _input/);
+  // Stage 8C: Python's own input() and sys.stdin, reading file descriptor 0,
+  // which the worker serves from the program input; nothing replaces them.
+  assert.doesNotMatch(PYTHON_DRIVER, /_InputNotSupported|builtins\.input\s*=|_NoInput/);
+  assert.match(PYTHON_DRIVER, /_streams = \(sys\.stdout, sys\.stderr, sys\.stdin\)/);
   assert.doesNotMatch(PYTHON_DRIVER, /return ""|return None\s*$/m);
+  const worker = pythonWorkerMain.toString();
+  assert.match(worker, /setStdin\(\{\s*isatty: false,/);
+  assert.match(worker, /typeof m\.input !== "string"/);
+  assert.doesNotMatch(worker, /stdin: \(\) =>/);
 });
 
 test("Stage 7D.1: independence comes from a fresh interpreter per run, not from undoing changes", () => {
@@ -144,6 +150,8 @@ test("Python results are shape-checked; each status has its own wording", () => 
   assert.equal(new Set(texts).size, PYTHON_RUN_STATUSES.length);
   assert.equal(describeResult({ ...base, status: "memory" }), "Stopped: the program used more memory than Run allows (64 MB for the Python engine).");
   assert.equal(describeResult({ ...base, status: "runtime", failure: { name: "NameError", message: "name 'x' is not defined", location: { line: 2 } } }), "NameError on line 2: name 'x' is not defined");
-  assert.match(describeResult({ ...base, status: "input-unsupported", failure: { location: { line: 1 } } }), /^Stopped on line 1: this program asks for typed input \(input\(\)\)/);
+  assert.ok(!PYTHON_RUN_STATUSES.includes("input-unsupported"));
+  assert.equal(describeResult({ ...base, status: "input-refused", failure: { message: "the program input is larger than 64 KiB (65536 bytes)" } }), "Not run: the program input is larger than 64 KiB (65536 bytes).");
+  assert.match(resultHints({ ...base, status: "runtime", failure: { name: "EOFError", message: "EOF when reading a line" } })[0], /more input than the Program input box holds/);
   assert.match(resultHints({ ...base, status: "runtime", failure: { name: "ModuleNotFoundError", message: "No module named 'numpy'" } })[0], /standard library only/);
 });

@@ -8,12 +8,12 @@ file whose size or SHA-256 doesn't match `manifest.json`, and refuses a
 
 | Path | What it is |
 |---|---|
-| `framework/` | The published output of `tools/csharp-runner` (179 files, 33,867,432 bytes), **copied unchanged**: the .NET 10.0.13 browser runtime (`dotnet.js`, `dotnet.native.*.js`, `dotnet.runtime.*.js`, `dotnet.native.*.wasm`), every .NET framework assembly (untrimmed, in .NET's WebAssembly-wrapped "webcil" format), Roslyn (`Microsoft.CodeAnalysis*.wasm`) and the ISeeCode runner assembly (`ISeeCode.CSharpRunner.*.wasm`, from `tools/csharp-runner/Runner.cs`) |
+| `framework/` | The published output of `tools/csharp-runner` (179 files, 33,868,456 bytes), **copied unchanged**: the .NET 10.0.13 browser runtime (`dotnet.js`, `dotnet.native.*.js`, `dotnet.runtime.*.js`, `dotnet.native.*.wasm`), every .NET framework assembly (untrimmed, in .NET's WebAssembly-wrapped "webcil" format), Roslyn (`Microsoft.CodeAnalysis*.wasm`) and the ISeeCode runner assembly (`ISeeCode.CSharpRunner.*.wasm`, from `tools/csharp-runner/Runner.cs`) |
 | `references.bin` | The 167 .NET 10 reference assemblies from `Microsoft.NETCore.App.Ref` 10.0.13 (what a .NET 10 console project compiles against), concatenated unchanged; the offsets are in `manifest.json` (6,045,888 bytes) |
 | `manifest.json` | Every file's path, size and SHA-256, the reference index and the package hashes |
 | `licenses/` | Licence and notice files, copied unchanged (see below) |
 
-Total download: 39,974,967 bytes including the manifest (about 40 MB). If a
+Total download: 39,975,991 bytes including the manifest (about 40 MB). If a
 server compressed everything with gzip it would be about 14.7 MB (computed
 with gzip level 6 on these files, not measured from a server); GitHub Pages
 was measured in Stage 7F compressing `.wasm` files with gzip, but how it
@@ -27,6 +27,12 @@ names start with an underscore. Checked locally on 18 October 2026 with the
 `github-pages` gem 232 (Jekyll 3.10.0, the version `actions/jekyll-build-pages@v1`
 uses): every file under `ui/vendor/dotnet/` came through byte-for-byte, and a
 test folder named `_framework` was dropped.
+
+Stage 8C (19 October 2026) rebuilt only the ISeeCode runner assembly (the
+program now reads the program input as standard input): its file
+(`ISeeCode.CSharpRunner.*.wasm`, now 22,293 bytes), the file list inside
+`dotnet.js` and `manifest.json` changed; every .NET and Roslyn file is
+byte-for-byte the same as in Stage 8B.
 
 ## Versions and support status (checked 18 October 2026)
 

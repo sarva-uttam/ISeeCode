@@ -11,38 +11,21 @@
 //
 // Once Python runs, everything here is untrusted (Pyodide's bridge reaches
 // this realm); the frame enforces the limits. The work done here is for
-// correct behaviour: exact output, structured errors, a clear message for
-// input() and output batching. Each worker runs one program only: the frame
+// correct behaviour: exact output, structured errors, the program input as
+// standard input and output batching. Each worker runs one program only: the frame
 // replaces it after every run, so no run sees another's interpreter.
 
 // The Python side of the run. It runs once, at load, in a private namespace.
 export const PYTHON_DRIVER = String.raw`
-import builtins, io, json, linecache, sys, traceback
+import builtins, json, linecache, sys, traceback
 
 _FILE = "main.py"
 
-class _InputNotSupported(BaseException):
-    pass
-
-def _input(prompt=""):
-    if prompt != "":
-        sys.stdout.write(str(prompt))
-        sys.stdout.flush()
-    raise _InputNotSupported()
-
-class _NoInput(io.TextIOBase):
-    # Run can't provide typed input yet: reading stops the program with a
-    # clear message instead of returning an invented value.
-    def readable(self):
-        return True
-    def read(self, size=-1):
-        raise _InputNotSupported()
-    def readline(self, size=-1):
-        raise _InputNotSupported()
-    def readlines(self, hint=-1):
-        raise _InputNotSupported()
-
-_streams = (sys.stdout, sys.stderr, _NoInput())
+# Python's own standard streams. sys.stdin reads file descriptor 0, which the
+# worker serves from the program input given before the run (end of input
+# once it is used up), so input(), sys.stdin and os.read(0, …) behave as
+# with input redirected from a file.
+_streams = (sys.stdout, sys.stderr, sys.stdin)
 # Kept before learner code exists, so a program that replaces json.dumps
 # still gets its own result reported.
 _dumps = json.dumps
@@ -50,7 +33,6 @@ _dumps = json.dumps
 def _prepare():
     # Each interpreter runs exactly one program (the frame then replaces the
     # worker), so nothing is undone here: there is no earlier run to undo.
-    builtins.input = _input
     sys.stdout, sys.stderr, sys.stdin = _streams
     sys.argv[:] = [_FILE]
 
@@ -115,8 +97,6 @@ def _run(source):
     try:
         exec(code, scope)
         return _report("succeeded")
-    except _InputNotSupported as error:
-        return _report("input-unsupported", None, _learner_line(error.__traceback__))
     except SystemExit as error:
         if error.code is None or error.code == 0:
             return _report("succeeded")
@@ -166,7 +146,10 @@ export function pythonWorkerMain(LIMITS, lockContents, PythonDriver) {
     const now = performance.now.bind(performance);
     const Decoder = TextDecoder;
     let pyodide = null;
-    let inputRequested = false;
+    // The program input (UTF-8) and how much of it has been read. Before the
+    // program arrives there is none: a read is at end of input.
+    let stdin = new Uint8Array(0);
+    let stdinRead = 0;
     let out = null; // output state of the run in progress
     let used = false; // this interpreter has been given its one program
 
@@ -195,10 +178,6 @@ export function pythonWorkerMain(LIMITS, lockContents, PythonDriver) {
         lockFileContents: lockContents,
         stdLibURL: "https://pyodide.invalid/python_stdlib.zip",
         jsglobals: Object.freeze(Object.create(null)),
-        stdin: () => {
-          inputRequested = true;
-          throw new Error("input is not supported");
-        },
         stdout: () => {},
         stderr: () => {},
       });
@@ -222,6 +201,19 @@ export function pythonWorkerMain(LIMITS, lockContents, PythonDriver) {
           }
           if (out.pendingChars >= LIMITS.chunkChars || now() - out.lastFlush >= LIMITS.flushMs) flush();
           return buffer.length;
+        },
+      });
+      // Standard input is not a terminal: input() writes its prompt to
+      // standard output and reads a line from sys.stdin, as when input is
+      // redirected from a file. Reads copy from the program input; 0 bytes
+      // is end of input.
+      pyodide.setStdin({
+        isatty: false,
+        read(buffer) {
+          const n = Math.min(buffer.length, stdin.length - stdinRead);
+          buffer.set(stdin.subarray(stdinRead, stdinRead + n));
+          stdinRead += n;
+          return n;
         },
       });
       pyodide.setStdout(write("stdout"));
@@ -270,10 +262,11 @@ export function pythonWorkerMain(LIMITS, lockContents, PythonDriver) {
 
       port.onmessage = (event) => {
         const m = event.data;
-        if (!m || m.type !== "run" || typeof m.runId !== "string" || typeof m.source !== "string" || out || used) return;
+        if (!m || m.type !== "run" || typeof m.runId !== "string" || typeof m.source !== "string" || typeof m.input !== "string" || out || used) return;
         used = true;
+        stdin = new TextEncoder().encode(m.input);
+        stdinRead = 0;
         out = { runId: m.runId, used: 0, exceeded: false, pending: [], pendingChars: 0, lastFlush: now(), decoders: { stdout: new Decoder(), stderr: new Decoder() } };
-        inputRequested = false;
         let result;
         try {
           result = JSON.parse(runPython(m.source));
@@ -295,8 +288,6 @@ export function pythonWorkerMain(LIMITS, lockContents, PythonDriver) {
           }
           flush();
         }
-        if (inputRequested && result.status === "runtime") result = { status: "input-unsupported", failure: result.failure ? { ...result.failure, name: undefined, message: "" } : null };
-        if (result.status === "input-unsupported" && !result.failure) result.failure = { message: "" };
         const failure = result.failure ? { category: result.status, name: result.failure.name || undefined, message: String(result.failure.message || ""), line: result.failure.line || null, column: result.failure.column || null } : null;
         const runId = out.runId;
         out = null;

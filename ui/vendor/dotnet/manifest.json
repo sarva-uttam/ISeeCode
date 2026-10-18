@@ -12,10 +12,10 @@
  },
  "framework": [
   {
-   "name": "ISeeCode.CSharpRunner.cvj2db8xli.wasm",
-   "path": "ui/vendor/dotnet/framework/ISeeCode.CSharpRunner.cvj2db8xli.wasm",
-   "bytes": 21269,
-   "sha256": "18cacf80b46f39b0018a92fccc417996218270078d430073f7580d46a116400f"
+   "name": "ISeeCode.CSharpRunner.r4mzp75dmn.wasm",
+   "path": "ui/vendor/dotnet/framework/ISeeCode.CSharpRunner.r4mzp75dmn.wasm",
+   "bytes": 22293,
+   "sha256": "cb1fcbd356b33e9f0389cde35bf812c6f7225b028a49520a4f7f913d9f667122"
   },
   {
    "name": "Microsoft.CSharp.y5egvh5dw4.wasm",
@@ -1053,7 +1053,7 @@
    "name": "dotnet.js",
    "path": "ui/vendor/dotnet/framework/dotnet.js",
    "bytes": 80803,
-   "sha256": "9540be91f200b6bd383c0c9edf1f876e4e2c9ed3818ca56e58ca60b0dd605c0e"
+   "sha256": "141932aa3c09d1b2e0524aa81aed5f19c49e27eaa632f524614f9bf1626913b1"
   },
   {
    "name": "dotnet.native.3zpaws0drs.wasm",
@@ -1936,5 +1936,5 @@
   "microsoft.netcore.app.ref/10.0.13": "VE8mNXuWljFOtfjF58uHz+56F2sC7ahlco8H9/Xu6We0+kRsQkVBJi7H9RlmMxx4cASyJfydSeNku7Q97MaV0A==",
   "microsoft.netcore.app.runtime.mono.browser-wasm/10.0.13": "pKDVCO6lxhLbrejlnXAGRRjUx3RU4QVdoOCDY0ekZsGAILd09HagKk49Nsj4uS2H3GE0KPCovD7H7PpUa1a/FQ=="
  },
- "totalBytes": 39913320
+ "totalBytes": 39914344
 }

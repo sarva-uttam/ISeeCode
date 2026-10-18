@@ -1,101 +1,199 @@
-# Run input: pre-supplied standard input (proposal, Stage 8A)
+# Run input: pre-supplied standard input (Stage 8C)
 
-Status: **proposal for the owner's decision; not implemented.** Today Python
-stops with a clear message when a program reads input, JavaScript has no
-input, and C++ and C# don't run. Nothing in this document changes the
-runners.
+Status: **implemented in Stage 8C (19 October 2026) for Python and C#**,
+verified in Chromium 153 and Firefox 157 on Linux. JavaScript has no input
+by design, C++ doesn't run, and there is no interactive input (section 7).
+This page started as the Stage 8A proposal; section 8 lists where the
+implementation differs from it.
 
 ## 1. The interface
 
-One optional **Input** box for the program, typed before pressing Run:
+One **Program input** box in the Output panel (beside the output on wide
+screens, above it on narrow ones), typed before pressing Run. Under it:
+"Enter input before running. When this text ends, the program reaches end
+of input."
 
-- **Plain text only.** What the learner types is what the program reads.
-  Nothing is invented: ISeeCode never supplies a value the learner didn't
-  type, never retries with a different value and never fills a default.
-- **Explicit end of input.** The end of the text is the end of input (EOF).
-  An empty box means the program sees end of input at its first read. A
-  short note under the box says so: "Your program reads this text, line by
-  line. After the last line, it gets end of input."
-- **Line endings.** `\r\n` and `\r` are turned into `\n`. A final newline
-  is not added; the box shows a hint when the last line has none, because
-  some reads treat the last line differently (section 2).
-- **Labelled as typed in advance.** Output shows only what the program
-  printed, so prompts and answers don't interleave as on a terminal (for
-  example `Name? Age? Ana is 12`). The Output panel says "Input was given
-  before the run" and how many lines the program read, so a learner can see
-  unread or missing input. Showing each consumed line next to its prompt is
-  a later improvement, possible because the runner owns the reader.
-- **Stale results.** Changing the input after a run marks the output "input
-  changed", as code changes already do.
-- **Shown only where it applies.** Python, C++ and C# show the box once
-  their Run supports it. JavaScript doesn't (section 3).
+- **Plain text, passed as typed.** The program reads exactly the text in the
+  box. ISeeCode never supplies a value the learner didn't type, never adds a
+  final line break and never retries or fills a default.
+- **End of input.** The end of the text is the end of input (EOF). An empty
+  box means the program's first read is at end of input.
+- **Limit: 64 KiB, measured in UTF-8 bytes** (65,536 bytes; for example
+  65,536 ASCII letters, 32,768 `é` or 16,384 emoji). Over the limit the box
+  says "This input is 65,537 bytes. Run accepts at most 65,536 bytes (64 KiB)
+  of input, so the program won't run with it. Nothing has been cut off:
+  remove some text to run.", is marked invalid (`aria-invalid`), and Run
+  shows "Not run." with the same message. The text is never truncated (the
+  box has no `maxlength`). Text with a lone UTF-16 surrogate (which has no
+  UTF-8 form) is refused the same way instead of being silently replaced.
+- **Snapshot.** Run takes the code and the input as they are when it is
+  pressed. Editing either during a run affects only the next run.
+- **Stale results.** After a run, changing the input marks the output "The
+  program input has changed since this run" (or "The code and the program
+  input have changed" when both did), as code changes already do. Changing
+  it back to what the run used clears the mark.
+- **What was given.** The finished result says, for example, "Program input:
+  2 lines (6 bytes), with no line break at the end, given before the run. The
+  output shows only what the program printed, not the input." With an empty
+  box: "Program input: none. A program that reads input finds end of input
+  at once."
+- **Prompts and input stay separate.** Output shows only what the program
+  wrote. A prompt is output (`input("Name? ")`, `Console.Write("Name? ")`);
+  the input isn't echoed, so `Name? Age? Hello, Ana` is the expected output
+  of a two-prompt program, not a fault.
+- **Shown only where Run reads it:** Python and C# (`stdin: true` on their
+  runtime records in `runtimeManifest.js`). JavaScript and C++ show no box.
+- **Clear input** empties the box (and keeps focus there).
 
-## 2. Language-specific behaviour (each runner keeps its language's rules)
+### Lifetime and privacy
 
-| Language | How the program reads | At end of input | Evidence |
-|---|---|---|---|
-| Python (Pyodide, CPython 3.14) | `input(prompt)` writes the prompt to standard output, reads one line from `sys.stdin` and removes its newline; `sys.stdin.read()`/`readline()` and iteration as usual | `input()` raises `EOFError` ("EOF when reading a line"); `readline()` returns `""` | CPython's documented behaviour (*upstream*). The current runner replaces `input` with a clear "not supported" stop; supplying input means giving Pyodide a `sys.stdin` over the text and restoring the real `input`. **Not yet probed in Pyodide** |
-| C++ (Clang/WASI, if adopted) | `std::cin >>`, `std::getline`, `scanf` read WASI `fd_read` on descriptor 0 from the buffer | the stream's `eof`/`fail` state; `getline` returns false; `>>` at end of input fails and leaves the variable unchanged (on text that isn't a number it stores 0, since C++11) | *Measured* in Stage 7E: `"Ana 12\n"`, no input at all, and a `getline` loop all match GCC |
-| C# (Roslyn/.NET, if adopted) | `Console.ReadLine`, `Console.Read`, `Console.In.ReadToEnd` read a `TextReader` over the text | `ReadLine` returns `null`; `ReadToEnd` returns `""` | *Measured* in Stage 8A: identical to the native SDK ([CSHARP-EXECUTION-FEASIBILITY.md](CSHARP-EXECUTION-FEASIBILITY.md#8-input)). `Console.ReadKey` is unsupported in the browser runtime and stays an explained limit |
-| JavaScript (QuickJS) | — | — | See section 3 |
+The text lives only in the box's DOM value while the page is open:
 
-Parsing stays the program's job. `int(input())` with "twelve", `int.Parse`
-with "twelve" and `cin >> age` with "twelve" behave exactly as in the
-language (exception or failed stream); ISeeCode explains the result, it
-doesn't repair the input.
+- not in the draft, saved work, Download, the address, preferences, logs or
+  analytics (ISeeCode has none);
+- **cleared** when the language changes, when the code is replaced and the
+  replacement is accepted (an example, a lesson's Try it, saved work, an
+  uploaded file) and by a confirmed **Clear**; **kept** across ordinary runs
+  in the same language and when a replacement or Clear is cancelled;
+- not restored after a reload (the box has `autocomplete="off"`, which also
+  stops Firefox restoring form fields, and the app empties it at start).
 
-## 3. JavaScript
+It goes nowhere but the sandbox, the same path as the code (section 4).
 
-JavaScript has no standard input API. `prompt()` is a browser dialog,
+## 2. Text representation and line breaks
+
+| Question | Behaviour |
+|---|---|
+| Line breaks from the box | `\n` only. Browsers normalise a textarea's value to LF (HTML: CR LF and lone CR become LF), so typed or pasted text reaches the program with `\n` line breaks |
+| Line breaks passed to a runner directly (`runner.run(source, { input })`) | Unchanged: ISeeCode doesn't convert them. Each language then applies its own rule (below) |
+| Final line break | Never added. `"a\nb"` is two lines, the last without a line break |
+| Blank line vs end of input | Different: `"\n"` is one empty line; `""` is end of input at once |
+| Encoding | Python reads UTF-8 bytes on file descriptor 0 (`sys.stdin` decodes them as UTF-8, `sys.stdin.buffer` gives the bytes). C# reads the text as .NET characters (UTF-16) through `Console.In` |
+| Byte order mark | Kept as a character (`﻿`), as natively in both (checked) |
+
+Per language, as natively on Linux and macOS:
+
+- **Python**: `sys.stdin` uses `newline="\n"` (CPython's POSIX default), so
+  only `\n` ends a line and a `\r` before it is kept: `readline()` on
+  `"a\r\n"` returns `"a\r\n"` and `input()` returns `"a\r"`. (On Windows,
+  CPython translates `\r\n` to `\n`; ISeeCode follows the POSIX behaviour.)
+- **C#**: `Console.ReadLine()` ends a line at `\n`, `\r\n` or a lone `\r` and
+  removes it; `Console.Read()` returns every character, line breaks included
+  (`"a\r\nb"` gives 97, 13, 10, 98, then -1).
+
+## 3. Language behaviour
+
+| | Python (Pyodide 314.0.7, CPython 3.14.2) | C# (.NET 10.0.13, Roslyn 5.9.0) |
+|---|---|---|
+| How the input is provided | File descriptor 0 is served from the input (`pyodide.setStdin` with a `read` callback, not a terminal). Python's own `sys.stdin`, `input()`, `sys.stdin.buffer`, `open(0)` and `os.read(0, n)` are used unchanged | `Console.SetIn` with a reader over the text (a `StringReader`, the same reading rules as a redirected `Console.In`) |
+| Reading a line | `input(prompt)` writes the prompt to standard output, reads a line and removes the trailing `\n`; `sys.stdin.readline()` keeps it | `Console.ReadLine()` removes the line break |
+| At end of input | `input()` raises `EOFError: EOF when reading a line`; `readline()` returns `""`; `read()` returns `""` | `ReadLine()` returns `null`; `Read()` returns -1; `In.ReadToEnd()` returns `""` |
+| The rest of the input | `sys.stdin.read()`, `readlines()`, `for line in sys.stdin` | `Console.In.ReadToEnd()`, `Peek()`, `ReadLineAsync`/`ReadToEndAsync` |
+| Conversion | `int("twelve")` raises `ValueError`, as written | `int.Parse("twelve")` throws `FormatException`; `int.Parse(null)` throws `ArgumentNullException` |
+| Not supported | (nothing found) | `Console.ReadKey()` (`PlatformNotSupportedException`: there is no key to press); `Console.OpenStandardInput()` (`PlatformNotSupportedException`; natively it reads the bytes); `Console.IsInputRedirected` is `False` (natively `True` when input is piped) |
+
+Each run reads the input from the start: Python and C# already start a fresh
+interpreter or runtime for every run.
+
+**Explaining failures without changing them.** The Output panel adds a hint
+when Python raises `EOFError` ("The program asked for more input than the
+Program input box holds…") and when a C# program throws after a read found
+end of input ("The program read past the end of its input…"; the program
+worker reports whether a read returned `null`, -1 or 0 characters, used only
+for this wording). `Console.ReadKey()` gets its own hint. Explain's notes for
+`input()` and `Console.ReadLine()` point to Program input; its note for
+`Console.ReadKey()` says Run can't provide a key press.
+
+## 4. Contract and isolation
+
+The input travels the same authenticated path as the source; no new host
+capability is exposed.
+
+1. **Application** (`ui/js/run/programInput.js`, `app.js`): checks the text
+   (string, well formed, at most 65,536 UTF-8 bytes) before Run; the runners
+   check again and return `input-refused` without contacting the sandbox.
+2. **Runner → sandbox frame**: `{ type: "run", runId, source, input }` on the
+   private `MessagePort` (session token, run id). The frame checks the input
+   itself, whatever the application checked (type, `isWellFormed`, UTF-16
+   length and UTF-8 size against its own `inputBytes`), and replies
+   `input-refused` without starting anything when it fails.
+3. **Frame → worker**: on the worker's private port; Python's worker and the
+   C# program worker accept a run only if `input` is a string. The C#
+   compiler worker never receives the input.
+
+The frame's time, memory and output limits, Stop and the per-run fresh
+worker are unchanged. A program that keeps reading after end of input is an
+ordinary loop, stopped by the time limit.
+
+## 5. Native comparison
+
+`Tests/fixtures/program-input-cases.mjs` holds 25 programs with their input,
+exact standard output and ending exception. `Tests/unit/program-input-native.test.mjs`
+runs each with the input piped to the native language, and
+`Tests/e2e/program-input.spec.mjs` runs each with the shipped runtimes in
+Chromium and Firefox; both must match the recorded result.
+
+- **Python** (13 cases): native CPython 3.14.4 on Linux (`python3 -I`) and
+  Pyodide's CPython 3.14.2: prompts, two reads, no final newline, a blank
+  line then end of input, no input at all, `readline()` keeping line breaks
+  and returning `""`, `read()` returning the rest, CR LF kept, Unicode
+  (`len` and `upper`), `ValueError` from `int()`, iteration over
+  `sys.stdin`, and the Examples menu's input program. All identical.
+- **C#** (12 cases): .NET SDK 10.0.402 (runtime 10.0.13, csc with C# 14) on
+  Linux and the shipped runtime: prompt, blank line vs `null`, no input
+  (`null`, -1), no final newline, `Read()` codes through CR LF, `ReadToEnd()`
+  twice, `ReadLine()` with LF, CR LF and CR, Unicode (`Length` counts UTF-16
+  units: 11 for `héllo 😀 ok`), `ArgumentNullException` and
+  `FormatException` from `int.Parse`, and the Examples menu's input program.
+  All identical.
+- Checked by hand, not in the fixture: `sys.stdin.buffer.read()`, `open(0)`,
+  `read(1)` then `readlines()`, a leading BOM (Python and C#), and the C#
+  differences listed in section 3.
+
+Tracebacks and .NET's unhandled-exception report are not compared: Run shows
+its own trimmed traceback and the exception's type, message and frames.
+
+## 6. JavaScript and C++
+
+JavaScript has no standard input API: `prompt()` is a browser dialog,
 Node.js has `process.stdin`, and the QuickJS sandbox provides neither.
-ISeeCode won't add a global `input()` or a fake `prompt()` and present it as
-JavaScript. Run for JavaScript keeps saying that it has no input, and the
-Input box is hidden for JavaScript. If the owner later wants input for
-JavaScript lessons, the honest options are a clearly named ISeeCode helper
-(taught as such, not as part of the language) or teaching input through a
-web page form in a separate lesson. Both are owner decisions; neither is
-proposed here.
+ISeeCode doesn't add a global `input()` or a fake `prompt()`; there is no box
+for JavaScript, and its runner and sandbox files contain no input code (a
+unit test checks this). If the owner later wants input in JavaScript lessons,
+the honest options remain a clearly named ISeeCode helper or a web-page form
+lesson; both are owner decisions.
 
-## 4. Limits and cancellation
+C++ Run stays unavailable (on hold for the owner's distribution decisions);
+if adopted, it would read the same box through WASI `fd_read` on descriptor
+0 (measured in Stage 7E).
 
-- **Size:** at most 64 KiB of input (the same as the output cap), checked
-  before Run with a clear message, and again by the sandbox frame, which
-  refuses a larger message. No separate line limit.
-- **Cancellation:** unchanged. Input is a buffer, so a read never waits for
-  the learner; time, memory and output limits and Stop work as they do now.
-  A program that loops reading after end of input is ended by the time
-  limit like any other loop.
-- **Fresh state:** each run reads the input from the start. Python, C++ and
-  C# already start a fresh program for every run.
-
-## 5. Privacy and storage
-
-- Input stays on the device and goes only into the sandbox, like the code.
-- **Proposed default:** kept in memory for the current visit only; not part
-  of the autosaved draft, saved work or Download, and cleared on reload.
-  Learners may type personal details as test input, and the current data
-  model has no field for it. Saving input with saved work is a separate
-  owner decision with a [LOCAL-DATA.md](LOCAL-DATA.md) and Privacy update.
-- Changing language keeps the box's text (it isn't language-specific) but
-  hides it when the new language has no input.
-
-## 6. Interactive input (deferred)
+## 7. Interactive input (deferred)
 
 Typing while the program waits is a different feature and stays deferred.
 A worker can only pause a synchronous read with `SharedArrayBuffer` and
 `Atomics.wait`, which need cross-origin isolation headers (COOP/COEP) that
 GitHub Pages can't set; the alternatives (for example re-entering an
-interpreter asynchronously) were not demonstrated for any of the four
-runtimes. Not attempted in Stages 7C, 7E or 8A.
+interpreter asynchronously) were not demonstrated for any runtime.
 
-## 7. Proposed checkpoint (after the owner's decision)
+## 8. Differences from the Stage 8A proposal
 
-1. The Input box, its notes and the 64 KiB check; hidden for JavaScript.
-2. Python: `sys.stdin` over the text, the real `input()`, tests for
-   prompts, several reads, `EOFError` at end of input, empty input, the
-   size limit, Stop during a read loop, and fresh state between runs, in
-   Chromium and Firefox.
-3. Output panel: "Input was given before the run", lines read, "input
-   changed".
-4. Help and Privacy (draft) wording. C++ and C# use the same interface when
-   their Run is adopted.
+- **Line endings aren't converted.** The proposal converted `\r\n` and `\r`
+  to `\n`. The box's text already has only `\n` (browser normalisation), and
+  text passed to a runner directly is left as given, so each language's own
+  rules apply instead of an ISeeCode rule.
+- **No "last line has no line break" hint under the box**; the finished
+  result says so instead ("with no line break at the end").
+- **No count of lines read.** The result says how many lines were given, not
+  how many were read; the end-of-input hints cover the common failure.
+- **Cleared on language change** (the proposal kept the text and hid it),
+  as Stage 8C asked: input typed for one program rarely suits another.
+- **C# is included**, since its Run arrived in Stage 8B.
+
+## 9. Remaining limitations
+
+- No interactive input; no `Console.ReadKey()`; C#'s `Console.OpenStandardInput()`
+  and `Console.IsInputRedirected` differ from native (section 3).
+- The input isn't saved with saved work: an owner decision with a
+  [LOCAL-DATA.md](LOCAL-DATA.md) and Privacy update if wanted later.
+- Verified on desktop Chromium and Firefox on Linux only; WebKit, Safari and
+  phones are not verified.

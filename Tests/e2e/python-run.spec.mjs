@@ -119,19 +119,23 @@ test.describe("Run Python", () => {
     expect((await run(page, 'print("bye")\nimport sys\nsys.exit()\nprint("not reached")')).output).toBe("bye\n");
   });
 
-  test("input() stops with a clear unsupported-input message, never an invented value or an OSError", async ({ page }) => {
+  test("with no Program input, input() reaches end of input (EOFError), as in Python; nothing is invented", async ({ page }) => {
+    // Stage 8C: the program's standard input is the Program input box, which
+    // is empty here. Python raises EOFError, which a program may catch.
     const asked = await run(page, 'print("Hi")\nname = input("Your name? ")\nprint("Hello", name)');
-    expect(asked.state).toBe("input-unsupported");
-    expect(asked.status).toBe("Stopped on line 2: this program asks for typed input (input()), which Run can't provide yet. Nothing was typed in for it, so it stopped there.");
-    expect(asked.output).toBe("Hi\nYour name? ");
+    expect(asked.state).toBe("runtime");
+    expect(asked.status).toBe("EOFError on line 2: EOF when reading a line");
+    expect(asked.output.startsWith("Hi\nYour name? Traceback")).toBe(true);
+    expect(asked.stderr).toContain("EOFError: EOF when reading a line");
     expect(asked.output).not.toContain("OSError");
-    await expect(page.locator(".run-hint")).toHaveText('To try the rest of the program, replace input() with a fixed value for now, for example name = "Ana".');
-    // Other ways of reading input, and catching the error, don't get a value either.
+    await expect(page.locator(".run-hint")).toContainText("more input than the Program input box holds");
+    await expect(page.locator(".run-input")).toHaveText("Program input: none. A program that reads input finds end of input at once.");
     const stdin = await run(page, "import sys\nline = sys.stdin.readline()\nprint(repr(line))");
-    expect(stdin.state).toBe("input-unsupported");
-    const caught = await run(page, 'try:\n    x = input()\nexcept Exception:\n    x = "fallback"\nprint(x)');
-    expect(caught.state).toBe("input-unsupported");
-    expect(caught.output).toBe("");
+    expect(stdin.state).toBe("succeeded");
+    expect(stdin.output).toBe("''\n");
+    const caught = await run(page, 'try:\n    x = input()\nexcept EOFError:\n    x = "fallback"\nprint(x)');
+    expect(caught.state).toBe("succeeded");
+    expect(caught.output).toBe("fallback\n");
   });
 
   test("the standard library modules Run documents work; packages and the network don't", async ({ page }) => {

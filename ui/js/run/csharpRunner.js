@@ -12,6 +12,7 @@
 
 import { CSHARP_RUN_LIMITS, CSHARP_RUN_STATUSES, DOTNET_RUNTIME } from "./runtimeManifest.js";
 import { buildCSharpSandboxDocument } from "./csharpSandboxFrame.js";
+import { checkProgramInput, refusedInput } from "./programInput.js";
 
 const STREAMS = new Set(["stdout", "stderr"]);
 const STATUSES = new Set(CSHARP_RUN_STATUSES);
@@ -70,6 +71,8 @@ export function sanitizeCSharpResult(data, limits = CSHARP_RUN_LIMITS) {
           log: Array.isArray(f.log) ? f.log.slice(0, 10).map((x) => text(x, 300)) : [],
         }
       : null,
+    // A read found end of input (diagnostic, from the program's worker).
+    endOfInput: data.endOfInput === true,
     compileMs: ms(timings.compileMs),
     durationMs: ms(timings.runMs),
     prepareMs: ms(timings.prepareMs),
@@ -318,11 +321,14 @@ export function createCSharpRunner({
     else setLifecycle("unloaded");
   }
 
-  function run(source, { onState = () => {}, onOutput = () => {} } = {}) {
+  // input: the program's standard input, given before it runs (Stage 8C).
+  function run(source, { input = "", onState = () => {}, onOutput = () => {} } = {}) {
     if (active) return Promise.reject(new Error("a program is already running"));
     if (typeof source !== "string" || source.length > limits.sourceChars) {
       return Promise.resolve({ status: "load-failure", failure: { category: "host", message: "the program is too long to run here" }, diagnostics: [], warnings: [], output: [], runtime, limits });
     }
+    const inputCheck = checkProgramInput(input, limits.inputBytes);
+    if (!inputCheck.ok) return Promise.resolve({ ...refusedInput(inputCheck, limits.inputBytes), diagnostics: [], warnings: [], output: [], runtime, limits });
     const runId = randomToken();
     const output = [];
     let outputBytes = 0;
@@ -406,7 +412,7 @@ export function createCSharpRunner({
           };
           box.listeners.add(listener);
           arm(limits.startTimeoutMs);
-          box.port.postMessage({ type: "run", runId, source });
+          box.port.postMessage({ type: "run", runId, source, input });
           sent = true;
         },
         (error) => {

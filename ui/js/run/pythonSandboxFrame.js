@@ -39,7 +39,7 @@ export function pythonFrameMain(config, readWasmMemoryLimits) {
   "use strict";
   const LIMITS = config.limits;
   const RUN_ID = /^[0-9a-f]{32}$/;
-  const WORKER_STATUSES = new Set(["succeeded", "syntax", "runtime", "input-unsupported", "memory", "stack", "output-limit", "internal-error"]);
+  const WORKER_STATUSES = new Set(["succeeded", "syntax", "runtime", "memory", "stack", "output-limit", "internal-error"]);
   const STREAMS = new Set(["stdout", "stderr"]);
   const encoder = new TextEncoder();
   let port = null;
@@ -221,8 +221,19 @@ export function pythonFrameMain(config, readWasmMemoryLimits) {
     else if (!current) replaceWorker();
   }
 
-  function run({ runId, source }) {
+  // The program's standard input (Stage 8C) is checked here too, whatever
+  // the application checked: text, well formed, at most inputBytes of UTF-8.
+  const inputProblem = (input) => {
+    if (typeof input !== "string") return "the program input is not text";
+    if (typeof input.isWellFormed === "function" && !input.isWellFormed()) return "the program input contains a broken character";
+    if (input.length > LIMITS.inputBytes || encoder.encode(input).length > LIMITS.inputBytes) return "the program input is too large";
+    return null;
+  };
+
+  function run({ runId, source, input }) {
     if (!files || current || typeof runId !== "string" || !RUN_ID.test(runId) || typeof source !== "string" || source.length > LIMITS.sourceChars) return;
+    const refused = inputProblem(input);
+    if (refused) return reply({ type: "result", runId, status: "input-refused", failure: { category: "input", message: refused }, durationMs: null, preparing: false });
     current = { runId, sent: false, outputBytes: 0, startedAt: 0 };
     const preparing = !(workerReady && workerReady.settled);
     if (preparing) reply({ type: "waiting", runId });
@@ -231,7 +242,7 @@ export function pythonFrameMain(config, readWasmMemoryLimits) {
         if (!current || current.runId !== runId) return;
         current.sent = true;
         current.startedAt = performance.now();
-        workerPort.postMessage({ type: "run", runId, source });
+        workerPort.postMessage({ type: "run", runId, source, input });
         reply({ type: "started", runId });
         watchdog = setTimeout(() => finish({ status: "timeout", failure: { category: "limit", message: "stopped by the watchdog" } }, true), LIMITS.deadlineMs);
       },

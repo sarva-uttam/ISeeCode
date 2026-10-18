@@ -112,7 +112,7 @@ test.describe("drafts", () => {
     await page.waitForTimeout(600);
     await page.keyboard.insertText("\nint b = 2;");
     page.once("dialog", (d) => d.accept());
-    await page.getByRole("button", { name: "Clear" }).click();
+    await page.getByRole("button", { name: "Clear", exact: true }).click();
     await page.waitForTimeout(700);
     expect(await draftOf(page)).toBeNull();
     await page.reload();
@@ -123,7 +123,7 @@ test.describe("drafts", () => {
     await freshPage(page);
     await typeCode(page, "int a = 1;");
     page.once("dialog", (d) => d.dismiss());
-    await page.getByRole("button", { name: "Clear" }).click();
+    await page.getByRole("button", { name: "Clear", exact: true }).click();
     await expect(page.locator("#codeInput")).toHaveValue("int a = 1;");
     await expect.poll(() => draftOf(page).then((d) => d?.source)).toBe("int a = 1;");
   });
@@ -183,7 +183,7 @@ test.describe("saved work", () => {
     // Open into a different language: source and language restored exactly.
     await page.getByRole("button", { name: "Back to editor" }).first().click();
     page.once("dialog", (d) => d.accept());
-    await page.getByRole("button", { name: "Clear" }).click();
+    await page.getByRole("button", { name: "Clear", exact: true }).click();
     await selectLanguage(page, "C++");
     await openProfile(page);
     await page.getByRole("button", { name: "Open Loop practice" }).click();

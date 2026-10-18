@@ -11,6 +11,19 @@ const PRACTICE = {
   csharp: { title: "Practice: finish the output line", code: 'Console.WriteLine("Hello")' },
 };
 
+// Stage 8C: a program that reads input, for the languages whose Run takes
+// program input. The first line says what to type; nothing is filled in.
+const INPUT_EXAMPLES = {
+  python: {
+    title: "Input: read a name and an age",
+    code: '# Type a name and an age into Program input, one per line, then press Run.\nname = input("Name? ")\nage = int(input("Age? "))\nprint("Hello,", name)\nprint("Next year you will be", age + 1)\n',
+  },
+  csharp: {
+    title: "Input: read a name and an age",
+    code: '// Type a name and an age into Program input, one per line, then press Run.\nusing System;\n\nConsole.Write("Name? ");\nstring name = Console.ReadLine();\nConsole.Write("Age? ");\nint age = int.Parse(Console.ReadLine());\nConsole.WriteLine("Hello, " + name);\nConsole.WriteLine("Next year you will be " + (age + 1));\n',
+  },
+};
+
 export function getExamples(languageId) {
   const runnable = runAvailability(languageId).available;
   const fromLessons = listLessons(languageId).map((lesson) => ({
@@ -20,8 +33,10 @@ export function getExamples(languageId) {
     status: runnable ? "Explainable · runnable" : "Explainable · not runnable yet",
   }));
   const practice = PRACTICE[languageId];
+  const reading = INPUT_EXAMPLES[languageId];
   return [
     ...fromLessons,
+    ...(reading && runnable ? [{ id: "input", title: reading.title, code: reading.code, status: "Explainable · runnable · reads Program input" }] : []),
     { id: "practice", title: practice.title, code: practice.code, status: "Incomplete on purpose · for practice" },
   ];
 }

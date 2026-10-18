@@ -26,6 +26,7 @@ import { clear, h } from "./views/render.js";
 import { createOutputView } from "./views/outputView.js";
 import { createJavaScriptRunner } from "./run/javascriptRunner.js";
 import { createPythonRunner } from "./run/pythonRunner.js";
+import { createCSharpRunner } from "./run/csharpRunner.js";
 
 const MAX_UPLOAD_BYTES = 256 * 1024;
 // Below this width the workspace stacks and the detailed walkthrough becomes
@@ -436,27 +437,29 @@ function initApp() {
 
   document.getElementById("explainBtn").addEventListener("click", explain);
 
-  // --- Run (JavaScript since Stage 7B, Python since Stage 7D) -----------------------
+  // --- Run (JavaScript since Stage 7B, Python since Stage 7D, C# since Stage 8B) ---
   // Output belongs to one run of one source snapshot. A result for older code
   // is marked as such; a language change cancels the run and clears it.
-  // Each language has its own runner and runtime; Python's runtime is only
-  // downloaded when a Python program is first run.
+  // Each language has its own runner and runtime; the Python and C# runtimes
+  // are only downloaded when a program in that language is first run.
 
   const runBtn = document.getElementById("runBtn");
   const output = createOutputView({ root: outputContent });
   const jsRunner = createJavaScriptRunner();
   const pythonRunner = createPythonRunner();
-  const runners = { quickjs: jsRunner, pyodide: pythonRunner };
+  const csharpRunner = createCSharpRunner();
+  const runners = { quickjs: jsRunner, pyodide: pythonRunner, dotnet: csharpRunner };
   let shownRun = null; // { revision, languageId, runtimeId } of the output on screen
 
   const runnerFor = (languageId) => {
     const run = runAvailability(languageId);
     return run.available ? runners[run.runtime.id] : null;
   };
-  const anyBusy = () => jsRunner.busy || pythonRunner.busy;
+  const anyBusy = () => jsRunner.busy || pythonRunner.busy || csharpRunner.busy;
   function cancelRuns() {
     jsRunner.cancel();
     pythonRunner.cancel();
+    csharpRunner.cancel();
   }
 
   // Every Python run is followed by a fresh interpreter; the panel says so
@@ -483,7 +486,9 @@ function initApp() {
     const run = runAvailability(languageId);
     const note = run.available && run.runtime.id === "pyodide" && !pythonRunner.loaded
       ? `The first Python run downloads the Python runtime (about ${Math.round(run.runtime.downloadBytes / 1e6)} MB) from this site.`
-      : "";
+      : run.available && run.runtime.id === "dotnet" && !csharpRunner.loaded
+        ? `The first C# run downloads the C# compiler and the .NET runtime from this site: about ${Math.round(run.runtime.downloadBytes / 1e6)} MB, or less if the site compresses it. Nothing is downloaded until you press Run.`
+        : "";
     output.idle({ runnable: run.available, label: getLanguage(languageId).label, note });
     updateRunButton();
   }

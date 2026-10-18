@@ -106,8 +106,8 @@ test("HTML-like source text is carried through analysis unchanged", () => {
 // Stage 7B and 7D (owner decisions): JavaScript runs with QuickJS and Python
 // with Pyodide; C++ and C# stay explain-only. Run availability is
 // independent of explanation support.
-test("Run is available for JavaScript and Python only, independently of explanation support", () => {
-  const runtimes = { javascript: "quickjs", python: "pyodide" };
+test("Run is available for JavaScript, Python and C# only, independently of explanation support", () => {
+  const runtimes = { javascript: "quickjs", python: "pyodide", csharp: "dotnet" };
   for (const language of LANGUAGES) {
     assert.ok(language.capabilities.explain);
     const run = runAvailability(language.id);

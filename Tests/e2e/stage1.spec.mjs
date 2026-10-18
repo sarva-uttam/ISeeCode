@@ -134,13 +134,13 @@ test.describe("stage 1", () => {
     expect(errors).toEqual([]);
   });
 
-  // Stage 7B and 7D: JavaScript and Python run (Tests/e2e/run.spec.mjs,
-  // Tests/e2e/python-run.spec.mjs); C++ and C# don't.
+  // Stage 7B, 7D and 8B: JavaScript, Python and C# run (Tests/e2e/run.spec.mjs,
+  // Tests/e2e/python-run.spec.mjs, Tests/e2e/csharp-run.spec.mjs); C++ doesn't.
   test("Run is identified as unavailable before and after clicking, in every language without a runtime", async ({ page }) => {
     const errors = trackErrors(page);
     await freshPage(page);
     const run = page.getByRole("button", { name: "Run", exact: true });
-    for (const label of ["C++", "C#"]) {
+    for (const label of ["C++"]) {
       await selectLanguage(page, label);
       await expect(run).toHaveAttribute("aria-disabled", "true");
       await expect(page.locator("#runNote")).toContainText(`Running ${label} code is not available yet`);

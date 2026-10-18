@@ -18,3 +18,7 @@ test-results/
 playwright-report/
 program_tmp.txt
 trace_tmp.jsonl
+
+# C# runner build output (scripts/vendor-dotnet.mjs builds in a temporary folder)
+tools/csharp-runner/bin/
+tools/csharp-runner/obj/

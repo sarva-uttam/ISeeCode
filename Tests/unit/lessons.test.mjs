@@ -63,8 +63,8 @@ test("TERM-04: each language has its own variables example", () => {
 // Stage 6A: the variables lesson in every language.
 // Stage 7D.1: lesson figures and walkthroughs are explanations, never
 // recorded executions; where Run exists they point to it, where it doesn't
-// they say so.
-const RUNNABLE = new Set(["javascript", "python"]);
+// they say so. Stage 8B: C# runs.
+const RUNNABLE = new Set(["javascript", "python", "csharp"]);
 const LABELS = { cpp: "C++", csharp: "C#", javascript: "JavaScript", python: "Python" };
 function assertExecutionNote(id, text) {
   assert.ok(text.includes("it is not a recorded execution"), `${id}: not a recorded execution`);

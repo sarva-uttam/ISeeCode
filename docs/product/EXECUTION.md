@@ -1,17 +1,19 @@
-# Running code (Stages 7B, 7D and 7D.1)
+# Running code (Stages 7B, 7D, 7D.1 and 8B)
 
-**JavaScript** (Stage 7B, 17 October 2026) runs with QuickJS and **Python**
-(Stage 7D, 18 October 2026) runs with Pyodide, both on the learner's device
-in a sandboxed frame containing a dedicated worker, with vendored runtime
-files. C++ and C# stay explain-only; the invented teaching language is not
-offered. The decisions are on [EXECUTION-READINESS.md](EXECUTION-READINESS.md)
-(JavaScript) and [PYTHON-EXECUTION-FEASIBILITY.md](PYTHON-EXECUTION-FEASIBILITY.md)
-(Python, approved with conditions). C++ in the browser has been assessed
-(Stages 7E and 7F, [CPP-EXECUTION-FEASIBILITY.md](CPP-EXECUTION-FEASIBILITY.md):
-feasible only with conditions; on hold until the owner's real-device review
-and decisions); C++ Run is not implemented. This page describes JavaScript first;
-Python is in [Running Python (Stage 7D)](#running-python-stage-7d), which
-lists where it differs.
+**JavaScript** (Stage 7B, 17 October 2026) runs with QuickJS, **Python**
+(Stage 7D, 18 October 2026) with Pyodide and **C#** (Stage 8B, 18 October
+2026) with Roslyn and the .NET 10 browser runtime, all on the learner's
+device in a sandboxed frame with vendored runtime files. C++ stays
+explain-only; the invented teaching language is not offered. The decisions
+are on [EXECUTION-READINESS.md](EXECUTION-READINESS.md) (JavaScript),
+[PYTHON-EXECUTION-FEASIBILITY.md](PYTHON-EXECUTION-FEASIBILITY.md) (Python)
+and [CSHARP-EXECUTION-FEASIBILITY.md](CSHARP-EXECUTION-FEASIBILITY.md) (C#,
+desktop). C++ in the browser has been assessed
+([CPP-EXECUTION-FEASIBILITY.md](CPP-EXECUTION-FEASIBILITY.md)) and is on hold
+for the owner's distribution decisions; C++ Run is not implemented. This
+page describes JavaScript first; Python is in
+[Running Python (Stage 7D)](#running-python-stage-7d) and C# in
+[Running C# (Stage 8B)](#running-c-stage-8b), each listing where it differs.
 
 **Engines tested (Stage 7B.1, 18 October 2026, Linux, Playwright 1.64.1):**
 Chromium (Chrome for Testing 153) and Firefox 157. **WebKit was not tested**:
@@ -505,3 +507,248 @@ configuration runs at most 4 workers (`PW_WORKERS` overrides it).
   (`Tests/e2e/python-run*.spec.mjs`).
 - No typed input, packages, network, threads, `asyncio` or browser access;
   no step-by-step tracing.
+
+## Running C# (Stage 8B)
+
+Implemented 18 October 2026 on `feature/beginner-companion-v1` from the
+Stage 8A assessment ([CSHARP-EXECUTION-FEASIBILITY.md](CSHARP-EXECUTION-FEASIBILITY.md)),
+for desktop Chromium and Firefox (owner direction). WebKit, Safari and
+phones are deferred and **not tested**.
+
+### What Run does for C#
+
+- **Compiles the learner's source exactly as written** with Roslyn 5.9.0
+  (`LanguageVersion.CSharp14`) as a console application, against the 167
+  .NET 10.0.13 reference assemblies a .NET 10 console project uses. Nothing
+  is added to the source: no `using` directives (no implicit usings), no
+  class, no `Main`. The compiler options are project settings, not source:
+  optimised (Release), `unsafe` not allowed, nullable warnings off, all
+  warning waves on (`WarningLevel 9999`), deterministic. The references are
+  what the program *can* use; they import nothing.
+- **Entry points** are whatever the compiler accepts: top-level statements
+  (with or without `await`) and `static void/int/Task/Task<int> Main()` with
+  or without `string[] args`, in any class or namespace. A compiler that
+  finds none (CS5001) or several (CS0017) reports it as a compile error.
+  `async` entry points are awaited directly, because the compiler's
+  synthesized `<Main>` blocks on the task, which this single-threaded
+  runtime refuses. `args` is an empty array.
+- **Compile errors and warnings** are Roslyn's own: ID, severity, line and
+  column (1-based), message; at most 50, errors first. Nothing runs unless
+  the program compiled. Warnings are shown after a successful run as well.
+  Hints explain common missing namespaces (for example `Console` needs
+  `using System;`, `List<T>` needs `using System.Collections.Generic;`,
+  `Where` needs `using System.Linq;`), a missing or duplicate entry point and
+  top-level statements after types; the program is never changed for the
+  learner.
+- **Results**: finished (exit code 0); finished with the exit code `Main`
+  returned; unhandled exception (type, message and the stack frames .NET
+  reports, which have **no line numbers**; none are invented); ended by
+  `Environment.Exit(n)`; ended unexpectedly; compile timeout; run timeout;
+  compiler failure (for example out of memory); compiled program too large;
+  output limit; stopped; sandbox violation; load failure.
+- **Standard input** is at end of input from the start: `Console.ReadLine()`
+  returns `null`, `Console.Read()` returns -1, `Console.In.ReadToEnd()`
+  returns "". The Output panel says so whenever the program reads input;
+  nothing is typed in for it. `Console.ReadKey()` throws
+  `PlatformNotSupportedException` in the browser runtime. Typed input is the
+  separate checkpoint in [RUN-INPUT.md](RUN-INPUT.md).
+- Standard output and standard error are shown in order, error output in
+  italics, as plain text.
+
+### Isolation design (differences from JavaScript and Python)
+
+```text
+Application page — fetches manifest.json (SHA-256 recorded in
+  │  runtimeManifest.js), then every listed file, checking size and SHA-256
+  │  MessageChannel + session token (as for JavaScript and Python)
+  ▼
+<iframe sandbox="allow-scripts">  opaque origin; the same policy
+  │  (sandboxPolicy: default-src 'none'; script-src 'nonce-…' blob:
+  │  'wasm-unsafe-eval'; worker-src blob:; connect-src 'none').
+  │  Checks the runtime binary's declared memory, writes each worker's own
+  │  maximum into its copy, owns both deadlines, counts output, validates
+  │  every message by type, sequence number and size
+  │
+  ├── COMPILER worker — .NET runtime + Roslyn, reused. Receives learner
+  │     TEXT and returns the compiled assembly's bytes and diagnostics.
+  │     Replaced after a timeout, Stop, crash, failure or violation.
+  │
+  └── PROGRAM worker — a NEW .NET runtime for every run, prepared from the
+        same verified bytes straight after the previous one ends. Receives
+        one compiled program, loads it, calls its entry point, and is
+        terminated afterwards whatever the outcome.
+```
+
+- **The program worker is untrusted.** Learner C# reaches the worker's
+  JavaScript through .NET's interop: reflection on `JSHost` works without
+  any reference, and `JSFunctionBinding` (public API) calls any global
+  function. Nothing in the worker is hidden or removed to prevent that; the
+  boundary is the opaque frame and its policy, and the frame's own checks.
+  Measured: the worker's origin is `null`; `fetch`, `HttpClient`,
+  `importScripts` and dynamic `import` reach no server; IndexedDB is a
+  `SecurityError`; `eval` is blocked by the policy; `Worker` can't be
+  constructed that way (and a nested worker, if one could be started, would
+  end with the program's worker under the browsers' rules for workers; not
+  tested); messages on the worker's default channel, an
+  oversized output message, an output message for a stream that doesn't
+  exist and a malformed exit report each end the run as a sandbox violation;
+  64 KB of output is the most a program gets through even when it calls the
+  output function directly.
+- **Fresh state**: each run is a new runtime, so environment variables,
+  `AppContext` data, files written to the runtime's in-memory file system,
+  static fields, `Console.SetOut` and `ProcessExit` handlers don't reach the
+  next run (tested).
+- The compiler worker never runs learner code (no analyzers or source
+  generators are given to Roslyn), but compiling is unbounded work, so it
+  has its own deadline and memory maximum.
+- Stop during download, compiler start, compiling, waiting for a fresh
+  runtime and running; each is followed by a working run. A compiler still
+  starting, or a program runtime still being prepared, when Stop is pressed
+  is kept (it was given nothing).
+
+### C# limits and what each one actually controls
+
+| Limit | Value | What it bounds |
+|---|---|---|
+| Compile deadline | 20 s | The frame terminates the compiler worker; a new compiler is started. Measured: nested overloaded lambdas 18 deep hit it at about 20 s |
+| Run deadline | 2 s | From handing the compiled program to its worker (loading it counts) to its result; the frame terminates the worker. `Thread.Sleep` and `Task.Delay` count |
+| Compiler memory | 8192 pages = 512 MiB | WebAssembly memory maximum written into the compiler worker's copy of the runtime. Measured: a string constant doubled 26 times makes Roslyn run out of memory ("Out of memory"), reported as a compiler failure; next run fine. Not the browser's total memory for the worker |
+| Program memory | 2048 pages = 128 MiB | The same for the program's runtime. A single large allocation is a catchable `OutOfMemoryException`; growing memory step by step can instead end the runtime (reported as ended unexpectedly) |
+| Output | 64 KB (UTF-8), counted by the frame | Standard output and error together; the output shown stops exactly there |
+| Compiled program size | 8 MB | A larger compiled assembly (for example a 10 MB string constant) is not run ("too large") |
+| Source size | 100,000 characters | Checked before anything is sent |
+| Messages | output chunks ≤ 16,384 characters; replies ≤ 256 KB; ≤ 50 diagnostics | Shape and size checks in the frame |
+| Download / start | 300 s / 30 s | Fetching and checking the files; starting a runtime in a worker. The application's own watchdog removes the frame if it stops answering for a phase's deadline plus 3 s |
+
+### Abnormal endings: what can and can't be told apart
+
+Investigated with the shipped runtime (Chromium; the same behaviour in the
+Firefox tests):
+
+| Program | What the runtime does | Reported as |
+|---|---|---|
+| `Environment.Exit(4)` (also 0, 1, 2) | Raises `AppDomain.ProcessExit` (handlers run), then ends with "Program terminated with exit(4)" | **Ended by `Environment.Exit(4)`**: the runner sees the event first, so this is distinguished reliably in every case tried |
+| Unbounded recursion | Prints "FATAL UNHANDLED EXCEPTION: System.StackOverflowException…" to its console and ends with exit code 1, without `ProcessExit` | **Ended unexpectedly**, with the runtime's own first message quoted; Run doesn't name the cause itself |
+| Memory grown step by step | A runtime assertion ("`grow_ok` not met"), exit code 1 | Ended unexpectedly, quoting the runtime |
+| `Environment.FailFast("boom")` | "Process terminated." then ends | Ended unexpectedly |
+
+Stack overflow and these fatal ends can't be told apart from each other
+reliably (they share exit code 1, and the console text is only the
+runtime's report), so the status stays neutral and the hint says what it
+can be.
+
+### `Thread.Sleep`
+
+`Thread.Sleep(n)` blocks for at least `n` ms in both browsers (five 150 ms
+sleeps, each measured with `Stopwatch` and `DateTime.UtcNow`, in the test
+suite); the wait counts towards the 2 s run deadline (`Sleep(5000)` is a
+timeout). The single early return seen once in the Stage 8A probe was not
+reproduced. `Task.Delay` works with `await`; threads (`new Thread`) are not
+supported and say so.
+
+### Output timing
+
+The worker batches output: it sends at a line break or once 1,024
+characters are waiting, and the rest when the program finishes or exits;
+the frame passes it to the page every 25 ms or 16 KB. Without this, a
+program writing one character at a time stalled the page for about a second
+in Chromium and reached the 2 s deadline before the output cap in Firefox
+(both measured). A program can't be interrupted to send more, so **text
+written without a line break just before a program hangs or crashes may
+not be shown**; Help says so.
+
+### Download, hosting and packaging
+
+- **Lazy**: nothing C# is requested at startup, for other languages or
+  before Run is pressed (tested); the Output panel says before the first
+  run that it downloads about 40 MB ("or less if the site compresses it").
+- **Files**: 179 framework files and one reference bundle, unchanged from
+  the build, in `ui/vendor/dotnet/` (not `_framework/`), 39,974,967 bytes
+  with the manifest. About 14.7 MB with gzip (computed, not measured from a
+  server). Provenance, reproduction and notices:
+  [ui/vendor/dotnet/README.md](../../ui/vendor/dotnet/README.md).
+- **Root and `/ISeeCode-VI/`**: both load every file from the page's own
+  path (tested).
+- **GitHub Pages build**: checked locally with the `github-pages` gem 232
+  (Jekyll 3.10.0): `ui/vendor/dotnet/` is copied byte-for-byte, and a test
+  `_framework` folder is dropped. Not deployed; the public site is
+  unchanged.
+- **Missing or altered files**: a 1-byte change or a 404 in a framework file,
+  and a changed `manifest.json`, are refused with a clear message, and Run
+  works once the file is right again (tested).
+
+### C# costs (measured 18 October 2026, local server, no network)
+
+| | Chromium 153 | Firefox 157 |
+|---|---|---|
+| First run (download from the local server, checks, compiler start, compile, run) | 2.1 s | 2.7 s |
+| Download, checks and start (`loadMs`) | 0.75 s | 0.94 s |
+| First compile (Roslyn warming up) | 1.2 s | 1.6 s |
+| Each lesson program afterwards, Run to result | 0.22–0.25 s | 0.33–0.37 s |
+| of which compiling | 16–91 ms | 27–123 ms |
+| of which loading and running in the fresh runtime | 107–120 ms | 195–220 ms |
+
+A real download of about 40 MB (or about 15 MB if compressed) comes on top
+of the first run; it was not measured over a network. Browser memory was
+not re-measured for the shipped integration (Stage 8A's probe: about 0.9–1.0
+GiB for the Chromium process tree and 1.3–1.4 GiB for Firefox while loaded).
+
+### C# checks per engine
+
+All with the shipped runtime (`Tests/e2e/csharp-run.spec.mjs`,
+`Tests/e2e/csharp-run-limits.spec.mjs`, 20 tests per engine), Linux,
+Playwright 1.64.1.
+
+Final full suite on 18 October 2026 (every spec, Chromium and Firefox, 3
+parallel workers): 340 passed, 1 failed, 6 not run. The failure was the
+unchanged Python test that a 2 s loop ends within 6 s of wall time, at 6.1 s
+in Firefox while C# pages ran in parallel (each C# page holds two .NET
+runtimes); the 6 tests after it in that serial file were skipped. Run alone,
+all 7 tests in that file passed. Running C# and Python browser tests in
+parallel on an 8 GB machine makes timing assertions less reliable; use
+`PW_WORKERS=2` or fewer for the full suite.
+
+| Check | Chromium 153 | Firefox 157 | WebKit |
+|---|---|---|---|
+| Nothing downloaded at startup or for JavaScript; download explained before it starts; each file fetched once; no second download | Passed | Passed | Not run |
+| All 8 C# lesson programs print exactly the .NET SDK's recorded output; warnings shown | Passed | Passed | Not run |
+| Entry points: `void`/`int`/`async Task`/`async Task<int>` `Main`, with and without `args`, any class or namespace, top-level statements and `await`, local functions | Passed | Passed | Not run |
+| Source compiled as written: missing `using` is CS0103/CS0246/CS1061 with a hint, no Main is CS5001, two Mains CS0017, Main beside top-level statements CS7022 | Passed | Passed | Not run |
+| Compile errors with Roslyn's ID, line and column; warnings listed separately | Passed | Passed | Not run |
+| Unhandled exceptions (type, message, frames, no invented lines), caught exceptions, `Environment.Exit` reported as such, stack overflow and `FailFast` as ended unexpectedly with the runtime's message, standard error | Passed | Passed | Not run |
+| Standard input at end of input, said so; `ReadKey` explained | Passed | Passed | Not run |
+| `Thread.Sleep` waits (5 × 150 ms); `Sleep(5000)` is a timeout | Passed | Passed | Not run |
+| Stop while running; stale output after edits; language change cancels and clears | Passed | Passed | Not run |
+| Output is plain text | Passed | Passed | Not run |
+| Altered or missing framework file and altered manifest refused; Run works once the file is right | Passed | Passed | Not run |
+| `/ISeeCode-VI/` subpath: every runtime request under that path, none outside | Passed | Passed | Not run |
+| Program limits: 2 s loop, never-ending `await`, output floods cut at exactly 64 KB, `OutOfMemoryException`, step-by-step allocation ending the runtime; each followed by a working run; page timer gaps under 1 s | Passed | Passed | Not run |
+| Compiler limits: 20 s compile deadline, compiler out of memory, compiled program too large; each followed by a working run; compiler replaced only when needed | Passed | Passed | Not run |
+| Stop while downloading, while the compiler starts, while compiling, while waiting for a fresh runtime and while running; each followed by a working run | Passed | Passed | Not run |
+| Loading timeouts (download, runtime start), then recovery | Passed | Passed | Not run |
+| Fresh state: environment, `AppContext`, files, statics, `Console.SetOut`, `ProcessExit` handlers don't carry over | Passed | Passed | Not run |
+| Host-bridge attempts (reflection, `fetch`, `importScripts`, `eval`, IndexedDB, `Worker`, `import`, `HttpClient`, files); no request reached the server; forged message, oversized output, unknown stream and malformed exit report stopped as violations | Passed | Passed | Not run |
+| Lifecycle: 20 mixed runs leave one frame, at most two workers, one port each, no object URLs or listeners; one compiler; dispose removes the frame | Passed | Passed | Not run |
+
+### C# security-review status and remaining limitations
+
+- **No independent security review**; this is the author's own review and
+  the tests above. Neither Roslyn nor the .NET browser runtime is described
+  by Microsoft as a security boundary; ISeeCode relies on the opaque frame,
+  its policy and the frame's limits.
+- Verified in **Chromium 153 and Firefox 157 on Linux** only; WebKit, Safari,
+  phones and tablets are deferred and not verified.
+- No typed input, threads, network, named cultures or `Console.ReadKey`; no
+  line numbers in runtime errors (the runtime reports none without debug
+  symbols, and Roslyn's symbol writer can't run in this single-threaded
+  runtime); no step-by-step tracing.
+- Fatal runtime ends (stack overflow, memory growth, `FailFast`) are not told
+  apart; output written without a line break just before a hang or crash
+  may be lost.
+- The memory caps bound the runtimes' WebAssembly memory, not the browser's
+  total memory; the whole framework (untrimmed) is downloaded.
+- Running Roslyn in the browser isn't a documented Microsoft scenario, and
+  the loader text rewrite (`import.meta.url`) depends on .NET 10.0.13's
+  loader; both must be re-tested on every update (`Tests/e2e/csharp-run*.spec.mjs`).
+- Not deployed: compression and caching on the real Pages site are
+  unmeasured.

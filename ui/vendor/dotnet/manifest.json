@@ -1,0 +1,1940 @@
+{
+ "runtime": ".NET 10.0.13 (Mono, browser-wasm)",
+ "compiler": "Roslyn 5.9.0 (Microsoft.CodeAnalysis.CSharp)",
+ "language": "C# 14",
+ "sdk": "10.0.402",
+ "mainAssembly": "ISeeCode.CSharpRunner",
+ "nativeName": "dotnet.native.3zpaws0drs.wasm",
+ "scripts": {
+  "loader": "dotnet.js",
+  "native": "dotnet.native.q38003gvqi.js",
+  "runtime": "dotnet.runtime.azrfhwb804.js"
+ },
+ "framework": [
+  {
+   "name": "ISeeCode.CSharpRunner.cvj2db8xli.wasm",
+   "path": "ui/vendor/dotnet/framework/ISeeCode.CSharpRunner.cvj2db8xli.wasm",
+   "bytes": 21269,
+   "sha256": "18cacf80b46f39b0018a92fccc417996218270078d430073f7580d46a116400f"
+  },
+  {
+   "name": "Microsoft.CSharp.y5egvh5dw4.wasm",
+   "path": "ui/vendor/dotnet/framework/Microsoft.CSharp.y5egvh5dw4.wasm",
+   "bytes": 301333,
+   "sha256": "b69ecfc9b043a6390568e22f816a2c1870193285819fccace4b6c96b22543e8d"
+  },
+  {
+   "name": "Microsoft.CodeAnalysis.7jxllykmbw.wasm",
+   "path": "ui/vendor/dotnet/framework/Microsoft.CodeAnalysis.7jxllykmbw.wasm",
+   "bytes": 3092761,
+   "sha256": "fda55a125a87bdf3b990575f06431ca822660ab58d07e3ab72134439a7b9f2bf"
+  },
+  {
+   "name": "Microsoft.CodeAnalysis.CSharp.jkox4fwj68.wasm",
+   "path": "ui/vendor/dotnet/framework/Microsoft.CodeAnalysis.CSharp.jkox4fwj68.wasm",
+   "bytes": 7068953,
+   "sha256": "5d258ba5c17d3a5fcacee09bb216bc3ddbe4e1e2fd5773ce5563721f5b14d69d"
+  },
+  {
+   "name": "Microsoft.VisualBasic.Core.t3z2ljbqbo.wasm",
+   "path": "ui/vendor/dotnet/framework/Microsoft.VisualBasic.Core.t3z2ljbqbo.wasm",
+   "bytes": 418581,
+   "sha256": "c750e6cae28ec25a8ec070a28cb30cc595feb743134c4b7a62b08275ac7ed048"
+  },
+  {
+   "name": "Microsoft.VisualBasic.uskwtz8otz.wasm",
+   "path": "ui/vendor/dotnet/framework/Microsoft.VisualBasic.uskwtz8otz.wasm",
+   "bytes": 6933,
+   "sha256": "b2a5454ccc2a5f06ea9a9f5b58c6407dc89cc7d212a20ddd2f0a1b43a457da86"
+  },
+  {
+   "name": "Microsoft.Win32.Primitives.pxlvo2imsq.wasm",
+   "path": "ui/vendor/dotnet/framework/Microsoft.Win32.Primitives.pxlvo2imsq.wasm",
+   "bytes": 5397,
+   "sha256": "337f90b51657e892e11772c734bc5f9e3806ae0fffe4b7843e0010ba40640b53"
+  },
+  {
+   "name": "Microsoft.Win32.Registry.02qpyfuc4e.wasm",
+   "path": "ui/vendor/dotnet/framework/Microsoft.Win32.Registry.02qpyfuc4e.wasm",
+   "bytes": 22805,
+   "sha256": "d8d15b390cffb6defe0bb0c39643334f982fa52043d61d1bfce91600b6eed958"
+  },
+  {
+   "name": "System.AppContext.zwajbbu0v2.wasm",
+   "path": "ui/vendor/dotnet/framework/System.AppContext.zwajbbu0v2.wasm",
+   "bytes": 4885,
+   "sha256": "0395b77d4b776cb12fdadd98bc6e36c5fdeeb509ef98c1548625d2e5addb8628"
+  },
+  {
+   "name": "System.Buffers.eqsisamrga.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Buffers.eqsisamrga.wasm",
+   "bytes": 4885,
+   "sha256": "f685a9584ccb0f351b1ca1fc60b22915a71a2add23f40b6e3d093ef919ad25cd"
+  },
+  {
+   "name": "System.Collections.Concurrent.v01mrru6sx.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Collections.Concurrent.v01mrru6sx.wasm",
+   "bytes": 78613,
+   "sha256": "51aab3d350fd2b41c4a1c91e250afdf59c54eebf449a08a8bc7ab5d0080a0cf7"
+  },
+  {
+   "name": "System.Collections.Immutable.7hl5l3lm5d.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Collections.Immutable.7hl5l3lm5d.wasm",
+   "bytes": 240917,
+   "sha256": "fbecccab6fe2a9b30e578563bb55172d716370b07fb832bf9313828e07c3bf50"
+  },
+  {
+   "name": "System.Collections.NonGeneric.5ww4k80cr2.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Collections.NonGeneric.5ww4k80cr2.wasm",
+   "bytes": 37653,
+   "sha256": "7bccc83fe289f910ef4852c585972fa4c5eb858eb7b88806151b6bae127ddec0"
+  },
+  {
+   "name": "System.Collections.Specialized.qivw2eedj4.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Collections.Specialized.qivw2eedj4.wasm",
+   "bytes": 37653,
+   "sha256": "92c1cea22b65c0293473cb1751d4ac83811c229de2a9cfb1e1752b24787c13c1"
+  },
+  {
+   "name": "System.Collections.f33ohxn2p7.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Collections.f33ohxn2p7.wasm",
+   "bytes": 102677,
+   "sha256": "abea9f7231f35c325e7a2e87acad2dfc7149f89740cc158280bdee84fc936e01"
+  },
+  {
+   "name": "System.ComponentModel.Annotations.hze379fbyo.wasm",
+   "path": "ui/vendor/dotnet/framework/System.ComponentModel.Annotations.hze379fbyo.wasm",
+   "bytes": 92437,
+   "sha256": "63b679c7cd8e86ceeefba93a4766085f6783a9ced5beff728dcc31d6dc1e22f9"
+  },
+  {
+   "name": "System.ComponentModel.DataAnnotations.1k2ec9g0xq.wasm",
+   "path": "ui/vendor/dotnet/framework/System.ComponentModel.DataAnnotations.1k2ec9g0xq.wasm",
+   "bytes": 6421,
+   "sha256": "71540723e079b15d620efc9f651a7cb0a0200cb542fcab688d76284d0b871025"
+  },
+  {
+   "name": "System.ComponentModel.EventBasedAsync.vhsvtc7hgk.wasm",
+   "path": "ui/vendor/dotnet/framework/System.ComponentModel.EventBasedAsync.vhsvtc7hgk.wasm",
+   "bytes": 16149,
+   "sha256": "033f198807b56eee6047c0ea95b0fd295c5a9f2928ecb7fbf52d941b26e7fe66"
+  },
+  {
+   "name": "System.ComponentModel.Primitives.ersqlbhrr5.wasm",
+   "path": "ui/vendor/dotnet/framework/System.ComponentModel.Primitives.ersqlbhrr5.wasm",
+   "bytes": 32021,
+   "sha256": "1a2532aa7e7ba2605eeb0bdd8d0654eb257b51c6d321d64de075891b8a787281"
+  },
+  {
+   "name": "System.ComponentModel.TypeConverter.3mgghxdqfq.wasm",
+   "path": "ui/vendor/dotnet/framework/System.ComponentModel.TypeConverter.3mgghxdqfq.wasm",
+   "bytes": 306453,
+   "sha256": "e522d4da88a74c12ff8f0fb89cac9cc056b01a4123c4f26668addf7cf8c58574"
+  },
+  {
+   "name": "System.ComponentModel.d94yhrvqci.wasm",
+   "path": "ui/vendor/dotnet/framework/System.ComponentModel.d94yhrvqci.wasm",
+   "bytes": 5909,
+   "sha256": "ef48db206edbb63fb58f8aeb679d31915f2c19de49c35f9bc4fefb5973e0ae1c"
+  },
+  {
+   "name": "System.Configuration.4kzfg9n8bs.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Configuration.4kzfg9n8bs.wasm",
+   "bytes": 8981,
+   "sha256": "3c5a43dd7f55f012caf074544e6956bfcab167b0d2d6fbad4151fe1cedf06ffa"
+  },
+  {
+   "name": "System.Console.na0olw2i9q.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Console.na0olw2i9q.wasm",
+   "bytes": 43797,
+   "sha256": "81933008a9b2c31dad40cd659343fb7832a197b618708769a7f4d0f85d8d3cc2"
+  },
+  {
+   "name": "System.Core.ze943cn0pt.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Core.ze943cn0pt.wasm",
+   "bytes": 13077,
+   "sha256": "ab0ba715796ae3ae244813a4c32aa8da568db0a7070a5aebc7ee91ba91971790"
+  },
+  {
+   "name": "System.Data.Common.io49j7kj5m.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Data.Common.io49j7kj5m.wasm",
+   "bytes": 1007893,
+   "sha256": "f2eee0c280cfaf74452713cfb987f44d582071da9417f8f53c0c1a9ef7282f9d"
+  },
+  {
+   "name": "System.Data.DataSetExtensions.kc5yp0kaac.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Data.DataSetExtensions.kc5yp0kaac.wasm",
+   "bytes": 5397,
+   "sha256": "6c3711f62a462f30c5894dc6cd10df27377022372b879371acc0f29c926ded15"
+  },
+  {
+   "name": "System.Data.d2157f809b.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Data.d2157f809b.wasm",
+   "bytes": 15125,
+   "sha256": "a517041a3e66437f67b8f703c9c1ceafd99da8674372d935c5a4b973719de948"
+  },
+  {
+   "name": "System.Diagnostics.Contracts.ldlts9yj7e.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Diagnostics.Contracts.ldlts9yj7e.wasm",
+   "bytes": 5909,
+   "sha256": "87aeef4ec1738cbf86d24a2b4cb3b903a7f42d587b044b1adb475667d8a502d7"
+  },
+  {
+   "name": "System.Diagnostics.Debug.4mxnrshey0.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Diagnostics.Debug.4mxnrshey0.wasm",
+   "bytes": 5397,
+   "sha256": "ec84189bd07ea1e10315971b3997eaf17e2361f47c84d72be3d52a1e5abd3966"
+  },
+  {
+   "name": "System.Diagnostics.DiagnosticSource.uowpvyxqpf.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Diagnostics.DiagnosticSource.uowpvyxqpf.wasm",
+   "bytes": 192277,
+   "sha256": "be487f1686db984b68f31932c6dea161aa0784238d543e6dfb964f763e01db1e"
+  },
+  {
+   "name": "System.Diagnostics.FileVersionInfo.rkkuezt4kk.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Diagnostics.FileVersionInfo.rkkuezt4kk.wasm",
+   "bytes": 12565,
+   "sha256": "abcd32981f0404c6649c04201c6e8a1c7bbec1d35a5e7163f2f71c5b9a245a91"
+  },
+  {
+   "name": "System.Diagnostics.Process.4ybe9uh38v.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Diagnostics.Process.4ybe9uh38v.wasm",
+   "bytes": 46357,
+   "sha256": "fce4ceddc30f996a29304c651e404a5e40b955e44918517fb159722e96352cd5"
+  },
+  {
+   "name": "System.Diagnostics.StackTrace.ohc47qc13g.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Diagnostics.StackTrace.ohc47qc13g.wasm",
+   "bytes": 15637,
+   "sha256": "3c279182b1be1f897b698a4eb4942889adca14a5af56a3adbeeade4a4c127cc2"
+  },
+  {
+   "name": "System.Diagnostics.TextWriterTraceListener.jgu4p6mqie.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Diagnostics.TextWriterTraceListener.jgu4p6mqie.wasm",
+   "bytes": 21269,
+   "sha256": "33e4bbed54650d0a0b6abffcdad0dbaf301aba17d6c56cdbee67348020ead319"
+  },
+  {
+   "name": "System.Diagnostics.Tools.tfjy16lbr2.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Diagnostics.Tools.tfjy16lbr2.wasm",
+   "bytes": 4885,
+   "sha256": "17e061e1bde8d62ac491a1bfcafe135a374b69f3a22b1257c105573ffdab4d8c"
+  },
+  {
+   "name": "System.Diagnostics.TraceSource.p1xbsptgd8.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Diagnostics.TraceSource.p1xbsptgd8.wasm",
+   "bytes": 48405,
+   "sha256": "0decf54596efe8c31a02cd89d06ebd56adbf394cbcfb3eb5d158b92239ed5c52"
+  },
+  {
+   "name": "System.Diagnostics.Tracing.bhs98r39a6.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Diagnostics.Tracing.bhs98r39a6.wasm",
+   "bytes": 5909,
+   "sha256": "6fbcb27d8f92dbe26775be1ee95dcac1d49e021856d443b61bf78c1c094e6eb4"
+  },
+  {
+   "name": "System.Drawing.Primitives.s2ofo5xsuk.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Drawing.Primitives.s2ofo5xsuk.wasm",
+   "bytes": 54549,
+   "sha256": "a4836558f6eece401d1ea654695fa96c70f93cb0a64d96b696ab9efbfd320f99"
+  },
+  {
+   "name": "System.Drawing.eil1hx2mol.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Drawing.eil1hx2mol.wasm",
+   "bytes": 10005,
+   "sha256": "da672869247e8fb49e1eca9f371d47ec3de3348ba938037e60ffd8cfe9babf23"
+  },
+  {
+   "name": "System.Dynamic.Runtime.i1cjtxxh3b.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Dynamic.Runtime.i1cjtxxh3b.wasm",
+   "bytes": 5909,
+   "sha256": "b674d6a5127abbbf7ad650d0f260772f56e30235ce6555bf637f90efba325144"
+  },
+  {
+   "name": "System.Formats.Asn1.65t0y46red.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Formats.Asn1.65t0y46red.wasm",
+   "bytes": 86805,
+   "sha256": "8aa56f0492553a065ee15c39ab66c4a1b521a5ce0a14a9168f6c72d4646f881e"
+  },
+  {
+   "name": "System.Formats.Tar.fbmrfx0l2e.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Formats.Tar.fbmrfx0l2e.wasm",
+   "bytes": 28949,
+   "sha256": "45835752e184f4e3b8c4c954c9dac93028844e7d0e246ef8889cb9006f9ff14a"
+  },
+  {
+   "name": "System.Globalization.Calendars.jvunmgp5qi.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Globalization.Calendars.jvunmgp5qi.wasm",
+   "bytes": 5397,
+   "sha256": "f11ddf1c8e323b038cfc77ca88b254cb04cc0305d75ec71e8b6ee237ad275494"
+  },
+  {
+   "name": "System.Globalization.Extensions.ypea0eja6e.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Globalization.Extensions.ypea0eja6e.wasm",
+   "bytes": 4885,
+   "sha256": "faee782c0e1d9bb6a8921870bc64846653f6adcaef76bf8574ef8a61169e635f"
+  },
+  {
+   "name": "System.Globalization.aq78maxzij.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Globalization.aq78maxzij.wasm",
+   "bytes": 5397,
+   "sha256": "de188a8e9585e35daed0966b2af3f9144021e3718ca235d9ba57ffce173c3bd9"
+  },
+  {
+   "name": "System.IO.6k8iufosdl.wasm",
+   "path": "ui/vendor/dotnet/framework/System.IO.6k8iufosdl.wasm",
+   "bytes": 5397,
+   "sha256": "d6f5d67a69a68be125eb9c145211b325db5df9411791e673715a83aabea1c177"
+  },
+  {
+   "name": "System.IO.Compression.Brotli.5r4ynkvx5k.wasm",
+   "path": "ui/vendor/dotnet/framework/System.IO.Compression.Brotli.5r4ynkvx5k.wasm",
+   "bytes": 18197,
+   "sha256": "6f3c47beb5ac5b6efc861a2219e02ee5e04f19865c41376212f1ca6965094612"
+  },
+  {
+   "name": "System.IO.Compression.FileSystem.7n9css0iuh.wasm",
+   "path": "ui/vendor/dotnet/framework/System.IO.Compression.FileSystem.7n9css0iuh.wasm",
+   "bytes": 4885,
+   "sha256": "d3c7728924a610d558106fb6957372c376e709d5c4c89ff0499144b1449f7258"
+  },
+  {
+   "name": "System.IO.Compression.ZipFile.2zjcogl7ql.wasm",
+   "path": "ui/vendor/dotnet/framework/System.IO.Compression.ZipFile.2zjcogl7ql.wasm",
+   "bytes": 43285,
+   "sha256": "1e58387da0e708212ddb223452c810b8a93d922c61ae799c5bc0c64fd145aab1"
+  },
+  {
+   "name": "System.IO.Compression.k2ds04u4z0.wasm",
+   "path": "ui/vendor/dotnet/framework/System.IO.Compression.k2ds04u4z0.wasm",
+   "bytes": 157461,
+   "sha256": "d45ec105f2c870a9f2024d009f482073e65984dcb8541b70aabae1b6a83d195c"
+  },
+  {
+   "name": "System.IO.FileSystem.9mi9nx5dfb.wasm",
+   "path": "ui/vendor/dotnet/framework/System.IO.FileSystem.9mi9nx5dfb.wasm",
+   "bytes": 5397,
+   "sha256": "7f0e5d81ff30da7afcc901f11726e08087449e331f4ca81907798a98eb92388b"
+  },
+  {
+   "name": "System.IO.FileSystem.AccessControl.z9r2h4u05r.wasm",
+   "path": "ui/vendor/dotnet/framework/System.IO.FileSystem.AccessControl.z9r2h4u05r.wasm",
+   "bytes": 21781,
+   "sha256": "9717c5034448f2e2640728e13e89b53a22f402bbd0c707c0e4805dd9b1a9f1ad"
+  },
+  {
+   "name": "System.IO.FileSystem.DriveInfo.ehlyq1uxzx.wasm",
+   "path": "ui/vendor/dotnet/framework/System.IO.FileSystem.DriveInfo.ehlyq1uxzx.wasm",
+   "bytes": 13589,
+   "sha256": "42bfee8ec6569ff011feb4424d897091e1c72b1d80f3047b6d101de71b323172"
+  },
+  {
+   "name": "System.IO.FileSystem.Primitives.mmfk1bu47x.wasm",
+   "path": "ui/vendor/dotnet/framework/System.IO.FileSystem.Primitives.mmfk1bu47x.wasm",
+   "bytes": 4885,
+   "sha256": "1e19e597686dd15b7c253473780f1d1217470d59ba3a662b71eae8312246ca00"
+  },
+  {
+   "name": "System.IO.FileSystem.Watcher.w2f9kz9g22.wasm",
+   "path": "ui/vendor/dotnet/framework/System.IO.FileSystem.Watcher.w2f9kz9g22.wasm",
+   "bytes": 22805,
+   "sha256": "68bb5e09f89b55f1a0f9a7d35db388a0c7b9f92e4bdd4950ca56cf209720dec3"
+  },
+  {
+   "name": "System.IO.IsolatedStorage.ypudrk5lzn.wasm",
+   "path": "ui/vendor/dotnet/framework/System.IO.IsolatedStorage.ypudrk5lzn.wasm",
+   "bytes": 24853,
+   "sha256": "3ac897c28da0799caf3174cc8ca8663133cf4670759bb3c2ad641ad5befb66bd"
+  },
+  {
+   "name": "System.IO.MemoryMappedFiles.b55a3yc8ca.wasm",
+   "path": "ui/vendor/dotnet/framework/System.IO.MemoryMappedFiles.b55a3yc8ca.wasm",
+   "bytes": 39701,
+   "sha256": "8fa338fe5b2799ec46db57f52f2c99205d398650e5b644ccc97ac1f830be88a1"
+  },
+  {
+   "name": "System.IO.Pipelines.3x9rvtdxdo.wasm",
+   "path": "ui/vendor/dotnet/framework/System.IO.Pipelines.3x9rvtdxdo.wasm",
+   "bytes": 67861,
+   "sha256": "09723680da0fee40e8f619d345eb0f9a51868e95103b3a9c86c68e0374ea17a4"
+  },
+  {
+   "name": "System.IO.Pipes.AccessControl.hh3qf93aar.wasm",
+   "path": "ui/vendor/dotnet/framework/System.IO.Pipes.AccessControl.hh3qf93aar.wasm",
+   "bytes": 13077,
+   "sha256": "257764c7a61b883a15c60d275af75d73c67f384ed472e1c63e525e99c9c3faac"
+  },
+  {
+   "name": "System.IO.Pipes.fbqya1ihtj.wasm",
+   "path": "ui/vendor/dotnet/framework/System.IO.Pipes.fbqya1ihtj.wasm",
+   "bytes": 32021,
+   "sha256": "bb07cea31a06cafd54dac29d1a66c454831c27a0dfb5786c8c80b17c43a129c0"
+  },
+  {
+   "name": "System.IO.UnmanagedMemoryStream.omg413a4gg.wasm",
+   "path": "ui/vendor/dotnet/framework/System.IO.UnmanagedMemoryStream.omg413a4gg.wasm",
+   "bytes": 5397,
+   "sha256": "d0a5f32adb88d34de330b5fa3ba399367251359bc2bb00276a483c88ce3f2320"
+  },
+  {
+   "name": "System.Linq.72r60k23ax.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Linq.72r60k23ax.wasm",
+   "bytes": 190741,
+   "sha256": "81815fba84c39088c915e2a950aa09794c4e19a945c00a98cb902ac30957e9fb"
+  },
+  {
+   "name": "System.Linq.AsyncEnumerable.o3ua8w33h5.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Linq.AsyncEnumerable.o3ua8w33h5.wasm",
+   "bytes": 446229,
+   "sha256": "e42ea67e0db97a9d5b2bad3cb93eb84373599f69eb911cd23fb47b8298ed866e"
+  },
+  {
+   "name": "System.Linq.Expressions.6qnwi9mw5o.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Linq.Expressions.6qnwi9mw5o.wasm",
+   "bytes": 565013,
+   "sha256": "e249d3cef5f86921c7202a1791205710686e7fff684438849a9c31ed6151794d"
+  },
+  {
+   "name": "System.Linq.Parallel.4c2h9zpeln.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Linq.Parallel.4c2h9zpeln.wasm",
+   "bytes": 212757,
+   "sha256": "144b2850057f2277592bae67739ceae8e69764be40d97c7f1df12b6173167a81"
+  },
+  {
+   "name": "System.Linq.Queryable.ccvqahu33g.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Linq.Queryable.ccvqahu33g.wasm",
+   "bytes": 68373,
+   "sha256": "d4104638f5666df4d588220b69e110ca41e83bea280a6943cab04c882e102917"
+  },
+  {
+   "name": "System.Memory.jrxau7qchb.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Memory.jrxau7qchb.wasm",
+   "bytes": 45333,
+   "sha256": "6fc3c28079125e6556ab02b318c7f8ff4eefce75edaa5fbdd1e9472c5b0ae959"
+  },
+  {
+   "name": "System.Net.Http.Json.w4wbn9hp1s.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Net.Http.Json.w4wbn9hp1s.wasm",
+   "bytes": 45845,
+   "sha256": "7002abc2f7a0d55140bf5aaab64e42841aaeb048e1584c64e97adbb688ca77fb"
+  },
+  {
+   "name": "System.Net.Http.a5g5db0996.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Net.Http.a5g5db0996.wasm",
+   "bytes": 286485,
+   "sha256": "fe5927013d3e190c071af38b7068adf31d8358c01eaf4402a75801f53920ccb7"
+  },
+  {
+   "name": "System.Net.HttpListener.lwo486nfzb.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Net.HttpListener.lwo486nfzb.wasm",
+   "bytes": 45845,
+   "sha256": "eb9850be937d7821c5fee2322b15d3c4cc5d32fb5069de0946f8cf46ea19a36b"
+  },
+  {
+   "name": "System.Net.Mail.g6u0zx2fls.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Net.Mail.g6u0zx2fls.wasm",
+   "bytes": 94997,
+   "sha256": "386086326d66e5bee11ab15e0c007a2a69272d6cbd3b3499e5dad1c0934091da"
+  },
+  {
+   "name": "System.Net.NameResolution.bs8twh0sbv.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Net.NameResolution.bs8twh0sbv.wasm",
+   "bytes": 14101,
+   "sha256": "452a2cab1e7ee5c5ab60affe7aad134db0d976e522dd5af8253f805d923020a0"
+  },
+  {
+   "name": "System.Net.NetworkInformation.yovo3xnj02.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Net.NetworkInformation.yovo3xnj02.wasm",
+   "bytes": 32021,
+   "sha256": "72edee50c9da792c44822aa8e022e365f73805d27e7d5838ad392c4d8e2e5d5f"
+  },
+  {
+   "name": "System.Net.Ping.154is5l1kz.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Net.Ping.154is5l1kz.wasm",
+   "bytes": 17685,
+   "sha256": "75455a91696f6f9900686a97401a5e0424b30c0131a38716cb3dde00cee1fa18"
+  },
+  {
+   "name": "System.Net.Primitives.xkt5fph3sx.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Net.Primitives.xkt5fph3sx.wasm",
+   "bytes": 97045,
+   "sha256": "ff97869f6cdceb1d906558d95c4272e9cb756a55291890cb9314617cf8b71883"
+  },
+  {
+   "name": "System.Net.Quic.6zlar5f0yx.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Net.Quic.6zlar5f0yx.wasm",
+   "bytes": 28949,
+   "sha256": "c2acc854018fe2e04fd7759b712088f97df045d9ee29615661e678608c652ca9"
+  },
+  {
+   "name": "System.Net.Requests.0im30zog5y.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Net.Requests.0im30zog5y.wasm",
+   "bytes": 55573,
+   "sha256": "a88001d1eb6ea8b5542ec3f29313a879f4bd1a86481186abc749797046dfdbb9"
+  },
+  {
+   "name": "System.Net.Security.7comeayqg8.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Net.Security.7comeayqg8.wasm",
+   "bytes": 104213,
+   "sha256": "4905ac311ff7ae18839f21497abdfc5cc6b946c7671e381aa1acfb543a8091f9"
+  },
+  {
+   "name": "System.Net.ServerSentEvents.xl9o4pbv5p.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Net.ServerSentEvents.xl9o4pbv5p.wasm",
+   "bytes": 30485,
+   "sha256": "a53eba4beb53b2df17f11bc47cc4c8a0d39802ccbaf2fbba49031c07f6c0f4eb"
+  },
+  {
+   "name": "System.Net.ServicePoint.lqbfrhlhzb.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Net.ServicePoint.lqbfrhlhzb.wasm",
+   "bytes": 4885,
+   "sha256": "d3a7de8d51b58307c9a27def0ea7bed75d703611c5607fc81c85a8dda3161577"
+  },
+  {
+   "name": "System.Net.Sockets.3ejy6obr6d.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Net.Sockets.3ejy6obr6d.wasm",
+   "bytes": 64277,
+   "sha256": "ab2c42068c3d88c225bf060423a266e774527dc53a90ed0d4c2407bd3ed6cf50"
+  },
+  {
+   "name": "System.Net.WebClient.ga2m5ccakh.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Net.WebClient.ga2m5ccakh.wasm",
+   "bytes": 45845,
+   "sha256": "e835a580a54bd41be9872f03a2b949c8c51e71b4120c10c43febdbb8a5b01b89"
+  },
+  {
+   "name": "System.Net.WebHeaderCollection.hqdnh4ql5c.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Net.WebHeaderCollection.hqdnh4ql5c.wasm",
+   "bytes": 22805,
+   "sha256": "b73939eec97ad173fbec3d74313eab012cf4bc272818f4c8090f7f4c303e4bfd"
+  },
+  {
+   "name": "System.Net.WebProxy.yzjdhe8ckf.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Net.WebProxy.yzjdhe8ckf.wasm",
+   "bytes": 11541,
+   "sha256": "8230fa28c2b93db5c9e561d24a31f47c29eb5d75d40205631fc43b5bb7fdc962"
+  },
+  {
+   "name": "System.Net.WebSockets.Client.97uwa14aul.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Net.WebSockets.Client.97uwa14aul.wasm",
+   "bytes": 42261,
+   "sha256": "1bf100a29fce45bc9e210c3a66b93924e5780f949a290974e9a045da5d9318b8"
+  },
+  {
+   "name": "System.Net.WebSockets.nyzzca8w2d.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Net.WebSockets.nyzzca8w2d.wasm",
+   "bytes": 99093,
+   "sha256": "cf140e75b2988f92215559ac6a1c5f430e5e238a511b77b1e9211a6b7ef227a7"
+  },
+  {
+   "name": "System.Net.z15an7vdq4.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Net.z15an7vdq4.wasm",
+   "bytes": 6933,
+   "sha256": "e9a4dac6cd3afb15e8eed9e2eaeb983df0ca974efc9d14afd7f949bdbb5013ae"
+  },
+  {
+   "name": "System.Numerics.Vectors.66hwcutklv.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Numerics.Vectors.66hwcutklv.wasm",
+   "bytes": 5397,
+   "sha256": "eeb21c5956d152a92bb1cd02558b6550d107549e6c0ab82d2cc982196912357a"
+  },
+  {
+   "name": "System.Numerics.tejxf55bqv.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Numerics.tejxf55bqv.wasm",
+   "bytes": 4885,
+   "sha256": "7b6c94688fd4c2dfbbc1485d04093fe06e3ef915fc8c2f34a4aa241cdadc621f"
+  },
+  {
+   "name": "System.ObjectModel.qos7gwnrmt.wasm",
+   "path": "ui/vendor/dotnet/framework/System.ObjectModel.qos7gwnrmt.wasm",
+   "bytes": 30997,
+   "sha256": "06b386cc5eb084f4d25f07e2b076856cbe8d6fa17510bde20931803f44b21f64"
+  },
+  {
+   "name": "System.Private.CoreLib.hafhxx55ps.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Private.CoreLib.hafhxx55ps.wasm",
+   "bytes": 4870425,
+   "sha256": "5723db767dafacf9e5cf9127f6f9132718973cefbd7b6bd904951b60f49d5a7c"
+  },
+  {
+   "name": "System.Private.DataContractSerialization.qe0vq21tae.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Private.DataContractSerialization.qe0vq21tae.wasm",
+   "bytes": 849173,
+   "sha256": "2efa9b57675ebc86f1b4f836c23f8bf8df49a3166cdef7a7fa82fa485079cca2"
+  },
+  {
+   "name": "System.Private.Uri.eno4gvel0p.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Private.Uri.eno4gvel0p.wasm",
+   "bytes": 95509,
+   "sha256": "ca61598a82e29eed2dcaf2831d6fb12924498f727fe83cc8c7f954b62e3f1f38"
+  },
+  {
+   "name": "System.Private.Xml.0a8q5s6qzu.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Private.Xml.0a8q5s6qzu.wasm",
+   "bytes": 3096857,
+   "sha256": "985ecbb218f4d674c6a7b0d00c4c6dc26d3c46d61e354fa22e2c884385e09049"
+  },
+  {
+   "name": "System.Private.Xml.Linq.xka4z9lcg4.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Private.Xml.Linq.xka4z9lcg4.wasm",
+   "bytes": 143637,
+   "sha256": "91256be59355f7c71f6b0133330e69181e446b371604909b39c761a5e9f27ad4"
+  },
+  {
+   "name": "System.Reflection.DispatchProxy.p6c9vmip1k.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Reflection.DispatchProxy.p6c9vmip1k.wasm",
+   "bytes": 27925,
+   "sha256": "0f6340051c2189da9d16b601614fe35fbd71e3aea1503f4136786e5bb806e06f"
+  },
+  {
+   "name": "System.Reflection.Emit.ILGeneration.aqpzz87e0c.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Reflection.Emit.ILGeneration.aqpzz87e0c.wasm",
+   "bytes": 5397,
+   "sha256": "fe7f8fde914b1f5aaae00989cacb8a72b8cc95be3ee8ae2c4959bf5b67ff18e4"
+  },
+  {
+   "name": "System.Reflection.Emit.Lightweight.osqm7i3w5c.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Reflection.Emit.Lightweight.osqm7i3w5c.wasm",
+   "bytes": 5397,
+   "sha256": "28501dfd123b3a285635b718c1f6cc8d26f06293bb1357516cdd9486633c3d56"
+  },
+  {
+   "name": "System.Reflection.Emit.lj2r9lfudr.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Reflection.Emit.lj2r9lfudr.wasm",
+   "bytes": 123157,
+   "sha256": "5f2d80e3d4fd63e0b0c62e150789cdfc2c58e38af2ed0e863b0a1537e0468aca"
+  },
+  {
+   "name": "System.Reflection.Extensions.5lzihne627.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Reflection.Extensions.5lzihne627.wasm",
+   "bytes": 4885,
+   "sha256": "57aed3f9ef6dcaf4b9ea61c7fd70ccca19f3ac0687b30bac0ceb07d8b54315dd"
+  },
+  {
+   "name": "System.Reflection.Metadata.h127gx96vb.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Reflection.Metadata.h127gx96vb.wasm",
+   "bytes": 493333,
+   "sha256": "154ac6c29c86cd694344dd78ba4b6faabb7c68d5aa005a1daff0bb7542488b3a"
+  },
+  {
+   "name": "System.Reflection.Primitives.aevnfurk7t.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Reflection.Primitives.aevnfurk7t.wasm",
+   "bytes": 5397,
+   "sha256": "b2554f1fa0c77cae692ac275858b6bc9786eca3c52791998f65ad3a887eb4419"
+  },
+  {
+   "name": "System.Reflection.TypeExtensions.cuwlbrh0uj.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Reflection.TypeExtensions.cuwlbrh0uj.wasm",
+   "bytes": 14101,
+   "sha256": "84e052095dd0eea417cf7f2de5ff945237d6529b1ef3d57529e0c8e70b6a4ca8"
+  },
+  {
+   "name": "System.Reflection.juc95drche.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Reflection.juc95drche.wasm",
+   "bytes": 5909,
+   "sha256": "b52d8424ffcab12596092ffce3e58411c46d043137929ecb77bd90c705ff3f22"
+  },
+  {
+   "name": "System.Resources.Reader.d4llbddy1d.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Resources.Reader.d4llbddy1d.wasm",
+   "bytes": 4885,
+   "sha256": "d312af0a15bc44b5a9d40312e98a24a8a6e5b7436dc3a0fade060a30bfcad7b5"
+  },
+  {
+   "name": "System.Resources.ResourceManager.3zpn20k64h.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Resources.ResourceManager.3zpn20k64h.wasm",
+   "bytes": 5397,
+   "sha256": "c11a41e0aeebb0aac19c359aad076e68f6902fbef03daaa14b5a996c3f98d540"
+  },
+  {
+   "name": "System.Resources.Writer.75hqljy2ad.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Resources.Writer.75hqljy2ad.wasm",
+   "bytes": 16661,
+   "sha256": "b525cedb70fb30208d71949dbacfe38cbeecc096ebfeacd5c45d1e9bfcd1c785"
+  },
+  {
+   "name": "System.Runtime.6mn7i3cmza.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Runtime.6mn7i3cmza.wasm",
+   "bytes": 34581,
+   "sha256": "4ef18b89d98629731127556bc21337b9f8838eff2f5e0a316e35e29b323b5d3d"
+  },
+  {
+   "name": "System.Runtime.CompilerServices.Unsafe.4nwrkdocag.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Runtime.CompilerServices.Unsafe.4nwrkdocag.wasm",
+   "bytes": 4885,
+   "sha256": "00ba0267651fef6a9c121b5ae299f87f5e441b01f72bceed160717ddd5203531"
+  },
+  {
+   "name": "System.Runtime.CompilerServices.VisualC.fskbzbwt75.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Runtime.CompilerServices.VisualC.fskbzbwt75.wasm",
+   "bytes": 6933,
+   "sha256": "ff8ce85705fb7e1f138dc42f69057a8fe13cf13d7005324ab0b896891fd1b055"
+  },
+  {
+   "name": "System.Runtime.Extensions.cnokfxcv05.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Runtime.Extensions.cnokfxcv05.wasm",
+   "bytes": 7445,
+   "sha256": "c8cc50f14468b9be5d03109a5708aa1953a4cc1ccea6b086ec7836f90f434613"
+  },
+  {
+   "name": "System.Runtime.Handles.uwwv7k3u7n.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Runtime.Handles.uwwv7k3u7n.wasm",
+   "bytes": 5397,
+   "sha256": "5e9f6a8174e2792b14af75ef720fb11cba7d76a7b90810943e51df5672059d1a"
+  },
+  {
+   "name": "System.Runtime.InteropServices.1dykmz4vlu.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Runtime.InteropServices.1dykmz4vlu.wasm",
+   "bytes": 54549,
+   "sha256": "0bd3451ecc139356bda93781b174ef25307da7efb333f583799f0f70f2332a91"
+  },
+  {
+   "name": "System.Runtime.InteropServices.JavaScript.anljk7pqe9.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Runtime.InteropServices.JavaScript.anljk7pqe9.wasm",
+   "bytes": 79637,
+   "sha256": "5614566eca527bd50f13259cccbb91a79307ec94879c0421f200e87aa2c61199"
+  },
+  {
+   "name": "System.Runtime.InteropServices.RuntimeInformation.i381ct6u00.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Runtime.InteropServices.RuntimeInformation.i381ct6u00.wasm",
+   "bytes": 5397,
+   "sha256": "3edf2e1753fbd7716a6a25b284518871edcd82a62e1fc294b2d20facbdddf294"
+  },
+  {
+   "name": "System.Runtime.Intrinsics.c5yzfh9osx.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Runtime.Intrinsics.c5yzfh9osx.wasm",
+   "bytes": 6933,
+   "sha256": "608523381bb6932598eb9ce855fee4a753eb34a2f724faa1c4bc2285e970deb0"
+  },
+  {
+   "name": "System.Runtime.Loader.y2vvhjs57v.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Runtime.Loader.y2vvhjs57v.wasm",
+   "bytes": 5397,
+   "sha256": "e6737b56116bd7a7feff33d0cda2bbb28d99ad281f6b9288c26061e73c84afd9"
+  },
+  {
+   "name": "System.Runtime.Numerics.7vepjrpfrb.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Runtime.Numerics.7vepjrpfrb.wasm",
+   "bytes": 134933,
+   "sha256": "83a6ada106aac4ba4e11a9dbd6e0c3cfb873e510a01bc99585b28f9e5311cdc2"
+  },
+  {
+   "name": "System.Runtime.Serialization.Formatters.41qbo4ymoh.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Runtime.Serialization.Formatters.41qbo4ymoh.wasm",
+   "bytes": 55573,
+   "sha256": "785f403e8fdd4be1d538e6e866601ed1d7492402f8217db8f4a09173ddbd3420"
+  },
+  {
+   "name": "System.Runtime.Serialization.Json.ggpykxy0wy.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Runtime.Serialization.Json.ggpykxy0wy.wasm",
+   "bytes": 5397,
+   "sha256": "a0725f26879cb809fc1ad510c83b434de5c58497eae2e469f01551d41d321522"
+  },
+  {
+   "name": "System.Runtime.Serialization.Primitives.px8uf9im0i.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Runtime.Serialization.Primitives.px8uf9im0i.wasm",
+   "bytes": 13077,
+   "sha256": "bd5be6fe6ab8b4b32bfee58063daab2fd52f7c15b20b0e703405727414c17398"
+  },
+  {
+   "name": "System.Runtime.Serialization.Xml.vnf8xjen7c.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Runtime.Serialization.Xml.vnf8xjen7c.wasm",
+   "bytes": 6421,
+   "sha256": "b571c04984f2b22ca835a2696138a1ce82a8c48c6d43d81e0e0ae595e6c79fdc"
+  },
+  {
+   "name": "System.Runtime.Serialization.qclrb7gjog.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Runtime.Serialization.qclrb7gjog.wasm",
+   "bytes": 6933,
+   "sha256": "26341019785badf7c84ad613f126e8da4e496ee41eda799e652ec1d69973bbc2"
+  },
+  {
+   "name": "System.Security.AccessControl.1u2fnd6t27.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Security.AccessControl.1u2fnd6t27.wasm",
+   "bytes": 47893,
+   "sha256": "192728b67e17edf77b669c33ce57d6b0a76642bf8ea436ec114caa4b9842a824"
+  },
+  {
+   "name": "System.Security.Claims.bp3i6z5zq4.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Security.Claims.bp3i6z5zq4.wasm",
+   "bytes": 44821,
+   "sha256": "c1da8cdf89618c19cb1110184872169e57ce23cb4746298845489ad9cff328c1"
+  },
+  {
+   "name": "System.Security.Cryptography.Algorithms.eunob4is79.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Security.Cryptography.Algorithms.eunob4is79.wasm",
+   "bytes": 6933,
+   "sha256": "4ad6b0e346c1ea0babfdcb4aa68f7aacdbb2e32b7edd367b6127bfcac344301a"
+  },
+  {
+   "name": "System.Security.Cryptography.Cng.du3bf0g3yx.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Security.Cryptography.Cng.du3bf0g3yx.wasm",
+   "bytes": 5909,
+   "sha256": "cbe805d0976b6183cc3b3022e209a61256d441aa629eaf1bef2413fb179e7291"
+  },
+  {
+   "name": "System.Security.Cryptography.Csp.ul51yn4cae.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Security.Cryptography.Csp.ul51yn4cae.wasm",
+   "bytes": 5909,
+   "sha256": "a230d6f8d477b1e56df5b75a8fff6e0c60735f4c63d547eee4d60d974dafd860"
+  },
+  {
+   "name": "System.Security.Cryptography.Encoding.dwwsq77san.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Security.Cryptography.Encoding.dwwsq77san.wasm",
+   "bytes": 5397,
+   "sha256": "7324386214303059db3abef2432f5dddcf7574a985e46be8d9bf6bd8ca80203c"
+  },
+  {
+   "name": "System.Security.Cryptography.OpenSsl.8e6yenbc98.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Security.Cryptography.OpenSsl.8e6yenbc98.wasm",
+   "bytes": 5397,
+   "sha256": "2071522af7bce32ae52e3b56fd4b09fd9cacdb5287fe42e54dc865b8189e11a4"
+  },
+  {
+   "name": "System.Security.Cryptography.Primitives.gmiduh8hz9.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Security.Cryptography.Primitives.gmiduh8hz9.wasm",
+   "bytes": 5397,
+   "sha256": "8821f1df5c69cfcf2320d540abe226679a396fb312686842835a94cec7c1cb5e"
+  },
+  {
+   "name": "System.Security.Cryptography.X509Certificates.b2tex5r2xc.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Security.Cryptography.X509Certificates.b2tex5r2xc.wasm",
+   "bytes": 6421,
+   "sha256": "a3af51e41ba231142a76306700b3b651148373e2a33b834774bb3bc4f5338993"
+  },
+  {
+   "name": "System.Security.Cryptography.stfi11fs8u.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Security.Cryptography.stfi11fs8u.wasm",
+   "bytes": 643861,
+   "sha256": "a055b29339561e2e1cc7488297e971983ff2fe7893061d7e79dd2927993aeead"
+  },
+  {
+   "name": "System.Security.Principal.Windows.s8boxfo7qi.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Security.Principal.Windows.s8boxfo7qi.wasm",
+   "bytes": 27413,
+   "sha256": "ecebed5fba7f5add17d9f86c75ef87f7dac7261f8abcdce85ee385ac42042a2d"
+  },
+  {
+   "name": "System.Security.Principal.sdepp9tilw.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Security.Principal.sdepp9tilw.wasm",
+   "bytes": 4885,
+   "sha256": "f01d93a1a5c4b18be1226bf5e426e814aef92170f8eeb9da5e2a8a3cbbf87a7a"
+  },
+  {
+   "name": "System.Security.SecureString.5echzmzn73.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Security.SecureString.5echzmzn73.wasm",
+   "bytes": 5397,
+   "sha256": "fd63f1300ccebfc77c92cf1700eff3a92091dad01cedf8bd8afa92d991285429"
+  },
+  {
+   "name": "System.Security.hpfns01fn3.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Security.hpfns01fn3.wasm",
+   "bytes": 7957,
+   "sha256": "bbe489c27fd58ebdeedd6490e6b84b8697675449d758f35f25219df05e7b749c"
+  },
+  {
+   "name": "System.ServiceModel.Web.64ejz6sgd9.wasm",
+   "path": "ui/vendor/dotnet/framework/System.ServiceModel.Web.64ejz6sgd9.wasm",
+   "bytes": 6421,
+   "sha256": "ca96a6f6d2c53068d0b889341c3f74fdce56073f482e940cbcd5f999b8c444cb"
+  },
+  {
+   "name": "System.ServiceProcess.g7tlxbndl4.wasm",
+   "path": "ui/vendor/dotnet/framework/System.ServiceProcess.g7tlxbndl4.wasm",
+   "bytes": 5397,
+   "sha256": "1c04cbbcb648233a2f7c6e3bc59ccb8d41a1a0e99055100afd36d6696374068b"
+  },
+  {
+   "name": "System.Text.Encoding.5l4ujq4j9o.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Text.Encoding.5l4ujq4j9o.wasm",
+   "bytes": 5397,
+   "sha256": "b90d35476bb09be134131ba2fb763535e23ff26200d565f599cc6e0ad380d2c3"
+  },
+  {
+   "name": "System.Text.Encoding.CodePages.u4nopl6ts5.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Text.Encoding.CodePages.u4nopl6ts5.wasm",
+   "bytes": 732437,
+   "sha256": "e2a706b9224e7c1f954481cf52793d880d3c1c724f0891da68bd8aa69e98c57e"
+  },
+  {
+   "name": "System.Text.Encoding.Extensions.fndei4do4t.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Text.Encoding.Extensions.fndei4do4t.wasm",
+   "bytes": 5397,
+   "sha256": "65118c9a899c30b8d229201ac3b7522162486db38d063f1823d3785d85e27def"
+  },
+  {
+   "name": "System.Text.Encodings.Web.4qrm0naf5i.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Text.Encodings.Web.4qrm0naf5i.wasm",
+   "bytes": 55573,
+   "sha256": "24aef1087c029358b0cff94f7f6ae162048e8078f20541af7f0a15be0b94bdd2"
+  },
+  {
+   "name": "System.Text.Json.lmwpuiwvm4.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Text.Json.lmwpuiwvm4.wasm",
+   "bytes": 638741,
+   "sha256": "93682ba1136f6f46966937ae2598e2d3ad638242e5ed90adcbd9b028675fb743"
+  },
+  {
+   "name": "System.Text.RegularExpressions.ymprjs4f4z.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Text.RegularExpressions.ymprjs4f4z.wasm",
+   "bytes": 374549,
+   "sha256": "766229e4c8e2e2e9d35eea312c573aea06235771d3d25df64ad57fbd8e599cb7"
+  },
+  {
+   "name": "System.Threading.AccessControl.3si727nl58.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Threading.AccessControl.3si727nl58.wasm",
+   "bytes": 23317,
+   "sha256": "2d37b25ce9de2df7c3067bfe8497cda648129eced1d1fde25b1a6d068adaf4ec"
+  },
+  {
+   "name": "System.Threading.Channels.mhtcyyhiw9.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Threading.Channels.mhtcyyhiw9.wasm",
+   "bytes": 56085,
+   "sha256": "b6259112173f34a9ca8c2e78a7296cbf0de3673dca4c2c242fab0fb3635549fd"
+  },
+  {
+   "name": "System.Threading.Overlapped.1qe939echv.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Threading.Overlapped.1qe939echv.wasm",
+   "bytes": 5397,
+   "sha256": "37c69146aa3923c9b347a1239d4e05189ca0aee40543e428b8d0e423480fdd03"
+  },
+  {
+   "name": "System.Threading.Tasks.4wetis0cb6.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Threading.Tasks.4wetis0cb6.wasm",
+   "bytes": 6421,
+   "sha256": "5ccd25cbb8954ace80f57e92059387bdc6ba7acc5e77faa00857a378be05d4c3"
+  },
+  {
+   "name": "System.Threading.Tasks.Dataflow.1f5rwh21k7.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Threading.Tasks.Dataflow.1f5rwh21k7.wasm",
+   "bytes": 175381,
+   "sha256": "2db89855130fe4dc3d0cfc8a79de173e80eb1b862958bac6f0368d3750997577"
+  },
+  {
+   "name": "System.Threading.Tasks.Extensions.k22y3xjb6z.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Threading.Tasks.Extensions.k22y3xjb6z.wasm",
+   "bytes": 5397,
+   "sha256": "04ca4ead5073a413820df9963ef1c4d0e594b0bc05091196cf260230f1f6c84a"
+  },
+  {
+   "name": "System.Threading.Tasks.Parallel.p600l1vgct.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Threading.Tasks.Parallel.p600l1vgct.wasm",
+   "bytes": 50965,
+   "sha256": "f1c98b1382596c8335c23d005a1047dfa20b3dc8aed903d4355e0815619aa31f"
+  },
+  {
+   "name": "System.Threading.Thread.dec4j10g7f.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Threading.Thread.dec4j10g7f.wasm",
+   "bytes": 5397,
+   "sha256": "c5aeabf64d8c69f4604e12b1934f91bf280196960bc6fad735f7b3ad35efd5ec"
+  },
+  {
+   "name": "System.Threading.ThreadPool.otvc5u802o.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Threading.ThreadPool.otvc5u802o.wasm",
+   "bytes": 5397,
+   "sha256": "1c0973c3fc5a14bb3a1d1e8006c9732cf8e221404970c4de16c18270e125ac1f"
+  },
+  {
+   "name": "System.Threading.Timer.a52ytbcao5.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Threading.Timer.a52ytbcao5.wasm",
+   "bytes": 4885,
+   "sha256": "5ec8834586438a0b42e7e306e5027e0976ab4da99b374877ce7eadf57dbb37fe"
+  },
+  {
+   "name": "System.Threading.pjm72ae8ek.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Threading.pjm72ae8ek.wasm",
+   "bytes": 34581,
+   "sha256": "e5f7150b2aed4deb48176d995dc390ae351ed7e1440c3ec33d64146f251a74b0"
+  },
+  {
+   "name": "System.Transactions.Local.1k4cx8aohd.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Transactions.Local.1k4cx8aohd.wasm",
+   "bytes": 165653,
+   "sha256": "1123ad8732e0e907600c1e6f365a4a82aa05bb8c902f19ec5b9b4695006e8bd3"
+  },
+  {
+   "name": "System.Transactions.ayl1qcic46.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Transactions.ayl1qcic46.wasm",
+   "bytes": 6421,
+   "sha256": "624f1150daea52177fae54dc9cdb727219dae1db4d3df97685662e87b9b86ade"
+  },
+  {
+   "name": "System.ValueTuple.nyc9xrsvgy.wasm",
+   "path": "ui/vendor/dotnet/framework/System.ValueTuple.nyc9xrsvgy.wasm",
+   "bytes": 5397,
+   "sha256": "df367b2bbd810dd763fb4cb95e1307065ac4fece8ec563446ee2d8265e1379a4"
+  },
+  {
+   "name": "System.Web.HttpUtility.tcfd8t4tmp.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Web.HttpUtility.tcfd8t4tmp.wasm",
+   "bytes": 19733,
+   "sha256": "03551164b9d4aedd88fffd2bbb2f7d6f5e3b7870a12beeb5f6800be104216af7"
+  },
+  {
+   "name": "System.Web.akbax874co.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Web.akbax874co.wasm",
+   "bytes": 4885,
+   "sha256": "0aaac8ca5d599ac46970ddf333bb66e1a6440db39505926a995e716591de7e62"
+  },
+  {
+   "name": "System.Windows.paev0unsi9.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Windows.paev0unsi9.wasm",
+   "bytes": 5397,
+   "sha256": "2102555a4b8f58d91ed78b9927e5fab77e48e85cfac74a96d85ede37d7b442c7"
+  },
+  {
+   "name": "System.Xml.Linq.l0ok8arlvf.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Xml.Linq.l0ok8arlvf.wasm",
+   "bytes": 5397,
+   "sha256": "9516538a0791cb7971a7116d1b179ca4e56c1979bbb7f0fc36ef1fd830977302"
+  },
+  {
+   "name": "System.Xml.ReaderWriter.7lwvogznzz.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Xml.ReaderWriter.7lwvogznzz.wasm",
+   "bytes": 11541,
+   "sha256": "bbfe0d0ec20c5f4a223d9c3e849566bc72624488fd4609d17d13c8b8d5aa106b"
+  },
+  {
+   "name": "System.Xml.Serialization.51e7836go1.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Xml.Serialization.51e7836go1.wasm",
+   "bytes": 5909,
+   "sha256": "3769d3f6550bd1d6c3ddebb8acfde7efd4699149c894b3010d6ac4b735d6a039"
+  },
+  {
+   "name": "System.Xml.XDocument.xnvzdvw7gf.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Xml.XDocument.xnvzdvw7gf.wasm",
+   "bytes": 5397,
+   "sha256": "0d5422d8f4adbfff3bc231e00a48340ab860d15e4b01a5bc6ea050379226d762"
+  },
+  {
+   "name": "System.Xml.XPath.XDocument.11s7vlb7t3.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Xml.XPath.XDocument.11s7vlb7t3.wasm",
+   "bytes": 5909,
+   "sha256": "a5ecb1d77a82f2c55c2e3121c6376cabe0990358ada3562963bb28e2ca9bbda9"
+  },
+  {
+   "name": "System.Xml.XPath.uxdzkrbva9.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Xml.XPath.uxdzkrbva9.wasm",
+   "bytes": 5397,
+   "sha256": "5281e65adc07be362ac391923c1c1b33f91dadd7e11ec576d399e0282c8dec2c"
+  },
+  {
+   "name": "System.Xml.XmlDocument.6ntuz8qmft.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Xml.XmlDocument.6ntuz8qmft.wasm",
+   "bytes": 5397,
+   "sha256": "6ecb0ff2449d9e5bf7d075a7fadf0dc742d5a4915a305609280a42e13fc6266e"
+  },
+  {
+   "name": "System.Xml.XmlSerializer.14qj33pn14.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Xml.XmlSerializer.14qj33pn14.wasm",
+   "bytes": 7445,
+   "sha256": "f1299c8bc7ab50c021419e7b98440c590073588d15cc55402dcdf8abefa9dab8"
+  },
+  {
+   "name": "System.Xml.d1ot0sol2h.wasm",
+   "path": "ui/vendor/dotnet/framework/System.Xml.d1ot0sol2h.wasm",
+   "bytes": 13077,
+   "sha256": "0f3196d7b29f62b5d17303454d71f1d5e22ac83a3ef61fb1f2eba4cd679fabe2"
+  },
+  {
+   "name": "System.ue7llljvne.wasm",
+   "path": "ui/vendor/dotnet/framework/System.ue7llljvne.wasm",
+   "bytes": 39701,
+   "sha256": "c6b13f249e211a97139b0bb9d77a11a15dda4fe354b2245f39083f07a4e8e501"
+  },
+  {
+   "name": "WindowsBase.z3dgnpnt6r.wasm",
+   "path": "ui/vendor/dotnet/framework/WindowsBase.z3dgnpnt6r.wasm",
+   "bytes": 5909,
+   "sha256": "5fd11cc96415ad120c1e088f1da63f03231057eebf3d74bd241883951bd3ead9"
+  },
+  {
+   "name": "dotnet.js",
+   "path": "ui/vendor/dotnet/framework/dotnet.js",
+   "bytes": 80803,
+   "sha256": "9540be91f200b6bd383c0c9edf1f876e4e2c9ed3818ca56e58ca60b0dd605c0e"
+  },
+  {
+   "name": "dotnet.native.3zpaws0drs.wasm",
+   "path": "ui/vendor/dotnet/framework/dotnet.native.3zpaws0drs.wasm",
+   "bytes": 3001776,
+   "sha256": "fff199798823528c46a4f2b44c31a7b4e664d0bf795c814957c100fbb59f7df9"
+  },
+  {
+   "name": "dotnet.native.q38003gvqi.js",
+   "path": "ui/vendor/dotnet/framework/dotnet.native.q38003gvqi.js",
+   "bytes": 145050,
+   "sha256": "06d50c7af0934e950ae08e5debc2ed0599497462100bb7e4fa83678f2cee151e"
+  },
+  {
+   "name": "dotnet.runtime.azrfhwb804.js",
+   "path": "ui/vendor/dotnet/framework/dotnet.runtime.azrfhwb804.js",
+   "bytes": 198480,
+   "sha256": "9ae374efa1e0c8e0a801a89def30fb6b6fc637b690eed98afc1cdd9ca830efc8"
+  },
+  {
+   "name": "mscorlib.39vn4dgtad.wasm",
+   "path": "ui/vendor/dotnet/framework/mscorlib.39vn4dgtad.wasm",
+   "bytes": 49429,
+   "sha256": "09eae1d076e26eb2dcc773212b113124994e7eadb33bb461c4089b4fdd730725"
+  },
+  {
+   "name": "netstandard.e33dtugx8e.wasm",
+   "path": "ui/vendor/dotnet/framework/netstandard.e33dtugx8e.wasm",
+   "bytes": 90389,
+   "sha256": "16fac836fa55018c95d04a63700f1e6adc1e6b918d4dcd4f084c7ebf8b31809f"
+  }
+ ],
+ "references": {
+  "path": "ui/vendor/dotnet/references.bin",
+  "bytes": 6045888,
+  "sha256": "3ba70e270d8ff102e7b3dbf94aedc972791c5e1bf6ec7c599bc0d2baf76aaefa",
+  "entries": [
+   {
+    "name": "Microsoft.CSharp.dll",
+    "offset": 0,
+    "bytes": 18256
+   },
+   {
+    "name": "Microsoft.VisualBasic.Core.dll",
+    "offset": 18256,
+    "bytes": 59216
+   },
+   {
+    "name": "Microsoft.VisualBasic.dll",
+    "offset": 77472,
+    "bytes": 17232
+   },
+   {
+    "name": "Microsoft.Win32.Primitives.dll",
+    "offset": 94704,
+    "bytes": 16208
+   },
+   {
+    "name": "Microsoft.Win32.Registry.dll",
+    "offset": 110912,
+    "bytes": 21288
+   },
+   {
+    "name": "System.AppContext.dll",
+    "offset": 132200,
+    "bytes": 15184
+   },
+   {
+    "name": "System.Buffers.dll",
+    "offset": 147384,
+    "bytes": 15144
+   },
+   {
+    "name": "System.Collections.Concurrent.dll",
+    "offset": 162528,
+    "bytes": 27432
+   },
+   {
+    "name": "System.Collections.Immutable.dll",
+    "offset": 189960,
+    "bytes": 75048
+   },
+   {
+    "name": "System.Collections.NonGeneric.dll",
+    "offset": 265008,
+    "bytes": 22864
+   },
+   {
+    "name": "System.Collections.Specialized.dll",
+    "offset": 287872,
+    "bytes": 25896
+   },
+   {
+    "name": "System.Collections.dll",
+    "offset": 313768,
+    "bytes": 55080
+   },
+   {
+    "name": "System.ComponentModel.Annotations.dll",
+    "offset": 368848,
+    "bytes": 31528
+   },
+   {
+    "name": "System.ComponentModel.DataAnnotations.dll",
+    "offset": 400376,
+    "bytes": 16720
+   },
+   {
+    "name": "System.ComponentModel.EventBasedAsync.dll",
+    "offset": 417096,
+    "bytes": 19280
+   },
+   {
+    "name": "System.ComponentModel.Primitives.dll",
+    "offset": 436376,
+    "bytes": 25896
+   },
+   {
+    "name": "System.ComponentModel.TypeConverter.dll",
+    "offset": 462272,
+    "bytes": 104744
+   },
+   {
+    "name": "System.ComponentModel.dll",
+    "offset": 567016,
+    "bytes": 15656
+   },
+   {
+    "name": "System.Configuration.dll",
+    "offset": 582672,
+    "bytes": 19240
+   },
+   {
+    "name": "System.Console.dll",
+    "offset": 601912,
+    "bytes": 26448
+   },
+   {
+    "name": "System.Core.dll",
+    "offset": 628360,
+    "bytes": 23336
+   },
+   {
+    "name": "System.Data.Common.dll",
+    "offset": 651696,
+    "bytes": 154408
+   },
+   {
+    "name": "System.Data.DataSetExtensions.dll",
+    "offset": 806104,
+    "bytes": 15656
+   },
+   {
+    "name": "System.Data.dll",
+    "offset": 821760,
+    "bytes": 23848
+   },
+   {
+    "name": "System.Diagnostics.Contracts.dll",
+    "offset": 845608,
+    "bytes": 19792
+   },
+   {
+    "name": "System.Diagnostics.Debug.dll",
+    "offset": 865400,
+    "bytes": 15656
+   },
+   {
+    "name": "System.Diagnostics.DiagnosticSource.dll",
+    "offset": 881056,
+    "bytes": 43344
+   },
+   {
+    "name": "System.Diagnostics.FileVersionInfo.dll",
+    "offset": 924400,
+    "bytes": 16680
+   },
+   {
+    "name": "System.Diagnostics.Process.dll",
+    "offset": 941080,
+    "bytes": 31528
+   },
+   {
+    "name": "System.Diagnostics.StackTrace.dll",
+    "offset": 972608,
+    "bytes": 22864
+   },
+   {
+    "name": "System.Diagnostics.TextWriterTraceListener.dll",
+    "offset": 995472,
+    "bytes": 17744
+   },
+   {
+    "name": "System.Diagnostics.Tools.dll",
+    "offset": 1013216,
+    "bytes": 15184
+   },
+   {
+    "name": "System.Diagnostics.TraceSource.dll",
+    "offset": 1028400,
+    "bytes": 27944
+   },
+   {
+    "name": "System.Diagnostics.Tracing.dll",
+    "offset": 1056344,
+    "bytes": 28968
+   },
+   {
+    "name": "System.Drawing.Primitives.dll",
+    "offset": 1085312,
+    "bytes": 35624
+   },
+   {
+    "name": "System.Drawing.dll",
+    "offset": 1120936,
+    "bytes": 20264
+   },
+   {
+    "name": "System.Dynamic.Runtime.dll",
+    "offset": 1141200,
+    "bytes": 16168
+   },
+   {
+    "name": "System.Formats.Asn1.dll",
+    "offset": 1157368,
+    "bytes": 26408
+   },
+   {
+    "name": "System.Formats.Tar.dll",
+    "offset": 1183776,
+    "bytes": 20264
+   },
+   {
+    "name": "System.Globalization.Calendars.dll",
+    "offset": 1204040,
+    "bytes": 15696
+   },
+   {
+    "name": "System.Globalization.Extensions.dll",
+    "offset": 1219736,
+    "bytes": 15144
+   },
+   {
+    "name": "System.Globalization.dll",
+    "offset": 1234880,
+    "bytes": 15696
+   },
+   {
+    "name": "System.IO.Compression.Brotli.dll",
+    "offset": 1250576,
+    "bytes": 18256
+   },
+   {
+    "name": "System.IO.Compression.FileSystem.dll",
+    "offset": 1268832,
+    "bytes": 15184
+   },
+   {
+    "name": "System.IO.Compression.ZipFile.dll",
+    "offset": 1284016,
+    "bytes": 18768
+   },
+   {
+    "name": "System.IO.Compression.dll",
+    "offset": 1302784,
+    "bytes": 21840
+   },
+   {
+    "name": "System.IO.FileSystem.AccessControl.dll",
+    "offset": 1324624,
+    "bytes": 20264
+   },
+   {
+    "name": "System.IO.FileSystem.DriveInfo.dll",
+    "offset": 1344888,
+    "bytes": 17232
+   },
+   {
+    "name": "System.IO.FileSystem.Primitives.dll",
+    "offset": 1362120,
+    "bytes": 15184
+   },
+   {
+    "name": "System.IO.FileSystem.Watcher.dll",
+    "offset": 1377304,
+    "bytes": 20776
+   },
+   {
+    "name": "System.IO.FileSystem.dll",
+    "offset": 1398080,
+    "bytes": 15656
+   },
+   {
+    "name": "System.IO.IsolatedStorage.dll",
+    "offset": 1413736,
+    "bytes": 22352
+   },
+   {
+    "name": "System.IO.MemoryMappedFiles.dll",
+    "offset": 1436088,
+    "bytes": 18216
+   },
+   {
+    "name": "System.IO.Pipelines.dll",
+    "offset": 1454304,
+    "bytes": 20264
+   },
+   {
+    "name": "System.IO.Pipes.AccessControl.dll",
+    "offset": 1474568,
+    "bytes": 18216
+   },
+   {
+    "name": "System.IO.Pipes.dll",
+    "offset": 1492784,
+    "bytes": 22312
+   },
+   {
+    "name": "System.IO.UnmanagedMemoryStream.dll",
+    "offset": 1515096,
+    "bytes": 15656
+   },
+   {
+    "name": "System.IO.dll",
+    "offset": 1530752,
+    "bytes": 15656
+   },
+   {
+    "name": "System.Linq.AsyncEnumerable.dll",
+    "offset": 1546408,
+    "bytes": 36136
+   },
+   {
+    "name": "System.Linq.Expressions.dll",
+    "offset": 1582544,
+    "bytes": 63272
+   },
+   {
+    "name": "System.Linq.Parallel.dll",
+    "offset": 1645816,
+    "bytes": 31016
+   },
+   {
+    "name": "System.Linq.Queryable.dll",
+    "offset": 1676832,
+    "bytes": 32080
+   },
+   {
+    "name": "System.Linq.dll",
+    "offset": 1708912,
+    "bytes": 33576
+   },
+   {
+    "name": "System.Memory.dll",
+    "offset": 1742488,
+    "bytes": 57128
+   },
+   {
+    "name": "System.Net.Http.Json.dll",
+    "offset": 1799616,
+    "bytes": 23336
+   },
+   {
+    "name": "System.Net.Http.dll",
+    "offset": 1822952,
+    "bytes": 60240
+   },
+   {
+    "name": "System.Net.HttpListener.dll",
+    "offset": 1883192,
+    "bytes": 25424
+   },
+   {
+    "name": "System.Net.Mail.dll",
+    "offset": 1908616,
+    "bytes": 32040
+   },
+   {
+    "name": "System.Net.NameResolution.dll",
+    "offset": 1940656,
+    "bytes": 17704
+   },
+   {
+    "name": "System.Net.NetworkInformation.dll",
+    "offset": 1958360,
+    "bytes": 33576
+   },
+   {
+    "name": "System.Net.Ping.dll",
+    "offset": 1991936,
+    "bytes": 20264
+   },
+   {
+    "name": "System.Net.Primitives.dll",
+    "offset": 2012200,
+    "bytes": 37160
+   },
+   {
+    "name": "System.Net.Quic.dll",
+    "offset": 2049360,
+    "bytes": 23888
+   },
+   {
+    "name": "System.Net.Requests.dll",
+    "offset": 2073248,
+    "bytes": 41256
+   },
+   {
+    "name": "System.Net.Security.dll",
+    "offset": 2114504,
+    "bytes": 53584
+   },
+   {
+    "name": "System.Net.ServerSentEvents.dll",
+    "offset": 2168088,
+    "bytes": 17192
+   },
+   {
+    "name": "System.Net.ServicePoint.dll",
+    "offset": 2185280,
+    "bytes": 15144
+   },
+   {
+    "name": "System.Net.Sockets.dll",
+    "offset": 2200424,
+    "bytes": 47400
+   },
+   {
+    "name": "System.Net.WebClient.dll",
+    "offset": 2247824,
+    "bytes": 27944
+   },
+   {
+    "name": "System.Net.WebHeaderCollection.dll",
+    "offset": 2275768,
+    "bytes": 19280
+   },
+   {
+    "name": "System.Net.WebProxy.dll",
+    "offset": 2295048,
+    "bytes": 18256
+   },
+   {
+    "name": "System.Net.WebSockets.Client.dll",
+    "offset": 2313304,
+    "bytes": 19240
+   },
+   {
+    "name": "System.Net.WebSockets.dll",
+    "offset": 2332544,
+    "bytes": 23848
+   },
+   {
+    "name": "System.Net.dll",
+    "offset": 2356392,
+    "bytes": 17192
+   },
+   {
+    "name": "System.Numerics.Vectors.dll",
+    "offset": 2373584,
+    "bytes": 58152
+   },
+   {
+    "name": "System.Numerics.dll",
+    "offset": 2431736,
+    "bytes": 15144
+   },
+   {
+    "name": "System.ObjectModel.dll",
+    "offset": 2446880,
+    "bytes": 23376
+   },
+   {
+    "name": "System.Reflection.DispatchProxy.dll",
+    "offset": 2470256,
+    "bytes": 15696
+   },
+   {
+    "name": "System.Reflection.Emit.ILGeneration.dll",
+    "offset": 2485952,
+    "bytes": 20776
+   },
+   {
+    "name": "System.Reflection.Emit.Lightweight.dll",
+    "offset": 2506728,
+    "bytes": 19280
+   },
+   {
+    "name": "System.Reflection.Emit.dll",
+    "offset": 2526008,
+    "bytes": 44328
+   },
+   {
+    "name": "System.Reflection.Extensions.dll",
+    "offset": 2570336,
+    "bytes": 15184
+   },
+   {
+    "name": "System.Reflection.Metadata.dll",
+    "offset": 2585520,
+    "bytes": 122152
+   },
+   {
+    "name": "System.Reflection.Primitives.dll",
+    "offset": 2707672,
+    "bytes": 21800
+   },
+   {
+    "name": "System.Reflection.TypeExtensions.dll",
+    "offset": 2729472,
+    "bytes": 19752
+   },
+   {
+    "name": "System.Reflection.dll",
+    "offset": 2749224,
+    "bytes": 16168
+   },
+   {
+    "name": "System.Resources.Reader.dll",
+    "offset": 2765392,
+    "bytes": 15144
+   },
+   {
+    "name": "System.Resources.ResourceManager.dll",
+    "offset": 2780536,
+    "bytes": 15656
+   },
+   {
+    "name": "System.Resources.Writer.dll",
+    "offset": 2796192,
+    "bytes": 16168
+   },
+   {
+    "name": "System.Runtime.CompilerServices.Unsafe.dll",
+    "offset": 2812360,
+    "bytes": 15184
+   },
+   {
+    "name": "System.Runtime.CompilerServices.VisualC.dll",
+    "offset": 2827544,
+    "bytes": 17192
+   },
+   {
+    "name": "System.Runtime.Extensions.dll",
+    "offset": 2844736,
+    "bytes": 17704
+   },
+   {
+    "name": "System.Runtime.Handles.dll",
+    "offset": 2862440,
+    "bytes": 15696
+   },
+   {
+    "name": "System.Runtime.InteropServices.JavaScript.dll",
+    "offset": 2878136,
+    "bytes": 25896
+   },
+   {
+    "name": "System.Runtime.InteropServices.RuntimeInformation.dll",
+    "offset": 2904032,
+    "bytes": 15696
+   },
+   {
+    "name": "System.Runtime.InteropServices.dll",
+    "offset": 2919728,
+    "bytes": 101200
+   },
+   {
+    "name": "System.Runtime.Intrinsics.dll",
+    "offset": 3020928,
+    "bytes": 466216
+   },
+   {
+    "name": "System.Runtime.Loader.dll",
+    "offset": 3487144,
+    "bytes": 19792
+   },
+   {
+    "name": "System.Runtime.Numerics.dll",
+    "offset": 3506936,
+    "bytes": 36176
+   },
+   {
+    "name": "System.Runtime.Serialization.Formatters.dll",
+    "offset": 3543112,
+    "bytes": 23848
+   },
+   {
+    "name": "System.Runtime.Serialization.Json.dll",
+    "offset": 3566960,
+    "bytes": 20776
+   },
+   {
+    "name": "System.Runtime.Serialization.Primitives.dll",
+    "offset": 3587736,
+    "bytes": 19792
+   },
+   {
+    "name": "System.Runtime.Serialization.Xml.dll",
+    "offset": 3607528,
+    "bytes": 39720
+   },
+   {
+    "name": "System.Runtime.Serialization.dll",
+    "offset": 3647248,
+    "bytes": 17192
+   },
+   {
+    "name": "System.Runtime.dll",
+    "offset": 3664440,
+    "bytes": 862504
+   },
+   {
+    "name": "System.Security.AccessControl.dll",
+    "offset": 4526944,
+    "bytes": 37160
+   },
+   {
+    "name": "System.Security.Claims.dll",
+    "offset": 4564104,
+    "bytes": 32552
+   },
+   {
+    "name": "System.Security.Cryptography.Algorithms.dll",
+    "offset": 4596656,
+    "bytes": 17192
+   },
+   {
+    "name": "System.Security.Cryptography.Cng.dll",
+    "offset": 4613848,
+    "bytes": 16168
+   },
+   {
+    "name": "System.Security.Cryptography.Csp.dll",
+    "offset": 4630016,
+    "bytes": 16208
+   },
+   {
+    "name": "System.Security.Cryptography.Encoding.dll",
+    "offset": 4646224,
+    "bytes": 15656
+   },
+   {
+    "name": "System.Security.Cryptography.OpenSsl.dll",
+    "offset": 4661880,
+    "bytes": 15656
+   },
+   {
+    "name": "System.Security.Cryptography.Primitives.dll",
+    "offset": 4677536,
+    "bytes": 15656
+   },
+   {
+    "name": "System.Security.Cryptography.X509Certificates.dll",
+    "offset": 4693192,
+    "bytes": 16680
+   },
+   {
+    "name": "System.Security.Cryptography.dll",
+    "offset": 4709872,
+    "bytes": 163112
+   },
+   {
+    "name": "System.Security.Principal.Windows.dll",
+    "offset": 4872984,
+    "bytes": 26920
+   },
+   {
+    "name": "System.Security.Principal.dll",
+    "offset": 4899904,
+    "bytes": 15144
+   },
+   {
+    "name": "System.Security.SecureString.dll",
+    "offset": 4915048,
+    "bytes": 15696
+   },
+   {
+    "name": "System.Security.dll",
+    "offset": 4930744,
+    "bytes": 18256
+   },
+   {
+    "name": "System.ServiceModel.Web.dll",
+    "offset": 4949000,
+    "bytes": 16720
+   },
+   {
+    "name": "System.ServiceProcess.dll",
+    "offset": 4965720,
+    "bytes": 15696
+   },
+   {
+    "name": "System.Text.Encoding.CodePages.dll",
+    "offset": 4981416,
+    "bytes": 15656
+   },
+   {
+    "name": "System.Text.Encoding.Extensions.dll",
+    "offset": 4997072,
+    "bytes": 20776
+   },
+   {
+    "name": "System.Text.Encoding.dll",
+    "offset": 5017848,
+    "bytes": 15656
+   },
+   {
+    "name": "System.Text.Encodings.Web.dll",
+    "offset": 5033504,
+    "bytes": 26408
+   },
+   {
+    "name": "System.Text.Json.dll",
+    "offset": 5059912,
+    "bytes": 82216
+   },
+   {
+    "name": "System.Text.RegularExpressions.dll",
+    "offset": 5142128,
+    "bytes": 36648
+   },
+   {
+    "name": "System.Threading.AccessControl.dll",
+    "offset": 5178776,
+    "bytes": 20776
+   },
+   {
+    "name": "System.Threading.Channels.dll",
+    "offset": 5199552,
+    "bytes": 19240
+   },
+   {
+    "name": "System.Threading.Overlapped.dll",
+    "offset": 5218792,
+    "bytes": 18728
+   },
+   {
+    "name": "System.Threading.Tasks.Dataflow.dll",
+    "offset": 5237520,
+    "bytes": 32040
+   },
+   {
+    "name": "System.Threading.Tasks.Extensions.dll",
+    "offset": 5269560,
+    "bytes": 15656
+   },
+   {
+    "name": "System.Threading.Tasks.Parallel.dll",
+    "offset": 5285216,
+    "bytes": 20264
+   },
+   {
+    "name": "System.Threading.Tasks.dll",
+    "offset": 5305480,
+    "bytes": 16680
+   },
+   {
+    "name": "System.Threading.Thread.dll",
+    "offset": 5322160,
+    "bytes": 23848
+   },
+   {
+    "name": "System.Threading.ThreadPool.dll",
+    "offset": 5346008,
+    "bytes": 18216
+   },
+   {
+    "name": "System.Threading.Timer.dll",
+    "offset": 5364224,
+    "bytes": 15184
+   },
+   {
+    "name": "System.Threading.dll",
+    "offset": 5379408,
+    "bytes": 33576
+   },
+   {
+    "name": "System.Transactions.Local.dll",
+    "offset": 5412984,
+    "bytes": 25896
+   },
+   {
+    "name": "System.Transactions.dll",
+    "offset": 5438880,
+    "bytes": 16680
+   },
+   {
+    "name": "System.ValueTuple.dll",
+    "offset": 5455560,
+    "bytes": 15656
+   },
+   {
+    "name": "System.Web.HttpUtility.dll",
+    "offset": 5471216,
+    "bytes": 17192
+   },
+   {
+    "name": "System.Web.dll",
+    "offset": 5488408,
+    "bytes": 15144
+   },
+   {
+    "name": "System.Windows.dll",
+    "offset": 5503552,
+    "bytes": 15656
+   },
+   {
+    "name": "System.Xml.Linq.dll",
+    "offset": 5519208,
+    "bytes": 15696
+   },
+   {
+    "name": "System.Xml.ReaderWriter.dll",
+    "offset": 5534904,
+    "bytes": 116008
+   },
+   {
+    "name": "System.Xml.Serialization.dll",
+    "offset": 5650912,
+    "bytes": 16168
+   },
+   {
+    "name": "System.Xml.XDocument.dll",
+    "offset": 5667080,
+    "bytes": 34088
+   },
+   {
+    "name": "System.Xml.XPath.XDocument.dll",
+    "offset": 5701168,
+    "bytes": 16168
+   },
+   {
+    "name": "System.Xml.XPath.dll",
+    "offset": 5717336,
+    "bytes": 16680
+   },
+   {
+    "name": "System.Xml.XmlDocument.dll",
+    "offset": 5734016,
+    "bytes": 15656
+   },
+   {
+    "name": "System.Xml.XmlSerializer.dll",
+    "offset": 5749672,
+    "bytes": 51024
+   },
+   {
+    "name": "System.Xml.dll",
+    "offset": 5800696,
+    "bytes": 23336
+   },
+   {
+    "name": "System.dll",
+    "offset": 5824032,
+    "bytes": 49448
+   },
+   {
+    "name": "WindowsBase.dll",
+    "offset": 5873480,
+    "bytes": 16168
+   },
+   {
+    "name": "mscorlib.dll",
+    "offset": 5889648,
+    "bytes": 55592
+   },
+   {
+    "name": "netstandard.dll",
+    "offset": 5945240,
+    "bytes": 100648
+   }
+  ]
+ },
+ "packages": {
+  "microsoft.codeanalysis.analyzers/5.9.0-1.26328.17": "i6S7Z6J2u5NSiyrjyeCyFB6QiJykwMMbtf8wupHIsVkybOW48Rc7XZO7jDXl8FhyKcW0PkD9k4CCXW6Q2WUW8w==",
+  "microsoft.codeanalysis.common/5.9.0": "zJKrcLzk55lrfCwd/VNpMitaxQqPuip674vavVni5EfVnrsiqupS7xBqltKi37VF9zPd4gZ6LcgUuoBwQp6fRw==",
+  "microsoft.codeanalysis.csharp/5.9.0": "pjIhVe62OXX1os6tkUW0lJ3eTmveLnq0YojCJoztOjEpE3ho6UFAm8gaHpM/tTLPutoWh6OQyDg52zAUalN2IQ==",
+  "microsoft.net.sdk.webassembly.pack/10.0.13": "S79YNcN2WdZjFKs0pxUdwMu4EgiWX9SIjXmKPDaGvAoGqQRd/35sY6NN0oeb4+3AI2Q6SFrU/WTbTP9ag0pztg==",
+  "microsoft.netcore.app.ref/10.0.13": "VE8mNXuWljFOtfjF58uHz+56F2sC7ahlco8H9/Xu6We0+kRsQkVBJi7H9RlmMxx4cASyJfydSeNku7Q97MaV0A==",
+  "microsoft.netcore.app.runtime.mono.browser-wasm/10.0.13": "pKDVCO6lxhLbrejlnXAGRRjUx3RU4QVdoOCDY0ekZsGAILd09HagKk49Nsj4uS2H3GE0KPCovD7H7PpUa1a/FQ=="
+ },
+ "totalBytes": 39913320
+}

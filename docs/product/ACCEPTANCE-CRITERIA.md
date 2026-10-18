@@ -87,21 +87,28 @@ a deployment or owner sign-off. Partial progress is noted under unticked boxes.
 - [x] RUN-01: Run availability reflects verified runtime capability, independently
   from whether explanations are supported.
   *Verified (Stage 7B, Chromium): JavaScript runs; C++, Python and C# report Run unavailable (`Tests/unit/language-isolation.test.mjs`, `Tests/e2e/stage1.spec.mjs`).*
+  *Stage 8B:* C# runs (Roslyn on the .NET browser runtime, Chromium and Firefox); C++ still reports Run unavailable (`Tests/unit/language-isolation.test.mjs`, `Tests/e2e/stage1.spec.mjs`, `Tests/e2e/csharp-run.spec.mjs`).
 - [x] RUN-02: Lexer/parser/runtime failure cannot report success; locations and
   messages are preserved in structured results.
   *Verified for JavaScript (Stage 7B, Chromium): syntax and runtime errors return distinct statuses with line, column and message (`Tests/e2e/run.spec.mjs`). The unused teaching interpreter is not part of this.*
+  *Stage 8B (C#, Chromium and Firefox):* compile errors are reported as such with Roslyn's ID, line and column and nothing runs; unhandled exceptions, `Environment.Exit`, fatal runtime ends, timeouts and compiler failures each have their own status; runtime failures carry no invented locations (`Tests/e2e/csharp-run.spec.mjs`).
 - [x] RUN-03: Tests assert exact output in the output area, not matching source text.
   *Verified (Stage 7B): lesson programs' exact output in `#runOutput` (`Tests/e2e/run.spec.mjs`).*
+  *Stage 8B:* every C# lesson program's exact output in `#runOutput`, equal to the .NET SDK's recorded output (`Tests/e2e/csharp-run.spec.mjs`, `Tests/unit/lesson-examples.test.mjs`).
 - [x] RUN-04: Pupil output containing HTML displays literally; no markup execution.
   *Verified (Stage 7B, Chromium): program output with `<b>` and `<img onerror>` is plain text; no elements created.*
+  *Stage 8B:* the same for C# program output (Chromium and Firefox).
 - [ ] RUN-05: Parameter/local assignment respects scope; logical operators handle
   both evaluated and skipped right operands correctly.
 - [ ] RUN-06: Execution and output are bounded; cancellation leaves UI responsive.
   *Partial (Stage 7B.1):* demonstrated in Chromium 153 and Firefox 157 on Linux (cooperative 2 s deadline, frame and application watchdogs, 32 MiB engine memory, stack, 64 KiB output, Stop, lifecycle; the interface responds during a run). One native operation can overrun the deadline until the watchdog. WebKit/Safari, mobile and real devices not verified.
+  *Stage 8B (C#):* demonstrated in Chromium 153 and Firefox 157 on Linux: 20 s compile and 2 s run deadlines enforced by terminating the worker, 512 MiB compiler and 128 MiB program memory, 64 KB output, Stop in every phase, the page responsive during floods and endless loops (`Tests/e2e/csharp-run-limits.spec.mjs`). WebKit and devices not verified.
 - [ ] RUN-07: Input behaviour and unsupported features match interface claims.
   *Partial (Stage 7B.1):* JavaScript has no input; timers, async, modules and browser APIs are explained when used (tested in Chromium and Firefox). WebKit/Safari and mobile not verified.
+  *Stage 8B (C#):* no typed input; standard input is at end of input and the interface says so; threads, `Console.ReadKey`, network and named cultures are explained when used (Chromium and Firefox).
 - [ ] RUN-08: Source build and shipped runtime artifact have reproducible provenance.
   *Partial (Stage 7B):* the QuickJS files are reproducible byte-for-byte from integrity-checked registry tarballs (`scripts/vendor-quickjs.sh`). The stale teaching-runtime browser artifact was removed (Stage 7B cleanup). Not ticked: other browsers and deployment are unverified.
+  *Stage 8B (C#):* the vendored .NET files are rebuilt byte-for-byte from signed, hash-pinned NuGet packages and the pinned SDK by `scripts/vendor-dotnet.mjs --check`; the NuGet packages themselves are not rebuilt from source. Not ticked: deployment unverified.
 - [ ] RUN-09: Case-sensitive build works, wrapper tests execute, and relevant suite
   failures are resolved or explicitly reported as release blockers.
 - [ ] RUN-10: A deployed demo is verified separately from local source correctness.

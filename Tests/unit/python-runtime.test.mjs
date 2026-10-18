@@ -100,7 +100,6 @@ test("Python limits match the approved design", () => {
   assert.ok(PYTHON_RUN_LIMITS.downloadTimeoutMs > 0 && PYTHON_RUN_LIMITS.downloadTimeoutMs <= 300000);
   assert.equal(getLanguage("python").capabilities.run, PYODIDE_RUNTIME);
   assert.equal(getLanguage("cpp").capabilities.run, null);
-  assert.equal(getLanguage("csharp").capabilities.run, null);
 });
 
 test("the Python sandbox document: the same strict policy, no eval, one script, no packages", () => {

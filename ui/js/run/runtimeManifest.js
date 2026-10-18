@@ -102,3 +102,61 @@ export const PYTHON_RUN_LIMITS = {
 };
 
 export const PYTHON_RUN_STATUSES = ["succeeded", "syntax", "runtime", "input-unsupported", "timeout", "memory", "stack", "output-limit", "cancelled", "sandbox-violation", "load-failure", "internal-error"];
+
+// --- C# (Stage 8B) -------------------------------------------------------------
+// The vendored C# runtime: the .NET 10.0.13 browser runtime (Mono compiled to
+// WebAssembly), the whole .NET framework, Roslyn 5.9.0 (the C# compiler) and
+// the .NET 10 reference assemblies, built by scripts/vendor-dotnet.mjs from
+// signed NuGet packages with pinned hashes. Provenance and licences:
+// ui/vendor/dotnet/README.md. The file list and each file's SHA-256 are in
+// manifest.json, whose own SHA-256 is recorded here, so every file is checked
+// against a value anchored in the application's code.
+export const DOTNET_RUNTIME = {
+  id: "dotnet",
+  label: ".NET",
+  version: ".NET 10.0.13",
+  compiler: "Roslyn 5.9.0",
+  language: "C# 14",
+  manifest: { path: "ui/vendor/dotnet/manifest.json", sha256: "4269f03d213e21db403cb88cd54fba834d00cb24fd7f93620d42bd2b63598713", bytes: 61647 },
+  // Total download on the first C# run, in bytes, before any compression
+  // the server applies (shown to learners before it starts).
+  downloadBytes: 39913320 + 61647,
+  // The memory limits declared by the vendored (unmodified) runtime binary,
+  // checked by the sandbox frame before it writes each worker's own maximum.
+  native: { minPages: 512, maxPages: 32768 },
+};
+
+// What each C# limit controls (see docs/product/EXECUTION.md):
+// - compileDeadlineMs: the frame terminates the compiler worker if compiling
+//   one program takes longer (the compiler is then replaced).
+// - runDeadlineMs: the frame terminates the program worker this long after
+//   handing it the compiled program (loading it counts).
+// - parentGraceMs: the application removes the whole frame if the frame
+//   doesn't answer within a phase's deadline + this grace.
+// - downloadTimeoutMs, startTimeoutMs: fetching and checking the files;
+//   starting a runtime in a new worker.
+// - compilerMaxPages, programMaxPages: the WebAssembly memory maximum the
+//   frame writes into each worker's copy of the runtime binary (64 KiB
+//   pages: 8192 = 512 MiB for Roslyn, 2048 = 128 MiB for a program). They
+//   bound the runtime's heap, not the browser's total memory for a worker.
+// - outputBytes: combined stdout and stderr, in UTF-8 bytes, counted by the frame.
+// - chunkChars: largest output message; resultChars: largest compile or run
+//   reply; diagnostics: most compiler messages kept; imageBytes: largest
+//   compiled program accepted.
+export const CSHARP_RUN_LIMITS = {
+  compileDeadlineMs: 20000,
+  runDeadlineMs: 2000,
+  parentGraceMs: 3000,
+  downloadTimeoutMs: 300000,
+  startTimeoutMs: 30000,
+  compilerMaxPages: 8192,
+  programMaxPages: 2048,
+  outputBytes: 64 * 1024,
+  sourceChars: 100000,
+  chunkChars: 16384,
+  resultChars: 256 * 1024,
+  diagnostics: 50,
+  imageBytes: 8 * 1024 * 1024,
+};
+
+export const CSHARP_RUN_STATUSES = ["succeeded", "exit-code", "compile-error", "exception", "exited", "ended", "timeout", "compiler-failure", "too-large", "output-limit", "cancelled", "sandbox-violation", "load-failure", "internal-error"];

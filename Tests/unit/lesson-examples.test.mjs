@@ -4,10 +4,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
+import { mkdtempSync, writeFileSync, rmSync, existsSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { getLesson, LESSON_SEQUENCE } from "../../ui/js/content/lessons/index.js";
+import { CSHARP_LESSON_OUTPUT } from "../fixtures/csharp-lesson-output.mjs";
 
 // Every lesson's Try it code, in every language with a checking tool here.
 const LESSONS = LESSON_SEQUENCE.map((lesson) => lesson.id);
@@ -34,8 +35,6 @@ for (const [languageId, check] of Object.entries(CHECKS)) {
   }
 }
 
-// C# is not compiled here: no C# compiler is assumed in this environment
-// (see docs/product/STRUCTURE-LESSONS.md, "Lesson coverage").
 
 // Lessons whose examples contain statements (assignments, if, for), which
 // C++ only allows inside a function. (Parts of code is declarations only,
@@ -44,5 +43,44 @@ test("C++ Try it statements are inside main, not at file level", () => {
   for (const lessonId of ["variables", "code-structure", "assignment", "conditions", "loops", "functions", "program-structure"]) assert.match(getLesson("cpp", lessonId).tryCode, /(^|\n)int main\(\) \{\n[\s\S]*\n    return 0;\n\}$/, lessonId);
 });
 
-// C# is reported as skipped rather than silently ignored.
-test("csharp: Try it code compiles", { skip: "no C# compiler is assumed here (dotnet/csc not run by this suite)" }, () => {});
+// C# (Stage 8B): compiled by the .NET SDK's own C# compiler (csc) against the
+// .NET 10 reference assemblies, exactly as written, and run by the .NET
+// runtime; the output must be the one recorded in CSHARP_LESSON_OUTPUT, which
+// the browser tests also expect from Run. Uses DOTNET, or dotnet on the PATH;
+// without an SDK each test is reported as a skip, never a pass.
+
+function findDotnet() {
+  const exe = process.env.DOTNET || "dotnet";
+  const sdks = spawnSync(exe, ["--list-sdks"], { encoding: "utf8" });
+  if (sdks.status !== 0) return null;
+  const line = sdks.stdout.trim().split("\n").filter((l) => l.startsWith("10.")).pop();
+  if (!line) return null;
+  const [, version, base] = /^(\S+) \[(.+)\]$/.exec(line);
+  const root = join(base, "..");
+  const csc = join(base, version, "Roslyn", "bincore", "csc.dll");
+  const refPacks = join(root, "packs", "Microsoft.NETCore.App.Ref");
+  const runtimes = spawnSync(exe, ["--list-runtimes"], { encoding: "utf8" }).stdout.split("\n").map((l) => /^Microsoft\.NETCore\.App (10\.\S+)/.exec(l)).filter(Boolean).map((m) => m[1]);
+  if (!existsSync(csc) || !existsSync(refPacks) || !runtimes.length) return null;
+  const refVersion = readdirSync(refPacks).filter((v) => v.startsWith("10.")).sort().pop();
+  const refDir = join(refPacks, refVersion, "ref", "net10.0");
+  return { exe, csc, refs: readdirSync(refDir).filter((f) => f.endsWith(".dll")).map((f) => join(refDir, f)), runtime: runtimes.pop() };
+}
+const dotnet = findDotnet();
+
+for (const lessonId of LESSONS) {
+  test(`csharp/${lessonId}: Try it code compiles with csc and prints the recorded output`, { skip: dotnet ? false : "no .NET 10 SDK found (set DOTNET)" }, () => {
+    const file = join(dir, `csharp-${lessonId}.cs`);
+    const exe = join(dir, `csharp-${lessonId}.dll`);
+    writeFileSync(file, `${getLesson("csharp", lessonId).tryCode}\n`);
+    // Compiler options as Run uses them: C# 14, no implicit usings (none are
+    // passed), nullable off, optimised.
+    const rsp = join(dir, `csharp-${lessonId}.rsp`);
+    writeFileSync(rsp, ["-nologo", "-target:exe", "-langversion:14", "-nullable:disable", "-optimize+", `-out:${exe}`, ...dotnet.refs.map((r) => `-r:${r}`), file].map((a) => `"${a}"`).join("\n"));
+    const compiled = spawnSync(dotnet.exe, [dotnet.csc, `@${rsp}`], { encoding: "utf8" });
+    assert.equal(compiled.status, 0, compiled.stdout + compiled.stderr);
+    writeFileSync(join(dir, `csharp-${lessonId}.runtimeconfig.json`), JSON.stringify({ runtimeOptions: { tfm: "net10.0", framework: { name: "Microsoft.NETCore.App", version: dotnet.runtime } } }));
+    const ran = spawnSync(dotnet.exe, ["exec", exe], { encoding: "utf8", input: "", timeout: 30000 });
+    assert.equal(ran.status, 0, ran.stderr);
+    assert.equal(ran.stdout, CSHARP_LESSON_OUTPUT[lessonId]);
+  });
+}

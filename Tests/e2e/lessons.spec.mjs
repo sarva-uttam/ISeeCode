@@ -167,7 +167,7 @@ test.describe("structure lessons", () => {
       ["JavaScript", RUN],
       ["Python", RUN],
       ["C++", "The figures explain what the code would do; they are not recorded executions. Running C++ code is not available in ISeeCode yet."],
-      ["C#", "The figures explain what the code would do; they are not recorded executions. Running C# code is not available in ISeeCode yet."],
+      ["C#", RUN],
     ]) {
       await selectLanguage(page, label);
       await page.getByRole("button", { name: "Lessons" }).click();

@@ -199,9 +199,9 @@ test.describe("Run JavaScript", () => {
     await setCode(page, "while (true) {}");
     await page.locator("#runBtn").click();
     await expect(page.locator("#runBtn")).toHaveText("Stop");
-    await selectLanguage(page, "C#");
+    await selectLanguage(page, "C++");
     await expect(page.locator("#runOutput")).toHaveCount(0);
-    await expect(page.locator("#runNote")).toHaveText("Running C# code is not available yet. Program output will appear here, separate from explanations.");
+    await expect(page.locator("#runNote")).toHaveText("Running C++ code is not available yet. Program output will appear here, separate from explanations.");
     await expect(page.locator("#runBtn")).toHaveText("Run");
     await expect(page.locator("#runBtn")).toHaveAttribute("aria-disabled", "true");
   });

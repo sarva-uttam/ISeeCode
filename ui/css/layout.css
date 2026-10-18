@@ -315,6 +315,25 @@ main {
   font-weight: 600;
 }
 
+/* C# compiler messages and exception frames (Stage 8B). */
+.run-diagnostics,
+.run-frames {
+  margin: 0.3rem 0 0.5rem;
+  padding-left: 1.2rem;
+  font-family: var(--sans);
+}
+
+.run-diagnostics li,
+.run-frames li {
+  margin-bottom: 0.2rem;
+  overflow-wrap: anywhere;
+}
+
+.run-diagnostics code,
+.run-frames code {
+  font-family: var(--mono);
+}
+
 @media (max-width: 1023px) {
   .run-output {
     max-height: 20rem;

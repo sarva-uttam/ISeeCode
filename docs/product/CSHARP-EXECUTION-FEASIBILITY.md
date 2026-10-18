@@ -1,10 +1,13 @@
 # C# execution feasibility (Stage 8A)
 
 Assessment of 18 October 2026 on `feature/beginner-companion-v1` at
-`7211fa8`. **Status: assessment only. C# Run remains unavailable**; nothing
-here is production code, nothing is vendored or added to the deployment,
-and the JavaScript and Python runners are unchanged. Nothing here is legal
-advice. Scope: desktop Chromium and Firefox (owner direction, Stage 8A).
+`7211fa8`. **Stage 8B (same day) implemented C# Run from this assessment**;
+see [EXECUTION.md](EXECUTION.md#running-c-stage-8b) for what was built and
+verified, and where the implementation differs from the probe (no implicit
+usings, full reference pack, `Environment.Exit` told apart from fatal ends,
+output batching, no debug symbols). The rest of this page is the Stage 8A
+assessment as written. Nothing here is legal advice. Scope: desktop Chromium
+and Firefox (owner direction, Stage 8A).
 
 Evidence is from real runtime probes (`scripts/csharp-feasibility/`) in
 Chromium 153.0.8010.12 (Chrome for Testing, headless shell) and Firefox 157.0

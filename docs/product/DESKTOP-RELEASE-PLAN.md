@@ -1,6 +1,6 @@
 # Desktop release plan (Stage 8A)
 
-18 October 2026, `feature/beginner-companion-v1` at `7211fa8`. Owner
+18 October 2026, `feature/beginner-companion-v1` at `7211fa8`; C# rows updated for Stage 8B. Owner
 direction: a dependable **desktop** version first (desktop Chromium and
 Firefox), responsive behaviour kept, real-phone testing no longer a blocker
 for desktop execution decisions; the final frontend redesign after
@@ -28,7 +28,7 @@ each area below says what is verified, by what, and what isn't.
 | JavaScript | **Runs** (QuickJS 0.32.0, sandboxed frame and worker) | Chromium and Firefox (Stage 7B.1) | No input by design (no standard JavaScript stdin) |
 | Python | **Runs** (Pyodide 314.0.7, CPython 3.14.2, fresh interpreter per run) | Chromium and Firefox (Stages 7D, 7D.1) | Pre-supplied input ([RUN-INPUT.md](RUN-INPUT.md)); `input()` currently stops with a clear message |
 | C++ | Explain-only. Feasible on desktop; **held for distribution decisions** | Stages 7E, 7F, 8A ([CPP-EXECUTION-FEASIBILITY.md](CPP-EXECUTION-FEASIBILITY.md#0a-stage-8a-desktop-reassessment)) | Owner licence/provenance/hosting decisions, then implementation |
-| C# | Explain-only. **Feasible on desktop** (Stage 8A probe) | Chromium and Firefox probe ([CSHARP-EXECUTION-FEASIBILITY.md](CSHARP-EXECUTION-FEASIBILITY.md)) | Owner adoption decision, then implementation |
+| C# | **Runs** since Stage 8B (Roslyn 5.9.0, C# 14, on the .NET 10.0.13 browser runtime; compiler worker and a fresh program runtime per run) | Chromium and Firefox (Stage 8B, [EXECUTION.md](EXECUTION.md#running-c-stage-8b)) | Pre-supplied input; WebKit and a real deployment unverified |
 
 Acceptance: RUN-01 to RUN-04 ticked. RUN-06 to RUN-08 partial (Chromium and
 Firefox only; no independent security review). **RUN-05 and RUN-09 refer to
@@ -43,9 +43,10 @@ lessons (variables; lines, expressions, statements and blocks; conditions;
 loops; functions/methods), Chromium only. **Three still starter content**:
 parts of code, assignment, program layout. TERM-01 to TERM-04 ticked;
 TERM-06 to TERM-08 partial. Try it code: C++, Python and JavaScript are
-checked by their own tools in the unit suite; C# is a reported skip there.
-In Stage 8A all eight C# Try it programs compiled and matched the native
-.NET 10 SDK in a probe (not part of the test suite yet).
+checked by their own tools in the unit suite; since Stage 8B the C# programs
+are compiled by the SDK's `csc` and run natively there (skipped without an
+SDK), and run with the shipped runtime in the browser tests, matching the
+recorded output.
 
 ### 1.4 Browser and accessibility verification
 
@@ -66,14 +67,14 @@ In Stage 8A all eight C# Try it programs compiled and matched the native
 |---|---|
 | Privacy and Terms | Drafts; no legal review; operator, contact, jurisdiction and hosting details missing ([POLICY-REVIEW.md](../policy/POLICY-REVIEW.md)) |
 | ISeeCode's own licence | No `LICENSE` file in the repository |
-| Third-party notices | QuickJS and Pyodide notices vendored with their runtimes; C++ notice bundle assemblable and verified (Stage 8A, not vendored); C# notices ship inside its packages |
-| Deployment | Not verified: the Pages site returned 404 when checked; the Jekyll workflow deploys `main` only. A C# runtime would need `.nojekyll` or a renamed `_framework` folder (*assumed*, untested) |
+| Third-party notices | QuickJS, Pyodide and .NET/Roslyn (Stage 8B, linked from About) notices vendored with their runtimes; C++ notice bundle assemblable and verified (Stage 8A, not vendored) |
+| Deployment | Not verified: the Pages site returned 404 when checked; the Jekyll workflow deploys `main` only. Stage 8B checked the Jekyll build locally (github-pages 232): it drops `_framework`, so the C# runtime ships in `ui/vendor/dotnet/framework/`, which comes through intact |
 | Hosting limits | GitHub Pages: 1 GB site, 10-minute deployments, soft 100 GB/month bandwidth (*upstream*); C++ alone ≈ 27 MB per first load |
 | Security review | None independent for the sandboxes; whether one is required before public release is an owner decision |
 
 ## 2. Desktop release blockers
 
-1. **C# Run** — adoption decision and implementation (section 3, 8B).
+1. ~~**C# Run**~~ — done in Stage 8B (desktop Chromium and Firefox).
 2. **C++ Run** — owner answers on the YoWASP licence reading, accepted
    provenance gaps and hosting (CPP section 0A.4), then implementation (8D).
 3. **Input** — approve [RUN-INPUT.md](RUN-INPUT.md) or explicitly release
@@ -102,16 +103,15 @@ catalogues or lessons except where named.
 
 | Checkpoint | Scope | Needs first |
 |---|---|---|
-| **8B C# Run (desktop)** | Build-time acquisition of the .NET runtime and Roslyn with the committed lock file and pinned hashes; compiler and fresh-program workers in the existing sandbox; states and wording; notices; Chromium and Firefox tests including all C# lesson programs; C# Try it compile check added to the unit suite where an SDK exists | Owner adoption decision (CSHARP section 9) |
+| **8B C# Run (desktop)** — **done** (Stage 8B; vendored with pinned hashes and a reproducible build, as the owner directed, rather than acquired at build time) | Build-time acquisition of the .NET runtime and Roslyn with the committed lock file and pinned hashes; compiler and fresh-program workers in the existing sandbox; states and wording; notices; Chromium and Firefox tests including all C# lesson programs; C# Try it compile check added to the unit suite where an SDK exists | Owner adoption decision (CSHARP section 9) |
 | **8C Pre-supplied input** | The Input box; Python first (`sys.stdin`, real `input()`); then C# and C++ through the same interface as they arrive; tests per language | Owner approval of RUN-INPUT.md |
 | **8D C++ Run (desktop)** | CPP section 11 with the desktop conditions of 0A.1: explicit load with "about 27 MB" stated first, no startup download, HTTP cache only | Owner decisions in CPP 0A.4 |
 | **8E Desktop verification** | Full suite in Firefox and fixes; contrast, focus, zoom, one screen-reader pass; acceptance evidence pass | None (can run before or alongside 8B) |
 | **8F Release readiness** | Policy details, licence, notices in About, test deployment, size and integrity checks on Pages | Owner policy inputs |
 | Then | Final frontend redesign, then Kid Mode | Functionality complete |
 
-**Recommended next: 8B (C# Run)** if the owner adopts it, because it is the
-largest functional gap with no open distribution question. If C# is
-deferred, 8E needs no decision and can go first.
+**Stage 8B is done.** Next: 8C (pre-supplied input) if the owner approves
+RUN-INPUT.md, otherwise 8E, which needs no decision.
 
 ## 4. Explicitly deferred mobile work
 

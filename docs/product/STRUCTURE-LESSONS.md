@@ -215,8 +215,12 @@ Figures show short fragments. Try it loads a complete example: C++ inside
 `Console`); Python and JavaScript as scripts. Since Stage 6C every lesson's Try
 it code (C++, Python, JavaScript) is checked by `g++`, Python's parser and
 `node --check` in `Tests/unit/lesson-examples.test.mjs` (each skipped, never
-passed, when the tool is missing; C# is always reported as skipped). No C# compiler was available, so the C# examples are
-checked only by reading them against Microsoft's documentation.
+passed, when the tool is missing). Since Stage 8B the C# Try it code is
+compiled by the .NET SDK's own compiler (`csc`, C# 14, no implicit usings)
+and run by the .NET 10 runtime in the same test, and its output must equal
+the recorded output in `Tests/fixtures/csharp-lesson-output.mjs` (skipped
+without a .NET 10 SDK; set `DOTNET`). The browser tests run the same programs
+with the shipped runtime (`Tests/e2e/csharp-run.spec.mjs`).
 
 ### Figure layout limits
 

@@ -11,7 +11,7 @@ import { javascriptLexicon } from "./javascript/lexicon.js";
 import { javascriptCatalogue } from "./javascript/catalogue.js";
 import { csharpLexicon } from "./csharp/lexicon.js";
 import { csharpCatalogue } from "./csharp/catalogue.js";
-import { PYODIDE_RUNTIME, QUICKJS_RUNTIME } from "../run/runtimeManifest.js";
+import { DOTNET_RUNTIME, PYODIDE_RUNTIME, QUICKJS_RUNTIME } from "../run/runtimeManifest.js";
 
 const RUN_UNAVAILABLE =
   "Running {label} code is not available yet. ISeeCode can explain your code without running it.";
@@ -53,7 +53,9 @@ export const LANGUAGES = [
     structure: "brace",
     lexicon: csharpLexicon,
     catalogue: csharpCatalogue,
-    capabilities: { explain: "starter", diagnostics: "structural", run: null },
+    // Verified in Stage 8B: Roslyn and the .NET browser runtime in a
+    // sandboxed frame with separate compiler and program workers.
+    capabilities: { explain: "starter", diagnostics: "structural", run: DOTNET_RUNTIME },
   },
 ];
 

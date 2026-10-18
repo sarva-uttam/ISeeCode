@@ -101,9 +101,10 @@ implementation choices.
 
 ## 8. Lesson coverage
 
-Updated 17 October 2026 (Stage 6B). Other lessons in the sequence exist in all
-four languages as short starter content; only these have been reworked and
-verified as annotated lessons.
+Updated 19 October 2026 (Stage 8D.1). Six of the eight lessons in the
+sequence have been reworked and verified as annotated lessons in all four
+languages. Two remain short starter content: **Assignment: changing a
+variable** and **How a program is laid out**.
 
 | Lesson | Stage | Examples per language | Verified |
 |---|---|---|---|
@@ -112,6 +113,7 @@ verified as annotated lessons.
 | Conditions and comparisons | 6C | A comparison and its result; the `if` header; if/else branches (Python also `elif`); `=` versus `==` (`===` in JavaScript) | Unit and Chromium browser tests; visual checks |
 | Loops | 6D | Repeating by hand; a `while` loop's parts; body versus the statement after the loop; a counting `for` header (Python: `for … in range`, then `while`); numbered teaching walkthrough; common mistakes | Unit and Chromium browser tests; visual checks |
 | Functions (C#: Methods) | 6E | The definition's first line; body and `return`; the call and its arguments; showing versus returning; local names; parameter–argument table; walkthrough of the call | Unit and Chromium browser tests; visual checks |
+| Keywords, identifiers, literals, operators and punctuation (Python: keywords, names, literals, operators and delimiters) | 8D.1 | Five kinds in one statement (Python: four, no keyword); kinds of literal; keyword or library (built-in) name; summary table; common mistakes | Unit, Chromium browser tests (also run once in Firefox); native g++, CPython, Node.js and .NET SDK runs of Try it; visual checks |
 
 ### Lines, expressions, statements and blocks
 
@@ -208,6 +210,60 @@ verified as annotated lessons.
   than the column and scrolls inside its own container (the page itself
   doesn't scroll sideways); from 360 px it fits.
 
+### Keywords, identifiers, literals, operators and punctuation (Stage 8D.1)
+
+- **Why this family.** No Input/Output lesson exists in the sequence, so the
+  earliest remaining starter lesson (number 2) was chosen. Assignment and
+  How a program is laid out stay starter content.
+- **Order.** A stated goal; a short prerequisite (statements are made of
+  tokens; spaces, line breaks and comments separate tokens; variables in a
+  sentence, with the Variables lesson for detail); one statement with every
+  token labelled by its kind, followed by how the parts work together;
+  kinds of literal; keyword versus library or built-in name; a summary
+  table (caption, column and row headers); operator or punctuation; colour
+  versus kind; common mistakes; what Try it loads and what it is expected
+  to print.
+- **`=` in a declaration or assignment statement** is taught as
+  punctuation (Python: a delimiter) that computes nothing; the assignment
+  operator is named where it is one (`total = 5;`). This follows each
+  language's grammar: C++ and C# group operators and punctuators as one
+  kind of token, ECMAScript calls all of them punctuators, and Python's
+  reference lists `=` and `:` among delimiters.
+- **C++.** `int`, `char` keywords; `4.5`, `'A'`, `true` (a keyword and a
+  literal); `std` and `cout` as library identifiers, `::` scope resolution,
+  `<<` whose meaning depends on its operands; header names noted as a sixth
+  kind of token in the standard. Run unavailable, said in the lesson; Try it
+  is a complete `main` that g++ compiles and runs in the unit suite.
+- **Python.** Titled "Keywords, names, literals, operators and delimiters",
+  using the reference's own terms; no keyword in the first statement; line
+  breaks and indentation are tokens; `True`/`False`/`None` keywords that are
+  values; `and`/`or`/`not` keyword operators; `print` as a built-in name, and
+  `print = 5` hiding it (`TypeError` afterwards).
+- **JavaScript.** `const` (always reserved) in the first figure; `true`,
+  `false`, `null` reserved literals, `undefined` a built-in name; `console`
+  provided by the environment; the dot as property access; `$` allowed in
+  names. States that ISeeCode's JavaScript runner has no `prompt()` and no
+  standard input, so the values come from the code.
+- **C#.** `int` as `System.Int32`, `string` a keyword (unlike C++);
+  `Console` a class name, `.` member access; `console.WriteLine` and a
+  missing `using System;` both CS0103; `@class` mentioned once. Try it has
+  `using System;`, since Run adds no usings.
+- **Input.** Not an input lesson: the Try it programs read nothing, and the
+  Python and C# lessons say Program input can stay empty. Accepting Try it
+  still clears any Program input; cancelling keeps code and input
+  (browser test).
+- **Checked natively (19 October 2026).** Try it output `Big` then `10` in
+  g++ 15.2 (`-std=c++17 -Wall -Wextra -pedantic-errors`), CPython 3.14.4,
+  Node.js 24.20.0 and the .NET 10 SDK 10.0.402 (csc, C# 14); the shipped QuickJS, Pyodide and
+  .NET runtimes print the same in Chromium and Firefox. The mistakes were
+  checked too: `class = 3` and `let class = 3;` are SyntaxErrors,
+  `int class = 3;` fails in g++ and csc, `print = 5` then `print("Hi")`
+  raises `TypeError`, `Console.log` raises `ReferenceError`, and
+  `console.WriteLine` and `Console` without `using System;` give CS0103.
+- **Not covered.** Soft and contextual keywords (`match`, `var`), comments
+  as a topic, escape sequences, number formats other than decimal, operator
+  precedence.
+
 ### Examples and Try it (Stage 6B.1)
 
 Figures show short fragments. Try it loads a complete example: C++ inside
@@ -239,7 +295,27 @@ with the shipped runtime (`Tests/e2e/csharp-run.spec.mjs`).
 Not covered: labelled, jump, `switch` and loop statements; expression
 evaluation order; Python's `:=`; C++ preprocessor line rules beyond a mention.
 
-### Sources consulted (17 October 2026)
+### Sources consulted (17 and 19 October 2026)
+
+Stage 8D.1 (parts of code, 19 October 2026):
+
+- C++ working draft, [lex.token]: "There are six kinds of tokens:
+  identifiers, keywords, literals, header names, operators, and other
+  separators." https://eel.is/c++draft/lex.token
+- Python Language Reference, "Lexical analysis": token categories
+  (identifiers and keywords, literals, operators and delimiters); `=` and
+  `:` among the delimiters and `.` an operator; "there is no clear, formal
+  distinction between the two categories"; `True`, `False`, `None` are
+  keywords; names are case-sensitive and can't start with a digit.
+  https://docs.python.org/3/reference/lexical_analysis.html
+- MDN, "Lexical grammar": "identifiers, keywords, literals, and
+  punctuators (mostly operators)"; `true`, `false`, `null` reserved words and
+  literals; `const` always reserved; `$` and `_` in identifiers.
+  https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Lexical_grammar
+- C# language specification, "Lexical structure": token is identifier,
+  keyword, literal or `operator_or_punctuator`; the `@` prefix lets a
+  keyword be an identifier (a verbatim identifier).
+  https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/lexical-structure
 
 Stage 6E (functions):
 

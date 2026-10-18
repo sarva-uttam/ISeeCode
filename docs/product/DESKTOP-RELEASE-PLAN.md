@@ -38,10 +38,13 @@ RUN-10 (a verified deployment) is open.
 
 ### 1.3 Beginner lesson coverage
 
-Eight lessons in each language. **Five reworked and verified** as annotated
+Eight lessons in each language. **Six reworked and verified** as annotated
 lessons (variables; lines, expressions, statements and blocks; conditions;
-loops; functions/methods), Chromium only. **Three still starter content**:
-parts of code, assignment, program layout. TERM-01 to TERM-04 ticked;
+loops; functions/methods; and, since Stage 8D.1, keywords, identifiers,
+literals, operators and punctuation), with browser tests in Chromium (the
+Stage 8D.1 lesson tests were also run once in Firefox, outside the
+configured projects). **Two still starter content**: assignment and program
+layout. There is no Input/Output lesson in the sequence. TERM-01 to TERM-04 ticked;
 TERM-06 to TERM-08 partial. Try it code: C++, Python and JavaScript are
 checked by their own tools in the unit suite; since Stage 8B the C# programs
 are compiled by the SDK's `csc` and run natively there (skipped without an
@@ -104,6 +107,12 @@ blockers 2–8 are unchanged.
 Status after Stage 8C: blocker 3 (input) is done for Python and C#; blockers
 2 and 4–9 are unchanged.
 
+Status after Stage 8D.1 (a lesson checkpoint named by the owner; it is not
+checkpoint 8D, C++ Run, in section 3): one starter lesson family is complete
+in all four languages; two remain (section 1.3). Starter lessons are not a
+listed blocker; whether a desktop release needs the remaining two is owner
+decision 4. Blockers 2 and 4–9 are unchanged.
+
 Not blockers for desktop (deferred, section 4): real phones and tablets,
 WebKit/Safari, persistent caching, interactive input.
 
@@ -121,8 +130,9 @@ catalogues or lessons except where named.
 | **8F Release readiness** | Policy details, licence, notices in About, test deployment, size and integrity checks on Pages | Owner policy inputs |
 | Then | Final frontend redesign, then Kid Mode | Functionality complete |
 
-**Stages 8B and 8C are done.** Next: 8E, which needs no decision, or 8D
-once the owner has decided on C++.
+**Stages 8B and 8C are done**, and the lesson checkpoint 8D.1 (one starter
+lesson family). Next: 8E, which needs no decision, the remaining starter
+lessons if the owner wants them, or 8D once the owner has decided on C++.
 
 ## 4. Explicitly deferred mobile work
 
@@ -136,15 +146,17 @@ once the owner has decided on C++.
 
 ## 5. Owner decisions required
 
-1. Adopt C# Run on desktop (CSHARP section 9: download, supplier status,
-   implicit usings, hosting).
+1. ~~Adopt C# Run on desktop~~ — adopted and implemented in Stage 8B
+   (vendored with pinned hashes, no implicit usings).
 2. C++: accept the Apache-2.0 reading of the YoWASP package or authorise
    contacting the maintainer; accept the recorded provenance gaps; hosting
    and registry dependency (CPP 0A.4).
 3. ~~Approve the pre-supplied input proposal~~ — implemented in Stage 8C
    with the in-memory-only default; saving input with saved work remains a
    possible later decision.
-4. Which catalogue gaps and starter lessons a desktop release must cover.
+4. Which catalogue gaps and starter lessons a desktop release must cover
+   (since Stage 8D.1, two starter lessons remain: assignment and program
+   layout).
 5. Whether RUN-05 and RUN-09 still apply now that the teaching interpreter
    is retired.
 6. Policy: operator and contact details, ISeeCode's licence, legal review,

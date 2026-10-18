@@ -57,23 +57,94 @@ export const javascriptLessons = {
   },
 
   "parts-of-code": {
-    intro: [say`Every piece of a statement has a name.`],
+    intro: [
+      say`Goal: point at any piece of a short JavaScript statement and say what kind of piece it is and what it does there.`,
+      say`Before you start: the first lesson showed that a program is made of ${term("statements")}. Each statement is made of smaller pieces called ${term("tokens")}, the way a sentence is made of words and punctuation marks. Spaces, line breaks and comments separate tokens; they are not tokens themselves.`,
+      say`This lesson uses five kinds of token: ${term("keywords")}, ${term("identifiers")}, ${term("literals")}, ${term("operators")} and ${term("punctuation")}. JavaScript's specification calls every symbol a ${term("punctuator")}; like most guides, this lesson splits them into operators and punctuation. ${code("total", "identifier")} and ${code("price", "identifier")} below are ${term("variables")}: named values. The Variables lesson explains them in full.`,
+    ],
     examples: [
       {
-        code: "let total = price * 2;",
+        heading: "Five kinds in one statement",
+        code: "const total = price * 2;",
+        caption: say`A ${term("declaration")} made of seven tokens. Each one belongs to one of the five kinds.`,
         annotate: [
-          { find: "let", label: "Keyword", theory: say`A ${term("keyword")} reserved by JavaScript. ${code("let", "keyword")} declares a variable; it is not a type.` },
-          { find: "total", label: "Identifier", theory: say`An ${term("identifier")}: a name the programmer chooses.` },
-          { find: "=", label: "Operator", theory: say`Introduces the starting value.` },
-          { find: "price", label: "Identifier", theory: say`Names a variable whose value is read here.` },
-          { find: "*", label: "Operator", theory: say`Multiplies.` },
-          { find: "2", label: "Literal", theory: say`A ${term("literal")}: a value written in the code.` },
-          { find: ";", label: "Punctuation", theory: say`Ends the statement.` },
+          { find: "const", label: "Keyword", term: "Reserved word that declares a constant", theory: say`A ${term("keyword")} is a word reserved by JavaScript with a fixed meaning, so it can't be used as a name. ${code("const", "keyword")} declares a variable that can't be assigned again. It is not a type: JavaScript doesn't write types here.` },
+          { find: "total", label: "Identifier", term: "Identifier: the name of the new constant", theory: say`An ${term("identifier")} is a name. The programmer chooses this one; later statements use it to reach the value.` },
+          { find: "=", label: "Punctuation", term: "= introduces the starting value", theory: say`In a declaration, ${code("=", "operator")} separates the name from its starting value. It belongs to the declaration's syntax and computes nothing, so this lesson counts it as punctuation. In ${code("count = 5;", "identifier")} on its own line, it is the assignment operator.` },
+          { find: "price", label: "Identifier", term: "Identifier: names a variable whose value is read", theory: say`Another name, this time of a variable declared earlier. Its value is used in the calculation.` },
+          { find: "*", label: "Operator", term: "Multiplication operator", theory: say`An ${term("operator")} computes a new value from the values around it (its ${term("operands")}). ${code("price * 2", "identifier")} multiplies the value of ${code("price", "identifier")} by 2.` },
+          { find: "2", label: "Literal", term: "Number literal", theory: say`A ${term("literal")} is a value written directly in the code. It never changes while the program runs.` },
+          { find: ";", label: "Punctuation", term: "Semicolon ending the declaration", theory: say`${term("Punctuation")} shapes the code: it separates, groups and ends things. JavaScript can often insert a missing semicolon at a line break, but writing it makes the end clear.` },
+        ],
+        after: [
+          {
+            heading: "How the parts work together",
+            body: [
+              say`Read it left to right: the keyword ${code("const", "keyword")} starts a declaration; the identifier ${code("total", "identifier")} names what is created; ${code("=", "operator")} introduces its starting value; ${code("price * 2", "identifier")} (an identifier, an operator and a literal) is the expression that computes that value; ${code(";", "delimiter")} ends the declaration.`,
+              say`Keywords and punctuation give a statement its shape. Identifiers and literals supply the things it works with. Operators say what to do with them.`,
+            ],
+          },
+        ],
+      },
+      {
+        heading: "Kinds of literal",
+        code: 'let price = 4.5;\nlet name = "Ana";\nlet ready = true;',
+        caption: say`Three values written directly in the code: a number, a string and a Boolean. ${code("let", "keyword")} declares a variable that can be assigned again later.`,
+        annotate: [
+          { find: "4.5", label: "Literal", term: "Number literal with a decimal point", theory: say`JavaScript uses the same number type for ${code("4.5", "literal")} and ${code("2", "literal")}. The decimal separator is always a point.` },
+          { find: '"Ana"', label: "Literal", term: "String literal", theory: say`Text in quotes; single and double quotes both work. The quotes mark where the text starts and ends; they aren't part of it.` },
+          { find: "true", label: "Literal and reserved word", term: "Boolean literal; true is also reserved", theory: say`${code("true", "literal")}, ${code("false", "literal")} and ${code("null", "literal")} are literals and reserved words, so they can't be used as names. ${code("undefined", "literal")} is different: it is a built-in name, not a reserved word.` },
+        ],
+      },
+      {
+        heading: "Keyword or built-in name?",
+        code: "if (ready) {\n  console.log(total);\n}",
+        caption: say`${code("if", "keyword")} is part of the JavaScript language. ${code("console", "identifier")} is not: it is an object provided by the place the code runs, such as a browser, Node.js or ISeeCode's runner.`,
+        annotate: [
+          { find: "if", label: "Keyword", term: "Keyword that starts an if statement", theory: say`Reserved by the language. The Conditions lesson explains ${code("if", "keyword")}.` },
+          { find: "(", label: "Punctuation", term: "Opens the brackets around the condition", theory: say`The ${code("if", "keyword")} statement's syntax requires these brackets. They group; they compute nothing.` },
+          { find: "console", label: "Identifier", term: "Built-in object name, not a keyword", theory: say`A name the environment provides. Its job here is to show output.` },
+          { find: ".", label: "Punctuation", term: "Dot: property access", theory: say`Picks ${code("log", "identifier")} out of ${code("console", "identifier")}. Guides often list the dot with the operators, as a ${term("property accessor")}.` },
+          { find: "log", label: "Identifier", term: "Property name: a method of console", theory: say`The name of the method that shows a line of output.` },
         ],
       },
     ],
-    sections: [{ heading: "Built-in names", body: [say`${code("console", "identifier")} and ${code("undefined", "literal")} are not keywords; they are names JavaScript provides.`] }],
-    tryCode: "let price = 5;\nlet total = price * 2;",
+    sections: [
+      {
+        heading: "The five kinds",
+        body: [say`A summary of the first figure.`],
+        table: {
+          caption: say`The five kinds of token in ${code("const total = price * 2;", "keyword")}`,
+          head: [say`Kind`, say`What it does`, say`In the figure`],
+          rows: [
+            [say`Keyword`, say`A reserved word with a fixed meaning`, say`${code("const", "keyword")}`],
+            [say`Identifier`, say`A name for a variable, function or object`, say`${code("total", "identifier")}, ${code("price", "identifier")}`],
+            [say`Literal`, say`A value written directly in the code`, say`${code("2", "literal")}`],
+            [say`Operator`, say`Computes a value from its operands`, say`${code("*", "operator")}`],
+            [say`Punctuation`, say`Separates, groups or ends parts of the code`, say`${code("=", "operator")}, ${code(";", "delimiter")}`],
+          ],
+        },
+      },
+      { heading: "Operator or punctuation?", body: [
+        say`JavaScript's specification calls all these symbols punctuators, and most of them are operators. ${code("=", "operator")} is punctuation in a declaration and the assignment operator in ${code("count = 5;", "identifier")}. Brackets group the condition after ${code("if", "keyword")} and call a function in ${code("console.log(total)", "identifier")}. This lesson says “operator” when a symbol computes something where it stands, and “punctuation” when it only shapes the code.`,
+      ] },
+      { heading: "Not everything coloured is a keyword", body: [
+        say`The editor colours code by its role, and a colour doesn't always name the kind. In the first figure, ${code("const", "keyword")} is the only keyword. ${code("console", "identifier")} and ${code("undefined", "literal")} are names JavaScript code can use, not keywords.`,
+      ] },
+      { heading: "Values come from the code here", body: [
+        say`The values in this lesson are written in the code. JavaScript in ISeeCode shows output with ${code("console.log", "identifier")}, but it has no way to read input: the runner offers no ${code("prompt()", "identifier")} and no standard input.`,
+      ] },
+      { heading: "Common mistakes", body: [
+        say`${term("A keyword as a name")}: ${code("let class = 3;", "keyword")} is a ${code("SyntaxError", "type")}, because ${code("class", "keyword")} is reserved. Choose another name, such as ${code("group", "identifier")}.`,
+        say`${term("Quotes change the kind")}: ${code("total", "identifier")} is an identifier, but ${code('"total"', "literal")} is a string literal, so ${code('console.log("total");', "identifier")} shows the word total, not the value.`,
+        say`${term("Capital letters matter")}: JavaScript is case-sensitive. ${code("True", "identifier")} is not ${code("true", "literal")}, and ${code("Console.log", "identifier")} fails with ${code("ReferenceError", "type")}, because nothing is named ${code("Console", "identifier")}.`,
+        say`${term("Name rules")}: a name uses letters, digits, ${code("_", "identifier")} and ${code("$", "identifier")}, can't start with a digit (${code("2total", "identifier")} is not a name) and can't be a reserved word.`,
+      ] },
+      { heading: "Try it", body: [
+        say`${term("Try it")} loads a complete program that uses all five kinds; then use Run in the editor to execute it. From the code, the expected output is Big and then 10, each on its own line. That is what the code says it should print, not a recorded run.`,
+      ] },
+    ],
+    tryCode: 'const price = 5;\nconst total = price * 2;\nconst ready = total > 8;\nif (ready) {\n  console.log("Big");\n}\nconsole.log(total);',
   },
 
   variables: {

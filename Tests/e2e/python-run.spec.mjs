@@ -5,10 +5,11 @@ import { freshPage, selectLanguage } from "./helpers.mjs";
 import { getLesson, listLessons } from "../../ui/js/content/lessons/index.js";
 
 // Exact output of each Python lesson's Try it program under CPython 3.14
-// (python3 -I -c, recorded 18 October 2026).
+// (python3 -I -c, recorded 18 October 2026; parts-of-code re-recorded with
+// CPython 3.14.4 on 19 October 2026, Stage 8D.1).
 const LESSON_OUTPUT = {
   "code-structure": "2\n",
-  "parts-of-code": "Big\n",
+  "parts-of-code": "Big\n10\n",
   variables: "",
   assignment: "",
   conditions: "10\n",

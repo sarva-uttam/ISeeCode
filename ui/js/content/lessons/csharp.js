@@ -67,23 +67,93 @@ export const csharpLessons = {
   },
 
   "parts-of-code": {
-    intro: [say`Every piece of a statement has a name.`],
+    intro: [
+      say`Goal: point at any piece of a short C# statement and say what kind of piece it is and what it does there.`,
+      say`Before you start: the first lesson showed that a program is made of ${term("statements")}. Each statement is made of smaller pieces called ${term("tokens")}, the way a sentence is made of words and punctuation marks. Spaces, line breaks and comments separate tokens; they are not tokens themselves.`,
+      say`This lesson uses five kinds of token: ${term("keywords")}, ${term("identifiers")}, ${term("literals")}, ${term("operators")} and ${term("punctuation")}. ${code("total", "identifier")} and ${code("price", "identifier")} below are ${term("variables")}: named places that hold values. The Variables lesson explains them in full.`,
+    ],
     examples: [
       {
+        heading: "Five kinds in one statement",
         code: "int total = price * 2;",
+        caption: say`A ${term("declaration statement")} made of seven tokens. Each one belongs to one of the five kinds.`,
         annotate: [
-          { find: "int", label: "Keyword (type)", theory: say`A C# ${term("keyword")} that names the 32-bit integer type.` },
-          { find: "total", label: "Identifier", theory: say`An ${term("identifier")}: a name you choose.` },
-          { find: "=", label: "Operator", theory: say`Introduces the starting value.` },
-          { find: "price", label: "Identifier", theory: say`A variable whose value is read.` },
-          { find: "*", label: "Operator", theory: say`Multiplies.` },
-          { find: "2", label: "Literal", theory: say`A ${term("literal")}: a value written in the code.` },
-          { find: ";", label: "Punctuation", theory: say`Ends the statement.` },
+          { find: "int", label: "Keyword", term: "Keyword naming the type int", theory: say`A ${term("keyword")} is a word reserved by C# with a fixed meaning, so it can't be used as a name. ${code("int", "type")} is the 32-bit whole-number type (another name for ${code("System.Int32", "type")}).` },
+          { find: "total", label: "Identifier", term: "Identifier: the name of the new variable", theory: say`An ${term("identifier")} is a name. The programmer chooses this one; later statements use it to reach the variable.` },
+          { find: "=", label: "Punctuation", term: "= introduces the starting value", theory: say`In a declaration, ${code("=", "operator")} separates the name from its starting value. It looks like the assignment operator, but here it belongs to the declaration's own syntax and computes nothing, so this lesson counts it as punctuation. In ${code("total = 5;", "identifier")} on its own line, it is the assignment operator.` },
+          { find: "price", label: "Identifier", term: "Identifier: names a variable whose value is read", theory: say`Another name, this time of a variable declared earlier. Its value is used in the calculation.` },
+          { find: "*", label: "Operator", term: "Multiplication operator", theory: say`An ${term("operator")} computes a new value from the values around it (its ${term("operands")}). ${code("price * 2", "identifier")} multiplies the value of ${code("price", "identifier")} by 2.` },
+          { find: "2", label: "Literal", term: "Integer literal", theory: say`A ${term("literal")} is a value written directly in the code. It never changes while the program runs.` },
+          { find: ";", label: "Punctuation", term: "Semicolon ending the statement", theory: say`${term("Punctuation")} shapes the code: it separates, groups and ends things. This semicolon ends the declaration statement; C# requires it.` },
+        ],
+        after: [
+          {
+            heading: "How the parts work together",
+            body: [
+              say`Read it left to right: the keyword ${code("int", "type")} starts a declaration and gives the type; the identifier ${code("total", "identifier")} names what is created; ${code("=", "operator")} introduces its starting value; ${code("price * 2", "identifier")} (an identifier, an operator and a literal) is the expression that computes that value; ${code(";", "delimiter")} ends the statement.`,
+              say`Keywords and punctuation give a statement its shape. Identifiers and literals supply the things it works with. Operators say what to do with them.`,
+            ],
+          },
+        ],
+      },
+      {
+        heading: "Kinds of literal",
+        code: 'double price = 4.5;\nstring name = "Ana";\nbool ready = true;',
+        caption: say`Three literals, each of a different type. The keyword in front of each name is the variable's type, chosen to match the value.`,
+        annotate: [
+          { find: "4.5", label: "Literal", term: "Real literal (type double)", theory: say`A number with a decimal point. The decimal separator is always a point.` },
+          { find: "string", label: "Keyword", term: "Keyword naming the text type", theory: say`In C#, ${code("string", "type")} is a keyword: another name for the class ${code("System.String", "type")}.` },
+          { find: '"Ana"', label: "Literal", term: "String literal", theory: say`Text in double quotes. The quotes mark where the text starts and ends; they aren't part of it. Single quotes are for one character: ${code("'A'", "literal")} is a ${code("char", "type")} literal.` },
+          { find: "true", label: "Literal and keyword", term: "Boolean literal; true is also a keyword", theory: say`${code("true", "literal")} and ${code("false", "literal")} are the two ${code("bool", "type")} values. They are keywords too, so they can't be used as names.` },
+        ],
+      },
+      {
+        heading: "Keyword or library name?",
+        code: "if (ready)\n{\n    Console.WriteLine(total);\n}",
+        caption: say`${code("if", "keyword")} is part of the C# language. ${code("Console", "type")} is not: it is a class from the ${code("System", "identifier")} namespace in the .NET library. ${code("using System;", "keyword")} at the top of a program lets it write ${code("Console", "type")} instead of ${code("System.Console", "type")}.`,
+        annotate: [
+          { find: "if", label: "Keyword", term: "Keyword that starts an if statement", theory: say`Reserved by the language. The Conditions lesson explains ${code("if", "keyword")}.` },
+          { find: "(", label: "Punctuation", term: "Opens the brackets around the condition", theory: say`The ${code("if", "keyword")} statement's syntax requires these brackets. They group; they compute nothing.` },
+          { find: "Console", label: "Identifier", term: "Class name from the library, not a keyword", theory: say`An identifier that names a class. Its job here is to show output.` },
+          { find: ".", label: "Operator", term: "Member access operator", theory: say`Picks the member ${code("WriteLine", "identifier")} of ${code("Console", "type")}.` },
+          { find: "WriteLine", label: "Identifier", term: "Method name", theory: say`The name of the method that writes a line of output.` },
         ],
       },
     ],
-    sections: [{ heading: "Keywords and class names", body: [say`${code("string", "type")} and ${code("int", "type")} are keywords in C#. ${code("Console", "type")} is a class name from the ${code("System", "identifier")} namespace.`] }],
-    tryCode: "int price = 5;\nint total = price * 2;",
+    sections: [
+      {
+        heading: "The five kinds",
+        body: [say`A summary of the first figure.`],
+        table: {
+          caption: say`The five kinds of token in ${code("int total = price * 2;", "type")}`,
+          head: [say`Kind`, say`What it does`, say`In the figure`],
+          rows: [
+            [say`Keyword`, say`A reserved word with a fixed meaning`, say`${code("int", "type")}`],
+            [say`Identifier`, say`A name for a variable, method, class or namespace`, say`${code("total", "identifier")}, ${code("price", "identifier")}`],
+            [say`Literal`, say`A value written directly in the code`, say`${code("2", "literal")}`],
+            [say`Operator`, say`Computes a value from its operands`, say`${code("*", "operator")}`],
+            [say`Punctuation`, say`Separates, groups or ends parts of the code`, say`${code("=", "operator")}, ${code(";", "delimiter")}`],
+          ],
+        },
+      },
+      { heading: "Operator or punctuation?", body: [
+        say`The C# specification puts operators and punctuators in one group, because the same symbol can play either part. ${code("=", "operator")} is punctuation in a declaration and the assignment operator in ${code("total = 5;", "identifier")}. Brackets group the condition after ${code("if", "keyword")} and call a method in ${code("Console.WriteLine(total)", "type")}. This lesson says “operator” when a symbol computes something or picks a member where it stands, and “punctuation” when it only shapes the code.`,
+      ] },
+      { heading: "Not everything coloured is a keyword", body: [
+        say`The editor colours code by its role, and a colour doesn't always name the kind: ${code("int", "type")} and ${code("Console", "type")} are both coloured as types, yet ${code("int", "type")} is a keyword and ${code("Console", "type")} is an identifier. In C#, ${code("string", "type")}, ${code("int", "type")} and ${code("bool", "type")} are keywords; ${code("Console", "type")} and ${code("System", "identifier")} are names from the library.`,
+      ] },
+      { heading: "Common mistakes", body: [
+        say`${term("A keyword as a name")}: ${code("int class = 3;", "type")} is a compile error, because ${code("class", "keyword")} is reserved. Choose another name, such as ${code("group", "identifier")}. (C# allows ${code("@class", "identifier")} as a name, but it is rarely needed.)`,
+        say`${term("Quotes change the kind")}: ${code("total", "identifier")} is an identifier, but ${code('"total"', "literal")} is a string literal, so ${code('Console.WriteLine("total");', "type")} shows the word total, not the value.`,
+        say`${term("Capital letters matter")}: C# is case-sensitive. ${code("console.WriteLine(total);", "identifier")} is a compile error (CS0103: the name ${code("console", "identifier")} doesn't exist), because the class is ${code("Console", "type")}.`,
+        say`${term("Library names need their namespace")}: without ${code("using System;", "keyword")}, ${code("Console", "type")} alone is the same error, CS0103. Run in ISeeCode adds no ${code("using", "keyword")} directives for you; write ${code("using System;", "keyword")} or ${code("System.Console", "type")}.`,
+        say`${term("Name rules")}: a name uses letters, digits and ${code("_", "identifier")}, can't start with a digit (${code("2total", "identifier")} is not a name) and can't be a keyword.`,
+      ] },
+      { heading: "Try it", body: [
+        say`${term("Try it")} loads a complete program that uses all five kinds, with ${code("using System;", "keyword")} at the top; then use Run in the editor to execute it. It reads no input, so Program input can stay empty. From the code, the expected output is Big and then 10, each on its own line. That is what the code says it should print, not a recorded run.`,
+      ] },
+    ],
+    tryCode: 'using System;\n\nint price = 5;\nint total = price * 2;\nbool ready = total > 8;\nif (ready)\n{\n    Console.WriteLine("Big");\n}\nConsole.WriteLine(total);',
   },
 
   variables: {

@@ -38,10 +38,24 @@ for (const [languageId, check] of Object.entries(CHECKS)) {
 
 
 // Lessons whose examples contain statements (assignments, if, for), which
-// C++ only allows inside a function. (Parts of code is declarations only,
-// which are valid at file level.)
+// C++ only allows inside a function. Since Stage 8D.1 every lesson's Try it
+// is a complete program with main.
 test("C++ Try it statements are inside main, not at file level", () => {
-  for (const lessonId of ["variables", "code-structure", "assignment", "conditions", "loops", "functions", "program-structure"]) assert.match(getLesson("cpp", lessonId).tryCode, /(^|\n)int main\(\) \{\n[\s\S]*\n    return 0;\n\}$/, lessonId);
+  for (const lessonId of LESSONS) assert.match(getLesson("cpp", lessonId).tryCode, /(^|\n)int main\(\) \{\n[\s\S]*\n    return 0;\n\}$/, lessonId);
+});
+
+// Stage 8D.1: the reworked parts-of-code lesson's C++ program is compiled
+// and run natively (C++ Run is unavailable in ISeeCode), and must print what
+// the lesson says it is expected to print.
+test("cpp/parts-of-code: Try it program compiles with g++ and prints Big, then 10", { skip: has("g++") ? false : "g++ is not installed" }, () => {
+  const file = join(dir, "cpp-parts-run.cpp");
+  const exe = join(dir, "cpp-parts-run");
+  writeFileSync(file, `${getLesson("cpp", "parts-of-code").tryCode}\n`);
+  const compiled = spawnSync("g++", ["-std=c++17", "-Wall", "-Wextra", "-pedantic-errors", "-Werror", file, "-o", exe], { encoding: "utf8" });
+  assert.equal(compiled.status, 0, compiled.stderr);
+  const ran = spawnSync(exe, [], { encoding: "utf8", input: "", timeout: 10000 });
+  assert.equal(ran.status, 0, ran.stderr);
+  assert.equal(ran.stdout, "Big\n10\n");
 });
 
 // C# (Stage 8B): compiled by the .NET SDK's own C# compiler (csc) against the

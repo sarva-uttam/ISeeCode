@@ -882,4 +882,123 @@ test.describe("structure lessons", () => {
     await page.locator("#lessonList").getByRole("button", { name: /^Functions/ }).click();
     await expect(page.locator("#lessonTitle")).toHaveText("Functions: parameters, arguments and return");
   });
+
+  // --- Stage 8D.1: keywords, identifiers, literals, operators and punctuation ---
+
+  async function openParts(page, label) {
+    if (label) await selectLanguage(page, label);
+    await page.getByRole("button", { name: "Lessons" }).click();
+    await page.locator("#lessonList").getByRole("button", { name: /^Keywords/ }).click();
+    await page.waitForTimeout(150);
+  }
+
+  for (const [label, title] of [["C++", "Keywords, identifiers, literals, operators and punctuation"], ["Python", "Keywords, names, literals, operators and delimiters"], ["JavaScript", "Keywords, identifiers, literals, operators and punctuation"], ["C#", "Keywords, identifiers, literals, operators and punctuation"]]) {
+    test(`Stage 8D.1 ${label}: figures and the summary table are anchored at desktop and phone widths in both themes`, async ({ page }) => {
+      const errors = [];
+      page.on("pageerror", (e) => errors.push(e.message));
+      page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+      await freshPage(page);
+      await openParts(page, label);
+      await expect(page.locator("#lessonTitle")).toHaveText(title);
+      await expect(page.locator("#lessonBody > p").first()).toHaveText(/^Goal: point at any piece/);
+      await expect(page.locator(".lesson-figure")).toHaveCount(3);
+      const table = page.locator(".lesson-table");
+      await expect(table.locator("caption")).toContainText("The five kinds of token");
+      await expect(table.locator('tbody th[scope="row"]')).toHaveCount(5);
+      for (const width of [1400, 1024, 360]) {
+        await page.setViewportSize({ width, height: 900 });
+        for (const theme of ["light", "dark"]) {
+          await page.evaluate((t) => (document.documentElement.dataset.theme = t), theme);
+          await page.waitForTimeout(200);
+          expect(await arrangementFlips(page)).toEqual([]);
+          if (width > 360) for (const a of await page.locator(".lesson-figure").evaluateAll((f) => f.map((x) => x.dataset.arrangement))) expect(a).not.toBe("list");
+          expectAnchored(await arrowOffsets(page));
+          expect(await layoutProblems(page)).toEqual([]);
+          expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+          expect(await page.evaluate(() => { const w = document.querySelector(".lesson-table-wrap"); return w.scrollWidth <= w.clientWidth + 1; })).toBe(true);
+        }
+      }
+      expect(errors).toEqual([]);
+    });
+  }
+
+  test("Stage 8D.1: every token is selectable by keyboard and tap, with a linear order", async ({ page }) => {
+    await freshPage(page);
+    await openParts(page, "C++");
+    const first = page.locator(".lesson-figure").first();
+    const linear = (await first.locator(".lesson-labels li").allInnerTexts()).map((t) => t.replace(/\s+/g, " ").trim());
+    expect(linear).toEqual(["1 int Keyword", "2 total Identifier", "3 = Punctuation", "4 price Identifier", "5 * Operator", "6 2 Literal", "7 ; Punctuation"]);
+    await first.locator(".lesson-label").nth(3).focus();
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Space");
+    await expect(first.locator(".lesson-label").nth(4)).toHaveAttribute("aria-pressed", "true");
+    expect(await first.locator(".tok.is-linked").allTextContents()).toEqual(["*"]);
+    await expect(first.locator(".theory-item.is-selected")).toContainText("multiplies the value of price by 2");
+    const library = page.locator(".lesson-figure").nth(2);
+    await library.locator(".lesson-code .tok", { hasText: "cout" }).click();
+    await expect(library.locator(".lesson-label.is-selected")).toContainText("Identifier");
+    await expect(library.locator(".theory-item.is-selected")).toContainText("Not a keyword");
+    await page.getByRole("button", { name: "Lessons" }).click();
+    await openParts(page, "Python");
+    const py = (await page.locator(".lesson-figure").first().locator(".lesson-labels li").allInnerTexts()).map((t) => t.replace(/\s+/g, " ").trim());
+    expect(py).toEqual(["1 total Name", "2 = Delimiter", "3 price Name", "4 * Operator", "5 2 Literal"]);
+  });
+
+  test("Stage 8D.1: Try it asks first, keeps code and input when cancelled, and clears input when accepted", async ({ page }) => {
+    await freshPage(page);
+    await selectLanguage(page, "Python");
+    await page.locator("#codeInput").click();
+    await page.keyboard.insertText("mine = input()");
+    await page.locator("#programInput").fill("Ana");
+    await openParts(page);
+    page.once("dialog", (d) => d.dismiss());
+    await page.getByRole("button", { name: "Try it in the editor" }).click();
+    await page.locator("#lessonBody").getByRole("button", { name: "Back to editor" }).click();
+    await expect(page.locator("#codeInput")).toHaveValue("mine = input()");
+    await expect(page.locator("#programInput")).toHaveValue("Ana");
+    await openParts(page);
+    page.once("dialog", (d) => d.accept());
+    await page.getByRole("button", { name: "Try it in the editor" }).click();
+    await expect(page.locator("#currentLanguage")).toHaveText("Python");
+    await expect(page.locator("#codeInput")).toHaveValue('price = 5\ntotal = price * 2\nready = total > 8\nif ready:\n    print("Big")\nprint(total)');
+    // Accepted replacement clears the input; nothing fills it in.
+    await expect(page.locator("#programInput")).toHaveValue("");
+    await page.locator("#programInput").fill("typed by hand");
+    await expect(page.locator("#programInput")).toHaveValue("typed by hand");
+    await page.getByRole("button", { name: "Explain", exact: true }).click();
+    await expect(page.locator('section[aria-labelledby="attTitle"]')).toHaveCount(0);
+  });
+
+  test("Stage 8D.1: C++ loads a complete program and says Run is unavailable; JavaScript shows no input box", async ({ page }) => {
+    // This test is about what loads, not the confirmation (covered above).
+    page.on("dialog", (d) => d.accept());
+    await freshPage(page);
+    await openParts(page, "C++");
+    await expect(page.locator(".lesson-execution-note")).toHaveText("The figures explain what the code would do; they are not recorded executions. Running C++ code is not available in ISeeCode yet.");
+    await expect(page.locator("#lessonBody")).toContainText("Running C++ code is not available in ISeeCode yet. Compiled with a C++ compiler, the program is expected to print Big and then 10");
+    await expect(page.locator("#lessonBody")).not.toContainText("Run in the editor");
+    await page.getByRole("button", { name: "Try it in the editor" }).click();
+    await expect(page.locator("#codeInput")).toHaveValue(/^#include <iostream>\n\nint main\(\) \{\n    int price = 5;/);
+    await expect(page.locator("#runBtn")).toHaveAttribute("aria-disabled", "true");
+    await expect(page.locator("#programInputArea")).toBeHidden();
+    await openParts(page, "JavaScript");
+    await expect(page.locator("#lessonBody")).toContainText("the runner offers no prompt() and no standard input");
+    await page.getByRole("button", { name: "Try it in the editor" }).click();
+    await expect(page.locator("#codeInput")).toHaveValue(/^const price = 5;/);
+    await expect(page.locator("#programInputArea")).toBeHidden();
+  });
+
+  test("Stage 8D.1: output explanations link to the lesson under each language's own title", async ({ page }) => {
+    await freshPage(page);
+    await selectLanguage(page, "Python");
+    await page.locator("#codeInput").click();
+    await page.keyboard.insertText('print("Hi")');
+    await page.getByRole("button", { name: "Explain", exact: true }).click();
+    await page.getByRole("button", { name: "Lesson: Keywords, names, literals, operators and delimiters" }).first().click();
+    await expect(page.locator("#lessonTitle")).toHaveText("Keywords, names, literals, operators and delimiters");
+    await expect(page.locator("#lessonsHeading")).toHaveText("Lessons · Python");
+    await selectLanguage(page, "C++");
+    await page.locator("#lessonList").getByRole("button", { name: /^Keywords/ }).click();
+    await expect(page.locator("#lessonTitle")).toHaveText("Keywords, identifiers, literals, operators and punctuation");
+  });
 });

@@ -68,26 +68,94 @@ export const cppLessons = {
   },
 
   "parts-of-code": {
-    intro: [say`Every piece of a statement has a name. Knowing the names helps you read code and ask precise questions.`],
+    intro: [
+      say`Goal: point at any piece of a short C++ statement and say what kind of piece it is and what it does there.`,
+      say`Before you start: the first lesson showed that a program is made of ${term("statements")}. Each statement is made of smaller pieces called ${term("tokens")}, the way a sentence is made of words and punctuation marks. Spaces, line breaks and comments separate tokens; they are not tokens themselves.`,
+      say`This lesson uses five kinds of token: ${term("keywords")}, ${term("identifiers")}, ${term("literals")}, ${term("operators")} and ${term("punctuation")}. (The C++ standard also counts ${term("header names")} such as ${code("<iostream>", "literal")} as a kind; the lesson on how a program is laid out shows one.) ${code("total", "identifier")} and ${code("price", "identifier")} below are ${term("variables")}: named places that hold values. The Variables lesson explains them in full.`,
+    ],
     examples: [
       {
+        heading: "Five kinds in one statement",
         code: "int total = price * 2;",
+        caption: say`A ${term("declaration statement")} made of seven tokens. Each one belongs to one of the five kinds.`,
         annotate: [
-          { find: "int", label: "Keyword (type)", theory: say`A ${term("keyword")} is reserved by C++. This one also names a ${term("type")}.` },
-          { find: "total", label: "Identifier", theory: say`An ${term("identifier")} is a name the programmer chooses.` },
-          { find: "=", label: "Operator", theory: say`An ${term("operator")} is a symbol that does something. In a declaration, ${code("=", "operator")} introduces the starting value.` },
-          { find: "price", label: "Identifier", theory: say`Another identifier: it names a variable whose value is read here.` },
-          { find: "*", label: "Operator", theory: say`${code("*", "operator")} multiplies.` },
-          { find: "2", label: "Literal", theory: say`A ${term("literal")} is a value written directly in the code.` },
-          { find: ";", label: "Punctuation", theory: say`${term("Punctuation")} such as ${code(";", "delimiter")}, ${code(",", "delimiter")} and brackets shapes the code. This semicolon ends the statement.` },
+          { find: "int", label: "Keyword", term: "Keyword naming the type int", theory: say`A ${term("keyword")} is a word reserved by C++ with a fixed meaning, so it can't be used as a name. ${code("int", "type")} says the new variable holds whole numbers.` },
+          { find: "total", label: "Identifier", term: "Identifier: the name of the new variable", theory: say`An ${term("identifier")} is a name. The programmer chooses this one; later statements use it to reach the variable.` },
+          { find: "=", label: "Punctuation", term: "= introduces the starting value", theory: say`In a declaration, ${code("=", "operator")} separates the name from its starting value. It looks like the assignment operator, but here it belongs to the declaration's own syntax and computes nothing, so this lesson counts it as punctuation. In ${code("total = 5;", "identifier")} on its own line, it is the assignment operator.` },
+          { find: "price", label: "Identifier", term: "Identifier: names a variable whose value is read", theory: say`Another name, this time of a variable declared earlier. Its value is used in the calculation.` },
+          { find: "*", label: "Operator", term: "Multiplication operator", theory: say`An ${term("operator")} computes a new value from the values around it (its ${term("operands")}). ${code("price * 2", "identifier")} multiplies the value of ${code("price", "identifier")} by 2.` },
+          { find: "2", label: "Literal", term: "Integer literal", theory: say`A ${term("literal")} is a value written directly in the code. It never changes while the program runs.` },
+          { find: ";", label: "Punctuation", term: "Semicolon ending the statement", theory: say`${term("Punctuation")} shapes the code: it separates, groups and ends things. This semicolon ends the declaration statement.` },
+        ],
+        after: [
+          {
+            heading: "How the parts work together",
+            body: [
+              say`Read it left to right: the keyword ${code("int", "type")} starts a declaration and gives the type; the identifier ${code("total", "identifier")} names what is created; ${code("=", "operator")} introduces its starting value; ${code("price * 2", "identifier")} (an identifier, an operator and a literal) is the expression that computes that value; ${code(";", "delimiter")} ends the statement.`,
+              say`Keywords and punctuation give a statement its shape. Identifiers and literals supply the things it works with. Operators say what to do with them.`,
+            ],
+          },
+        ],
+      },
+      {
+        heading: "Kinds of literal",
+        code: "double price = 4.5;\nchar grade = 'A';\nbool ready = true;",
+        caption: say`Three literals, each of a different type. The keyword in front of each name is the variable's type, chosen to match the value.`,
+        annotate: [
+          { find: "4.5", label: "Literal", term: "Floating-point literal (type double)", theory: say`A number with a decimal point. The decimal separator is always a point: in C++ a comma is punctuation.` },
+          { find: "char", label: "Keyword", term: "Keyword naming the character type", theory: say`Like ${code("int", "type")} and ${code("double", "type")}, ${code("char", "type")} is a keyword that names a type.` },
+          { find: "'A'", label: "Literal", term: "Character literal (type char)", theory: say`One character in single quotes. ${code('"A"', "literal")} in double quotes would be a string literal, which is a different type.` },
+          { find: "true", label: "Literal and keyword", term: "Boolean literal; true is also a keyword", theory: say`${code("true", "literal")} and ${code("false", "literal")} are the two ${code("bool", "type")} values. They are keywords too, so they can't be used as names.` },
+        ],
+      },
+      {
+        heading: "Keyword or library name?",
+        code: "if (ready) {\n    std::cout << total;\n}",
+        caption: say`${code("if", "keyword")} is part of the C++ language. ${code("std", "identifier")} and ${code("cout", "identifier")} are not: they are identifiers declared by the standard library in the header ${code("<iostream>", "literal")}, so a program has to include that header before using them.`,
+        annotate: [
+          { find: "if", label: "Keyword", term: "Keyword that starts an if statement", theory: say`Reserved by the language. The Conditions lesson explains ${code("if", "keyword")}.` },
+          { find: "(", label: "Punctuation", term: "Opens the brackets around the condition", theory: say`The ${code("if", "keyword")} statement's syntax requires these brackets. They group; they compute nothing.` },
+          { find: "std", label: "Identifier", term: "Namespace name from the standard library", theory: say`${code("std", "identifier")} is the ${term("namespace")} that holds the standard library's names.` },
+          { find: "::", label: "Operator", term: "Scope resolution operator", theory: say`Reads as “the ${code("cout", "identifier")} that belongs to ${code("std", "identifier")}”.` },
+          { find: "cout", label: "Identifier", term: "Library name: the standard output stream", theory: say`Not a keyword: a name declared in ${code("<iostream>", "literal")}. Its job is to show output.` },
+          { find: "<<", label: "Operator", term: "Insertion operator (here)", theory: say`Sends the value on its right to ${code("cout", "identifier")}. Between two whole numbers, ${code("<<", "operator")} shifts bits instead: what an operator does can depend on its operands.` },
         ],
       },
     ],
     sections: [
-      { heading: "Not everything coloured is a keyword", body: [say`${code("total", "identifier")} and ${code("price", "identifier")} are names, ${code("2", "literal")} is a value and ${code("*", "operator")} is an operator. Only ${code("int", "type")} is a keyword here.`] },
-      { heading: "Library names", body: [say`${code("cout", "identifier")} and ${code("string", "identifier")} are not keywords. They are identifiers declared by the standard library.`] },
+      {
+        heading: "The five kinds",
+        body: [say`A summary of the first figure.`],
+        table: {
+          caption: say`The five kinds of token in ${code("int total = price * 2;", "type")}`,
+          head: [say`Kind`, say`What it does`, say`In the figure`],
+          rows: [
+            [say`Keyword`, say`A reserved word with a fixed meaning`, say`${code("int", "type")}`],
+            [say`Identifier`, say`A name for a variable, function or library item`, say`${code("total", "identifier")}, ${code("price", "identifier")}`],
+            [say`Literal`, say`A value written directly in the code`, say`${code("2", "literal")}`],
+            [say`Operator`, say`Computes a value from its operands`, say`${code("*", "operator")}`],
+            [say`Punctuation`, say`Separates, groups or ends parts of the code`, say`${code("=", "operator")}, ${code(";", "delimiter")}`],
+          ],
+        },
+      },
+      { heading: "Operator or punctuation?", body: [
+        say`The C++ standard puts operators and punctuation in one group, because the same symbol can play either part. ${code("=", "operator")} is punctuation in a declaration and the assignment operator in ${code("total = 5;", "identifier")}. Brackets group the condition after ${code("if", "keyword")} and hold the parameter list in ${code("int main()", "type")}. This lesson says “operator” when a symbol computes something where it stands, and “punctuation” when it only shapes the code.`,
+      ] },
+      { heading: "Not everything coloured is a keyword", body: [
+        say`The editor colours code by its role, and a colour doesn't always name the kind: ${code("int", "type")} is coloured as a type, yet it is a keyword. In the first figure, ${code("int", "type")} is the only keyword. Library names such as ${code("cout", "identifier")}, ${code("cin", "identifier")} and ${code("string", "identifier")} are identifiers, not keywords.`,
+      ] },
+      { heading: "Common mistakes", body: [
+        say`${term("A keyword as a name")}: ${code("int class = 3;", "type")} is an error, because ${code("class", "keyword")} is reserved. Choose another name, such as ${code("group", "identifier")}.`,
+        say`${term("Quotes change the kind")}: ${code("total", "identifier")} is an identifier, but ${code('"total"', "literal")} is a string literal, so ${code('std::cout << "total";', "identifier")} shows the word total, not the variable's value.`,
+        say`${term("Capital letters matter")}: C++ is case-sensitive. ${code("Int", "identifier")} is not the keyword ${code("int", "type")}, and ${code("Total", "identifier")} is a different name from ${code("total", "identifier")}.`,
+        say`${term("Library names need their header")}: without ${code("#include <iostream>", "keyword")}, the compiler doesn't know ${code("std::cout", "identifier")}, because it isn't part of the core language.`,
+        say`${term("Name rules")}: a name uses letters, digits and ${code("_", "identifier")}, can't start with a digit (${code("2total", "identifier")} is not a name) and can't be a keyword.`,
+      ] },
+      { heading: "Try it", body: [
+        say`${term("Try it")} loads a complete program that uses all five kinds. Running C++ code is not available in ISeeCode yet. Compiled with a C++ compiler, the program is expected to print Big and then 10, each on its own line; that is what the code says it should print, not a recorded run.`,
+      ] },
     ],
-    tryCode: "int price = 5;\nint total = price * 2;",
+    tryCode: '#include <iostream>\n\nint main() {\n    int price = 5;\n    int total = price * 2;\n    bool ready = total > 8;\n    if (ready) {\n        std::cout << "Big\\n";\n    }\n    std::cout << total << "\\n";\n    return 0;\n}',
   },
 
   variables: {

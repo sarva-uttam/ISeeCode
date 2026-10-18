@@ -575,3 +575,123 @@ test("Stage 7D.1: no lesson says ISeeCode can't run code where Run is available"
     }
   }
 });
+
+// --- Stage 8D.1: keywords, identifiers, literals, operators and punctuation ----
+
+const partsLesson = (id) => getLesson(id, "parts-of-code");
+const PUNCT = { cpp: "Punctuation", python: "Delimiter", javascript: "Punctuation", csharp: "Punctuation" };
+const NAME = { cpp: "Identifier", python: "Name", javascript: "Identifier", csharp: "Identifier" };
+
+test("Stage 8D.1: objective, prerequisite and three figures in every language", () => {
+  assert.equal(lessonTitle("parts-of-code", "python"), "Keywords, names, literals, operators and delimiters");
+  for (const id of ["cpp", "javascript", "csharp"]) assert.equal(lessonTitle("parts-of-code", id), "Keywords, identifiers, literals, operators and punctuation", id);
+  for (const { id } of LANGUAGES) {
+    const lesson = partsLesson(id);
+    const intro = lesson.intro.map((p) => toPlainText(p)).join(" ");
+    assert.match(intro, /^Goal: point at any piece/, `${id}: states the objective first`);
+    assert.match(intro, /Before you start/, `${id}: prerequisite`);
+    assert.match(intro, /tokens/, id);
+    assert.match(intro, /comments separate tokens; they are not tokens/, id);
+    assert.deepEqual(lesson.examples.map((e) => e.heading), [id === "python" ? "Four kinds in one statement" : "Five kinds in one statement", "Kinds of literal", id === "cpp" || id === "csharp" ? "Keyword or library name?" : "Keyword or built-in name?"], id);
+    assert.equal(lesson.examples[0].after[0].heading, "How the parts work together", id);
+  }
+  assert.match(partsLesson("python").intro.map((p) => toPlainText(p)).join(" "), /line break that ends a statement, and the indentation of a block, as tokens/);
+  assert.match(partsLesson("cpp").intro.map((p) => toPlainText(p)).join(" "), /header names/);
+});
+
+test("Stage 8D.1: the first figure labels every token with its kind, in each language's own terms", () => {
+  const expected = {
+    cpp: [["int", "Keyword"], ["total", "Identifier"], ["=", "Punctuation"], ["price", "Identifier"], ["*", "Operator"], ["2", "Literal"], [";", "Punctuation"]],
+    csharp: [["int", "Keyword"], ["total", "Identifier"], ["=", "Punctuation"], ["price", "Identifier"], ["*", "Operator"], ["2", "Literal"], [";", "Punctuation"]],
+    javascript: [["const", "Keyword"], ["total", "Identifier"], ["=", "Punctuation"], ["price", "Identifier"], ["*", "Operator"], ["2", "Literal"], [";", "Punctuation"]],
+    python: [["total", "Name"], ["=", "Delimiter"], ["price", "Name"], ["*", "Operator"], ["2", "Literal"]],
+  };
+  for (const [id, labels] of Object.entries(expected)) {
+    const example = partsLesson(id).examples[0];
+    const notes = notesOf(id, example);
+    assert.deepEqual(notes.map((n) => [n.text, n.label]), labels, id);
+    // One note per token, in source order, covering the whole statement.
+    const analysis = analyzeSource({ languageId: id, source: example.code });
+    assert.equal(notes.length, analysis.tokens.filter((t) => t.text.trim()).length, `${id}: every token is labelled`);
+    assert.ok(notes.every((n, i) => i === 0 || n.start > notes[i - 1].start), `${id}: in reading order`);
+    assert.ok(notes.every((n) => n.term && n.theory), `${id}: term and theory for each`);
+    // = in a declaration or assignment statement computes nothing.
+    assert.match(toPlainText(notes.find((n) => n.text === "=").theory), /computes nothing/, id);
+  }
+  assert.match(toPlainText(notesOf("python", partsLesson("python").examples[0]).find((n) => n.text === "=").theory), /lists = as a delimiter, not an operator/);
+  assert.match(toPlainText(partsLesson("python").examples[0].caption), /no keyword here/);
+});
+
+test("Stage 8D.1: literals and the keyword-or-library figure, per language", () => {
+  const literal = { cpp: ["4.5", "'A'", "true"], python: ["4.5", '"Ana"', "True"], javascript: ["4.5", '"Ana"', "true"], csharp: ["4.5", '"Ana"', "true"] };
+  const library = { cpp: ["std", "cout"], python: ["print"], javascript: ["console", "log"], csharp: ["Console", "WriteLine"] };
+  for (const { id } of LANGUAGES) {
+    const [, literals, names] = partsLesson(id).examples;
+    const lit = notesOf(id, literals);
+    assert.deepEqual(lit.filter((n) => /literal/i.test(n.label)).map((n) => n.text), literal[id], id);
+    assert.match(lit.find((n) => /^(true|True)$/.test(n.text)).label, /^(Keyword and literal|Literal and (keyword|reserved word))$/, id);
+    const nn = notesOf(id, names);
+    assert.equal(nn.find((n) => n.text === "if").label, "Keyword", id);
+    for (const name of library[id]) assert.equal(nn.find((n) => n.text === name).label, NAME[id], `${id}: ${name} is a name, not a keyword`);
+    assert.ok(nn.some((n) => n.label === PUNCT[id]), id);
+  }
+  assert.equal(notesOf("cpp", partsLesson("cpp").examples[2]).find((n) => n.text === "::").label, "Operator");
+  assert.equal(notesOf("csharp", partsLesson("csharp").examples[2]).find((n) => n.text === ".").label, "Operator");
+  assert.equal(notesOf("javascript", partsLesson("javascript").examples[2]).find((n) => n.text === ".").label, "Punctuation");
+  assert.match(allText(partsLesson("javascript")), /undefined is different: it is a built-in name, not a reserved word/);
+  assert.match(allText(partsLesson("csharp")), /string is a keyword/);
+  assert.match(allText(partsLesson("cpp")), /string are identifiers, not keywords/);
+});
+
+test("Stage 8D.1: the summary table lists the five kinds in order", () => {
+  for (const { id } of LANGUAGES) {
+    const table = partsLesson(id).sections.find((s) => s.table).table;
+    assert.deepEqual(table.head.map((c) => toPlainText(c)), ["Kind", "What it does", id === "python" ? "Examples above" : "In the figure"], id);
+    assert.deepEqual(table.rows.map((r) => toPlainText(r[0])), ["Keyword", NAME[id], "Literal", "Operator", PUNCT[id]], id);
+  }
+});
+
+test("Stage 8D.1: common mistakes — keyword as name, quotes, capital letters, name rules", () => {
+  for (const { id } of LANGUAGES) {
+    const mistakes = partsLesson(id).sections.find((s) => s.heading === "Common mistakes").body.map((p) => toPlainText(p)).join(" ");
+    assert.match(mistakes, /A keyword as a name: .*class.* is (a SyntaxError|an error|a compile error)/, id);
+    assert.match(mistakes, /Quotes change the kind/, id);
+    assert.match(mistakes, /case-sensitive/, id);
+    assert.match(mistakes, /can't start with a digit/, id);
+  }
+  assert.match(allText(partsLesson("python")), /print = 5 is allowed.*TypeError/);
+  assert.match(allText(partsLesson("javascript")), /Console\.log fails with ReferenceError/);
+  assert.match(allText(partsLesson("csharp")), /CS0103/);
+  assert.match(allText(partsLesson("csharp")), /adds no using directives/);
+  assert.match(allText(partsLesson("cpp")), /without #include <iostream>/);
+});
+
+test("Stage 8D.1: Try it is a complete program; expected output is not a recorded run; Run availability per language", () => {
+  for (const { id } of LANGUAGES) {
+    const lesson = partsLesson(id);
+    const tryIt = toPlainText(lesson.sections.find((s) => s.heading === "Try it").body[0]);
+    assert.match(tryIt, /expected (output is|to print) Big and then 10/, id);
+    assert.match(tryIt, /not a recorded run/, id);
+    if (RUNNABLE.has(id)) assert.match(tryIt, /Run in the editor/, id);
+    else assert.match(tryIt, /Running C\+\+ code is not available in ISeeCode yet/, id);
+    assert.doesNotMatch(allText(lesson), /ISeeCode (ran|runs) (it|this)|the output (is|was)|click Run/i, id);
+  }
+  assert.match(partsLesson("cpp").tryCode, /^#include <iostream>\n\nint main\(\) \{/);
+  assert.match(partsLesson("csharp").tryCode, /^using System;\n/);
+  // JavaScript has no input here; nothing suggests otherwise.
+  const js = allText(partsLesson("javascript"));
+  assert.match(js, /no way to read input: the runner offers no prompt\(\) and no standard input/);
+  assert.doesNotMatch(js, /Program input|input\(\)|document\./);
+  for (const id of ["python", "csharp"]) assert.match(allText(partsLesson(id)), /reads no input, so Program input can stay empty/, id);
+});
+
+test("Stage 8D.1: explanation links into the lesson still resolve in every language", () => {
+  for (const { id } of LANGUAGES) assert.ok(listLessons(id).some((l) => l.id === "parts-of-code"), id);
+  const linked = { cpp: ['cout << "Hi" << endl;', "int age;\ncin >> age;"], python: ['print("Hi")'], javascript: ['console.log("Hi");'], csharp: ['Console.WriteLine("Hi");'] };
+  for (const [id, sources] of Object.entries(linked)) {
+    for (const source of sources) {
+      const refs = analyzeSource({ languageId: id, source }).results.flatMap((r) => r.entry?.lessonRefs || []);
+      assert.ok(refs.includes("parts-of-code"), `${id}: ${source}`);
+    }
+  }
+});

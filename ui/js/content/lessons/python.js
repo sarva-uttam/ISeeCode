@@ -57,25 +57,92 @@ export const pythonLessons = {
   },
 
   "parts-of-code": {
-    intro: [say`Every piece of a line has a name. Knowing the names helps you read code and ask precise questions.`],
+    title: "Keywords, names, literals, operators and delimiters",
+    intro: [
+      say`Goal: point at any piece of a short Python program and say what kind of piece it is and what it does there.`,
+      say`Before you start: the first lesson showed that a program is made of ${term("statements")}. Each statement is made of smaller pieces called ${term("tokens")}, the way a sentence is made of words and punctuation marks. Spaces and comments separate tokens; they are not tokens themselves. Python does count the line break that ends a statement, and the indentation of a block, as tokens: that is how it knows where statements and blocks end.`,
+      say`This lesson uses five kinds of token: ${term("keywords")}, ${term("names")}, ${term("literals")}, ${term("operators")} and ${term("delimiters")}. Python's own reference calls identifiers “names” and most punctuation “delimiters”, so this lesson does too. ${code("total", "identifier")} and ${code("price", "identifier")} below are ${term("variables")}: names that refer to values. The Variables lesson explains them in full.`,
+    ],
     examples: [
       {
-        code: "total = price * 2\nif total > 10:\n    print(\"Big\")",
+        heading: "Four kinds in one statement",
+        code: "total = price * 2",
+        caption: say`An ${term("assignment statement")} made of five tokens, plus the line break that ends it. There is no keyword here: Python creates a name by assigning to it, with no declaration word in front.`,
         annotate: [
-          { find: "total", label: "Identifier", theory: say`An ${term("identifier")} is a name the programmer chooses.` },
-          { find: "=", label: "Operator", theory: say`The assignment operator makes the name refer to a value.` },
-          { find: "*", label: "Operator", theory: say`${code("*", "operator")} multiplies.` },
-          { find: "2", label: "Literal", theory: say`A ${term("literal")} is a value written directly in the code.` },
-          { find: "if", label: "Keyword", theory: say`A ${term("keyword")} is reserved by Python.` },
-          { find: ":", label: "Punctuation", theory: say`${term("Punctuation")} shapes the code. This colon ends a block header.` },
-          { find: "print", label: "Identifier", theory: say`${code("print", "identifier")} is the name of a built-in function — an identifier, not a keyword.` },
+          { find: "total", label: "Name", term: "Identifier: the name being assigned", theory: say`A ${term("name")} (also called an ${term("identifier")}) is chosen by the programmer. After this line, ${code("total", "identifier")} refers to the result.` },
+          { find: "=", label: "Delimiter", term: "Delimiter: assignment", theory: say`Python's reference lists ${code("=", "operator")} as a ${term("delimiter")}, not an operator: it isn't part of an expression and computes nothing. It binds the name on its left to the value on its right. People still often call it the assignment operator.` },
+          { find: "price", label: "Name", term: "Identifier: a name whose value is read", theory: say`Another name, assigned earlier. Its value is used in the calculation.` },
+          { find: "*", label: "Operator", term: "Multiplication operator", theory: say`An ${term("operator")} computes a new value from the values around it (its ${term("operands")}). ${code("price * 2", "identifier")} multiplies the value of ${code("price", "identifier")} by 2.` },
+          { find: "2", label: "Literal", term: "Integer literal", theory: say`A ${term("literal")} is a value written directly in the code. It never changes while the program runs.` },
+        ],
+        after: [
+          {
+            heading: "How the parts work together",
+            body: [
+              say`Python evaluates the expression on the right first: ${code("price * 2", "identifier")} (a name, an operator and a literal) computes a value. Then ${code("=", "operator")} binds the name ${code("total", "identifier")} to that value. The line break ends the statement; no semicolon is needed.`,
+              say`Names and literals supply the values, operators compute with them, and delimiters and keywords give the statement its shape.`,
+            ],
+          },
+        ],
+      },
+      {
+        heading: "Kinds of literal",
+        code: 'price = 4.5\nname = "Ana"\nready = True',
+        caption: say`Three values written directly in the code, each of a different type: a floating-point number, a string and a Boolean.`,
+        annotate: [
+          { find: "4.5", label: "Literal", term: "Floating-point literal (float)", theory: say`A number with a decimal point. The decimal separator is always a point: ${code("price = 4,5", "identifier")} would give ${code("price", "identifier")} two numbers, 4 and 5, not four and a half.` },
+          { find: '"Ana"', label: "Literal", term: "String literal (str)", theory: say`Text in quotes; single and double quotes both work. The quotes mark where the text starts and ends; they aren't part of it.` },
+          { find: "True", label: "Keyword and literal", term: "True: a keyword that stands for a value", theory: say`${code("True", "literal")}, ${code("False", "literal")} and ${code("None", "literal")} are keywords that stand for values. Capital letters matter: ${code("true", "identifier")} would be an ordinary name.` },
+        ],
+      },
+      {
+        heading: "Keyword or built-in name?",
+        code: "if ready:\n    print(total)",
+        caption: say`${code("if", "keyword")} is part of the Python language. ${code("print", "identifier")} is not: it is the name of a ${term("built-in function")}, available without any ${code("import", "keyword")}.`,
+        annotate: [
+          { find: "if", label: "Keyword", term: "Keyword that starts an if statement", theory: say`Reserved by the language, so it can't be used as a name. The Conditions lesson explains ${code("if", "keyword")}.` },
+          { find: "ready", label: "Name", term: "Identifier: its value is checked", theory: say`A name assigned earlier. Its value decides whether the indented line runs.` },
+          { find: ":", label: "Delimiter", term: "Ends the if header", theory: say`The colon ends the header; the indented line under it is the block.` },
+          { find: "print", label: "Name", term: "Built-in function name, not a keyword", theory: say`Python provides ${code("print", "identifier")} as a name, like one you could choose yourself. Its job is to show output.` },
+          { find: "(", label: "Delimiter", term: "Opens the call's brackets", theory: say`Brackets after a name call it; the value inside, ${code("total", "identifier")}, is passed to ${code("print", "identifier")}.` },
         ],
       },
     ],
     sections: [
-      { heading: "Not everything coloured is a keyword", body: [say`${code("total", "identifier")} is a name, ${code("2", "literal")} is a value, ${code("*", "operator")} is an operator. Only ${code("if", "keyword")} is a keyword here.`] },
+      {
+        heading: "The five kinds",
+        body: [say`A summary of the figures.`],
+        table: {
+          caption: say`The five kinds of token in the figures`,
+          head: [say`Kind`, say`What it does`, say`Examples above`],
+          rows: [
+            [say`Keyword`, say`A reserved word with a fixed meaning`, say`${code("if", "keyword")}, ${code("True", "literal")}`],
+            [say`Name`, say`Refers to a value, function or module`, say`${code("total", "identifier")}, ${code("price", "identifier")}, ${code("print", "identifier")}`],
+            [say`Literal`, say`A value written directly in the code`, say`${code("2", "literal")}, ${code("4.5", "literal")}, ${code('"Ana"', "literal")}`],
+            [say`Operator`, say`Computes a value from its operands`, say`${code("*", "operator")}`],
+            [say`Delimiter`, say`Separates, groups or ends parts of the code`, say`${code("=", "operator")}, ${code(":", "delimiter")}, ${code("(", "delimiter")}`],
+          ],
+        },
+      },
+      { heading: "Operator or delimiter?", body: [
+        say`Python's reference lists ${term("operators")} such as ${code("+", "operator")}, ${code("*", "operator")}, ${code(">", "operator")} and ${code("==", "operator")}, which combine values in expressions, separately from ${term("delimiters")} such as ${code("(", "delimiter")}, ${code(")", "delimiter")}, ${code(",", "delimiter")}, ${code(":", "delimiter")} and ${code("=", "operator")}, which shape statements. It also says there is no clear, formal line between the two.`,
+        say`A few operators are words, not symbols: ${code("and", "keyword")}, ${code("or", "keyword")} and ${code("not", "keyword")} are keywords used as operators.`,
+      ] },
+      { heading: "Not everything coloured is a keyword", body: [
+        say`The editor colours code by its role, and a colour doesn't always name the kind: ${code("True", "literal")} is coloured as a value, yet it is a keyword. Built-in names such as ${code("print", "identifier")}, ${code("input", "identifier")} and ${code("len", "identifier")} are names, not keywords.`,
+      ] },
+      { heading: "Common mistakes", body: [
+        say`${term("A keyword as a name")}: ${code("class = 3", "keyword")} is a ${code("SyntaxError", "type")}, because ${code("class", "keyword")} is reserved. Choose another name, such as ${code("group", "identifier")}.`,
+        say`${term("Hiding a built-in name")}: ${code("print = 5", "identifier")} is allowed, because ${code("print", "identifier")} is only a name, but afterwards ${code('print("Hi")', "identifier")} fails with ${code("TypeError", "type")}: the name now refers to 5, not to the function.`,
+        say`${term("Quotes change the kind")}: ${code("total", "identifier")} is a name, but ${code('"total"', "literal")} is a string literal, so ${code('print("total")', "identifier")} shows the word total, not the value.`,
+        say`${term("Capital letters matter")}: Python is case-sensitive. ${code("true", "identifier")} is not ${code("True", "literal")}, and ${code("Print", "identifier")} is not ${code("print", "identifier")}; using a name that was never assigned raises ${code("NameError", "type")}.`,
+        say`${term("Name rules")}: a name uses letters, digits and ${code("_", "identifier")}, can't start with a digit (${code("2total", "identifier")} is not a name) and can't be a keyword.`,
+      ] },
+      { heading: "Try it", body: [
+        say`${term("Try it")} loads a complete program that uses all five kinds; then use Run in the editor to execute it. It reads no input, so Program input can stay empty. From the code, the expected output is Big and then 10, each on its own line. That is what the code says it should print, not a recorded run.`,
+      ] },
     ],
-    tryCode: "price = 7\ntotal = price * 2\nif total > 10:\n    print(\"Big\")",
+    tryCode: 'price = 5\ntotal = price * 2\nready = total > 8\nif ready:\n    print("Big")\nprint(total)',
   },
 
   variables: {

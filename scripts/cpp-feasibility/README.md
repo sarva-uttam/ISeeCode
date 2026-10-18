@@ -1,4 +1,4 @@
-# C++ (Clang/LLD in WebAssembly) feasibility probes — Stages 7E and 7F
+# C++ (Clang/LLD in WebAssembly) feasibility probes — Stages 7E, 7F and 8A
 
 Reproduction harnesses for [docs/product/CPP-EXECUTION-FEASIBILITY.md](../../docs/product/CPP-EXECUTION-FEASIBILITY.md).
 **Not production code and not part of the app.** They contain no toolchain:
@@ -13,6 +13,7 @@ against the pinned registry integrity, and prepared there.
 | `page/host.js`, `page/sandbox.js` | Application side and sandbox frame/worker code (both harnesses) |
 | `page/device.js`, `page/device.css` | The device review page |
 | `node-reference.mjs` | Node.js compile timings for comparison |
+| `notices.mjs` | Licence and notice bundle from pinned upstream revisions, each file checked against a pinned SHA-256 (Stage 8A) |
 
 Prerequisites: Node.js (24 used) and `npm install` in the repository, `npm`
 and `tar` on the path, and optionally `g++` (the GCC reference output;
@@ -21,6 +22,23 @@ Playwright's Chromium headless shell and Firefox, and samples process memory
 with `ps` (Linux only). Temporary disk: about 230 MB, plus about 100 MB for
 each additional compiler memory cap (the device review prepares two, with
 gzip copies: about 460 MB).
+
+## Notice bundle (`notices.mjs`, Stage 8A)
+
+```bash
+node scripts/cpp-feasibility/notices.mjs --out /tmp/cpp-notices
+```
+
+Downloads the 28 licence and notice sources listed in the script (LLVM
+`llvmorg-22.1.0`, wasi-libc `2fc32bc8`, YoWASP Clang `409b7dfd`, jco 1.15.1,
+the wasmtime revision jco pins, and the `@yowasp/runtime` and `nanotar` npm
+tarballs), checks each against its pinned SHA-256 (tarballs also by
+sha512), and writes `THIRD-PARTY-NOTICES.txt` plus one file per source. For
+source files whose terms are written in the file, only the comments at the
+top are copied. Any download failure or mismatch exits with status 1. Needs
+network access and `npm`; nothing is written to the repository. Which
+components each notice covers, and what the bundle does not settle, is in
+section 0A of the assessment.
 
 ## Desktop probe (`run.mjs`)
 

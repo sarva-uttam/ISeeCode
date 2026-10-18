@@ -2,10 +2,97 @@
 
 Stage 7E assessment of 18 October 2026 on `feature/beginner-companion-v1` at
 `23fc0ca`; Stage 7F adoption-blocker review the same day at `b17979f`
-(section 0). **Status: hold for the owner's decision. C++ Run remains
-unavailable**; nothing here is production code, no toolchain is vendored or
-added to the deployment, and the JavaScript and Python runners are
-unchanged. Nothing here is legal advice or legal approval.
+(section 0); Stage 8A desktop reassessment at `7211fa8` (section 0A).
+**Status: hold for the owner's distribution decisions (section 0A.4). C++
+Run remains unavailable**; nothing here is production code, no toolchain is
+vendored or added to the deployment, and the JavaScript and Python runners
+are unchanged. Nothing here is legal advice or legal approval.
+
+## 0A. Stage 8A: desktop reassessment
+
+The owner removed the real-device gate for a desktop release (desktop
+Chromium and Firefox first) and accepted the desktop download and resource
+cost for continued investigation, on conditions. This section reassesses the
+Stage 7F hold on that basis. Section 15 (devices) is no longer a blocker for
+a desktop decision; it stays in place for later mobile work.
+
+### 0A.1 The owner's desktop conditions against the probed design
+
+| Condition | Probed design (sections 3, 5, 7, 8) | Met? |
+|---|---|---|
+| Loading is explicit and on demand | The toolchain is fetched only when C++ Run is first used; nothing loads at startup | Yes, by design; an implementation must keep it so (and test that no toolchain request happens on page load) |
+| Approximate download disclosed before first load | ≈ 27 MB in transit with gzip (GitHub Pages serves `.wasm` gzip, measured for small files), ≈ 105.5 MB once decompressed | To implement: a confirmation stating "about 27 MB" before the first download |
+| No toolchain download at ordinary startup | As above | Yes |
+| No persistent cache yet | HTTP cache only (section 8); no Cache API or IndexedDB copy | Yes |
+| Time, memory, output, cancellation, isolation unchanged | Compiler: 20 s, 512 MiB (256 MiB measured), 16 KiB diagnostics; program: 2 s, 64 MiB, 1 MiB stack, 64 KiB output; Stop in every phase; opaque sandbox, no network or storage (sections 3–5) | Yes, measured in desktop Chromium and Firefox |
+
+Desktop costs stay as measured in Stage 7E: 1.0–2.4 s compile per run and
+browser process-tree peaks of 1.0–1.5 GiB (Chromium) and 1.4–2.4 GiB
+(Firefox), upper bounds. **Technically, nothing found blocks a desktop C++
+Run.** What remains is distribution (0A.2–0A.4).
+
+### 0A.2 Distribution requirements, resolved from primary sources
+
+| Requirement | Stage 8A result | State |
+|---|---|---|
+| **YoWASP licence (open question 1)** | The pinned npm tarball itself contains `README.md` (SHA-256 `7af9b70e…f7480`, identical to `npmjs/README.md` at release commit `409b7dfd`) saying: "This package is covered by the Apache 2 license (LICENSE.txt), which is the same as the (base) LLVM license." The repository's `LICENSE.txt` at that commit is the Apache-2.0 text (no copyright line, no NOTICE file). Only the `package.json` `license` field (from `npmjs/package-in.json`) says ISC; no ISC text ships with the package. The YoWASP runtime package, a different package by the same author, ships a real ISC licence with "Copyright (C) Catherine <whitequark@whitequark.org>" | **Narrowed, not closed** (0A.3) |
+| **Third-party code in `llvm.core.wasm` (open question 3)** | Source audit of `llvmorg-22.1.0` (`4434dabb`, the YoWASP patch's parent) over the directories built (`llvm/lib`, `clang/lib`, `lld`, `third-party`), following LLVM's rule that third-party code has its own licence file or per-file terms (`llvm/LICENSE.TXT`). Found and added to the notice bundle: Henry Spencer regex (`COPYRIGHT.regex`), Todd C. Miller `strlcpy`, xxHash (BSD-2-Clause), BLAKE3 (CC0-1.0 or Apache-2.0), ConvertUTF and Unicode name data (Unicode licence), MD5 (public domain with permissive fallback). SHA-1 and SHA-256 say public domain (no notice required; listed). SipHash is relicensed under the LLVM licence. **Measured in the binary:** zlib and zstd are not linked ("LLVM was not built with LLVM_ENABLE_ZLIB…", same for zstd); BLAKE3 is (its source path appears). Not compiled for WASI: rpmalloc (off unless enabled), the MSVC setup API header (`#ifdef _WIN32`). Resource headers in `llvm-resources.tar` with their own MIT-style notices (for example `keylockerintrin.h`) carry the notice inside the shipped file | **Resolved at source-directory level**; a per-object link map would need a rebuild |
+| **wasi-sdk 29 sysroot linked into the compiler** | wasi-sdk 29 uses LLVM `222fc11f` (21.1.4) and wasi-libc `ac020b86`; their `LICENSE.TXT`/licence files are byte-identical to the pinned 22.1.0 and `2fc32bc8` files (SHA-256 compared), so the same notices cover them | **Resolved** |
+| **WASI adapter (open question 4)** | jco 1.15.1's `lib/wasi_snapshot_preview1.command.wasm` (npm tarball, integrity checked) is git blob `b3cef88f`, last changed in jco commit `63cb4d11c2` "deps: latest toolchain for Wasmtime@30"; jco's wasmtime submodule is `4b6e9615` (workspace version 30.0.1, licence Apache-2.0 WITH LLVM-exception). The file is committed as a binary; jco records no build step, and it is **not** byte-identical to the `wasi_snapshot_preview1.command.wasm` assets of Wasmtime 30.0.0, 30.0.1 or 30.0.2. `llvm.core2.wasm` (37,626 B) is derived from it by `jco new` (57,236 B) | **Licence resolved; exact build source unverified** |
+| **Artifact/source correspondence** | Unchanged from 7F: tarball → release commit → pinned LLVM, wasi-libc and patch (2.1). Additionally, the binary contains build paths under `/workspace/YoWASP/clang/llvm-src/…`, consistent with that tree. No byte-for-byte rebuild: the build downloads wasi-sdk 29 without a checksum and uses a CI cache | **Not proven by rebuild**; the permissive licences found don't require ISeeCode to offer source |
+| **Pinned acquisition and integrity** | `toolchain.mjs`: exact version, sha512 tarball integrity, verified registry signature (7F). New `notices.mjs`: fetches the 28 licence and notice sources at pinned revisions (LLVM, wasi-libc, YoWASP, jco, wasmtime, `@yowasp/runtime` 11.0.67, nanotar 0.2.1), checks each SHA-256 (npm tarballs also by sha512) and writes `THIRD-PARTY-NOTICES.txt` to a temporary folder; any mismatch fails. Run on 18 October 2026: all 28 verified (≈ 222 KB) | **Resolved** (assembled in a temporary folder, not vendored) |
+
+Shipping several licence texts is not treated here as resolving which
+licence governs; 0A.3 explains what remains.
+
+### 0A.3 The remaining licence ambiguity, precisely
+
+The package states two licences for YoWASP's own code (the `lib/api.js`
+driver bundled in `bundle.js`; LLVM and the libraries have their own,
+unambiguous licences). They don't impose conflicting obligations: both
+permit redistribution, and the Apache-2.0 conditions (give the licence
+text, keep notices, mark changes; no NOTICE file exists) include more than
+ISC's single condition (keep the copyright and permission notice). The
+ambiguity is which grant the author made for this artifact. The package's
+own README and repository say Apache-2.0; only the metadata field says ISC.
+
+**Why it can block distribution:** if the owner (or a reviewer) requires a
+single, unambiguous licence grant for every redistributed file, this file
+doesn't have one, and only the author can supply it. If the owner accepts
+the README and repository statement as the grant, with the metadata field
+recorded as an inconsistency, nothing else in the licence review blocks
+distribution.
+
+**Owner question (short form):**
+
+> The YoWASP Clang package we'd ship says "covered by the Apache 2 license"
+> in its README and repository, but its package.json says ISC. Both are
+> permissive and we'd comply with Apache-2.0 (and credit the author as ISC
+> would require). Do you accept the README/repository statement as the
+> licence, or do you want me to ask the maintainer to confirm (which needs
+> your authorisation to contact them)?
+
+### 0A.4 Decision: hold for distribution decisions; technically ready to proceed
+
+**Recommendation: proceed to a desktop C++ Run implementation only after
+the owner answers 1–3 below.** No toolchain is vendored and C++ Run stays
+unavailable until then.
+
+1. **Licence reading** (0A.3): accept the Apache-2.0 statement, or authorise
+   contacting the maintainer.
+2. **Provenance gaps accepted as recorded risks:** the adapter's exact build
+   source and the absence of a byte-for-byte rebuild (0A.2); neither is a
+   licence obligation found here.
+3. **Hosting:** build-time acquisition during the Pages build with the
+   pinned checks of `toolchain.mjs` and `notices.mjs` (recommended, 7.3), and
+   whether the build may depend on the npm registry and the upstream source
+   hosts or should use mirrored copies.
+
+Still open from Stage 7F and unchanged: the supported-subset wording (4.1),
+the supplier risk, and the About/notices placement of binary notices (7F
+open question 2). If approved, section 11 is the implementation checkpoint,
+with the device review (step "after the device review") replaced by the
+desktop conditions in 0A.1.
 
 Evidence is from real runtime probes (`scripts/cpp-feasibility/`) in
 Chromium 153.0.8010.12 (Chrome for Testing, headless shell) and Firefox 157.0

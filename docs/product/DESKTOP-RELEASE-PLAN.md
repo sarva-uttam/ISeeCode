@@ -1,0 +1,139 @@
+# Desktop release plan (Stage 8A)
+
+18 October 2026, `feature/beginner-companion-v1` at `7211fa8`. Owner
+direction: a dependable **desktop** version first (desktop Chromium and
+Firefox), responsive behaviour kept, real-phone testing no longer a blocker
+for desktop execution decisions; the final frontend redesign after
+functionality and before Kid Mode. This plan reconciles the
+[specification](PRODUCT-SPECIFICATION.md), [acceptance criteria](ACCEPTANCE-CRITERIA.md),
+[implementation status](IMPLEMENTATION-STATUS.md) and the execution
+assessments. Passing tests is not the same as meeting every requirement:
+each area below says what is verified, by what, and what isn't.
+
+## 1. Where each area stands
+
+### 1.1 Four-language explanation coverage
+
+| | |
+|---|---|
+| **Verified** (Chromium, feature branch) | EXP-01 to EXP-06: live meaning, detailed Explain, the same contract in all four languages, line focus, staleness and language change (D17), distinct empty/incomplete/unsupported states. Language-specific scope, argument and parameter models (Stages 5A–5D) with coverage tables per language |
+| **Partial** | EXP-07 (multi-line constructs outside the covered set get only "Not covered yet"); EXP-08 (the catalogue text hasn't been reviewed line by line for claims of execution) |
+| **Built and tested, not yet ticked** | LANG-01 to LANG-07 and TERM-05 (Stages 1–5 tests cover selection, isolation, mismatch, source-state flow and stale results). The boxes need an evidence pass against the tests, not new code |
+| **Remaining functionality** | Catalogue coverage is starter-level by design; the open gaps are listed in [CATALOGUE-GAPS.md](CATALOGUE-GAPS.md) (statements such as `switch`/`try`, expressions such as ternaries and lambdas, classes, Python comprehensions, a whole-program overview). Which gaps a desktop release must close is an owner scope decision |
+
+### 1.2 Four-language execution availability
+
+| Language | State | Evidence | What remains |
+|---|---|---|---|
+| JavaScript | **Runs** (QuickJS 0.32.0, sandboxed frame and worker) | Chromium and Firefox (Stage 7B.1) | No input by design (no standard JavaScript stdin) |
+| Python | **Runs** (Pyodide 314.0.7, CPython 3.14.2, fresh interpreter per run) | Chromium and Firefox (Stages 7D, 7D.1) | Pre-supplied input ([RUN-INPUT.md](RUN-INPUT.md)); `input()` currently stops with a clear message |
+| C++ | Explain-only. Feasible on desktop; **held for distribution decisions** | Stages 7E, 7F, 8A ([CPP-EXECUTION-FEASIBILITY.md](CPP-EXECUTION-FEASIBILITY.md#0a-stage-8a-desktop-reassessment)) | Owner licence/provenance/hosting decisions, then implementation |
+| C# | Explain-only. **Feasible on desktop** (Stage 8A probe) | Chromium and Firefox probe ([CSHARP-EXECUTION-FEASIBILITY.md](CSHARP-EXECUTION-FEASIBILITY.md)) | Owner adoption decision, then implementation |
+
+Acceptance: RUN-01 to RUN-04 ticked. RUN-06 to RUN-08 partial (Chromium and
+Firefox only; no independent security review). **RUN-05 and RUN-09 refer to
+the retired teaching interpreter** (not loaded by the app): the owner should
+decide whether they still apply or are replaced by per-runtime criteria.
+RUN-10 (a verified deployment) is open.
+
+### 1.3 Beginner lesson coverage
+
+Eight lessons in each language. **Five reworked and verified** as annotated
+lessons (variables; lines, expressions, statements and blocks; conditions;
+loops; functions/methods), Chromium only. **Three still starter content**:
+parts of code, assignment, program layout. TERM-01 to TERM-04 ticked;
+TERM-06 to TERM-08 partial. Try it code: C++, Python and JavaScript are
+checked by their own tools in the unit suite; C# is a reported skip there.
+In Stage 8A all eight C# Try it programs compiled and matched the native
+.NET 10 SDK in a probe (not part of the test suite yet).
+
+### 1.4 Browser and accessibility verification
+
+| Check | State |
+|---|---|
+| Chromium (desktop) | Full browser suite |
+| Firefox (desktop) | **Run tests only** (JavaScript and Python). Explain, lessons, Profile, Settings, pages and layout have not been run in Firefox |
+| WebKit / Safari | Not tested (out of the desktop-first scope; Playwright WebKit needs system libraries) |
+| Keyboard and focus | Tested in places (lessons, pages, settings); UX-04 not ticked |
+| Contrast for all palettes (TERM-09) | Not verified |
+| Screen reader | Not checked with a real screen reader (TERM-08) |
+| Real browser zoom | Not verified (TERM-07 used root font scaling) |
+| Responsive layout | Phone-width and large-text layouts tested in Chromium emulation; kept, but real phones are not part of this release's gate |
+
+### 1.5 Policy and distribution readiness
+
+| Item | State |
+|---|---|
+| Privacy and Terms | Drafts; no legal review; operator, contact, jurisdiction and hosting details missing ([POLICY-REVIEW.md](../policy/POLICY-REVIEW.md)) |
+| ISeeCode's own licence | No `LICENSE` file in the repository |
+| Third-party notices | QuickJS and Pyodide notices vendored with their runtimes; C++ notice bundle assemblable and verified (Stage 8A, not vendored); C# notices ship inside its packages |
+| Deployment | Not verified: the Pages site returned 404 when checked; the Jekyll workflow deploys `main` only. A C# runtime would need `.nojekyll` or a renamed `_framework` folder (*assumed*, untested) |
+| Hosting limits | GitHub Pages: 1 GB site, 10-minute deployments, soft 100 GB/month bandwidth (*upstream*); C++ alone ≈ 27 MB per first load |
+| Security review | None independent for the sandboxes; whether one is required before public release is an owner decision |
+
+## 2. Desktop release blockers
+
+1. **C# Run** — adoption decision and implementation (section 3, 8B).
+2. **C++ Run** — owner answers on the YoWASP licence reading, accepted
+   provenance gaps and hosting (CPP section 0A.4), then implementation (8D).
+3. **Input** — approve [RUN-INPUT.md](RUN-INPUT.md) or explicitly release
+   without input; beginner programs commonly read input, so leaving it out
+   must be a stated choice (8C).
+4. **Firefox parity** — the whole browser suite, not just Run, passing in
+   Firefox (8E).
+5. **Accessibility** — contrast for every palette, focus management, one real
+   desktop screen-reader pass (NVDA or Orca) and real browser zoom (8E).
+6. **Acceptance evidence** — every unticked criterion either ticked with
+   evidence or recorded as out of scope by the owner (8E).
+7. **Policy and distribution** — operator and contact details, ISeeCode's
+   licence, the owner's position on legal review, third-party notices linked
+   from About for every shipped runtime (8F).
+8. **A verified deployment** — a test deployment of the release candidate
+   under `/ISeeCode-VI/`, checked for every runtime's download, compression
+   and integrity (RUN-10, 8F).
+
+Not blockers for desktop (deferred, section 4): real phones and tablets,
+WebKit/Safari, persistent caching, interactive input.
+
+## 3. Proposed bounded checkpoints
+
+Each is small enough to verify on its own; none changes completed
+catalogues or lessons except where named.
+
+| Checkpoint | Scope | Needs first |
+|---|---|---|
+| **8B C# Run (desktop)** | Build-time acquisition of the .NET runtime and Roslyn with the committed lock file and pinned hashes; compiler and fresh-program workers in the existing sandbox; states and wording; notices; Chromium and Firefox tests including all C# lesson programs; C# Try it compile check added to the unit suite where an SDK exists | Owner adoption decision (CSHARP section 9) |
+| **8C Pre-supplied input** | The Input box; Python first (`sys.stdin`, real `input()`); then C# and C++ through the same interface as they arrive; tests per language | Owner approval of RUN-INPUT.md |
+| **8D C++ Run (desktop)** | CPP section 11 with the desktop conditions of 0A.1: explicit load with "about 27 MB" stated first, no startup download, HTTP cache only | Owner decisions in CPP 0A.4 |
+| **8E Desktop verification** | Full suite in Firefox and fixes; contrast, focus, zoom, one screen-reader pass; acceptance evidence pass | None (can run before or alongside 8B) |
+| **8F Release readiness** | Policy details, licence, notices in About, test deployment, size and integrity checks on Pages | Owner policy inputs |
+| Then | Final frontend redesign, then Kid Mode | Functionality complete |
+
+**Recommended next: 8B (C# Run)** if the owner adopts it, because it is the
+largest functional gap with no open distribution question. If C# is
+deferred, 8E needs no decision and can go first.
+
+## 4. Explicitly deferred mobile work
+
+- Real-device review for C++ (CPP section 15) and for Python and JavaScript
+  Run; phone memory and tab stability.
+- Safari, iOS and WebKit verification; real touch input (TERM-06).
+- Mobile download policy (cellular data, size warnings) and any
+  mobile-specific execution gates or reduced runtimes.
+- Persistent runtime caching (Cache API/IndexedDB) and its Privacy update.
+- Interactive input during execution.
+
+## 5. Owner decisions required
+
+1. Adopt C# Run on desktop (CSHARP section 9: download, supplier status,
+   implicit usings, hosting).
+2. C++: accept the Apache-2.0 reading of the YoWASP package or authorise
+   contacting the maintainer; accept the recorded provenance gaps; hosting
+   and registry dependency (CPP 0A.4).
+3. Approve, change or decline the pre-supplied input proposal, including
+   the in-memory-only storage default.
+4. Which catalogue gaps and starter lessons a desktop release must cover.
+5. Whether RUN-05 and RUN-09 still apply now that the teaching interpreter
+   is retired.
+6. Policy: operator and contact details, ISeeCode's licence, legal review,
+   and whether an independent security review is required before release.

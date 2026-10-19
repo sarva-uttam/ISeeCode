@@ -173,18 +173,29 @@ Microsoft Learn sources.
 - `int x = x + 1;` is "Check this" (unassigned local). `int j = (j = 1);` is
   not flagged.
 
+## Fixed in CATALOGUE-ENGINEERING-AND-EDITORIAL-REVIEW (all four languages)
+
+See [CATALOGUE-REVIEW.md](CATALOGUE-REVIEW.md) for every finding, its
+severity, before and after text and sources. In brief: several names in
+one declaration; bodies without braces and empty bodies; `else` without
+`if`; the closing `while` of a do-while; `break`/`continue` in every
+language; bare blocks; condition details; names whose block has ended;
+literals that don't fit a C# type; simple C# unassigned reads and missing
+returns; and consistent wording across the catalogues. Its section 7 lists
+the follow-ups found during the review.
+
 ## Open gaps
 
 | Area | Languages | Gap |
 |---|---|---|
-| C# scopes and calls | C# | Definite assignment beyond a variable's own initializer, lambdas, pattern/out/catch variables, properties, inheritance and `using static` imports aren't modelled. Argument types and positional-after-named order (CS1738) aren't checked. |
+| C# scopes and calls | C# | Definite assignment beyond a variable's own initializer and the simple case where nothing between the declaration and the use mentions the name, lambdas, pattern/out/catch variables, properties, inheritance and `using static` imports aren't modelled. Argument types and positional-after-named order (CS1738) aren't checked. |
 | JavaScript scopes | JavaScript | Classes, `this`, closures beyond parameters, catch parameters and destructured names aren't part of the scope model. |
 | Python argument counts | Python | Checked in call statements only, and only for plain defs (no decorators, `*args`, `**kwargs` or annotations). |
 | Python scopes | Python | Classes, comprehensions, lambdas, `:=`, `with`/`except` targets and `del` are not part of the scope model. |
 | C++ argument counts | C++ | Wrong argument counts are flagged in call statements only, not in calls inside expressions. |
 | C++ types | C++ | Pointer and reference semantics, library templates (`vector<int>`), classes and structs are not taught. |
 | Expressions | All | Lambdas, ternaries, comprehensions, `new`, indexing chains, string formatting beyond f-strings, and compound boolean logic are explained only as "the result of …" or not covered. |
-| Statements | All | `switch`/`match`, `try`/`catch`, `do … while`, `else if` chains beyond the starter forms, classes beyond C# `class` headers, and imports beyond the starter forms are not covered. |
+| Statements | All | `switch`/`match`, `try`/`catch`, `do … while` (only its closing `while` is named), expression statements such as `x == 5;`, `else if` chains beyond the starter forms, classes beyond C# `class` headers, and imports beyond the starter forms are not covered. |
 | Python | Python | Unsupported multi-line constructs show "Not covered yet" for the whole logical line, without describing their parts. |
 | Overview | All | The overview lists construct titles and counts. It does not yet summarise what the program as a whole does. |
 | Mistakes | Some entries | Several entries have no "Common mistakes" section; their disclosures are omitted rather than padded. |

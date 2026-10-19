@@ -2,8 +2,11 @@
 
 Branch `feature/beginner-companion-v1`, started 19 October 2026 at `1d51894`.
 Scope: the C++, Python, JavaScript and C# teaching catalogues and the shared
-code that produces explanation text. Status: **in progress** (this record is
-updated after each language).
+code that produces explanation text. Status: **complete** for the four
+languages and the shared pass (commits `ee7ac5d`, `6431c3d`, `2e45e88`,
+`0cd209a`, `924599d` and this record's final update; section 8 has the
+test results). It doesn't claim the catalogues are free of defects;
+section 7 lists the known boundaries and follow-ups.
 
 ## 1. What produces explanation text
 
@@ -30,7 +33,24 @@ Severity:
 - **S3** missing useful explanation;
 - **S4** editorial clarity or consistency.
 
-## 2. C++ (`cpp-1.1.0`, 18 entries after this review)
+Inventory and results:
+
+| Catalogue | Entries (before → after) | Review snippets | Findings S1 / S2 / S3 / S4 | Regression tests |
+|---|---|---|---|---|
+| C++ | 17 → 19 (block; break and continue) | 61 | 7 / 7 / 4 / 4 (C1–C22) | 13 "review C++" |
+| Python | 15 → 15 | 71 | 6 / 4 / 5 / 5 (P1–P20) | 8 "review Python" |
+| JavaScript | 14 → 16 (break and continue; block) | 70 | 5 / 5 / 3 / 8 (J1–J21) | 7 "review JavaScript" |
+| C# | 16 → 18 (break and continue; block) | 77 | 8 / 7 / 2 / 2 (K1–K19) | 6 "review C#" |
+| Shared and cross-language | — | — | 0 / 2 / 0 / 5 (S1–S2, X1–X5) | 2 EXP-08 scans (5 tests) |
+| **All** | 62 → 68 | 279 | **26 / 25 / 14 / 24** (89) | 39 |
+
+Generated paths exercised: for each language, every entry's verification
+sources and the review corpus through `analyzeSource` (quick meaning,
+whole, details, guidance, part labels and terms, source ranges), plus the
+live and detailed views in Chromium and Firefox for one program per
+language (section 6).
+
+## 2. C++ (`cpp-1.1.0`, 18 entries after this pass, 19 after section 6)
 
 Corpus: the entries' own verification sources plus 61 review snippets
 (scope and shadowing, blocks, braceless bodies, empty bodies, do-while,
@@ -84,7 +104,7 @@ division), "return statement", "Main function" (`main` returns `int`),
 "Scope"; `std::basic_istream::operator>>` (since C++11 a failed
 extraction stores 0 and sets failbit).
 
-Regressions: `Tests/unit/cpp-catalogue.test.mjs`, "review C++" tests (13).
+Regressions: `Tests/unit/cpp-catalogue.test.mjs`, "review C++" tests (12 in this pass; this line first said 13; one more was added in section 6).
 
 Coverage left as it was (recorded, not taught): `switch`, `do`, classes,
 templates, lambdas, `std::vector` declarations, `using std::cout;`, an
@@ -149,7 +169,7 @@ definition), "Indentation"; Library, "Truth Value Testing", `input()`
 (EOFError), `int()` (ValueError), `range`; "Binary arithmetic operations"
 (`/` true division, `//` floor division).
 
-Regressions: `Tests/unit/python-catalogue.test.mjs`, "review Python" tests (7).
+Regressions: `Tests/unit/python-catalogue.test.mjs`, "review Python" tests (7, and one more in section 6).
 
 Coverage left as it was: index and attribute assignment (`nums[0] = 5`,
 `p.x = 3`), classes, `try`/`except`, lambdas, comprehensions and `:=` are
@@ -416,4 +436,23 @@ Also unchanged by design: explanations never use runtime values, so
 (where a value is certain, examples state it as what the code does:
 "7 / 2 is 3.5"). And the review was carried out by the same engineering
 process that wrote the catalogues, not by an independent reviewer.
+
+## 8. Verification
+
+Run once on `924599d`, with nothing else running, in the sustainable
+configuration (2 workers; runtime specs one file at a time per engine):
+
+| Suite | Result |
+|---|---|
+| Unit (`node --test "Tests/unit/*.test.mjs"`, with the .NET 10 SDK) | 599 tests: 599 passed, 0 failed, 0 skipped, 0 not run |
+| Native (`scripts/test-native.sh`) | passed ("ALL TESTS PASSED") |
+| Browser (`npx playwright test`, Chromium headless shell 1243 and Firefox 1555) | 640 passed in 33.3 min: 223 `chromium`, 97 `chromium-run`, 223 `firefox`, 97 `firefox-run`; 0 failed, 0 flaky, 0 skipped, 0 not run (no failed attempts) |
+
+The C# responsiveness check (RUN-06) passed in both engines in this run.
+That is one more pass, not evidence about the earlier 2.98 s pause.
+
+Each language was also checked on its own while it was being changed
+(the unit suite after each batch: 566, 577, 588, 594 and 599 tests, all
+passing). Native tools used for the claims: g++ 15.2, CPython 3.14.4,
+Node.js 24.20.0 and the .NET 10 C# compiler.
 

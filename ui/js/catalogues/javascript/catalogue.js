@@ -352,20 +352,32 @@ function notInRunNote(tokens, ctx) {
     : say`${ref(token, "identifier")} belongs to a browser page. Run in ISeeCode has no page, so using it there is an error (${term("ReferenceError")}).`;
 }
 
+// Where a scope ends: the line of its closing }, or for a loop without
+// braces, the end of its one body statement. Null when it hasn't ended yet.
+function scopeEnding(scopeId, ctx, m) {
+  const close = closeItemOf(ctx.items[scopeId], ctx);
+  if (close) return { end: close.end, line: close.startLine };
+  for (const [body, owner] of m.loopOwners) if (owner === scopeId) return { end: ctx.items[body].end, line: ctx.items[body].endLine };
+  return null;
+}
+
 // No declaration in scope: either a let/const in a block that has already
 // ended, or none that ISeeCode can see.
-function undeclaredNote(name, item, ctx) {
+function undeclaredNote(name, item, ctx, reading = false) {
   const m = scopeModel(ctx);
   const ended = m.decls.filter((d) => {
     if (d.name !== name.text || (d.kind !== "let" && d.kind !== "const") || d.scope === "module" || d.offset > name.start) return false;
-    const close = closeItemOf(ctx.items[d.scope], ctx);
-    return Boolean(close && close.end <= name.start);
+    const ending = scopeEnding(d.scope, ctx, m);
+    return Boolean(ending && ending.end <= name.start);
   }).pop();
   if (ended) {
-    const endLine = closeItemOf(ctx.items[ended.scope], ctx).startLine;
-    return say`${ref(name, "identifier")} was declared with ${code(ended.kind, "keyword")} on line ${ended.line}, inside a block that ends on line ${endLine}, so it doesn't exist here: using it is an error (${term("ReferenceError")}). Declare it before that block if both places need it.`;
+    const endLine = scopeEnding(ended.scope, ctx, m).line;
+    const inLoop = ctx.sig(ctx.items[ended.scope])[0]?.text === "for";
+    return say`${ref(name, "identifier")} was declared with ${code(ended.kind, "keyword")} on line ${ended.line}, ${inLoop ? "in a loop" : "inside a block"} that ends on line ${endLine}, so it doesn't exist here: using it is an error (${term("ReferenceError")}). Declare it before that ${inLoop ? "loop" : "block"} if both places need it.`;
   }
-  return say`ISeeCode can't see a declaration of ${ref(name, "identifier")}. Declare it first, for example with ${code(`let ${name.text} = …;`, "keyword")}. Assigning to a name that was never declared is an error (${term("ReferenceError")}) in strict mode; outside strict mode it quietly creates a global variable.`;
+  return reading
+    ? say`ISeeCode can't see a declaration of ${ref(name, "identifier")}. Reading a name that was never declared is an error (${term("ReferenceError")}) when the line runs. Declare it first, for example with ${code(`let ${name.text} = …;`, "keyword")}.`
+    : say`ISeeCode can't see a declaration of ${ref(name, "identifier")}. Declare it first, for example with ${code(`let ${name.text} = …;`, "keyword")}. Assigning to a name that was never declared is an error (${term("ReferenceError")}) in strict mode; outside strict mode it quietly creates a global variable.`;
 }
 
 function startingWith(value, tokens) {
@@ -698,7 +710,7 @@ const increment = {
       parts,
       quick: say`${op.text === "++" ? "Adds 1 to" : "Subtracts 1 from"} ${ref(name, "identifier")}.`,
       whole: say`Shorthand for ${code(`${name.text} = ${name.text} ${op.text[0]} 1`, "identifier")}.`,
-      details: known ? [] : [undeclaredNote(name, item, ctx)],
+      details: known ? [] : [undeclaredNote(name, item, ctx, true)],
     };
   },
   theory: [say`${code("i++", "identifier")} adds 1 to ${code("i", "identifier")}, and ${code("i--", "identifier")} subtracts 1. Both change the variable itself.`],
@@ -773,7 +785,7 @@ const consoleLog = {
     for (const g of argGroups) {
       if (g.length !== 1 || g[0].type !== "identifier") continue;
       const r = resolveName(ctx, g[0].text, item, g[0].start);
-      if (r.status === "unknown") { details.push(undeclaredNote(g[0], item, ctx)); break; }
+      if (r.status === "unknown") { details.push(undeclaredNote(g[0], item, ctx, true)); break; }
     }
     const joinNote = argGroups.map(textJoinNote).find(Boolean);
     if (joinNote) details.push(joinNote);
@@ -981,7 +993,7 @@ const whileLoop = conditional({
   quick: (h, ctx, what = "the block below") =>
     h.inner.length === 1 && h.inner[0].text === "true"
       ? say`Repeats ${what} again and again: the condition ${code("true", "literal", h.inner[0].index)} never becomes false, so only something inside the loop (such as ${code("break", "keyword")} or ${code("return", "keyword")}) can end it.`
-      : say`Repeats ${what} while ${condSummary(h.inner, ctx)} is true.`,
+      : say`Repeats ${what} while ${condSummary(h.inner, ctx)} stays true.`,
   whole: () => say`A ${term("while loop")}: the condition is checked before every repetition (iteration).`,
   detailsFor: (h) =>
     h.inner.length === 1 && h.inner[0].text === "true"
@@ -997,7 +1009,7 @@ const whileLoop = conditional({
     { mistake: say`A semicolon after the condition: ${code("while (i < 3);", "keyword")}.`, hint: say`That gives the loop an empty body, so the block below isn't repeated. Remove the ${code(";", "delimiter")}.` },
   ],
   lessonRefs: ["loops"],
-  verification: [{ source: "let i = 0;\nwhile (i < 3) {\n}", item: 1, expect: { state: "recognized", quick: "Repeats the block below while i < 3 is true." } }],
+  verification: [{ source: "let i = 0;\nwhile (i < 3) {\n}", item: 1, expect: { state: "recognized", quick: "Repeats the block below while i < 3 stays true." } }],
 });
 
 const forLoop = {
@@ -1159,7 +1171,7 @@ const functionDeclaration = {
   },
   theory: [say`A ${term("function")} is a reusable block of code. ${term("Parameters")} receive the ${term("arguments")} given in a call.`],
   example: { code: "function add(a, b) {\n  return a + b;\n}\nconsole.log(add(2, 3));", note: "a and b are parameters; 2 and 3 are arguments." },
-  commonMistakes: [{ mistake: say`Writing parameter types: ${code("function add(int a)", "keyword")}.`, hint: say`JavaScript parameters are just names: ${code("function add(a)", "keyword")}.` }],
+  commonMistakes: [{ mistake: say`Writing parameter types: ${code("function add(int a)", "keyword")}.`, hint: say`JavaScript parameters are names without types: ${code("function add(a)", "keyword")}.` }],
   lessonRefs: ["functions", "program-structure"],
   verification: [{ source: "function add(a, b) {\n}", expect: { state: "recognized", quick: "Declares a function called add. It takes a and b as parameters." } }],
 };
@@ -1247,7 +1259,7 @@ const callStatement = {
         : say`${ref(callee, "identifier")} is declared on line ${info.fn.line}.`);
       if (info.missing.length) details.push(say`No argument is given for ${list(info.missing.map((n) => code(n, "identifier")))}, so ${info.missing.length === 1 ? "that parameter is" : "those parameters are"} ${code("undefined", "literal")} inside the function. JavaScript allows this.`);
       if (info.defaults?.length) details.push(say`${list(info.defaults.map((n) => code(n, "identifier")))} ${info.defaults.length === 1 ? "uses its" : "use their"} ${term("default value")}.`);
-      if (info.extra.length) details.push(say`${list(info.extra.map(argText))} ${info.extra.length === 1 ? "has" : "have"} no matching parameter. JavaScript allows extra arguments; the function's parameters just don't receive ${info.extra.length === 1 ? "it" : "them"}.`);
+      if (info.extra.length) details.push(say`${list(info.extra.map(argText))} ${info.extra.length === 1 ? "has" : "have"} no matching parameter. JavaScript allows extra arguments; the function's parameters don't receive ${info.extra.length === 1 ? "it" : "them"}.`);
       if (info.rest) details.push(say`The remaining arguments are collected into the rest parameter ${code(info.rest, "identifier")} (an array).`);
     } else if (info.fn) {
       details.push(say`${ref(callee, "identifier")} is declared on line ${info.fn.line}, but ISeeCode doesn't pair the arguments here (the name is declared or assigned more than once, the parameters use destructuring, or the call uses ...).`);

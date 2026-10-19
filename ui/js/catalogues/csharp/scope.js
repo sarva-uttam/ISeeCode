@@ -97,6 +97,23 @@ function matchingClose(sig, openAt) {
   return -1;
 }
 
+// A loop written without braces, with its body on the next line: that body
+// statement (and anything inside it) can use the loop's own variable.
+function bracelessLoopOwners(items, sigOf, words) {
+  const owners = new Map();
+  for (const it of items) {
+    if (it.kind !== "statement" || it.terminated || !it.implicitEnd || !words.includes(sigOf(it)[0]?.text)) continue;
+    let next = it.id + 1;
+    while (next < items.length && items[next].kind === "comment") next += 1;
+    if (next < items.length && items[next].startLine > it.endLine && items[next].parent === it.parent) owners.set(next, it.id);
+  }
+  return owners;
+}
+
+function withLoopOwners(m, chain) {
+  return chain.flatMap((scope) => (m.loopOwners.has(scope) ? [scope, m.loopOwners.get(scope)] : [scope]));
+}
+
 function build(ctx) {
   const { items } = ctx;
   const typeKeywords = ctx.lexicon.typeKeywords;
@@ -169,7 +186,7 @@ function build(ctx) {
   for (const it of items) {
     const sig = sigOf(it);
     if (!sig.length) continue;
-    if (it.kind === "header" && (sig[0].text === "for" || sig[0].text === "foreach") && sig[1]?.text === "(") {
+    if ((it.kind === "header" || it.kind === "statement") && (sig[0].text === "for" || sig[0].text === "foreach") && sig[1]?.text === "(") {
       const c = new Cursor(sig.slice(2));
       const type = parseType(c, typeKeywords);
       const name = type ? c.acceptType("identifier") : null;
@@ -218,7 +235,8 @@ function build(ctx) {
     }
   }
 
-  return { items, decls, methods, methodByItem, classes, ancestors, usingStatic, classOf, nearestMethod };
+  const loopOwners = bracelessLoopOwners(items, sigOf, ["for", "foreach"]);
+  return { items, decls, methods, methodByItem, classes, ancestors, usingStatic, classOf, nearestMethod, loopOwners };
 }
 
 export function scopeModel(ctx) {
@@ -242,7 +260,8 @@ export function itemAt(ctx, offset) {
 // header; an if or while condition belongs to the enclosing block.
 function chainFor(m, item) {
   const own = m.methodByItem.has(item.id) || m.decls.some((d) => d.scope === item.id && (d.kind === "for" || d.kind === "foreach"));
-  return [...new Set([...(own ? [item.id] : []), ...m.ancestors(item), "top"])];
+  const owner = m.loopOwners.get(item.id);
+  return [...new Set(withLoopOwners(m, [...(own ? [item.id] : []), ...(owner !== undefined ? [owner] : []), ...m.ancestors(item), "top"]))];
 }
 
 // Resolve a name used at `offset`.

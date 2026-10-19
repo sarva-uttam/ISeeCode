@@ -199,6 +199,7 @@ hoisted functions and `for … in`.
 | J18 | S4 | The console.log detail named only the developer tools and Node.js | Adds "In ISeeCode, Run shows it in the Output panel" |
 | J19 | S4 | "Still being written: This text value…" (capital mid-sentence); `if (x > 2 {` asked for a condition that was already written | Lower case; "Close the condition x > 2 with ) before {" |
 | J20 | S4 | Static text: while mistake "would run forever and freeze the page"; "(documented expectation)" in examples; "simply undefined"; "Write age = 46;; let age = 46; …"; `print` hint said only "not the console output function" | Run's 2-second limit and the browser case; "When the program runs, this logs …"; one semicolon; `print()` opens the print dialog |
+| J21 | S2 | (Found in the C# pass; introduced in `2e45e88`.) The missing-name note for `console.log(nope)` and `count++` said assigning to an undeclared name is an error only in strict mode, but reading one is a ReferenceError in every mode; a braceless loop's variable was reported as undeclared in its body | Separate wording for reads; loop scope fixed (K15) |
 | C22 | S4 | (C++, found here) a loop body without braces got "only that one statement depends on the condition" | Loops now say "only that one statement is repeated" (C++ and JavaScript) |
 
 Before and after:
@@ -225,7 +226,7 @@ declaration"; `Window.print()`. ECMAScript 2025, "BreakStatement" and
 `window`; 2-second execution deadline).
 
 Regressions: `Tests/unit/javascript-catalogue.test.mjs`, "review
-JavaScript" tests (6). `docs/product/JAVASCRIPT-COVERAGE.md` updated to
+JavaScript" tests (7, one added with J21). `docs/product/JAVASCRIPT-COVERAGE.md` updated to
 match.
 
 Coverage left as it was: classes, `switch`, `try`/`catch`, the `do {`
@@ -233,9 +234,87 @@ header itself, labels, expression statements on their own (`x === 5;`),
 method chains (brief), destructuring (brief), and `async`/`await`
 behaviour.
 
-## 5. C#
+## 5. C# (`csharp-1.1.0`, 18 entries after this review)
 
-(pending)
+Corpus: verification sources plus 77 review snippets (declarations with
+each built-in type, one and several names, `var` and `const` with
+several, literals that don't fit the type, unassigned reads, compound
+operators, `++` on undeclared and `const` names, `if`/`else if`/`else`
+chains and orphans, `=` and `int` conditions, `bool` variables, string
+comparison, bodies with and without braces, empty bodies, `while (true)`,
+`do … while`, `for`/`foreach` (with and without braces, `for (;;)`, over
+a string), `break` and `continue` inside and outside loops and across a
+local function, bare blocks and scope after a loop, methods with and
+without `return`, call argument checks, top-level `return`, classic
+`Main`, namespaces, Console calls (lower case, no parentheses,
+interpolation, concatenation), `ReadLine` and `Parse`, missing
+semicolons, unclosed strings, `print`, `let`, `switch`, `try`, `null`,
+`char`, shadowing). Each claimed error and warning was reproduced with
+the .NET 10 C# compiler (`csc` from the SDK used by the native tests,
+`-nullable:enable`, as top-level programs).
+
+Already correct and left alone: the `bool`-only condition rule (`if
+(count)` and `if (x = 2)` for an `int`), name clashes with an enclosing
+block (C#'s stricter rule than C++ or JavaScript), use before
+declaration, `const` reassignment, `foreach` variables being read-only,
+argument checks with defaults, named arguments and overloads, integer
+division, `void` versus `null`, and the Program-input wording for
+`ReadLine`.
+
+| # | Sev. | Finding | Fix |
+|---|---|---|---|
+| K1 | S1 | `int a = 1, b = 2;` said "Creates a whole-number variable called a, starting with the result of 1, b = 2"; `int a, b;` said only "Declares several int variables, starting with a" | Each name declared and explained; `var a = 1, b = 2;` (CS0819) and `const int A = 1, B;` (CS0145) are "Check this"; fields name their default value |
+| K2 | S1 | `int age = "45";` (CS0029), `int x = 5.7;` (CS0266), `float f = 2.5;` (CS0664), `int n = null;` (CS0037) and `age = "45";` were explained as ordinary declarations and assignments | "Check this", with the fix (remove the quotes, a cast, the `F`/`M` suffix, `int?`); allowed conversions (`double d = 5;`, `int c = 'a';`) stay recognised |
+| K3 | S1 | `if (x > 2)` with its body on the next line was "Add { to start the block"; `for (…)` likewise | Recognised: "the statement on line 3 runs", with a note on braces |
+| K4 | S1 | `if (x > 2);` was explained as "(Its body is a single statement without braces.)" | "Check this": empty body; the details give the compiler's warning (CS0642); `while (…);` and `for (…);` likewise, without claiming a warning |
+| K5 | S1 | `else {` with no `if` was explained normally (CS8641) | "Check this" |
+| K6 | S1 | The `} while (i < 3);` of a `do … while` was explained as a `while` loop | Named as the end of a do-while and left "Not covered yet" |
+| K7 | S1 | `let x = 5;` said "Creates a let variable called x" (CS0246) | Not matched as a declaration; the "resembles JavaScript" hint shows |
+| K8 | S1 | `console.writeline("Hi");` (CS0103) and `Math.max(1, 2);` were explained as calls | "Check this": C# is case-sensitive, with the correct name |
+| K9 | S2 | `int x; Console.WriteLine(x);` was explained normally (CS0165) | "Check this" when no line between the declaration and the use mentions the name and no method body or lambda could assign it; other definite-assignment cases are not claimed |
+| K10 | S2 | `static int F() { int a = 1; }` was recognised (CS0161) | "Check this" when the body has statements but no `return`, `throw` or `while (true)`; an empty body is still being written and only gets a detail |
+| K11 | S2 | `Console.WriteLine(inner)` after `inner`'s block, or `i` after its loop, had no note (CS0103); `count++` undeclared had none | A detail naming the declaration and where its block or loop ends |
+| K12 | S2 | `break;` and `continue;` were "Not covered", including outside a loop (CS0139) and inside a local function in a loop | New entry, as for JavaScript |
+| K13 | S2 | Top-level `return 5;` said "Ends the method and gives back 5 to the caller" | Names both readings: the method it belongs to, or the program (its int becomes the exit code) |
+| K14 | S2 | `string s = "abc` (unclosed string) said "Almost done: end the declaration with ;" | "Still being written: this text value is missing its closing quote." |
+| K15 | S2 | A loop variable was unknown in a loop body without braces on the next line. The new missing-name note would have said it couldn't see a declaration; in JavaScript that note was already in `2e45e88` | The scope models give that body statement the loop's scope (JavaScript `for`, C# `for`/`foreach`); see also J21 |
+| K16 | S3 | `if` details said only "The condition is a bool expression: it is either true or false when the line runs. ISeeCode doesn't run the program, so it can't say which" (also for `if (true)`) | Details for the comparison (strings compare by text), `&&`/`\|\|`/`!` and `bool` variables; `if (true)` says the block always runs |
+| K17 | S3 | `Console.WriteLine "Hi";`, `{ … }` blocks were "Not covered"; `"5" + 1` had no note | "Check this" (CS1002); block entry; joining text explained |
+| K18 | S4 | "Updates s using *= with 3"; "Adds "!" to msg"; "Three levels of description"; "starting at "Ana""; "while true stays true"; `for (;;)` "while the condition is true"; "each item in "hi""; "When run, prints Age: 45 (documented expectation)"; "Prints 1, 2 and 3 (documented expectation)"; "return; just ends it early" | Rewritten as for C++ and JavaScript ("each character in "hi"", "When the program runs, this prints …") |
+| K19 | S4 | Static text: `while` hint "The loop would never end"; `else` and `else if` theory one line each; increment theory "adds one to i" | Run's 2-second limit; fuller theory; `i--` named |
+
+Before and after:
+
+| Code | Before | After |
+|---|---|---|
+| `int age = "45";` | "Creates a whole-number variable called age, starting at "45"." | ""45" is text (a string), but age is an int. C# doesn't convert between these automatically, so this is an error." + "Quotes make text. Write the number without them: 45." |
+| `int a = 1, b = 2;` | "Creates a whole-number variable called a, starting with the result of 1, b = 2." | "Creates two whole-number variables in one statement: a starting at 1 and b starting at 2." |
+| `int x;` then `Console.WriteLine(x);` | "Writes the value of x, then moves to a new line." | "x has no value yet: it was declared on line 1 without a starting value, and nothing gives it one before this line. C# reports an error (use of unassigned local variable)." |
+| `let x = 5;` | "Creates a let variable called x, starting at 5." | "This doesn't look like C# (it resembles JavaScript). …" |
+| `return 5;` (top level) | "Ends the method and gives back 5 to the caller." | "Ends the method this line belongs to, or the whole program when it is written at the top level, and gives back 5." |
+
+References: C# language specification — "Variables" (definite
+assignment; local variables must be definitely assigned before use),
+"Statements" (the empty statement; `if`, `while`, `do`, `for`,
+`foreach`, `break`, `continue`, `return`; blocks; local variable
+declarations with several declarators; implicitly typed locals can't
+have several declarators), "Conversions" (implicit numeric conversions,
+`char` to numeric, no implicit `double` to `int`, `float` or
+`decimal`; real literal suffixes F, D and M; null to non-nullable value
+types), "Basic concepts" (scopes); Microsoft Learn compiler messages
+CS0029, CS0037, CS0103, CS0117, CS0139, CS0145, CS0161, CS0165,
+CS0246, CS0266, CS0642, CS0664, CS0819, CS1002 and CS8641, each matched
+by a compile in this review. ISeeCode `docs/product/EXECUTION.md` (C#
+Run deadline 2 s).
+
+Regressions: `Tests/unit/csharp-catalogue.test.mjs`, "review C#" tests
+(6). `docs/product/CSHARP-COVERAGE.md` updated to match.
+
+Coverage left as it was: `switch` (its `break` is linked), `try`/`catch`,
+the `do {` header, `out`/`ref` calls such as `int.TryParse(…, out n)`
+(not covered), properties and classes beyond the entry point, lambdas,
+LINQ, number ranges of literals, nullable reference warnings, and
+definite assignment beyond the simple case above.
 
 ## 6. Shared generators and cross-language consistency
 

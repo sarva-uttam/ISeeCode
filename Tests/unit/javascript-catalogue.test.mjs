@@ -293,3 +293,13 @@ test("review JavaScript: Run's missing browser features and output wording", () 
   assert.equal(plain(js("let name = \"Ana\";").results[0].quick), "Creates a variable called name, with the starting value \"Ana\".");
   assert.ok(!js("let age = 45;").results[0].details.some((d) => /Three levels/.test(plain(d))));
 });
+
+test("review JavaScript: reading a missing name, and a braceless loop's own variable", () => {
+  // ReferenceError: nope is not defined (in every mode, unlike assignment).
+  const read = js("console.log(nope);").results[0].details.map(plain).join(" ");
+  assert.match(read, /Reading a name that was never declared is an error \(ReferenceError\)/);
+  assert.doesNotMatch(read, /strict mode/);
+  const loop = js("for (let i = 0; i < 3; i++)\n  console.log(i)\nconsole.log(i)");
+  assert.ok(!loop.results[1].details.some((d) => /declar/.test(plain(d))), "i is in scope in the loop's body");
+  assert.ok(loop.results[2].details.some((d) => /i was declared with let on line 1, in a loop that ends on line 2/.test(plain(d))));
+});

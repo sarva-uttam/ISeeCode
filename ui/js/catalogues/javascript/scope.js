@@ -19,6 +19,23 @@
 
 const cache = new WeakMap();
 
+// A loop written without braces, with its body on the next line: that body
+// statement (and anything inside it) can use the loop's own variable.
+function bracelessLoopOwners(items, sigOf, words) {
+  const owners = new Map();
+  for (const it of items) {
+    if (it.kind !== "statement" || it.terminated || !it.implicitEnd || !words.includes(sigOf(it)[0]?.text)) continue;
+    let next = it.id + 1;
+    while (next < items.length && items[next].kind === "comment") next += 1;
+    if (next < items.length && items[next].startLine > it.endLine && items[next].parent === it.parent) owners.set(next, it.id);
+  }
+  return owners;
+}
+
+function withLoopOwners(m, chain) {
+  return chain.flatMap((scope) => (m.loopOwners.has(scope) ? [scope, m.loopOwners.get(scope)] : [scope]));
+}
+
 export const JS_GLOBALS = new Set(["console", "Math", "undefined", "NaN", "Infinity", "prompt", "alert", "parseInt", "parseFloat", "Number", "String", "Boolean", "Array", "Object", "JSON", "Date", "document", "window", "globalThis", "setTimeout", "isNaN"]);
 
 function build(ctx) {
@@ -117,7 +134,8 @@ function build(ctx) {
 
   // A for header's let/const are visible in the header itself.
   const ownsHeaderScope = (it) => sigOf(it)[0]?.text === "for";
-  return { items, decls, functions, assignedNames, isFunctionHeader, ancestors, ownsHeaderScope };
+  const loopOwners = bracelessLoopOwners(items, sigOf, ["for"]);
+  return { items, decls, functions, assignedNames, isFunctionHeader, ancestors, ownsHeaderScope, loopOwners };
 }
 
 export function scopeModel(ctx) {
@@ -134,7 +152,7 @@ export function scopeModel(ctx) {
 // except a for header (its let) and a function/arrow (its parameters).
 function chainFor(m, item) {
   const ownScope = item.kind !== "header" || m.isFunctionHeader(item) || m.items[item.id] && m.ownsHeaderScope(item);
-  return [...new Set([...(ownScope ? [item.id] : []), ...m.ancestors(item), "module"])];
+  return [...new Set(withLoopOwners(m, [...(ownScope ? [item.id] : []), ...m.ancestors(item), "module"]))];
 }
 
 // Resolve a name used at `offset` within `item`.

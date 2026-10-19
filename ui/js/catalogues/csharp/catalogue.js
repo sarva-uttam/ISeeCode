@@ -74,7 +74,7 @@ const OPERATORS = {
   "-=": ["Subtract and assign", "Subtracts the right value from the variable"],
   "*=": ["Multiply and assign", "Multiplies the variable by the right value"],
   "/=": ["Divide and assign", "Divides the variable by the right value"],
-  "%=": ["Remainder and assign", "Stores the remainder"],
+  "%=": ["Remainder and assign", "Replaces the variable with the remainder after dividing it by the right value"],
   "++": ["Increment", "Adds 1 to the variable"],
   "--": ["Decrement", "Subtracts 1 from the variable"],
   ".": ["Member access", "Dot: reaches a member of a type or object, as in Console.WriteLine"],
@@ -452,6 +452,240 @@ function unclosedBracket(tokens) {
   return stack[0] || null;
 }
 
+function stillBeingWritten(problem) {
+  const message = problem.message;
+  return say`Still being written: ${message.charAt(0).toLowerCase()}${message.slice(1)}`;
+}
+
+function textProblem(item) {
+  return item.problems.find((p) => p.kind === "unterminatedString" || p.kind === "unclosed") || null;
+}
+
+// The nearest item before (step -1) or after (step 1), skipping comments.
+function neighbour(item, ctx, step) {
+  for (let i = item.id + step; i >= 0 && i < ctx.items.length; i += step) {
+    if (ctx.items[i].kind !== "comment") return ctx.items[i];
+  }
+  return null;
+}
+
+function startsWith(item, ctx, words) {
+  const sig = ctx.sig(item);
+  return words.every((word, i) => sig[i]?.text === word);
+}
+
+// A header written without braces: its body is the single statement after
+// the ) on the same line, or the next statement when the line ends at ).
+// Returns { kind: "same-line" | "next-line" | "empty", body } or null.
+function bracelessBody(item, ctx, rest) {
+  if (item.terminated && rest.length === 1 && rest[0].text === ";") return { kind: "empty" };
+  if (item.terminated && rest.length) return { kind: "same-line" };
+  if (!item.terminated && item.implicitEnd && !rest.length) {
+    const body = neighbour(item, ctx, 1);
+    if (body && (body.kind === "statement" || body.kind === "header") && body.startLine > item.endLine) return { kind: "next-line", body };
+  }
+  return null;
+}
+
+function bracelessWhat(body, ctx) {
+  if (body.kind !== "next-line") return "the statement after it";
+  const sig = ctx.sig(body.body);
+  return sig.length === 1 && sig[0].text === "{" ? say`the block that starts on line ${body.body.startLine}` : say`the statement on line ${body.body.startLine}`;
+}
+
+const BRACELESS_NOTE = say`Without braces, only that one statement depends on the condition. Braces around it make the body clear and stay correct when more lines are added.`;
+const BRACELESS_LOOP_NOTE = say`Without braces, only that one statement is repeated. Braces around it make the loop body clear and stay correct when more lines are added.`;
+
+// Does this else (or else if) follow an if's block or single statement?
+function followsIf(item, ctx) {
+  const isIf = (other) => startsWith(other, ctx, ["if"]) || startsWith(other, ctx, ["else", "if"]);
+  const prev = neighbour(item, ctx, -1);
+  if (!prev) return false;
+  if (prev.kind === "close") return prev.opens !== null && prev.opens !== undefined && isIf(ctx.item(prev.opens));
+  if (prev.kind === "statement") {
+    if (isIf(prev)) return true;
+    const before = neighbour(prev, ctx, -1);
+    return Boolean(before && before.kind === "statement" && before.implicitEnd && isIf(before));
+  }
+  return false;
+}
+
+// The } of a do { … } block, just before a while: the tail of a do-while.
+function endsDoBlock(item, ctx) {
+  const prev = neighbour(item, ctx, -1);
+  return Boolean(prev && prev.kind === "close" && prev.opens !== null && prev.opens !== undefined && startsWith(ctx.item(prev.opens), ctx, ["do"]));
+}
+
+function topLevel(tokens) {
+  const top = [];
+  let depth = 0;
+  for (const t of tokens) {
+    if (t.type === "punctuation" && "([{".includes(t.text)) depth += 1;
+    else if (t.type === "punctuation" && ")]}".includes(t.text)) depth -= 1;
+    else if (depth === 0) top.push(t);
+  }
+  return top;
+}
+
+const COMPARISONS = new Set(["==", "!=", "<", ">", "<=", ">="]);
+const isBooleanLiteral = (tokens) => tokens.length === 1 && (tokens[0].text === "true" || tokens[0].text === "false");
+
+// What makes a condition true or false, for the condition actually written.
+function conditionDetails(cond, ctx) {
+  const top = topLevel(cond);
+  const details = [];
+  const comparison = top.find((t) => t.type === "operator" && COMPARISONS.has(t.text));
+  const isText = (t) => t && (t.type === "string" || (t.type === "identifier" && knownType(resolveName(ctx, t.text, t.start).decl) === "string"));
+  if (comparison && (comparison.text === "==" || comparison.text === "!=") && top.some((t, i) => isText(t) && Math.abs(i - top.indexOf(comparison)) === 1)) {
+    details.push(say`${code(comparison.text, "operator", comparison.index)} compares two strings by their text, and gives ${code("true", "literal")} or ${code("false", "literal")}.`);
+  } else if (comparison) {
+    details.push(say`${code(comparison.text, "operator", comparison.index)} compares two values and gives ${code("true", "literal")} or ${code("false", "literal")}.`);
+  }
+  const and = top.some((t) => t.text === "&&");
+  const or = top.some((t) => t.text === "||");
+  if (and || or) details.push(say`${and ? say`${code("&&", "operator")} is true only when both sides are true` : ""}${and && or ? "; " : ""}${or ? say`${code("||", "operator")} is true when at least one side is` : ""}.`);
+  if (top[0]?.text === "!" && !comparison && !and && !or) details.push(say`${code("!", "operator", top[0].index)} turns ${code("true", "literal")} into ${code("false", "literal")} and the other way round.`);
+  if (cond.length === 1 && cond[0].type === "identifier" && knownType(resolveName(ctx, cond[0].text, cond[0].start).decl) === "bool") {
+    details.push(say`${ref(cond[0], "identifier")} is a ${code("bool", "type")} variable, so its value is the condition.`);
+  }
+  return details;
+}
+
+// "5" + 1 is "51": a top-level + with a string literal on either side.
+function textJoinNote(tokens) {
+  const top = topLevel(tokens);
+  const joins = top.some((t, i) => t.type === "operator" && t.text === "+" && i > 0 && (top[i - 1].type === "string" || top[i + 1]?.type === "string"));
+  return joins ? say`Because one side of ${code("+", "operator")} is a ${code("string", "type")}, ${code("+", "operator")} joins the two into one piece of text instead of adding numbers: ${code('"5" + 1', null)} gives ${code('"51"', "literal")}.` : null;
+}
+
+function startingWith(value, tokens) {
+  const numeric = tokens.length === 1 ? tokens[0].type === "number" : tokens.length === 2 && tokens[0].text === "-" && tokens[1].type === "number";
+  if (numeric) return say`starting at ${value}`;
+  if (value.code !== undefined) return say`with the starting value ${value}`;
+  return say`starting with ${value}`;
+}
+
+// A literal C# won't convert to the declared type without help. Only single
+// literals are checked; ranges (byte b = 300) are not.
+const VALUE_TYPES = new Set([...INTEGRAL, ...FLOATING, "bool", "char"]);
+const NUMERIC = new Set([...INTEGRAL, ...FLOATING]);
+const LITERAL_NAMES = { string: "text (a string)", char: "a character (a char)", bool: "a bool", double: "a double", float: "a float", decimal: "a decimal" };
+
+function literalMismatch(typeKey, value) {
+  const signed = value.length === 2 && value[0].text === "-" && value[1].type === "number";
+  if (value.length !== 1 && !signed) return null;
+  const t = value[value.length - 1];
+  let lit = null;
+  if (t.type === "string") lit = "string";
+  else if (t.type === "char") lit = "char";
+  else if (t.type === "number") lit = literalNumberType(t);
+  else if (t.text === "true" || t.text === "false") lit = "bool";
+  else if (t.text === "null") lit = "null";
+  if (!lit || !TYPE_INFO[typeKey] || typeKey === "object" || typeKey === "var" || lit === typeKey) return null;
+  if (lit === "null") return VALUE_TYPES.has(typeKey) ? { kind: "null", lit } : null;
+  if (lit === "char" && NUMERIC.has(typeKey)) return null;
+  if (lit === "double" && (typeKey === "float" || typeKey === "decimal")) return { kind: "suffix", lit, suffix: typeKey === "float" ? "F" : "M" };
+  if (FLOATING.has(lit) && INTEGRAL.has(typeKey)) return { kind: "fraction", lit };
+  if (NUMERIC.has(lit) && NUMERIC.has(typeKey)) return null;
+  return { kind: "type", lit };
+}
+
+function mismatchResult(mismatch, value, name, typeKey, parts, whole) {
+  const t = value[value.length - 1];
+  const shown = code(value.map((v) => v.text).join(""), "literal", value[0].index);
+  let quick;
+  const details = [];
+  if (mismatch.kind === "null") {
+    quick = say`${ref(name, "identifier")} is ${article(typeKey)}, which always holds a value, so it can't be ${code("null", "literal")}. C# reports an error.`;
+    details.push(say`To allow ${code("null", "literal")}, declare it as ${code(`${typeKey}?`, "type")} (a nullable ${code(typeKey, "type")}).`);
+  } else if (mismatch.kind === "suffix") {
+    quick = say`${shown} is a ${code("double", "type")} literal, and C# won't store it in ${article(typeKey)} automatically, so this is an error. Write ${code(`${t.text}${mismatch.suffix}`, "literal")}: the ${code(mismatch.suffix, "literal")} suffix makes it ${article(typeKey)} literal.`;
+  } else if (mismatch.kind === "fraction") {
+    quick = say`${shown} has a fractional part, but ${ref(name, "identifier")} is ${article(typeKey)}, which holds only whole numbers. C# won't drop the fraction automatically, so this is an error.`;
+    details.push(say`Write a whole number, or convert on purpose with a cast: ${code(`(${typeKey})${t.text}`, "type")} drops the fraction (it gives ${code(String(Math.trunc(Number(t.text.replace(/[dD_]/g, "")))), "literal")}).`);
+  } else {
+    quick = say`${shown} is ${LITERAL_NAMES[mismatch.lit] || article(mismatch.lit)}, but ${ref(name, "identifier")} is ${article(typeKey)}. C# doesn't convert between these automatically, so this is an error.`;
+    if (mismatch.lit === "string" && INTEGRAL.has(typeKey) && /^"-?\d+"$/.test(t.text)) details.push(say`Quotes make text. Write the number without them: ${code(t.text.slice(1, -1), "literal")}.`);
+    if (mismatch.lit === "string" && typeKey === "char") details.push(say`A ${code("char", "type")} uses single quotes: ${code(`'${t.text.slice(1, -1).charAt(0) || "a"}'`, "literal")}.`);
+    if (mismatch.lit === "char" && typeKey === "string") details.push(say`A ${code("string", "type")} uses double quotes: ${code(`"${t.text.slice(1, -1)}"`, "literal")}.`);
+  }
+  return { state: "malformed", parts, quick, whole, details };
+}
+
+// Where a scope ends: the line of its closing }, or for a loop without
+// braces, the end of its one body statement. Null when it hasn't ended yet.
+function scopeEnding(scopeId, ctx, m) {
+  const close = closeItemOf(ctx.items[scopeId], ctx);
+  if (close) return { end: close.end, line: close.startLine };
+  for (const [body, owner] of m.loopOwners) if (owner === scopeId) return { end: ctx.items[body].end, line: ctx.items[body].endLine };
+  return null;
+}
+
+// A name ISeeCode can't find: one declared in a block that has already
+// ended, or none at all.
+function undeclaredNote(name, ctx) {
+  const m = scopeModel(ctx);
+  const ended = m.decls.filter((d) => {
+    if (d.name !== name.text || d.kind === "field" || d.kind === "parameter" || d.offset > name.start || d.scope === "top") return false;
+    const ending = scopeEnding(d.scope, ctx, m);
+    return Boolean(ending && ending.end <= name.start);
+  }).pop();
+  if (ended) {
+    const ending = scopeEnding(ended.scope, ctx, m);
+    return say`${ref(name, "identifier")} was declared on line ${ended.line}, ${ended.kind === "for" || ended.kind === "foreach" ? "in a loop" : "inside a block"} that ends on line ${ending.line}, so it doesn't exist here: C# reports an error (the name does not exist in the current context). Declare it before that ${ended.kind === "for" || ended.kind === "foreach" ? "loop" : "block"} if both places need it.`;
+  }
+  return say`ISeeCode can't see a declaration of ${ref(name, "identifier")}. In C# it must be declared (for example ${code(`int ${name.text};`, "type")}) before it is used.`;
+}
+
+// A local declared without a value and read before anything could give it
+// one. Only reported when no token between the declaration and the use
+// mentions the name, no method body mentions it (a local function can
+// assign it), and there is no lambda.
+function unassignedUse(item, ctx) {
+  const m = scopeModel(ctx);
+  if (ctx.tokens.some((t) => t.text === "=>")) return null;
+  const inMethodBody = (text, own) => m.methods.some((x) => {
+    if (x.item === own) return false;
+    const header = ctx.items[x.item];
+    const close = header ? closeItemOf(header, ctx) : null;
+    return close && ctx.tokens.some((t) => t.text === text && t.start >= header.end && t.end <= close.start);
+  });
+  const sig = ctx.sig(item);
+  for (let i = 0; i < sig.length; i += 1) {
+    const t = sig[i];
+    if (t.type !== "identifier") continue;
+    const prev = sig[i - 1];
+    const next = sig[i + 1];
+    if (prev && (prev.text === "." || prev.text === "out" || prev.text === "ref")) continue;
+    if (next && (next.text === "(" || (next.text === "=" && next.type === "operator"))) continue;
+    if (next && next.text === ":" && prev && (prev.text === "(" || prev.text === ",")) continue;
+    const r = resolveName(ctx, t.text, t.start);
+    if (r.status !== "local" || r.decl.value.length || r.decl.method !== m.nearestMethod(item)) continue;
+    const declItem = ctx.items[r.decl.item];
+    if (!declItem || declItem.id === item.id) continue;
+    const between = ctx.tokens.filter((x) => x.start >= declItem.end && x.end <= t.start);
+    if (between.some((x) => x.text === t.text) || inMethodBody(t.text, r.decl.method)) continue;
+    return { token: t, decl: r.decl };
+  }
+  return null;
+}
+
+// The loop (or, for break, switch) a break or continue belongs to: the
+// nearest enclosing for, foreach, while or do, without crossing a method.
+function enclosingLoop(item, ctx, allowSwitch) {
+  const words = ["for", "foreach", "while", "do", ...(allowSwitch ? ["switch"] : [])];
+  const isLoop = (it) => words.includes(ctx.sig(it)[0]?.text);
+  const prev = neighbour(item, ctx, -1);
+  if (prev && prev.kind === "statement" && !prev.terminated && prev.implicitEnd && prev.endLine < item.startLine && isLoop(prev)) return { loop: prev, braceless: true };
+  const m = scopeModel(ctx);
+  for (const id of m.ancestors(item)) {
+    const it = ctx.items[id];
+    if (m.methodByItem.has(id)) return { loop: null, crossedMethod: true };
+    if (isLoop(it)) return { loop: it, braceless: false };
+  }
+  return { loop: null, crossedMethod: false };
+}
+
 // ---------------------------------------------------------------------------
 
 const comment = {
@@ -671,6 +905,7 @@ const methodDeclaration = {
     }
     const paramPhrase = params.length ? say` It takes ${list(params.map((p) => ref(p.token, "identifier")))} as ${params.length === 1 ? "a parameter" : "parameters"}.` : "";
     const details = [];
+    let missingReturn = null;
     const validMainParams = params.length === 0 || (params.length === 1 && params[0].type && params[0].type.text === "string[]");
     const entryPoint = isMain && isStatic && VALID_MAIN_RETURNS.has(returnType.text) && validMainParams;
     if (isMain && !entryPoint) {
@@ -687,11 +922,24 @@ const methodDeclaration = {
       details.push(isVoid
         ? say`${code("void", "type")} means ${ref(name, "identifier")} gives back no value: a call to it is a statement on its own, and can't be stored, as in ${code(`int x = ${name.text}(…);`, "type")}.`
         : say`${ref(name, "identifier")} must give back ${article(returnType.text)} with ${code("return", "keyword")} on every path through its body.`);
+      if (!isVoid && closeItem) {
+        const bodyTokens = ctx.tokens.filter((t) => t.start >= item.end && t.end <= closeItem.start && t.type !== "whitespace" && t.type !== "newline" && t.type !== "comment");
+        const exits = bodyTokens.some((t) => t.text === "return" || t.text === "throw") || /while\s*\(\s*true\s*\)|for\s*\(\s*;\s*;\s*\)/.test(ctx.source.slice(item.end, closeItem.start));
+        if (!exits) {
+          missingReturn = bodyTokens.length
+            ? say`${ref(name, "identifier")} must give back ${article(returnType.text)}, but its body has no ${code("return", "keyword")} statement. C# reports an error (not all code paths return a value).`
+            : null;
+          details.push(bodyTokens.length
+            ? say`Add ${code("return", "keyword")} followed by ${article(returnType.text)} value, for example at the end of the body.`
+            : say`The body is empty so far. C# requires a ${code("return", "keyword")} with ${article(returnType.text)} value before the closing ${code("}", "delimiter")}.`);
+        }
+      }
       if (params.some((p) => p.hasDefault)) details.push(say`${list(params.filter((p) => p.hasDefault).map((p) => ref(p.token, "identifier")))} ${params.filter((p) => p.hasDefault).length === 1 ? "is an" : "are"} ${term("optional parameter")}${params.filter((p) => p.hasDefault).length === 1 ? "" : "s"}: a call can leave ${params.filter((p) => p.hasDefault).length === 1 ? "it" : "them"} out, and the default value is used.`);
       const others = scopeModel(ctx).methods.filter((x) => x.name === name.text && x.item !== item.id && x.classItem === scopeModel(ctx).methodByItem.get(item.id)?.classItem && !x.isLocal);
       if (others.length) details.push(say`There ${others.length === 1 ? "is another method" : `are ${others.length} other methods`} named ${ref(name, "identifier")} (line ${linesOf(others)}). C# allows this (${term("overloading")}) when the parameter lists differ; a call is matched by its arguments.`);
     }
     details.push(closeItem ? say`The body ends at the ${code("}", "delimiter")} on line ${closeItem.startLine}.` : say`The matching ${code("}", "delimiter")} has not been written yet.`);
+    if (missingReturn) return { state: "malformed", fn: { name: name.text, isMain: entryPoint, returnType: returnType.text }, parts, quick: missingReturn, whole: say`A ${term("method declaration")} whose body never returns a value.`, details, block: undefined };
     return {
       state: "recognized",
       fn: { name: name.text, isMain: entryPoint, returnType: returnType.text },
@@ -789,8 +1037,8 @@ const declaration = {
   title: "Variable declaration",
   kinds: ["statement"],
   coverage: {
-    supported: ["int age = 45;", "int age;", "string name = \"Ana\";", "var total = 10;", "const int Max = 5;", "string name = Console.ReadLine();", "int age = int.Parse(Console.ReadLine());", "int[] nums = { 1, 2, 3 };", "static int count = 0; (a field)", "static readonly int Limit = 3; (a field)"],
-    limitations: ["Several variables in one declaration are only briefly explained.", "Nullable reference warnings are not explained.", "Definite assignment is checked only for reading a variable in its own starting value."],
+    supported: ["int age = 45;", "int age;", "int a = 1, b = 2;", "string name = \"Ana\";", "var total = 10;", "const int Max = 5;", "string name = Console.ReadLine();", "int age = int.Parse(Console.ReadLine());", "int[] nums = { 1, 2, 3 };", "static int count = 0; (a field)", "static readonly int Limit = 3; (a field)"],
+    limitations: ["Nullable reference warnings are not explained.", "Definite assignment is checked only in simple cases: a variable read in its own starting value, or read when no line between its declaration and the use mentions it.", "Only a single literal is checked against the declared type, and number ranges (byte b = 300) are not checked."],
   },
   match(item, ctx) {
     const { body, semi } = splitSemicolon(ctx.sig(item));
@@ -813,12 +1061,18 @@ const declaration = {
       ...typeParts(type),
     ];
     const typeKey = type.tokens[0].text;
+    // let x = 5; is JavaScript: C# has no type called let.
+    if (type.tokens.length === 1 && typeKey === "let" && ![...scopeModel(ctx).classes.values()].some((x) => x.name === "let")) return null;
     if (!name) {
       if (!c.atEnd()) return null;
       return { state: "incomplete", parts, quick: say`${ref(type.tokens[0], "type")} is a type. Next, write a name for the variable.`, whole: say`A declaration needs a name.`, details: [] };
     }
     if (c.is("(")) return null;
     const m = scopeModel(ctx);
+    if (splitTopLevel(body.slice(body.indexOf(name))).length > 1) {
+      const several = severalDeclarators({ item, ctx, type, typeKey, modifiers, constTok, tail: body.slice(body.indexOf(name)), semi, parts });
+      if (several) return several;
+    }
     const decl = m.decls.find((d) => d.token.start === name.start) || null;
     const isField = decl?.kind === "field";
     ctx.declare({ name: name.text, kind: "variable", type: type.text, line: item.startLine, offset: name.start, scopeEnd: ctx.scopeEndOf(item), parent: item.parent, fn: enclosingFunction(item, ctx)?.name ?? null });
@@ -850,6 +1104,7 @@ const declaration = {
     if (localMods.length && inMethod) {
       return { state: "malformed", parts, quick: say`${list(localMods.map((mod) => ref(mod, "keyword")))} can't be used on a local variable inside a method. ${localMods.some((mod) => mod.text === "readonly") ? say`For a value that never changes here, use ${code("const", "keyword")}; ` : ""}modifiers like these belong on fields, declared directly in a class.`, whole: say`Local variables take no access or static modifiers.`, details: [] };
     }
+    if (!semi && textProblem(item)) return { state: "incomplete", parts, quick: stillBeingWritten(textProblem(item)), whole: say`An unfinished declaration.`, details: [] };
     if (!semi) {
       return {
         state: "incomplete",
@@ -874,6 +1129,8 @@ const declaration = {
     if (selfAt >= 0 && !isField && value[selfAt + 1]?.text !== "=") {
       return { state: "malformed", parts, quick: say`${ref(value[selfAt], "identifier")} is read in its own starting value, before it has a value. C# reports “use of unassigned local variable”.`, whole: say`A variable can't be read until it has been given a value.`, details: [say`Give it a value first, for example ${code(`${type.text} ${name.text} = 0;`, "type")}, or use a different name on the right.`] };
     }
+    const mismatch = eq && !type.isArray && type.tokens.length === 1 ? literalMismatch(typeKey, value) : null;
+    if (mismatch) return mismatchResult(mismatch, value, name, typeKey, parts, say`The whole statement is a ${term("variable declaration with initialization")}, but its value doesn't fit the type.`);
 
     const phrase = (TYPE_INFO[typeKey] || [article(type.text)])[0];
     const noun = constTok ? "constant" : isField ? "field" : "variable";
@@ -886,18 +1143,22 @@ const declaration = {
         : say`When the program runs, waits for the user to type a line and stores the text in ${ref(name, "identifier")}.`;
     } else if (type.isArray) {
       quick = say`Creates an array called ${ref(name, "identifier")} holding ${code(type.tokens[0].text, "type")} values.`;
+    } else if (!eq && isField) {
+      quick = say`Creates ${phrase} ${noun} called ${ref(name, "identifier")}; until something assigns it, it holds the default value ${code(defaultValueOf(typeKey), "literal")}.`;
     } else if (!eq) {
       quick = say`Creates ${phrase} ${noun} called ${ref(name, "identifier")}, without giving it a starting value yet.`;
     } else if (typeKey === "var") {
       const v = valuePhrase(value, ctx);
-      quick = say`Creates a variable called ${ref(name, "identifier")}, starting ${v.code !== undefined ? "at" : "with"} ${v}; ${code("var", "type")} lets the compiler work out its type.`;
+      quick = say`Creates a variable called ${ref(name, "identifier")}, ${startingWith(v, value)}; ${code("var", "type")} lets the compiler work out its type.`;
     } else {
       const v = valuePhrase(value, ctx);
-      quick = say`Creates ${phrase} ${noun} called ${ref(name, "identifier")}, starting ${v.code !== undefined ? "at" : "with"} ${v}.`;
+      quick = say`Creates ${phrase} ${noun} called ${ref(name, "identifier")}, ${startingWith(v, value)}.`;
     }
-    if (eq && value.length === 1 && value[0].type !== "identifier") {
-      details.push(say`Three levels of description: ${code(value[0].text, "literal", value[0].index)} is a ${term("literal")}; here it is also the whole ${term("initializer")}; the entire statement is a ${term("declaration with initialization")}.`);
+    if (eq && value.length === 1 && value[0].type !== "identifier" && !(value[0].type === "string" && value[0].text.startsWith("$"))) {
+      details.push(say`${code(value[0].text, "literal", value[0].index)} is a ${term("literal")}, and here it is also the whole ${term("initializer")} expression; the statement as a whole is a ${term("declaration with initialization")}.`);
     }
+    const joinNote = eq ? textJoinNote(value) : null;
+    if (joinNote) details.push(joinNote);
     if (TYPE_INFO[typeKey] && typeKey !== "var") details.push(type.isArray ? say`${code(typeKey, "type")} is a C# keyword: ${TYPE_INFO[typeKey][1]}. Every element of ${ref(name, "identifier")} is ${article(typeKey)}.` : say`${code(typeKey, "type")} is a C# keyword: ${TYPE_INFO[typeKey][1]}. The type is fixed: ${ref(name, "identifier")} can only ever hold ${typeKey} values.`);
     if (typeKey === "var") {
       const inferred = decl ? decl.typeKey : null;
@@ -960,6 +1221,65 @@ const declaration = {
   ],
 };
 
+// The value a field has before anything assigns it.
+function defaultValueOf(typeKey) {
+  if (INTEGRAL.has(typeKey) || FLOATING.has(typeKey)) return "0";
+  if (typeKey === "bool") return "false";
+  if (typeKey === "char") return "'\\0'";
+  return "null";
+}
+
+// int a = 1, b = 2;  or  int a, b;  (one type, several variables)
+function severalDeclarators({ item, ctx, type, typeKey, modifiers, constTok, tail, semi, parts }) {
+  const m = scopeModel(ctx);
+  const isField = m.decls.find((x) => x.token.start === tail[0].start)?.kind === "field";
+  // Modifiers on locals are reported by the single-variable path.
+  if (!isField && modifiers.some((mod) => mod.text !== "const") && m.nearestMethod(item) !== null) return null;
+  const declarators = [];
+  for (const group of splitTopLevel(tail)) {
+    const [nameToken, eq, ...value] = group;
+    if (!nameToken || nameToken.type !== "identifier") return null;
+    if (eq && (eq.text !== "=" || !value.length)) return null;
+    declarators.push({ name: nameToken, eq: eq || null, value });
+  }
+  const commas = topLevel(tail).filter((t) => t.text === "," && t.type === "punctuation");
+  for (const d of declarators) {
+    ctx.declare({ name: d.name.text, kind: "variable", type: type.text, line: item.startLine, offset: d.name.start, scopeEnd: ctx.scopeEndOf(item), parent: item.parent, fn: enclosingFunction(item, ctx)?.name ?? null });
+    parts.push(part(d.name, { role: "identifier", label: "Identifier", term: constTok ? "Names one of the constants declared here" : "Names one of the variables declared here", conceptId: "identifiers" }));
+    if (d.eq) parts.push(part(d.eq, { role: "operator", label: "Initializer", term: "The = here introduces this variable's starting value" }), ...exprParts(d.value, ctx));
+  }
+  for (const comma of commas) parts.push(part(comma, { role: "delimiter", label: "Separator", term: "Comma separating the variables declared here" }));
+  if (semi) parts.push(terminatorPart(semi, "declaration statement"));
+  const whole = say`A ${term("declaration")} of several variables: each name after the type is a separate variable of type ${code(type.text, "type")}.`;
+  if (!semi) return { state: "incomplete", parts, quick: textProblem(item) ? stillBeingWritten(textProblem(item)) : say`Almost done: end the declaration with ${code(";", "delimiter")}.`, whole, details: [], missing: "terminator" };
+  if (typeKey === "var") return { state: "malformed", parts, quick: say`${code("var", "type")} can declare only one variable at a time, so C# reports an error. Write the type (such as ${code("int", "type")}), or one ${code("var", "type")} declaration per variable.`, whole, details: [] };
+  const missing = declarators.find((d) => !d.eq);
+  if (constTok && missing) return { state: "malformed", parts, quick: say`Every name in a ${code("const", "keyword")} declaration needs a value, and ${ref(missing.name, "identifier")} has none. C# reports an error.`, whole, details: [] };
+  for (const d of declarators) {
+    const decl = m.decls.find((x) => x.token.start === d.name.start);
+    const conflict = decl ? declarationConflict(decl, ctx) : null;
+    if (conflict) return conflictResult(d.name, decl, conflict, parts, ctx);
+    const mismatch = d.eq && !type.isArray && type.tokens.length === 1 ? literalMismatch(typeKey, d.value) : null;
+    if (mismatch) return mismatchResult(mismatch, d.value, d.name, typeKey, parts, whole);
+  }
+  const count = ["", "one", "two", "three", "four", "five"][declarators.length] || String(declarators.length);
+  const phrase = TYPE_INFO[typeKey] && typeKey !== "var" ? `${TYPE_INFO[typeKey][0].replace(/^an? /, "")} ` : "";
+  const noun = constTok ? "constants" : isField ? "fields" : "variables";
+  const each = declarators.map((d) => (d.value.length
+    ? say`${ref(d.name, "identifier")} ${startingWith(valuePhrase(d.value, ctx), d.value)}`
+    : isField ? say`${ref(d.name, "identifier")} with the default value ${code(defaultValueOf(typeKey), "literal")}` : say`${ref(d.name, "identifier")} with no value yet`));
+  const prefix = [...modifiers.map((mod) => mod.text), type.text].join(" ");
+  const details = [say`It means the same as writing one declaration for each variable, for example ${code(declarators.slice(0, 2).map((d) => `${prefix} ${d.name.text}${d.value.length ? ` = ${shorten(compactText(d.value), 12) || "…"}` : ""};`).join(" "), "type")}`];
+  if (!isField && declarators.some((d) => !d.eq)) details.push(say`C# won't let you read a variable until it has definitely been given a value.`);
+  return {
+    state: "recognized",
+    parts,
+    quick: say`Creates ${count} ${phrase}${noun} in one statement${phrase ? "" : say` of type ${code(type.text, "type")}`}: ${list(each)}.`,
+    whole,
+    details,
+  };
+}
+
 // A variable that can't be assigned: a constant or a foreach variable.
 function readOnlyTarget(r) {
   if (r.status === "const") return say`it is a ${code("const", "keyword")} (line ${r.decl.line}), so its value can never change`;
@@ -981,7 +1301,7 @@ const assignment = {
   conceptId: "variables.assignment",
   title: "Assignment",
   kinds: ["statement"],
-  coverage: { supported: ["age = 46;", "total += 5;", "nums[0] = 1;"], limitations: ["Whether the value's type fits the variable isn't checked."] },
+  coverage: { supported: ["age = 46;", "total += 5;", "s *= 2;", "nums[0] = 1;"], limitations: ["Only a single literal is checked against the variable's type."] },
   match(item, ctx) {
     const { body, semi } = splitSemicolon(ctx.sig(item));
     const c = new Cursor(body);
@@ -1016,19 +1336,32 @@ const assignment = {
     if (readOnly) {
       return { state: "malformed", parts, quick: say`${ref(name, "identifier")} can't be assigned: ${readOnly}.`, whole: say`Assigning to a read-only name is a compile error in C#.`, details: [r.status === "foreach" ? say`To change the values, use a ${code("for", "keyword")} loop with an index, such as ${code(`nums[i] = …;`, "identifier")}.` : say`If the value needs to change, declare it as an ordinary variable instead of a constant.`] };
     }
+    const mismatch = op.text === "=" && !extra.length && r.decl ? literalMismatch(knownType(r.decl) || "", value) : null;
+    if (mismatch) return mismatchResult(mismatch, value, name, knownType(r.decl), parts, say`The whole statement is an ${term("assignment")}, but its value doesn't fit the variable's type.`);
     const v = valuePhrase(value, ctx);
-    const quick = op.text === "=" ? say`Changes ${target} to ${v}.` : op.text === "+=" ? say`Adds ${v} to ${target}.` : op.text === "-=" ? say`Subtracts ${v} from ${target}.` : say`Updates ${target} using ${code(op.text, "operator")} with ${v}.`;
+    const isText = value.length === 1 && value[0].type === "string";
+    const quick = {
+      "=": () => say`Changes ${target} to ${v}.`,
+      "+=": () => (isText ? say`Adds the text ${v} to the end of ${target}.` : say`Adds ${v} to ${target}.`),
+      "-=": () => say`Subtracts ${v} from ${target}.`,
+      "*=": () => say`Multiplies ${target} by ${v}.`,
+      "/=": () => say`Divides ${target} by ${v}.`,
+      "%=": () => say`Replaces ${target} with the remainder after dividing it by ${v}.`,
+    }[op.text]();
     const details = [];
     if (r.status === "before") details.push(say`${ref(name, "identifier")} is declared later in this block (line ${r.decl.line}); C# doesn't allow using it before that.`);
     else if (isElement && r.decl) details.push(say`This changes one element of the array ${ref(name, "identifier")} (declared on line ${r.decl.line}); the other elements stay the same. An index outside the array stops the program with an error when it runs.`);
     else if (r.status === "parameter") details.push(say`${ref(name, "identifier")} is a parameter (line ${r.decl.line}). Changing it changes this method's own copy; the caller's variable is not affected.`);
     else if (r.decl) details.push(say`${ref(name, "identifier")} was declared on line ${r.decl.line}; this replaces its value. The new value must fit its type.`);
+    else if (!extra.length) details.push(undeclaredNote(name, ctx));
     else details.push(say`ISeeCode can't see a declaration of ${ref(name, "identifier")}. In C# it must be declared (for example ${code(`int ${name.text};`, "type")}) first.`);
     details.push(...divisionDetails(value, ctx, !extra.length ? knownType(r.decl) : null, name.text));
+    const joinNote = op.text === "=" ? textJoinNote(value) : null;
+    if (joinNote) details.push(joinNote);
     return { state: "recognized", parts, quick, whole: say`The whole statement is an ${term("assignment")}.`, details };
   },
-  theory: [say`${code("=", "operator")} assigns; ${code("==", "operator")} compares.`],
-  example: { code: "int score = 0;\nscore = 10;\nscore += 5;", note: "score ends as 15." },
+  theory: [say`${term("Assignment")} stores a new value in a variable that already exists; the old value is replaced. ${code("=", "operator")} assigns; ${code("==", "operator")} compares.`],
+  example: { code: "int score = 0;\nscore = 10;\nscore += 5;", note: "score ends as 15: assigned 10, then 5 is added." },
   commonMistakes: [{ mistake: say`Repeating the type when changing a value.`, hint: say`${code("int score = 10;", "type")} again would declare a second variable.` }],
   lessonRefs: ["assignment", "variables", "code-structure"],
   verification: [
@@ -1059,10 +1392,10 @@ const increment = {
       parts,
       quick: semi ? say`${op.text === "++" ? "Adds 1 to" : "Subtracts 1 from"} ${ref(name, "identifier")}.` : say`End this statement with ${code(";", "delimiter")}.`,
       whole: say`Shorthand for ${code(`${name.text} = ${name.text} ${op.text[0]} 1;`, "identifier")}.`,
-      details: [],
+      details: semi && r.status === "unknown" ? [undeclaredNote(name, ctx)] : [],
     };
   },
-  theory: [say`${code("i++", "identifier")} adds one to i.`],
+  theory: [say`${code("i++", "identifier")} adds 1 to ${code("i", "identifier")}, and ${code("i--", "identifier")} subtracts 1. Both change the variable itself.`],
   example: { code: "int lives = 3;\nlives--;", note: "lives becomes 2." },
   commonMistakes: [],
   lessonRefs: ["assignment"],
@@ -1098,6 +1431,16 @@ const consoleOutput = {
       return { state: "incomplete", parts: [part(cls, { role: "type", label: "Class", term: KNOWN_TYPES.Console }), dot && part(dot, { role: "operator", label: "Member access", term: OPERATORS["."][1] })], quick: say`Continue with ${code("Console.WriteLine(…);", "identifier")} to print a line.`, whole: say`An unfinished Console call.`, details: [] };
     }
     if (!["WriteLine", "Write"].includes(method.text)) return null;
+    const loose = !c.is("(") ? c.peek() : null;
+    if (loose && ["string", "number", "identifier", "char"].includes(loose.type)) {
+      return {
+        state: "malformed",
+        parts: exprParts([cls, dot, method].filter(Boolean), ctx),
+        quick: say`${code(`Console.${method.text}`, "identifier")} needs parentheses around what it writes: ${code(`Console.${method.text}(${compactText(c.rest().filter((t) => t.text !== ";"))});`, "identifier")}. Without them C# reports an error.`,
+        whole: say`A Console call without its parentheses.`,
+        details: [],
+      };
+    }
     const open = c.accept("(");
     const inner = [];
     for (let depth = 0; open && !c.atEnd(); ) {
@@ -1124,8 +1467,14 @@ const consoleOutput = {
       say`${code("Console", "type")} is a ${term("class")} (a type) and ${code(method.text, "identifier")} is one of its ${term("methods")}; the dot reaches the method, and the parentheses hold its ${term("argument")}${groups.length === 1 ? "" : "s"}.`,
       groups.length > 1 ? say`With several arguments, the first is a format string and ${code("{0}", "literal")}, ${code("{1}", "literal")}… are replaced by the other values.` : say`${code(method.text, "identifier")} converts the value to text.`,
       ...groups.flatMap((g) => divisionDetails(g, ctx)),
-      say`ISeeCode explains this line without running it, so it doesn't show the printed text.`,
+      say`Explain reads this line without running it, so it doesn't show the printed text; Run shows what the program actually prints.`,
     ];
+    const joinNote = groups.map(textJoinNote).find(Boolean);
+    if (joinNote) details.push(joinNote);
+    for (const g of groups) {
+      if (g.length !== 1 || g[0].type !== "identifier") continue;
+      if (resolveName(ctx, g[0].text, g[0].start).status === "unknown" && !scopeModel(ctx).classes.size) { details.push(undeclaredNote(g[0], ctx)); break; }
+    }
     return {
       state: "recognized",
       parts,
@@ -1135,7 +1484,7 @@ const consoleOutput = {
     };
   },
   theory: [say`${code("Console.WriteLine", "identifier")} writes text and ends the line; ${code("Console.Write", "identifier")} stays on the same line.`],
-  example: { code: "int age = 45;\nConsole.WriteLine($\"Age: {age}\");", note: "When run, prints Age: 45 (documented expectation)." },
+  example: { code: "int age = 45;\nConsole.WriteLine($\"Age: {age}\");", note: "When the program runs, this prints Age: 45 and ends the line." },
   commonMistakes: [{ mistake: say`Lower-case ${code("console.writeline", "identifier")}.`, hint: say`C# is case-sensitive: ${code("Console.WriteLine", "identifier")}.` }],
   lessonRefs: ["parts-of-code"],
   verification: [
@@ -1203,13 +1552,13 @@ function conditionCheck(inner, ctx) {
   return null;
 }
 
-function conditional({ id, title, keywordTexts, needsCondition, quick, whole, theory, example, mistakes, verification, lessonRefs, conceptId }) {
+function conditional({ id, title, keywordTexts, needsCondition, quick, whole, detailsFor, theory, example, mistakes, verification, lessonRefs, conceptId }) {
   return {
     id,
     conceptId,
     title,
     kinds: ["header", "statement"],
-    coverage: { supported: [`${keywordTexts.join(" ")}${needsCondition ? " (condition)" : ""} {`], limitations: ["Bodies without braces are only briefly explained."] },
+    coverage: { supported: [`${keywordTexts.join(" ")}${needsCondition ? " (condition)" : ""} {`], limitations: ["Bodies without braces are only partly explained."] },
     match(item, ctx) {
       const h = parseKeywordHeader(ctx.sig(item), keywordTexts);
       if (!h) return null;
@@ -1218,14 +1567,63 @@ function conditional({ id, title, keywordTexts, needsCondition, quick, whole, th
       if (h.open) parts.push(part([h.open, h.close].filter(Boolean), { role: "delimiter", label: "Condition", term: "Parentheses around the condition" }));
       parts.push(...exprParts(h.inner, ctx));
       if (h.brace) parts.push(part(h.brace, { role: "delimiter", label: "Block starts", term: "Opening brace: the block starts here" }));
+      if (keywordTexts[0] === "else" && !followsIf(item, ctx)) {
+        return {
+          state: "malformed",
+          parts,
+          quick: say`This ${code(keywordTexts.join(" "), "keyword")} has no ${code("if", "keyword")} before it. It must come straight after the block (or single statement) of an if; otherwise C# reports an error.`,
+          whole: whole(),
+          details: [],
+        };
+      }
+      if (needsCondition && h.open && h.inner.length && !h.close) {
+        const braceAt = h.inner.findIndex((t) => t.text === "{" && t.type === "punctuation");
+        const written = braceAt >= 0 ? h.inner.slice(0, braceAt) : h.inner;
+        return {
+          state: "incomplete",
+          parts,
+          quick: written.length
+            ? say`Close the condition ${condSummary(written, ctx)} with ${code(")", "delimiter")}${braceAt >= 0 ? say` before ${code("{", "delimiter")}` : ""}.`
+            : say`Write the condition after ${code("(", "delimiter")}, then close it with ${code(")", "delimiter")}.`,
+          whole: say`An unfinished ${title}.`,
+          details: [],
+        };
+      }
       if (needsCondition && (!h.open || !h.inner.length || !h.close)) {
         return { state: "incomplete", parts, quick: say`Write the condition in parentheses after ${code(keywordTexts.join(" "), "keyword")}, for example ${code(`${keywordTexts.join(" ")} (age >= 18)`, "keyword")}.`, whole: say`An unfinished ${title}.`, details: [] };
       }
       const check = needsCondition ? conditionCheck(h.inner, ctx) : null;
+      const extra = detailsFor ? detailsFor(h, ctx) : [];
       if (item.kind !== "header") {
-        if (!h.rest.length) return { state: "incomplete", parts, quick: say`Add ${code("{", "delimiter")} to start the block.`, whole: say`An unfinished ${title}.`, details: [] };
+        if (id === "csharp.while" && endsDoBlock(item, ctx)) {
+          return {
+            state: "unsupported",
+            parts,
+            quick: say`This ends a ${code("do … while", "keyword")} loop, which ISeeCode's C# lessons don't cover yet. The block above runs once, then again each time ${condSummary(h.inner, ctx)} is true.`,
+            whole: say`The end of a do-while loop: its condition is checked after each run of the block, not before.`,
+            details: [],
+          };
+        }
+        const body = bracelessBody(item, ctx, h.rest);
+        if (!body && h.rest.length && !item.terminated) {
+          return { state: "incomplete", parts, quick: textProblem(item) ? stillBeingWritten(textProblem(item)) : say`Almost done: end the statement after the condition with ${code(";", "delimiter")}.`, whole: say`An unfinished ${title}.`, details: [], missing: "terminator" };
+        }
+        if (!body) return { state: "incomplete", parts, quick: say`Add ${code("{", "delimiter")} to start the block that runs ${needsCondition ? "when the condition is true" : "otherwise"}.`, whole: say`An unfinished ${title}.`, details: [] };
+        if (body.kind === "empty") {
+          return {
+            state: "malformed",
+            parts,
+            quick: id === "csharp.while"
+              ? say`The ${code(";", "delimiter")} straight after the condition gives this loop an empty body: it repeats nothing, so if ${condSummary(h.inner, ctx)} is true and nothing changes it, the loop never finishes. Remove the ${code(";", "delimiter")} to make the block below its body.`
+              : say`The ${code(";", "delimiter")} straight after the condition ends this ${code(keywordTexts.join(" "), "keyword")} with an empty statement, so nothing depends on ${needsCondition ? condSummary(h.inner, ctx) : "it"}: the lines below run every time. Remove the ${code(";", "delimiter")} to make the block below its body.`,
+            whole: whole(),
+            details: [id === "csharp.while"
+              ? say`C# accepts this, so it isn't a compile error.`
+              : say`C# accepts this, but the compiler warns: “Possible mistaken empty statement”.`],
+          };
+        }
         if (check) return { state: check.state, parts, quick: check.quick, whole: whole(), details: check.details, coverageNote: true };
-        return { state: "recognized", parts, quick: say`${quick(h, ctx)} (Its body is a single statement without braces.)`, whole: whole(), details: [], coverageNote: true };
+        return { state: "recognized", parts, quick: quick(h, ctx, bracelessWhat(body, ctx)), whole: whole(), details: [...extra, id === "csharp.while" ? BRACELESS_LOOP_NOTE : BRACELESS_NOTE], coverageNote: true };
       }
       const closeItem = closeItemOf(item, ctx);
       const blockDetail = closeItem ? say`Its block runs to the matching ${code("}", "delimiter")} on line ${closeItem.startLine}.` : say`The matching ${code("}", "delimiter")} has not been written yet.`;
@@ -1235,7 +1633,7 @@ function conditional({ id, title, keywordTexts, needsCondition, quick, whole, th
         parts,
         quick: quick(h, ctx),
         whole: whole(),
-        details: [needsCondition ? say`The condition is a ${code("bool", "type")} expression: it is either true or false when the line runs. ISeeCode doesn't run the program, so it can't say which.` : null, blockDetail, ...divisionDetails(h.inner, ctx)].filter(Boolean),
+        details: [...extra, blockDetail, ...divisionDetails(h.inner, ctx)],
         block: { title },
       };
     },
@@ -1255,13 +1653,26 @@ function condSummary(tokens, ctx) {
 const csConditionMistakes = [
   { mistake: say`${code("if (age = 18)", "keyword")}`, hint: say`C# reports an error because an int is not a bool. Compare with ${code("==", "operator")}.` },
   { mistake: say`${code("if (count)", "keyword")} for an int ${code("count", "identifier")}`, hint: say`C# has no “truthy” numbers: write ${code("if (count > 0)", "keyword")}.` },
+  { mistake: say`A semicolon after the condition: ${code("if (x > 0);", "keyword")}.`, hint: say`That ends the if with an empty statement, so the block below always runs. The compiler warns about it.` },
 ];
+
+const fixedCondition = (h) => (isBooleanLiteral(h.inner) ? h.inner[0] : null);
 
 const ifStatement = conditional({
   id: "csharp.if", title: "if statement", conceptId: "conditions", keywordTexts: ["if"], needsCondition: true,
-  quick: (h, ctx) => say`Checks whether ${condSummary(h.inner, ctx)} is true. If it is, the block below runs.`,
-  whole: () => say`An ${term("if statement")}. In C# the condition must be a ${code("bool", "type")}.`,
-  theory: [say`C# requires a true/false (${code("bool", "type")}) condition; a number is not accepted as a condition.`],
+  quick: (h, ctx, what = "the block below") => {
+    const fixed = fixedCondition(h);
+    if (fixed) return fixed.text === "true"
+      ? say`The condition is the value ${ref(fixed, "literal")}, so ${what} always runs.`
+      : say`The condition is the value ${ref(fixed, "literal")}, so ${what} never runs.`;
+    return say`Checks whether ${condSummary(h.inner, ctx)} is true. If it is, ${what} runs.`;
+  },
+  whole: () => say`An ${term("if statement")}: a ${term("condition")} in parentheses, then a ${term("body")} that runs only when the condition is true. In C# the condition must be a ${code("bool", "type")}.`,
+  detailsFor: (h, ctx) => conditionDetails(h.inner, ctx),
+  theory: [
+    say`An ${term("if statement")} chooses whether to run its body. The ${term("condition")} is worked out each time the line is reached.`,
+    say`C# requires a true/false (${code("bool", "type")}) condition; a number is not accepted as a condition.`,
+  ],
   example: { code: "if (age >= 18) {\n    Console.WriteLine(\"Adult\");\n}", note: "The line runs only when age is 18 or more." },
   mistakes: csConditionMistakes, lessonRefs: ["conditions"],
   verification: [
@@ -1272,31 +1683,45 @@ const ifStatement = conditional({
 
 const elseIfStatement = conditional({
   id: "csharp.else-if", title: "else if", conceptId: "conditions", keywordTexts: ["else", "if"], needsCondition: true,
-  quick: (h, ctx) => say`If the earlier conditions were false, checks ${condSummary(h.inner, ctx)}; when it is true, the block below runs.`,
-  whole: () => say`An ${term("else if")} branch.`,
-  theory: [say`Only the first branch whose condition is true runs.`],
-  example: { code: "if (x > 10) {\n} else if (x > 0) {\n}", note: "The second block runs only for 1 to 10." },
+  quick: (h, ctx, what = "the block below") => say`If the earlier conditions were false, checks ${condSummary(h.inner, ctx)}; when it is true, ${what} runs.`,
+  whole: () => say`An ${term("else if")} branch: tried only when every condition before it in the chain was false.`,
+  detailsFor: (h, ctx) => conditionDetails(h.inner, ctx),
+  theory: [say`A chain of ${code("if", "keyword")} / ${code("else if", "keyword")} / ${code("else", "keyword")} runs at most one branch: the first whose condition is true.`],
+  example: { code: "if (x > 10) {\n} else if (x > 0) {\n}", note: "For a whole number x, the second block runs only when x is from 1 to 10." },
   mistakes: csConditionMistakes, lessonRefs: ["conditions"],
   verification: [{ source: "if (x > 1) {\n} else if (x > 0) {\n}", item: 2, expect: { state: "recognized" } }],
 });
 
 const elseStatement = conditional({
   id: "csharp.else", title: "else", conceptId: "conditions", keywordTexts: ["else"], needsCondition: false,
-  quick: () => say`Runs the block below when the condition of the ${code("if", "keyword")} before it was false.`,
-  whole: () => say`An ${term("else")} branch.`,
-  theory: [say`${code("else", "keyword")} has no condition of its own.`],
+  quick: (h, ctx, what = "the block below") => say`Runs ${what} when the condition of the ${code("if", "keyword")} before it was false.`,
+  whole: () => say`An ${term("else")} branch: the fallback for the preceding if.`,
+  theory: [say`${code("else", "keyword")} has no condition of its own. It belongs to the nearest ${code("if", "keyword")} before it that doesn't already have an else.`],
   example: { code: "if (ok) {\n} else {\n}", note: "Exactly one block runs." },
-  mistakes: [], lessonRefs: ["conditions"],
+  mistakes: [{ mistake: say`Giving else a condition: ${code("else (x > 0)", "keyword")}.`, hint: say`Use ${code("else if (x > 0)", "keyword")} instead.` }], lessonRefs: ["conditions"],
   verification: [{ source: "if (x) {\n} else {\n}", item: 2, expect: { state: "recognized", quick: "Runs the block below when the condition of the if before it was false." } }],
 });
 
 const whileLoop = conditional({
   id: "csharp.while", title: "while loop", conceptId: "loops", keywordTexts: ["while"], needsCondition: true,
-  quick: (h, ctx) => say`Repeats the block below while ${condSummary(h.inner, ctx)} stays true.`,
-  whole: () => say`A ${term("while loop")}.`,
-  theory: [say`The condition is checked before each repetition.`],
-  example: { code: "int i = 0;\nwhile (i < 3) {\n    i++;\n}", note: "The body runs three times." },
-  mistakes: [{ mistake: say`Never changing the condition's variable.`, hint: say`The loop would never end.` }], lessonRefs: ["loops"],
+  quick: (h, ctx, what = "the block below") =>
+    h.inner.length === 1 && h.inner[0].text === "true"
+      ? say`Repeats ${what} again and again: the condition ${code("true", "literal", h.inner[0].index)} never becomes false, so only something inside the loop (such as ${code("break", "keyword")} or ${code("return", "keyword")}) can end it.`
+      : say`Repeats ${what} while ${condSummary(h.inner, ctx)} stays true.`,
+  whole: () => say`A ${term("while loop")}: the condition is checked before every repetition (iteration).`,
+  detailsFor: (h, ctx) =>
+    h.inner.length === 1 && h.inner[0].text === "true"
+      ? []
+      : [...conditionDetails(h.inner, ctx), say`Something inside the loop should eventually make the condition false; otherwise the loop keeps repeating until something else, such as ${code("break", "keyword")} or ${code("return", "keyword")}, ends it.`],
+  theory: [
+    say`A ${term("loop")} repeats statements. Each repetition is an ${term("iteration")}.`,
+    say`A ${code("while", "keyword")} loop checks its condition before each repetition, so the body may run zero times.`,
+  ],
+  example: { code: "int i = 0;\nwhile (i < 3) {\n    i++;\n}", note: "The body runs three times; then i < 3 is false." },
+  mistakes: [
+    { mistake: say`Never changing the condition's variable.`, hint: say`The loop never ends (an infinite loop). Run in ISeeCode stops a program that runs for more than 2 seconds.` },
+    { mistake: say`A semicolon after the condition: ${code("while (i < 3);", "keyword")}.`, hint: say`That gives the loop an empty body, so the block below isn't repeated. Remove the ${code(";", "delimiter")}.` },
+  ], lessonRefs: ["loops"],
   verification: [{ source: "int i = 0;\nwhile (i < 3) {\n}", item: 1, expect: { state: "recognized", quick: "Repeats the block below while i < 3 stays true." } }],
 });
 
@@ -1315,7 +1740,16 @@ const forLoop = {
     const parts = [part(h.keywords[0], { role: "keyword", label: "Keyword", term: isForeach ? "Keyword foreach: repeats once for each item of a collection" : "Keyword for: starts a counting loop" })];
     if (h.open) parts.push(part([h.open, h.close].filter(Boolean), { role: "delimiter", label: "Loop header", term: "Parentheses holding the loop header" }));
     if (h.brace) parts.push(part(h.brace, { role: "delimiter", label: "Body starts", term: "Opening brace: the loop body starts here" }));
-    const scopeNote = (name) => say`${ref(name, "identifier")} exists only inside this loop; after the closing ${code("}", "delimiter")} it can't be used, and the loop body can't declare another variable called ${ref(name, "identifier")}.`;
+    const braceless = h.close && !h.brace && item.kind !== "header" ? bracelessBody(item, ctx, h.rest) : null;
+    const what = braceless && braceless.kind !== "empty" ? bracelessWhat(braceless, ctx) : "the block below";
+    const emptyBody = (whatHappens) => ({
+      state: "malformed",
+      parts,
+      quick: say`The ${code(";", "delimiter")} straight after the header gives this loop an empty body: ${whatHappens}. Remove the ${code(";", "delimiter")} to make the block below its body.`,
+      whole: say`A loop with an empty body.`,
+      details: [say`C# accepts this, so it isn't a compile error, but it is almost never what was meant.`],
+    });
+    const scopeNote = (name) => say`${ref(name, "identifier")} exists only inside this loop; after ${braceless ? "the loop's one statement" : say`the closing ${code("}", "delimiter")}`} it can't be used, and the loop body can't declare another variable called ${ref(name, "identifier")}.`;
     if (isForeach) {
       const inAt = h.inner.findIndex((t) => t.text === "in");
       const ic = new Cursor(inAt > 0 ? h.inner.slice(0, inAt) : h.inner);
@@ -1329,14 +1763,17 @@ const forLoop = {
       }
       if (inAt > 0) parts.push(part(h.inner[inAt], { role: "keyword", label: "in", term: "in: separates the loop variable from the collection" }));
       parts.push(...exprParts(collection, ctx));
-      if (!name || !collection.length || !h.close || !h.brace) return { state: "incomplete", parts, quick: say`A foreach loop reads ${code("foreach (type item in collection) {", "keyword")}.`, whole: say`An unfinished foreach loop.`, details: [] };
+      if (!name || !collection.length || !h.close || (!h.brace && !braceless)) return { state: "incomplete", parts, quick: say`A foreach loop reads ${code("foreach (type item in collection) {", "keyword")}.`, whole: say`An unfinished foreach loop.`, details: [] };
+      if (braceless && braceless.kind === "empty") return emptyBody("nothing is repeated for each item");
+      const ofText = collection.length === 1 && collection[0].type === "string";
       return {
         state: "recognized",
         parts,
-        quick: say`Repeats the block below once for each item in ${refTokens(collection, "identifier", ctx.source)}, storing it in ${ref(name, "identifier")}.`,
+        quick: say`Repeats ${what} once for each ${ofText ? "character" : "item"} in ${refTokens(collection, "identifier", ctx.source)}, storing it in ${ref(name, "identifier")}.`,
         whole: say`A ${term("foreach loop")}.`,
-        details: [say`The loop variable is read-only inside the loop; assigning to it is a compile error.`, scopeNote(name)],
-        block: { title: "foreach loop" },
+        details: [say`The loop variable is read-only inside the loop; assigning to it is a compile error.`, scopeNote(name), ...(braceless ? [BRACELESS_LOOP_NOTE] : [])],
+        block: braceless ? undefined : { title: "foreach loop" },
+        coverageNote: Boolean(braceless) || undefined,
       };
     }
     const sections = [[]];
@@ -1358,7 +1795,7 @@ const forLoop = {
     if (eq) parts.push(part(eq, { role: "operator", label: "Initializer", term: "Gives the loop counter its starting value" }));
     const startValue = ic.rest();
     parts.push(...exprParts(startValue, ctx), ...exprParts(cond, ctx), ...exprParts(update, ctx));
-    if (!h.close || semis.length < 2 || !h.brace) return { state: "incomplete", parts, quick: semis.length < 2 ? say`A for loop header has three parts separated by ${code(";", "delimiter")}: start; condition; update.` : say`Close the header with ${code(")", "delimiter")} and start the body with ${code("{", "delimiter")}.`, whole: say`An unfinished for loop.`, details: [] };
+    if (!h.close || semis.length < 2 || (!h.brace && !braceless)) return { state: "incomplete", parts, quick: semis.length < 2 ? say`A for loop header has three parts separated by ${code(";", "delimiter")}: start; condition; update.` : say`Close the header with ${code(")", "delimiter")} and start the body with ${code("{", "delimiter")}.`, whole: say`An unfinished for loop.`, details: [] };
     const check = cond.length ? conditionCheck(cond, ctx) : null;
     if (check && check.state === "malformed") return { state: "malformed", parts, quick: check.quick, whole: say`A ${term("for loop")} whose condition isn't a bool.`, details: check.details, block: { title: "for loop" } };
     if (counter) {
@@ -1366,19 +1803,28 @@ const forLoop = {
       const conflict = decl ? declarationConflict(decl, ctx) : null;
       if (conflict) return { ...conflictResult(counter, decl, conflict, parts, ctx), block: { title: "for loop" } };
     }
+    if (braceless && braceless.kind === "empty") return emptyBody("the header still runs, but nothing is repeated");
+    let quick;
+    if (!cond.length) quick = say`Repeats ${what} again and again: with no condition between the semicolons, only something inside the loop (such as ${code("break", "keyword")} or ${code("return", "keyword")}) can end it.`;
+    else if (counter && startValue.length && update.length) quick = say`Repeats ${what}, starting ${ref(counter, "identifier")} at ${refTokens(startValue, "literal", ctx.source)}, while ${condSummary(cond, ctx)} is true, running ${refTokens(update, null, ctx.source)} after each repetition.`;
+    else quick = say`Repeats ${what} while ${condSummary(cond, ctx)} is true.`;
     return {
       state: "recognized",
       parts,
-      quick: counter && startValue.length
-        ? say`Repeats the block below, starting ${ref(counter, "identifier")} at ${refTokens(startValue, "literal", ctx.source)}, while ${condSummary(cond, ctx)} is true, running ${refTokens(update, null, ctx.source)} after each repetition.`
-        : say`Repeats the block below while ${cond.length ? condSummary(cond, ctx) : "the condition"} is true.`,
+      quick,
       whole: say`A ${term("for loop")}: initialization; condition; update — then the body.`,
-      details: [say`The two semicolons inside the parentheses separate the three parts; they do not end statements.`, counter ? scopeNote(counter) : null].filter(Boolean),
-      block: { title: "for loop" },
+      details: [
+        cond.length ? say`The initialization runs once. Before each repetition the condition is checked; after each repetition the update runs.` : say`The condition part is empty, so nothing in the header can stop the loop.`,
+        say`The two semicolons inside the parentheses separate the three parts; they do not end statements.`,
+        counter ? scopeNote(counter) : null,
+        braceless ? BRACELESS_LOOP_NOTE : null,
+      ].filter(Boolean),
+      block: braceless ? undefined : { title: "for loop" },
+      coverageNote: Boolean(braceless) || undefined,
     };
   },
   theory: [say`Use ${code("for", "keyword")} to count and ${code("foreach", "keyword")} to visit every item of an array or list.`],
-  example: { code: "int[] nums = { 1, 2, 3 };\nforeach (int n in nums) {\n    Console.WriteLine(n);\n}", note: "Prints 1, 2 and 3 (documented expectation)." },
+  example: { code: "int[] nums = { 1, 2, 3 };\nforeach (int n in nums) {\n    Console.WriteLine(n);\n}", note: "When the program runs, this prints 1, 2 and 3, each on its own line." },
   commonMistakes: [{ mistake: say`Using the loop counter after the loop.`, hint: say`A variable declared in the ${code("for", "keyword")} header exists only inside the loop.` }],
   lessonRefs: ["loops"],
   verification: [
@@ -1412,18 +1858,22 @@ const returnStatement = {
     return {
       state: "recognized",
       parts,
-      quick: value.length
-        ? say`Ends ${fn ? say`the method ${code(fn.name, "identifier")}` : "the method"} and gives back ${short ? code(short, value.length === 1 && value[0].type !== "identifier" ? "literal" : null, value[0].index) : "the value of the expression"} to the caller.`
-        : say`Ends the method here without returning a value.`,
+      quick: !fn
+        ? value.length
+          ? say`Ends the method this line belongs to, or the whole program when it is written at the top level, and gives back ${short ? code(short, value.length === 1 && value[0].type !== "identifier" ? "literal" : null, value[0].index) : "the value of the expression"}.`
+          : say`Ends the method this line belongs to, or the whole program when it is written at the top level.`
+        : value.length
+          ? say`Ends the method ${code(fn.name, "identifier")} and gives back ${short ? code(short, value.length === 1 && value[0].type !== "identifier" ? "literal" : null, value[0].index) : "the value of the expression"} to the caller.`
+          : say`Ends the method here without returning a value.`,
       whole: say`A ${term("return statement")}.`,
       details: [
         fn && value.length ? say`The value must fit the method's return type, ${code(fn.returnType, "type")}.` : null,
-        !fn ? say`ISeeCode can't see the method this belongs to. (In a program written with top-level statements, ${code("return", "keyword")} ends the program.)` : null,
+        !fn ? say`ISeeCode can't see a method around this line. In a program written with top-level statements, ${code("return", "keyword")} ends the program${value.length ? ", and the returned whole number (an int) becomes the program's exit code; 0 usually means success" : ""}.` : null,
         ...divisionDetails(value, ctx, fn ? fn.returnType : null),
       ].filter(Boolean),
     };
   },
-  theory: [say`A non-void method must return a value of its return type on every path. A ${code("void", "type")} method returns nothing (not null); ${code("return;", "keyword")} just ends it early.`],
+  theory: [say`A non-void method must return a value of its return type on every path. A ${code("void", "type")} method returns nothing (not null); ${code("return;", "keyword")} ends it early.`],
   example: { code: "static int Square(int n) {\n    return n * n;\n}", note: "Square(4) evaluates to 16." },
   commonMistakes: [{ mistake: say`${code("return x;", "keyword")} in a ${code("void", "type")} method.`, hint: say`Change the return type to the value's type, or drop the value.` }],
   lessonRefs: ["functions"],
@@ -1481,6 +1931,18 @@ const callStatement = {
     const parts = [...exprParts([...nameTokens, open, ...args, close].filter(Boolean), ctx), semi && terminatorPart(semi, "call statement")];
     if (!close || unclosedBracket(args)) return { state: "incomplete", parts, quick: say`Still being written: close the argument list with ${code(")", "delimiter")}.`, whole: say`An unfinished call.`, details: [] };
     if (!semi) return { state: "incomplete", parts, quick: say`End the call with ${code(";", "delimiter")}.`, whole: say`C# needs a semicolon here.`, details: [], missing: "terminator" };
+    const KNOWN_CLASSES = ["Console", "Math", "Convert"];
+    const wrongCase = isMember && nameTokens.length === 3 ? (() => {
+      const cls = KNOWN_CLASSES.find((k) => k.toLowerCase() === nameTokens[0].text.toLowerCase());
+      if (!cls) return null;
+      const method = Object.keys(KNOWN_METHODS).map((k) => k.split(".")).find(([k, mth]) => k === cls && mth.toLowerCase() === callee.text.toLowerCase());
+      if (nameTokens[0].text === cls && (!method || method[1] === callee.text)) return null;
+      if (nameTokens[0].text !== cls && resolveName(ctx, nameTokens[0].text, nameTokens[0].start).status !== "unknown") return null;
+      return `${cls}.${method ? method[1] : callee.text}`;
+    })() : null;
+    if (wrongCase) {
+      return { state: "malformed", parts, quick: say`C# is case-sensitive: write ${code(wrongCase, "identifier")}. As written, ${refTokens(nameTokens, "identifier", ctx.source)} names something that doesn't exist, so C# reports an error.`, whole: say`A ${term("method call")} with a misspelt name.`, details: [] };
+    }
     const info = !isMember || userQualified ? callInfo(callee, groups, ctx, userQualified ? qualifier : null) : null;
     const target = isMember ? refTokens(nameTokens, "identifier", ctx.source) : ref(callee, "identifier");
     const argText = (g) => code(compactText(g), g.length === 1 && g[0].type === "identifier" ? "identifier" : g.length === 1 ? "literal" : null, g[0].index);
@@ -1530,6 +1992,8 @@ const callStatement = {
       if (fit.defaults.length) details.push(say`${list(fit.defaults.map((p) => code(p.name, "identifier")))} ${fit.defaults.length === 1 ? "is" : "are"} left out, so ${fit.defaults.length === 1 ? "it uses its" : "they use their"} ${term("default value")}${fit.defaults.length === 1 && fit.defaults[0].defaultTokens.length ? say` (${code(compactText(fit.defaults[0].defaultTokens), "literal")})` : ""}.`);
       if (!info.certain) details.push(say`ISeeCode doesn't check this call's arguments against the declaration, because ${UNCERTAIN_REASONS[info.reason] || "it can't see every method the call could mean"}.`);
       if (method.returnType !== "void") details.push(say`${ref(callee, "identifier")} gives back ${article(method.returnType)}, which this statement doesn't use.`);
+    } else if (callee.text === "print") {
+      details.push(say`ISeeCode can't see a declaration of ${ref(callee, "identifier")} in this code. C# has no built-in ${code("print", "identifier")}; to write text, use ${code("Console.WriteLine(…);", "identifier")}.`);
     } else {
       details.push(say`ISeeCode can't see a declaration of ${ref(callee, "identifier")} in this code. It may come from a library, or still need to be written.`);
     }
@@ -1559,6 +2023,91 @@ const callStatement = {
   ],
 };
 
+const LOOP_TITLES = { for: "for loop", foreach: "foreach loop", while: "while loop", do: "do-while loop", switch: "switch" };
+
+const breakContinue = {
+  id: "csharp.break-continue",
+  conceptId: "loops",
+  title: "break and continue",
+  kinds: ["statement"],
+  coverage: { supported: ["break;", "continue;"], limitations: ["break inside switch is linked to the switch, but switch itself isn't taught yet."] },
+  match(item, ctx) {
+    const { body, semi } = splitSemicolon(ctx.sig(item));
+    const kw = body[0];
+    if (body.length !== 1 || (kw.text !== "break" && kw.text !== "continue")) return null;
+    const isBreak = kw.text === "break";
+    const parts = [part(kw, { role: "keyword", label: "Keyword", term: isBreak ? "Keyword break: leaves the loop (or switch) straight away" : "Keyword continue: skips the rest of this repetition of the loop" }), semi && terminatorPart(semi, "statement")];
+    if (!semi) return { state: "incomplete", parts, quick: say`End this statement with ${code(";", "delimiter")}.`, whole: say`C# needs a semicolon here.`, details: [], missing: "terminator" };
+    const { loop, braceless, crossedMethod } = enclosingLoop(item, ctx, isBreak);
+    if (!loop) {
+      return {
+        state: "malformed",
+        parts,
+        quick: isBreak
+          ? say`${ref(kw, "keyword")} has no loop (or ${code("switch", "keyword")}) around it to leave, so C# reports an error.`
+          : say`${ref(kw, "keyword")} has no loop around it, so C# reports an error.`,
+        whole: say`A ${term(isBreak ? "break statement" : "continue statement")} outside a loop.`,
+        details: crossedMethod ? [say`A loop outside the method doesn't count: ${code(kw.text, "keyword")} works only in a loop inside the same method.`] : [],
+      };
+    }
+    const first = ctx.sig(loop)[0].text;
+    const loopName = say`the ${LOOP_TITLES[first]} on line ${loop.startLine}`;
+    const details = [];
+    if (!isBreak) {
+      details.push(first === "for"
+        ? say`In a ${code("for", "keyword")} loop, the update (such as ${code("i++", "identifier")}) still runs before the condition is checked again.`
+        : first === "foreach" ? say`The loop goes on with the next item, if there is one.` : say`The loop's condition is checked again before the next repetition.`);
+    }
+    return {
+      state: "recognized",
+      parts,
+      quick: isBreak
+        ? say`Leaves ${loopName} straight away; the program continues after ${braceless ? "the loop" : say`its closing ${code("}", "delimiter")}`}.`
+        : say`Skips the rest of this repetition of ${loopName} and goes on to the next one.`,
+      whole: say`A ${term(isBreak ? "break statement" : "continue statement")}.`,
+      details,
+    };
+  },
+  theory: [say`${code("break", "keyword")} leaves the nearest loop at once. ${code("continue", "keyword")} skips the rest of the current repetition and goes on to the next one.`],
+  example: { code: "for (int i = 0; i < 10; i++) {\n    if (i == 3) {\n        break;\n    }\n    Console.WriteLine(i);\n}", note: "When the program runs, this prints 0, 1 and 2; when i is 3, break ends the loop." },
+  commonMistakes: [{ mistake: say`Using ${code("break", "keyword")} to leave an if.`, hint: say`${code("break", "keyword")} leaves the loop around the if, not just the if.` }],
+  lessonRefs: ["loops"],
+  verification: [
+    { source: "while (true) {\n    break;\n}", item: 1, expect: { state: "recognized", quick: "Leaves the while loop on line 1 straight away; the program continues after its closing }." } },
+    { source: "break;", expect: { state: "malformed" } },
+  ],
+};
+
+// A block on its own: { … } grouping statements and limiting the scope of
+// the variables declared in it.
+const plainBlock = {
+  id: "csharp.block",
+  conceptId: "blocks",
+  title: "Block",
+  kinds: ["header"],
+  coverage: { supported: ["{ … } on its own line"], limitations: [] },
+  match(item, ctx) {
+    const sig = ctx.sig(item);
+    if (sig.length !== 1 || sig[0].text !== "{") return null;
+    const closeItem = closeItemOf(item, ctx);
+    return {
+      state: "recognized",
+      parts: [part(sig[0], { role: "delimiter", label: "Block starts", term: "Opening brace of a block" })],
+      quick: closeItem
+        ? say`Starts a block: the statements up to the matching ${code("}", "delimiter")} on line ${closeItem.startLine} are grouped together.`
+        : say`Starts a block; the matching ${code("}", "delimiter")} has not been written yet.`,
+      whole: say`A ${term("block")}: braces around a group of statements, which together count as one statement.`,
+      details: [say`A variable declared inside the block exists only until its closing ${code("}", "delimiter")}. In C#, it can't reuse the name of a variable from the code around the block.`],
+      block: { title: "block", plain: true },
+    };
+  },
+  theory: [say`A ${term("block")} groups statements between ${code("{", "delimiter")} and ${code("}", "delimiter")}. Variables declared inside it can be used only inside it (its ${term("scope")}).`],
+  example: { code: "{\n    int temp = 5;\n}", note: "temp exists only inside the block." },
+  commonMistakes: [{ mistake: say`Using a variable after the block that declared it has closed.`, hint: say`Declare it before the block if the code after the block needs it.` }],
+  lessonRefs: ["code-structure"],
+  verification: [{ source: "{\n    int x = 1;\n}", expect: { state: "recognized", quick: "Starts a block: the statements up to the matching } on line 3 are grouped together." } }],
+};
+
 const blockClose = {
   id: "csharp.block-close",
   conceptId: "blocks",
@@ -1574,8 +2123,8 @@ const blockClose = {
     return {
       state: "recognized",
       parts: [part(ctx.sig(item)[0], { role: "delimiter", label: "Block ends", term: `Closing brace matching the { on line ${header.startLine}` }), semi && terminatorPart(semi, "statement")],
-      quick: say`Closes the body of ${what} that starts on line ${header.startLine}.`,
-      whole: say`A closing brace ends a ${term("block")}.`,
+      quick: m && m.block && m.block.plain ? say`Closes the block that starts on line ${header.startLine}.` : say`Closes the body of ${what} that starts on line ${header.startLine}.`,
+      whole: say`A closing brace ends a ${term("block")}. Statements after it are outside that block.`,
       details: m && m.block && /^(class|struct|record|namespace) /.test(m.block.title) ? [] : [say`Variables declared inside this block can't be used after it.`],
     };
   },
@@ -1612,7 +2161,16 @@ function withUseBeforeDeclarationCheck(entry) {
       const result = entry.match(item, ctx);
       if (!result || result.state === "incomplete" || result.state === "malformed") return result;
       const use = useBeforeDeclaration(item, ctx);
-      if (!use) return result;
+      if (!use) {
+        const unassigned = unassignedUse(item, ctx);
+        if (!unassigned) return result;
+        return {
+          ...result,
+          state: "malformed",
+          quick: say`${ref(unassigned.token, "identifier")} has no value yet: it was declared on line ${unassigned.decl.line} without a starting value, and nothing gives it one before this line. C# reports an error (use of unassigned local variable).`,
+          details: [say`Give it a value first, for example ${code(`${unassigned.decl.type} ${unassigned.token.text} = 0;`, "type")} or ${code(`${unassigned.token.text} = …;`, "identifier")} on an earlier line.`, ...(result.details || [])],
+        };
+      }
       return {
         ...result,
         state: "malformed",
@@ -1641,14 +2199,16 @@ export const csharpCatalogue = {
     whileLoop,
     forLoop,
     returnStatement,
+    breakContinue,
     consoleOutput,
     methodDeclaration,
     declaration,
     increment,
     assignment,
     callStatement,
+    plainBlock,
     blockClose,
-  ].map((entry) => (["csharp.comment", "csharp.using", "csharp.type-declaration", "csharp.method", "csharp.block-close"].includes(entry.id) ? entry : withUseBeforeDeclarationCheck(entry))),
+  ].map((entry) => (["csharp.comment", "csharp.using", "csharp.type-declaration", "csharp.method", "csharp.block", "csharp.block-close"].includes(entry.id) ? entry : withUseBeforeDeclarationCheck(entry))),
   foreignHint(item, ctx) {
     const text = ctx.text(item);
     const sign = FOREIGN_SIGNS.find((s) => s.pattern.test(text));

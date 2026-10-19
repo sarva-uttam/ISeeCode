@@ -344,3 +344,115 @@ test("assignment targets: array elements, parameters, foreach variables; library
   assert.equal(st.state, "recognized");
   assert.match(plain(st.quick), /static members of System\.Math/);
 });
+
+// Catalogue engineering and editorial review (docs/product/CATALOGUE-REVIEW.md,
+// section 5). Each claimed error was reproduced with the .NET 10 C# compiler.
+
+test("review C#: several variables in one declaration, and var or const with several", () => {
+  const a = cs("int a = 1, b = 2;\nConsole.WriteLine(b);");
+  assert.equal(plain(a.results[0].quick), "Creates two whole-number variables in one statement: a starting at 1 and b starting at 2.");
+  assert.deepEqual(labels(a, a.results[0]).filter(([, l]) => l === "Identifier").map(([t]) => t), ["a", "b"]);
+  assert.equal(a.results[1].state, "recognized");
+  assert.match(plain(cs("int a, b;").results[0].quick), /a with no value yet and b with no value yet/);
+  // CS0819 and CS0145.
+  assert.equal(cs("var a = 1, b = 2;").results[0].state, "malformed");
+  assert.equal(cs("const int A = 1, B;").results[0].state, "malformed");
+  assert.match(detailText(cs("const int A = 1, B = 2;").results[0]), /const int A = 1; const int B = 2;/);
+  // Fields start with their type's default value.
+  const f = cs("class P {\n    static int a = 1, b;\n    static bool done;\n}");
+  assert.match(plain(f.results[1].quick), /b with the default value 0/);
+  assert.match(plain(f.results[2].quick), /holds the default value false/);
+});
+
+test("review C#: a single literal that doesn't fit the declared type is flagged", () => {
+  const cases = [
+    ['int age = "45";', /"45" is text \(a string\), but age is an int/], // CS0029
+    ["int x = 5.7;", /5\.7 has a fractional part, but x is an int/], // CS0266
+    ["float f = 2.5;", /Write 2\.5F/], // CS0664
+    ["decimal d = 2.5;", /Write 2\.5M/], // CS0664
+    ["int n = null;", /can't be null/], // CS0037
+    ["string s = 'a';", /'a' is a character \(a char\), but s is a string/], // CS0029
+    ["bool b = 1;", /1 is an int, but b is a bool|1 is .*bool/], // CS0029
+    ["int age = 1;\nage = \"45\";", /"45" is text \(a string\), but age is an int/],
+  ];
+  for (const [src, quick] of cases) {
+    const r = cs(src).results.at(-1);
+    assert.equal(r.state, "malformed", src);
+    assert.match(plain(r.quick), quick, src);
+  }
+  // Allowed implicit conversions stay recognised.
+  for (const src of ["double d = 5;", "int c = 'a';", "long n = 5;", "string s = null;", "object o = 5;"]) {
+    assert.equal(cs(src).results[0].state, "recognized", src);
+  }
+});
+
+test("review C#: braceless and empty bodies, orphan else, the end of a do … while", () => {
+  const next = cs("int x = 3;\nif (x > 2)\n    Console.WriteLine(x);");
+  assert.equal(next.results[1].state, "recognized");
+  assert.equal(plain(next.results[1].quick), "Checks whether x > 2 is true. If it is, the statement on line 3 runs.");
+  const empty = cs("int x = 3;\nif (x > 2);\n{\n    Console.WriteLine(x);\n}");
+  assert.equal(empty.results[1].state, "malformed");
+  assert.match(detailText(empty.results[1]), /Possible mistaken empty statement/); // CS0642
+  assert.equal(empty.results[2].entryId, "csharp.block");
+  assert.equal(cs("int i = 0;\nwhile (i < 3);").results[1].state, "malformed");
+  assert.equal(cs("for (int i = 0; i < 3; i++);").results[0].state, "malformed");
+  const loop = cs("for (int i = 0; i < 3; i++)\n    Console.WriteLine(i);\nConsole.WriteLine(i);");
+  assert.equal(plain(loop.results[0].quick), "Repeats the statement on line 2, starting i at 0, while i < 3 is true, running i++ after each repetition.");
+  assert.doesNotMatch(detailText(loop.results[1]), /can't see a declaration/, "the loop's own variable is in scope in its body");
+  assert.match(detailText(loop.results[2]), /i was declared on line 1, in a loop that ends on line 2/); // CS0103
+  assert.equal(cs("else {\n}").results[0].state, "malformed"); // CS8641
+  const doWhile = cs("int i = 0;\ndo {\n    i++;\n} while (i < 3);");
+  assert.equal(doWhile.results[4].state, "unsupported");
+  assert.match(plain(doWhile.results[4].quick), /ends a do … while loop/);
+  assert.match(plain(cs("int x = 3;\nif (x > 2 {\n}").results[1].quick), /^Close the condition x > 2 with \) before \{\.$/);
+});
+
+test("review C#: conditions, break and continue, return at the top level", () => {
+  assert.match(detailText(cs("string s = \"a\";\nif (s == \"a\") {\n}").results[1]), /compares two strings by their text/);
+  assert.match(detailText(cs("bool ok = true;\nif (ok) {\n}").results[1]), /ok is a bool variable, so its value is the condition/);
+  assert.doesNotMatch(detailText(cs("if (true) {\n}").results[0]), /can't say which/);
+  assert.equal(plain(cs("if (true) {\n}").results[0].quick), "The condition is the value true, so the block below always runs.");
+  const loop = cs("for (int i = 0; i < 4; i++) {\n    if (i % 2 == 0) {\n        continue;\n    }\n    break;\n}");
+  assert.equal(plain(loop.results[2].quick), "Skips the rest of this repetition of the for loop on line 1 and goes on to the next one.");
+  assert.equal(plain(loop.results[4].quick), "Leaves the for loop on line 1 straight away; the program continues after its closing }.");
+  assert.equal(cs("break;").results[0].state, "malformed"); // CS0139
+  assert.equal(cs("for (int i = 0; i < 3; i++) {\n    void H() {\n        continue;\n    }\n}").results[2].state, "malformed");
+  const ret = cs("return 5;").results[0];
+  assert.match(plain(ret.quick), /or the whole program when it is written at the top level/);
+  assert.match(detailText(ret), /becomes the program's exit code/);
+});
+
+test("review C#: definite assignment, missing return, case and missing names", () => {
+  const read = cs("int x;\nConsole.WriteLine(x);").results[1];
+  assert.equal(read.state, "malformed"); // CS0165
+  assert.match(plain(read.quick), /x has no value yet/);
+  assert.equal(cs("int x;\nint y = x + 1;").results[1].state, "malformed");
+  assert.equal(cs("class P {\n    static void Main() {\n        int x;\n        Console.WriteLine(x);\n    }\n}").results[3].state, "malformed");
+  // Anything that mentions the name in between, or a local function, stops the check.
+  for (const src of ["int x;\nif (true) {\n    x = 1;\n}\nConsole.WriteLine(x);", "int n;\nint.TryParse(\"5\", out n);\nConsole.WriteLine(n);", "int x;\nF();\nConsole.WriteLine(x);\nvoid F() {\n    x = 1;\n}"]) {
+    assert.notEqual(cs(src).results.find((r) => /WriteLine\(/.test(cs(src).source.slice(r.item.start, r.item.end)))?.state, "malformed", src);
+  }
+  // CS0161, but not for an empty body still being written, or one that throws or loops forever.
+  assert.equal(cs("static int F() {\n    int a = 1;\n}").results[0].state, "malformed");
+  for (const src of ["static int F() {\n}", "static int F() {\n    throw new Exception();\n}", "static int F() {\n    while (true) {\n    }\n}"]) {
+    assert.equal(cs(src).results[0].state, "recognized", src);
+  }
+  assert.equal(cs("console.writeline(\"Hi\");").results[0].state, "malformed"); // CS0103
+  assert.match(plain(cs("Console.writeline(\"Hi\");").results[0].quick), /write Console\.WriteLine/); // CS0117
+  assert.equal(cs("Console.WriteLine \"Hi\";").results[0].state, "malformed"); // CS1002
+  assert.match(detailText(cs("{\n    int inner = 1;\n}\nConsole.WriteLine(inner);").results[3]), /inner was declared on line 2, inside a block that ends on line 3/);
+  assert.match(detailText(cs("count++;").results[0]), /can't see a declaration of count/);
+  assert.notEqual(cs("let x = 5;").results[0].entryId, "csharp.variable-declaration");
+  assert.match(plain(cs("let x = 5;").results[0].quick), /resembles JavaScript/);
+});
+
+test("review C#: wording of values, operators and output", () => {
+  assert.equal(plain(cs("string name = \"Ana\";").results[0].quick), "Creates a text variable called name, with the starting value \"Ana\".");
+  assert.doesNotMatch(detailText(cs("int age = 45;").results[0]), /Three levels/);
+  const ops = cs("int s = 10;\ns *= 3;\ns /= 2;\ns %= 4;\nstring m = \"Hi\";\nm += \"!\";");
+  assert.deepEqual([1, 2, 3, 5].map((i) => plain(ops.results[i].quick)), ["Multiplies s by 3.", "Divides s by 2.", "Replaces s with the remainder after dividing it by 4.", "Adds the text \"!\" to the end of m."]);
+  assert.match(detailText(cs("string s = \"5\" + 1;").results[0]), /"5" \+ 1 gives "51"/);
+  assert.match(detailText(cs("Console.WriteLine(\"Hi\");").results[0]), /Run shows what the program actually prints/);
+  assert.equal(plain(cs("string s = \"abc").results[0].quick), "Still being written: this text value is missing its closing quote.");
+  assert.match(plain(cs("foreach (char c in \"hi\") {\n}").results[0].quick), /each character in "hi"/);
+});

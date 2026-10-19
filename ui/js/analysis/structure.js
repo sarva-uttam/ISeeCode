@@ -386,7 +386,7 @@ export function buildIndentStructure(tokens) {
       first.problems.push({
         kind: "unexpectedIndent",
         token: lineTokens[0],
-        message: "This line is indented, but the line before it does not start a block.",
+        message: "This line is indented, but the line before it does not start a block. Only a line ending with : (such as an if or def line) starts an indented block.",
       });
     } else if (width < top.width) {
       closeLevelsTo(width, first);

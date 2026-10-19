@@ -92,9 +92,68 @@ expression statement such as `x == 5;`. Reading an uninitialised variable
 (`int a; int b = a + 1;`) is not diagnosed: it needs flow analysis across
 branches and input (section 7).
 
-## 3. Python
+## 3. Python (`python-1.1.0`, 15 entries)
 
-(pending)
+Corpus: verification sources plus 71 review snippets (binding and
+rebinding, chained and tuple assignment, `/` and `//`, `input()` with and
+without conversion, function locals, `global`, unbound locals, parameters,
+call checks, truthiness, `and`/`or`/`not`, `if`/`elif`/`else` chains and
+orphans, one-line bodies, missing bodies, loops over ranges, lists and
+strings, `break` and `continue` outside loops, `pass`, augmented
+operators, `++`, imports and aliases, dictionaries, line continuations,
+lookalike C++/JavaScript lines, `try`, classes, lambdas,
+comprehensions, `:=`). Each claimed error was reproduced with CPython 3.14.4
+(`python3 -I`).
+
+The Python catalogue was already strong on scope: unbound locals,
+`global`, parameters, names assigned later and call-argument checks were
+correct and specific. The findings are elsewhere.
+
+| # | Sev. | Finding | Fix |
+|---|---|---|---|
+| P1 | S1 | `a = b = 0` said "gives it the result of b = 0" (in Python `b = 0` is not an expression) | "Makes a and b both refer to 0", with every name in a longer chain |
+| P2 | S1 | `else:` or `elif …:` with no `if` above was explained normally (`SyntaxError`) | Malformed; `else` after a `for` or `while` is recognised as the loop's else |
+| P3 | S1 | `break` or `continue` outside a loop "stops the loop" (`SyntaxError: 'break' outside loop`), including inside a def inside a loop | Malformed, with the function rule |
+| P4 | S1 | `count++` was "not covered", though the entry's own mistake says Python has no `++` | Malformed: syntax error, write `count += 1` |
+| P5 | S1 | `import math as m` said "use math.…" (only `m` is defined; `math.pi` is a NameError) | Names the alias |
+| P6 | S1 | `done = true` "gives it the value of true" (NameError) | Malformed: write `True`; unchanged when a variable called `true` exists |
+| P7 | S2 | `if x > 1:` followed by an unindented line was only "still being written"; Python reports IndentationError | Malformed when another line follows; still "being written" at the end of the code; also `for` |
+| P8 | S2 | `print(x)` after a function whose `x` is local, or with `x` never assigned or assigned later, had no note | A note naming the local, the later line or the missing assignment (NameError) |
+| P9 | S2 | `s **= 2` was "not covered" | Recognised |
+| P10 | S2 | A line continuation showed in the text: "the result of 1 + \ 2" | The backslash is left out |
+| P11 | S3 | `if items:` never said what makes a list true; `if` details never named the operator | Details for the operator, `and`/`or`/`not`, or Python's truth rules |
+| P12 | S3 | `r = a / b` didn't say `/` always gives a float | Detail with 7 / 2 = 3.5 and `//` |
+| P13 | S3 | `int(input())` didn't mention ValueError or EOFError (the Program-input stage made both reachable) | Both named; EOFError for plain `input()` |
+| P14 | S3 | `a, b = 1, 2` said "Assigns values to several names at once, starting with a" | Pairs each name with its value; notes the swap idiom |
+| P15 | S3 | `input()` on its own didn't say the line is lost | Detail |
+| P16 | S4 | `if x > 2: print(x)` said "the indented block below runs. (Its body is on the same line.)" | "the statement after the colon runs" |
+| P17 | S4 | "Updates s using *= with 3" for every operator but `+=` and `-=` | Plain verbs for each operator |
+| P18 | S4 | "while True stays true"; "or the loop never ends"; "(documented expectation)"; "A if line"; "Still being written: This text value…" (capital mid-sentence); "each item in "hi""; "the result of {"Ana": 12}"; `range(n)` as "each item in range(n)" | Rewritten ("each character", "a dictionary …", "each whole number from 0 up to n - 1") |
+| P19 | S4 | The global example said `count += 1` "would be an error inside bump" | "calling bump would stop with UnboundLocalError at count += 1" |
+| P20 | S4 | An unexpected indent said only "the line before it does not start a block" | Adds that only a line ending with `:` starts one (shared by every indent-structured message) |
+
+Before and after:
+
+| Code | Before | After |
+|---|---|---|
+| `a = b = 0` | "Creates a variable called a and gives it the result of b = 0." | "Makes a and b both refer to 0." |
+| `count++` | "ISeeCode's Python lessons don't cover this form yet …" | "Python has no ++ operator, so this line is a syntax error. Write count += 1 to add 1 to count." |
+| `print(x)` (x local to f) | "Prints the value of x, then starts a new line." | same, plus "The x on line 2 is local to the function f, so it doesn't exist here. Python reports an error (NameError) unless x is also assigned outside the function." |
+| `if x > 1:` + unindented line | "… Next, write the indented block that belongs to it." | "A line ending with : needs an indented block after it, but line 2 isn't indented. Python reports an error here (IndentationError: expected an indented block)." |
+
+References: Python Language Reference, "Assignment statements" (target
+lists and chained targets), "Augmented assignment statements", "The if
+statement", "The for statement" (`else` clause), "The break statement" and
+"The continue statement" (only inside a loop, not across a function
+definition), "Indentation"; Library, "Truth Value Testing", `input()`
+(EOFError), `int()` (ValueError), `range`; "Binary arithmetic operations"
+(`/` true division, `//` floor division).
+
+Regressions: `Tests/unit/python-catalogue.test.mjs`, "review Python" tests (7).
+
+Coverage left as it was: index and attribute assignment (`nums[0] = 5`,
+`p.x = 3`), classes, `try`/`except`, lambdas, comprehensions and `:=` are
+named as not taught; an expression on its own (`x == 1`) is not covered.
 
 ## 4. JavaScript
 

@@ -54,6 +54,7 @@ const OPERATORS = {
   "/=": ["Divide and assign", "Augmented assignment: divides the variable"],
   "//=": ["Floor-divide and assign", "Augmented assignment: floor-divides the variable"],
   "%=": ["Remainder and assign", "Augmented assignment: stores the remainder"],
+  "**=": ["Power and assign", "Augmented assignment: raises the variable to a power"],
   ".": ["Attribute access", "Dot: reaches something that belongs to an object or module, as in math.sqrt"],
 };
 
@@ -293,7 +294,9 @@ function labelCalls(parts, tokens, ctx) {
 }
 
 function shorten(text, max = 32) {
-  const oneLine = text.replace(/\s+/g, " ");
+  // A backslash at the end of a line joins it to the next; it isn't part of
+  // the expression.
+  const oneLine = text.replace(/\\\n/g, " ").replace(/\s+/g, " ");
   return oneLine.length > max ? null : oneLine;
 }
 
@@ -315,8 +318,23 @@ function valuePhrase(tokens, ctx) {
     return items.length ? say`a list of ${items.length} ${items.length === 1 ? "item" : "items"} ${refTokens(tokens, "literal", ctx.source)}` : say`an empty list ${code("[]", "delimiter", first.index)}`;
   }
   if (first.text === "{" && last.text === "}" && tokens.length === 2) return say`an empty dictionary ${code("{}", "delimiter", first.index)}`;
+  if (first.text === "{" && last.text === "}" && first.type === "punctuation") {
+    const shortDict = shorten(textOf(tokens, ctx.source));
+    return say`a dictionary${shortDict ? say` ${code(shortDict, "literal", first.index)}` : ""} (dictionaries aren't taught in ISeeCode yet)`;
+  }
   const short = shorten(textOf(tokens, ctx.source));
   return short ? say`the result of ${code(short, null, tokens[0].index)}` : say`the result of the expression on the right`;
+}
+
+function depthZeroTokens(tokens) {
+  let depth = 0;
+  const top = [];
+  for (const t of tokens) {
+    if (t.type === "punctuation" && "([{".includes(t.text)) depth += 1;
+    else if (t.type === "punctuation" && ")]}".includes(t.text)) depth -= 1;
+    else if (depth === 0) top.push(t);
+  }
+  return top;
 }
 
 function withoutSemicolon(sig) {
@@ -356,6 +374,59 @@ function blockDetail(item, ctx) {
       : say`Its block is the indented lines ${lines.from} to ${lines.to}.`;
   }
   return say`It still needs an indented block on the next line.`;
+}
+
+// A header with no indented block: still being typed at the end of the code,
+// but an IndentationError when another line follows.
+function bodyMissing(item, ctx) {
+  if (!item.problems.some((p) => p.kind === "missingBody")) return null;
+  const next = ctx.items.slice(ctx.items.indexOf(item) + 1).find((other) => other.kind !== "comment");
+  return next ? { next } : { atEnd: true };
+}
+
+function bodyMissingResult(item, ctx, parts, quickText, wholeText, missing) {
+  if (missing.atEnd) return { state: "incomplete", parts, quick: say`${quickText} Next, write the indented block that belongs to it.`, whole: wholeText, details: [blockDetail(item, ctx)], missing: "body" };
+  return {
+    state: "malformed",
+    parts,
+    quick: say`A line ending with ${code(":", "delimiter")} needs an indented block after it, but line ${missing.next.startLine} isn't indented. Python reports an error here (IndentationError: expected an indented block).`,
+    whole: wholeText,
+    details: [say`Indent the lines that belong to it (usually 4 spaces), or write ${code("pass", "keyword")} as a placeholder.`],
+  };
+}
+
+// The previous line at the same indentation (skipping deeper lines and
+// comments), or null when the block ends first.
+function previousSibling(item, ctx) {
+  for (let i = ctx.items.indexOf(item) - 1; i >= 0; i -= 1) {
+    const other = ctx.items[i];
+    if (other.kind === "comment" || other.depth > item.depth) continue;
+    return other.depth === item.depth ? other : null;
+  }
+  return null;
+}
+
+// "An if", "A while"
+function articled(word) {
+  return /^[aeiou]/i.test(word) ? "An" : "A";
+}
+
+// What makes this condition true or false: the operator actually used, or
+// Python's truth rules for a plain value.
+const PY_COMPARISONS = new Set(["==", "!=", "<", ">", "<=", ">="]);
+function conditionDetails(condition, ctx) {
+  const top = depthZeroTokens(condition);
+  const details = [];
+  const comparison = top.find((t) => t.type === "operator" && PY_COMPARISONS.has(t.text));
+  if (comparison) details.push(say`${code(comparison.text, "operator", comparison.index)} compares two values and gives ${code("True", "literal")} or ${code("False", "literal")}.`);
+  const words = top.filter((t) => t.type === "keyword" && ["and", "or", "not"].includes(t.text)).map((t) => t.text);
+  if (words.includes("and")) details.push(say`${code("and", "keyword")} is true only when both sides are true.`);
+  if (words.includes("or")) details.push(say`${code("or", "keyword")} is true when at least one side is true.`);
+  if (words.includes("not")) details.push(say`${code("not", "keyword")} turns true into false and false into true.`);
+  if (!comparison && !words.length && !(condition.length === 1 && ["True", "False"].includes(condition[0].text))) {
+    details.push(say`Python treats the value as true or false: ${code("0", "literal")}, empty text ${code('""', "literal")}, an empty list ${code("[]", "delimiter")} and ${code("None", "literal")} count as false, and most other values count as true.`);
+  }
+  return details;
 }
 
 // ---------------------------------------------------------------------------
@@ -406,7 +477,13 @@ const importStatement = {
           ? say`Loads the ${ref(moduleName, "identifier")} module, which provides ${purpose}.`
           : say`Loads the module ${ref(moduleName, "identifier")} so its contents can be used as ${code(`${moduleName.text}.something`, "identifier")}.`,
         whole: say`An ${term("import statement")}.`,
-        details: [say`After this line, use the module's names with a dot, for example ${code(`${moduleName.text}.`, "identifier")}…`],
+        details: (() => {
+          const asAt = names.findIndex((t) => t.text === "as");
+          const alias = asAt >= 0 ? names[asAt + 1] : null;
+          return alias && alias.type === "identifier"
+            ? [say`${code("as", "keyword")} gives the module the shorter name ${ref(alias, "identifier")}: after this line write ${code(`${alias.text}.`, "identifier")}…, not ${code(`${moduleName.text}.`, "identifier")}…, because only ${ref(alias, "identifier")} is defined.`]
+            : [say`After this line, use the module's names with a dot, for example ${code(`${moduleName.text}.`, "identifier")}…`];
+        })(),
       };
     }
     if (c.is("from")) {
@@ -458,7 +535,7 @@ const assignment = {
   kinds: ["statement"],
   coverage: {
     supported: ["age = 45", "name = \"Ana\"", "name = input(\"Name? \")", "age = int(input())", "total = price * 2"],
-    limitations: ["Multiple targets (a, b = 1, 2) and type annotations are only briefly explained."],
+    limitations: ["Unpacking into several names and type annotations are explained briefly."],
   },
   match(item, ctx) {
     const { tokens, semi } = withoutSemicolon(ctx.sig(item));
@@ -472,9 +549,12 @@ const assignment = {
       annotation = { colon, typeTok };
     }
     let multi = false;
+    const targets = [name];
     while (c.is(",")) {
       c.next();
-      if (!c.acceptType("identifier")) return null;
+      const another = c.acceptType("identifier");
+      if (!another) return null;
+      targets.push(another);
       multi = true;
     }
     if (!c.is("=")) return null;
@@ -498,10 +578,48 @@ const assignment = {
       return { state: "incomplete", parts, quick: say`Still being written: put a value after ${code("=", "operator")} for ${ref(name, "identifier")} to refer to.`, whole: say`An unfinished assignment.`, details: [], missing: "value" };
     }
     if (unclosed(item)) {
-      return { state: "incomplete", parts, quick: say`Still being written: ${unclosed(item).message}`, whole: say`An unfinished assignment.`, details: [] };
+      const message = unclosed(item).message;
+      return { state: "incomplete", parts, quick: say`Still being written: ${message.charAt(0).toLowerCase()}${message.slice(1)}`, whole: say`An unfinished assignment.`, details: [] };
     }
     if (multi) {
-      return { state: "recognized", parts, quick: say`Assigns values to several names at once, starting with ${ref(name, "identifier")}.`, whole: say`A multiple assignment.`, details: [], coverageNote: true };
+      const values = splitTopLevel(value);
+      if (values.length === targets.length) {
+        return {
+          state: "recognized",
+          parts,
+          quick: say`Assigns several names at once: ${list(targets.map((t, i) => say`${ref(t, "identifier")} refers to ${valuePhrase(values[i], ctx)}`))}.`,
+          whole: say`A multiple assignment (${term("unpacking")}): the values on the right are matched to the names on the left by position.`,
+          details: [say`The whole right side is worked out first, so ${code("a, b = b, a", "identifier")} swaps two values.`],
+          coverageNote: true,
+        };
+      }
+      return { state: "recognized", parts, quick: say`Assigns several names at once (${list(targets.map((t) => ref(t, "identifier")))}) from the value on the right, which must hold exactly ${targets.length} items.`, whole: say`A multiple assignment (${term("unpacking")}).`, details: [], coverageNote: true };
+    }
+    // Chained assignment: a = b = 0 binds every name to the same value.
+    const lastEq = value.map((t) => (t.type === "operator" ? t.text : "")).lastIndexOf("=");
+    if (lastEq > 0 && value.slice(0, lastEq).every((u) => u.type === "identifier" || (u.type === "operator" && u.text === "="))) {
+      const chained = [name, ...value.slice(0, lastEq).filter((t) => t.type === "identifier")];
+      const final = value.slice(lastEq + 1);
+      if (chained.length >= 2 && final.length) {
+        return {
+          state: "recognized",
+          parts,
+          quick: say`Makes ${list(chained.map((t) => ref(t, "identifier")))} ${chained.length === 2 ? "both" : "all"} refer to ${valuePhrase(final, ctx)}.`,
+          whole: say`A ${term("chained assignment")}: every name on the left of an ${code("=", "operator")} is bound to the value at the end.`,
+          details: [say`In Python ${code(`${chained[chained.length - 1].text} = ${shorten(textOf(final, ctx.source), 16) || "…"}`, "identifier")} isn't an expression with a value; the whole line is one statement that binds each name to the same value, from left to right.`],
+        };
+      }
+    }
+    // true, false, none, null: almost always a mistyped True, False or None.
+    const lowercase = { true: "True", false: "False", none: "None", null: "None" };
+    if (value.length === 1 && value[0].type === "identifier" && lowercase[value[0].text] && resolveName(ctx, value[0].text, item, value[0].start).status === "unknown") {
+      return {
+        state: "malformed",
+        parts,
+        quick: say`In Python, ${ref(value[0], "identifier")} would be a variable name, and no variable with that name is assigned here. The value is written ${code(lowercase[value[0].text], "literal")}, with a capital ${lowercase[value[0].text][0]}. As written, Python reports an error (NameError).`,
+        whole: say`An assignment whose value is an undefined name.`,
+        details: [],
+      };
     }
 
     // Reading this same name on the right before it has a value in this
@@ -548,8 +666,11 @@ const assignment = {
     }
     if (inputShape) {
       details.push(say`${code("input()", "identifier")} returns the typed line as text (a str), without the final newline.${inputShape.conversion ? "" : say` To do arithmetic with it, convert it first, for example ${code("int(input())", "identifier")}.`}`);
+      if (inputShape.conversion) details.push(say`If the line isn't a valid ${inputShape.conversion === "int" ? "whole number" : "number"} (for example ${code('"twelve"', "literal")}), ${code(`${inputShape.conversion}()`, "identifier")} raises ${code("ValueError", "type")}. If there is no line left to read at all, ${code("input()", "identifier")} raises ${code("EOFError", "type")}.`);
+      else details.push(say`If there is no line left to read, ${code("input()", "identifier")} raises ${code("EOFError", "type")}.`);
       details.push(say`Explain reads the code without running it, so nothing is read here. To try it with Run, type the line into Program input first: Run gives the program that text as its input, and there is no typing while it runs.`);
     }
+    if (depthZeroTokens(value).some((t) => t.type === "operator" && t.text === "/")) details.push(say`In Python ${code("/", "operator")} always gives a decimal (a float), even for whole numbers: ${code("7 / 2", "literal")} is ${code("3.5", "literal")}. Use ${code("//", "operator")} to divide and drop the fraction.`);
     details.push(say`${code("=", "operator")} assigns. To compare two values, use ${code("==", "operator")}.`);
     if (semi) details.push(say`The ${code(";", "delimiter")} at the end is allowed but unusual in Python; a new line already ends the statement.`);
 
@@ -589,12 +710,23 @@ const augmented = {
   conceptId: "variables.assignment",
   title: "Augmented assignment",
   kinds: ["statement"],
-  coverage: { supported: ["score += 1", "total -= cost", "x *= 2"], limitations: [] },
+  coverage: { supported: ["score += 1", "total -= cost", "x *= 2", "x **= 2"], limitations: [] },
   match(item, ctx) {
     const { tokens, semi } = withoutSemicolon(ctx.sig(item));
     const c = new Cursor(tokens);
     const name = c.acceptType("identifier");
     const op = c.peek();
+    // count++ or count--: C-style, not Python.
+    const rest = tokens.slice(1).map((t) => t.text).join("");
+    if (name && (rest === "++" || rest === "--")) {
+      return {
+        state: "malformed",
+        parts: [part(name, { role: "identifier", label: "Name", term: `The variable ${name.text}` })],
+        quick: say`Python has no ${code(rest, "operator")} operator, so this line is a syntax error. Write ${code(`${name.text} ${rest[0]}= 1`, "identifier")} to ${rest === "++" ? "add 1 to" : "subtract 1 from"} ${ref(name, "identifier")}.`,
+        whole: say`A C-style ${rest === "++" ? "increment" : "decrement"}, which Python doesn't have.`,
+        details: [],
+      };
+    }
     if (!name || !op || op.type !== "operator" || !OPERATORS[op.text] || !op.text.endsWith("=") || ["==", "!=", "<=", ">=", "="].includes(op.text)) return null;
     c.next();
     const value = c.rest();
@@ -628,7 +760,17 @@ const augmented = {
       };
     }
     const v = valuePhrase(value, ctx);
-    const quick = op.text === "+=" ? say`Adds ${v} to ${ref(name, "identifier")}.` : op.text === "-=" ? say`Subtracts ${v} from ${ref(name, "identifier")}.` : say`Updates ${ref(name, "identifier")} using ${code(op.text, "operator")} with ${v}.`;
+    const target = ref(name, "identifier");
+    const verbs = {
+      "+=": say`Adds ${v} to ${target}.`,
+      "-=": say`Subtracts ${v} from ${target}.`,
+      "*=": say`Multiplies ${target} by ${v}.`,
+      "/=": say`Divides ${target} by ${v}; the result is a decimal (a float).`,
+      "//=": say`Divides ${target} by ${v} and drops the fraction (floor division).`,
+      "%=": say`Replaces ${target} with the remainder after dividing it by ${v}.`,
+      "**=": say`Raises ${target} to the power ${v}.`,
+    };
+    const quick = verbs[op.text] || say`Updates ${target} using ${code(op.text, "operator")} with ${v}.`;
     return {
       state: "recognized",
       parts,
@@ -643,6 +785,19 @@ const augmented = {
   lessonRefs: ["assignment"],
   verification: [{ source: "score = 0\nscore += 5", item: 1, expect: { state: "recognized", quick: "Adds 5 to score." } }],
 };
+
+// A name read here that has no value at this point: assigned only inside a
+// function (a local name elsewhere), assigned later, or not assigned at all.
+function nameNotAvailable(token, item, ctx) {
+  const r = resolveName(ctx, token.text, item, token.start);
+  if (r.status === "later") return [say`${ref(token, "identifier")} is first assigned later, on line ${r.binding.line}. When this line runs, it has no value yet, so Python reports an error (NameError).`];
+  if (r.status !== "unknown") return [];
+  const m = scopeModel(ctx);
+  const elsewhere = m.bindings.find((b) => b.name === token.text && b.scope !== "module" && b.kind !== "parameter");
+  const fn = elsewhere ? m.functions.get(elsewhere.scope) : null;
+  if (elsewhere && fn && m.scopeOf(item) === "module") return [say`The ${ref(token, "identifier")} on line ${elsewhere.line} is local to the function ${code(fn.name, "identifier")}, so it doesn't exist here. Python reports an error (NameError) unless ${ref(token, "identifier")} is also assigned outside the function.`];
+  return [say`ISeeCode can't see ${ref(token, "identifier")} being assigned before this line. If it has no value when this runs, Python reports an error (NameError).`];
+}
 
 function argumentPhrases(args, ctx) {
   return args.map((group) => {
@@ -719,6 +874,7 @@ const printCall = {
       whole: say`A ${term("function call")} statement: ${code("print", "identifier")} is a built-in function, not a keyword.`,
       details: [
         say`Each ${term("argument")} is converted to text. Several arguments are printed with a space between them.`,
+        ...positional.flatMap((g) => (g.length === 1 && g[0].type === "identifier" ? nameNotAvailable(g[0], item, ctx) : [])),
         say`Explain reads this line without running it, so it doesn't show the printed values; Run shows what the program actually prints.`,
       ],
     };
@@ -727,7 +883,7 @@ const printCall = {
     say`${code("print", "identifier")} is a built-in ${term("function")}. The values inside the parentheses are its ${term("arguments")}.`,
     say`Text in quotes is printed without the quotes. A name prints the value it refers to.`,
   ],
-  example: { code: "age = 45\nprint(\"Age:\", age)", note: "When run, prints Age: 45 (documented expectation)." },
+  example: { code: "age = 45\nprint(\"Age:\", age)", note: "When the program runs, this prints Age: 45." },
   commonMistakes: [
     { mistake: say`${code('print "Hi"', "identifier")} without parentheses.`, hint: say`That is Python 2 syntax. Write ${code('print("Hi")', "identifier")}.` },
     { mistake: say`Putting a name in quotes: ${code('print("age")', "identifier")}.`, hint: say`That prints the word age, not its value.` },
@@ -783,7 +939,7 @@ function conditionalEntry({ id, keyword, title, conceptId, needsCondition, quick
           state: "malformed",
           parts,
           quick: say`In Python, ${code("=", "operator")} can't be used in a condition: this line is a syntax error. To compare, write ${code("==", "operator")}.`,
-          whole: say`A ${code(keyword, "keyword")} line whose condition contains ${code("=", "operator")}.`,
+          whole: say`${articled(keyword)} ${code(keyword, "keyword")} line whose condition contains ${code("=", "operator")}.`,
           details: [say`${code("=", "operator")} assigns and ${code("==", "operator")} compares. Python doesn't allow a plain assignment where a condition is expected.`],
         };
       }
@@ -792,21 +948,48 @@ function conditionalEntry({ id, keyword, title, conceptId, needsCondition, quick
           state: "unsupported",
           parts,
           quick: say`This condition uses ${code(":=", "operator")} (an assignment expression), which ISeeCode doesn't teach yet. That doesn't mean the code is wrong.`,
-          whole: say`A ${code(keyword, "keyword")} line with an assignment expression.`,
+          whole: say`${articled(keyword)} ${code(keyword, "keyword")} line with an assignment expression.`,
           details: [],
         };
       }
       if (!colon) {
         return { state: "incomplete", parts, quick: say`End the ${code(keyword, "keyword")} line with a colon ${code(":", "delimiter")}; then indent the lines that belong to it.`, whole: say`A block header needs a colon.`, details: [], missing: "colon" };
       }
+      // else and elif belong to the if (or, for else, a loop) just above them
+      // at the same indentation.
+      if (keyword === "else" || keyword === "elif") {
+        const sibling = previousSibling(item, ctx);
+        const head = sibling ? ctx.sig(sibling)[0]?.text : null;
+        const allowed = keyword === "elif" ? ["if", "elif"] : ["if", "elif", "for", "while", "try", "except"];
+        if (!allowed.includes(head)) {
+          return {
+            state: "malformed",
+            parts,
+            quick: say`This ${code(keyword, "keyword")} has no ${code("if", "keyword")} above it at the same indentation, so Python reports a syntax error. Line it up under the ${code("if", "keyword")} it belongs to.`,
+            whole: whole(),
+            details: [],
+          };
+        }
+        if (keyword === "else" && (head === "for" || head === "while")) {
+          return {
+            state: "recognized",
+            parts,
+            quick: say`Runs the indented block below once the ${code(head, "keyword")} loop above finishes normally, that is, without stopping at a ${code("break", "keyword")}.`,
+            whole: say`An ${term("else")} attached to a loop (not an if).`,
+            details: [blockDetail(item, ctx)],
+            coverageNote: true,
+            block: { title },
+          };
+        }
+        if (keyword === "else" && (head === "try" || head === "except")) return null;
+      }
+      const conditionNotes = needsCondition ? conditionDetails(condition, ctx) : [];
       if (inlineBody.length) {
-        return { state: "recognized", parts, quick: say`${quick(condition, ctx)} (Its body is on the same line.)`, whole: whole(), details: [], coverageNote: true };
+        return { state: "recognized", parts, quick: quick(condition, ctx, "the statement after the colon"), whole: whole(), details: conditionNotes, coverageNote: true };
       }
-      const missingBody = item.problems.find((p) => p.kind === "missingBody");
-      if (missingBody) {
-        return { state: "incomplete", parts, quick: say`${quick(condition, ctx)} Next, write the indented block that belongs to it.`, whole: whole(), details: [blockDetail(item, ctx)], missing: "body" };
-      }
-      return { state: "recognized", parts, quick: quick(condition, ctx), whole: whole(), details: [blockDetail(item, ctx)], block: { title } };
+      const missing = bodyMissing(item, ctx);
+      if (missing) return bodyMissingResult(item, ctx, parts, quick(condition, ctx), whole(), missing);
+      return { state: "recognized", parts, quick: quick(condition, ctx), whole: whole(), details: [...conditionNotes, blockDetail(item, ctx)], block: { title } };
     },
     theory,
     example,
@@ -833,7 +1016,7 @@ const ifStatement = conditionalEntry({
   title: "if statement",
   conceptId: "conditions",
   needsCondition: true,
-  quick: (cond, ctx) => say`Checks whether ${condSummary(cond, ctx)} is true. If it is, the indented block below runs.`,
+  quick: (cond, ctx, what = "the indented block below") => say`Checks whether ${condSummary(cond, ctx)} is true. If it is, ${what} runs.`,
   whole: () => say`An ${term("if statement")}: a condition, a colon, then an indented ${term("block")}.`,
   theory: [say`Python uses ${term("indentation")} to show which lines belong to the if. There are no braces.`],
   example: { code: "if age >= 18:\n    print(\"Adult\")", note: "The print line belongs to the if because it is indented." },
@@ -852,7 +1035,7 @@ const elifStatement = conditionalEntry({
   title: "elif",
   conceptId: "conditions",
   needsCondition: true,
-  quick: (cond, ctx) => say`If the earlier conditions were false, checks ${condSummary(cond, ctx)}; when it is true, the indented block below runs.`,
+  quick: (cond, ctx, what = "the indented block below") => say`If the earlier conditions were false, checks ${condSummary(cond, ctx)}; when it is true, ${what} runs.`,
   whole: () => say`An ${term("elif")} (“else if”) branch.`,
   theory: [say`${code("elif", "keyword")} continues an if chain. Only the first branch whose condition is true runs.`],
   example: { code: "if score >= 90:\n    grade = \"A\"\nelif score >= 50:\n    grade = \"Pass\"", note: "elif is checked only if score >= 90 was false." },
@@ -867,7 +1050,7 @@ const elseStatement = conditionalEntry({
   title: "else",
   conceptId: "conditions",
   needsCondition: false,
-  quick: () => say`Runs the indented block below when the conditions before it were false.`,
+  quick: (cond, ctx, what = "the indented block below") => say`Runs ${what} when the conditions before it were false.`,
   whole: () => say`An ${term("else")} branch: the fallback for the if chain above.`,
   theory: [say`${code("else", "keyword")} has no condition and must line up with its ${code("if", "keyword")}.`],
   example: { code: "if age >= 18:\n    print(\"Adult\")\nelse:\n    print(\"Minor\")", note: "Exactly one message is printed." },
@@ -882,11 +1065,14 @@ const whileLoop = conditionalEntry({
   title: "while loop",
   conceptId: "loops",
   needsCondition: true,
-  quick: (cond, ctx) => say`Repeats the indented block below while ${condSummary(cond, ctx)} stays true.`,
+  quick: (cond, ctx, what = "the indented block below") =>
+    cond.length === 1 && cond[0].text === "True"
+      ? say`Repeats ${what} again and again: the condition ${code("True", "literal", cond[0].index)} never becomes false, so only something inside the loop (such as ${code("break", "keyword")} or ${code("return", "keyword")}) can end it.`
+      : say`Repeats ${what} while ${condSummary(cond, ctx)} stays true.`,
   whole: () => say`A ${term("while loop")}: the condition is checked before every repetition.`,
-  theory: [say`Something in the block should eventually make the condition false, or the loop never ends.`],
+  theory: [say`Something in the block should eventually make the condition false; otherwise the loop keeps repeating until something else, such as ${code("break", "keyword")}, ends it.`],
   example: { code: "count = 0\nwhile count < 3:\n    count += 1", note: "The block runs three times." },
-  mistakes: [{ mistake: say`Forgetting to update the variable in the condition.`, hint: say`Without ${code("count += 1", "identifier")} the loop runs forever.` }],
+  mistakes: [{ mistake: say`Forgetting to update the variable in the condition.`, hint: say`Without ${code("count += 1", "identifier")} the condition stays true, so the loop keeps repeating (an infinite loop).` }],
   lessonRefs: ["loops"],
   verification: [{ source: "count = 0\nwhile count < 3:\n    count += 1", item: 1, expect: { state: "recognized", quick: "Repeats the indented block below while count < 3 stays true." } }],
 });
@@ -952,14 +1138,19 @@ const forLoop = {
           3: say`${code("range(start, stop, step)", "identifier")} counts from start in steps of step, stopping before it reaches stop.`,
         }[rangeArgs.length] || null
       : null;
-    const missingBody = item.problems.find((p) => p.kind === "missingBody");
+    const missing = bodyMissing(item, ctx);
+    const oneArg = rangeArgs && rangeArgs.length === 1 && !over ? rangeArgs[0] : null;
+    const each = iterable.length === 1 && iterable[0].type === "string" ? "character" : "item";
     const quick = over
       ? say`Repeats the indented block below for ${over}, storing it in ${ref(target, "identifier")}.`
-      : say`Repeats the indented block below for each item in ${refTokens(iterable, "identifier", ctx.source)}, storing it in ${ref(target, "identifier")}.`;
+      : oneArg
+        ? say`Repeats the indented block below for each whole number from 0 up to ${code(`${shorten(textOf(oneArg, ctx.source), 20) || "stop"} - 1`, null, oneArg[0].index)} (from ${refTokens(iterable, "identifier", ctx.source)}), storing it in ${ref(target, "identifier")}.`
+        : say`Repeats the indented block below for each ${each} in ${refTokens(iterable, "identifier", ctx.source)}, storing it in ${ref(target, "identifier")}.`;
+    if (missing) return { ...bodyMissingResult(item, ctx, parts, quick, say`A ${term("for loop")}.`, missing), block: { title: "for loop" } };
     return {
-      state: missingBody ? "incomplete" : "recognized",
+      state: "recognized",
       parts,
-      quick: missingBody ? say`${quick} Next, write the indented block.` : quick,
+      quick,
       whole: say`A ${term("for loop")}: on each ${term("iteration")}, ${ref(target, "identifier")} refers to the next item.`,
       details: [rangeDetail, blockDetail(item, ctx)].filter(Boolean),
       block: { title: "for loop" },
@@ -969,7 +1160,7 @@ const forLoop = {
     say`A Python ${code("for", "keyword")} loop goes through the items of a collection one by one.`,
     say`${code("range(1, 4)", "identifier")} gives 1, 2 and 3: the stop value is not included.`,
   ],
-  example: { code: "for i in range(3):\n    print(i)", note: "Prints 0, 1 and 2 (documented expectation)." },
+  example: { code: "for i in range(3):\n    print(i)", note: "When the program runs, this prints 0, 1 and 2 on separate lines." },
   commonMistakes: [{ mistake: say`Expecting ${code("range(3)", "identifier")} to include 3.`, hint: say`range stops before its stop value.` }],
   lessonRefs: ["loops"],
   verification: [
@@ -1145,6 +1336,7 @@ const callStatement = {
       if (!check.certain) details.push(say`This def uses forms ISeeCode doesn't check (such as *args, annotations or a decorator), so the arguments aren't checked against it.`);
     } else if (BUILTINS[callee.text] && !isMethod) {
       details.push(say`${code(callee.text, "identifier")}: ${BUILTINS[callee.text]}.`);
+      if (callee.text === "input") details.push(say`The line it reads isn't stored anywhere, so it is lost. To keep it, assign it: ${code("name = input()", "identifier")}.`);
     } else if (isMethod) {
       details.push(say`A ${term("method")} is a function that belongs to an object.`);
     } else {
@@ -1191,15 +1383,28 @@ const simpleKeyword = {
       break: say`Stops the loop immediately and continues after it.`,
       continue: say`Skips the rest of this repetition and goes to the next one.`,
     }[kw.text];
+    const kwParts = [part(kw, { role: "keyword", label: "Keyword", term: `Keyword ${kw.text}` }), semi && semicolonPart(semi)];
+    if (kw.text !== "pass" && !scopeModel(ctx).loopsOf(item).length) {
+      return {
+        state: "malformed",
+        parts: kwParts,
+        quick: say`${code(kw.text, "keyword")} can only be used inside a ${code("for", "keyword")} or ${code("while", "keyword")} loop. Here it isn't inside one, so Python reports a syntax error.`,
+        whole: say`${code(kw.text, "keyword")} outside a loop.`,
+        details: scopeModel(ctx).scopeOf(item) === "module" ? [] : [say`A loop around the function's ${code("def", "keyword")} doesn't count: the ${code(kw.text, "keyword")} must be inside a loop in the same function.`],
+      };
+    }
     return {
       state: "recognized",
-      parts: [part(kw, { role: "keyword", label: "Keyword", term: `Keyword ${kw.text}` }), semi && semicolonPart(semi)],
+      parts: kwParts,
       quick: meaning,
       whole: say`A simple statement made of one keyword.`,
       details: [],
     };
   },
-  theory: [say`${code("break", "keyword")} and ${code("continue", "keyword")} only make sense inside a loop.`],
+  theory: [
+    say`${code("break", "keyword")} and ${code("continue", "keyword")} only work inside a loop.`,
+    say`${code("pass", "keyword")} does nothing: it fills a place where Python needs a statement, such as the body of a function you haven't written yet.`,
+  ],
   example: { code: "for i in range(10):\n    if i == 3:\n        break", note: "The loop stops when i is 3." },
   commonMistakes: [],
   lessonRefs: ["loops"],
@@ -1257,7 +1462,7 @@ const globalStatement = {
     };
   },
   theory: [say`Assigning to a name inside a function normally creates a local name. ${code("global", "keyword")} lets the function change a module-level variable instead.`],
-  example: { code: "count = 0\n\ndef bump():\n    global count\n    count += 1", note: "Without global count, count += 1 would be an error inside bump." },
+  example: { code: "count = 0\n\ndef bump():\n    global count\n    count += 1", note: "Without global count, calling bump would stop with UnboundLocalError at count += 1." },
   commonMistakes: [{ mistake: say`Using ${code("global", "keyword")} after the name has been used in the function.`, hint: say`Put it at the start of the function body.` }],
   lessonRefs: ["functions"],
   verification: [{ source: "count = 0\ndef bump():\n    global count\n    count += 1", item: 2, expect: { state: "recognized", quick: "In this function, count means the module-level (global) variable, so assigning it here changes the global value." } }],

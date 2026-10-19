@@ -201,7 +201,7 @@ test("unfinished code says what is missing", () => {
   const pre = "def greet(name):\n    return name\n";
   for (const [src, quick] of [
     ["greet(", "Still being written: close the call with )."],
-    ["x = greet(", "Still being written: This ( has no matching )."],
+    ["x = greet(", "Still being written: this ( has no matching )."],
     ["if x", "End the if line with a colon :; then indent the lines that belong to it."],
     ["def f(", "A function definition reads def name(parameters):. Keep going."],
   ]) {
@@ -235,4 +235,77 @@ test("print's sep changes the separator; return and nonlocal outside their place
   assert.equal(py("nonlocal z").results[0].state, "malformed");
   assert.equal(py("def o():\n    z = 1\n    def i():\n        nonlocal z").results[3].state, "recognized");
   assert.match(plain(py("global z").results[0].quick), /At module level, global changes nothing/);
+});
+
+// --- CATALOGUE-ENGINEERING-AND-EDITORIAL-REVIEW: Python findings ---------------
+// Checked on generated explanations; each error was confirmed with CPython 3.14.
+
+const pyResult = (source, index) => { const a = py(source); return a.results[index ?? a.results.length - 1]; };
+const pyText = (r) => [r.quick, r.whole, ...(r.details || [])].map((x) => plain(x)).join(" ");
+
+test("review Python: chained and multiple assignment are explained as Python binds them", () => {
+  assert.equal(plain(pyResult("a = b = 0").quick), "Makes a and b both refer to 0.");
+  assert.equal(plain(pyResult("a = b = c = 1").quick), "Makes a, b and c all refer to 1.");
+  assert.doesNotMatch(pyText(pyResult("a = b = 0")), /result of b = 0/);
+  assert.equal(plain(pyResult("a, b = 1, 2").quick), "Assigns several names at once: a refers to 1 and b refers to 2.");
+});
+
+test("review Python: else, elif, break and continue need their if or loop", () => {
+  assert.equal(pyResult("else:\n    print(1)", 0).state, "malformed");
+  assert.equal(pyResult("elif x > 1:\n    print(1)", 0).state, "malformed");
+  assert.equal(pyResult("x = 1\nif x:\n    pass\nelse:\n    pass", 3).state, "recognized");
+  const loopElse = pyResult("for i in range(2):\n    pass\nelse:\n    print(1)", 2);
+  assert.equal(loopElse.state, "recognized");
+  assert.match(plain(loopElse.quick), /once the for loop above finishes normally, that is, without stopping at a break/);
+  assert.equal(pyResult("break").state, "malformed");
+  assert.equal(pyResult("for i in range(3):\n    def f():\n        break").state, "malformed");
+  assert.equal(pyResult("for i in range(3):\n    break").state, "recognized");
+  assert.equal(pyResult("while True:\n    continue").state, "recognized");
+});
+
+test("review Python: a header followed by an unindented line is an IndentationError; at the end it is still being typed", () => {
+  const r = pyResult("x = 1\nif x > 1:\nprint(x)", 1);
+  assert.equal(r.state, "malformed");
+  assert.match(plain(r.quick), /line 3 isn't indented\. Python reports an error here \(IndentationError: expected an indented block\)/);
+  assert.equal(pyResult("x = 1\nif x > 1:").state, "incomplete");
+  assert.equal(pyResult("for i in range(3):\nprint(i)", 0).state, "malformed");
+});
+
+test("review Python: conditions describe their operator or Python's truth rules", () => {
+  assert.match(pyText(pyResult("items = []\nif items:\n    pass", 1)), /an empty list \[\] and None count as false/);
+  const both = pyText(pyResult("a = 1\nb = 1\nif a > 0 and b > 0:\n    pass", 2));
+  assert.match(both, /> compares two values and gives True or False/);
+  assert.match(both, /and is true only when both sides are true/);
+  assert.match(pyText(pyResult("done = False\nif not done:\n    pass", 1)), /not turns true into false/);
+  assert.equal(plain(pyResult("x = 3\nif x > 2: print(x)", 1).quick), "Checks whether x > 2 is true. If it is, the statement after the colon runs.");
+  assert.match(plain(pyResult("while True:\n    break", 0).quick), /the condition True never becomes false/);
+});
+
+test("review Python: names that don't exist at that point are noted where they are printed", () => {
+  assert.match(pyText(pyResult("def f():\n    x = 1\n    return x\n\nprint(x)")), /The x on line 2 is local to the function f, so it doesn't exist here\. Python reports an error \(NameError\)/);
+  assert.match(pyText(pyResult("print(score)")), /can't see score being assigned before this line/);
+  assert.match(pyText(pyResult("print(n)\nn = 1", 0)), /n is first assigned later, on line 2/);
+  assert.doesNotMatch(pyText(pyResult("n = 1\nprint(n)")), /NameError/);
+});
+
+test("review Python: C-style ++, lowercase true and import aliases are corrected", () => {
+  const inc = pyResult("count = 0\ncount++");
+  assert.equal(inc.state, "malformed");
+  assert.match(plain(inc.quick), /Python has no \+\+ operator, so this line is a syntax error\. Write count \+= 1/);
+  const lower = pyResult("done = true");
+  assert.equal(lower.state, "malformed");
+  assert.match(plain(lower.quick), /The value is written True, with a capital T/);
+  assert.equal(pyResult("true = 1\ndone = true").state, "recognized");
+  assert.match(pyText(pyResult("import math as m")), /after this line write m\.…, not math\.…, because only m is defined/);
+});
+
+test("review Python: division, input errors, augmented verbs and ranges are taught accurately", () => {
+  assert.match(pyText(pyResult("r = 7 / 2")), /\/ always gives a decimal \(a float\), even for whole numbers: 7 \/ 2 is 3\.5/);
+  assert.match(pyText(pyResult('age = int(input("Age? "))')), /int\(\) raises ValueError\. If there is no line left to read at all, input\(\) raises EOFError/);
+  assert.match(pyText(pyResult("input()")), /The line it reads isn't stored anywhere, so it is lost/);
+  const verbs = py("s = 10\ns *= 3\ns /= 2\ns //= 2\ns %= 3\ns **= 2").results.slice(1).map((r) => plain(r.quick));
+  assert.deepEqual(verbs, ["Multiplies s by 3.", "Divides s by 2; the result is a decimal (a float).", "Divides s by 2 and drops the fraction (floor division).", "Replaces s with the remainder after dividing it by 3.", "Raises s to the power 2."]);
+  assert.match(plain(pyResult("for i in range(n):\n    pass", 0).quick), /each whole number from 0 up to n - 1/);
+  assert.match(plain(pyResult('for ch in "hi":\n    pass', 0).quick), /each character in "hi"/);
+  assert.equal(plain(pyResult("total = 1 + \\\n    2").quick), "Creates a variable called total and gives it the result of 1 + 2.");
 });

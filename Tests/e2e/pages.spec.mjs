@@ -1,7 +1,7 @@
 // Checkpoint 2C: About, Privacy and Terms — navigation, URLs, editor state,
 // readability, and the factual claims the Privacy page makes.
 import { test, expect } from "@playwright/test";
-import { freshPage, typeCode, selectLanguage } from "./helpers.mjs";
+import { freshPage, typeCode, selectLanguage, setCaret } from "./helpers.mjs";
 
 function trackErrors(page) {
   const errors = [];
@@ -114,6 +114,38 @@ test.describe("about and policy pages", () => {
     await page.locator('[data-view="terms"]').getByRole("button", { name: "Back to editor" }).click();
     await expect(page.locator("#codeInput")).toHaveValue("price = 7\ntotal = price * 2");
     await expect(page.locator("#currentLanguage")).toHaveText("Python");
+  });
+
+  // DESKTOP-FIREFOX-PARITY: the editor's view was saved after the workspace
+  // was hidden, when a textarea reports scrollTop 0, so coming back lost the
+  // reader's place (both engines; the caret was kept).
+  test("Back and Forward between pages keep a long program's caret and scroll position", async ({ page }) => {
+    await freshPage(page);
+    const lines = Array.from({ length: 60 }, (_, i) => `int v${i} = ${i};`).join("\n");
+    await page.locator("#codeInput").fill(lines);
+    const caret = lines.indexOf("int v40");
+    await setCaret(page, caret);
+    // Scroll after the caret has settled: Firefox scrolls to a caret set
+    // programmatically on a later frame, which would undo a scroll made at once.
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    await page.locator("#codeInput").evaluate((el) => {
+      el.scrollTop = 300;
+      el.dispatchEvent(new Event("scroll"));
+    });
+    expect(await page.locator("#codeInput").evaluate((el) => [el.selectionStart, el.scrollTop])).toEqual([caret, 300]);
+    await footer(page).getByRole("link", { name: "About" }).click();
+    await expect(page.locator('[data-view="about"] h1')).toBeFocused();
+    await page.goBack();
+    await expect(page.locator(".workspace")).toBeVisible();
+    const view = () => page.locator("#codeInput").evaluate((el) => ({ value: el.value, start: el.selectionStart, scrollTop: el.scrollTop }));
+    await expect.poll(view).toEqual({ value: lines, start: caret, scrollTop: 300 });
+    await page.goForward();
+    await expect(page.locator('[data-view="about"] h1')).toBeVisible();
+    await page.goBack();
+    await expect.poll(view).toEqual({ value: lines, start: caret, scrollTop: 300 });
+    // The scroll position holds over later frames too.
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    expect((await view()).scrollTop).toBe(300);
   });
 
   test("keyboard: footer links are reachable and open the page", async ({ page }) => {

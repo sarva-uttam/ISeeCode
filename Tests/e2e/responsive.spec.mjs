@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { freshPage, typeCode, liveMeaning } from "./helpers.mjs";
+import { freshPage, typeCode, liveMeaning, allowClipboard } from "./helpers.mjs";
 
 async function noHorizontalScroll(page) {
   const { scrollWidth, clientWidth } = await page.evaluate(() => ({ scrollWidth: document.documentElement.scrollWidth, clientWidth: document.documentElement.clientWidth }));
@@ -13,7 +13,7 @@ const LONG_CODE = Array.from({ length: 60 }, (_, i) => `int a_really_long_variab
 // fill() and insertText() split multi-line text into one input event per line,
 // 119 here, and each one repaints the editor; under a fully parallel run that
 // setup alone could exceed the test timeout. See IMPLEMENTATION-STATUS, 6B.1.)
-test.use({ permissions: ["clipboard-read", "clipboard-write"] });
+test.beforeEach(({ context, browserName }) => allowClipboard(context, browserName));
 
 async function pasteCode(page, text) {
   await page.evaluate((t) => navigator.clipboard.writeText(t), text);

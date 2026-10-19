@@ -385,6 +385,18 @@ export function createEditorView({ root, store, onExplain, onCaret }) {
     }).observe(textarea);
   }
 
+  // Puts the selection back and the view where it was. Firefox scrolls a
+  // focused textarea to its caret after setSelectionRange, later, even when
+  // the selection is unchanged, which undid the scroll position set here
+  // (DESKTOP-FIREFOX-PARITY). So an unchanged selection is left alone.
+  function placeView(selection, scrollTop, scrollLeft = textarea.scrollLeft) {
+    const { start, end, direction } = selection;
+    if (textarea.selectionStart !== start || textarea.selectionEnd !== end || (direction && textarea.selectionDirection !== direction)) textarea.setSelectionRange(start, end, direction);
+    textarea.scrollTop = scrollTop;
+    textarea.scrollLeft = scrollLeft;
+    syncScroll();
+  }
+
   // Apply a layout-changing setting without moving the reader: the line at
   // the top of the editor stays at the top, and the selection is untouched.
   function keepPlace(change) {
@@ -400,10 +412,7 @@ export function createEditorView({ root, store, onExplain, onCaret }) {
     measure();
     paintGutter(gutterState.source, gutterState.focus, gutterState.problemLines);
     const index = Math.min(line, geometry.tops.length - 1);
-    textarea.scrollTop = geometry.tops[index] + fraction * height(index) - geometry.tops[0];
-    if (wrapping) textarea.scrollLeft = 0;
-    textarea.setSelectionRange(selectionStart, selectionEnd, selectionDirection);
-    syncScroll();
+    placeView({ start: selectionStart, end: selectionEnd, direction: selectionDirection }, geometry.tops[index] + fraction * height(index) - geometry.tops[0], wrapping ? 0 : textarea.scrollLeft);
   }
 
   return {
@@ -430,10 +439,7 @@ export function createEditorView({ root, store, onExplain, onCaret }) {
     restoreView(view, { focus = true } = {}) {
       if (!view) return;
       if (focus) textarea.focus({ preventScroll: true });
-      textarea.setSelectionRange(view.caret.start, view.caret.end);
-      textarea.scrollTop = view.scrollTop;
-      textarea.scrollLeft = view.scrollLeft;
-      syncScroll();
+      placeView(view.caret, view.scrollTop, view.scrollLeft);
     },
     // Display settings. Each keeps text, selection and reading position.
     setDisplay({ fontSize, lineHeight, wrap, lineNumbers, currentLine }) {

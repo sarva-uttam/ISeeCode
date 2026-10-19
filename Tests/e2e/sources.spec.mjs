@@ -1,7 +1,7 @@
 // LANG-05: every way code arrives goes through the same pipeline: the live
 // explanation, language, draft persistence and stale markers all update.
 import { test, expect } from "@playwright/test";
-import { freshPage, typeCode, selectLanguage, liveMeaning } from "./helpers.mjs";
+import { freshPage, typeCode, selectLanguage, liveMeaning, allowClipboard } from "./helpers.mjs";
 
 const draftOf = (page) => page.evaluate(() => JSON.parse(localStorage.getItem("iseecode.draft.v2") || "null"));
 
@@ -13,8 +13,8 @@ test.describe("source pipeline", () => {
     expect((await draftOf(page)).languageId).toBe("cpp");
   });
 
-  test("paste is processed like typing", async ({ page, context }) => {
-    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  test("paste is processed like typing", async ({ page, context, browserName }) => {
+    await allowClipboard(context, browserName);
     await freshPage(page);
     await page.evaluate(() => navigator.clipboard.writeText("int total = 3;"));
     await page.locator("#codeInput").click();

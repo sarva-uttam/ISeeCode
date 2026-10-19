@@ -8,7 +8,7 @@
 import { LANGUAGES } from "../catalogues/index.js";
 import { clear, h } from "./render.js";
 
-export function createNavigation({ onLanguage, onView, getLanguageId }) {
+export function createNavigation({ onLanguage, onView, onLeave = () => {}, getLanguageId }) {
   const button = document.getElementById("languagesBtn");
   const menu = document.getElementById("languagesMenu");
   const navButtons = [...document.querySelectorAll("[data-nav-view]")];
@@ -98,6 +98,8 @@ export function createNavigation({ onLanguage, onView, getLanguageId }) {
 
   // history: "push" (a user action), "replace" or "none" (already there).
   function show(view, { history: mode = "push" } = {}) {
+    // Before anything is hidden: a hidden textarea reports scrollTop 0.
+    onLeave(current, view);
     current = view;
     document.body.dataset.currentView = view;
     document.title = view === "workspace" ? TITLES.workspace : `${TITLES[view] || view} · ISeeCode`;

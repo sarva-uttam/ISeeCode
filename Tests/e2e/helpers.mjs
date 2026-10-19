@@ -34,3 +34,11 @@ export async function setCaret(page, offset) {
 }
 
 export const liveMeaning = (page) => page.locator("#liveMeaning");
+
+// A real paste needs the system clipboard. Chromium only allows
+// navigator.clipboard with these permissions; Firefox allows writeText
+// without them, and Playwright's Firefox rejects them as unknown
+// (DESKTOP-FIREFOX-PARITY).
+export async function allowClipboard(context, browserName) {
+  if (browserName === "chromium") await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+}

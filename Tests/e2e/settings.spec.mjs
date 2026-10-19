@@ -132,7 +132,7 @@ test.describe("settings: editor", () => {
     expect(errors).toEqual([]);
   });
 
-  test("changing display settings keeps the code, the selection and the reading position", async ({ page }) => {
+  test("changing display settings keeps the code, the selection and the reading position", async ({ page, browserName }) => {
     await page.setViewportSize({ width: 1366, height: 768 });
     await freshPage(page);
     const code = Array.from({ length: 80 }, (_, i) => `int value${i} = ${i};`).join("\n");
@@ -152,7 +152,14 @@ test.describe("settings: editor", () => {
       const state = await page.locator("#codeInput").evaluate((el) => [el.value, el.selectionStart, el.selectionEnd]);
       expect(state).toEqual([code, start, start + 11]);
       const g = await editorGeometry(page);
-      expect(g.scroll[0]).toBe(g.scroll[1]);
+      // Engine-specific (DESKTOP-FIREFOX-PARITY): Firefox aligns the
+      // overlay's scrolled text to whole pixels itself, so with a fractional
+      // line height (24 px × 1.6 = 38.4 px) it can sit up to a fraction of a
+      // pixel from the textarea's position (1151.6 against 1152). A pixel
+      // comparison found no whole-pixel shift. Chromium takes the position
+      // exactly.
+      if (browserName === "firefox") expect(Math.abs(g.scroll[0] - g.scroll[1])).toBeLessThan(1);
+      else expect(g.scroll[0]).toBe(g.scroll[1]);
     }
   });
 

@@ -102,12 +102,16 @@ function initApp() {
   const nav = createNavigation({
     getLanguageId: () => store.getState().languageId,
     onLanguage: (id) => store.setLanguage(id),
+    // Leaving the workspace: remember the editor's place while it is still
+    // shown (saved after hiding, the scroll position read as 0).
+    onLeave: (from, to) => {
+      if (from === "workspace" && to !== "workspace" && (!savedEditorView || document.activeElement === editor.textarea)) savedEditorView = editor.getView();
+    },
     onView: (view) => {
       if (view === "workspace") {
         requestAnimationFrame(() => editor.restoreView(savedEditorView, { focus: false }));
         return;
       }
-      if (!savedEditorView || document.activeElement === editor.textarea) savedEditorView = editor.getView();
       if (view === "lessons") lessons.open(null, { focus: true });
       if (view === "help") {
         renderCoverage(document.getElementById("coverage"));

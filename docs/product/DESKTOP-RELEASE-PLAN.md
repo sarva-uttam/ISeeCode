@@ -57,13 +57,38 @@ recorded output.
 | Check | State |
 |---|---|
 | Chromium (desktop) | Full browser suite |
-| Firefox (desktop) | **Run and program-input tests** (JavaScript, Python and C#) and, since LESSON-ASSIGNMENT, the newer lesson families' tests (parts of code, assignment, program layout). Explain, the older five lessons, Profile, Settings, pages and layout have not been run in Firefox |
+| Firefox (desktop) | **Whole tracked browser suite** since DESKTOP-FIREFOX-PARITY: the same 305 tests as Chromium (210 application, 95 runtime), all passing in Firefox 157 on Linux. Coverage map below |
 | WebKit / Safari | Not tested (out of the desktop-first scope; Playwright WebKit needs system libraries) |
 | Keyboard and focus | Tested in places (lessons, pages, settings); UX-04 not ticked |
 | Contrast for all palettes (TERM-09) | Not verified |
 | Screen reader | Not checked with a real screen reader (TERM-08) |
 | Real browser zoom | Not verified (TERM-07 used root font scaling) |
 | Responsive layout | Phone-width and large-text layouts tested in Chromium emulation; kept, but real phones are not part of this release's gate |
+
+#### Browser coverage map (DESKTOP-FIREFOX-PARITY, 19 October 2026)
+
+Every spec runs in both engines; the Playwright projects are `chromium` and
+`firefox` (application specs, in parallel) and `chromium-run` and
+`firefox-run` (runtime specs, one file at a time each).
+
+| Area | Specs | Chromium | Firefox |
+|---|---|---|---|
+| Editor, syntax overlay and gutter alignment, wrapping, display settings | `interface`, `responsive`, `settings`, `stage1` | yes | yes |
+| Live and detailed explanations, four languages; caret links and freshness | `explain`, `explain-detail`, `cpp`, `python`, `javascript`, `csharp`, `stage1` | yes | yes |
+| Language switching and stale state | `interface`, `data`, `explain-detail`, `program-input` | yes | yes |
+| All eight lesson families, figures, fallbacks, Try it | `lessons`, `lesson-families` | yes | yes |
+| Settings, theme persistence, system theme, reduced motion | `settings`, `responsive` | yes | yes |
+| Drafts, saved work, storage failures, migration, Download, paste and upload | `data`, `sources` | yes | yes |
+| Program input: clearing, snapshot, end of input | `program-input` | yes | yes |
+| Navigation, routes, Back/Forward, pages, no outside requests | `pages`, `interface` | yes | yes |
+| Keyboard access and focus | `interface`, `lessons`, `lesson-families`, `pages`, `settings` | yes | yes |
+| Execution and isolation (JavaScript, Python, C#; C++ unavailable) | `run`, `run-limits`, `python-run*`, `csharp-run*`, `cpp` | yes | yes |
+
+Engine-specific parts, marked in the specs: clipboard permissions are
+granted only in Chromium (Firefox needs none, and Playwright's Firefox
+rejects them); one check of the overlay's scroll position allows Firefox's
+sub-pixel snapping (under 1 px) where Chromium is exact. WebKit stays opt-in
+(`PW_BROWSERS`) and is not Safari.
 
 ### 1.5 Policy and distribution readiness
 
@@ -83,8 +108,10 @@ recorded output.
    provenance gaps and hosting (CPP section 0A.4), then implementation (8D).
 3. ~~**Input**~~ — done in Stage 8C: pre-supplied standard input for Python
    and C# ([RUN-INPUT.md](RUN-INPUT.md)); interactive input stays deferred.
-4. **Firefox parity** — the whole browser suite, not just Run, passing in
-   Firefox (8E).
+4. ~~**Firefox parity**~~ — done in DESKTOP-FIREFOX-PARITY: the whole
+   tracked browser suite runs and passes in desktop Firefox as well as
+   Chromium (coverage map in section 1.4). Real browser zoom and screen
+   readers stay under blocker 5.
 5. **Accessibility** — contrast for every palette, focus management, one real
    desktop screen-reader pass (NVDA or Orca) and real browser zoom (8E).
 6. **Acceptance evidence** — every unticked criterion either ticked with
@@ -96,10 +123,14 @@ recorded output.
    under `/ISeeCode-VI/`, checked for every runtime's download, compression
    and integrity (RUN-10, 8F).
 
-9. **Owner decisions from Stage 8B.1** — whether inactive runtimes (C#
-   about 190 MiB, Python about 40–140 MiB) should be released when the
-   learner changes language, and whether the committed runtime (about 16 MB
-   of Git history per update) should later move to build-time fetching.
+9. ~~**Owner decisions from Stage 8B.1**~~ — decided by the owner
+   (recorded in DESKTOP-FIREFOX-PARITY, 19 October 2026): inactive runtimes
+   **stay loaded** after a language change, for a faster return (C# about
+   190 MiB, Python about 40–140 MiB, as measured in Stage 8B.1), and the
+   runtimes **stay committed** in the repository for now (about 16 MB of Git
+   history per .NET/Roslyn update), not fetched at build time. Neither the
+   runtime lifecycle nor the packaging was changed, and history was not
+   rewritten.
 
 Status after Stage 8B.1: C# Run is verified in desktop Chromium and Firefox
 with the full suite passing under the documented test configuration;
@@ -134,10 +165,18 @@ release work is unchanged and explicit:
 - **Accessibility** (blocker 5): contrast, focus, a real screen-reader pass
   and real browser zoom.
 - **Acceptance evidence** (blocker 6), **policy and distribution**
-  (blocker 7), **a verified deployment** (blocker 8) and the **Stage 8B.1
-  owner decisions** (blocker 9).
+  (blocker 7) and **a verified deployment** (blocker 8). (Blocker 9, the
+  Stage 8B.1 runtime decisions, was later decided: see section 2.)
 - **Final frontend review**, after functionality (section 3, "Then"), and
   the owner's release decisions (section 5).
+
+Status after DESKTOP-FIREFOX-PARITY: blocker 4 (Firefox parity) is done and
+blocker 9 (the Stage 8B.1 runtime decisions) is decided. Remaining for a
+desktop release: **C++ distribution** (blocker 2, owner answers, then 8D),
+**accessibility** (blocker 5: contrast, focus, a real screen-reader pass and
+real browser zoom, none performed yet), **acceptance evidence** (6),
+**policy and distribution** (7), **a verified deployment** (8), then the
+**final frontend review** and the owner's **release decisions** (section 5).
 
 Not blockers for desktop (deferred, section 4): real phones and tablets,
 WebKit/Safari, persistent caching, interactive input.

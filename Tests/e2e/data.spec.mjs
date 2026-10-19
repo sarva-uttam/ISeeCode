@@ -2,7 +2,7 @@
 // migration and replacement safeguards. Each test fails on console errors.
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { freshPage, typeCode, selectLanguage, liveMeaning } from "./helpers.mjs";
+import { freshPage, typeCode, selectLanguage, liveMeaning, allowClipboard } from "./helpers.mjs";
 
 function trackErrors(page) {
   const errors = [];
@@ -46,9 +46,9 @@ async function saveCurrent(page, name) {
 }
 
 test.describe("every way code enters the editor", () => {
-  test("typing, paste, upload, example, lesson, saved work and draft restore update the same state", async ({ page, context }) => {
+  test("typing, paste, upload, example, lesson, saved work and draft restore update the same state", async ({ page, context, browserName }) => {
     const errors = trackErrors(page);
-    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await allowClipboard(context, browserName);
     await freshPage(page);
 
     await typeCode(page, "int age = 45;");
@@ -280,7 +280,10 @@ test.describe("download", () => {
     await page.clock.runFor(2000);
     await expect(page.locator("#editorStatus")).toContainText("not saved work or settings");
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem("iseecode.draft.v2") || "null")?.source)).toBe("int a = 1;");
-    // Typing again retires the note once that change is saved.
+    // Typing again retires the note once that change is saved. Clicking
+    // Download leaves focus on the button, so go back to the editor first
+    // (Chromium's insertText reached the editor anyway; Firefox's doesn't).
+    await page.locator("#codeInput").focus();
     await page.keyboard.insertText(" ");
     await page.clock.runFor(1000);
     await expect(page.locator("#editorStatus")).toHaveText("");

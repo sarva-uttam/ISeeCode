@@ -800,6 +800,13 @@ in Firefox, and the 6 tests after it in that serial file did not run.
   (the native C# lesson checks) without one; native suite passed.
 - More parallelism is possible on a larger machine; on 8 GB it measurably
   starved the runtimes.
+- **Since DESKTOP-FIREFOX-PARITY (19 October 2026)** Firefox runs the whole
+  suite too, split the same way: `firefox` (application specs, in
+  parallel) and `firefox-run` (the runtime specs, `workers: 1`; this
+  project was called `firefox` before). Still `workers: 2` overall and at
+  most one runtime-heavy browser per engine. Full suite: 610 passed (210
+  `chromium`, 95 `chromium-run`, 210 `firefox`, 95 `firefox-run`), 0
+  failed, 0 skipped, 0 not run, in 19.1 minutes.
 
 ### Shipped C# integration: resources
 
@@ -837,9 +844,10 @@ Sequence through the real interface; values after each step settled for
   disposing them returned about 196 MiB (Chromium) and 189 MiB (Firefox);
   Python about 42 and 142 MiB. This is not a leak (it doesn't grow) and was
   not changed: releasing C# on every language change would make returning
-  to C# start a compiler again (about 1–2 s). Whether to release inactive
-  runtimes is an owner decision. The verified runtime bytes (about 40 MB)
-  also stay in the page so a restart needs no download.
+  to C# start a compiler again (about 1–2 s). **Owner decision (recorded
+  19 October 2026, DESKTOP-FIREFOX-PARITY): inactive runtimes stay loaded**
+  for that faster return. The verified runtime bytes (about 40 MB) also stay
+  in the page so a restart needs no download.
 - Not measured: a real network download, GitHub Pages compression, phones,
   WebKit.
 
@@ -867,8 +875,9 @@ Sequence through the real interface; values after each step settled for
   which may not yet include the latest push. The largest file is 7.1 MB
   (Roslyn); none is near GitHub's 50 MB warning.
 - **Every runtime update adds its files to the history permanently** (about
-  16 MB compressed per .NET/Roslyn update). History was not rewritten; moving
-  to build-time fetching is a later owner decision, not done here.
+  16 MB compressed per .NET/Roslyn update). History was not rewritten.
+  **Owner decision (recorded 19 October 2026, DESKTOP-FIREFOX-PARITY): the
+  runtimes stay committed for now**; build-time fetching is not adopted.
 
 ### Differences from the Stage 8A proposal
 

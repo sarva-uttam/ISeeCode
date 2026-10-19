@@ -98,3 +98,61 @@ export const STATE_LABELS = {
   unsupported: "Not covered yet",
   empty: "Empty",
 };
+
+// A panel that scrolls must be reachable by keyboard so its content can be
+// scrolled without a mouse (WCAG 2.1.1). When it scrolls and holds nothing
+// focusable, it becomes a named tab stop; otherwise it stays out of the tab
+// order, so panels that don't scroll add no extra stop (DESKTOP-ACCESSIBILITY).
+const FOCUSABLE = "a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex='-1'])";
+
+export function keepScrollableReachable(el, name) {
+  const update = () => {
+    const scrolls = el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1;
+    const hasFocusable = [...el.querySelectorAll(FOCUSABLE)].some((child) => child !== el && !child.closest("[hidden]"));
+    if (scrolls && !hasFocusable) {
+      el.tabIndex = 0;
+      el.setAttribute("role", "group");
+      el.setAttribute("aria-label", `${name}, scrollable`);
+    } else if (el.hasAttribute("tabindex")) {
+      el.removeAttribute("tabindex");
+      el.removeAttribute("role");
+      el.removeAttribute("aria-label");
+    }
+  };
+  new ResizeObserver(update).observe(el);
+  new MutationObserver(update).observe(el, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["hidden"] });
+  update();
+  return update;
+}
+
+// Code previews inside a panel (live and walkthrough code, examples) scroll
+// sideways when a line is long. One observer per panel gives each preview
+// that overflows a named tab stop, and removes it when it no longer does.
+export function keepCodeBlocksReachable(container, selector = "pre") {
+  const update = () => {
+    for (const pre of container.querySelectorAll(selector)) {
+      const scrolls = pre.scrollWidth > pre.clientWidth + 1 || pre.scrollHeight > pre.clientHeight + 1;
+      if (scrolls && !pre.hasAttribute("tabindex")) {
+        pre.tabIndex = 0;
+        pre.setAttribute("role", "group");
+        pre.setAttribute("aria-label", "Code, scrollable");
+      } else if (!scrolls && pre.getAttribute("aria-label") === "Code, scrollable") {
+        pre.removeAttribute("tabindex");
+        pre.removeAttribute("role");
+        pre.removeAttribute("aria-label");
+      }
+    }
+  };
+  let queued = false;
+  const schedule = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => {
+      queued = false;
+      update();
+    });
+  };
+  new ResizeObserver(schedule).observe(container);
+  new MutationObserver(schedule).observe(container, { childList: true, subtree: true, attributes: true, attributeFilter: ["open", "hidden"] });
+  update();
+}

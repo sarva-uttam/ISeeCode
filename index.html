@@ -87,6 +87,9 @@
         <p class="sr-only" id="editorHelp">Tab inserts spaces. Press Escape, then Tab, to leave the editor. Control plus Enter explains your code.</p>
         <div class="editor-footer">
           <p class="key-hint" id="editorKeyHint" aria-live="polite"></p>
+          <!-- Shown while the editor has focus, so sighted keyboard users know
+               how to leave it; screen readers get #editorHelp instead. -->
+          <p class="key-hint key-help" id="editorKeyHelp" aria-hidden="true"><kbd>Tab</kbd> indents · <kbd>Esc</kbd> then <kbd>Tab</kbd> leaves the editor · <kbd>Ctrl</kbd>+<kbd>Enter</kbd> explains</p>
           <p class="editor-status" id="editorStatus" role="status"></p>
           <div class="font-controls" role="group" aria-label="Code text size">
             <button type="button" class="tool-btn" id="fontDownBtn" aria-label="Smaller code text">A−</button>

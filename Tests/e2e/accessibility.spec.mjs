@@ -1,0 +1,229 @@
+// DESKTOP-ACCESSIBILITY: automated WCAG 2.2 A/AA checks (axe-core 4.13.0)
+// over representative views and states, and the keyboard and focus checks
+// that automated rules can't make. Runs in Chromium and Firefox. Passing
+// these is not a claim of full accessibility: contrast of transitions, real
+// browser zoom and screen-reader output are checked by hand or not at all
+// (see docs/product/ACCESSIBILITY-AUDIT.md).
+import { test, expect } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+import { freshPage, selectLanguage } from "./helpers.mjs";
+
+const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+
+// Menus fade in over 120 ms unless reduced motion is set, and a scan during
+// the fade measures blended colours; scans therefore run with reduced motion
+// (the settled colours are what a reader sees).
+test.use({ reducedMotion: "reduce" });
+
+async function violations(page, { include } = {}) {
+  let builder = new AxeBuilder({ page }).withTags(TAGS);
+  if (include) builder = builder.include(include);
+  const result = await builder.analyze();
+  return result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
+}
+
+async function setTheme(page, theme) {
+  await page.evaluate((t) => window.__iseecode.preferences.set({ theme: t }), theme);
+}
+
+const SAMPLES = [
+  ["C++", "int age = 45;\nif (age > 18) {\n    age = age + 1;\n}"],
+  ["Python", "age = 45\nif age > 18:\n    print(age)"],
+  ["JavaScript", "let age = 45;\nconsole.log(age);"],
+  ["C#", "using System;\nint age = 45;\nConsole.WriteLine(age);"],
+];
+
+test.describe("automated checks (axe-core, WCAG 2.2 A and AA)", () => {
+  for (const theme of ["light", "dark"]) {
+    test(`${theme}: workspace in every language, live and detailed explanations, stale state`, async ({ page }) => {
+      await freshPage(page);
+      await setTheme(page, theme);
+      expect(await violations(page), "empty editor").toEqual([]);
+      for (const [label, code] of SAMPLES) {
+        await selectLanguage(page, label);
+        await page.locator("#codeInput").fill(code);
+        await expect(page.locator("#liveView")).not.toContainText("Start writing");
+        expect(await violations(page), `${label} live`).toEqual([]);
+      }
+      await page.getByRole("button", { name: "Explain", exact: true }).click();
+      await expect(page.locator("#detailView")).toBeVisible();
+      expect(await violations(page), "detailed").toEqual([]);
+      // Stale: the code changed after Explain.
+      await page.locator("#codeInput").press("End");
+      await page.keyboard.insertText("\nint x = 1;");
+      await expect(page.locator("#staleBanner")).toBeVisible();
+      expect(await violations(page), "stale").toEqual([]);
+    });
+
+    test(`${theme}: menus, Program input problems and C++ Run unavailable`, async ({ page }) => {
+      await freshPage(page);
+      await setTheme(page, theme);
+      // An open menu covers the toolbar under it (axe then reports those
+      // buttons as obscured targets); the menu itself is what is in use, so
+      // it is checked on its own, and the page again once it is closed.
+      await page.getByRole("button", { name: "Languages", exact: true }).click();
+      expect(await violations(page, { include: "#languagesMenu" }), "Languages menu").toEqual([]);
+      await page.keyboard.press("Escape");
+      await page.getByRole("button", { name: "Examples" }).click();
+      expect(await violations(page, { include: "#examplesMenu" }), "Examples menu").toEqual([]);
+      await page.keyboard.press("Escape");
+      expect(await violations(page), "C++: Run unavailable").toEqual([]);
+      await selectLanguage(page, "Python");
+      await page.locator("#programInput").fill("x".repeat(65537));
+      await expect(page.locator("#programInput")).toHaveAttribute("aria-invalid", "true");
+      expect(await violations(page), "Program input too large").toEqual([]);
+    });
+
+    test(`${theme}: every lesson family, with a component selected`, async ({ page }) => {
+      await freshPage(page);
+      await setTheme(page, theme);
+      await selectLanguage(page, "C#");
+      await page.getByRole("button", { name: "Lessons" }).click();
+      const count = await page.locator(".lesson-link").count();
+      expect(count).toBe(8);
+      for (let i = 0; i < count; i++) {
+        await page.locator(".lesson-link").nth(i).click();
+        await page.locator(".lesson-label").first().click();
+        await expect(page.locator(".lesson-label.is-selected").first()).toBeVisible();
+        expect(await violations(page), await page.locator("#lessonTitle").textContent()).toEqual([]);
+      }
+    });
+
+    test(`${theme}: Settings, Profile with saved work, Help and the information pages`, async ({ page }) => {
+      page.on("dialog", (d) => d.accept("My program"));
+      await freshPage(page);
+      await setTheme(page, theme);
+      await page.locator("#codeInput").fill("int age = 45;");
+      for (const view of ["Settings", "Help"]) {
+        await page.getByRole("button", { name: view, exact: true }).first().click();
+        await expect(page.locator(`[data-view="${view.toLowerCase()}"] h1`)).toBeVisible();
+        expect(await violations(page), view).toEqual([]);
+      }
+      await page.getByRole("button", { name: "Profile", exact: true }).click();
+      await page.getByRole("button", { name: /^Save/ }).first().click();
+      await expect(page.locator("#profileStatus")).toContainText("Saved");
+      expect(await violations(page), "Profile").toEqual([]);
+      for (const link of ["About", "Privacy", "Terms"]) {
+        await page.locator("footer").getByRole("link", { name: link }).click();
+        await expect(page.locator(`[data-view="${link === "About" ? "about" : link.toLowerCase()}"] h1`)).toBeFocused();
+        expect(await violations(page), link).toEqual([]);
+      }
+    });
+  }
+});
+
+test.describe("keyboard and focus", () => {
+  // The element that shows focus: the editor draws its focus ring on its frame.
+  const focusShown = () => {
+    const el = document.activeElement;
+    const target = el.id === "codeInput" ? el.closest(".editor") : el;
+    const s = getComputedStyle(target);
+    const ring = (s.outlineStyle !== "none" && parseFloat(s.outlineWidth) >= 2) || (s.boxShadow !== "none" && /\d+px/.test(s.boxShadow));
+    const r = el.getBoundingClientRect();
+    return { id: el.id, text: (el.getAttribute("aria-label") || el.textContent).trim().replace(/\s+/g, " ").slice(0, 30), ring, inView: r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth };
+  };
+
+  test("a fresh page tabs through the skip link, navigation, toolbar, editor, explanation and footer, with focus always visible", async ({ page }) => {
+    await freshPage(page);
+    await page.locator("#codeInput").fill("int age = 45;");
+    // Reload once the draft is saved, so Tab starts from the top of a fresh
+    // page (after fill(), the browser would resume from the editor).
+    await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("iseecode.draft.v2") || "null")?.source)).toBe("int age = 45;");
+    await page.reload();
+    await expect(page.locator("#codeInput")).toHaveValue("int age = 45;");
+    await page.keyboard.press("Tab");
+    await expect(page.locator(".skip-link")).toBeFocused();
+    expect(await page.locator(".skip-link").evaluate((el) => el.getBoundingClientRect().top >= 0)).toBe(true);
+    const stops = [];
+    for (let i = 0; i < 40; i++) {
+      await page.keyboard.press("Tab");
+      const stop = await page.evaluate(focusShown);
+      if (!stop.id && !stop.text) break;
+      stops.push(stop);
+      expect(stop.ring, `visible focus on ${stop.id || stop.text}`).toBe(true);
+      expect(stop.inView, `${stop.id || stop.text} scrolled into view`).toBe(true);
+      // Leaving the editor takes Escape, then Tab.
+      if (stop.id === "codeInput") await page.keyboard.press("Escape");
+      if (stop.text === "Terms") break;
+    }
+    const names = stops.map((s) => s.id || s.text);
+    for (const expected of ["languagesBtn", "examplesBtn", "explainBtn", "runBtn", "codeInput", "fontDownBtn", "About", "Terms"]) expect(names, expected).toContain(expected);
+    expect(names.indexOf("codeInput")).toBeGreaterThan(names.indexOf("runBtn"));
+    expect(names.indexOf("fontDownBtn")).toBe(names.indexOf("codeInput") + 1);
+  });
+
+  test("the editor shows how to leave it while focused; Escape swaps in the live hint", async ({ page }) => {
+    await freshPage(page);
+    const help = page.locator("#editorKeyHelp");
+    await expect(help).toBeHidden();
+    await page.locator("#codeInput").focus();
+    await expect(help).toBeVisible();
+    await expect(help).toHaveText("Tab indents · Esc then Tab leaves the editor · Ctrl+Enter explains");
+    await expect(help).toHaveAttribute("aria-hidden", "true");
+    await expect(page.locator("#codeInput")).toHaveAttribute("aria-describedby", "editorHelp");
+    await page.keyboard.press("Tab");
+    await expect(page.locator("#codeInput")).toHaveValue(/^ +$/);
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#editorKeyHint")).toHaveText("Tab now moves to the next control.");
+    await expect(help).toBeHidden();
+    await page.keyboard.press("Tab");
+    await expect(page.locator("#fontDownBtn")).toBeFocused();
+    await expect(help).toBeHidden();
+  });
+
+  test("Escape inside the detailed explanation returns to editing with focus in the editor", async ({ page }) => {
+    await freshPage(page);
+    await page.locator("#codeInput").fill("int age = 45;\nage = 46;");
+    await page.locator("#codeInput").press("Control+Enter");
+    await expect(page.locator("#detailView")).toBeVisible();
+    await page.locator("#detailView").getByRole("button").first().focus();
+    expect(await page.evaluate(() => document.getElementById("detailView").contains(document.activeElement))).toBe(true);
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#detailView")).toBeHidden();
+    await expect(page.locator("#liveView")).toBeVisible();
+    await expect(page.locator("#codeInput")).toBeFocused();
+  });
+
+  test("the Examples menu opens, moves and closes by keyboard and gives focus back", async ({ page }) => {
+    await freshPage(page);
+    const button = page.getByRole("button", { name: "Examples" });
+    await button.focus();
+    await page.keyboard.press("Enter");
+    const items = page.locator("#examplesMenu [role=menuitem]");
+    await expect(items.first()).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    await expect(items.nth(1)).toBeFocused();
+    await page.keyboard.press("ArrowUp");
+    await page.keyboard.press("ArrowUp");
+    await expect(items.last()).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#examplesMenu")).toBeHidden();
+    await expect(button).toBeFocused();
+    // Choosing an example by keyboard loads it and puts focus in the editor.
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#codeInput")).toBeFocused();
+    await expect(page.locator("#codeInput")).not.toHaveValue("");
+  });
+
+  test("a scrolling panel with only text becomes a named tab stop and scrolls by keyboard; otherwise it adds no stop", async ({ page }) => {
+    await page.setViewportSize({ width: 1366, height: 768 });
+    await freshPage(page);
+    const out = page.locator("#outputContent");
+    await expect(out).not.toHaveAttribute("tabindex");
+    // C++ shows a text-only note; make the panel shorter than its text.
+    await page.locator("#codeInput").fill(Array.from({ length: 40 }, (_, i) => `int v${i} = ${i};`).join("\n"));
+    await page.getByRole("button", { name: "Explain", exact: true }).click();
+    await page.evaluate(() => { const o = document.getElementById("outputContent"); o.style.maxHeight = "2.5rem"; });
+    await expect(out).toHaveAttribute("tabindex", "0");
+    await expect(out).toHaveAttribute("role", "group");
+    await expect(out).toHaveAttribute("aria-label", "Output, scrollable");
+    await out.focus();
+    await page.keyboard.press("End");
+    await expect.poll(() => out.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+    // Not scrolling any more: no stop.
+    await page.evaluate(() => { document.getElementById("outputContent").style.maxHeight = ""; });
+    await page.getByRole("button", { name: "Back to editing" }).click();
+    await expect(out).not.toHaveAttribute("tabindex");
+  });
+});

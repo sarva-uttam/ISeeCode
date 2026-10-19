@@ -59,10 +59,11 @@ recorded output.
 | Chromium (desktop) | Full browser suite |
 | Firefox (desktop) | **Whole tracked browser suite** since DESKTOP-FIREFOX-PARITY: the same 305 tests as Chromium (210 application, 95 runtime), all passing in Firefox 157 on Linux. Coverage map below |
 | WebKit / Safari | Not tested (out of the desktop-first scope; Playwright WebKit needs system libraries) |
-| Keyboard and focus | Tested in places (lessons, pages, settings); UX-04 not ticked |
-| Contrast for all palettes (TERM-09) | Not verified |
-| Screen reader | Not checked with a real screen reader (TERM-08) |
-| Real browser zoom | Not verified (TERM-07 used root font scaling) |
+| Keyboard and focus | **Verified** in both engines (DESKTOP-ACCESSIBILITY): a full tab walk with visible focus on every stop, menus, the editor's Escape-then-Tab with a visible hint, detailed view, Stop; UX-04 ticked ([ACCESSIBILITY-AUDIT.md](ACCESSIBILITY-AUDIT.md)) |
+| Automated WCAG 2.2 A/AA checks | **Verified** for representative states in both engines and themes (axe-core 4.13.0, no violations; 8 findings fixed) |
+| Contrast for all palettes (TERM-09) | **Verified** by measurement, text and non-text, both themes and four palettes; TERM-09 ticked |
+| Screen reader | **Unverified**: none available here; accessibility tree inspected; owner-run checklist in the audit (TERM-08) |
+| Real browser zoom | **Unverified**: not operable here; 200%-equivalent layout and 320 px reflow pass in both engines; owner-run steps in the audit (TERM-07) |
 | Responsive layout | Phone-width and large-text layouts tested in Chromium emulation; kept, but real phones are not part of this release's gate |
 
 #### Browser coverage map (DESKTOP-FIREFOX-PARITY, 19 October 2026)
@@ -112,8 +113,11 @@ sub-pixel snapping (under 1 px) where Chromium is exact. WebKit stays opt-in
    tracked browser suite runs and passes in desktop Firefox as well as
    Chromium (coverage map in section 1.4). Real browser zoom and screen
    readers stay under blocker 5.
-5. **Accessibility** — contrast for every palette, focus management, one real
-   desktop screen-reader pass (NVDA or Orca) and real browser zoom (8E).
+5. **Accessibility** — *partly done in DESKTOP-ACCESSIBILITY:* contrast for
+   every palette, focus management, keyboard operation and automated WCAG
+   2.2 A/AA checks are verified in both engines. **Still open:** one real
+   desktop screen-reader pass (NVDA, VoiceOver or Orca) and real browser
+   zoom at 200%, both owner-run ([ACCESSIBILITY-AUDIT.md](ACCESSIBILITY-AUDIT.md)).
 6. **Acceptance evidence** — every unticked criterion either ticked with
    evidence or recorded as out of scope by the owner (8E).
 7. **Policy and distribution** — operator and contact details, ISeeCode's
@@ -169,6 +173,14 @@ release work is unchanged and explicit:
   Stage 8B.1 runtime decisions, was later decided: see section 2.)
 - **Final frontend review**, after functionality (section 3, "Then"), and
   the owner's release decisions (section 5).
+
+Status after DESKTOP-ACCESSIBILITY: blocker 5 is partly done (contrast,
+keyboard, focus and automated checks verified in both engines; 8 defects
+fixed); the real screen-reader pass and real browser zoom remain, as
+owner-run checks. Remaining for a desktop release: C++ distribution (2), the
+rest of accessibility (5), acceptance evidence (6), policy and distribution
+(7), a verified deployment (8), then the final frontend review and the
+owner's release decisions.
 
 Status after DESKTOP-FIREFOX-PARITY: blocker 4 (Firefox parity) is done and
 blocker 9 (the Stage 8B.1 runtime decisions) is decided. Remaining for a

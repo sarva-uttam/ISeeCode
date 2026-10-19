@@ -254,7 +254,11 @@ export function createOutputView({ root }) {
       current = runtimeId;
       const nextStatus = h("p", { class: "run-status", id: "runStatus", role: "status", "data-state": "starting", text: "Starting…" });
       const nextStale = h("p", { class: "run-stale", hidden: true });
-      const nextPre = h("pre", { class: "run-output", id: "runOutput", tabindex: "0", "aria-label": "Program output" });
+      // A named, focusable group so the output can be reached and scrolled by
+      // keyboard (a pre can't carry a name on its own). Not a live region: a
+      // long output isn't read aloud line by line; the status announces the
+      // outcome once.
+      const nextPre = h("pre", { class: "run-output", id: "runOutput", role: "group", tabindex: "0", "aria-label": "Program output" });
       reset(nextStatus, nextStale, nextPre);
       status = nextStatus;
       stale = nextStale;

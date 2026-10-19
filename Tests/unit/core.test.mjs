@@ -204,6 +204,9 @@ for (const [theme, { root, lang }] of Object.entries(THEMES)) {
     // Non-text: focus rings and control borders need 3:1 (WCAG 1.4.11).
     for (const bg of ["bg", "surface", "code-bg"]) atLeast(root.focus, root[bg], 3, `focus ring on ${bg}`);
     for (const bg of ["surface", "surface-2", "code-bg"]) atLeast(root["border-strong"], root[bg], 3, `control border on ${bg}`);
+    // DESKTOP-ACCESSIBILITY: the ring around code linked to an explanation
+    // (light was 2.3:1).
+    for (const bg of ["code-bg", "linked-bg"]) atLeast(root["linked-ring"], root[bg], 3, `linked-code ring on ${bg}`);
   });
 
   test(`TERM-09 (${theme}): language identities are readable and Python/JavaScript stay distinct`, () => {
@@ -231,4 +234,14 @@ test("the light theme defines every colour token the dark theme does", () => {
   const dark = Object.keys(vars(block(":root")));
   const light = Object.keys(vars(block(':root[data-theme="light"]')));
   assert.deepEqual(dark.filter((k) => !light.includes(k)), []);
+});
+
+// DESKTOP-ACCESSIBILITY: the editor's frame is a text-field boundary, so it
+// uses --border-strong (3:1, checked above), not --border (1.3–1.6:1); and
+// linked code is underlined as well as tinted, so it isn't colour alone.
+test("the editor frame uses the 3:1 control border and linked code is underlined", () => {
+  const editorCss = readFileSync(new URL("../../ui/css/editor.css", import.meta.url), "utf8");
+  const rule = (selector) => editorCss.match(new RegExp(`(^|\\n)${selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} \\{([^}]*)\\}`))?.[2] || "";
+  assert.match(rule(".editor"), /border: 1px solid var\(--border-strong\);/);
+  assert.match(rule(".tok.is-linked"), /text-decoration: underline/);
 });

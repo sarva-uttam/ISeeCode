@@ -131,7 +131,8 @@
   --role-comment: #616b79;
   --role-range: #36404f;
   --linked-bg: #fff0a6;
-  --linked-ring: #c9a400;
+  /* 4.1:1 on --code-bg and 3.7:1 on --linked-bg (was #c9a400, 2.3:1). */
+  --linked-ring: #957800;
 
   --state-recognized-fg: #1f5e2b;
   --state-recognized-bg: #e3f3e6;

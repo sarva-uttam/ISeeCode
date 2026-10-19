@@ -3,6 +3,7 @@
 import { test, expect } from "@playwright/test";
 import { freshPage, selectLanguage } from "./helpers.mjs";
 import { getLesson } from "../../ui/js/content/lessons/index.js";
+import AxeBuilder from "@axe-core/playwright";
 
 function trackErrors(page) {
   const errors = [];
@@ -64,6 +65,55 @@ test.describe("Run JavaScript", () => {
     await expect(stderr).toHaveText("<img src=x onerror=alert(1)>\n");
     expect(await stderr.evaluate((el) => getComputedStyle(el).fontStyle)).toBe("italic");
     await expect(page.locator(".run-legend")).toContainText("shown in italics");
+  });
+
+  // DESKTOP-ACCESSIBILITY: Run's states pass the automated WCAG 2.2 A/AA
+  // checks in both themes; the outcome is announced once through the status,
+  // and the output itself is not a live region, so a flood isn't read aloud.
+  test("accessibility: running, Stop, output, errors and a long output", async ({ page }) => {
+    const axe = async () => (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze()).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    for (const theme of ["light", "dark"]) {
+      await page.evaluate((t) => window.__iseecode.preferences.set({ theme: t }), theme);
+      expect((await run(page, 'console.log("Hello");')).state).toBe("succeeded");
+      expect(await axe(), `${theme} succeeded`).toEqual([]);
+      expect((await run(page, 'console.log("first");\nlet b = c + 1;')).state).toBe("runtime");
+      expect(await axe(), `${theme} error`).toEqual([]);
+      await setCode(page, 'for (let i = 0; i < 2000; i++) console.log("line " + i);');
+      await page.evaluate(() => {
+        window.__announced = [];
+        if (window.__announceWatch) return;
+        window.__announceWatch = new MutationObserver(() => { const t = document.getElementById("announcer").textContent; if (t) window.__announced.push(t); });
+        window.__announceWatch.observe(document.getElementById("announcer"), { childList: true, characterData: true, subtree: true });
+      });
+      const flood = await run(page);
+      expect(flood.state).toBe("succeeded");
+      expect(await axe(), `${theme} long output`).toEqual([]);
+      // The output can be reached and scrolled by keyboard, and isn't live.
+      await expect(page.locator("#runOutput")).toHaveAttribute("tabindex", "0");
+      await expect(page.locator("#runOutput")).toHaveAttribute("aria-label", "Program output");
+      expect(await page.locator("#runOutput").evaluate((el) => el.closest("[aria-live], [role=status], [role=log], [role=alert]"))).toBeNull();
+      await expect(page.locator("#runStatus")).toHaveAttribute("role", "status");
+      // The run is announced once, as its status line; no printed line is
+      // announced. (The live explanation may announce the line being edited.)
+      await expect.poll(() => page.evaluate(() => window.__announced.filter((t) => t === document.getElementById("runStatus").textContent).length), { message: JSON.stringify(await page.evaluate(() => window.__announced)) }).toBe(1);
+      expect(await page.evaluate(() => window.__announced.filter((t) => /line \d+$/m.test(t) && !/^Line \d+:/.test(t)))).toEqual([]);
+      expect(flood.output.split("\n").length).toBeGreaterThan(100);
+    }
+    // While running, the button is named Stop and the state is a status.
+    // (The scan can outlast the 2 s run deadline on a loaded machine, so
+    // Stop is checked on a second run, pressed straight away.)
+    await setCode(page, "while (true) {}");
+    await page.locator("#runBtn").click();
+    await expect(page.locator("#runBtn")).toHaveText("Stop");
+    await expect(page.locator("#runStatus")).toHaveAttribute("role", "status");
+    expect(await axe(), "running").toEqual([]);
+    await page.locator(FINAL).waitFor({ timeout: 30000 });
+    await page.locator("#runBtn").click();
+    await expect(page.locator("#runBtn")).toHaveText("Stop");
+    await page.locator("#runBtn").press("Enter");
+    await expect(page.locator(FINAL)).toHaveAttribute("data-state", "cancelled");
+    expect(await axe(), "stopped").toEqual([]);
   });
 
   // LESSON-PROGRAM-LAYOUT: what the lesson says about this runner holds here.

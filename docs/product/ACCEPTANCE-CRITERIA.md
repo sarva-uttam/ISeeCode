@@ -60,22 +60,27 @@ a deployment or owner sign-off. Partial progress is noted under unticked boxes.
 - [ ] TERM-06: Components can be selected by touch and keyboard; theory is linked.
   *Partial (Stage 6A):* keyboard, pointer and emulated tap select the label, code, arrow and theory together in Chromium. Not tried on a real touch device.
   *Stage 6B:* the same holds for the structure lesson's range markers (expressions, statements, blocks); tapping code inside nested ranges selects the smallest one. Same limits.
+  *DESKTOP-ACCESSIBILITY:* keyboard and pointer selection verified in Chromium and Firefox for every lesson family, with no axe violations in either theme ([ACCESSIBILITY-AUDIT.md](ACCESSIBILITY-AUDIT.md)). **Unverified:** a real touch device.
 - [ ] TERM-07: Arrows/labels survive font resizing, wrapping, zoom and phone layout.
   *Partial (Stage 6A):* verified in Chromium for root font scaling, long labels, phone width (360 px) and resizing; labels switch to stacked cards with non-crossing leader lines when they would wrap. Real browser zoom and other browsers are not verified.
   *Stage 6B:* range brackets and braces re-anchor on resize, phone width and both themes (Chromium); same limits.
   *Stage 6B.1:* long code wraps inside the figure instead of scrolling, and very narrow code falls back to a list without arrows (tested with wide code and 26 px text, Chromium). Real browser zoom and other browsers are still not verified.
+  *DESKTOP-FIREFOX-PARITY / DESKTOP-ACCESSIBILITY:* the figure tests run in Firefox too; a 200%-equivalent layout (640×400 CSS px at device scale 2) and 320 px reflow keep lesson content reachable in both engines. **Unverified:** real browser zoom (not operable here; owner-run steps in [ACCESSIBILITY-AUDIT.md](ACCESSIBILITY-AUDIT.md#6-zoom-and-reflow)).
 - [ ] TERM-08: Screen-reader/linear reading presents equivalent component mappings.
   *Partial (Stage 6A):* the labels are an ordered list of buttons (number, code text, label) in reading order, the arrows are hidden from assistive technology, and theory follows in the same order. Not checked with a real screen reader.
   *Stage 6B:* range labels carry a short code text (`{ … }`) and the theory names the range; the full range is in the code above. Not checked with a real screen reader.
-- [ ] TERM-09: Text contrast and focus treatment are verified for all palettes;
+  *DESKTOP-ACCESSIBILITY:* accessibility-tree inspection confirms the ordered label list and hidden arrows. **Unverified:** a real screen reader (none available here; owner-run checklist in [ACCESSIBILITY-AUDIT.md](ACCESSIBILITY-AUDIT.md#5-screen-readers-unverified)).
+- [x] TERM-09: Text contrast and focus treatment are verified for all palettes;
   Python/JavaScript accents remain distinguishable without relying on colour alone.
+  *Verified on `feature/beginner-companion-v1` in Chromium and Firefox (DESKTOP-ACCESSIBILITY); not deployed.* Text, non-text and focus contrast measured for both themes and all four language palettes (`Tests/unit/core.test.mjs`; table in [ACCESSIBILITY-AUDIT.md](ACCESSIBILITY-AUDIT.md#2-contrast)); axe-core `color-contrast` clean in every scanned state (`Tests/e2e/accessibility.spec.mjs`); visible focus on every tab stop of the workspace. Languages are always named in text beside their colour, and the Python and JavaScript hues differ by at least 12° (`core.test.mjs`).
 
 ## Navigation, persistence and editor
 
 - [ ] UX-01: Primary labels are Languages, Lessons, Help, Profile.
 - [ ] UX-02: Saved work is inside Profile; local-only storage is clearly described.
 - [ ] UX-03: Expanded study can return to editing without losing draft/caret.
-- [ ] UX-04: Dialog focus is managed; no inaccessible overlay blocks the editor.
+- [x] UX-04: Dialog focus is managed; no inaccessible overlay blocks the editor.
+  *Verified on `feature/beginner-companion-v1` in Chromium and Firefox (DESKTOP-ACCESSIBILITY); not deployed.* The Languages and Examples menus open, move and close by keyboard and return focus to their button (`interface.spec.mjs`, `accessibility.spec.mjs`); replacement confirmations are the browser's own dialogs; the detailed view closes with Escape and returns focus to the editor (`accessibility.spec.mjs`); no overlay stays over the editor, and axe reports no violations with the menus open or closed. A real screen reader was not used.
 - [ ] UX-05: One coherent indentation handler owns each keyboard action.
 - [ ] UX-06: Saved source/language restores with correct explanations; older saved
   entries have a compatible fallback/migration.

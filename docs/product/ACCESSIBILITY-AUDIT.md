@@ -1,0 +1,204 @@
+# Desktop accessibility audit (DESKTOP-ACCESSIBILITY)
+
+Branch `feature/beginner-companion-v1`, 19 October 2026. Target: WCAG 2.2
+level AA on desktop Chromium and Firefox. This is an audit of the existing
+interface with targeted fixes, **not a claim of WCAG conformance**. Automated
+rules find only part of the possible problems, and two checks the release
+needs were not possible here: a real screen reader and the browser's own
+zoom (sections 5 and 6).
+
+| Area | Status |
+|---|---|
+| Automated checks (axe-core, WCAG 2.2 A/AA rules), both engines and themes | **Verified** for the states in section 3 |
+| Keyboard operation and visible focus | **Verified** (automated tab walk and targeted tests; section 4) |
+| Text and non-text contrast, both themes, four language palettes | **Verified** by measurement (section 2) |
+| Colour not the only cue | **Verified** for selection, linked code, stale and problem states (section 2) |
+| Reflow at 320 CSS px and a 200%-equivalent layout | **Verified** as emulated layouts (section 6) |
+| Real browser zoom at 200% | **Unverified**: not operable in this environment (section 6) |
+| Screen reader (NVDA, Orca, VoiceOver) | **Unverified**: none available here (section 5) |
+| Real touch devices | Unverified (out of the desktop scope) |
+
+## 1. Findings and fixes
+
+| # | Finding | How found | Fix | Regression |
+|---|---|---|---|---|
+| 1 | A stale detailed explanation was faded (opacity 0.55, greyscale): every text in it fell below 4.5:1, though it is still meant to be read | axe `color-contrast` on the stale state, both themes | No fading; a dashed edge beside the walkthrough, with the existing "Code changed" banner (a status message) | `accessibility.spec.mjs` stale state |
+| 2 | The Output panel scrolls on wide screens but, with only text in it (a note or message), could not be reached by keyboard | axe `scrollable-region-focusable` | While it scrolls and holds nothing focusable it becomes a tab stop named "Output, scrollable"; otherwise no extra stop. Same for the Meaning and detailed views | `accessibility.spec.mjs` scroll panel test |
+| 3 | Code previews in explanations (live and walkthrough code, examples) scroll sideways for long lines and could not be reached | axe on the Run states (a long `for` line) | Each overflowing preview gets a tab stop named "Code, scrollable" (one observer per panel) | `run.spec.mjs` accessibility test |
+| 4 | While a program ran, its empty output element carried a name a `pre` can't have (`aria-prohibited-attr`) | axe on the running state | `role="group"` with the name "Program output"; still not a live region | `run.spec.mjs` accessibility test |
+| 5 | The editor takes Tab for indenting; how to leave (Escape, then Tab) was only in screen-reader text and in Help, so sighted keyboard users weren't told at the point of use (WCAG 2.1.2) | Keyboard review | A visible hint while the editor has focus: "Tab indents · Esc then Tab leaves the editor · Ctrl+Enter explains" (hidden from screen readers, which get the same text as the editor's description); after Escape the live hint takes its place | `accessibility.spec.mjs` editor hint test |
+| 6 | The editor's frame used `--border` (1.32:1 light, 1.56:1 dark), below 3:1 for the boundary of a text field | Measurement | `--border-strong` (3.20 to 3.78:1), as the other text fields already use | `core.test.mjs` |
+| 7 | Code linked to the selected explanation was marked by a tint and a ring of 2.33:1 (light): colour only, and the ring under 3:1 | Measurement and review | Light ring `#957800` (4.12:1 on code, 3.68:1 on the tint) and an underline, as lesson figures already have | `core.test.mjs` |
+| 8 | The program-input status (a live region) was rewritten on every keystroke even when unchanged | Review | Updated only when its text changes | (behaviour unchanged for sighted users) |
+
+Not defects, recorded so they are not re-reported:
+
+- **Menu contrast during the fade.** Scanning a menu during its 120 ms
+  opening animation measures blended colours (2.3 to 3.9:1). Settled, and
+  with reduced motion, every item passes. Scans run with reduced motion.
+- **Toolbar buttons under an open menu** are reported as obscured targets
+  (`target-size`) while the Languages menu covers them. The menu is the
+  control in use then; menus are scanned on their own and the page again
+  once they close.
+- **Focus outline "on" the Explain button measures 1:1**: the outline is
+  offset 2 px, so it is drawn on the panel (6.1:1), not on the button.
+- **Selection tint and the current-line band** (1.1 to 1.9:1) are not the
+  only cue: the caret and the bold current line number show the line, and
+  selected text keeps its own colours (4.5:1 or more).
+
+## 2. Contrast
+
+**Method.** WCAG 2.x relative luminance and contrast ratio, computed from the
+colour tokens in `ui/css/tokens.css` (the same formula as
+`Tests/unit/core.test.mjs`, which enforces every row below), plus axe-core's
+`color-contrast` rule on rendered pages, and computed styles read in the
+browser for borders, outlines and figure strokes. Text needs 4.5:1 (1.4.3);
+focus indicators, field and control boundaries, and state cues need 3:1
+(1.4.11). Each value is the lowest over the backgrounds listed.
+
+| Pair | Needs | Light | Dark |
+|---|---|---|---|
+| Body text (`--text`) on page, panels, code | 4.5:1 | 13.98:1 | 12.29:1 |
+| Secondary text (`--text-soft`) | 4.5:1 | 7.40:1 | 9.29:1 |
+| Muted text (`--muted`) | 4.5:1 | 5.42:1 | 7.12:1 |
+| Code role colours (8 roles) on code, panels, linked tint | 4.5:1 | 4.70:1 | 4.82:1 |
+| State badges (explained, still being written, check this, not covered) | 4.5:1 | 6.74:1 | 7.69:1 |
+| Error text (`--danger`) on panels | 4.5:1 | 6.76:1 | 7.58:1 |
+| Primary button text (normal, hover) | 4.5:1 | 6.14:1 | 8.31:1 |
+| Selected item text (`--text` on `--primary-soft`) | 4.5:1 | 13.44:1 | 11.90:1 |
+| Language-coloured text, four languages, on page, panels, chip | 4.5:1 | 6.33:1 | 6.39:1 |
+| Focus indicator (`--focus`) on page, panels, code | 3:1 | 5.68:1 | 7.87:1 |
+| Field and control borders (`--border-strong`, now also the editor frame) | 3:1 | 3.20:1 | 3.17:1 |
+| Linked-code ring (`--linked-ring`) on code and linked tint | 3:1 | 3.68:1 | 4.37:1 |
+| Language identity mark (`--lang`), four languages, on panels | 3:1 | 3.32:1 | 7.01:1 |
+| Decorative divider (`--border`), not used for any control boundary | none | 1.19:1 | 1.40:1 |
+
+**Not colour alone.** Lesson selection adds an underline, a 3 px ring and
+thicker arrows or brackets; linked code is underlined (finding 7); stale
+results have a banner and a dashed edge (finding 1); problems carry text
+("Not run.", "Check this") and `aria-invalid`; the language is always named
+in text beside its colour. Figure arrows and markers use the role colours
+(4.5:1 or more on the figure background).
+
+## 3. Automated checks
+
+`@axe-core/playwright` 4.13.0 with `axe-core` 4.13.0 (released August 2026;
+pinned exactly, development only), rules tagged `wcag2a`, `wcag2aa`,
+`wcag21a`, `wcag21aa` and `wcag22aa`. No rule is disabled. Every state below
+runs in **Chromium and Firefox**, in **light and dark**, as part of the
+tracked suite, and must report no violations.
+
+- `Tests/e2e/accessibility.spec.mjs`: empty editor; live explanation in C++,
+  Python, JavaScript and C#; detailed explanation; stale explanation; the
+  Languages and Examples menus (checked on their own, see section 1); C++
+  with Run unavailable; Program input over the limit; all eight lesson
+  families with a component selected (C#); Settings; Profile with saved
+  work; Help; About, Privacy and Terms.
+- `Tests/e2e/run.spec.mjs`: JavaScript Run succeeded, runtime error, a
+  2,000-line output, running (Stop) and cancelled.
+- `Tests/e2e/program-input.spec.mjs`: Python `EOFError` with its hint, a
+  stale input, a C# compile error and C# output with input.
+
+The scans add CPU load while the runtime specs run alongside them. In one
+full run the unchanged C# test of page responsiveness during run limits
+measured a 2.98 s main-thread pause in Firefox (limit 1 s); it passed alone
+and in the following full run. Its threshold was not changed.
+
+## 4. Keyboard and focus
+
+Checked by tests in both engines:
+
+- A fresh page tabs from the skip link through the navigation, the toolbar,
+  Explain and Run, the editor (left with Escape, then Tab), the text-size
+  buttons, the explanation's parts and the footer. Every stop shows a focus
+  ring of at least 2 px (the editor's on its frame) and is scrolled into
+  view (`accessibility.spec.mjs`).
+- The editor hint, Escape and Tab (finding 5); the Examples menu by Enter,
+  arrows, Escape (focus back to its button) and choosing an example (focus
+  to the editor); the Languages menu (`interface.spec.mjs`); lesson labels
+  by Tab and Space with a linear list (`lessons.spec.mjs`,
+  `lesson-families.spec.mjs`); Settings radios and checkboxes
+  (`settings.spec.mjs`); pages focus their heading and Back keeps the
+  editor's caret and scroll (`pages.spec.mjs`); Escape leaves the detailed
+  view with focus back in the editor (`accessibility.spec.mjs`); Stop by Enter (`run.spec.mjs`).
+- Replacement confirmations (Try it, examples, saved work, Clear) are the
+  browser's own `confirm()` dialogs, which take and return focus themselves.
+- Unavailable actions say why: Run for C++ is described by "Running C++ code
+  is not available yet…"; Download with nothing to download says so.
+- No keyboard trap was found other than the editor's documented Tab use.
+  (In headless Firefox, Tab past the last link stays there because there is
+  no browser toolbar to move to; this is the test environment.)
+
+## 5. Screen readers (unverified)
+
+No screen reader is installed here, and installing one needs system packages
+(not authorised). The accessibility tree was inspected instead, which is not
+a substitute: it shows what is exposed, not how it is spoken.
+
+What the tree shows: a banner with the "Main" navigation; a main area with
+three named regions (Your code, Meaning, Output); one level-1 heading per
+view; the editor as a textbox named "Code editor" described by its keys;
+status messages as `role="status"` (run status, editor status, stale banner,
+saved-work and settings status) and one polite announcer. Typing does not
+announce each keystroke: the meaning of the line at the caret is announced
+once, 0.7 s after the caret settles on a different construct. A run is
+announced once, as its status line; the output is not a live region, so a
+long output is not read aloud (checked with a 2,000-line output). Lesson
+figures hide the arrows and give an ordered list of labelled buttons
+(number, code, label) with the theory in the same order.
+
+**Owner-run checklist** (about 20 minutes; NVDA with Firefox or Chrome on
+Windows, or VoiceOver with Safari on macOS, or Orca with Firefox on Linux):
+
+1. Load the app. Move by landmarks and headings: expect the navigation, the
+   three regions and "Your code" as the first heading.
+2. Tab to the editor: its name and the keys (Tab, Escape then Tab,
+   Ctrl+Enter) should be read once. Type a line and pause: one short
+   announcement of its meaning, not one per key.
+3. Press Ctrl+Enter: "Detailed explanation ready: N constructs." Edit the
+   code: the banner "Code changed — this walkthrough describes the earlier
+   code." should be read.
+4. Choose JavaScript, type `for (let i = 0; i < 200; i++) console.log(i);`
+   and Run: only the finished status should be read, not 200 lines. Tab to
+   the output and read a few lines with the arrow keys.
+5. Open Lessons, a figure: Tab through its labels; each should read its
+   number, code and label, and Space should report it pressed. Read the
+   theory below.
+6. Choose Python, type `input()`, Run with empty Program input: the error
+   and the end-of-input hint should be read.
+7. Open Settings and change the theme and text size by keyboard; open
+   Profile, save the code, and rename or delete it.
+
+Record the screen reader, browser and versions, and anything confusing,
+missing or repeated.
+
+## 6. Zoom and reflow
+
+**Real browser zoom: unverified.** The browsers here run headless, without
+the browser window whose zoom control would be used, and Playwright has no
+zoom API; device-pixel scaling or a smaller viewport is not the same
+feature. Checked instead, as emulated layouts:
+
+- **200%-equivalent layout:** a 640×400 CSS px viewport at device scale 2,
+  the layout a 1280×800 window has at 200% zoom.
+- **Reflow (WCAG 1.4.10):** 320×256 CSS px, the 1280 px width at 400%.
+
+In both engines, at both sizes: no horizontal page scrolling, and the
+navigation, Languages, Examples, Explain, Run, the editor, Program input,
+Output, lesson labels, Try it, the Settings fields and Profile's buttons
+were each reached, inside the width and focusable. Existing tests already
+cover phone widths, 26 px text and enlarged text (`responsive.spec.mjs`,
+`settings.spec.mjs`).
+
+**Owner-run checklist** (Chrome and Firefox on desktop, window about
+1280×800):
+
+1. Press Ctrl and + (⌘ and + on macOS) until the zoom shows 200%.
+2. In the editor view: the toolbar, Explain, Run, the editor and Output are
+   all reachable; nothing is cut off; the page scrolls only vertically.
+3. Open Lessons and a figure: labels switch to stacked cards; arrows still
+   point at their code.
+4. Open Settings and Profile: every control is reachable and readable.
+5. Repeat at 400% (Chrome allows up to 500%) for reflow: one column, no
+   sideways scrolling except inside code.
+6. Reset with Ctrl and 0.

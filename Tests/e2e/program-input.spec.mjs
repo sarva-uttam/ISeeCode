@@ -3,6 +3,7 @@
 import { test, expect } from "@playwright/test";
 import { freshPage, selectLanguage } from "./helpers.mjs";
 import { CSHARP_INPUT_CASES, PYTHON_INPUT_CASES } from "../fixtures/program-input-cases.mjs";
+import AxeBuilder from "@axe-core/playwright";
 
 // Each page loads the Python runtime (about 14 MB) and often the C# runtime
 // (about 40 MB), so this file's tests run one after another.
@@ -298,5 +299,33 @@ test.describe("Program input", () => {
     expect(csNext.state).toBe("timeout");
     expect(csNext.output).toBe("one+two\n");
     expect((await run(page, "using System;\n\nConsole.WriteLine(Console.In.ReadToEnd().Length);")).output).toBe("8\n");
+  });
+
+  // DESKTOP-ACCESSIBILITY: the Python and C# result views (traceback and
+  // end-of-input hint; compiler diagnostics; given input; a stale result)
+  // pass the automated WCAG 2.2 A/AA checks in both themes.
+  test("accessibility: Python and C# results, errors, hints and stale input", async ({ page }) => {
+    const axe = async () => (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze()).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await freshPage(page);
+    for (const theme of ["light", "dark"]) {
+      await page.evaluate((t) => window.__iseecode.preferences.set({ theme: t }), theme);
+      await selectLanguage(page, "Python");
+      await page.locator(INPUT).fill("Ana");
+      const py = await run(page, 'name = input("Name? ")\nage = input("Age? ")');
+      expect(py.state).toBe("runtime");
+      expect(py.hints.join(" ")).toContain("more input");
+      expect(await axe(), `${theme} Python EOFError`).toEqual([]);
+      await page.locator(INPUT).fill("Ana\n12");
+      expect(await axe(), `${theme} Python stale input`).toEqual([]);
+      await selectLanguage(page, "C#");
+      const cs = await run(page, 'using System;\nConsole.WriteLine(missing);');
+      expect(cs.state).toBe("compile-error");
+      expect(await axe(), `${theme} C# compile error`).toEqual([]);
+      await page.locator(INPUT).fill("Ana\n");
+      const ok = await run(page, 'using System;\nConsole.WriteLine("Hi " + Console.ReadLine());');
+      expect(ok.output).toBe("Hi Ana\n");
+      expect(await axe(), `${theme} C# output with input`).toEqual([]);
+    }
   });
 });

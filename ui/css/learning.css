@@ -129,9 +129,12 @@
   z-index: 3;
 }
 
+/* Out of date: marked by the banner above and a dashed edge, not by fading
+   the text, which stays readable (the fade measured below 4.5:1 for all of
+   it, DESKTOP-ACCESSIBILITY). */
 .detail-view[data-stale="true"] .detail-body {
-  opacity: 0.55;
-  filter: grayscale(0.4);
+  border-left: 3px dashed var(--state-incomplete-fg);
+  padding-left: 0.75rem;
 }
 
 .detail-section {

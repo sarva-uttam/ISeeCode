@@ -22,7 +22,7 @@ import { createLessonsView } from "./views/lessonsView.js";
 import { createProfileView } from "./views/profileView.js";
 import { createSettingsView } from "./views/settingsView.js";
 import { renderCoverage } from "./views/helpView.js";
-import { clear, h } from "./views/render.js";
+import { clear, h, keepCodeBlocksReachable, keepScrollableReachable } from "./views/render.js";
 import { createOutputView } from "./views/outputView.js";
 import { createJavaScriptRunner } from "./run/javascriptRunner.js";
 import { createPythonRunner } from "./run/pythonRunner.js";
@@ -54,6 +54,11 @@ function initApp() {
   const workspace = document.getElementById("workspace");
   const announcer = document.getElementById("announcer");
   const outputContent = document.getElementById("outputContent");
+  // Scrolling panels with only text in them get a tab stop while they scroll.
+  keepScrollableReachable(outputContent, "Output");
+  keepScrollableReachable(document.getElementById("liveView"), "Meaning");
+  keepScrollableReachable(document.getElementById("detailView"), "Detailed explanation");
+  for (const id of ["liveView", "detailView"]) keepCodeBlocksReachable(document.getElementById(id), "pre.live-code, pre.walk-code, pre.example-code");
   const suggestionEl = document.getElementById("suggestion");
 
   let analysis = analyzeSource({ languageId: startLanguage, source: "" });
@@ -486,7 +491,9 @@ function initApp() {
 
   function renderInputStatus() {
     const problem = inputProblem();
-    inputStatus.textContent = problem;
+    // Only when it changes: the status is a live region, and rewriting the
+    // same text on every keystroke can be read out again.
+    if (inputStatus.textContent !== problem) inputStatus.textContent = problem;
     inputStatus.classList.toggle("is-problem", Boolean(problem));
     inputBox.setAttribute("aria-invalid", String(Boolean(problem)));
   }

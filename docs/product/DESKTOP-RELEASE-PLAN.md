@@ -10,15 +10,84 @@ functionality and before Kid Mode. This plan reconciles the
 assessments. Passing tests is not the same as meeting every requirement:
 each area below says what is verified, by what, and what isn't.
 
+## 0. Remaining work after the acceptance review (DESKTOP-ACCEPTANCE-REVIEW)
+
+19 October 2026, at `ef73424`. The acceptance record
+([ACCEPTANCE-CRITERIA.md](ACCEPTANCE-CRITERIA.md#review-summary-desktop-acceptance-review-19-october-2026))
+now has every criterion classified: **30 verified, 8 partially verified, 0
+not implemented, 3 awaiting an owner decision** (41 in all). "Verified" means
+by the project's own automated tests and documented checks on desktop
+Chromium 153 and Firefox 157 on Linux; nothing has had an independent review
+or been deployed. This section is the finite list of what is left; the
+numbered blockers in section 2 are kept as the history the other documents
+refer to.
+
+**A. Engineering (no open reproducible defect is known)**
+
+1. EXP-08: review the catalogue text line by line for any explanation that
+   describes output as if it had been observed. (Lesson text is already
+   tested for this; the catalogues are not.)
+2. RUN-06: the C# page-responsiveness check failed once (2.98 s, limit 1 s)
+   under full-suite load and was not reproduced as an application defect;
+   the cause is unknown ([EXECUTION.md](EXECUTION.md#responsiveness-measurement-desktop-acceptance-review)).
+   Re-examine if the now-attributed failure recurs, or if the owner-run
+   check (B3) finds a pause.
+3. Whatever the owner checks in B find.
+
+**B. Owner-run checks** ([DESKTOP-REVIEW-CHECKLIST.md](DESKTOP-REVIEW-CHECKLIST.md); none done yet)
+
+1. Real browser zoom at 200% and 400% in Chrome and Firefox (TERM-07).
+2. One real screen-reader pass: NVDA, VoiceOver or Orca (TERM-08).
+3. Responsiveness during the C# limit programs on a real desktop (RUN-06).
+4. The representative journeys on **Windows** and **macOS**: only Linux
+   (WSL2) has been tested. Safari: not tested, outside the desktop-first
+   scope unless decided otherwise (C6).
+
+**C. Owner product and distribution decisions** (questions in section 5)
+
+1. C++ Run: it **remains unavailable**; it needs the licence, provenance and
+   hosting answers before any implementation (8D).
+2. Catalogue scope (EXP-07) and lessons: which gaps must close; whether to
+   add lessons (for example input and output) or bring the Stage 6 lessons
+   into the newer format.
+3. RUN-05 and RUN-09: accept, change or drop the proposed revisions.
+4. Saving program input with saved work (currently in memory only).
+5. Whether an **independent security review** of the sandboxes is required
+   before release (none has been done).
+6. Whether Safari, macOS and Windows results are required for the desktop
+   release or only advisable.
+
+**D. Policy and legal details**
+
+1. Operator name, contact address, jurisdiction and hosting details for the
+   Privacy and Terms pages (both still drafts).
+2. ISeeCode's own licence (the repository has no `LICENSE` file).
+3. The owner's position on legal review of the policy pages.
+
+**E. Final frontend review**
+
+The final frontend redesign and its approval have **not** happened; by the
+owner's order it follows functionality and comes before Kid Mode.
+
+**F. Deployment verification (only after authorisation)**
+
+RUN-10 and the deployed half of RUN-08 can only be checked after the owner
+authorises a deployment. The Pages workflow deploys `main` only, and nothing
+is merged or deployed without that authorisation, so this is **not
+achievable from the feature branch**. Once authorised, check under
+`/ISeeCode-VI/`: every page and route; each runtime's first download,
+compression and integrity checks (QuickJS, Pyodide, .NET; the C# runtime
+from `ui/vendor/dotnet/framework/`); the policy pages; no requests to other
+origins; then repeat B4's journeys on the deployed site.
+
 ## 1. Where each area stands
 
 ### 1.1 Four-language explanation coverage
 
 | | |
 |---|---|
-| **Verified** (Chromium, feature branch) | EXP-01 to EXP-06: live meaning, detailed Explain, the same contract in all four languages, line focus, staleness and language change (D17), distinct empty/incomplete/unsupported states. Language-specific scope, argument and parameter models (Stages 5A–5D) with coverage tables per language |
+| **Verified** (Chromium, and Firefox since DESKTOP-FIREFOX-PARITY, feature branch) | EXP-01 to EXP-06: live meaning, detailed Explain, the same contract in all four languages, line focus, staleness and language change (D17), distinct empty/incomplete/unsupported states. Language-specific scope, argument and parameter models (Stages 5A–5D) with coverage tables per language. LANG-01 to LANG-07 and TERM-05, ticked after an evidence pass in DESKTOP-ACCEPTANCE-REVIEW |
 | **Partial** | EXP-07 (multi-line constructs outside the covered set get only "Not covered yet"); EXP-08 (the catalogue text hasn't been reviewed line by line for claims of execution) |
-| **Built and tested, not yet ticked** | LANG-01 to LANG-07 and TERM-05 (Stages 1–5 tests cover selection, isolation, mismatch, source-state flow and stale results). The boxes need an evidence pass against the tests, not new code |
 | **Remaining functionality** | Catalogue coverage is starter-level by design; the open gaps are listed in [CATALOGUE-GAPS.md](CATALOGUE-GAPS.md) (statements such as `switch`/`try`, expressions such as ternaries and lambdas, classes, Python comprehensions, a whole-program overview). Which gaps a desktop release must close is an owner scope decision |
 
 ### 1.2 Four-language execution availability
@@ -26,14 +95,15 @@ each area below says what is verified, by what, and what isn't.
 | Language | State | Evidence | What remains |
 |---|---|---|---|
 | JavaScript | **Runs** (QuickJS 0.32.0, sandboxed frame and worker) | Chromium and Firefox (Stage 7B.1) | No input by design (no standard JavaScript stdin) |
-| Python | **Runs** (Pyodide 314.0.7, CPython 3.14.2, fresh interpreter per run) | Chromium and Firefox (Stages 7D, 7D.1) | Pre-supplied input ([RUN-INPUT.md](RUN-INPUT.md)); `input()` currently stops with a clear message |
+| Python | **Runs** (Pyodide 314.0.7, CPython 3.14.2, fresh interpreter per run) | Chromium and Firefox (Stages 7D, 7D.1) | Pre-supplied input done in Stage 8C ([RUN-INPUT.md](RUN-INPUT.md)); interactive input deferred |
 | C++ | Explain-only. Feasible on desktop; **held for distribution decisions** | Stages 7E, 7F, 8A ([CPP-EXECUTION-FEASIBILITY.md](CPP-EXECUTION-FEASIBILITY.md#0a-stage-8a-desktop-reassessment)) | Owner licence/provenance/hosting decisions, then implementation |
-| C# | **Runs** since Stage 8B (Roslyn 5.9.0, C# 14, on the .NET 10.0.13 browser runtime; compiler worker and a fresh program runtime per run) | Chromium and Firefox (Stage 8B, [EXECUTION.md](EXECUTION.md#running-c-stage-8b)) | Pre-supplied input; WebKit and a real deployment unverified |
+| C# | **Runs** since Stage 8B (Roslyn 5.9.0, C# 14, on the .NET 10.0.13 browser runtime; compiler worker and a fresh program runtime per run) | Chromium and Firefox (Stage 8B, [EXECUTION.md](EXECUTION.md#running-c-stage-8b)) | Pre-supplied input done in Stage 8C; WebKit and a real deployment unverified |
 
 Acceptance: RUN-01 to RUN-04 ticked. RUN-06 to RUN-08 partial (Chromium and
 Firefox only; no independent security review). **RUN-05 and RUN-09 refer to
-the retired teaching interpreter** (not loaded by the app): the owner should
-decide whether they still apply or are replaced by per-runtime criteria.
+the retired teaching interpreter** (not loaded by the app); since
+DESKTOP-ACCEPTANCE-REVIEW each has a proposed replacement wording and its
+evidence in the acceptance record, awaiting the owner (section 5, question 5).
 RUN-10 (a verified deployment) is open.
 
 ### 1.3 Beginner lesson coverage
@@ -103,6 +173,9 @@ sub-pixel snapping (under 1 px) where Chromium is exact. WebKit stays opt-in
 | Security review | None independent for the sandboxes; whether one is required before public release is an owner decision |
 
 ## 2. Desktop release blockers
+
+Since DESKTOP-ACCEPTANCE-REVIEW the remaining work is listed by kind in
+section 0; this list keeps the original numbering used elsewhere.
 
 1. ~~**C# Run**~~ — done in Stage 8B (desktop Chromium and Firefox).
 2. **C++ Run** — owner answers on the YoWASP licence reading, accepted
@@ -223,19 +296,31 @@ Next: 8E, which needs no decision, or 8D once the owner has decided on C++.
 
 ## 5. Owner decisions required
 
-1. ~~Adopt C# Run on desktop~~ — adopted and implemented in Stage 8B
-   (vendored with pinned hashes, no implicit usings).
-2. C++: accept the Apache-2.0 reading of the YoWASP package or authorise
-   contacting the maintainer; accept the recorded provenance gaps; hosting
-   and registry dependency (CPP 0A.4).
-3. ~~Approve the pre-supplied input proposal~~ — implemented in Stage 8C
-   with the in-memory-only default; saving input with saved work remains a
-   possible later decision.
-4. Which catalogue gaps and starter lessons a desktop release must cover
-   (since LESSON-PROGRAM-LAYOUT, no starter lessons remain; whether to add
-   lessons, such as input and output, or to bring the Stage 6 lessons into
-   the newer format, is open).
-5. Whether RUN-05 and RUN-09 still apply now that the teaching interpreter
-   is retired.
-6. Policy: operator and contact details, ISeeCode's licence, legal review,
-   and whether an independent security review is required before release.
+Settled: ~~1. Adopt C# Run on desktop~~ (Stage 8B); ~~3. Approve the
+pre-supplied input proposal~~ (Stage 8C); keep inactive runtimes loaded and
+keep the runtimes committed (recorded in DESKTOP-FIREFOX-PARITY). Open, as
+direct questions (DESKTOP-ACCEPTANCE-REVIEW):
+
+2. **C++ Run.** Do you accept the Apache-2.0 reading of the YoWASP package,
+   or may we contact its maintainer? Do you accept the recorded provenance
+   gaps? Is depending on its registry and hosting about 27 MB (gzip) on
+   GitHub Pages acceptable? (CPP 0A.4.) Until then C++ stays Explain-only.
+4. **Scope.** Is the current starter-level catalogue coverage enough for
+   the desktop release, and if not, which gaps in CATALOGUE-GAPS.md must
+   close? Should lessons be added (for example input and output), or the
+   five Stage 6 lessons brought into the newer goal-and-mistakes format?
+5. **RUN-05 and RUN-09.** Do you accept the proposed revised wordings in the
+   acceptance record, prefer other criteria, or drop them?
+6. **Policy.** Who is the operator, and what contact address, jurisdiction
+   and hosting details should the Privacy and Terms pages give? Which
+   licence should ISeeCode use? Will the policy pages have a legal review?
+7. **Saved input.** Should program input be saved with saved work, which
+   would need a Privacy update, or stay in memory only?
+8. **Security review.** Is an independent review of the execution
+   sandboxes required before release?
+9. **Other platforms.** Are results on Windows and macOS required for the
+   desktop release, or advisable? Is Safari in or out of scope?
+10. **Deployment.** When should a test deployment under `/ISeeCode-VI/` be
+    authorised, and by which route (the Pages workflow deploys `main`)?
+11. **Frontend.** When should the final frontend review start, and who
+    approves it?

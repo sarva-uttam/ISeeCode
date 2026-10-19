@@ -808,6 +808,43 @@ in Firefox, and the 6 tests after it in that serial file did not run.
   `chromium`, 95 `chromium-run`, 210 `firefox`, 95 `firefox-run`), 0
   failed, 0 skipped, 0 not run, in 19.1 minutes.
 
+### Responsiveness measurement (DESKTOP-ACCEPTANCE-REVIEW)
+
+`Tests/e2e/csharp-run-limits.spec.mjs`, "program limits", measures the
+page's longest main-thread pause (a 50 ms timer) while 14 C# programs run
+(endless loop, output floods, three ways of exhausting memory, a task that
+never ends, each followed by a working run), and requires it to stay under
+1 s. In one full browser run (DESKTOP-ACCESSIBILITY, 19 October 2026) it
+measured **2,979 ms in Firefox**; the next full run passed. That run's trace
+was overwritten by later runs, so only its log remains.
+
+What the logs and new measurements show (same machine: Linux on WSL2, 16
+CPU threads, 7.6 GiB RAM, 2 GiB swap):
+
+| Condition | Firefox longest pause | Chromium longest pause | Scenario time |
+|---|---|---|---|
+| The failed full run | 2,979 ms | (passed) | 30.0 s Firefox, 18.1 s Chromium (the test alone: about 14 s and 12 s) |
+| The scenario alone, idle machine | 115 ms | 68 ms | 11.2 s, 10.2 s |
+| The scenario alone, 24 busy processes on 16 threads | 315 ms (while the first runtime started) | 195 ms | 29.8 s, 24.4 s |
+
+- No pause over 150 ms occurred on an idle machine, so no application work
+  was found blocking the page. The page's own work during these runs is
+  rendering at most 64 KB of output per run; the runtimes run in workers.
+- Saturating the CPU slowed the scenario as much as the failed run (about
+  2.5×) but raised the longest pause only to 315 ms. CPU contention alone
+  doesn't explain 3 s.
+- The full suite also holds several browsers at once, two .NET runtimes per
+  C# page and, since DESKTOP-ACCESSIBILITY, axe scans in parallel; swap was in
+  use afterwards. Memory pressure (paging a browser out) would fit a 3 s
+  stall but was **not demonstrated**.
+
+**Outcome:** not reproduced as an application defect, and not resolved: the
+cause of that one 2.98 s pause is unknown. The 1 s assertion is unchanged.
+The test now reports when its longest pause ended and which program was
+running, so the next failure can be attributed. An owner-run check on a
+real desktop is in [DESKTOP-REVIEW-CHECKLIST.md](DESKTOP-REVIEW-CHECKLIST.md),
+section 5.
+
 ### Shipped C# integration: resources
 
 Browser process tree, resident memory (Linux `ps`, summed over the

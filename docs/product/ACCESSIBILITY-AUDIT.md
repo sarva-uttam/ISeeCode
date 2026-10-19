@@ -147,30 +147,8 @@ long output is not read aloud (checked with a 2,000-line output). Lesson
 figures hide the arrows and give an ordered list of labelled buttons
 (number, code, label) with the theory in the same order.
 
-**Owner-run checklist** (about 20 minutes; NVDA with Firefox or Chrome on
-Windows, or VoiceOver with Safari on macOS, or Orca with Firefox on Linux):
-
-1. Load the app. Move by landmarks and headings: expect the navigation, the
-   three regions and "Your code" as the first heading.
-2. Tab to the editor: its name and the keys (Tab, Escape then Tab,
-   Ctrl+Enter) should be read once. Type a line and pause: one short
-   announcement of its meaning, not one per key.
-3. Press Ctrl+Enter: "Detailed explanation ready: N constructs." Edit the
-   code: the banner "Code changed — this walkthrough describes the earlier
-   code." should be read.
-4. Choose JavaScript, type `for (let i = 0; i < 200; i++) console.log(i);`
-   and Run: only the finished status should be read, not 200 lines. Tab to
-   the output and read a few lines with the arrow keys.
-5. Open Lessons, a figure: Tab through its labels; each should read its
-   number, code and label, and Space should report it pressed. Read the
-   theory below.
-6. Choose Python, type `input()`, Run with empty Program input: the error
-   and the end-of-input hint should be read.
-7. Open Settings and change the theme and text size by keyboard; open
-   Profile, save the code, and rename or delete it.
-
-Record the screen reader, browser and versions, and anything confusing,
-missing or repeated.
+**Owner-run check:** [DESKTOP-REVIEW-CHECKLIST.md](DESKTOP-REVIEW-CHECKLIST.md), section 3
+(screen reader, about 20 minutes, with the expected behaviour for each step).
 
 ## 6. Zoom and reflow
 
@@ -190,15 +168,5 @@ were each reached, inside the width and focusable. Existing tests already
 cover phone widths, 26 px text and enlarged text (`responsive.spec.mjs`,
 `settings.spec.mjs`).
 
-**Owner-run checklist** (Chrome and Firefox on desktop, window about
-1280×800):
-
-1. Press Ctrl and + (⌘ and + on macOS) until the zoom shows 200%.
-2. In the editor view: the toolbar, Explain, Run, the editor and Output are
-   all reachable; nothing is cut off; the page scrolls only vertically.
-3. Open Lessons and a figure: labels switch to stacked cards; arrows still
-   point at their code.
-4. Open Settings and Profile: every control is reachable and readable.
-5. Repeat at 400% (Chrome allows up to 500%) for reflow: one column, no
-   sideways scrolling except inside code.
-6. Reset with Ctrl and 0.
+**Owner-run check:** [DESKTOP-REVIEW-CHECKLIST.md](DESKTOP-REVIEW-CHECKLIST.md), section 2
+(real zoom at 200% and 400% in Chrome and Firefox).

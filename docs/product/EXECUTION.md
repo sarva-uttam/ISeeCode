@@ -827,9 +827,12 @@ CPU threads, 7.6 GiB RAM, 2 GiB swap):
 | The scenario alone, idle machine | 115 ms | 68 ms | 11.2 s, 10.2 s |
 | The scenario alone, 24 busy processes on 16 threads | 315 ms (while the first runtime started) | 195 ms | 29.8 s, 24.4 s |
 
-- No pause over 150 ms occurred on an idle machine, so no application work
-  was found blocking the page. The page's own work during these runs is
-  rendering at most 64 KB of output per run; the runtimes run in workers.
+- No pause over 150 ms occurred on an idle machine. That shows the
+  scenario doesn't always block the page; it does not rule out an
+  application defect that appears only in conditions like the failed run's
+  (for example one that depends on timing, ordering or memory). The page's
+  own work during these runs is rendering at most 64 KB of output per run;
+  the runtimes run in workers.
 - Saturating the CPU slowed the scenario as much as the failed run (about
   2.5×) but raised the longest pause only to 315 ms. CPU contention alone
   doesn't explain 3 s.
@@ -838,12 +841,29 @@ CPU threads, 7.6 GiB RAM, 2 GiB swap):
   use afterwards. Memory pressure (paging a browser out) would fit a 3 s
   stall but was **not demonstrated**.
 
-**Outcome:** not reproduced as an application defect, and not resolved: the
-cause of that one 2.98 s pause is unknown. The 1 s assertion is unchanged.
-The test now reports when its longest pause ended and which program was
-running, so the next failure can be attributed. An owner-run check on a
-real desktop is in [DESKTOP-REVIEW-CHECKLIST.md](DESKTOP-REVIEW-CHECKLIST.md),
-section 5.
+**Outcome:** the 2.98 s pause has not been reproduced, and its cause is
+unknown. The probes above do not rule out an application defect. (Corrected
+in CATALOGUE-ENGINEERING-AND-EDITORIAL-REVIEW: an earlier wording said "not
+reproduced as an application defect", which read as if a defect had been
+ruled out.) The 1 s assertion is unchanged. The test now reports when its
+longest pause ended and which program was running, so the next failure can
+be attributed. An owner-run check on a real desktop is in
+[DESKTOP-REVIEW-CHECKLIST.md](DESKTOP-REVIEW-CHECKLIST.md), section 5.
+
+**If it fails again, keep the evidence** (the first failure's trace was lost
+because the next Playwright run cleared `test-results/`):
+
+1. Before running Playwright again, copy the failing test's folder under
+   `test-results/` (it holds `trace.zip`; the config keeps traces on
+   failure) somewhere outside the repository.
+2. Save the failure message: it names the program running at the longest
+   pause and when the pause ended.
+3. Straight away, record memory, swap and load (`free -m`, `uptime`) and
+   which other browsers or suites were running.
+4. Run the one test alone in the same engine three times
+   (`npx playwright test Tests/e2e/csharp-run-limits.spec.mjs --project=firefox-run -g "program limits"`)
+   and record each longest pause.
+5. Add the results to this section.
 
 ### Shipped C# integration: resources
 

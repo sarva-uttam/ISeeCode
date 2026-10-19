@@ -15,7 +15,9 @@ each area below says what is verified, by what, and what isn't.
 19 October 2026, at `ef73424`. The acceptance record
 ([ACCEPTANCE-CRITERIA.md](ACCEPTANCE-CRITERIA.md#review-summary-desktop-acceptance-review-19-october-2026))
 now has every criterion classified: **30 verified, 8 partially verified, 0
-not implemented, 3 awaiting an owner decision** (41 in all). "Verified" means
+not implemented, 3 awaiting an owner decision** (41 in all); after
+CATALOGUE-ENGINEERING-AND-EDITORIAL-REVIEW ticked EXP-08, **31 verified and
+7 partially verified**. "Verified" means
 by the project's own automated tests and documented checks on desktop
 Chromium 153 and Firefox 157 on Linux; nothing has had an independent review
 or been deployed. This section is the finite list of what is left; the
@@ -24,12 +26,13 @@ refer to.
 
 **A. Engineering (no open reproducible defect is known)**
 
-1. EXP-08: review the catalogue text line by line for any explanation that
-   describes output as if it had been observed. (Lesson text is already
-   tested for this; the catalogues are not.)
+1. ~~EXP-08: review the catalogue text line by line for any explanation that
+   describes output as if it had been observed.~~ Done in
+   CATALOGUE-ENGINEERING-AND-EDITORIAL-REVIEW ([CATALOGUE-REVIEW.md](CATALOGUE-REVIEW.md));
+   EXP-08 ticked. Its remaining follow-ups are in that record, section 7.
 2. RUN-06: the C# page-responsiveness check failed once (2.98 s, limit 1 s)
-   under full-suite load and was not reproduced as an application defect;
-   the cause is unknown ([EXECUTION.md](EXECUTION.md#responsiveness-measurement-desktop-acceptance-review)).
+   under full-suite load and has not been reproduced; the cause is unknown,
+   and the probes so far don't rule out an application defect ([EXECUTION.md](EXECUTION.md#responsiveness-measurement-desktop-acceptance-review)).
    Re-examine if the now-attributed failure recurs, or if the owner-run
    check (B3) finds a pause.
 3. Whatever the owner checks in B find.

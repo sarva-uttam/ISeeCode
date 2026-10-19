@@ -670,6 +670,12 @@ const assignment = {
       else details.push(say`If there is no line left to read, ${code("input()", "identifier")} raises ${code("EOFError", "type")}.`);
       details.push(say`Explain reads the code without running it, so nothing is read here. To try it with Run, type the line into Program input first: Run gives the program that text as its input, and there is no typing while it runs.`);
     }
+    {
+      // "5" + 1: Python never joins text and a number with +.
+      const top = depthZeroTokens(value);
+      const mixed = top.find((t, i) => t.type === "operator" && t.text === "+" && i > 0 && top[i + 1] && ((top[i - 1].type === "string" && top[i + 1].type === "number") || (top[i - 1].type === "number" && top[i + 1].type === "string")));
+      if (mixed) details.push(say`Python can't use ${code("+", "operator")} on text and a number together, so this line stops with an error (${term("TypeError")}) when it runs. Turn the number into text with ${code("str(…)", "identifier")}, or the text into a number with ${code("int(…)", "identifier")}, depending on what you want.`);
+    }
     if (depthZeroTokens(value).some((t) => t.type === "operator" && t.text === "/")) details.push(say`In Python ${code("/", "operator")} always gives a decimal (a float), even for whole numbers: ${code("7 / 2", "literal")} is ${code("3.5", "literal")}. Use ${code("//", "operator")} to divide and drop the fraction.`);
     details.push(say`${code("=", "operator")} assigns. To compare two values, use ${code("==", "operator")}.`);
     if (semi) details.push(say`The ${code(";", "delimiter")} at the end is allowed but unusual in Python; a new line already ends the statement.`);
@@ -762,7 +768,7 @@ const augmented = {
     const v = valuePhrase(value, ctx);
     const target = ref(name, "identifier");
     const verbs = {
-      "+=": say`Adds ${v} to ${target}.`,
+      "+=": value.length === 1 && value[0].type === "string" ? say`Adds the text ${v} to the end of ${target}.` : say`Adds ${v} to ${target}.`,
       "-=": say`Subtracts ${v} from ${target}.`,
       "*=": say`Multiplies ${target} by ${v}.`,
       "/=": say`Divides ${target} by ${v}; the result is a decimal (a float).`,
@@ -1016,7 +1022,14 @@ const ifStatement = conditionalEntry({
   title: "if statement",
   conceptId: "conditions",
   needsCondition: true,
-  quick: (cond, ctx, what = "the indented block below") => say`Checks whether ${condSummary(cond, ctx)} is true. If it is, ${what} runs.`,
+  quick: (cond, ctx, what = "the indented block below") => {
+    if (cond.length === 1 && (cond[0].text === "True" || cond[0].text === "False")) {
+      return cond[0].text === "True"
+        ? say`The condition is the value ${ref(cond[0], "literal")}, so ${what} always runs.`
+        : say`The condition is the value ${ref(cond[0], "literal")}, so ${what} never runs.`;
+    }
+    return say`Checks whether ${condSummary(cond, ctx)} is true. If it is, ${what} runs.`;
+  },
   whole: () => say`An ${term("if statement")}: a condition, a colon, then an indented ${term("block")}.`,
   theory: [say`Python uses ${term("indentation")} to show which lines belong to the if. There are no braces.`],
   example: { code: "if age >= 18:\n    print(\"Adult\")", note: "The print line belongs to the if because it is indented." },

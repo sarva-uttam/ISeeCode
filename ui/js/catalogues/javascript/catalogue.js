@@ -394,10 +394,11 @@ function enclosingLoop(item, ctx, allowSwitch) {
   const prev = neighbour(item, ctx, -1);
   if (prev && prev.kind === "statement" && prev.implicitEnd && prev.endLine < item.startLine && isLoop(prev) && !endsDoBlock(prev, ctx)) return { loop: prev, braceless: true };
   const m = scopeModel(ctx);
+  let boundary = false;
   for (const id of m.ancestors(item)) {
     const it = ctx.items[id];
-    if (m.isFunctionHeader(it)) return { loop: null, crossedFunction: true };
-    if (isLoop(it)) return { loop: it, braceless: false };
+    if (isLoop(it)) return boundary ? { loop: null, crossedFunction: true } : { loop: it, braceless: false };
+    if (m.isFunctionHeader(it)) boundary = true;
   }
   return { loop: null, crossedFunction: false };
 }

@@ -309,3 +309,14 @@ test("review Python: division, input errors, augmented verbs and ranges are taug
   assert.match(plain(pyResult('for ch in "hi":\n    pass', 0).quick), /each character in "hi"/);
   assert.equal(plain(pyResult("total = 1 + \\\n    2").quick), "Creates a variable called total and gives it the result of 1 + 2.");
 });
+
+// Cross-language consistency pass (docs/product/CATALOGUE-REVIEW.md, section 6).
+test("review Python: if True, text +=, and text plus a number", () => {
+  assert.equal(plain(pyResult("if True:\n    pass", 0).quick), "The condition is the value True, so the indented block below always runs.");
+  assert.equal(plain(pyResult("t = \"a\"\nt += \"b\"").quick), "Adds the text \"b\" to the end of t.");
+  // TypeError: can only concatenate str (not "int") to str.
+  assert.match(pyText(pyResult("x = \"5\" + 1")), /can't use \+ on text and a number together, so this line stops with an error \(TypeError\)/);
+  assert.doesNotMatch(pyText(pyResult("x = \"5\" + \"1\"")), /TypeError/);
+  // IndentationError: unindent does not match any outer indentation level.
+  assert.match(plain(pyResult("if True:\n        a = 1\n    b = 2").quick), /IndentationError/);
+});

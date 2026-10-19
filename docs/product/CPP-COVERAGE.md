@@ -26,8 +26,9 @@ Verification key:
 | Arithmetic, comparison, logical operators | `a + b`, `x >= 18`, `a && !b` | Integer division and remainder described; precedence is not drawn as a tree. | Tested |
 | `cout` output | `cout << "Hi " << name << endl;` | `<<` is labelled insertion with a stream and shift otherwise. Literal numbers, characters and `true`/`false` are described as values (cout shows `true` as `1` by default), not quoted as printed text. Never claims output from running. | Tested, Browser |
 | `cin` input | `cin >> age;` | Explained as what the program does when it runs; ISeeCode does not run it or take input. | Tested |
-| `if` / `else if` / `else` | `if (age >= 18) {` | Braced bodies explained fully; a single unbraced statement only briefly. `=` in a condition is flagged "Check this" and explained as assignment. | Tested, Browser |
-| `while` | `while (n > 0) {` | As for `if`. | Tested |
+| `if` / `else if` / `else` | `if (age >= 18) {` | Braced bodies explained fully. A body without braces (same line or next line) is explained as that one statement; `if (x);` (empty body) and an `else` with no `if` are "Check this". The details explain the comparison, `&&`/`\|\|` and the zero/non-zero rule. `=` in a condition is flagged "Check this" and explained as assignment. | Tested, Browser |
+| `while` | `while (n > 0) {`, `while (true) {` | As for `if`. The `while (…);` that ends a `do … while` is named and left "Not covered yet". | Tested |
+| `break` / `continue` | `break;`, `continue;` | Linked to the loop they belong to (`break` also to a `switch`); outside a loop, or across a function or lambda, "Check this". | Tested |
 | `for` | `for (int i = 0; i < 3; i++) {`, `for (int v : list) {` | Header semicolons labelled as separators. The range-based form is explained briefly. | Tested, Browser |
 | Function definition | `int add(int a, int b) {` | Simple value parameters, including default values. No references/pointers/arrays as parameters, templates or member functions. | Tested, Browser |
 | Function prototype | `int add(int a, int b);` | Counts as the same function as its definition; arguments are not checked against a prototype alone. | Tested |
@@ -35,14 +36,15 @@ Verification key:
 | Function call statement | `greet();`, `add(1, 2);`, `show("x", add(a, 2));` | Arguments paired with parameters when exactly one definition is visible. A wrong argument count is flagged only when there is one definition, no default values and no `...`. Overloads are acknowledged, not resolved. | Tested, Browser |
 | Calls inside expressions | `int s = add(x, 2);`, `cout << twice(x);` | Single-token arguments labelled "Argument"; longer arguments keep their component labels. Argument counts are checked in call statements only. | Tested, Browser |
 | `return` | `return 0;`, `return a + b;` | Notes a value returned from a `void` function. | Tested, Browser |
-| Closing braces | `}` | Names the block it closes (function, if, loop, inner block). | Tested, Browser |
+| Blocks and closing braces | `{ … }`, `}` | A bare block is explained as a block whose variables end at its `}`; a closing brace names the block it closes (function, if, loop, inner block). | Tested, Browser |
 
 Not covered (shown as "Not covered yet", or named but marked "not taught
 yet"): templates and library containers such as `vector<int>`, macros beyond
 `#include`, pointer and reference semantics, classes/structs, lambdas, the
 ternary operator as a taught form (it appears only inside a "result of …"
-description), `switch`, `try`/`catch`, `do … while`, bare `{` blocks (their
-closing `}` is described), and namespaces other than `std`.
+description), `switch` (a `break` in it is linked), `try`/`catch`,
+`do … while` (its closing `while` is named), and namespaces other than
+`std`.
 
 ## Sources consulted (17 October 2026)
 

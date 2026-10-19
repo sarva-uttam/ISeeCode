@@ -318,8 +318,102 @@ definite assignment beyond the simple case above.
 
 ## 6. Shared generators and cross-language consistency
 
-(pending)
+**Shared text.** `ui/js/analysis/analyze.js` (the "Not covered yet" and
+"still being written" fallbacks, structural problems passed through),
+`ui/js/analysis/structure.js` (bracket, brace, string, comment and
+indentation messages) and the walkthrough's fixed sentences in
+`ui/js/views/learningPanel.js` were read in full. The fallbacks already
+say that "not covered" isn't a verdict on the code. Two changes:
+
+| # | Sev. | Finding | Fix |
+|---|---|---|---|
+| S1 | S4 | The walkthrough overview said "This is a static explanation of the source. Nothing has been run, so no printed output or runtime values are shown" (jargon for a beginner) | "Nothing has been run: Explain reads the code without running it, so this walkthrough shows no printed output and no values from a run." |
+| S2 | S4 | Python's "This line's indentation does not match any outer block." didn't say it is an error | Adds "so Python reports an error (IndentationError)" (CPython: "unindent does not match any outer indentation level") |
+
+**Cross-language consistency.** The same constructs were compared in all
+four languages after the per-language passes:
+
+| # | Sev. | Finding | Fix |
+|---|---|---|---|
+| X1 | S2 | C++ `break;` and `continue;` were still "Not covered", including outside a loop (g++: "break statement not within loop or switch", "continue statement not within a loop", also inside a lambda in a loop) | The same entry as JavaScript and C#; Python already had one |
+| X2 | S4 | `if (true)` / `if True:` read "Checks whether true is true" in C++ and Python | "The condition is the value true, so the block below always runs" in all four |
+| X3 | S4 | C++ said "Multiplies s by 3 and stores the result in it" where the others say "Multiplies s by 3"; `t += "b"` was "Adds "b" to t" in C++ and Python | The same verbs everywhere; a text value is "Adds the text "b" to the end of t" in all four |
+| X4 | S2 | Python `x = "5" + 1` had no note (TypeError: can only concatenate str (not "int") to str), while JavaScript and C# now explain that `+` joins text | A detail for a text literal and a number literal joined with `+` |
+| X5 | S4 | The "a loop outside the function doesn't count" detail (JavaScript and C#, `2e45e88` and `0cd209a`) appeared even when there was no loop outside | Shown only when a loop exists beyond the function boundary, in all three brace languages |
+
+Terminology now used the same way (or deliberately differently) in the four
+catalogues:
+
+| Concept | C++ | Python | JavaScript | C# |
+|---|---|---|---|---|
+| Declaration with a value | "Creates a whole-number variable called age, starting at 45" | "Creates a variable called age and gives it 45" (Python binds names; no declaration) | "Creates a variable called age, starting at 45" | as C++ |
+| Literal starting value | "starting at" for numbers, "with the starting value" for other literals | "gives it" | as C++ | as C++ |
+| Parameter / argument | "argument … → parameter" pairing in every language that checks calls | same | same | same, plus named arguments |
+| Function / method | function | function | function (method for `obj.f()`) | method |
+| Condition truth | zero is false, any other value true | Python's truth rules (empty values are false) | falsy values listed | must be `bool`; numbers are an error |
+| Equality | `==` compares; `=` in a condition is "Check this" | `==`; `=` in a condition is a SyntaxError | `===` recommended, `==` "compares loosely" | `==` (strings by text); `=` with a non-bool is "Check this" |
+| Return versus output | "gives back … to the caller" | same | same | same |
+| Input | `cin` "pauses until the user types" (no Run) | EOFError and ValueError named | Run has no input; `prompt` named | `ReadLine` gives `null` at the end; FormatException |
+| Statement versus line | "the statement on line 3", "the block that starts on line 2" | "the indented block below", "the statement after the colon" | as C++ | as C++ |
+| Unfinished code | "Still being written: …" (lower case after the colon) | same | same | same |
+| Loops | "Repeats … while i < 3 stays true"; `while (true)` and `for (;;)` say only something inside can end them | same (`while True`) | same | same |
+
+**Lessons.** The lesson text was checked against the new catalogue
+wording (conditions, loops, `break`, blocks, joining text, input). Nothing
+contradicted it, so no lesson was changed.
+
+**EXP-08.** `Tests/unit/catalogue-verification.test.mjs` gained two
+checks: "no explanation claims an observed run" (each language's static
+text plus the generated text for every verification case and a program
+with output, branches, loops and a function) and "no catalogue template
+claims an observed run" (the catalogue source itself, so templates no test
+reaches are covered). The check found nothing after the review, and would
+have caught the old "(documented expectation)" notes. It is a regression
+guard; the hand review in sections 2–5 is the evidence.
+
+**Responsiveness record.** The RUN-06 notes in EXECUTION.md,
+ACCEPTANCE-CRITERIA.md, DESKTOP-RELEASE-PLAN.md and IMPLEMENTATION-STATUS.md
+said the probes found "no application work" blocking the page, or that the
+pause was "not reproduced as an application defect". Corrected to: the
+pause was not reproduced, its cause is unknown, and the probes don't rule
+out an application defect. EXECUTION.md now lists what to keep if it fails
+again (the trace folder before any other Playwright run, the failure
+message naming the program, memory and load, three solo reruns).
+
+**Rendered check.** A script opened the app in Chromium (headless shell
+from Playwright 1243) and Firefox (Playwright 1555), typed a review
+program in each language, read the live meaning, opened the walkthrough
+and took screenshots: C++ (several declarators, a braceless `if`,
+`continue`, `break` outside a loop), Python (`if True`, text `+=`,
+`"5" + 1`), JavaScript (several declarators, `if (x);`, a block, the end
+of a do-while), C# (`int age = "45";`, an unassigned read, a braceless
+`for`, `let`). Both engines showed the same live text, walkthrough cards,
+states and overview, with no page errors. (The "This looks like …"
+banner in the script's screenshots was stale only because the script
+didn't wait for the 1.2 s typing pause after which the suggestion
+updates.)
 
 ## 7. Remaining boundaries, unresolved defects and follow-ups
 
-(pending)
+Nothing found in this review was left unfixed for being out of scope. The
+items below are known boundaries, each with a reproducible example, the
+behaviour a fix would give, its impact and a recommendation. None blocks
+the desktop release by itself.
+
+| # | Example | Now | Expected | Impact | Recommended follow-up |
+|---|---|---|---|---|---|
+| F1 | C++ `int x;` then `cout << x;` | The declaration says "Until it is assigned, a local int variable has no reliable value"; the output line has no note | A note on the read itself: the value is indeterminate (undefined behaviour; g++ 15 `-Wall` warns "'x' is used uninitialized") | A beginner reading only the output line may expect 0 | Port C#'s conservative "no mention in between" check as a note, not "Check this" |
+| F2 | `x == 5;` (all brace languages), `x + 1` (Python) | "Not covered yet" | C#: "Check this" (CS0201: only assignment, call, increment, decrement, await and new can be a statement); C++/JavaScript/Python: valid but has no effect | "Not covered" is honest but misses a common C# mistake | An expression-statement entry per language |
+| F3 | C++ `std::string s = "5" + 1;` | "starting with the result of "5" + 1" | A note: `"5" + 1` moves one character along the text, so `s` becomes empty (built and run with g++ 15: size 0), with no warning from `-Wall -Wextra` | Rare, but a silent surprise | A detail like the other languages' `+` notes |
+| F4 | C# `int.TryParse(s, out n);`, `byte b = 300;` | "Not covered yet"; recognised | `out` explained; CS0031 for an out-of-range literal | Common in C# input code | Cover `out` arguments; range-check literals for the small integer types |
+| F5 | C# definite assignment through branches (`int x; if (ok) x = 1; Console.WriteLine(x);`) | Recognised (the check stops when the name is mentioned in between) | CS0165 | A missed compile error, never a false one | Flow analysis is a larger piece of work; keep the conservative rule unless the owner asks |
+| F6 | `switch`, `try`/`catch`, classes (all languages), `do {` headers, labels, Python `:=`, index or attribute assignment in Python | "Not covered yet" (a `break` in a `switch` is linked; the closing `while` of a do-while is named) | Taught forms | Coverage, not correctness | Owner scope decision (EXP-07) |
+| F7 | JavaScript and C# text joining through variables (`let s = name + 1` with `name` a string) | No note | The same note as for literals when the type is certain | Missing help, not wrong help | Use the C# type model; JavaScript only for `const` strings |
+| F8 | C# programs that contain any lambda | The unassigned-read check is skipped for the whole program | Skip only names the lambda mentions | A missed error, never a false one | Small refinement |
+
+Also unchanged by design: explanations never use runtime values, so
+`int x = 7 / 2;` explains integer division without saying "3"
+(where a value is certain, examples state it as what the code does:
+"7 / 2 is 3.5"). And the review was carried out by the same engineering
+process that wrote the catalogues, not by an independent reviewer.
+

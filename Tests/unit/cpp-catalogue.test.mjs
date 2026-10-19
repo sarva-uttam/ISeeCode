@@ -334,3 +334,20 @@ test("review C++: std::endl ends the line; an unclosed string is reported as suc
   assert.equal(s.state, "incomplete");
   assert.match(plain(s.quick), /The text in quotes isn't closed yet: add the closing "\. The ; you typed is still inside the quotes/);
 });
+
+// Cross-language consistency pass (docs/product/CATALOGUE-REVIEW.md, section 6).
+test("review C++: break and continue, if (true) and compound wording match the other languages", () => {
+  const a = cpp("int main() {\n    for (int i = 0; i < 3; i++) {\n        if (i == 1) {\n            continue;\n        }\n        break;\n    }\n}");
+  assert.equal(plain(a.results[3].quick), "Skips the rest of this repetition of the for loop on line 2 and goes on to the next one.");
+  assert.equal(plain(a.results[5].quick), "Leaves the for loop on line 2 straight away; the program continues after its closing }.");
+  // g++: "break statement not within loop or switch"; "continue statement not within a loop" (a lambda is a boundary).
+  const outside = result("int main() {\n    break;\n}", 1);
+  assert.equal(outside.state, "malformed");
+  assert.equal(outside.details.length, 0, "no claim about an outer loop when there is none");
+  const lambda = result("int main() {\n    for (int i = 0; i < 3; i++) {\n        auto f = []() {\n            continue;\n        };\n    }\n}", 3);
+  assert.equal(lambda.state, "malformed");
+  assert.match(plain(lambda.details[0]), /A loop outside the function \(or lambda\) doesn't count/);
+  assert.equal(plain(result("int main() {\n    if (true) {\n    }\n}", 1).quick), "The condition is the value true, so the block below always runs.");
+  assert.equal(plain(result("int main() {\n    int s = 2;\n    s *= 3;\n}", 2).quick), "Multiplies s by 3.");
+  assert.equal(plain(result("int main() {\n    std::string t = \"a\";\n    t += \"b\";\n}", 2).quick), "Adds the text \"b\" to the end of t.");
+});

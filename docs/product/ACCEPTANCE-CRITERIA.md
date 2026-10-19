@@ -17,18 +17,22 @@ was checked against what its tests actually assert.
 
 | Status | Count | Criteria |
 |---|---|---|
-| Verified | 30 | LANG-01–07, EXP-01–06, TERM-01–05, TERM-09, UX-01–07, RUN-01–04 |
-| Partially verified | 8 | EXP-07, EXP-08, TERM-06, TERM-07, TERM-08, RUN-06, RUN-07, RUN-08 |
+| Verified | 31 | LANG-01–07, EXP-01–06, EXP-08, TERM-01–05, TERM-09, UX-01–07, RUN-01–04 |
+| Partially verified | 7 | EXP-07, TERM-06, TERM-07, TERM-08, RUN-06, RUN-07, RUN-08 |
 | Not implemented | 0 | — |
 | Explicitly deferred by the owner | 0 whole criteria | Parts of TERM-06/07 (real touch, phones), RUN-06/07 (WebKit/Safari, devices, interactive input) are deferred with mobile work (release plan section 4) |
 | Awaiting an owner decision | 3 | RUN-05 and RUN-09 (written for the retired teaching interpreter; revisions proposed below), RUN-10 (needs an authorised deployment) |
 
 What the partial ones still need, by kind (release plan section 0):
 owner-run checks (TERM-07 real zoom, TERM-08 screen reader, RUN-06
-responsiveness on an owner machine), engineering review (EXP-08 catalogue
-text), owner scope decisions (EXP-07 coverage), and an authorised deployment
+responsiveness on an owner machine), owner scope decisions (EXP-07
+coverage), and an authorised deployment
 (RUN-08). TERM-06 and RUN-07 are complete for desktop; what is left of them
 is deferred mobile, WebKit or interactive-input work.
+
+*Update (CATALOGUE-ENGINEERING-AND-EDITORIAL-REVIEW, 19 October 2026):*
+EXP-08 ticked after the catalogue review ([CATALOGUE-REVIEW.md](CATALOGUE-REVIEW.md));
+the counts above include it. RUN-06's responsiveness wording corrected.
 
 ## Language and catalogue isolation
 
@@ -79,9 +83,10 @@ is deferred mobile, WebKit or interactive-input work.
 - [ ] EXP-07: Multiline constructs and closing delimiters refer to correct context.
   *Partial:* verified for covered constructs in all four languages (multi-line statements, closing braces, Python block ends). Unsupported multi-line constructs only receive a "Not covered yet" note.
   *DESKTOP-ACCEPTANCE-REVIEW:* unchanged; what remains is catalogue coverage, an owner scope decision (release plan section 0, C).
-- [ ] EXP-08: Static explanation never claims unobserved execution results.
+- [x] EXP-08: Static explanation never claims unobserved execution results.
   *Partial:* checked for the representative programs (Stage 4 tests) and every output entry states that nothing was run. The full catalogue text has not been reviewed line by line.
   *DESKTOP-ACCEPTANCE-REVIEW:* still partial. Run now exists for JavaScript, Python and C#, so the risk is an explanation describing output as if observed; lesson text is tested for this (`lessons.test.mjs`: no "ISeeCode ran/runs", "the output is"), but the catalogue text has not been reviewed line by line. **Engineering review remaining** (release plan section 0, A).
+  *CATALOGUE-ENGINEERING-AND-EDITORIAL-REVIEW:* **verified.** All four catalogues were reviewed line by line: every entry's theory, example notes and mistakes, every template in the catalogue source, and the generated text for the entries' verification cases plus 279 review snippets ([CATALOGUE-REVIEW.md](CATALOGUE-REVIEW.md), sections 2–6). Explanations describe what code does when it runs in the present tense ("When the program runs, this prints …"); none says a run happened or what it produced, and "(documented expectation)" notes were rewritten. Guarded by `catalogue-verification.test.mjs` ("no explanation claims an observed run", over static and generated text in each language, and "no catalogue template claims an observed run", over the source), together with the lesson checks in `lessons.test.mjs`. The pattern scan is a regression guard, not the evidence on its own; the review is. As with every criterion here, the review was done by the same engineering process that wrote the code, not independently, and it doesn't claim the catalogues are free of other defects (CATALOGUE-REVIEW.md, section 7).
 
 ## Terminology and colour
 
@@ -160,7 +165,7 @@ is deferred mobile, WebKit or interactive-input work.
 - [ ] RUN-06: Execution and output are bounded; cancellation leaves UI responsive.
   *Partial (Stage 7B.1):* demonstrated in Chromium 153 and Firefox 157 on Linux (cooperative 2 s deadline, frame and application watchdogs, 32 MiB engine memory, stack, 64 KiB output, Stop, lifecycle; the interface responds during a run). One native operation can overrun the deadline until the watchdog. WebKit/Safari, mobile and real devices not verified.
   *Stage 8B (C#):* demonstrated in Chromium 153 and Firefox 157 on Linux: 20 s compile and 2 s run deadlines enforced by terminating the worker, 512 MiB compiler and 128 MiB program memory, 64 KB output, Stop in every phase, the page responsive during floods and endless loops (`Tests/e2e/csharp-run-limits.spec.mjs`). WebKit and devices not verified.
-  *DESKTOP-ACCEPTANCE-REVIEW:* Python's limits are tested too (`Tests/e2e/python-run-limits.spec.mjs`), so all three runtimes are bounded with Stop in both engines. Kept partial: (1) in one full run (DESKTOP-ACCESSIBILITY) the C# check that the page stays responsive (longest main-thread pause under 1 s) measured 2.98 s in Firefox; measured alone the longest pause was 115 ms (Firefox) and 68 ms (Chromium), and with all 16 cores saturated 315 ms and 195 ms, so no application work blocking the page was found, but the failed run's trace was lost and memory pressure (7.6 GiB RAM, swap in use) could not be ruled in or out ([EXECUTION.md](EXECUTION.md#responsiveness-measurement-desktop-acceptance-review)); the test now names the program running at its longest pause. (2) The owner-run responsiveness check is not done ([DESKTOP-REVIEW-CHECKLIST.md](DESKTOP-REVIEW-CHECKLIST.md), section 5). WebKit and devices are deferred.
+  *DESKTOP-ACCEPTANCE-REVIEW:* Python's limits are tested too (`Tests/e2e/python-run-limits.spec.mjs`), so all three runtimes are bounded with Stop in both engines. Kept partial: (1) in one full run (DESKTOP-ACCESSIBILITY) the C# check that the page stays responsive (longest main-thread pause under 1 s) measured 2.98 s in Firefox; measured alone the longest pause was 115 ms (Firefox) and 68 ms (Chromium), and with all 16 cores saturated 315 ms and 195 ms. The pause was not reproduced and its cause is unknown; these probes do not rule out an application defect. The failed run's trace was lost and memory pressure (7.6 GiB RAM, swap in use) could not be ruled in or out ([EXECUTION.md](EXECUTION.md#responsiveness-measurement-desktop-acceptance-review), which also lists what to keep if it fails again); the test now names the program running at its longest pause. *CATALOGUE-ENGINEERING-AND-EDITORIAL-REVIEW:* wording corrected; an earlier version said no blocking application work was found, which overstated what the probes show. (2) The owner-run responsiveness check is not done ([DESKTOP-REVIEW-CHECKLIST.md](DESKTOP-REVIEW-CHECKLIST.md), section 5). WebKit and devices are deferred.
 - [ ] RUN-07: Input behaviour and unsupported features match interface claims.
   *Partial (Stage 7B.1):* JavaScript has no input; timers, async, modules and browser APIs are explained when used (tested in Chromium and Firefox). WebKit/Safari and mobile not verified.
   *Stage 8B (C#):* no typed input; standard input is at end of input and the interface says so; threads, `Console.ReadKey`, network and named cultures are explained when used (Chromium and Firefox).

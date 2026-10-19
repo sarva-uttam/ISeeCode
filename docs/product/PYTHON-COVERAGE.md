@@ -37,6 +37,7 @@ execution model:
 | Blank lines and indentation | indented blocks | Blocks come from indentation; unexpected or inconsistent indentation is reported. Tabs mixed with spaces are not analysed separately. | Tested, Browser |
 | Assignment (create / rebind) | `age = 45`, `age = 46` | Single name or `a, b = …` (briefly) or `x: int = 5`. Subscript/attribute targets (`items[0] = 5`, `obj.x = 1`) are not covered. Local versus global explained inside functions. | Tested, Browser |
 | Augmented assignment | `count += 1`, `x *= y + 1` | Shown as `x = x * (y + 1)`. Inside a function without `global`, flagged as `UnboundLocalError`. | Tested |
+| Text and numbers with `+` | `x = "5" + 1` | A text literal and a number literal joined with `+` get a note: the line stops with `TypeError` when it runs. With variables, types are not checked. | Tested |
 | `global` / `nonlocal` | `global count` | `nonlocal` outside a nested function, or without an enclosing binding, is "Check this". | Tested |
 | Literals and expressions | `7 / 2`, `7 // 2`, `True and not False`, `x is None`, `"a" in s` | `/` always gives a float; `//` floors (`-7 // 2` is `-4`). `True`, `False`, `None` described as values. f-strings named. | Tested |
 | Lists and indexing (reading) | `items = [1, 2]`, `print(items[0])` | Introductory only; list methods explained briefly as method calls. | Tested |

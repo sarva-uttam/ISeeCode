@@ -332,7 +332,7 @@ export function buildIndentStructure(tokens) {
       item.problems.push({
         kind: "inconsistentDedent",
         token: item.tokens[0],
-        message: "This line's indentation does not match any outer block.",
+        message: "This line's indentation does not match any outer block, so Python reports an error (IndentationError).",
       });
     }
   }

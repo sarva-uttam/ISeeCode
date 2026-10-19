@@ -1122,10 +1122,12 @@ const assignment = {
       quick = say`Replaces ${target} with the remainder after dividing it by ${value || "the value on the right"}.`;
     } else if (op.text === "=") {
       quick = value ? say`Changes ${target} to ${value}.` : say`Changes ${target} to the result of the expression on the right.`;
+    } else if (op.text === "+=" && valueTokens.length === 1 && valueTokens[0].type === "string") {
+      quick = say`Adds the text ${value} to the end of ${target}.`;
     } else if (op.text === "+=" || op.text === "-=") {
       quick = say`${verbs[op.text]} ${value || "the value on the right"} ${op.text === "+=" ? "to" : "from"} ${target}.`;
     } else {
-      quick = say`${verbs[op.text]} ${target} by ${value || "the value on the right"} and stores the result in it.`;
+      quick = say`${verbs[op.text]} ${target} by ${value || "the value on the right"}.`;
     }
     const details = [];
     if (decl) {
@@ -1584,7 +1586,14 @@ const ifStatement = makeConditional({
   title: "if statement",
   conceptId: "conditions",
   keywordTexts: ["if"],
-  quick: (h, ctx, what = "the block below") => say`Checks whether ${conditionSummary(h.cond, ctx)} is true. If it is, ${what} runs.`,
+  quick: (h, ctx, what = "the block below") => {
+    if (h.cond.length === 1 && (h.cond[0].text === "true" || h.cond[0].text === "false")) {
+      return h.cond[0].text === "true"
+        ? say`The condition is the value ${ref(h.cond[0], "literal")}, so ${what} always runs.`
+        : say`The condition is the value ${ref(h.cond[0], "literal")}, so ${what} never runs.`;
+    }
+    return say`Checks whether ${conditionSummary(h.cond, ctx)} is true. If it is, ${what} runs.`;
+  },
   whole: () => say`An ${term("if statement")}: a ${term("condition")} in parentheses, then a ${term("body")} that runs only when the condition is true.`,
   detailsFor: (h, ctx) => conditionDetails(h.cond, ctx),
   theory: [
@@ -1932,6 +1941,81 @@ const callStatement = {
   ],
 };
 
+// The loop (or, for break, switch) a break or continue belongs to: the
+// nearest enclosing for, while or do. if, else, try, catch and plain blocks
+// are passed through; any other header (a function, a lambda, a class) is a
+// boundary.
+const LOOP_TITLES = { for: "for loop", while: "while loop", do: "do-while loop", switch: "switch" };
+function enclosingLoop(item, ctx, allowSwitch) {
+  const words = ["for", "while", "do", ...(allowSwitch ? ["switch"] : [])];
+  const first = (it) => ctx.sig(it)[0]?.text;
+  const prev = neighbour(item, ctx, -1);
+  if (prev && prev.kind === "statement" && !prev.terminated && prev.implicitEnd && prev.endLine < item.startLine && words.includes(first(prev))) return { loop: prev, braceless: true };
+  let boundary = false;
+  for (let id = item.parent; id !== null && id !== undefined; id = ctx.item(id).parent) {
+    const header = ctx.item(id);
+    if (words.includes(first(header))) return boundary ? { loop: null, crossedFunction: true } : { loop: header, braceless: false };
+    if (!["if", "else", "try", "catch", "{", "switch"].includes(first(header))) boundary = true;
+  }
+  return { loop: null, crossedFunction: false };
+}
+
+const breakContinue = {
+  id: "cpp.break-continue",
+  conceptId: "loops",
+  title: "break and continue",
+  kinds: ["statement"],
+  coverage: { supported: ["break;", "continue;"], limitations: ["break inside switch is linked to the switch, but switch itself isn't taught yet."] },
+  match(item, ctx) {
+    const sig = ctx.sig(item);
+    const semi = lastIsSemicolon(sig) ? sig[sig.length - 1] : null;
+    const body = semi ? sig.slice(0, -1) : sig;
+    const kw = body[0];
+    if (body.length !== 1 || (kw.text !== "break" && kw.text !== "continue")) return null;
+    const isBreak = kw.text === "break";
+    const parts = [part(kw, { role: "keyword", label: "Keyword", term: isBreak ? "Keyword break: leaves the loop (or switch) straight away" : "Keyword continue: skips the rest of this repetition of the loop" })];
+    if (semi) parts.push(terminatorPart(semi, "statement"));
+    if (!semi) return { state: "incomplete", parts, quick: say`Almost done: end this statement with ${code(";", "delimiter")}.`, whole: say`C++ needs a semicolon here.`, details: [], missing: "terminator" };
+    const { loop, braceless, crossedFunction } = enclosingLoop(item, ctx, isBreak);
+    if (!loop) {
+      return {
+        state: "malformed",
+        parts,
+        quick: isBreak
+          ? say`${ref(kw, "keyword")} has no loop (or ${code("switch", "keyword")}) around it to leave, so the compiler reports an error.`
+          : say`${ref(kw, "keyword")} has no loop around it, so the compiler reports an error.`,
+        whole: say`A ${term(isBreak ? "break statement" : "continue statement")} outside a loop.`,
+        details: crossedFunction ? [say`A loop outside the function (or lambda) doesn't count: ${code(kw.text, "keyword")} works only in a loop inside the same function.`] : [],
+      };
+    }
+    const first = ctx.sig(loop)[0].text;
+    const loopName = say`the ${LOOP_TITLES[first]} on line ${loop.startLine}`;
+    const details = [];
+    if (!isBreak) {
+      details.push(first === "for" && ctx.sig(loop).filter((t) => t.text === ";").length >= 2
+        ? say`In a counting ${code("for", "keyword")} loop, the update (such as ${code("i++", "identifier")}) still runs before the condition is checked again.`
+        : say`The loop's condition is checked again before the next repetition.`);
+    }
+    return {
+      state: "recognized",
+      parts,
+      quick: isBreak
+        ? say`Leaves ${loopName} straight away; the program continues after ${braceless ? "the loop" : say`its closing ${code("}", "delimiter")}`}.`
+        : say`Skips the rest of this repetition of ${loopName} and goes on to the next one.`,
+      whole: say`A ${term(isBreak ? "break statement" : "continue statement")}.`,
+      details,
+    };
+  },
+  theory: [say`${code("break", "keyword")} leaves the nearest loop at once. ${code("continue", "keyword")} skips the rest of the current repetition and goes on to the next one.`],
+  example: { code: "for (int i = 0; i < 10; i++) {\n    if (i == 3) {\n        break;\n    }\n    std::cout << i << \"\\n\";\n}", note: "When the program runs, this prints 0, 1 and 2; when i is 3, break ends the loop." },
+  commonMistakes: [{ mistake: say`Using ${code("break", "keyword")} to leave an if.`, hint: say`${code("break", "keyword")} leaves the loop around the if, not just the if.` }],
+  lessonRefs: ["loops"],
+  verification: [
+    { source: "int main() {\n    while (true) {\n        break;\n    }\n}", item: 2, expect: { state: "recognized", quick: "Leaves the while loop on line 2 straight away; the program continues after its closing }." } },
+    { source: "int main() {\n    break;\n}", item: 1, expect: { state: "malformed" } },
+  ],
+};
+
 // A block on its own: { … } inside a function, grouping statements and
 // limiting the scope of the names declared in it.
 const plainBlock = {
@@ -2018,6 +2102,7 @@ export const cppCatalogue = {
     whileLoop,
     forLoop,
     returnStatement,
+    breakContinue,
     output,
     input,
     incrementStatement,

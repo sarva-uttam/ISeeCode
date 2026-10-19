@@ -166,7 +166,7 @@ export function createLearningPanel({ root, onExplain, onBackToLive, onOpenLesso
     if (counts.malformed) notes.push(`${counts.malformed} to check`);
     if (counts.unsupported) notes.push(`${counts.unsupported} not covered yet`);
     if (notes.length) section.append(h("p", { class: "muted", text: `Needs attention: ${notes.join(", ")} — listed at the end.` }));
-    section.append(h("p", { class: "muted small", text: "This is a static explanation of the source. Nothing has been run, so no printed output or runtime values are shown." }));
+    section.append(h("p", { class: "muted small", text: "Nothing has been run: Explain reads the code without running it, so this walkthrough shows no printed output and no values from a run." }));
     return section;
   }
 

@@ -70,7 +70,7 @@ export const pythonLessons = {
         caption: say`An ${term("assignment statement")} made of five tokens, plus the line break that ends it. There is no keyword here: Python creates a name by assigning to it, with no declaration word in front.`,
         annotate: [
           { find: "total", label: "Name", term: "Identifier: the name being assigned", theory: say`A ${term("name")} (also called an ${term("identifier")}) is chosen by the programmer. After this line, ${code("total", "identifier")} refers to the result.` },
-          { find: "=", label: "Delimiter", term: "Delimiter: assignment", theory: say`Python's reference lists ${code("=", "operator")} as a ${term("delimiter")}, not an operator: it isn't part of an expression and computes nothing. It binds the name on its left to the value on its right. People still often call it the assignment operator.` },
+          { find: "=", label: "Delimiter", term: "Delimiter in an assignment statement", theory: say`Python's reference lists ${code("=", "operator")} among the ${term("delimiters")}, not the operators, because ordinary assignment is a statement, not part of an expression. When the statement runs, the expression on the right is evaluated and the name on the left is bound to the result; the statement itself produces no value. People often call ${code("=", "operator")} the assignment operator.` },
           { find: "price", label: "Name", term: "Identifier: a name whose value is read", theory: say`Another name, assigned earlier. Its value is used in the calculation.` },
           { find: "*", label: "Operator", term: "Multiplication operator", theory: say`An ${term("operator")} computes a new value from the values around it (its ${term("operands")}). ${code("price * 2", "identifier")} multiplies the value of ${code("price", "identifier")} by 2.` },
           { find: "2", label: "Literal", term: "Integer literal", theory: say`A ${term("literal")} is a value written directly in the code. It never changes while the program runs.` },
@@ -120,12 +120,12 @@ export const pythonLessons = {
             [say`Name`, say`Refers to a value, function or module`, say`${code("total", "identifier")}, ${code("price", "identifier")}, ${code("print", "identifier")}`],
             [say`Literal`, say`A value written directly in the code`, say`${code("2", "literal")}, ${code("4.5", "literal")}, ${code('"Ana"', "literal")}`],
             [say`Operator`, say`Computes a value from its operands`, say`${code("*", "operator")}`],
-            [say`Delimiter`, say`Separates, groups or ends parts of the code`, say`${code("=", "operator")}, ${code(":", "delimiter")}, ${code("(", "delimiter")}`],
+            [say`Delimiter`, say`Part of a statement's syntax: separates, groups, introduces or ends`, say`${code("=", "operator")}, ${code(":", "delimiter")}, ${code("(", "delimiter")}`],
           ],
         },
       },
       { heading: "Operator or delimiter?", body: [
-        say`Python's reference lists ${term("operators")} such as ${code("+", "operator")}, ${code("*", "operator")}, ${code(">", "operator")} and ${code("==", "operator")}, which combine values in expressions, separately from ${term("delimiters")} such as ${code("(", "delimiter")}, ${code(")", "delimiter")}, ${code(",", "delimiter")}, ${code(":", "delimiter")} and ${code("=", "operator")}, which shape statements. It also says there is no clear, formal line between the two.`,
+        say`Python's reference lists ${term("operators")} such as ${code("+", "operator")}, ${code("*", "operator")}, ${code(">", "operator")} and ${code("==", "operator")}, which combine values in expressions, separately from ${term("delimiters")} such as ${code("(", "delimiter")}, ${code(")", "delimiter")}, ${code(",", "delimiter")}, ${code(":", "delimiter")} and ${code("=", "operator")}, which shape statements. It also says there is no clear, formal line between the two. Ordinary assignment is a statement, so its ${code("=", "operator")} produces no value; the separate ${code(":=", "operator")} operator is an assignment expression, not covered here.`,
         say`A few operators are words, not symbols: ${code("and", "keyword")}, ${code("or", "keyword")} and ${code("not", "keyword")} are keywords used as operators.`,
       ] },
       { heading: "Not everything coloured is a keyword", body: [
@@ -195,23 +195,101 @@ export const pythonLessons = {
   },
 
   assignment: {
-    intro: [say`Assigning again to an existing name ${term("rebinds")} it: the name now refers to the new value.`],
+    title: "Assignment: binding a name again",
+    intro: [
+      say`Goal: read an assignment and say which name receives a value, what the value is, and what the name referred to before.`,
+      say`Before you start: in Python a ${term("name")} refers to a value (the Variables lesson), and an ${term("expression")} is code that is evaluated to a value, such as ${code("count + 1", "identifier")} (the first lesson).`,
+      say`An ${term("assignment statement")} ${term("binds")} a name to a value. There is no separate declaration: the first assignment to a name creates it, and a later assignment ${term("rebinds")} it to a new value.`,
+    ],
     examples: [
       {
-        code: "age = 45\nage = 46",
-        caption: say`Line 1 creates ${code("age", "identifier")}. Line 2 makes it refer to 46 instead.`,
+        heading: "Binding the name",
+        code: "age = 45",
+        caption: say`The first assignment to ${code("age", "identifier")}: the name now exists and refers to 45. No type and no declaration word are needed.`,
         annotate: [
-          { find: "age", nth: 1, label: "Identifier", theory: say`The same name as on line 1.` },
-          { find: "=", nth: 1, theory: say`Assignment again: the old value 45 is no longer reached through ${code("age", "identifier")}.` },
-          { find: "46", theory: say`The new value.` },
+          { find: "age", label: "Name", term: "Bound here for the first time", theory: say`After this line, ${code("age", "identifier")} can be used to reach the value.` },
+          { find: "=", term: "Binds the name to the value", theory: say`Python's assignment ${code("=", "operator")}. Assignment is a statement: it does its job and produces no value of its own.` },
+          { find: "45", label: "Value", term: "Integer literal: the right-hand expression", theory: say`Evaluated, and then the name is bound to the result.` },
+        ],
+      },
+      {
+        heading: "Binding it again later",
+        code: "age = 45\nage = 46",
+        caption: say`Line 2 rebinds ${code("age", "identifier")}: it now refers to 46. The value 45 is no longer reached through ${code("age", "identifier")}.`,
+        annotate: [
+          { find: "age", nth: 1, label: "Target", term: "The name that receives the value", theory: say`The same name as on line 1. Python doesn't ask whether it existed before.` },
+          { find: "=", nth: 1, term: "Rebinds the name", theory: say`The same statement as line 1; this time it replaces what ${code("age", "identifier")} referred to.` },
+          { find: "46", label: "New value", term: "The right-hand expression, here a literal", theory: say`Whatever is on the right is evaluated to one value; here it is simply 46.` },
+          { find: "age = 46", span: "lines", label: "Statement", term: "Assignment statement", role: "range", theory: say`The whole line. It ends at the line break.` },
+        ],
+      },
+      {
+        heading: "Using the old value",
+        code: "count = 1\ncount = count + 1",
+        caption: say`The same name appears on both sides of line 2. Python evaluates the right side first, with the value ${code("count", "identifier")} refers to now (1), giving 2; then it binds ${code("count", "identifier")} to 2. This is how a counter goes up.`,
+        annotate: [
+          { find: "count", nth: 1, label: "Target", term: "Bound to the result", theory: say`The name that will refer to the new value.` },
+          { find: "=", nth: 1, term: "Binds count to the result", theory: say`It doesn't say the two sides are equal; it binds the name on the left to the value of the right side.` },
+          { find: "count + 1", span: "text", label: "Right-hand expression", term: "Evaluated first: 1 + 1 gives 2", role: "range", theory: say`Uses the current value of ${code("count", "identifier")}. Only after it is evaluated is the name rebound.` },
+          { find: "count", nth: 2, label: "Reads the value", term: "The current value, 1", theory: say`On the right, a name means “the value it refers to now”.` },
+        ],
+      },
+      {
+        heading: "Assignment or comparison?",
+        code: "age = 46\nsame = age == 46",
+        caption: say`One ${code("=", "operator")} binds a name; two, ${code("==", "operator")}, compare two values and give ${code("True", "literal")} or ${code("False", "literal")}. Line 2 does both: it compares, then binds ${code("same", "identifier")} to the result.`,
+        annotate: [
+          { find: "=", label: "Assignment", term: "Binds age to 46", theory: say`Changes what ${code("age", "identifier")} refers to.` },
+          { find: "=", nth: 1, label: "Assignment", term: "Binds same to the comparison's result", theory: say`Another assignment statement; its right side is the comparison.` },
+          { find: "==", term: "Equality comparison", theory: say`Asks whether the two values are equal. It changes nothing.` },
+          { find: "age == 46", span: "text", label: "Comparison", term: "An expression with a bool result: here True", role: "range", theory: say`Reads ${code("age", "identifier")} (46) and compares it with 46.` },
+        ],
+      },
+      {
+        heading: "A shorter way: augmented assignment",
+        code: "count += 2",
+        caption: say`${code("+=", "operator")} adds to the current value. With a number such as ${code("count", "identifier")}, ${code("count += 2", "identifier")} gives the same result as ${code("count = count + 2", "identifier")}. Python's reference calls the two “similar, but not exactly equal”: the target is evaluated only once, and for some objects, such as lists, the change is made in place.`,
+        annotate: [
+          { find: "count", label: "Target", term: "Read and then rebound", theory: say`Its current value is used, and the name is rebound to the result.` },
+          { find: "+=", term: "Augmented assignment: add, then rebind", theory: say`There are matching forms for other operators, such as ${code("-=", "operator")} and ${code("*=", "operator")}. Python has no ${code("++", "operator")}.` },
+          { find: "2", label: "Amount", term: "The right-hand expression", theory: say`The value added to ${code("count", "identifier")}.` },
         ],
       },
     ],
     sections: [
-      { heading: "Augmented assignment", body: [say`${code("score += 5", "identifier")} is short for ${code("score = score + 5", "identifier")}. Python has no ${code("++", "operator")}.`] },
-      { heading: "= is not ==", body: [say`${code("=", "operator")} assigns. ${code("==", "operator")} compares.`] },
+      {
+        heading: "How the parts work together",
+        body: [
+          say`An assignment statement has a ${term("target")} on the left, ${code("=", "operator")}, and an expression on the right. Python evaluates the right side first and then binds the target name to the result; the name stops referring to its old value.`,
+          say`Assignment is a statement, not an expression, so it has no value: ${code("if age = 46:", "keyword")} is a ${code("SyntaxError", "type")}. (Python's separate ${code(":=", "operator")} operator is an assignment expression; it isn't covered here.)`,
+        ],
+      },
+      {
+        heading: "Teaching walkthrough: what the code would do",
+        body: [say`A step-by-step description of the figures when the program runs. It follows from the code; it is not a recorded execution. Use Try it, then Run in the editor, to execute supported code.`],
+        steps: [
+          say`${code("age = 45", "identifier")} binds ${code("age", "identifier")} to 45.`,
+          say`${code("age = 46", "identifier")}: the right side is 46; ${code("age", "identifier")} is rebound to it.`,
+          say`${code("count = 1", "identifier")} binds ${code("count", "identifier")} to 1.`,
+          say`${code("count = count + 1", "identifier")}: the right side, 1 + 1, gives 2; then ${code("count", "identifier")} is rebound to 2.`,
+          say`${code("count += 2", "identifier")} adds 2 to the current value, so ${code("count", "identifier")} refers to 4.`,
+        ],
+      },
+      { heading: "First binding or rebinding?", body: [
+        say`Both are written the same way. Python doesn't need a declaration first, and a name can be rebound to a value of a different type: ${code('age = "old"', "identifier")} is allowed, though usually confusing.`,
+        say`Inside a function, assigning to a name makes that name ${term("local")} to the whole function. So a function that runs ${code("count += 1", "identifier")}, for a ${code("count", "identifier")} assigned outside it, raises ${code("UnboundLocalError", "type")}; the Functions lesson covers local names.`,
+      ] },
+      { heading: "Common mistakes", body: [
+        say`${term("= instead of ==")}: ${code("if age = 46:", "keyword")} is a ${code("SyntaxError", "type")}. Write ${code("age == 46", "identifier")} to compare.`,
+        say`${term("The wrong way round")}: ${code("46 = age", "literal")} is a ${code("SyntaxError", "type")}. The name goes on the left; a literal can't be assigned to.`,
+        say`${term("Using a name before binding it")}: ${code("print(score)", "identifier")} before any ${code("score = …", "identifier")} raises ${code("NameError", "type")}.`,
+        say`${term("Expecting other names to follow")}: after ${code("total = count * 2", "identifier")}, a later ${code("count = 10", "identifier")} doesn't change ${code("total", "identifier")}. The right side was evaluated once, when that line ran.`,
+      ] },
+      { heading: "Try it", body: [
+        say`${term("Try it")} loads a complete program with these statements; then use Run in the editor to execute it. It reads no input, so Program input can stay empty. From the code, the expected output is 46, then 4, then age is 46, each on its own line. That is what the code says it should print, not a recorded run.`,
+      ] },
     ],
-    tryCode: "score = 0\nscore = 10\nscore += 5",
+    tryCode: 'age = 45\nage = 46\ncount = 1\ncount = count + 1\ncount += 2\nprint(age)\nprint(count)\nif age == 46:\n    print("age is 46")',
   },
 
   conditions: {

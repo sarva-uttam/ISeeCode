@@ -35,7 +35,7 @@ test.describe("Run JavaScript", () => {
     await selectLanguage(page, "JavaScript");
   });
 
-  for (const [lessonId, expected] of [["parts-of-code", "Big\n10\n"], ["conditions", "10\n"], ["loops", "1\n2\n3\nDone\n1\n2\n3\n"], ["functions", "5\n9\nundefined\n"], ["program-structure", "Hi Ana\n"]]) {
+  for (const [lessonId, expected] of [["parts-of-code", "Big\n10\n"], ["assignment", "46\n4\nage is 46\n"], ["conditions", "10\n"], ["loops", "1\n2\n3\nDone\n1\n2\n3\n"], ["functions", "5\n9\nundefined\n"], ["program-structure", "Hi Ana\n"]]) {
     test(`the ${lessonId} lesson's Try it program prints exactly its output`, async ({ page }) => {
       const errors = trackErrors(page);
       const result = await run(page, getLesson("javascript", lessonId).tryCode);

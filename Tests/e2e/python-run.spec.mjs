@@ -6,12 +6,13 @@ import { getLesson, listLessons } from "../../ui/js/content/lessons/index.js";
 
 // Exact output of each Python lesson's Try it program under CPython 3.14
 // (python3 -I -c, recorded 18 October 2026; parts-of-code re-recorded with
-// CPython 3.14.4 on 19 October 2026, Stage 8D.1).
+// CPython 3.14.4 on 19 October 2026, Stage 8D.1; assignment likewise,
+// LESSON-ASSIGNMENT).
 const LESSON_OUTPUT = {
   "code-structure": "2\n",
   "parts-of-code": "Big\n10\n",
   variables: "",
-  assignment: "",
+  assignment: "46\n4\nage is 46\n",
   conditions: "10\n",
   loops: "1\n2\n3\nDone\n1\n2\n3\n",
   functions: "5\n9\nNone\n",

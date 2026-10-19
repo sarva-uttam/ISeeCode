@@ -38,13 +38,13 @@ RUN-10 (a verified deployment) is open.
 
 ### 1.3 Beginner lesson coverage
 
-Eight lessons in each language. **Six reworked and verified** as annotated
-lessons (variables; lines, expressions, statements and blocks; conditions;
-loops; functions/methods; and, since Stage 8D.1, keywords, identifiers,
-literals, operators and punctuation), with browser tests in Chromium (the
-Stage 8D.1 lesson tests were also run once in Firefox, outside the
-configured projects). **Two still starter content**: assignment and program
-layout. There is no Input/Output lesson in the sequence. TERM-01 to TERM-04 ticked;
+Eight lessons in each language. **Seven reworked and verified** as
+annotated lessons (variables; lines, expressions, statements and blocks;
+conditions; loops; functions/methods; since Stage 8D.1, keywords,
+identifiers, literals, operators and punctuation; since LESSON-ASSIGNMENT,
+assignment), with browser tests in Chromium; the two newest families' tests
+also run in Firefox in the tracked configuration. **One still starter
+content**: program layout. There is no Input/Output lesson in the sequence. TERM-01 to TERM-04 ticked;
 TERM-06 to TERM-08 partial. Try it code: C++, Python and JavaScript are
 checked by their own tools in the unit suite; since Stage 8B the C# programs
 are compiled by the SDK's `csc` and run natively there (skipped without an
@@ -113,6 +113,13 @@ in all four languages; two remain (section 1.3). Starter lessons are not a
 listed blocker; whether a desktop release needs the remaining two is owner
 decision 4. Blockers 2 and 4–9 are unchanged.
 
+Status after LESSON-ASSIGNMENT (the assignment lesson; named so it isn't
+confused with checkpoint 8D): the assignment family is complete in all four
+languages, and the Stage 8D.1 wording about `=` is corrected. One starter
+lesson remains (program layout). Blockers 2 and 4–9 are unchanged; the newer
+lesson tests now count towards Firefox parity (blocker 4), the older ones
+don't yet.
+
 Not blockers for desktop (deferred, section 4): real phones and tablets,
 WebKit/Safari, persistent caching, interactive input.
 
@@ -130,9 +137,9 @@ catalogues or lessons except where named.
 | **8F Release readiness** | Policy details, licence, notices in About, test deployment, size and integrity checks on Pages | Owner policy inputs |
 | Then | Final frontend redesign, then Kid Mode | Functionality complete |
 
-**Stages 8B and 8C are done**, and the lesson checkpoint 8D.1 (one starter
-lesson family). Next: 8E, which needs no decision, the remaining starter
-lessons if the owner wants them, or 8D once the owner has decided on C++.
+**Stages 8B and 8C are done**, and the lesson checkpoints 8D.1 and
+LESSON-ASSIGNMENT. Next: 8E, which needs no decision, the program-layout
+lesson if the owner wants it, or 8D once the owner has decided on C++.
 
 ## 4. Explicitly deferred mobile work
 
@@ -155,8 +162,7 @@ lessons if the owner wants them, or 8D once the owner has decided on C++.
    with the in-memory-only default; saving input with saved work remains a
    possible later decision.
 4. Which catalogue gaps and starter lessons a desktop release must cover
-   (since Stage 8D.1, two starter lessons remain: assignment and program
-   layout).
+   (since LESSON-ASSIGNMENT, one starter lesson remains: program layout).
 5. Whether RUN-05 and RUN-09 still apply now that the teaching interpreter
    is retired.
 6. Policy: operator and contact details, ISeeCode's licence, legal review,

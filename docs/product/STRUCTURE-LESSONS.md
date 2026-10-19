@@ -101,10 +101,10 @@ implementation choices.
 
 ## 8. Lesson coverage
 
-Updated 19 October 2026 (Stage 8D.1). Six of the eight lessons in the
-sequence have been reworked and verified as annotated lessons in all four
-languages. Two remain short starter content: **Assignment: changing a
-variable** and **How a program is laid out**.
+Updated 19 October 2026 (LESSON-ASSIGNMENT). Seven of the eight lessons in
+the sequence have been reworked and verified as annotated lessons in all
+four languages. One remains short starter content: **How a program is laid
+out**.
 
 | Lesson | Stage | Examples per language | Verified |
 |---|---|---|---|
@@ -113,7 +113,8 @@ variable** and **How a program is laid out**.
 | Conditions and comparisons | 6C | A comparison and its result; the `if` header; if/else branches (Python also `elif`); `=` versus `==` (`===` in JavaScript) | Unit and Chromium browser tests; visual checks |
 | Loops | 6D | Repeating by hand; a `while` loop's parts; body versus the statement after the loop; a counting `for` header (Python: `for … in range`, then `while`); numbered teaching walkthrough; common mistakes | Unit and Chromium browser tests; visual checks |
 | Functions (C#: Methods) | 6E | The definition's first line; body and `return`; the call and its arguments; showing versus returning; local names; parameter–argument table; walkthrough of the call | Unit and Chromium browser tests; visual checks |
-| Keywords, identifiers, literals, operators and punctuation (Python: keywords, names, literals, operators and delimiters) | 8D.1 | Five kinds in one statement (Python: four, no keyword); kinds of literal; keyword or library (built-in) name; summary table; common mistakes | Unit, Chromium browser tests (also run once in Firefox); native g++, CPython, Node.js and .NET SDK runs of Try it; visual checks |
+| Keywords, identifiers, literals, operators and punctuation (Python: keywords, names, literals, operators and delimiters) | 8D.1 | Five kinds in one statement (Python: four, no keyword); kinds of literal; keyword or library (built-in) name; summary table; common mistakes | Unit and browser tests (Chromium; Firefox since LESSON-ASSIGNMENT); native g++, CPython, Node.js and .NET SDK runs of Try it; visual checks |
+| Assignment (Python: binding a name again) | LESSON-ASSIGNMENT | Creating the variable (Python: first binding); assigning a new value later; using the old value (`count = count + 1`); assignment or comparison; compound (Python: augmented) assignment; walkthrough; common mistakes | Unit and browser tests in Chromium and Firefox; native g++, CPython, Node.js and .NET SDK runs of Try it; visual checks |
 
 ### Lines, expressions, statements and blocks
 
@@ -223,12 +224,18 @@ variable** and **How a program is laid out**.
   table (caption, column and row headers); operator or punctuation; colour
   versus kind; common mistakes; what Try it loads and what it is expected
   to print.
-- **`=` in a declaration or assignment statement** is taught as
-  punctuation (Python: a delimiter) that computes nothing; the assignment
-  operator is named where it is one (`total = 5;`). This follows each
-  language's grammar: C++ and C# group operators and punctuators as one
-  kind of token, ECMAScript calls all of them punctuators, and Python's
-  reference lists `=` and `:` among delimiters.
+- **`=` in a declaration or assignment statement** is labelled
+  punctuation (Python: a delimiter) as a *grammatical* classification;
+  the assignment operator is named where it is one (`total = 5;`). This
+  follows each language's grammar: C++ and C# group operators and
+  punctuators as one kind of token, ECMAScript calls all of them
+  punctuators, and Python's reference lists `=` and `:` among delimiters.
+  *Corrected in LESSON-ASSIGNMENT:* Stage 8D.1 also said this `=` "computes
+  nothing", which mixed the grammatical label with behaviour. The lesson now
+  says the initializer it introduces is evaluated and initializes the
+  variable; that an assignment expression in C++, JavaScript and C# has a
+  result; and that Python's ordinary assignment is a statement with no value.
+  A unit test keeps the old phrase out.
 - **C++.** `int`, `char` keywords; `4.5`, `'A'`, `true` (a keyword and a
   literal); `std` and `cout` as library identifiers, `::` scope resolution,
   `<<` whose meaning depends on its operands; header names noted as a sixth
@@ -264,6 +271,74 @@ variable** and **How a program is laid out**.
   as a topic, escape sequences, number formats other than decimal, operator
   precedence.
 
+### Assignment (LESSON-ASSIGNMENT)
+
+The identifier LESSON-ASSIGNMENT is used instead of a stage number so it
+isn't confused with the release plan's checkpoint 8D (C++ Run).
+
+- **Order.** Goal; prerequisites (variable or name, expression); creating
+  the variable (`int age = 45;`, Python `age = 45`); assigning 46 later;
+  using the old value (`count = count + 1`); assignment or comparison
+  (`age = 46;` then `same = age == 46`, JavaScript `===`), which also shows
+  an initializer; compound assignment `count += 2`. Then how the parts work
+  together, a five-step teaching walkthrough (expected behaviour, labelled
+  as not a recorded execution), language rules, common mistakes and Try it.
+- **Labels.** `=` is "Initializer" in a declaration and "Assignment" where it
+  assigns, from the same catalogue as the editor; the comparison is "Equal
+  to" or "Strictly equal". Figures label the **Target**, the **Right-hand
+  expression** (a bracket under `count + 1`, "Evaluated first") and the
+  value it **reads** (inside the bracket; tapping it selects the smaller
+  part).
+- **Evaluation.** In these simple examples the right side is evaluated
+  first, then stored or bound; the lesson doesn't generalise the order
+  beyond them.
+- **Assignment as an expression.** C++: the result is the target variable
+  (an lvalue); JavaScript and C#: the value assigned; so `a = b = 0;` works.
+  C++ and JavaScript accept `if (score = 8)`; C# rejects it (an `int` isn't a
+  `bool`); Python's assignment is a statement with no value, and
+  `if age = 46:` is a `SyntaxError` (`:=` mentioned, not taught).
+- **Compound assignment.** For a number variable, `count += 2` does the
+  same as `count = count + 2` except the target is evaluated once (C++,
+  JavaScript, C#). Python quotes its reference: "similar, but not exactly
+  equal", with in-place changes for some objects such as lists. JavaScript
+  notes that `+=` joins strings.
+- **C++.** Declaration with initialization versus assignment; scope;
+  `age = "old";` is an error, `age = 46.7;` compiles and keeps 46 (GCC warns
+  with `-Wconversion`); reading an uninitialised `int` is a mistake.
+- **Python.** Binding and rebinding with no declaration; rebinding to a
+  different type is allowed; assigning inside a function makes the name
+  local to the whole function (`UnboundLocalError` for `count += 1`);
+  `NameError` before any binding; no `++`.
+- **JavaScript.** `let` for a variable that changes; a `const` binding
+  can't be reassigned (`TypeError` when the line runs) but an object it
+  holds can change; `===` taught, `==` described as valid loose equality
+  (`46 == "46"` is `true`, `46 === "46"` is `false`); redeclaring with `let`
+  is a `SyntaxError`.
+- **C#.** Typed declaration versus assignment; types must match or convert
+  implicitly (CS0029 for a string, CS0266 for a `double`); a local can't be
+  read before it is definitely assigned (CS0165), and can after `age = 45;`;
+  `46 = age;` is CS0131; `if (age = 46)` is an error.
+- **Mistakes in every language.** `=` for comparison, the wrong way round
+  (`46 = age`), and expecting another variable initialised from this one to
+  follow later changes. C++, JavaScript and C# also cover declaring twice.
+- **Try it.** A complete program with no input: C++ in `main` with
+  `<iostream>`, C# top-level with `using System;`. It is expected to print
+  46, then 4, then `age is 46`. Python's and C#'s lessons say Program input
+  can stay empty.
+- **Checked natively (19 October 2026).** The same output from g++ 15.2
+  (`-std=c++17 -Wall -Wextra -pedantic-errors`), CPython 3.14.4, Node.js
+  24.20.0 and the .NET 10 SDK 10.0.402 (csc, C# 14), and from the shipped
+  QuickJS, Pyodide and .NET runtimes in Chromium and Firefox. Every error
+  and warning named in the lesson was reproduced with those tools.
+- **Tests in Firefox.** The newer lesson families' browser tests (Stage
+  8D.1 and this one) are in `Tests/e2e/lesson-families.spec.mjs`, which the
+  tracked Playwright configuration runs in Chromium and Firefox. The figure
+  measurement helpers are shared from `Tests/e2e/lesson-helpers.mjs`. The
+  older lessons' tests still run in Chromium only.
+- **Not covered.** Chained assignment beyond a mention, destructuring,
+  `++`/`--` beyond the Loops lesson, `:=`, compound assignment on strings or
+  lists, references and aliasing, C# `ref` assignment and `??=`.
+
 ### Examples and Try it (Stage 6B.1)
 
 Figures show short fragments. Try it loads a complete example: C++ inside
@@ -296,6 +371,32 @@ Not covered: labelled, jump, `switch` and loop statements; expression
 evaluation order; Python's `:=`; C++ preprocessor line rules beyond a mention.
 
 ### Sources consulted (17 and 19 October 2026)
+
+LESSON-ASSIGNMENT (assignment, 19 October 2026):
+
+- cppreference, "Assignment operators": "The result of a built-in simple
+  assignment is an lvalue … referring to target-expr"; compound assignment
+  is "exactly the same as … target-expr = target-expr op new-value, except
+  that target-expr is evaluated only once". "Copy-initialization": the `=`
+  in copy-initialization "is not related to the assignment operator".
+  https://en.cppreference.com/w/cpp/language/operator_assignment,
+  https://en.cppreference.com/w/cpp/language/copy_initialization
+- Python Language Reference, "Simple statements": assignment statements
+  "(re)bind names to values"; the expression list is evaluated, then
+  assigned; augmented assignment is "similar, but not exactly equal",
+  with the target evaluated once and in-place operation when possible.
+  https://docs.python.org/3/reference/simple_stmts.html
+- MDN, "Assignment (=)": "The assignment expression itself has a value,
+  which is the assigned value"; initializers of `let` and `const` use `=`
+  as a syntactic separator. "const": "the variable identifier cannot be
+  reassigned"; an object's properties can still change.
+  https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Assignment,
+  https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/const
+- Microsoft Learn, "Assignment operators": "The result of an assignment
+  expression is the value assigned to the left-hand operand"; the right
+  operand's type must be the same or implicitly convertible; `x op= y` is
+  `x = x op y` "except that x is only evaluated once".
+  https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/assignment-operator
 
 Stage 8D.1 (parts of code, 19 October 2026):
 

@@ -81,7 +81,7 @@ export const cppLessons = {
         annotate: [
           { find: "int", label: "Keyword", term: "Keyword naming the type int", theory: say`A ${term("keyword")} is a word reserved by C++ with a fixed meaning, so it can't be used as a name. ${code("int", "type")} says the new variable holds whole numbers.` },
           { find: "total", label: "Identifier", term: "Identifier: the name of the new variable", theory: say`An ${term("identifier")} is a name. The programmer chooses this one; later statements use it to reach the variable.` },
-          { find: "=", label: "Punctuation", term: "= introduces the starting value", theory: say`In a declaration, ${code("=", "operator")} separates the name from its starting value. It looks like the assignment operator, but here it belongs to the declaration's own syntax and computes nothing, so this lesson counts it as punctuation. In ${code("total = 5;", "identifier")} on its own line, it is the assignment operator.` },
+          { find: "=", label: "Punctuation", term: "= introduces the initializer", theory: say`In a declaration, ${code("=", "operator")} introduces the ${term("initializer")}: when the declaration runs, the expression after it, ${code("price * 2", "identifier")}, is evaluated and ${code("total", "identifier")} starts with the result. Grammatically this ${code("=", "operator")} is part of the declaration (cppreference: “not related to the assignment operator”), not the assignment operator, so this lesson lists it as punctuation. In ${code("total = 5;", "identifier")}, written once ${code("total", "identifier")} exists, ${code("=", "operator")} is the assignment operator: an expression that stores 5 in ${code("total", "identifier")}, and its result is the variable itself (the Assignment lesson).` },
           { find: "price", label: "Identifier", term: "Identifier: names a variable whose value is read", theory: say`Another name, this time of a variable declared earlier. Its value is used in the calculation.` },
           { find: "*", label: "Operator", term: "Multiplication operator", theory: say`An ${term("operator")} computes a new value from the values around it (its ${term("operands")}). ${code("price * 2", "identifier")} multiplies the value of ${code("price", "identifier")} by 2.` },
           { find: "2", label: "Literal", term: "Integer literal", theory: say`A ${term("literal")} is a value written directly in the code. It never changes while the program runs.` },
@@ -134,12 +134,12 @@ export const cppLessons = {
             [say`Identifier`, say`A name for a variable, function or library item`, say`${code("total", "identifier")}, ${code("price", "identifier")}`],
             [say`Literal`, say`A value written directly in the code`, say`${code("2", "literal")}`],
             [say`Operator`, say`Computes a value from its operands`, say`${code("*", "operator")}`],
-            [say`Punctuation`, say`Separates, groups or ends parts of the code`, say`${code("=", "operator")}, ${code(";", "delimiter")}`],
+            [say`Punctuation`, say`Part of a statement's or declaration's syntax: separates, groups, introduces or ends`, say`${code("=", "operator")}, ${code(";", "delimiter")}`],
           ],
         },
       },
       { heading: "Operator or punctuation?", body: [
-        say`The C++ standard puts operators and punctuation in one group, because the same symbol can play either part. ${code("=", "operator")} is punctuation in a declaration and the assignment operator in ${code("total = 5;", "identifier")}. Brackets group the condition after ${code("if", "keyword")} and hold the parameter list in ${code("int main()", "type")}. This lesson says “operator” when a symbol computes something where it stands, and “punctuation” when it only shapes the code.`,
+        say`The C++ standard puts operators and punctuation in one group, because the same symbol can play either part. ${code("=", "operator")} is punctuation in a declaration and the assignment operator in ${code("total = 5;", "identifier")}. Brackets group the condition after ${code("if", "keyword")} and hold the parameter list in ${code("int main()", "type")}. This lesson's labels are grammatical: “operator” for a symbol that is an operator in an expression, “punctuation” for one that belongs to the syntax of a declaration or statement. A punctuation label doesn't mean nothing happens: the initializer after ${code("=", "operator")} is still evaluated when the declaration runs. An assignment such as ${code("total = 5", "identifier")} is an expression with a result.`,
       ] },
       { heading: "Not everything coloured is a keyword", body: [
         say`The editor colours code by its role, and a colour doesn't always name the kind: ${code("int", "type")} is coloured as a type, yet it is a keyword. In the first figure, ${code("int", "type")} is the only keyword. Library names such as ${code("cout", "identifier")}, ${code("cin", "identifier")} and ${code("string", "identifier")} are identifiers, not keywords.`,
@@ -212,24 +212,102 @@ export const cppLessons = {
   },
 
   assignment: {
-    intro: [say`Once a variable exists, ${term("assignment")} changes its value. It does not create anything new.`],
+    intro: [
+      say`Goal: read an assignment and say which variable receives a value, what the value is, and what happened to the old one.`,
+      say`Before you start: a ${term("variable")} is a named place that holds a value of one type (the Variables lesson), and an ${term("expression")} is code that is evaluated to a value, such as ${code("count + 1", "identifier")} (the first lesson).`,
+      say`Creating a variable and giving it a first value is ${term("initialization")}. Once the variable exists, ${term("assignment")} replaces its value: ${code("age = 46;", "identifier")} creates nothing new.`,
+    ],
     examples: [
       {
-        code: "int age = 45;\nage = 46;",
-        caption: say`Line 1 declares ${code("age", "identifier")}. Line 2 assigns a new value to the same variable.`,
+        heading: "Creating the variable",
+        code: "int age = 45;",
+        caption: say`A ${term("declaration with initialization")}: ${code("age", "identifier")} is created and starts at 45. This ${code("=", "operator")} is part of the declaration, not the assignment operator.`,
         annotate: [
-          { find: "age", nth: 1, label: "Identifier", theory: say`Refers to the variable declared on line 1. There is no type in front, so nothing new is created.` },
-          { find: "=", nth: 1, theory: say`Assignment: replaces the old value (45) with the new one.` },
-          { find: "46", theory: say`The new value.` },
-          { find: ";", nth: 1, theory: say`Ends the assignment statement.` },
+          { find: "int", theory: say`The type: ${code("age", "identifier")} holds whole numbers.` },
+          { find: "age", label: "New variable", term: "Declared here", theory: say`The type in front makes this line create the variable.` },
+          { find: "=", term: "Introduces the initializer", theory: say`Separates the new name from its first value. In a declaration it is not the assignment operator: cppreference calls this equals sign “not related to the assignment operator”.` },
+          { find: "45", label: "First value", term: "Integer literal; the initializer", theory: say`Evaluated when the declaration runs; ${code("age", "identifier")} starts with this value.` },
+        ],
+      },
+      {
+        heading: "Assigning a new value later",
+        code: "int age = 45;\nage = 46;",
+        caption: say`Line 2 has no type in front, so it uses the variable that already exists. The value 46 replaces 45; afterwards ${code("age", "identifier")} holds only 46.`,
+        annotate: [
+          { find: "age", nth: 1, label: "Target", term: "The existing variable that receives the value", theory: say`The left side must name something that can be changed, such as a variable. It was declared on line 1.` },
+          { find: "=", nth: 1, term: "Assignment operator", theory: say`Stores the value of the right side in the variable on the left, replacing what was there.` },
+          { find: "46", label: "New value", term: "The right-hand expression, here a literal", theory: say`Whatever is on the right is evaluated to one value; here it is simply 46.` },
+          { find: "age = 46;", span: "lines", label: "Statement", term: "Assignment used as a statement", role: "range", theory: say`An assignment expression followed by ${code(";", "delimiter")}: an ${term("expression statement")}.` },
+        ],
+      },
+      {
+        heading: "Using the old value",
+        code: "int count = 1;\ncount = count + 1;",
+        caption: say`The same name appears on both sides of line 2. The right side is worked out first, with the value ${code("count", "identifier")} has now (1), giving 2; then 2 is stored in ${code("count", "identifier")}. This is how a counter goes up.`,
+        annotate: [
+          { find: "count", nth: 1, label: "Target", term: "Receives the result", theory: say`The variable that will hold the new value.` },
+          { find: "=", nth: 1, term: "Assignment operator", theory: say`It doesn't say the two sides are equal; it stores the right side's value in ${code("count", "identifier")}.` },
+          { find: "count + 1", span: "text", label: "Right-hand expression", term: "Evaluated first: 1 + 1 gives 2", role: "range", theory: say`Uses the current value of ${code("count", "identifier")}. Only after it is evaluated does the assignment replace that value.` },
+          { find: "count", nth: 2, label: "Reads the value", term: "The current value, 1", theory: say`On the right, a variable's name means “its value now”.` },
+        ],
+      },
+      {
+        heading: "Assignment or comparison?",
+        code: "age = 46;\nbool same = age == 46;",
+        caption: say`One ${code("=", "operator")} stores a value; two, ${code("==", "operator")}, compare two values and give ${code("true", "literal")} or ${code("false", "literal")}. Line 2 also shows a third use: the initializer of the new variable ${code("same", "identifier")}.`,
+        annotate: [
+          { find: "=", label: "Assignment", term: "Stores 46 in age", theory: say`Changes ${code("age", "identifier")}.` },
+          { find: "=", nth: 1, term: "Introduces the initializer of same", theory: say`${code("same", "identifier")} starts with the comparison's result.` },
+          { find: "==", term: "Equality comparison", theory: say`Asks whether the two values are equal. It changes nothing.` },
+          { find: "age == 46", span: "text", label: "Comparison", term: "An expression with a bool result: here true", role: "range", theory: say`Reads ${code("age", "identifier")} (46) and compares it with 46.` },
+        ],
+      },
+      {
+        heading: "A shorter way: compound assignment",
+        code: "count += 2;",
+        caption: say`${code("+=", "operator")} adds to the current value. For a number variable like ${code("count", "identifier")}, ${code("count += 2;", "identifier")} does the same as ${code("count = count + 2;", "identifier")}, except that ${code("count", "identifier")} itself is evaluated only once.`,
+        annotate: [
+          { find: "count", label: "Target", term: "Read and then changed", theory: say`Its current value is used and then replaced.` },
+          { find: "+=", term: "Compound assignment: add, then assign", theory: say`There are matching forms for other operators, such as ${code("-=", "operator")} and ${code("*=", "operator")}.` },
+          { find: "2", label: "Amount", term: "The right-hand expression", theory: say`The value added to ${code("count", "identifier")}.` },
         ],
       },
     ],
     sections: [
-      { heading: "Initialization or assignment?", body: [say`With a type in front (${code("int age = 45;", "type")}) the ${code("=", "operator")} is part of a declaration. Without one (${code("age = 46;", "identifier")}) it is an assignment.`] },
-      { heading: "= is not ==", body: [say`${code("=", "operator")} stores a value. ${code("==", "operator")} asks whether two values are equal.`] },
+      {
+        heading: "How the parts work together",
+        body: [
+          say`An assignment has a ${term("target")} on the left, the ${code("=", "operator")} operator, and an expression on the right. In these simple examples, the right side is evaluated first; then its value is stored in the target, and the old value is gone.`,
+          say`An assignment is itself an expression: its result is the target variable, now holding the new value. That is why ${code("a = b = 0;", "identifier")} sets both, and why ${code("if (score = 8)", "keyword")} compiles even though it is almost always a mistake (the Conditions lesson). Beginner code normally writes an assignment as a statement on its own.`,
+        ],
+      },
+      {
+        heading: "Teaching walkthrough: what the code would do",
+        body: [say`A step-by-step description of the figures when the program runs. It follows from the code; it is not a recorded execution. Running C++ code is not available in ISeeCode yet.`],
+        steps: [
+          say`${code("int age = 45;", "type")} creates ${code("age", "identifier")} with the value 45.`,
+          say`${code("age = 46;", "identifier")}: the right side is 46; it is stored in ${code("age", "identifier")}, replacing 45.`,
+          say`${code("int count = 1;", "type")} creates ${code("count", "identifier")} with the value 1.`,
+          say`${code("count = count + 1;", "identifier")}: the right side, 1 + 1, gives 2; then 2 is stored in ${code("count", "identifier")}.`,
+          say`${code("count += 2;", "identifier")} adds 2 to the current value, so ${code("count", "identifier")} becomes 4.`,
+        ],
+      },
+      { heading: "Initialization or assignment?", body: [
+        say`With a type in front (${code("int age = 45;", "type")}) the line declares a new variable and initializes it. Without one (${code("age = 46;", "identifier")}) it assigns to a variable that must already exist and be in ${term("scope")}.`,
+        say`The value should suit the variable's type. ${code('age = "old";', "identifier")} is a compile error. ${code("age = 46.7;", "identifier")} compiles, but ${code("age", "identifier")} is an ${code("int", "type")}, so it keeps only 46; some compiler warnings point this out.`,
+      ] },
+      { heading: "Common mistakes", body: [
+        say`${term("= instead of ==")}: ${code("if (age = 46)", "keyword")} assigns 46 and is then treated as true, instead of comparing. Write ${code("age == 46", "identifier")} to compare.`,
+        say`${term("Declaring again")}: writing ${code("int age = 46;", "type")} a second time in the same block is an error, because it tries to create a second ${code("age", "identifier")}. To change the value, leave out the type.`,
+        say`${term("The wrong way round")}: ${code("46 = age;", "literal")} is an error. The target goes on the left; a literal can't receive a value.`,
+        say`${term("Expecting other variables to follow")}: after ${code("int total = count * 2;", "type")}, a later ${code("count = 10;", "identifier")} doesn't change ${code("total", "identifier")}. The initializer was evaluated once, when that line ran.`,
+        say`${term("Reading before any value")}: after ${code("int age;", "type")} with no initializer, reading ${code("age", "identifier")} before assigning to it is a mistake; its value is not set.`,
+      ] },
+      { heading: "Try it", body: [
+        say`${term("Try it")} loads a complete program with these statements inside ${code("main", "identifier")}. It reads no input. Running C++ code is not available in ISeeCode yet. Compiled with a C++ compiler, the program is expected to print 46, then 4, then age is 46, each on its own line; that is what the code says it should print, not a recorded run.`,
+      ] },
     ],
-    tryCode: "int main() {\n    int score = 0;\n    score = 10;\n    score += 5;\n    return 0;\n}",
+    tryCode: '#include <iostream>\n\nint main() {\n    int age = 45;\n    age = 46;\n    int count = 1;\n    count = count + 1;\n    count += 2;\n    std::cout << age << "\\n";\n    std::cout << count << "\\n";\n    if (age == 46) {\n        std::cout << "age is 46\\n";\n    }\n    return 0;\n}',
   },
 
   conditions: {

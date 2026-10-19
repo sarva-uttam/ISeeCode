@@ -6,6 +6,9 @@ const PORT = Number(process.env.E2E_PORT || 4174);
 const BROWSERS = new Set((process.env.PW_BROWSERS || "chromium,firefox").split(",").map((b) => b.trim()));
 // Specs that start real runtimes in the browser.
 const RUNTIME_SPECS = ["**/run.spec.mjs", "**/run-limits.spec.mjs", "**/python-run.spec.mjs", "**/python-run-limits.spec.mjs", "**/python-run-independence.spec.mjs", "**/csharp-run.spec.mjs", "**/csharp-run-limits.spec.mjs", "**/program-input.spec.mjs"];
+// Lesson families reworked since Stage 8D.1; also run in Firefox since
+// LESSON-ASSIGNMENT (light pages, no runtimes).
+const FIREFOX_LESSON_SPECS = ["**/lesson-families.spec.mjs"];
 const CHROMIUM = {
   ...devices["Desktop Chrome"],
   viewport: { width: 1400, height: 900 },
@@ -43,9 +46,10 @@ export default defineConfig({
       use: CHROMIUM,
     },
     { name: "chromium-run", browser: "chromium", testMatch: RUNTIME_SPECS, workers: 1, use: CHROMIUM },
-    // Stage 7B.1, 7D, 7D.1 and 8B: the JavaScript, Python and C# runners in the other engines Playwright ships.
+    // Stage 7B.1, 7D, 7D.1 and 8B: the JavaScript, Python and C# runners in the other engines Playwright ships,
+    // and, since LESSON-ASSIGNMENT, the newer lesson families.
     // Playwright's WebKit is not Safari or iOS; see docs/product/EXECUTION.md.
-    { name: "firefox", browser: "firefox", testMatch: RUNTIME_SPECS, workers: 1, use: { ...devices["Desktop Firefox"], viewport: { width: 1400, height: 900 } } },
+    { name: "firefox", browser: "firefox", testMatch: [...RUNTIME_SPECS, ...FIREFOX_LESSON_SPECS], workers: 1, use: { ...devices["Desktop Firefox"], viewport: { width: 1400, height: 900 } } },
     { name: "webkit", browser: "webkit", testMatch: ["**/run.spec.mjs", "**/run-limits.spec.mjs", "**/python-run.spec.mjs", "**/python-run-limits.spec.mjs", "**/python-run-independence.spec.mjs"], workers: 1, use: { ...devices["Desktop Safari"], viewport: { width: 1400, height: 900 } } },
   ].filter((project) => BROWSERS.has(project.browser)).map(({ browser, ...project }) => project),
   webServer: {

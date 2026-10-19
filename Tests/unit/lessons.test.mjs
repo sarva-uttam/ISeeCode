@@ -45,11 +45,15 @@ test("TERM-01: the C++ worked example has five components with the owner's label
 });
 
 test("TERM-02: the assignment lesson distinguishes assignment from initialization", () => {
+  // LESSON-ASSIGNMENT: the first figure creates the variable (its = introduces
+  // the initializer), the second assigns to it later.
   for (const id of ["cpp", "javascript", "csharp"]) {
     const lesson = getLesson(id, "assignment");
-    const analysis = analyzeSource({ languageId: id, source: lesson.examples[0].code });
-    const eq = resolveAnnotations(analysis, lesson.examples[0].annotate).find((n) => n.text === "=");
+    const [create, later] = lesson.examples.map((e) => resolveAnnotations(analyzeSource({ languageId: id, source: e.code }), e.annotate));
+    assert.equal(create.find((n) => n.text === "=").label, "Initializer", id);
+    const eq = later.find((n) => n.text === "=");
     assert.equal(eq.label, "Assignment", id);
+    assert.ok(eq.start > lesson.examples[1].code.indexOf("\n"), `${id}: the assignment is the later line`);
   }
 });
 
@@ -615,10 +619,21 @@ test("Stage 8D.1: the first figure labels every token with its kind, in each lan
     assert.equal(notes.length, analysis.tokens.filter((t) => t.text.trim()).length, `${id}: every token is labelled`);
     assert.ok(notes.every((n, i) => i === 0 || n.start > notes[i - 1].start), `${id}: in reading order`);
     assert.ok(notes.every((n) => n.term && n.theory), `${id}: term and theory for each`);
-    // = in a declaration or assignment statement computes nothing.
-    assert.match(toPlainText(notes.find((n) => n.text === "=").theory), /computes nothing/, id);
+    // LESSON-ASSIGNMENT correction: the grammatical label (punctuation or
+    // delimiter) is kept apart from what happens when the statement runs.
+    const eqTheory = toPlainText(notes.find((n) => n.text === "=").theory);
+    assert.doesNotMatch(eqTheory, /computes nothing/, id);
+    assert.match(eqTheory, /is evaluated/, `${id}: the right-hand expression is evaluated`);
+    if (id === "python") assert.match(eqTheory, /assignment is a statement.*the statement itself produces no value/, id);
+    else {
+      assert.match(eqTheory, /introduces the initializer/, id);
+      assert.match(eqTheory, /not the assignment operator/, id);
+      assert.match(eqTheory, /is the assignment operator: an expression that stores 5 .*(its result is|its value is)/, `${id}: assignment expressions have a result`);
+    }
   }
-  assert.match(toPlainText(notesOf("python", partsLesson("python").examples[0]).find((n) => n.text === "=").theory), /lists = as a delimiter, not an operator/);
+  assert.match(toPlainText(notesOf("python", partsLesson("python").examples[0]).find((n) => n.text === "=").theory), /lists = among the delimiters, not the operators/);
+  for (const id of ["cpp", "javascript", "csharp"]) assert.match(allText(partsLesson(id)), /labels are grammatical.*A punctuation label doesn't mean nothing happens/, id);
+  assert.match(allText(partsLesson("python")), /Ordinary assignment is a statement, so its = produces no value/);
   assert.match(toPlainText(partsLesson("python").examples[0].caption), /no keyword here/);
 });
 
@@ -693,5 +708,136 @@ test("Stage 8D.1: explanation links into the lesson still resolve in every langu
       const refs = analyzeSource({ languageId: id, source }).results.flatMap((r) => r.entry?.lessonRefs || []);
       assert.ok(refs.includes("parts-of-code"), `${id}: ${source}`);
     }
+  }
+});
+
+// --- LESSON-ASSIGNMENT: assignment -----------------------------------------------
+
+const assignLesson = (id) => getLesson(id, "assignment");
+
+test("LESSON-ASSIGNMENT: goal, prerequisites and the progression create → assign later → use the old value", () => {
+  assert.equal(lessonTitle("assignment", "python"), "Assignment: binding a name again");
+  for (const id of ["cpp", "javascript", "csharp"]) assert.equal(lessonTitle("assignment", id), "Assignment: changing a variable", id);
+  const codes = {
+    cpp: ["int age = 45;", "int age = 45;\nage = 46;", "int count = 1;\ncount = count + 1;", "age = 46;\nbool same = age == 46;", "count += 2;"],
+    python: ["age = 45", "age = 45\nage = 46", "count = 1\ncount = count + 1", "age = 46\nsame = age == 46", "count += 2"],
+    javascript: ["let age = 45;", "let age = 45;\nage = 46;", "let count = 1;\ncount = count + 1;", "age = 46;\nconst same = age === 46;", "count += 2;"],
+    csharp: ["int age = 45;", "int age = 45;\nage = 46;", "int count = 1;\ncount = count + 1;", "age = 46;\nbool same = age == 46;", "count += 2;"],
+  };
+  for (const { id } of LANGUAGES) {
+    const lesson = assignLesson(id);
+    const intro = lesson.intro.map((p) => toPlainText(p)).join(" ");
+    assert.match(intro, /^Goal: read an assignment/, id);
+    assert.match(intro, /Before you start/, id);
+    assert.deepEqual(lesson.examples.map((e) => e.code), codes[id], id);
+    assert.ok(lesson.sections.some((s) => s.heading === "How the parts work together"), id);
+  }
+});
+
+test("LESSON-ASSIGNMENT: the target, the right-hand expression evaluated first, and the value read", () => {
+  for (const { id } of LANGUAGES) {
+    const [, later, update] = assignLesson(id).examples;
+    const l = notesOf(id, later);
+    const target = l.find((n) => n.label === "Target");
+    assert.equal(target.text, "age", id);
+    assert.ok(target.start > later.code.indexOf("\n"), `${id}: the target is on the later line`);
+    assert.equal(l.find((n) => n.text === "=").label, "Assignment", id);
+    const u = notesOf(id, update);
+    const rhs = u.find((n) => n.label === "Right-hand expression");
+    const read = u.find((n) => n.label === "Reads the value");
+    const tgt = u.find((n) => n.label === "Target");
+    assert.equal(rhs.text, "count + 1", id);
+    assert.ok(contains(rhs, read) && !contains(rhs, tgt), `${id}: the value read is inside the right side; the target is not`);
+    assert.match(rhs.term, /Evaluated first/, id);
+    assert.ok(tgt.start < u.find((n) => n.text === "=").start && rhs.start > u.find((n) => n.text === "=").start, `${id}: target left of =, expression right`);
+  }
+});
+
+test("LESSON-ASSIGNMENT: assignment, initializer and equality are labelled differently", () => {
+  const eq = { cpp: "==", python: "==", javascript: "===", csharp: "==" };
+  for (const { id } of LANGUAGES) {
+    const [create, , , compare] = assignLesson(id).examples;
+    const first = notesOf(id, create).find((n) => n.text === "=");
+    assert.equal(first.label, id === "python" ? "Assignment" : "Initializer", `${id}: Python binds; the others initialize`);
+    const c = notesOf(id, compare);
+    const [assign, second] = c.filter((n) => n.text === "=");
+    assert.equal(assign.label, "Assignment", id);
+    assert.equal(second.label, id === "python" ? "Assignment" : "Initializer", id);
+    const cmp = c.find((n) => n.text === eq[id]);
+    assert.match(cmp.label, /^(Equal to|Strictly equal)$/, id);
+    assert.ok(contains(c.find((n) => n.label === "Comparison"), cmp), id);
+  }
+  const csFirst = toPlainText(notesOf("cpp", assignLesson("cpp").examples[0]).find((n) => n.text === "=").theory);
+  assert.match(csFirst, /not the assignment operator/);
+});
+
+test("LESSON-ASSIGNMENT: assignment as an expression with a result, except Python's statement", () => {
+  for (const id of ["cpp", "javascript", "csharp"]) assert.match(allText(assignLesson(id)), /An assignment is itself an expression.*a = b = 0;/, id);
+  assert.match(allText(assignLesson("cpp")), /its result is the target variable/);
+  assert.match(allText(assignLesson("javascript")), /its value is the value assigned/);
+  assert.match(allText(assignLesson("csharp")), /its result is the value assigned.*if \(score = 8\) is still a compile error/);
+  const py = allText(assignLesson("python"));
+  assert.match(py, /Assignment is a statement, not an expression, so it has no value: if age = 46: is a SyntaxError/);
+  assert.match(py, /binds|rebinds/);
+  assert.doesNotMatch(py, /declaration with initialization|introduces the initializer/i, "Python is taught as binding");
+});
+
+test("LESSON-ASSIGNMENT: compound assignment is not claimed identical for every type", () => {
+  for (const id of ["cpp", "javascript", "csharp"]) {
+    const caption = toPlainText(assignLesson(id).examples[4].caption);
+    assert.match(caption, /For a number variable like count, count \+= 2; does the same as count = count \+ 2;, except that count itself is evaluated only once/, id);
+  }
+  const py = toPlainText(assignLesson("python").examples[4].caption);
+  assert.match(py, /With a number such as count/);
+  assert.match(py, /“similar, but not exactly equal”: the target is evaluated only once, and for some objects, such as lists, the change is made in place/);
+  for (const { id } of LANGUAGES) assert.doesNotMatch(allText(assignLesson(id)), /always (the same as|identical to) count = count/i, id);
+});
+
+test("LESSON-ASSIGNMENT: language rules — scope and types, binding and function locals, let and const, definite assignment", () => {
+  const cpp = allText(assignLesson("cpp"));
+  assert.match(cpp, /age = "old"; is a compile error/);
+  assert.match(cpp, /age = 46\.7; compiles, but age is an int, so it keeps only 46/);
+  assert.match(cpp, /scope/);
+  const py = allText(assignLesson("python"));
+  assert.match(py, /doesn't need a declaration first/);
+  assert.match(py, /local to the whole function.*UnboundLocalError/);
+  const js = allText(assignLesson("javascript"));
+  assert.match(js, /A const binding can't: .*TypeError/);
+  assert.match(js, /const fixes the binding, not the value/);
+  assert.match(js, /== is also a valid comparison, loose equality/);
+  assert.doesNotMatch(js, /== is (invalid|wrong|an error)/);
+  const cs = allText(assignLesson("csharp"));
+  assert.match(cs, /CS0029.*CS0266/);
+  assert.match(cs, /can't be read until it has been assigned.*CS0165/);
+  assert.match(cs, /After age = 45; it can be read/);
+});
+
+test("LESSON-ASSIGNMENT: walkthrough and Try it are expected behaviour, not recorded runs", () => {
+  for (const { id } of LANGUAGES) {
+    const lesson = assignLesson(id);
+    const walk = lesson.sections.find((s) => /^Teaching walkthrough/.test(s.heading));
+    assertExecutionNote(id, toPlainText(walk.body[0]));
+    const steps = walk.steps.map((s) => toPlainText(s));
+    assert.equal(steps.length, 5, id);
+    assert.match(steps[3], /the right side, 1 \+ 1, gives 2; then/, id);
+    assert.match(steps[4], /4/, id);
+    const tryIt = toPlainText(lesson.sections.find((s) => s.heading === "Try it").body[0]);
+    assert.match(tryIt, /expected (output is|to print) 46, then 4, then age is 46/, id);
+    assert.match(tryIt, /not a recorded run/, id);
+    assert.match(tryIt, /reads no input/, id);
+    if (!RUNNABLE.has(id)) assert.match(tryIt, /Running C\+\+ code is not available in ISeeCode yet/);
+    const mistakes = lesson.sections.find((s) => s.heading === "Common mistakes").body.map((p) => toPlainText(p)).join(" ");
+    assert.match(mistakes, /= instead of ===?/, id);
+    assert.match(mistakes, /The wrong way round: 46 = age/, id);
+  }
+  assert.match(assignLesson("cpp").tryCode, /^#include <iostream>\n\nint main\(\) \{/);
+  assert.match(assignLesson("csharp").tryCode, /^using System;\n/);
+});
+
+test("LESSON-ASSIGNMENT: explanation links into the lesson resolve", () => {
+  const linked = { python: "age = 45\nage = 46", csharp: "int age = 45;\nage = 46;" };
+  for (const [id, source] of Object.entries(linked)) {
+    const refs = analyzeSource({ languageId: id, source }).results.flatMap((r) => r.entry?.lessonRefs || []);
+    assert.ok(refs.includes("assignment"), id);
   }
 });

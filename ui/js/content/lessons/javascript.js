@@ -70,7 +70,7 @@ export const javascriptLessons = {
         annotate: [
           { find: "const", label: "Keyword", term: "Reserved word that declares a constant", theory: say`A ${term("keyword")} is a word reserved by JavaScript with a fixed meaning, so it can't be used as a name. ${code("const", "keyword")} declares a variable that can't be assigned again. It is not a type: JavaScript doesn't write types here.` },
           { find: "total", label: "Identifier", term: "Identifier: the name of the new constant", theory: say`An ${term("identifier")} is a name. The programmer chooses this one; later statements use it to reach the value.` },
-          { find: "=", label: "Punctuation", term: "= introduces the starting value", theory: say`In a declaration, ${code("=", "operator")} separates the name from its starting value. It belongs to the declaration's syntax and computes nothing, so this lesson counts it as punctuation. In ${code("count = 5;", "identifier")} on its own line, it is the assignment operator.` },
+          { find: "=", label: "Punctuation", term: "= introduces the initializer", theory: say`In a declaration, ${code("=", "operator")} introduces the ${term("initializer")}: when the declaration runs, the expression after it, ${code("price * 2", "identifier")}, is evaluated and ${code("total", "identifier")} starts with the result. MDN calls this ${code("=", "operator")} a syntactic separator, not the assignment operator, so this lesson lists it as punctuation. In ${code("count = 5;", "identifier")}, for a ${code("let", "keyword")} variable that already exists, ${code("=", "operator")} is the assignment operator: an expression that stores 5 in ${code("count", "identifier")}, and its value is the value assigned (the Assignment lesson).` },
           { find: "price", label: "Identifier", term: "Identifier: names a variable whose value is read", theory: say`Another name, this time of a variable declared earlier. Its value is used in the calculation.` },
           { find: "*", label: "Operator", term: "Multiplication operator", theory: say`An ${term("operator")} computes a new value from the values around it (its ${term("operands")}). ${code("price * 2", "identifier")} multiplies the value of ${code("price", "identifier")} by 2.` },
           { find: "2", label: "Literal", term: "Number literal", theory: say`A ${term("literal")} is a value written directly in the code. It never changes while the program runs.` },
@@ -121,12 +121,12 @@ export const javascriptLessons = {
             [say`Identifier`, say`A name for a variable, function or object`, say`${code("total", "identifier")}, ${code("price", "identifier")}`],
             [say`Literal`, say`A value written directly in the code`, say`${code("2", "literal")}`],
             [say`Operator`, say`Computes a value from its operands`, say`${code("*", "operator")}`],
-            [say`Punctuation`, say`Separates, groups or ends parts of the code`, say`${code("=", "operator")}, ${code(";", "delimiter")}`],
+            [say`Punctuation`, say`Part of a statement's or declaration's syntax: separates, groups, introduces or ends`, say`${code("=", "operator")}, ${code(";", "delimiter")}`],
           ],
         },
       },
       { heading: "Operator or punctuation?", body: [
-        say`JavaScript's specification calls all these symbols punctuators, and most of them are operators. ${code("=", "operator")} is punctuation in a declaration and the assignment operator in ${code("count = 5;", "identifier")}. Brackets group the condition after ${code("if", "keyword")} and call a function in ${code("console.log(total)", "identifier")}. This lesson says “operator” when a symbol computes something where it stands, and “punctuation” when it only shapes the code.`,
+        say`JavaScript's specification calls all these symbols punctuators, and most of them are operators. ${code("=", "operator")} is punctuation in a declaration and the assignment operator in ${code("count = 5;", "identifier")}. Brackets group the condition after ${code("if", "keyword")} and call a function in ${code("console.log(total)", "identifier")}. This lesson's labels are grammatical: “operator” for a symbol that is an operator in an expression, “punctuation” for one that belongs to the syntax of a declaration or statement. A punctuation label doesn't mean nothing happens: the initializer after ${code("=", "operator")} is still evaluated when the declaration runs. An assignment such as ${code("count = 5", "identifier")} is an expression with a value.`,
       ] },
       { heading: "Not everything coloured is a keyword", body: [
         say`The editor colours code by its role, and a colour doesn't always name the kind. In the first figure, ${code("const", "keyword")} is the only keyword. ${code("console", "identifier")} and ${code("undefined", "literal")} are names JavaScript code can use, not keywords.`,
@@ -197,24 +197,105 @@ export const javascriptLessons = {
   },
 
   assignment: {
-    intro: [say`Assignment changes the value of a variable that already exists.`],
+    intro: [
+      say`Goal: read an assignment and say which variable receives a value, what the value is, and what happened to the old one.`,
+      say`Before you start: a ${term("variable")} is a named value (the Variables lesson), and an ${term("expression")} is code that is evaluated to a value, such as ${code("count + 1", "identifier")} (the first lesson).`,
+      say`Declaring a variable with ${code("let", "keyword")} and giving it a first value is ${term("initialization")}. Once it exists, ${term("assignment")} replaces its value: ${code("age = 46;", "identifier")} creates nothing new. A variable meant to change is declared with ${code("let", "keyword")}, not ${code("const", "keyword")}.`,
+    ],
     examples: [
       {
-        code: "let age = 45;\nage = 46;",
-        caption: say`Line 2 has no ${code("let", "keyword")}: it changes the existing variable.`,
+        heading: "Creating the variable",
+        code: "let age = 45;",
+        caption: say`A ${term("declaration")} with an initializer: ${code("age", "identifier")} is created and starts at 45. This ${code("=", "operator")} belongs to the declaration; MDN calls it a syntactic separator, not the assignment operator.`,
         annotate: [
-          { find: "age", nth: 1, label: "Identifier", theory: say`The variable declared on line 1.` },
-          { find: "=", nth: 1, theory: say`Assignment: replaces 45 with 46.` },
-          { find: "46", theory: say`The new value.` },
-          { find: ";", nth: 1, theory: say`Ends the assignment statement.` },
+          { find: "let", theory: say`Declares a variable that can be assigned again later.` },
+          { find: "age", label: "New variable", term: "Declared here", theory: say`${code("let", "keyword")} in front makes this line create the variable.` },
+          { find: "=", term: "Introduces the initializer", theory: say`Separates the new name from its first value.` },
+          { find: "45", label: "First value", term: "Number literal; the initializer", theory: say`Evaluated when the declaration runs; ${code("age", "identifier")} starts with this value.` },
+        ],
+      },
+      {
+        heading: "Assigning a new value later",
+        code: "let age = 45;\nage = 46;",
+        caption: say`Line 2 has no ${code("let", "keyword")}, so it uses the variable that already exists. The value 46 replaces 45.`,
+        annotate: [
+          { find: "age", nth: 1, label: "Target", term: "The existing variable that receives the value", theory: say`The left side must be something that can be assigned, such as a variable. It was declared on line 1.` },
+          { find: "=", nth: 1, term: "Assignment operator", theory: say`Stores the value of the right side in the variable on the left, replacing what was there.` },
+          { find: "46", label: "New value", term: "The right-hand expression, here a literal", theory: say`Whatever is on the right is evaluated to one value; here it is simply 46.` },
+          { find: "age = 46;", span: "lines", label: "Statement", term: "Assignment used as a statement", role: "range", theory: say`An assignment expression followed by ${code(";", "delimiter")}: an ${term("expression statement")}.` },
+        ],
+      },
+      {
+        heading: "Using the old value",
+        code: "let count = 1;\ncount = count + 1;",
+        caption: say`The same name appears on both sides of line 2. The right side is worked out first, with the value ${code("count", "identifier")} has now (1), giving 2; then 2 is stored in ${code("count", "identifier")}. This is how a counter goes up.`,
+        annotate: [
+          { find: "count", nth: 1, label: "Target", term: "Receives the result", theory: say`The variable that will hold the new value.` },
+          { find: "=", nth: 1, term: "Assignment operator", theory: say`It doesn't say the two sides are equal; it stores the right side's value in ${code("count", "identifier")}.` },
+          { find: "count + 1", span: "text", label: "Right-hand expression", term: "Evaluated first: 1 + 1 gives 2", role: "range", theory: say`Uses the current value of ${code("count", "identifier")}. Only after it is evaluated does the assignment replace that value.` },
+          { find: "count", nth: 2, label: "Reads the value", term: "The current value, 1", theory: say`On the right, a variable's name means “its value now”.` },
+        ],
+      },
+      {
+        heading: "Assignment or comparison?",
+        code: "age = 46;\nconst same = age === 46;",
+        caption: say`One ${code("=", "operator")} stores a value; ${code("===", "operator")} compares two values and gives ${code("true", "literal")} or ${code("false", "literal")}. Line 2 also shows the initializer of a new constant, ${code("same", "identifier")}.`,
+        annotate: [
+          { find: "=", label: "Assignment", term: "Stores 46 in age", theory: say`Changes ${code("age", "identifier")}.` },
+          { find: "=", nth: 1, term: "Introduces the initializer of same", theory: say`${code("same", "identifier")} starts with the comparison's result.` },
+          { find: "===", term: "Strict equality comparison", theory: say`Asks whether the two values are equal without converting types. It changes nothing.` },
+          { find: "age === 46", span: "text", label: "Comparison", term: "An expression with a Boolean result: here true", role: "range", theory: say`Reads ${code("age", "identifier")} (46) and compares it with 46.` },
+        ],
+      },
+      {
+        heading: "A shorter way: compound assignment",
+        code: "count += 2;",
+        caption: say`${code("+=", "operator")} adds to the current value. For a number variable like ${code("count", "identifier")}, ${code("count += 2;", "identifier")} does the same as ${code("count = count + 2;", "identifier")}, except that ${code("count", "identifier")} itself is evaluated only once.`,
+        annotate: [
+          { find: "count", label: "Target", term: "Read and then changed", theory: say`Its current value is used and then replaced.` },
+          { find: "+=", term: "Compound assignment: add, then assign", theory: say`There are matching forms for other operators, such as ${code("-=", "operator")} and ${code("*=", "operator")}. With a string, ${code("+=", "operator")} joins text instead.` },
+          { find: "2", label: "Amount", term: "The right-hand expression", theory: say`The value added to ${code("count", "identifier")}.` },
         ],
       },
     ],
     sections: [
-      { heading: "= , == and ===", body: [say`${code("=", "operator")} assigns. ${code("===", "operator")} compares value and type. ${code("==", "operator")} converts types first, so prefer ${code("===", "operator")}.`] },
-      { heading: "const", body: [say`A ${code("const", "keyword")} can't be assigned again.`] },
+      {
+        heading: "How the parts work together",
+        body: [
+          say`An assignment has a ${term("target")} on the left, the ${code("=", "operator")} operator, and an expression on the right. In these simple examples, the right side is evaluated first; then its value is stored in the target, and the old value is gone.`,
+          say`An assignment is itself an expression, and its value is the value assigned. That is why ${code("a = b = 0;", "identifier")} sets both, and why ${code("if (score = 8)", "keyword")} runs its block (it assigns, and 8 is truthy) instead of comparing; the Conditions lesson shows this. Beginner code normally writes an assignment as a statement on its own.`,
+        ],
+      },
+      {
+        heading: "Teaching walkthrough: what the code would do",
+        body: [say`A step-by-step description of the figures when the program runs. It follows from the code; it is not a recorded execution. Use Try it, then Run in the editor, to execute supported code.`],
+        steps: [
+          say`${code("let age = 45;", "keyword")} creates ${code("age", "identifier")} with the value 45.`,
+          say`${code("age = 46;", "identifier")}: the right side is 46; it is stored in ${code("age", "identifier")}, replacing 45.`,
+          say`${code("let count = 1;", "keyword")} creates ${code("count", "identifier")} with the value 1.`,
+          say`${code("count = count + 1;", "identifier")}: the right side, 1 + 1, gives 2; then 2 is stored in ${code("count", "identifier")}.`,
+          say`${code("count += 2;", "identifier")} adds 2 to the current value, so ${code("count", "identifier")} becomes 4.`,
+        ],
+      },
+      { heading: "let, const and assignment", body: [
+        say`${code("let", "keyword")} declares a variable that can be assigned again. A ${code("const", "keyword")} binding can't: after ${code("const limit = 10;", "keyword")}, the line ${code("limit = 11;", "identifier")} throws a ${code("TypeError", "type")} when it runs.`,
+        say`${code("const", "keyword")} fixes the binding, not the value: if a constant holds an object, the object's properties can still change.`,
+      ] },
+      { heading: "=, === and ==", body: [
+        say`${code("=", "operator")} assigns. ${code("===", "operator")} compares without converting types, and this lesson uses it. ${code("==", "operator")} is also a valid comparison, ${term("loose equality")}: it converts the values' types first, so ${code('46 == "46"', "literal")} is ${code("true", "literal")} while ${code('46 === "46"', "literal")} is ${code("false", "literal")}.`,
+      ] },
+      { heading: "Common mistakes", body: [
+        say`${term("= instead of ===")}: ${code("if (age = 46)", "keyword")} assigns 46 and then runs the block, because 46 is truthy. Write ${code("age === 46", "identifier")} to compare.`,
+        say`${term("Declaring again")}: a second ${code("let age = 46;", "keyword")} in the same block is a ${code("SyntaxError", "type")}. To change the value, leave out ${code("let", "keyword")}.`,
+        say`${term("Assigning to a const")}: see above; use ${code("let", "keyword")} for a variable that changes.`,
+        say`${term("The wrong way round")}: ${code("46 = age;", "literal")} is a ${code("SyntaxError", "type")}. The target goes on the left.`,
+        say`${term("Expecting other variables to follow")}: after ${code("let total = count * 2;", "keyword")}, a later ${code("count = 10;", "identifier")} doesn't change ${code("total", "identifier")}. The initializer was evaluated once, when that line ran.`,
+      ] },
+      { heading: "Try it", body: [
+        say`${term("Try it")} loads a complete program with these statements; then use Run in the editor to execute it. It reads no input. From the code, the expected output is 46, then 4, then age is 46, each on its own line. That is what the code says it should print, not a recorded run.`,
+      ] },
     ],
-    tryCode: "let score = 0;\nscore = 10;\nscore += 5;",
+    tryCode: 'let age = 45;\nage = 46;\nlet count = 1;\ncount = count + 1;\ncount += 2;\nconsole.log(age);\nconsole.log(count);\nif (age === 46) {\n  console.log("age is 46");\n}',
   },
 
   conditions: {

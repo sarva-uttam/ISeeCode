@@ -101,10 +101,15 @@ implementation choices.
 
 ## 8. Lesson coverage
 
-Updated 19 October 2026 (LESSON-ASSIGNMENT). Seven of the eight lessons in
-the sequence have been reworked and verified as annotated lessons in all
-four languages. One remains short starter content: **How a program is laid
-out**.
+Updated 19 October 2026 (LESSON-PROGRAM-LAYOUT). All eight lessons in the
+sequence have been reworked and verified as annotated lessons in all four
+languages; none remains starter content. Checked by listing every lesson:
+each of the 32 has two to five headed figures, theory sections and a
+complete Try it program. They are not uniform: the lessons reworked in
+Stages 6A–6E predate the newer format, so they have no stated "Goal" line,
+and Variables, Lines/statements, Conditions and Functions have no separate
+common-mistakes section (Loops has one). Whether to bring them in line is an
+owner decision, not a gap in coverage.
 
 | Lesson | Stage | Examples per language | Verified |
 |---|---|---|---|
@@ -115,6 +120,7 @@ out**.
 | Functions (C#: Methods) | 6E | The definition's first line; body and `return`; the call and its arguments; showing versus returning; local names; parameter–argument table; walkthrough of the call | Unit and Chromium browser tests; visual checks |
 | Keywords, identifiers, literals, operators and punctuation (Python: keywords, names, literals, operators and delimiters) | 8D.1 | Five kinds in one statement (Python: four, no keyword); kinds of literal; keyword or library (built-in) name; summary table; common mistakes | Unit and browser tests (Chromium; Firefox since LESSON-ASSIGNMENT); native g++, CPython, Node.js and .NET SDK runs of Try it; visual checks |
 | Assignment (Python: binding a name again) | LESSON-ASSIGNMENT | Creating the variable (Python: first binding); assigning a new value later; using the old value (`count = count + 1`); assignment or comparison; compound (Python: augmented) assignment; walkthrough; common mistakes | Unit and browser tests in Chromium and Firefox; native g++, CPython, Node.js and .NET SDK runs of Try it; visual checks |
+| How a program is laid out | LESSON-PROGRAM-LAYOUT | The whole program, marked in sections; one focused figure per part (library or import, the definition and its body, statements in order with the call); C#: `using`/`class`/`static` and a top-level-statements version; walkthrough; common mistakes | Unit and browser tests in Chromium and Firefox; native g++, CPython, Node.js and .NET SDK runs of Try it (and of the C# top-level figure); visual checks |
 
 ### Lines, expressions, statements and blocks
 
@@ -339,6 +345,61 @@ isn't confused with the release plan's checkpoint 8D (C++ Run).
   `++`/`--` beyond the Loops lesson, `:=`, compound assignment on strings or
   lists, references and aliasing, C# `ref` assignment and `??=`.
 
+### How a program is laid out (LESSON-PROGRAM-LAYOUT)
+
+- **Goal.** How the parts of one small complete program fit together and
+  where running starts. It doesn't repeat the first lesson's lines,
+  expressions, statements and blocks.
+- **One program per language**, reusing `add(a, b)` from the Functions
+  lesson and printing `Start` before the call. The first figure is the whole
+  program (the Try it code), marked only in whole sections with braces
+  beside the lines; the following figures each look at one part, so no
+  figure labels every token.
+- **Walkthrough** with labelled steps: source arrangement, definition,
+  (start,) call, return to the caller. Headed as what the example would do,
+  "kept to what the example needs", not a recorded execution.
+- **C++.** `#include <iostream>` as a preprocessor directive; explicit
+  `std::` with `::` explained; `add` defined above `main` because C++
+  doesn't look ahead (a prototype is the alternative); `main` called at
+  start, after the initialization of certain global objects (none in the
+  example); `return 0` and the rule that `main` alone may omit it;
+  `using namespace std;` kept as a note. Run unavailable; Try it is for
+  study with Explain.
+- **Python.** Module-level statements run from the top; `import math`;
+  `def` is an executable statement that binds the name without running the
+  body (quoted from the reference); calling before the `def` is a
+  `NameError`; `if __name__ == "__main__":` described as optional and not
+  used.
+- **JavaScript.** An ordinary synchronous script: a function declaration is
+  hoisted (callable from above it) but its body waits for a call; a `const`
+  can't be used before its line (`ReferenceError`); the runner provides
+  `console.log` but no page, Node.js features or modules. A runtime test
+  checks these claims in QuickJS.
+- **C#.** `using System;`, `class Program`, `static int Add` and
+  `static void Main()` as the main example; `static` explained only as
+  "callable without an object", which `Main` needs; method order inside a
+  class doesn't matter. A separate figure shows the same program with
+  top-level statements and a local function, valid and accepted by Run;
+  the lesson says not every C# program writes `Main` out and that nothing
+  adds `using` directives. Mistakes CS5001, CS0120 and CS0103.
+- **Links.** Explanations of `#include`, `using`, a C# class, Python
+  `import` and C++ and C# function definitions already linked here; Python
+  `def` and JavaScript `function` now do too (lesson links only; catalogue
+  versions unchanged, as in Stage 7D.1).
+- **Checked natively (19 October 2026).** Try it output `Start`, `5` (Python
+  also `3.0`) from g++ 15.2, CPython 3.14.4, Node.js 24.20.0 and the .NET
+  10 SDK 10.0.402, and the C# top-level figure compiled and run with the
+  same output; the shipped runtimes print the same in Chromium and Firefox.
+  Each error the lesson names was reproduced: g++ "'add' was not declared
+  in this scope", "undefined reference to `main'", "a function-definition is
+  not allowed here"; Python `NameError` for `add` and `math`; JavaScript
+  `ReferenceError` for `total`; C# CS5001 (no static `Main`, and lower-case
+  `main`), CS0120 and CS0103.
+- **Not covered.** Header files and several source files, C++ global and
+  static initialization, Python packages and `__main__` in depth,
+  JavaScript modules and asynchronous code, C# namespaces, access modifiers
+  and command-line arguments.
+
 ### Examples and Try it (Stage 6B.1)
 
 Figures show short fragments. Try it loads a complete example: C++ inside
@@ -371,6 +432,25 @@ Not covered: labelled, jump, `switch` and loop statements; expression
 evaluation order; Python's `:=`; C++ preprocessor line rules beyond a mention.
 
 ### Sources consulted (17 and 19 October 2026)
+
+LESSON-PROGRAM-LAYOUT (program layout, 19 October 2026):
+
+- cppreference, "Main function": "The main function is called at program
+  startup after initialization of the non-local objects with static storage
+  duration"; reaching the end of `main` has the effect of `return 0;`.
+  https://en.cppreference.com/w/cpp/language/main_function
+- Python Language Reference, "Function definitions": "A function definition
+  is an executable statement"; "The function definition does not execute
+  the function body; this gets executed only when the function is called."
+  https://docs.python.org/3/reference/compound_stmts.html#function-definitions
+- MDN, "function": "Function declarations in JavaScript are hoisted to the
+  top of the enclosing function or global scope."
+  https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/function
+- Microsoft Learn, "Main() and command-line arguments": "The Main method is
+  the entry point of a C# application"; "You must declare Main inside a
+  class or struct"; "Main must be static"; "When Main returns, the program
+  ends." "Top-level statements" (already cited for Stage 6B).
+  https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/program-structure/main-command-line
 
 LESSON-ASSIGNMENT (assignment, 19 October 2026):
 

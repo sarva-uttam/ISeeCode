@@ -7,7 +7,7 @@ import { getLesson, listLessons } from "../../ui/js/content/lessons/index.js";
 // Exact output of each Python lesson's Try it program under CPython 3.14
 // (python3 -I -c, recorded 18 October 2026; parts-of-code re-recorded with
 // CPython 3.14.4 on 19 October 2026, Stage 8D.1; assignment likewise,
-// LESSON-ASSIGNMENT).
+// LESSON-ASSIGNMENT; program-structure likewise, LESSON-PROGRAM-LAYOUT).
 const LESSON_OUTPUT = {
   "code-structure": "2\n",
   "parts-of-code": "Big\n10\n",
@@ -16,7 +16,7 @@ const LESSON_OUTPUT = {
   conditions: "10\n",
   loops: "1\n2\n3\nDone\n1\n2\n3\n",
   functions: "5\n9\nNone\n",
-  "program-structure": "12.566370614359172\n",
+  "program-structure": "Start\n5\n3.0\n",
 };
 
 // Each test loads the real runtime (about 14 MB, 2–3 s to start, around a

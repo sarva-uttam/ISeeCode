@@ -535,19 +535,76 @@ export const javascriptLessons = {
   },
 
   "program-structure": {
-    intro: [say`A script runs from top to bottom. Function declarations can be called before the line that declares them; variables can't be used before their ${code("let", "keyword")} or ${code("const", "keyword")} line runs.`],
+    intro: [
+      say`Goal: look at a small complete JavaScript program and say what each part is for, where running starts, and in what order its statements would run.`,
+      say`Before you start: this lesson uses a ${term("function")} (the Functions lesson: a declaration, a call, ${code("return", "keyword")}) and ${term("statements")} that run in order (the first lesson).`,
+      say`ISeeCode runs JavaScript as a plain ${term("script")}: its ${term("top-level")} statements (the ones not inside a function) run from top to bottom, and there is no ${code("main", "identifier")} function. A function declaration only defines a function; a call runs it.`,
+    ],
     examples: [
       {
-        code: '// Greet someone\nconst name = "Ana";\nconsole.log("Hi " + name);',
+        heading: "The whole program",
+        code: 'function add(a, b) {\n  return a + b;\n}\n\nconsole.log("Start");\nconst total = add(2, 3);\nconsole.log(total);',
+        caption: say`Two parts: a function declaration, then the top-level statements that do the work. No import or setup line is needed: ${code("console", "identifier")} is provided by the place the code runs.`,
         annotate: [
-          { find: "// Greet someone", label: "Comment", theory: say`A note for readers; ignored when running.` },
-          { find: 'const name = "Ana";', label: "Statement", term: "Runs first", role: "range", theory: say`Declares a constant.` },
-          { find: "+", theory: say`With text, ${code("+", "operator")} joins strings.` },
-          { find: 'console.log("Hi " + name);', label: "Statement", term: "Runs next", role: "range", theory: say`Prints to the console.` },
+          { find: "function add(a, b) {\n  return a + b;\n}", show: "function add(…) { … }", span: "lines", label: "Function declaration", term: "Defines add; doesn't run it", role: "range", theory: say`Declares a function named ${code("add", "identifier")}. Its body runs only when it is called.` },
+          { find: 'console.log("Start");\nconst total = add(2, 3);\nconsole.log(total);', show: "console.log(…) … console.log(…)", span: "lines", label: "Top-level statements", term: "Run in order, top to bottom", role: "range", theory: say`Outside any function, so they run when the script runs.` },
+          { find: "add(2, 3)", span: "text", label: "Call", term: "The only place add's body is run", role: "range", theory: say`Without this call, the function would be defined but never used.` },
+        ],
+      },
+      {
+        heading: "Declaring a function doesn't run it",
+        code: "function add(a, b) {\n  return a + b;\n}",
+        caption: say`This declaration says what ${code("add", "identifier")} does. Writing it runs none of the body; the body runs each time ${code("add", "identifier")} is called.`,
+        annotate: [
+          { find: "function", label: "Keyword", term: "Starts a function declaration", theory: say`An ordinary function declaration, the form the Functions lesson uses.` },
+          { find: "add", label: "Function name", term: "Usable anywhere in the script", theory: say`A function declaration is ${term("hoisted")}: the script can call ${code("add", "identifier")} even from a line above this one.` },
+          { find: "return", label: "return", term: "Gives the result back to the caller", theory: say`Ends this call and hands back ${code("a + b", "identifier")}.` },
+          { find: "{\n  return a + b;\n}", show: "{ … }", span: "lines", label: "Body", term: "Runs only when add is called", role: "range", theory: say`Waits until a call such as ${code("add(2, 3)", "identifier")} supplies values for ${code("a", "identifier")} and ${code("b", "identifier")}.` },
+        ],
+      },
+      {
+        heading: "Top-level statements in order, and a call",
+        code: 'console.log("Start");\nconst total = add(2, 3);\nconsole.log(total);',
+        caption: say`These lines run one after another. The second one calls ${code("add", "identifier")}: JavaScript runs its body, then comes back here with the result.`,
+        annotate: [
+          { find: 'console.log("Start");', span: "lines", label: "Runs 1st", term: "Shows Start", role: "range", theory: say`Output before the call, so it would appear first.` },
+          { find: "const total = add(2, 3);", span: "lines", label: "Runs 2nd", term: "Declares total, starting with add's result", role: "range", theory: say`To work out the starting value, ${code("add", "identifier")} is called first.` },
+          { find: "add(2, 3)", span: "text", label: "Call", term: "Runs add's body with 2 and 3", role: "range", theory: say`The call's value is what ${code("add", "identifier")} returns, 5.` },
+          { find: "console.log(total);", span: "lines", label: "Runs 3rd", term: "Shows total", role: "range", theory: say`Runs after the call has returned.` },
         ],
       },
     ],
-    sections: [{ heading: "Where JavaScript runs", body: [say`In a web page or in Node.js. ${code("console.log", "identifier")} writes to the developer console in both.`] }],
-    tryCode: '// Greet someone\nconst name = "Ana";\nconsole.log("Hi " + name);',
+    sections: [
+      {
+        heading: "How the parts fit together",
+        body: [
+          say`The function declaration is set up before the top-level statements run, so ${code("add", "identifier")} exists as soon as the script starts; its body still waits for a call. The top-level statements then run in order, and the program visits ${code("add", "identifier")}'s body only at the call.`,
+          say`Variables declared with ${code("const", "keyword")} or ${code("let", "keyword")} are different: they can't be used before their line has run.`,
+        ],
+      },
+      {
+        heading: "Teaching walkthrough: what the program would do",
+        body: [say`A step-by-step description of this example when it runs, kept to what the example needs. It follows from the code; it is not a recorded execution. Use Try it, then Run in the editor, to execute supported code.`],
+        steps: [
+          say`${term("Source arrangement")}: the script has a function declaration, then three top-level statements.`,
+          say`${term("Definition")}: before the statements run, the declaration creates the function ${code("add", "identifier")}. Its body doesn't run.`,
+          say`The first top-level statement would show Start.`,
+          say`${term("Call")}: ${code("add(2, 3)", "identifier")} runs the body with ${code("a", "identifier")} = 2 and ${code("b", "identifier")} = 3; ${code("return", "keyword")} gives back 5.`,
+          say`${term("Return to the caller")}: back at the top level, ${code("total", "identifier")} starts at 5, and the last statement would show 5. Then the script ends.`,
+        ],
+      },
+      { heading: "Where this code runs", body: [
+        say`JavaScript can run in a web page or in Node.js, which add their own features. ISeeCode's runner is neither: it runs the code as an ordinary synchronous script in a sandbox, with ${code("console.log", "identifier")} for output. A web page (${code("document", "identifier")}), Node.js features (${code("require", "identifier")}, ${code("process", "identifier")}) and modules (${code("import", "keyword")}, ${code("export", "keyword")}) aren't available there.`,
+      ] },
+      { heading: "Common mistakes", body: [
+        say`${term("Leaving out the brackets")}: ${code("console.log(add);", "identifier")} shows the function itself; it doesn't call ${code("add", "identifier")}.`,
+        say`${term("Using a const before its line")}: moving ${code("console.log(total);", "identifier")} above ${code("const total = add(2, 3);", "keyword")} throws a ${code("ReferenceError", "type")}. Unlike the function declaration, ${code("total", "identifier")} can't be used before its line runs.`,
+        say`${term("Expecting a page")}: code written for a web page, such as ${code("document.title", "identifier")}, doesn't work in ISeeCode's runner.`,
+      ] },
+      { heading: "Try it", body: [
+        say`${term("Try it")} loads this complete program; then use Run in the editor to execute it. It reads no input. From the code, the expected output is Start and then 5, each on its own line. That is what the code says it should print, not a recorded run.`,
+      ] },
+    ],
+    tryCode: 'function add(a, b) {\n  return a + b;\n}\n\nconsole.log("Start");\nconst total = add(2, 3);\nconsole.log(total);',
   },
 };

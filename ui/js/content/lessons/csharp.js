@@ -536,19 +536,100 @@ export const csharpLessons = {
   },
 
   "program-structure": {
-    intro: [say`A classic C# program starts in a ${code("Main", "identifier")} method inside a class. Newer programs may instead write statements directly at the top of one file (“top-level statements”).`],
+    intro: [
+      say`Goal: look at a small complete C# program and say what each part is for, where the program starts, and in what order its statements would run.`,
+      say`Before you start: this lesson uses a ${term("method")} (the Methods lesson: a declaration, a call, ${code("return", "keyword")}) and ${term("statements")} that run in order (the first lesson).`,
+      say`The classic layout puts the program's methods inside a ${term("class")}. One method, ${code("Main", "identifier")}, is the ${term("entry point")}: when the program starts, the runtime calls it. C# also allows a shorter form with ${term("top-level statements")} and no ${code("Main", "identifier")} written out (the last figure).`,
+    ],
     examples: [
       {
-        code: 'using System;\n\nclass Program\n{\n    static void Main()\n    {\n        Console.WriteLine("Hello");\n    }\n}',
+        heading: "The whole program",
+        code: 'using System;\n\nclass Program\n{\n    static int Add(int a, int b)\n    {\n        return a + b;\n    }\n\n    static void Main()\n    {\n        Console.WriteLine("Start");\n        int total = Add(2, 3);\n        Console.WriteLine(total);\n    }\n}',
+        caption: say`A ${code("using", "keyword")} directive, then a class that contains two methods: a helper, ${code("Add", "identifier")}, and the entry point, ${code("Main", "identifier")}. The next figures look at each part on its own.`,
         annotate: [
-          { find: "using", theory: say`Lets the file use ${code("System", "identifier")} names such as ${code("Console", "type")} directly.` },
-          { find: "class", theory: say`Declares a class: a container for methods.` },
-          { find: "Main", label: "Entry point", theory: say`Where the program starts.` },
-          { find: 'Console.WriteLine("Hello");', label: "Statement", term: "A complete instruction", role: "range", theory: say`Writes Hello when the program runs.` },
+          { find: "using System;", span: "lines", label: "Namespace", term: "Lets the file write Console", role: "range", theory: say`Without it, the program would have to write ${code("System.Console", "type")}. Run in ISeeCode adds no ${code("using", "keyword")} directives for you.` },
+          { find: 'class Program\n{\n    static int Add(int a, int b)\n    {\n        return a + b;\n    }\n\n    static void Main()\n    {\n        Console.WriteLine("Start");\n        int total = Add(2, 3);\n        Console.WriteLine(total);\n    }\n}', show: "class Program { … }", span: "lines", label: "Class", term: "The container for the methods", role: "range", theory: say`In this layout every method belongs to a class. The name ${code("Program", "type")} is a convention, not a rule.` },
+          { find: "static int Add(int a, int b)\n    {\n        return a + b;\n    }", show: "static int Add(…) { … }", span: "lines", label: "Method", term: "Defines Add; doesn't run it", role: "range", theory: say`A helper method. Its body runs only when something calls it.` },
+          { find: 'static void Main()\n    {\n        Console.WriteLine("Start");\n        int total = Add(2, 3);\n        Console.WriteLine(total);\n    }', show: "static void Main() { … }", span: "lines", label: "Entry point", term: "Main: the program starts here", role: "range", theory: say`The runtime calls ${code("Main", "identifier")} when the program starts, and the program ends when ${code("Main", "identifier")} returns.` },
+        ],
+      },
+      {
+        heading: "using, class and static",
+        code: "using System;\n\nclass Program\n{\n    static void Main()",
+        caption: say`The top of the program, as far as ${code("Main", "identifier")}'s header. Each of these words is needed for this layout.`,
+        annotate: [
+          { find: "using", label: "Directive", term: "Brings a namespace's names into the file", theory: say`${code("System", "identifier")} contains ${code("Console", "type")}.` },
+          { find: "class", label: "Keyword", term: "Declares a class", theory: say`A ${term("class")} groups methods (and, later, data). Here it simply holds the program's two methods.` },
+          { find: "Program", label: "Class name", term: "Chosen by the programmer", theory: say`Any valid name works; ${code("Program", "type")} is the usual choice.` },
+          { find: "static", label: "Modifier", term: "Belongs to the class itself", theory: say`A ${code("static", "keyword")} method can be called without first creating a ${code("Program", "type")} object. ${code("Main", "identifier")} must be static so the runtime can call it, and ${code("Add", "identifier")} is static so ${code("Main", "identifier")} can call it directly.` },
+          { find: "Main", label: "Entry point", term: "The method the runtime calls first", theory: say`Its name must be exactly ${code("Main", "identifier")}, with a capital M.` },
+        ],
+      },
+      {
+        heading: "Defining a method doesn't run it",
+        code: "static int Add(int a, int b)\n{\n    return a + b;\n}",
+        caption: say`This declaration says what ${code("Add", "identifier")} does. When the program starts, nothing here runs; the body runs each time ${code("Add", "identifier")} is called.`,
+        annotate: [
+          { find: "static int Add(int a, int b)", span: "text", label: "Header", term: "Modifier, return type, name and parameters", role: "range", theory: say`The Methods lesson explains each part.` },
+          { find: "return", label: "return", term: "Gives the result back to the caller", theory: say`Ends this call of ${code("Add", "identifier")} and hands back ${code("a + b", "identifier")}.` },
+          { find: "{\n    return a + b;\n}", show: "{ … }", span: "lines", label: "Body", term: "Runs only when Add is called", role: "range", theory: say`Waits until a call such as ${code("Add(2, 3)", "identifier")} supplies values for ${code("a", "identifier")} and ${code("b", "identifier")}.` },
+        ],
+      },
+      {
+        heading: "Inside Main: statements in order and a call",
+        code: 'static void Main()\n{\n    Console.WriteLine("Start");\n    int total = Add(2, 3);\n    Console.WriteLine(total);\n}',
+        caption: say`The statements in ${code("Main", "identifier")} run one after another. The second one calls ${code("Add", "identifier")}: the program runs ${code("Add", "identifier")}'s body, then comes back here with the result.`,
+        annotate: [
+          { find: 'Console.WriteLine("Start");', span: "lines", label: "Runs 1st", term: "Shows Start", role: "range", theory: say`Output before the call, so it would appear first.` },
+          { find: "int total = Add(2, 3);", span: "lines", label: "Runs 2nd", term: "Declares total, starting with Add's result", role: "range", theory: say`To work out the starting value, the program calls ${code("Add", "identifier")} first.` },
+          { find: "Add(2, 3)", span: "text", label: "Call", term: "Runs Add's body with 2 and 3", role: "range", theory: say`The call's value is what ${code("Add", "identifier")} returns, 5.` },
+          { find: "Console.WriteLine(total);", span: "lines", label: "Runs 3rd", term: "Shows total", role: "range", theory: say`Runs after the call has returned. Then ${code("Main", "identifier")} reaches its closing brace and returns.` },
+        ],
+      },
+      {
+        heading: "The same program with top-level statements",
+        code: 'using System;\n\nConsole.WriteLine("Start");\nint total = Add(2, 3);\nConsole.WriteLine(total);\n\nstatic int Add(int a, int b)\n{\n    return a + b;\n}',
+        caption: say`Also a complete, valid program, and Run accepts it. The compiler generates the class and the entry point; the statements at the top run in order, as ${code("Main", "identifier")}'s did. ${code("Add", "identifier")} here is a ${term("local function")}, declared after the statements that call it.`,
+        annotate: [
+          { find: "using System;", span: "lines", label: "Namespace", term: "Still written out", theory: say`Top-level statements don't add ${code("using", "keyword")} directives; Run in ISeeCode doesn't either.` },
+          { find: 'Console.WriteLine("Start");\nint total = Add(2, 3);\nConsole.WriteLine(total);', show: "Console.WriteLine(…) … Console.WriteLine(…)", span: "lines", label: "Top-level statements", term: "Run in order when the program starts", role: "range", theory: say`Only one file in a program can have top-level statements.` },
+          { find: "static int Add(int a, int b)\n{\n    return a + b;\n}", show: "static int Add(…) { … }", span: "lines", label: "Local function", term: "Callable from the statements above", role: "range", theory: say`Defined after the statements, and still runs only when called.` },
         ],
       },
     ],
-    sections: [{ heading: "Top-level statements", body: [say`In a modern project, a file containing just ${code('Console.WriteLine("Hello");', "identifier")} is also a complete program.`] }],
-    tryCode: 'using System;\n\nclass Program\n{\n    static void Main()\n    {\n        Console.WriteLine("Hello");\n    }\n}',
+    sections: [
+      {
+        heading: "How the parts fit together",
+        body: [
+          say`The file's layout sets out what is declared where; it is not the order things run. Running starts when the runtime calls ${code("Main", "identifier")}, goes through its statements in order, and visits ${code("Add", "identifier")} only when a statement calls it.`,
+          say`Inside a class, the order of methods doesn't matter: ${code("Main", "identifier")} could come first and still call ${code("Add", "identifier")}.`,
+        ],
+      },
+      {
+        heading: "Teaching walkthrough: what the program would do",
+        body: [say`A step-by-step description of the first program when it runs, kept to what the example needs. It follows from the code; it is not a recorded execution. Use Try it, then Run in the editor, to execute supported code.`],
+        steps: [
+          say`${term("Source arrangement")}: the compiler reads the ${code("using", "keyword")} directive and the class with its two methods. Nothing runs yet.`,
+          say`${term("Definition")}: ${code("Add", "identifier")} and ${code("Main", "identifier")} are defined as methods of ${code("Program", "type")}. Neither body runs because of that.`,
+          say`${term("Start")}: when the program runs, the runtime calls ${code("Main", "identifier")}. Its first statement would show Start.`,
+          say`${term("Call")}: ${code("Add(2, 3)", "identifier")} runs ${code("Add", "identifier")}'s body with ${code("a", "identifier")} = 2 and ${code("b", "identifier")} = 3; ${code("return", "keyword")} gives back 5.`,
+          say`${term("Return to the caller")}: back in ${code("Main", "identifier")}, ${code("total", "identifier")} starts at 5, and the next statement would show 5.`,
+          say`${code("Main", "identifier")} reaches its end and returns, and the program ends.`,
+        ],
+      },
+      { heading: "Main or top-level statements?", body: [
+        say`Both are valid C#, and ISeeCode's Run accepts both. Not every C# program writes ${code("Main", "identifier")} out: with top-level statements the compiler supplies it. This lesson leads with ${code("class Program", "keyword")} and ${code("static void Main()", "keyword")} because many books and existing projects use that layout, and it shows where the program starts.`,
+      ] },
+      { heading: "Common mistakes", body: [
+        say`${term("Main without static")}: then there is no entry point the runtime can call, and the program doesn't compile (CS5001: no static ${code("Main", "identifier")} method suitable for an entry point).`,
+        say`${term("A helper without static")}: if ${code("Add", "identifier")} weren't static, calling it from ${code("Main", "identifier")} as ${code("Add(2, 3)", "identifier")} would be error CS0120 (an object reference is required).`,
+        say`${term("Forgetting using System;")}: ${code("Console", "type")} on its own is then error CS0103.`,
+        say`${term("Lower-case main")}: ${code("main", "identifier")} is a different name; only ${code("Main", "identifier")} is the entry point, so this is CS5001 again.`,
+      ] },
+      { heading: "Try it", body: [
+        say`${term("Try it")} loads the first, ${code("Main", "identifier")}-based program; then use Run in the editor to execute it. It reads no input, so Program input can stay empty. From the code, the expected output is Start and then 5, each on its own line. That is what the code says it should print, not a recorded run.`,
+      ] },
+    ],
+    tryCode: 'using System;\n\nclass Program\n{\n    static int Add(int a, int b)\n    {\n        return a + b;\n    }\n\n    static void Main()\n    {\n        Console.WriteLine("Start");\n        int total = Add(2, 3);\n        Console.WriteLine(total);\n    }\n}',
   },
 };

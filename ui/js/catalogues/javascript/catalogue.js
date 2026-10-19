@@ -833,7 +833,7 @@ const functionDeclaration = {
   theory: [say`A ${term("function")} is a reusable block of code. ${term("Parameters")} receive the ${term("arguments")} given in a call.`],
   example: { code: "function add(a, b) {\n  return a + b;\n}\nconsole.log(add(2, 3));", note: "a and b are parameters; 2 and 3 are arguments." },
   commonMistakes: [{ mistake: say`Writing parameter types: ${code("function add(int a)", "keyword")}.`, hint: say`JavaScript parameters are just names: ${code("function add(a)", "keyword")}.` }],
-  lessonRefs: ["functions"],
+  lessonRefs: ["functions", "program-structure"],
   verification: [{ source: "function add(a, b) {\n}", expect: { state: "recognized", quick: "Declares a function called add. It takes a and b as parameters." } }],
 };
 

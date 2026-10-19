@@ -530,20 +530,91 @@ export const pythonLessons = {
   },
 
   "program-structure": {
-    intro: [say`A Python file runs from top to bottom. There is no required ${code("main", "identifier")} function. ${code("import", "keyword")} lines usually come first.`],
+    intro: [
+      say`Goal: look at a small complete Python program and say what each part is for, where running starts, and in what order its statements would run.`,
+      say`Before you start: this lesson uses a ${term("function")} (the Functions lesson: ${code("def", "keyword")}, a call, ${code("return", "keyword")}) and ${term("statements")} that run in order (the first lesson).`,
+      say`A Python file is a ${term("script")}: Python runs its statements from the top, one after another. There is no required ${code("main", "identifier")} function. Statements that aren't inside a function or other block are ${term("top-level")} (module-level) statements.`,
+    ],
     examples: [
       {
-        code: "import math\n\nradius = 2\narea = math.pi * radius ** 2\nprint(area)",
+        heading: "The whole program",
+        code: 'import math\n\ndef add(a, b):\n    return a + b\n\nprint("Start")\ntotal = add(2, 3)\nprint(total)\nprint(math.sqrt(total + 4))',
+        caption: say`Three parts, from top to bottom: an import, a function definition and the top-level statements that do the work. Every part runs in this order, but running the ${code("def", "keyword")} doesn't run the function's body.`,
         annotate: [
-          { find: "import", theory: say`Loads a module.` },
-          { find: "math", theory: say`The maths module.` },
-          { find: "radius = 2", label: "Statement", term: "Runs first", role: "range", theory: say`Statements run in order, top to bottom.` },
-          { find: "**", theory: say`Power: ${code("radius ** 2", "identifier")} is radius squared.` },
-          { find: "print(area)", label: "Statement", term: "Runs last", role: "range", theory: say`Shows the result when the program runs.` },
+          { find: "import math", span: "lines", label: "Import", term: "Makes the math module available", role: "range", theory: say`Runs first and binds the name ${code("math", "identifier")} to the module.` },
+          { find: "def add(a, b):\n    return a + b", show: "def add(…): …", span: "lines", label: "Function definition", term: "Creates add; doesn't run its body", role: "range", theory: say`A ${code("def", "keyword")} is a statement too. Running it creates the function and binds the name ${code("add", "identifier")}.` },
+          { find: 'print("Start")\ntotal = add(2, 3)\nprint(total)\nprint(math.sqrt(total + 4))', show: "print(…) … print(…)", span: "lines", label: "Top-level statements", term: "Run in order, after the def", role: "range", theory: say`Not indented, so not part of the function. These are where the program's work happens.` },
+        ],
+      },
+      {
+        heading: "Importing a module",
+        code: "import math\n\nprint(math.sqrt(9))",
+        caption: say`${code("import math", "keyword")} loads the standard ${code("math", "identifier")} module. Its functions are then reached through the module's name and a dot.`,
+        annotate: [
+          { find: "import", label: "Keyword", term: "Starts an import statement", theory: say`An import is an ordinary statement: it runs where it is written. Imports usually go at the top so the rest of the file can use them.` },
+          { find: "math", label: "Module name", term: "Bound by the import", theory: say`After the import, ${code("math", "identifier")} names the module.` },
+          { find: "sqrt", label: "Function in the module", term: "math.sqrt: square root", theory: say`${code("math.sqrt(9)", "identifier")} gives 3.0. The dot reaches a name inside the module.` },
+        ],
+      },
+      {
+        heading: "def runs; the body waits",
+        code: "def add(a, b):\n    return a + b",
+        caption: say`Python's reference puts it this way: a function definition “is an executable statement”, but it “does not execute the function body; this gets executed only when the function is called”.`,
+        annotate: [
+          { find: "def", label: "Keyword", term: "Starts a function definition", theory: say`When this statement runs, Python creates the function.` },
+          { find: "add", label: "Function name", term: "Bound when the def runs", theory: say`From this point on, ${code("add", "identifier")} can be called. Before the ${code("def", "keyword")} has run, the name doesn't exist yet.` },
+          { find: "return a + b", span: "lines", label: "Body", term: "Runs only when add is called", role: "range", theory: say`The indented lines under the header. A call such as ${code("add(2, 3)", "identifier")} runs them with values for ${code("a", "identifier")} and ${code("b", "identifier")}.` },
+        ],
+      },
+      {
+        heading: "Top-level statements in order, and a call",
+        code: 'print("Start")\ntotal = add(2, 3)\nprint(total)\nprint(math.sqrt(total + 4))',
+        caption: say`These lines run one after another. The second one calls ${code("add", "identifier")}: Python runs its body, then comes back here with the result.`,
+        annotate: [
+          { find: 'print("Start")', span: "lines", label: "Runs 1st", term: "Shows Start", role: "range", theory: say`Output before the call, so it would appear first.` },
+          { find: "total = add(2, 3)", span: "lines", label: "Runs 2nd", term: "Binds total to add's result", role: "range", theory: say`To get the value, Python calls ${code("add", "identifier")} first.` },
+          { find: "add(2, 3)", span: "text", label: "Call", term: "Runs add's body with 2 and 3", role: "range", theory: say`The call's value is what ${code("add", "identifier")} returns, 5.` },
+          { find: "print(total)", span: "lines", label: "Runs 3rd", term: "Shows total", role: "range", theory: say`Runs after the call has returned.` },
+          { find: "print(math.sqrt(total + 4))", span: "lines", label: "Runs 4th", term: "Uses the imported module", role: "range", theory: say`${code("total + 4", "identifier")} is 9, and its square root is 3.0.` },
         ],
       },
     ],
-    sections: [{ heading: "Definitions before use", body: [say`A function must be defined (its ${code("def", "keyword")} must have run) before the line that calls it runs.`] }],
-    tryCode: "import math\n\nradius = 2\narea = math.pi * radius ** 2\nprint(area)",
+    sections: [
+      {
+        heading: "How the parts fit together",
+        body: [
+          say`Python runs the file from the top. The ${code("import", "keyword")} and the ${code("def", "keyword")} run first, so ${code("math", "identifier")} and ${code("add", "identifier")} exist by the time the top-level statements use them. The function's body runs later, once for each call.`,
+          say`So in Python the file's order does decide when each top-level statement runs, but a ${code("def", "keyword")} running is not the same as its body running.`,
+        ],
+      },
+      {
+        heading: "Teaching walkthrough: what the program would do",
+        body: [say`A step-by-step description of this example when it runs, kept to what the example needs. It follows from the code; it is not a recorded execution. Use Try it, then Run in the editor, to execute supported code.`],
+        steps: [
+          say`${term("Source arrangement")}: Python starts at the top of the file. ${code("import math", "keyword")} runs and binds ${code("math", "identifier")}.`,
+          say`${term("Definition")}: the ${code("def", "keyword")} statement runs. It creates the function and binds ${code("add", "identifier")}; the body doesn't run.`,
+          say`${code('print("Start")', "identifier")} would show Start.`,
+          say`${term("Call")}: ${code("add(2, 3)", "identifier")} runs the body with ${code("a", "identifier")} = 2 and ${code("b", "identifier")} = 3; ${code("return", "keyword")} gives back 5.`,
+          say`${term("Return to the caller")}: back at the top level, ${code("total", "identifier")} is bound to 5, and ${code("print(total)", "identifier")} would show 5.`,
+          say`The last line would show 3.0. Then the file has no more statements, so the program ends.`,
+        ],
+      },
+      { heading: "Definitions before use", body: [
+        say`A function can be called only after its ${code("def", "keyword")} has run. Moving ${code("total = add(2, 3)", "identifier")} above the ${code("def", "keyword")} raises ${code("NameError", "type")}, because the name ${code("add", "identifier")} isn't bound yet. A function body may mention another function defined further down, as long as that ${code("def", "keyword")} has run before the call happens.`,
+      ] },
+      { heading: "if __name__ == \"__main__\":", body: [
+        say`Some scripts put their top-level work under ${code('if __name__ == "__main__":', "keyword")} so the file can also be imported by another file without running that work. It is optional: a script like this one doesn't need it, and this lesson doesn't use it.`,
+      ] },
+      { heading: "Common mistakes", body: [
+        say`${term("Calling before the def")}: see above.`,
+        say`${term("Forgetting the import")}: without ${code("import math", "keyword")}, ${code("math.sqrt", "identifier")} raises ${code("NameError", "type")}.`,
+        say`${term("Indenting a top-level line")}: an indented ${code("print(total)", "identifier")} straight after ${code("return a + b", "keyword")} would become part of the function's body (and never run, since it comes after ${code("return", "keyword")}).`,
+        say`${term("Leaving out the brackets")}: ${code("print(add)", "identifier")} shows the function object itself; it doesn't call ${code("add", "identifier")}.`,
+      ] },
+      { heading: "Try it", body: [
+        say`${term("Try it")} loads this complete program; then use Run in the editor to execute it. It reads no input, so Program input can stay empty. From the code, the expected output is Start, then 5, then 3.0, each on its own line. That is what the code says it should print, not a recorded run.`,
+      ] },
+    ],
+    tryCode: 'import math\n\ndef add(a, b):\n    return a + b\n\nprint("Start")\ntotal = add(2, 3)\nprint(total)\nprint(math.sqrt(total + 4))',
   },
 };

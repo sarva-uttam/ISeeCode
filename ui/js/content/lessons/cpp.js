@@ -540,22 +540,93 @@ export const cppLessons = {
   },
 
   "program-structure": {
-    intro: [say`A C++ program starts in a function called ${code("main", "identifier")}. Lines starting with ${code("#", "keyword")} prepare the file before compiling.`],
+    intro: [
+      say`Goal: look at a small complete C++ program and say what each part is for, where the program starts, and in what order its statements would run.`,
+      say`Before you start: this lesson uses a ${term("function")} (the Functions lesson: a definition, a call, ${code("return", "keyword")}), ${term("statements")} that run in order (the first lesson), and ${code("std::cout", "identifier")} for output (the Keywords lesson).`,
+      say`A C++ program is a file of ${term("declarations")}: here a library ${code("#include", "keyword")} and two function definitions. One function, ${code("main", "identifier")}, is special: the program starts by calling it.`,
+    ],
     examples: [
       {
-        code: '#include <iostream>\n\nint main() {\n    std::cout << "Hello";\n    return 0;\n}',
+        heading: "The whole program",
+        code: '#include <iostream>\n\nint add(int a, int b) {\n    return a + b;\n}\n\nint main() {\n    std::cout << "Start\\n";\n    int total = add(2, 3);\n    std::cout << total << "\\n";\n    return 0;\n}',
+        caption: say`Three parts, from top to bottom: a library, a helper function and ${code("main", "identifier")}. The next figures look at each part on its own.`,
         annotate: [
-          { find: "#include", theory: say`A preprocessor directive: makes a library available.` },
-          { find: "<iostream>", theory: say`The input/output library that provides ${code("std::cout", "identifier")}.` },
-          { find: "main", label: "Entry point", theory: say`Every C++ program starts running here.` },
-          { find: 'std::cout << "Hello";', label: "Statement", term: "A complete instruction", role: "range", theory: say`Prints Hello when the program runs.` },
-          { find: "return 0;", label: "Statement", term: "Ends main", role: "range", theory: say`Reports that the program finished successfully.` },
+          { find: "#include <iostream>", span: "lines", label: "Library", term: "Makes the input/output library available", role: "range", theory: say`${code("#include", "keyword")} is a ${term("preprocessor directive")}: before compiling, it brings in the declarations of ${code("<iostream>", "literal")}, which include ${code("std::cout", "identifier")}.` },
+          { find: "int add(int a, int b) {\n    return a + b;\n}", show: "int add(…) { … }", span: "lines", label: "Function definition", term: "Defines add; doesn't run it", role: "range", theory: say`A helper function. Writing it here makes ${code("add", "identifier")} known to the code below it; its body runs only when something calls it.` },
+          { find: 'int main() {\n    std::cout << "Start\\n";\n    int total = add(2, 3);\n    std::cout << total << "\\n";\n    return 0;\n}', show: "int main() { … }", span: "lines", label: "Entry point", term: "main: the program starts here", role: "range", theory: say`Also a function definition, but the program itself calls ${code("main", "identifier")} when it starts. Everything the program does begins with the statements in its body.` },
+        ],
+      },
+      {
+        heading: "Names from the library",
+        code: 'std::cout << "Start\\n";',
+        caption: say`The first statement in ${code("main", "identifier")}. ${code("std::cout", "identifier")} works only because ${code("#include <iostream>", "keyword")} is at the top of the file.`,
+        annotate: [
+          { find: "std", label: "Namespace", term: "The standard library's namespace", theory: say`A ${term("namespace")} is a named group of declarations. The standard library puts its names in ${code("std", "identifier")}.` },
+          { find: "::", label: "Scope resolution", term: "“The cout inside std”", theory: say`${code("::", "operator")} picks a name out of a namespace.` },
+          { find: "cout", label: "Output stream", term: "Declared in <iostream>", theory: say`The standard output stream.` },
+          { find: '"Start\\n"', label: "Text", term: "String literal ending in a line break", theory: say`${code("\\n", "literal")} inside the quotes is a line break, so the next output starts on a new line.` },
+        ],
+      },
+      {
+        heading: "Defining a function doesn't run it",
+        code: "int add(int a, int b) {\n    return a + b;\n}",
+        caption: say`This definition says what ${code("add", "identifier")} does. When the program starts, nothing here runs; the body runs each time ${code("add", "identifier")} is called.`,
+        annotate: [
+          { find: "int add(int a, int b)", span: "text", label: "Header", term: "Return type, name and parameters", role: "range", theory: say`The Functions lesson explains each part.` },
+          { find: "return", label: "return", term: "Gives the result back to the caller", theory: say`Ends this call of ${code("add", "identifier")} and hands back ${code("a + b", "identifier")}.` },
+          { find: "{\n    return a + b;\n}", show: "{ … }", span: "lines", label: "Body", term: "Runs only when add is called", role: "range", theory: say`Waits until a call such as ${code("add(2, 3)", "identifier")} supplies values for ${code("a", "identifier")} and ${code("b", "identifier")}.` },
+        ],
+      },
+      {
+        heading: "Inside main: statements in order and a call",
+        code: 'int main() {\n    std::cout << "Start\\n";\n    int total = add(2, 3);\n    std::cout << total << "\\n";\n    return 0;\n}',
+        caption: say`The statements in ${code("main", "identifier")} run one after another, top to bottom. The second one calls ${code("add", "identifier")}: the program goes to ${code("add", "identifier")}'s body, then comes back here with the result.`,
+        annotate: [
+          { find: 'std::cout << "Start\\n";', span: "lines", label: "Runs 1st", term: "Shows Start", role: "range", theory: say`Output before the call, so it would appear first.` },
+          { find: "int total = add(2, 3);", span: "lines", label: "Runs 2nd", term: "Declares total, starting with add's result", role: "range", theory: say`To work out the starting value, the program has to call ${code("add", "identifier")} first.` },
+          { find: "add(2, 3)", span: "text", label: "Call", term: "Runs add's body with 2 and 3", role: "range", theory: say`The call is replaced by the value ${code("add", "identifier")} returns, 5.` },
+          { find: 'std::cout << total << "\\n";', span: "lines", label: "Runs 3rd", term: "Shows total", role: "range", theory: say`Runs after the call has returned.` },
+          { find: "return 0;", span: "lines", label: "Ends main", term: "0 reports success", role: "range", theory: say`When ${code("main", "identifier")} returns, the program ends. (In ${code("main", "identifier")} only, leaving out this line has the same effect.)` },
         ],
       },
     ],
     sections: [
-      { heading: "using namespace std;", body: [say`Many examples add ${code("using namespace std;", "keyword")} so they can write ${code("cout", "identifier")} instead of ${code("std::cout", "identifier")}.`] },
+      {
+        heading: "How the parts fit together",
+        body: [
+          say`The file's order sets out what is ${term("declared")} where; it is not the order things run. Running starts at ${code("main", "identifier")}, goes through its statements in order, and visits ${code("add", "identifier")} only when a statement calls it.`,
+          say`C++ reads names from the top down: ${code("add", "identifier")} is defined above ${code("main", "identifier")}, so ${code("main", "identifier")} may call it. The ${code("#include", "keyword")} line comes first for the same reason: ${code("std::cout", "identifier")} must be declared before it is used.`,
+        ],
+      },
+      {
+        heading: "Teaching walkthrough: what the program would do",
+        body: [say`A step-by-step description of this example when it runs, kept to what the example needs. It follows from the code; it is not a recorded execution. Running C++ code is not available in ISeeCode yet.`],
+        steps: [
+          say`${term("Source arrangement")}: the compiler reads the file top to bottom; ${code("#include <iostream>", "keyword")} brings in the library's declarations. Nothing runs yet.`,
+          say`${term("Definition")}: ${code("add", "identifier")} is defined, so later code may call it. Its body doesn't run.`,
+          say`${term("Start")}: when the program runs, ${code("main", "identifier")} is called. (Before that, C++ initializes certain global objects; this example has none of its own.)`,
+          say`The first statement in ${code("main", "identifier")} would show Start.`,
+          say`${term("Call")}: ${code("add(2, 3)", "identifier")} runs ${code("add", "identifier")}'s body with ${code("a", "identifier")} = 2 and ${code("b", "identifier")} = 3; ${code("return", "keyword")} gives back 5.`,
+          say`${term("Return to the caller")}: back in ${code("main", "identifier")}, ${code("total", "identifier")} starts at 5, and the next statement would show 5.`,
+          say`${code("return 0;", "keyword")} ends ${code("main", "identifier")}, and with it the program.`,
+        ],
+      },
+      { heading: "Order matters: declare before you call", body: [
+        say`If ${code("add", "identifier")}'s definition were moved below ${code("main", "identifier")}, the call would be a compile error (“'add' was not declared in this scope”): C++ doesn't look ahead for later functions. Either define the function first, as here, or put a ${term("declaration")} above ${code("main", "identifier")}, such as ${code("int add(int a, int b);", "type")}, and the full definition later.`,
+      ] },
+      { heading: "using namespace std;", body: [
+        say`Many examples add ${code("using namespace std;", "keyword")} so they can write ${code("cout", "identifier")} instead of ${code("std::cout", "identifier")}. This lesson writes ${code("std::", "identifier")} so it is clear where each name comes from.`,
+      ] },
+      { heading: "Common mistakes", body: [
+        say`${term("Calling before declaring")}: see above.`,
+        say`${term("Forgetting the include")}: without ${code("#include <iostream>", "keyword")}, ${code("std::cout", "identifier")} is unknown and the program doesn't compile.`,
+        say`${term("No main")}: a program without ${code("main", "identifier")} compiles file by file but can't be linked into a program, because there is nowhere to start.`,
+        say`${term("A function inside main")}: standard C++ doesn't allow one function definition inside another. Define ${code("add", "identifier")} outside ${code("main", "identifier")}, at file level.`,
+      ] },
+      { heading: "Try it", body: [
+        say`${term("Try it")} loads this complete program into the editor, where you can study it with Explain. It reads no input. Running C++ code is not available in ISeeCode yet. Compiled with a C++ compiler, the program is expected to print Start and then 5, each on its own line; that is what the code says it should print, not a recorded run.`,
+      ] },
     ],
-    tryCode: '#include <iostream>\nusing namespace std;\n\nint main() {\n    cout << "Hello" << endl;\n    return 0;\n}',
+    tryCode: '#include <iostream>\n\nint add(int a, int b) {\n    return a + b;\n}\n\nint main() {\n    std::cout << "Start\\n";\n    int total = add(2, 3);\n    std::cout << total << "\\n";\n    return 0;\n}',
   },
 };

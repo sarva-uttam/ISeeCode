@@ -35,7 +35,7 @@ test.describe("Run JavaScript", () => {
     await selectLanguage(page, "JavaScript");
   });
 
-  for (const [lessonId, expected] of [["parts-of-code", "Big\n10\n"], ["assignment", "46\n4\nage is 46\n"], ["conditions", "10\n"], ["loops", "1\n2\n3\nDone\n1\n2\n3\n"], ["functions", "5\n9\nundefined\n"], ["program-structure", "Hi Ana\n"]]) {
+  for (const [lessonId, expected] of [["parts-of-code", "Big\n10\n"], ["assignment", "46\n4\nage is 46\n"], ["conditions", "10\n"], ["loops", "1\n2\n3\nDone\n1\n2\n3\n"], ["functions", "5\n9\nundefined\n"], ["program-structure", "Start\n5\n"]]) {
     test(`the ${lessonId} lesson's Try it program prints exactly its output`, async ({ page }) => {
       const errors = trackErrors(page);
       const result = await run(page, getLesson("javascript", lessonId).tryCode);
@@ -64,6 +64,18 @@ test.describe("Run JavaScript", () => {
     await expect(stderr).toHaveText("<img src=x onerror=alert(1)>\n");
     expect(await stderr.evaluate((el) => getComputedStyle(el).fontStyle)).toBe("italic");
     await expect(page.locator(".run-legend")).toContainText("shown in italics");
+  });
+
+  // LESSON-PROGRAM-LAYOUT: what the lesson says about this runner holds here.
+  test("program layout: a function declaration can be called above it; a const can't be used before its line; no page or modules", async ({ page }) => {
+    const hoisted = await run(page, "console.log(add(2, 3));\nfunction add(a, b) {\n  return a + b;\n}");
+    expect(hoisted.state).toBe("succeeded");
+    expect(hoisted.output).toBe("5\n");
+    const early = await run(page, "console.log(total);\nconst total = 5;");
+    expect(early.state).toBe("runtime");
+    expect(early.status).toMatch(/^ReferenceError on line 1/);
+    expect((await run(page, "document.title;")).status).toMatch(/^ReferenceError on line 1, column \d+: 'document' is not defined$/);
+    expect((await run(page, 'import x from "y";')).state).toBe("syntax");
   });
 
   test("syntax and runtime errors are reported with their location; output before a runtime error is kept", async ({ page }) => {

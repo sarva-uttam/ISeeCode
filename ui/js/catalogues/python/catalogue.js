@@ -1035,7 +1035,7 @@ const functionDef = {
   ],
   example: { code: "def add(a, b):\n    return a + b\n\nprint(add(2, 3))", note: "a and b are parameters; 2 and 3 are arguments." },
   commonMistakes: [{ mistake: say`Forgetting the colon after the parameters.`, hint: say`Write ${code("def greet():", "keyword")}.` }],
-  lessonRefs: ["functions"],
+  lessonRefs: ["functions", "program-structure"],
   verification: [
     { source: "def add(a, b):\n    return a + b", expect: { state: "recognized", quick: "Defines a function called add. It takes a and b as parameters." } },
     { source: "def greet(", expect: { state: "incomplete" } },

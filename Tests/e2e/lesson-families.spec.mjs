@@ -238,4 +238,123 @@ test.describe("lesson families", () => {
     await page.locator("#lessonList").getByRole("button", { name: /^Assignment/ }).click();
     await expect(page.locator("#lessonTitle")).toHaveText("Assignment: changing a variable");
   });
+
+  // --- LESSON-PROGRAM-LAYOUT: how a program is laid out ---------------------------
+
+  async function openLayout(page, label) {
+    if (label) await selectLanguage(page, label);
+    await page.getByRole("button", { name: "Lessons" }).click();
+    await page.locator("#lessonList").getByRole("button", { name: "How a program is laid out" }).click();
+    await page.waitForTimeout(150);
+  }
+
+  for (const [label, figures, steps] of [["C++", 4, 7], ["Python", 4, 6], ["JavaScript", 3, 5], ["C#", 5, 6]]) {
+    test(`LESSON-PROGRAM-LAYOUT ${label}: figures are anchored and stable at desktop and phone widths in both themes`, async ({ page }) => {
+      const errors = [];
+      page.on("pageerror", (e) => errors.push(e.message));
+      page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+      await freshPage(page);
+      await openLayout(page, label);
+      await expect(page.locator("#lessonTitle")).toHaveText("How a program is laid out");
+      await expect(page.locator("#lessonBody > p").first()).toHaveText(/^Goal: look at a small complete/);
+      await expect(page.locator(".lesson-figure")).toHaveCount(figures);
+      await expect(page.locator(".lesson-steps li")).toHaveCount(steps);
+      for (const width of [1400, 1024, 360]) {
+        await page.setViewportSize({ width, height: 900 });
+        for (const theme of ["light", "dark"]) {
+          await page.evaluate((t) => (document.documentElement.dataset.theme = t), theme);
+          await page.waitForTimeout(200);
+          expect(await arrangementFlips(page)).toEqual([]);
+          if (width > 360) for (const a of await page.locator(".lesson-figure").evaluateAll((f) => f.map((x) => x.dataset.arrangement))) expect(a).not.toBe("list");
+          const tokens = await arrowOffsets(page);
+          if (tokens.length) expectAnchored(tokens);
+          expectSpansAnchored(await spanOffsets(page));
+          expect(await layoutProblems(page)).toEqual([]);
+          expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+        }
+      }
+      expect(errors).toEqual([]);
+    });
+  }
+
+  test("LESSON-PROGRAM-LAYOUT: sections, statements and the call are selectable by keyboard and tap, with a linear order", async ({ page }) => {
+    await freshPage(page);
+    await openLayout(page, "C#");
+    const overview = page.locator(".lesson-figure").first();
+    const linear = (await overview.locator(".lesson-labels li").allInnerTexts()).map((t) => t.replace(/\s+/g, " ").trim());
+    expect(linear).toEqual(["1 using System; Namespace", "2 class Program { … } Class", "3 static int Add(…) { … } Method", "4 static void Main() { … } Entry point"]);
+    // Tapping a token inside Main selects the smallest section around it.
+    await overview.locator(".lesson-code .tok", { hasText: "WriteLine" }).first().click();
+    await expect(overview.locator(".lesson-label.is-selected")).toContainText("Entry point");
+    const order = page.locator(".lesson-figure").nth(3);
+    const steps = (await order.locator(".lesson-labels li").allInnerTexts()).map((t) => t.replace(/\s+/g, " ").trim());
+    expect(steps.map((s) => s.replace(/^\d+ .* (Runs \w+|Call)$/, "$1"))).toEqual(["Runs 1st", "Runs 2nd", "Call", "Runs 3rd"]);
+    // Tapping ( in the call selects the call, not the whole statement.
+    await order.locator(".lesson-code .tok", { hasText: "(" }).nth(2).click();
+    await expect(order.locator(".lesson-label.is-selected")).toContainText("Call");
+    expect(await order.locator(".tok.is-linked").allTextContents()).toEqual(["Add", "(", "2", ",", "3", ")"]);
+    await order.locator(".lesson-label").first().focus();
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Space");
+    await expect(order.locator(".lesson-label").nth(1)).toHaveAttribute("aria-pressed", "true");
+    await expect(order.locator(".theory-item.is-selected")).toContainText("the program calls Add first");
+    const walk = (await page.locator(".lesson-steps li").allInnerTexts());
+    expect(walk[0]).toMatch(/^Source arrangement/);
+    expect(walk[1]).toMatch(/^Definition/);
+    expect(walk[3]).toMatch(/^Call/);
+    expect(walk[4]).toMatch(/^Return to the caller/);
+  });
+
+  test("LESSON-PROGRAM-LAYOUT: Try it asks first, keeps code and input when cancelled, and clears input when accepted", async ({ page }) => {
+    await freshPage(page);
+    await selectLanguage(page, "Python");
+    await page.locator("#codeInput").click();
+    await page.keyboard.insertText("name = input()");
+    await page.locator("#programInput").fill("Ana");
+    await openLayout(page);
+    page.once("dialog", (d) => d.dismiss());
+    await page.getByRole("button", { name: "Try it in the editor" }).click();
+    await page.locator("#lessonBody").getByRole("button", { name: "Back to editor" }).click();
+    await expect(page.locator("#codeInput")).toHaveValue("name = input()");
+    await expect(page.locator("#programInput")).toHaveValue("Ana");
+    await openLayout(page);
+    page.once("dialog", (d) => d.accept());
+    await page.getByRole("button", { name: "Try it in the editor" }).click();
+    await expect(page.locator("#currentLanguage")).toHaveText("Python");
+    await expect(page.locator("#codeInput")).toHaveValue(/^import math\n\ndef add\(a, b\):\n    return a \+ b\n\nprint\("Start"\)/);
+    await expect(page.locator("#programInput")).toHaveValue("");
+    await page.getByRole("button", { name: "Explain", exact: true }).click();
+    await expect(page.locator('section[aria-labelledby="attTitle"]')).toHaveCount(0);
+  });
+
+  test("LESSON-PROGRAM-LAYOUT: C++ can be studied but not run; JavaScript loads with no input box", async ({ page }) => {
+    page.on("dialog", (d) => d.accept());
+    await freshPage(page);
+    await openLayout(page, "C++");
+    await expect(page.locator(".lesson-execution-note")).toHaveText("The figures explain what the code would do; they are not recorded executions. Running C++ code is not available in ISeeCode yet.");
+    await expect(page.locator("#lessonBody")).toContainText("where you can study it with Explain");
+    await expect(page.locator("#lessonBody")).not.toContainText("Run in the editor");
+    await page.getByRole("button", { name: "Try it in the editor" }).click();
+    await expect(page.locator("#codeInput")).toHaveValue(/^#include <iostream>\n\nint add\(int a, int b\) \{/);
+    await expect(page.locator("#runBtn")).toHaveAttribute("aria-disabled", "true");
+    await expect(page.locator("#programInputArea")).toBeHidden();
+    await openLayout(page, "JavaScript");
+    await expect(page.locator("#lessonBody")).toContainText("ordinary synchronous script in a sandbox");
+    await page.getByRole("button", { name: "Try it in the editor" }).click();
+    await expect(page.locator("#codeInput")).toHaveValue(/^function add\(a, b\) \{/);
+    await expect(page.locator("#programInputArea")).toBeHidden();
+  });
+
+  test("LESSON-PROGRAM-LAYOUT: function, import and include explanations link to the lesson", async ({ page }) => {
+    await freshPage(page);
+    for (const [label, code] of [["JavaScript", "function add(a, b) {\n  return a + b;\n}"], ["Python", "import math"], ["C++", "#include <iostream>"]]) {
+      await selectLanguage(page, label);
+      await page.locator("#codeInput").fill(code);
+      await page.getByRole("button", { name: "Explain", exact: true }).click();
+      await page.getByRole("button", { name: "Lesson: How a program is laid out" }).first().click();
+      await expect(page.locator("#lessonTitle")).toHaveText("How a program is laid out");
+      await expect(page.locator("#lessonsHeading")).toHaveText(`Lessons · ${label}`);
+      await page.locator("#lessonBody").getByRole("button", { name: "Back to editor" }).click();
+    }
+  });
 });

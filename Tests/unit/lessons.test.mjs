@@ -841,3 +841,130 @@ test("LESSON-ASSIGNMENT: explanation links into the lesson resolve", () => {
     assert.ok(refs.includes("assignment"), id);
   }
 });
+
+// --- LESSON-PROGRAM-LAYOUT: how a program is laid out ------------------------------
+
+const layoutLesson = (id) => getLesson(id, "program-structure");
+const ENTRY = { cpp: "Entry point", python: "Top-level statements", javascript: "Top-level statements", csharp: "Entry point" };
+
+test("LESSON-PROGRAM-LAYOUT: goal, prerequisites, an overview first, then focused figures", () => {
+  const headings = {
+    cpp: ["The whole program", "Names from the library", "Defining a function doesn't run it", "Inside main: statements in order and a call"],
+    python: ["The whole program", "Importing a module", "def runs; the body waits", "Top-level statements in order, and a call"],
+    javascript: ["The whole program", "Declaring a function doesn't run it", "Top-level statements in order, and a call"],
+    csharp: ["The whole program", "using, class and static", "Defining a method doesn't run it", "Inside Main: statements in order and a call", "The same program with top-level statements"],
+  };
+  for (const { id } of LANGUAGES) {
+    const lesson = layoutLesson(id);
+    assert.equal(lesson.title, "How a program is laid out", id);
+    const intro = lesson.intro.map((p) => toPlainText(p)).join(" ");
+    assert.match(intro, /^Goal: look at a small complete/, id);
+    assert.match(intro, /Before you start/, id);
+    assert.deepEqual(lesson.examples.map((e) => e.heading), headings[id], id);
+    // The overview is the complete Try it program, marked only in whole sections.
+    const overview = lesson.examples[0];
+    assert.equal(overview.code, lesson.tryCode, `${id}: the overview is the Try it program`);
+    const notes = notesOf(id, overview);
+    assert.ok(notes.filter((n) => n.span === "lines").length >= 2, id);
+    assert.ok(notes.some((n) => n.label === ENTRY[id]), `${id}: shows where running starts`);
+    assert.ok(notes.some((n) => /^(Function definition|Function declaration|Method)$/.test(n.label)), id);
+    // No figure is crowded: every figure has at most six notes.
+    for (const example of lesson.examples) assert.ok(example.annotate.length <= 6, `${id}: ${example.heading}`);
+  }
+});
+
+test("LESSON-PROGRAM-LAYOUT: sections don't cover unrelated code; the call sits inside its statement", () => {
+  for (const { id } of LANGUAGES) {
+    const lesson = layoutLesson(id);
+    const order = lesson.examples.find((e) => /in order/.test(e.heading));
+    const notes = notesOf(id, order);
+    const runs = notes.filter((n) => /^Runs \d/.test(n.label));
+    assert.ok(runs.length >= 3, id);
+    assert.ok(runs.every((n, i) => i === 0 || n.start > runs[i - 1].end), `${id}: statements in order, not overlapping`);
+    const call = notes.find((n) => n.label === "Call");
+    const second = notes.find((n) => n.label === "Runs 2nd");
+    assert.ok(contains(second, call), `${id}: the call is inside the second statement`);
+    assert.ok(runs.filter((n) => n !== second).every((n) => !contains(n, call)), id);
+    // The definition figure's body is only the body.
+    const def = lesson.examples.find((e) => /doesn't run it|the body waits/.test(e.heading));
+    const body = notesOf(id, def).find((n) => n.label === "Body");
+    assert.match(body.term, /only when (add|Add) is called/, id);
+    assert.doesNotMatch(body.text, /def |function |static |int add/, `${id}: the body range excludes the header`);
+  }
+  // The overview's sections are separate (C#: methods inside the class).
+  const cs = notesOf("csharp", layoutLesson("csharp").examples[0]);
+  const cls = cs.find((n) => n.label === "Class");
+  assert.ok(contains(cls, cs.find((n) => n.label === "Method")) && contains(cls, cs.find((n) => n.label === "Entry point")));
+  assert.ok(!contains(cls, cs.find((n) => n.label === "Namespace")));
+});
+
+test("LESSON-PROGRAM-LAYOUT: definition versus invocation, and the walkthrough's four kinds of step", () => {
+  for (const { id } of LANGUAGES) {
+    const lesson = layoutLesson(id);
+    const walk = lesson.sections.find((s) => /^Teaching walkthrough/.test(s.heading));
+    assertExecutionNote(id, toPlainText(walk.body[0]));
+    assert.match(toPlainText(walk.body[0]), /kept to what the example needs/, id);
+    const steps = walk.steps.map((s) => toPlainText(s));
+    const at = (pattern) => steps.findIndex((s) => pattern.test(s));
+    const arrangement = at(/^Source arrangement/), definition = at(/^Definition/), call = at(/^Call/), back = at(/^Return to the caller/);
+    assert.ok(arrangement === 0 && definition > arrangement && call > definition && back === call + 1, `${id}: ${steps.join(" | ")}`);
+    assert.match(steps[definition], /body doesn't run|Neither body runs/, id);
+    assert.match(steps[call], /gives back 5/, id);
+    assert.match(allText(lesson), /(nothing here runs|Writing it runs none of the body|doesn't run the function's body)/, `${id}: defining doesn't run the body`);
+  }
+  assert.match(allText(layoutLesson("python")), /“is an executable statement”.*“does not execute the function body/);
+  assert.match(allText(layoutLesson("cpp")), /C\+\+ initializes certain global objects; this example has none of its own/);
+});
+
+test("LESSON-PROGRAM-LAYOUT: language rules stay distinct", () => {
+  const cpp = allText(layoutLesson("cpp"));
+  assert.match(cpp, /#include is a preprocessor directive/);
+  assert.match(cpp, /:: picks a name out of a namespace/);
+  assert.match(cpp, /C\+\+ doesn't look ahead for later functions/);
+  assert.match(cpp, /int add\(int a, int b\);/);
+  assert.match(layoutLesson("cpp").tryCode, /int add\(int a, int b\) \{[\s\S]*\nint main\(\) \{/, "add is defined before main");
+  assert.doesNotMatch(layoutLesson("cpp").tryCode, /using namespace std/, "explicit std:: names");
+  const py = allText(layoutLesson("python"));
+  assert.match(py, /There is no required main function/);
+  assert.match(py, /NameError, because the name add isn't bound yet/);
+  assert.match(py, /It is optional: a script like this one doesn't need it/);
+  assert.doesNotMatch(layoutLesson("python").tryCode, /__name__/);
+  const js = allText(layoutLesson("javascript"));
+  assert.match(js, /ordinary synchronous script/);
+  assert.match(js, /hoisted/);
+  assert.match(js, /A web page \(document\), Node\.js features \(require, process\) and modules \(import, export\) aren't available there/);
+  assert.doesNotMatch(layoutLesson("javascript").tryCode, /document|require|import|process/);
+  const cs = allText(layoutLesson("csharp"));
+  assert.match(layoutLesson("csharp").tryCode, /^using System;\n\nclass Program\n\{\n    static int Add[\s\S]*static void Main\(\)/);
+  assert.match(cs, /Main must be static so the runtime can call it/);
+  assert.match(cs, /Not every C# program writes Main out/);
+  assert.match(cs, /Run in ISeeCode adds no using directives/);
+  assert.match(cs, /CS5001.*CS0120.*CS0103/);
+});
+
+test("LESSON-PROGRAM-LAYOUT: Try it needs no input; how to run it per language", () => {
+  const expected = { cpp: /expected to print Start and then 5/, python: /expected output is Start, then 5, then 3\.0/, javascript: /expected output is Start and then 5/, csharp: /expected output is Start and then 5/ };
+  for (const { id } of LANGUAGES) {
+    const tryIt = toPlainText(layoutLesson(id).sections.find((s) => s.heading === "Try it").body[0]);
+    assert.match(tryIt, expected[id], id);
+    assert.match(tryIt, /reads no input/, id);
+    assert.match(tryIt, /not a recorded run/, id);
+    if (RUNNABLE.has(id)) assert.match(tryIt, /use Run in the editor to execute it/, id);
+    else assert.match(tryIt, /study it with Explain.*Running C\+\+ code is not available in ISeeCode yet/, id);
+  }
+});
+
+test("LESSON-PROGRAM-LAYOUT: explanations of includes, imports, using, classes and definitions link to the lesson", () => {
+  const linked = {
+    cpp: ["#include <iostream>", "int add(int a, int b) {\n    return a + b;\n}"],
+    python: ["import math", "def add(a, b):\n    return a + b"],
+    javascript: ["function add(a, b) {\n  return a + b;\n}"],
+    csharp: ["using System;", "class Program\n{\n}"],
+  };
+  for (const [id, sources] of Object.entries(linked)) {
+    for (const source of sources) {
+      const refs = analyzeSource({ languageId: id, source }).results.flatMap((r) => r.entry?.lessonRefs || []);
+      assert.ok(refs.includes("program-structure"), `${id}: ${source}`);
+    }
+  }
+});

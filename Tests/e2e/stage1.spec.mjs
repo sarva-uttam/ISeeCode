@@ -139,14 +139,13 @@ test.describe("stage 1", () => {
   test("Run is identified as unavailable before and after clicking, in every language without a runtime", async ({ page }) => {
     const errors = trackErrors(page);
     await freshPage(page);
-    const run = page.getByRole("button", { name: "Run", exact: true });
+    // FRONTEND-FINAL-A: no Run button and no Output drawer for C++; the
+    // toolbar says execution isn't available.
     for (const label of ["C++"]) {
       await selectLanguage(page, label);
-      await expect(run).toHaveAttribute("aria-disabled", "true");
-      await expect(page.locator("#runNote")).toContainText(`Running ${label} code is not available yet`);
-      await run.click({ force: true });
-      await expect(page.locator("#outputContent")).toContainText(`Running ${label} code is not available yet.`);
-      await expect(page.locator("#outputContent")).toContainText("Nothing was run");
+      await expect(page.getByRole("button", { name: "Run", exact: true })).toHaveCount(0);
+      await expect(page.locator("#runUnavailable")).toHaveText(`${label} execution is not available yet`);
+      await expect(page.locator("#outputDrawer")).toBeHidden();
     }
     expect(errors).toEqual([]);
   });

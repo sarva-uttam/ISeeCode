@@ -1,7 +1,7 @@
 // Checkpoint 2B: every setting changes real behaviour, persists, and fails
 // safely. Each test also fails on any console or page error.
 import { test, expect } from "@playwright/test";
-import { freshPage, typeCode, setCaret } from "./helpers.mjs";
+import { freshPage, typeCode, setCaret, saveCode } from "./helpers.mjs";
 
 const PREFS = "iseecode.prefs.v1";
 
@@ -127,7 +127,6 @@ test.describe("settings: editor", () => {
       // The current-line band sits exactly on line 3's number.
       expect(g.band.top).toBeCloseTo(g.focusLine.top, 0);
       expect(g.band.height).toBeCloseTo(g.focusLine.height, 0);
-      await expect(page.locator("#fontSizeLabel")).toHaveText(`${size} px`);
     }
     expect(errors).toEqual([]);
   });
@@ -393,9 +392,13 @@ test.describe("settings: touch", () => {
     }
     // Primary navigation: four separate targets of at least 44px.
     const boxes = [];
-    for (const name of ["Languages", "Lessons", "Help", "Profile"]) boxes.push(await page.getByRole("button", { name, exact: true }).boundingBox());
+    // FRONTEND-FINAL-A: Languages has its own row on a phone.
+    for (const name of ["Lessons", "Help", "Profile"]) boxes.push(await page.getByRole("button", { name, exact: true }).boundingBox());
     for (const b of boxes) expect(b.height).toBeGreaterThanOrEqual(44);
     for (let i = 1; i < boxes.length; i += 1) expect(boxes[i].x).toBeGreaterThanOrEqual(boxes[i - 1].x + boxes[i - 1].width + 2);
+    const languages = await page.getByRole("button", { name: "Languages", exact: true }).boundingBox();
+    expect(languages.height).toBeGreaterThanOrEqual(44);
+    expect(languages.y).toBeGreaterThanOrEqual(boxes[0].y + boxes[0].height);
   });
 });
 
@@ -404,7 +407,7 @@ test.describe("settings: storage", () => {
     const errors = trackErrors(page);
     await freshPage(page, { [PREFS]: JSON.stringify({ theme: "neon", fontSize: "big", lineHeight: 7, indent: 3, wrap: "yes", lineNumbers: 1, motion: 5 }) });
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-    await expect(page.locator("#fontSizeLabel")).toHaveText("16 px");
+    await expect(page.locator("#codeInput")).toHaveCSS("font-size", "16px");
     await expect(page.locator("#codeInput")).toHaveAttribute("wrap", "off");
     await expect(page.locator(".gutter-wrap")).toBeVisible();
     expect(errors).toEqual([]);
@@ -452,9 +455,7 @@ test.describe("settings: storage", () => {
     await page.getByRole("button", { name: "Languages", exact: true }).click();
     await page.getByRole("menuitemradio", { name: /^Python/ }).click();
     await typeCode(page, "price = 7");
-    await page.getByRole("button", { name: "Profile", exact: true }).click();
-    await page.getByLabel("Name for your current code").fill("Mine");
-    await page.getByRole("button", { name: "Save current code" }).click();
+    await saveCode(page, "Mine");
     await openSettings(page);
     await radio(page, "Light").check();
     await page.getByRole("checkbox", { name: "Wrap long lines" }).check();
@@ -481,7 +482,7 @@ test.describe("settings: storage", () => {
     await expect(page.locator("#codeInput")).toHaveValue("price = 7");
     await expect(page.locator("#currentLanguage")).toHaveText("Python");
     await page.getByRole("button", { name: "Profile", exact: true }).click();
-    await expect(page.locator(".saved-item")).toHaveCount(1);
+    await expect(page.locator(".saved-card")).toHaveCount(1);
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
     expect(errors).toEqual([]);
   });
@@ -492,7 +493,7 @@ test.describe("settings keep the 2A layout", () => {
     await page.setViewportSize({ width: 1366, height: 768 });
     await freshPage(page, { [PREFS]: JSON.stringify({ theme: "light", fontSize: 28, lineHeight: 1.9, wrap: true }) });
     await page.locator("#codeInput").fill(Array.from({ length: 40 }, (_, i) => `int value${i} = ${i}; // ${"long ".repeat(30)}`).join("\n"));
-    for (const selector of [".editor", ".learning-panel", ".output-panel"]) {
+    for (const selector of [".editor", ".learning-panel", ".editor-panel"]) {
       const b = await page.locator(selector).boundingBox();
       expect(b.y + b.height, selector).toBeLessThanOrEqual(768);
     }

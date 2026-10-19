@@ -1,35 +1,45 @@
-/* Top bar and primary navigation */
+/* Top bar (FRONTEND-FINAL-A): logo, then Lessons · Help · Profile; the
+   Languages menu and Settings at the right. About, Privacy and Terms are
+   under "More" beside Help. */
 .topbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem 1.25rem;
-  padding: 0.4rem clamp(0.75rem, 2vw, 1.25rem);
+  gap: 0.35rem 2rem;
+  min-height: 3.25rem;
+  padding: 0.3rem clamp(0.75rem, 2vw, 1.25rem);
   background: var(--surface);
   border-bottom: 1px solid var(--border);
 }
 
 /* The supplied logo (raster PNG, eye-and-brackets symbol plus the full
-   wordmark) is drawn for a light background, so the brand sits on a light
-   surface in every theme (--logo-surface). */
+   wordmark) is drawn for a light background. On the dark theme it sits on
+   the smallest light backdrop that keeps the navy lettering readable; the
+   light theme needs none. A dark-theme version of the asset would remove
+   the backdrop (see FRONTEND-PLAN.md). */
 .brand {
   display: flex;
   align-items: center;
-  justify-self: start;
+  flex: none;
   min-width: 0;
-  padding: 0.3rem 0.5rem;
+  padding: 0.2rem 0.4rem;
   border-radius: var(--radius-sm);
   background: var(--logo-surface);
   /* Clips only the image's transparent top and bottom band (see below). */
   overflow: hidden;
 }
 
+:root[data-theme="light"] .brand {
+  padding-inline: 0;
+  background: none;
+}
+
 /* The artwork fills rows 196–505 of the 633-pixel-high image; the rest is
    transparent. Negative margins let that empty band overlap the padding, so
    the header is sized by the visible artwork. The image itself is unchanged
-   and keeps its aspect ratio. */
+   and keeps its aspect ratio; it is never wider than 130px. */
 .brand-logo {
-  --logo-width: clamp(106px, 12vw, 190px);
+  --logo-width: clamp(112px, 9vw, 130px);
   display: block;
   width: var(--logo-width);
   max-width: none;
@@ -38,13 +48,14 @@
 }
 
 .primary-nav {
-  flex: 1;
+  flex: 1 1 auto;
 }
 
 .nav-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.15rem;
+  align-items: center;
+  gap: 0.15rem 0.35rem;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -53,11 +64,12 @@
 .nav-btn {
   background: none;
   color: var(--text-soft);
+  font-size: 0.925rem;
   font-weight: 600;
+  padding-inline: 0.7rem;
 }
 
-.nav-btn:hover,
-.nav-btn[aria-expanded="true"] {
+.nav-btn:hover {
   background: var(--surface-2);
   color: var(--text);
 }
@@ -68,18 +80,107 @@
 }
 
 .nav-languages,
+.nav-help,
 .menu-wrap {
   position: relative;
+}
+
+/* Languages: the last item of the main navigation, at its right end. */
+.nav-languages {
+  margin-left: auto;
+}
+
+.nav-help {
+  display: flex;
+  align-items: center;
+}
+
+/* "More" beside Help: small, but a full-height target with a visible label. */
+.nav-more-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  min-height: 2.5rem;
+  padding: 0.3rem 0.45rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-soft);
+  font-size: 0.85rem;
+}
+
+.nav-more-btn:hover,
+.nav-more-btn[aria-expanded="true"] {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.more-info {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 4px);
+  left: 0;
+  min-width: 12rem;
+  padding: 0.3rem;
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow);
+}
+
+.more-info ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.more-info a {
+  display: block;
+  padding: 0.55rem 0.6rem;
+  border-radius: 4px;
+  color: var(--text);
+  text-underline-offset: 3px;
+}
+
+.more-info a:hover,
+.more-info a:focus-visible,
+.more-info a[aria-current="page"] {
+  background: var(--surface);
+  color: var(--primary-text);
+}
+
+.chevron {
+  width: 0.9rem;
+  height: 0.9rem;
+  flex: none;
 }
 
 .topbar-utilities {
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  margin-left: auto;
 }
 
-.current-language {
-  margin: 0;
+/* Languages: the selected language is shown in the button itself. */
+.lang-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.5rem;
+  padding: 0.3rem 0.55rem 0.3rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-soft);
+  font-size: 0.925rem;
+  font-weight: 600;
+}
+
+.lang-btn:hover,
+.lang-btn[aria-expanded="true"] {
+  color: var(--text);
+  border-color: var(--border-strong);
 }
 
 .utility-btn {
@@ -92,7 +193,7 @@
   border: 1px solid var(--border);
   background: none;
   color: var(--text-soft);
-  font-size: 0.9rem;
+  font-size: 0.925rem;
   font-weight: 600;
 }
 
@@ -111,7 +212,7 @@
   height: 1.15rem;
 }
 
-/* Menus (Languages, Examples) */
+/* Menus (Languages, File, Examples) */
 .menu {
   position: absolute;
   z-index: 20;
@@ -130,6 +231,12 @@
 
 .menu--wide {
   min-width: min(22rem, calc(100vw - 1.5rem));
+}
+
+/* Opens leftwards from a control at the right edge. */
+.menu--end {
+  left: auto;
+  right: 0;
 }
 
 .language-option,
@@ -197,14 +304,13 @@ main {
   display: grid;
   gap: 0.625rem;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "editor" "learning" "output";
+  grid-template-areas: "editor" "learning";
   max-width: 1760px;
   margin: 0 auto;
 }
 
 .editor-panel { grid-area: editor; }
 .learning-panel { grid-area: learning; }
-.output-panel { grid-area: output; }
 
 .panel {
   display: flex;
@@ -233,12 +339,6 @@ main {
   font-weight: 650;
   margin: 0;
   letter-spacing: 0.01em;
-}
-
-.editor-actions {
-  margin-left: auto;
-  display: flex;
-  gap: 0.4rem;
 }
 
 .mode-chip {
@@ -341,6 +441,89 @@ main {
   }
 }
 
+/* Output drawer (FRONTEND-FINAL-A): the bottom of the editor column, in the
+   same frame. Its header stays visible when collapsed and shows the run's
+   status, whether input was given, and a Program input button. */
+.output-drawer {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-top: 1px solid var(--border);
+}
+
+.drawer-head {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.6rem;
+  min-height: 2.75rem;
+  padding: 0.25rem 0.6rem 0.25rem 0.35rem;
+}
+
+.drawer-title {
+  margin: 0;
+  font-size: 0.925rem;
+}
+
+.drawer-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.25rem;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text);
+  font-weight: 650;
+}
+
+.drawer-toggle:hover {
+  background: var(--surface-2);
+}
+
+/* The chevron points right when collapsed and down when open. */
+.drawer-toggle .chevron {
+  transform: rotate(-90deg);
+}
+
+.drawer-toggle[aria-expanded="true"] .chevron {
+  transform: none;
+}
+
+.drawer-summary {
+  flex: 1 1 12rem;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.875rem;
+  color: var(--text-soft);
+}
+
+.drawer-summary.is-problem {
+  color: var(--danger);
+}
+
+.input-indicator {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-soft);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  padding: 0.05rem 0.55rem;
+}
+
+#programInputToggle {
+  margin-left: auto;
+}
+
+.output-body {
+  border-top: 1px solid var(--border);
+}
+
 /* Program input (Stage 8C): standard input typed before Run, beside the
    output on wide screens and above it on narrow ones. */
 .program-input {
@@ -418,10 +601,11 @@ main {
   clip-path: inset(50%);
 }
 
-/* Wide screens: header, editor, explanations and output all on screen.
-   Each region scrolls inside itself; nothing is clipped. When the window
-   is too short for usable panels, the shell keeps a minimum height and the
-   page scrolls instead. */
+/* Wide screens: header, editor (with its Output drawer) and explanations
+   all on screen, about 65% and 35% of the width (FRONTEND-FINAL-A). Each
+   region scrolls inside itself; nothing is clipped. When the window is too
+   short for usable panels, the shell keeps a minimum height and the page
+   scrolls instead. */
 @media (min-width: 1024px) {
   body[data-current-view="workspace"] {
     display: flex;
@@ -436,26 +620,23 @@ main {
     min-height: 0;
     display: flex;
     flex-direction: column;
-    padding-bottom: 0.75rem;
+    padding-bottom: 0.6rem;
   }
 
   .workspace {
     flex: 1 1 auto;
     min-height: 0;
     width: 100%;
-    grid-template-columns: minmax(0, 1.25fr) minmax(21rem, 0.75fr);
-    grid-template-rows: minmax(0, 1fr) clamp(7rem, 19vh, 12rem);
-    grid-template-areas: "editor learning" "output learning";
+    grid-template-columns: minmax(0, 65fr) minmax(min(20rem, 100%), 35fr);
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-areas: "editor learning";
   }
 
-  .workspace.is-detailed {
-    grid-template-columns: minmax(0, 0.9fr) minmax(24rem, 1.1fr);
-  }
-
-  /* A little more room for the output row when it also holds the program
-     input. */
-  .workspace.has-program-input {
-    grid-template-rows: minmax(0, 1fr) clamp(10rem, 26vh, 16rem);
+  /* An open drawer takes about 30% of the editor column, within limits that
+     keep both the code and the output usable. */
+  .output-drawer[data-open="true"] {
+    flex: 0 1 30%;
+    min-height: 11rem;
   }
 
   .output-body {
@@ -465,7 +646,7 @@ main {
   }
 
   .program-input {
-    flex: 0 0 clamp(15rem, 36%, 24rem);
+    flex: 0 0 clamp(14rem, 34%, 22rem);
     border-bottom: 0;
     border-right: 1px solid var(--border);
     overflow: auto;
@@ -473,6 +654,7 @@ main {
 
   .program-input-text {
     flex: 1 1 auto;
+    min-height: 2.5rem;
     resize: none;
   }
 
@@ -481,8 +663,7 @@ main {
   }
 
   .editor-panel,
-  .learning-panel,
-  .output-panel {
+  .learning-panel {
     min-height: 0;
   }
 
@@ -501,9 +682,13 @@ main {
 
 /* Narrow screens: the detailed walkthrough becomes a reading view. */
 @media (max-width: 1023px) {
-  .workspace.is-detailed .editor-panel,
-  .workspace.is-detailed .output-panel {
+  .workspace.is-detailed .editor-panel {
     display: none;
+  }
+
+  .output-content {
+    max-height: 24rem;
+    overflow: auto;
   }
 }
 
@@ -525,6 +710,12 @@ main {
 .page-header h1 {
   margin: 0;
   font-size: 1.4rem;
+}
+
+.page-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
 }
 
 .help-columns {
@@ -614,29 +805,23 @@ main {
   font-size: 1.05rem;
 }
 
-.save-form label,
 .setting-row label {
   display: block;
   font-weight: 600;
   margin-bottom: 0.3rem;
 }
 
-.save-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.save-row input,
 #prefFontSize {
   flex: 1 1 14rem;
   min-width: 0;
   min-height: 2.5rem;
   padding: 0.4rem 0.6rem;
+  max-width: 8rem;
 }
 
-#prefFontSize {
-  max-width: 8rem;
+.saved-section h2 {
+  font-size: 1.05rem;
+  margin-top: 1rem;
 }
 
 .saved-notes {
@@ -651,33 +836,41 @@ main {
   margin: 0.2rem 0;
 }
 
-.saved-list {
+/* Saved work (FRONTEND-FINAL-A): a grid of cards. Each card holds its own
+   buttons; the card itself is not a control. */
+.saved-grid {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
   list-style: none;
   margin: 0.5rem 0 0;
   padding: 0;
 }
 
-.saved-item {
+.saved-card {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1rem;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.75rem 0;
-  border-top: 1px solid var(--border);
-}
-
-.saved-main {
-  display: grid;
-  gap: 0.2rem;
+  flex-direction: column;
+  gap: 0.4rem;
   min-width: 0;
+  padding: 0.8rem 0.9rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
 }
 
 .saved-name {
-  font-weight: 600;
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 650;
+  overflow-wrap: anywhere;
 }
 
 .saved-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.6rem;
+  margin: 0;
   font-size: 0.85rem;
   color: var(--muted);
 }
@@ -694,6 +887,20 @@ main {
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
+  margin-top: auto;
+  padding-top: 0.3rem;
+}
+
+.saved-empty {
+  grid-column: 1 / -1;
+  padding: 1rem 1.1rem;
+  background: var(--surface);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius);
+}
+
+.saved-empty p {
+  margin-bottom: 0.6rem;
 }
 
 /* Settings */
@@ -831,10 +1038,6 @@ main {
     flex: none;
   }
 
-  .topbar-utilities {
-    margin-left: auto;
-  }
-
   .primary-nav {
     flex: 1 1 100%;
     order: 3;
@@ -877,58 +1080,8 @@ main {
     display: none;
   }
 
-  .editor-actions {
-    margin-left: 0;
-    width: 100%;
-  }
-
-  .editor-actions > button {
-    flex: 1;
-  }
-}
-
-/* Footer: About · Privacy · Terms on every view. In the desktop workspace
-   shell it is a slim line under the panels. */
-.site-footer {
-  flex: none;
-  padding: 0.35rem clamp(0.75rem, 2vw, 1.25rem) 0.6rem;
-  font-size: 0.85rem;
-}
-
-.footer-links {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.25rem 1.25rem;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.footer-links a {
-  display: inline-block;
-  padding: 0.35rem 0.25rem;
-  color: var(--text-soft);
-  text-underline-offset: 3px;
-}
-
-.footer-links a:hover,
-.footer-links a[aria-current="page"] {
-  color: var(--primary-text);
-}
-
-@media (min-width: 1024px) {
-  body[data-current-view="workspace"] main {
-    padding-bottom: 0.25rem;
-  }
-
-  body[data-current-view="workspace"] .site-footer {
-    padding-top: 0.15rem;
-    padding-bottom: 0.3rem;
-  }
-
-  body[data-current-view="workspace"] .footer-links a {
-    padding: 0.15rem 0.25rem;
+  .topbar-utilities {
+    margin-left: auto;
   }
 }
 
@@ -1029,4 +1182,66 @@ main {
     font-weight: 600;
     color: var(--text-soft);
   }
+}
+
+/* Phones (FRONTEND-FINAL-A): Languages gets its own row and may wrap its
+   label and selection; Help and More may wrap; toolbar controls keep
+   44px-class targets; toolbar menus open across the toolbar instead of from
+   their button, so they stay on screen. */
+@media (max-width: 599px) {
+  .nav-list > li.nav-languages {
+    flex: 1 1 100%;
+    min-width: 0;
+    margin-left: 0;
+  }
+
+  .lang-btn {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+    min-height: 2.75rem;
+  }
+
+  .nav-list {
+    align-items: flex-start;
+  }
+
+  .nav-list > li.nav-help {
+    flex: 1.6 1 0;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    min-width: 0;
+  }
+
+  .nav-help .nav-btn {
+    flex: 1 1 auto;
+    width: auto;
+  }
+
+  .nav-more-btn {
+    min-height: 2.75rem;
+  }
+
+  .editor-toolbar {
+    position: relative;
+  }
+
+  .editor-toolbar .menu-wrap {
+    position: static;
+  }
+
+  .editor-toolbar .menu {
+    left: 0.5rem;
+    right: 0.5rem;
+    min-width: 0;
+  }
+
+  .editor-toolbar .tool-btn,
+  .toolbar-actions > button {
+    min-height: 2.75rem;
+  }
+}
+
+.profile-page > p.muted {
+  margin-top: 1rem;
 }

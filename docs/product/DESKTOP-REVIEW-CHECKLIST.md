@@ -28,7 +28,8 @@ Window about 1280×800. Do this in Chrome and in Firefox.
 
 1. Press Ctrl and + (⌘ and + on macOS) until the zoom shows **200%**.
 2. Editor view: Languages, Lessons, Help, Profile, Settings, the toolbar,
-   Explain, Run, the editor, Program input (choose Python) and Output can
+   Explain, Run, the editor, the Output drawer (open it) and Program input
+   (choose Python) can
    all be reached and read. The page scrolls only up and down.
 3. Lessons: open "Variables" and "How a program is laid out". Labels switch
    to stacked cards or a numbered list; arrows still point at their code;
@@ -81,16 +82,18 @@ A step that isn't spoken, is spoken repeatedly or is confusing is a defect.
 3. **Settings:** theme Dark, Light and System (change the operating
    system's theme while on System); text size, line spacing, wrapping and
    line numbers keep the code and reading position; reload keeps them.
-4. **Saved work:** Profile → save, open, rename, delete; Download gives a
+4. **Saved work:** Save in the editor toolbar (name it), then Profile →
+   open, rename, delete; File → Download code gives a
    file named `iseecode-YYYY-MM-DD` plus the language's extension,
    containing exactly the code.
 5. **Run and input:** JavaScript, Python and C# lesson programs print what
    the lesson says. Python: type two lines in Program input, run
    `print(input())` twice; edit the input and see the "changed" mark. C#:
    `Console.WriteLine(Console.ReadLine());` with and without input. Run an
-   endless loop, `while (true) {}`, and press Stop. C++: Run says it isn't
-   available.
-6. **Pages:** About, Privacy and Terms (drafts) open from the footer; Back
+   endless loop, `while (true) {}`, and press Stop. C++: there is no Run
+   button, and the toolbar says C++ execution is not available yet.
+6. **Pages:** About, Privacy and Terms (drafts) open from **More**, beside
+   Help (and from the end of Help); Back
    and Forward return to the code unchanged.
 
 ## 5. Responsiveness during C# limits (RUN-06)

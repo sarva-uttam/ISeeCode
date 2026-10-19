@@ -170,3 +170,38 @@ cover phone widths, 26 px text and enlarged text (`responsive.spec.mjs`,
 
 **Owner-run check:** [DESKTOP-REVIEW-CHECKLIST.md](DESKTOP-REVIEW-CHECKLIST.md), section 2
 (real zoom at 200% and 400% in Chrome and Firefox).
+
+## 7. Changes in FRONTEND-FINAL-A (not a new audit)
+
+The workspace redesign added or moved these controls. Each keeps the
+patterns above; the automated scans (section 3) now also cover the open Save
+dialog, the open "More" disclosure and Profile's saved-work cards.
+
+- **More** (beside Help): a disclosure button (`aria-expanded`,
+  `aria-controls`) named "More information", with three links. Escape closes
+  it and returns focus; moving focus elsewhere closes it. It replaces the
+  About · Privacy · Terms footer.
+- **Languages** keeps the name "Languages"; the selected language is its
+  accessible description and is shown in the button.
+- **File** and **Examples**: menu buttons with the existing keyboard model
+  (arrow keys, Home, End, Escape returns focus, Tab closes), now shared code
+  (`ui/js/views/menu.js`). ArrowDown on the button also opens the menu.
+- **Save**: a native modal `<dialog>` named by its heading and described by
+  its explanation. Focus starts in the name field; validation and storage
+  messages are the field's description and a polite live region; Escape or
+  Cancel closes it and focus returns to Save.
+- **Output drawer**: a heading containing a toggle button with
+  `aria-expanded` and `aria-controls`. Collapsed, the run's status is in the
+  header as visible text (hidden from screen readers, which hear the result
+  through the existing announcement); "Program input" is a real button that
+  opens the drawer and focuses the box. Opening with the toggle doesn't move
+  focus. The output region keeps its scrollable tab stop.
+- **C++**: no Run button, so nothing looks runnable; a visible note says
+  execution isn't available.
+- **Empty editor prompt**: plain text and a button inside the code area; it
+  takes no pointer events except on its button and is not part of the code.
+- **Profile cards**: list items labelled by their heading; Open, Rename and
+  Delete are separate buttons with item-specific names. The card itself is
+  not a control.
+
+Still unverified, as before: a real screen reader and real browser zoom.

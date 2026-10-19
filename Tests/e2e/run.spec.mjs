@@ -1,7 +1,7 @@
 // Stage 7B: running JavaScript with the real vendored QuickJS runtime in its
 // sandbox. No mocked runtime: every test loads ui/vendor/quickjs.
 import { test, expect } from "@playwright/test";
-import { freshPage, selectLanguage } from "./helpers.mjs";
+import { freshPage, selectLanguage, fileAction } from "./helpers.mjs";
 import { getLesson } from "../../ui/js/content/lessons/index.js";
 import AxeBuilder from "@axe-core/playwright";
 
@@ -265,7 +265,8 @@ test.describe("Run JavaScript", () => {
     await expect(page.locator("#runOutput")).toHaveCount(0);
     await expect(page.locator("#runNote")).toHaveText("Running C++ code is not available yet. Program output will appear here, separate from explanations.");
     await expect(page.locator("#runBtn")).toHaveText("Run");
-    await expect(page.locator("#runBtn")).toHaveAttribute("aria-disabled", "true");
+    await expect(page.locator("#runBtn")).toBeHidden();
+    await expect(page.locator("#outputDrawer")).toBeHidden();
   });
 
   test("Clear and loading other code stop a run in progress", async ({ page }) => {
@@ -273,7 +274,7 @@ test.describe("Run JavaScript", () => {
     await page.locator("#runBtn").click();
     await expect(page.locator("#runBtn")).toHaveText("Stop");
     page.once("dialog", (d) => d.accept());
-    await page.locator("#clearBtn").click();
+    await fileAction(page, "clearBtn");
     await expect(page.locator("#runBtn")).toHaveText("Run");
     await expect(page.locator("#runNote")).toContainText("Press Run to run this JavaScript on your device");
   });

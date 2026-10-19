@@ -12,7 +12,7 @@ const FAILURE = {
   missing: "that item is no longer in saved work (it may have been changed in another tab)",
 };
 
-const failure = (result) => FAILURE[result.error] || "storage in this browser didn't accept the change";
+export const failure = (result) => FAILURE[result.error] || "storage in this browser didn't accept the change";
 
 function formatDate(iso) {
   try {
@@ -22,10 +22,28 @@ function formatDate(iso) {
   }
 }
 
-export function createProfileView({ root, storage, getCurrent, onOpen, announce }) {
+// A stored date that is real: History migrated from an older version without
+// a date was given the epoch as a placeholder, which isn't shown.
+function realDate(iso) {
+  if (typeof iso !== "string") return null;
+  const time = Date.parse(iso);
+  return Number.isFinite(time) && time > 0 ? iso : null;
+}
+
+// What the card says about when the work was saved, from stored fields only.
+function dateLine(item) {
+  const created = realDate(item.createdAt);
+  const updated = realDate(item.updatedAt);
+  if (created && updated && Date.parse(updated) - Date.parse(created) > 1000) return `Saved ${formatDate(created)} · renamed ${formatDate(updated)}`;
+  if (created) return `Saved ${formatDate(created)}`;
+  if (updated) return `Changed ${formatDate(updated)}`;
+  return null;
+}
+
+// Profile (FRONTEND-FINAL-A): manages saved work. New saved work is created
+// with Save in the editor toolbar.
+export function createProfileView({ root, storage, onOpen, onNew, onGoToEditor, announce }) {
   const listEl = root.querySelector("#savedList");
-  const form = root.querySelector("#saveForm");
-  const nameInput = root.querySelector("#saveName");
   const status = root.querySelector("#profileStatus");
 
   function say(message) {
@@ -38,26 +56,36 @@ export function createProfileView({ root, storage, getCurrent, onOpen, announce 
     renderNotes();
     const items = storage.listSaved();
     if (!items.length) {
-      listEl.append(h("li", { class: "muted", text: "Nothing saved yet. Save your current code above to keep it in this browser." }));
+      listEl.append(
+        h(
+          "li",
+          { class: "saved-empty" },
+          h("p", { text: "Nothing saved yet. To keep a named copy of your code in this browser, press Save in the editor toolbar." }),
+          h("button", { type: "button", class: "secondary-btn", text: "Go to the editor", onclick: () => onGoToEditor?.() })
+        )
+      );
       return;
     }
     for (const item of items) {
       const languageLabel = item.languageId && isLanguageId(item.languageId) ? getLanguage(item.languageId).label : "Language not recorded";
       const preview = item.source.split("\n").find((l) => l.trim()) || "";
-      const row = h(
+      const when = dateLine(item);
+      const titleId = `saved-${item.id}`;
+      const card = h(
         "li",
-        { class: "saved-item", dataset: { id: item.id } },
+        { class: "saved-card", dataset: { id: item.id }, "aria-labelledby": titleId },
+        h("h3", { class: "saved-name", id: titleId, text: item.name }),
         h(
-          "div",
-          { class: "saved-main" },
-          h("span", { class: "saved-name", text: item.name }),
-          h("span", { class: "saved-meta" }, h("span", { class: "lang-chip", dataset: { language: item.languageId || "none" }, text: languageLabel }), ` · ${formatDate(item.updatedAt || item.createdAt)}`),
-          h("code", { class: "saved-preview", text: preview.slice(0, 80) })
+          "p",
+          { class: "saved-meta" },
+          h("span", { class: "lang-chip", dataset: { language: item.languageId || "none" }, text: languageLabel }),
+          when ? h("span", { class: "saved-date", text: when }) : null
         ),
+        h("code", { class: "saved-preview", text: preview.slice(0, 80) }),
         h(
           "div",
           { class: "saved-actions" },
-          h("button", { type: "button", class: "secondary-btn", onclick: () => onOpen(item), text: "Open", "aria-label": `Open ${item.name}` }),
+          h("button", { type: "button", class: "primary-btn", onclick: () => onOpen(item), text: "Open", "aria-label": `Open ${item.name}` }),
           h("button", {
             type: "button",
             class: "secondary-btn",
@@ -87,26 +115,11 @@ export function createProfileView({ root, storage, getCurrent, onOpen, announce 
           })
         )
       );
-      listEl.append(row);
+      listEl.append(card);
     }
   }
 
-  form.addEventListener("submit", (event) => {
-    event.preventDefault();
-    const current = getCurrent();
-    if (!current.source.trim()) {
-      say("There is no code to save yet.");
-      return;
-    }
-    const result = storage.saveWork({ name: nameInput.value, source: current.source, languageId: current.languageId, catalogueVersion: current.catalogueVersion });
-    if (result.ok) {
-      nameInput.value = "";
-      say(`Saved “${result.item.name}” in this browser.`);
-    } else {
-      say(`Couldn't save: ${failure(result)}. Your code is still in the editor.`);
-    }
-    render();
-  });
+  root.querySelector("#newSnippetBtn")?.addEventListener("click", () => onNew?.());
 
   // Data this version couldn't read is kept, not deleted; say so plainly.
   function renderNotes() {
@@ -122,5 +135,5 @@ export function createProfileView({ root, storage, getCurrent, onOpen, announce 
     notes.hidden = !lines.length;
   }
 
-  return { render };
+  return { render, say };
 }

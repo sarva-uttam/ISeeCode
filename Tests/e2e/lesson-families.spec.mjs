@@ -1,7 +1,7 @@
 // Reworked lesson families since Stage 8D.1, run in Chromium and Firefox
 // (the older lesson checks in lessons.spec.mjs run in Chromium only).
 import { test, expect } from "@playwright/test";
-import { freshPage, selectLanguage } from "./helpers.mjs";
+import { freshPage, selectLanguage, fillProgramInput } from "./helpers.mjs";
 import { arrowOffsets, expectAnchored, spanOffsets, expectSpansAnchored, layoutProblems, arrangementFlips } from "./lesson-helpers.mjs";
 
 test.describe("lesson families", () => {
@@ -71,7 +71,7 @@ test.describe("lesson families", () => {
     await selectLanguage(page, "Python");
     await page.locator("#codeInput").click();
     await page.keyboard.insertText("mine = input()");
-    await page.locator("#programInput").fill("Ana");
+    await fillProgramInput(page, "Ana");
     await openParts(page);
     page.once("dialog", (d) => d.dismiss());
     await page.getByRole("button", { name: "Try it in the editor" }).click();
@@ -85,7 +85,7 @@ test.describe("lesson families", () => {
     await expect(page.locator("#codeInput")).toHaveValue('price = 5\ntotal = price * 2\nready = total > 8\nif ready:\n    print("Big")\nprint(total)');
     // Accepted replacement clears the input; nothing fills it in.
     await expect(page.locator("#programInput")).toHaveValue("");
-    await page.locator("#programInput").fill("typed by hand");
+    await fillProgramInput(page, "typed by hand");
     await expect(page.locator("#programInput")).toHaveValue("typed by hand");
     await page.getByRole("button", { name: "Explain", exact: true }).click();
     await expect(page.locator('section[aria-labelledby="attTitle"]')).toHaveCount(0);
@@ -101,7 +101,8 @@ test.describe("lesson families", () => {
     await expect(page.locator("#lessonBody")).not.toContainText("Run in the editor");
     await page.getByRole("button", { name: "Try it in the editor" }).click();
     await expect(page.locator("#codeInput")).toHaveValue(/^#include <iostream>\n\nint main\(\) \{\n    int price = 5;/);
-    await expect(page.locator("#runBtn")).toHaveAttribute("aria-disabled", "true");
+    await expect(page.locator("#runBtn")).toBeHidden();
+    await expect(page.locator("#runUnavailable")).toHaveText("C++ execution is not available yet");
     await expect(page.locator("#programInputArea")).toBeHidden();
     await openParts(page, "JavaScript");
     await expect(page.locator("#lessonBody")).toContainText("the runner offers no prompt() and no standard input");
@@ -192,7 +193,7 @@ test.describe("lesson families", () => {
     await selectLanguage(page, "C#");
     await page.locator("#codeInput").click();
     await page.keyboard.insertText("string mine = Console.ReadLine();");
-    await page.locator("#programInput").fill("Ana\n");
+    await fillProgramInput(page, "Ana\n");
     await openAssignment(page);
     page.once("dialog", (d) => d.dismiss());
     await page.getByRole("button", { name: "Try it in the editor" }).click();
@@ -205,7 +206,7 @@ test.describe("lesson families", () => {
     await expect(page.locator("#currentLanguage")).toHaveText("C#");
     await expect(page.locator("#codeInput")).toHaveValue(/^using System;\n\nint age = 45;\nage = 46;\nint count = 1;\ncount = count \+ 1;\ncount \+= 2;\n/);
     await expect(page.locator("#programInput")).toHaveValue("");
-    await page.locator("#programInput").fill("typed by hand");
+    await fillProgramInput(page, "typed by hand");
     await expect(page.locator("#programInput")).toHaveValue("typed by hand");
     await page.getByRole("button", { name: "Explain", exact: true }).click();
     await expect(page.locator('section[aria-labelledby="attTitle"]')).toHaveCount(0);
@@ -221,7 +222,8 @@ test.describe("lesson families", () => {
     await expect(page.locator("#lessonBody")).not.toContainText("Run in the editor");
     await page.getByRole("button", { name: "Try it in the editor" }).click();
     await expect(page.locator("#codeInput")).toHaveValue(/^#include <iostream>\n\nint main\(\) \{\n    int age = 45;\n    age = 46;/);
-    await expect(page.locator("#runBtn")).toHaveAttribute("aria-disabled", "true");
+    await expect(page.locator("#runBtn")).toBeHidden();
+    await expect(page.locator("#runUnavailable")).toHaveText("C++ execution is not available yet");
     await expect(page.locator("#programInputArea")).toBeHidden();
   });
 
@@ -310,7 +312,7 @@ test.describe("lesson families", () => {
     await selectLanguage(page, "Python");
     await page.locator("#codeInput").click();
     await page.keyboard.insertText("name = input()");
-    await page.locator("#programInput").fill("Ana");
+    await fillProgramInput(page, "Ana");
     await openLayout(page);
     page.once("dialog", (d) => d.dismiss());
     await page.getByRole("button", { name: "Try it in the editor" }).click();
@@ -336,7 +338,8 @@ test.describe("lesson families", () => {
     await expect(page.locator("#lessonBody")).not.toContainText("Run in the editor");
     await page.getByRole("button", { name: "Try it in the editor" }).click();
     await expect(page.locator("#codeInput")).toHaveValue(/^#include <iostream>\n\nint add\(int a, int b\) \{/);
-    await expect(page.locator("#runBtn")).toHaveAttribute("aria-disabled", "true");
+    await expect(page.locator("#runBtn")).toBeHidden();
+    await expect(page.locator("#runUnavailable")).toHaveText("C++ execution is not available yet");
     await expect(page.locator("#programInputArea")).toBeHidden();
     await openLayout(page, "JavaScript");
     await expect(page.locator("#lessonBody")).toContainText("ordinary synchronous script in a sandbox");

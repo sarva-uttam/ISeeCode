@@ -44,7 +44,7 @@ test.describe("two explanation levels", () => {
     await expect(liveMeaning(page)).toContainText("doesn't mean the code is wrong");
 
     await page.locator("#codeInput").fill("");
-    await expect(page.locator("#liveView")).toContainText("Start writing C++");
+    await expect(page.locator("#liveView")).toContainText("Meaning follows the line");
   });
 
   test("EXP-02/EXP-07/TERM-02: Explain builds a detailed walkthrough", async ({ page }) => {

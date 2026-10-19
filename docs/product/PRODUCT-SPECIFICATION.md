@@ -48,6 +48,15 @@ the selected language has a verified execution capability. Otherwise show a clea
 availability note; do not route real language input to the custom mini-language
 and call it execution of that language.
 
+*FRONTEND-FINAL-A (owner-authorised, 19 October 2026):* on desktop widths
+(1024px and up) the editor column takes about 65% of the width and the
+Meaning/detailed explanation column about 35%, in both live and detailed
+modes. Output is a collapsible drawer at the bottom of the editor column,
+collapsed on a fresh visit and opened by Run; it is not shown for a language
+that can't run yet. One toolbar above the code holds File (Upload, Download,
+Clear), Save (names a copy for saved work), Examples, Explain and Run. Code
+text size is set in Settings only. See [FRONTEND-PLAN.md](FRONTEND-PLAN.md).
+
 Detailed study expands the learning panel and gives it more space. On narrow
 screens it can become a dedicated reading view with a clear return-to-editor
 action. Preserve code, caret and scroll position. Exact layout/breakpoints are

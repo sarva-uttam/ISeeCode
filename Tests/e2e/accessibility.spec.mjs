@@ -6,7 +6,7 @@
 // (see docs/product/ACCESSIBILITY-AUDIT.md).
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { freshPage, selectLanguage } from "./helpers.mjs";
+import { freshPage, selectLanguage, fillProgramInput, openOutput } from "./helpers.mjs";
 
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
@@ -69,7 +69,7 @@ test.describe("automated checks (axe-core, WCAG 2.2 A and AA)", () => {
       await page.keyboard.press("Escape");
       expect(await violations(page), "C++: Run unavailable").toEqual([]);
       await selectLanguage(page, "Python");
-      await page.locator("#programInput").fill("x".repeat(65537));
+      await fillProgramInput(page, "x".repeat(65537));
       await expect(page.locator("#programInput")).toHaveAttribute("aria-invalid", "true");
       expect(await violations(page), "Program input too large").toEqual([]);
     });
@@ -99,13 +99,21 @@ test.describe("automated checks (axe-core, WCAG 2.2 A and AA)", () => {
         await expect(page.locator(`[data-view="${view.toLowerCase()}"] h1`)).toBeVisible();
         expect(await violations(page), view).toEqual([]);
       }
+      // FRONTEND-FINAL-A: the Save dialog (open) and Profile's saved-work cards.
+      await page.getByRole("button", { name: "Back to editor" }).last().click();
+      await page.locator("#saveBtn").click();
+      await expect(page.locator("#saveDialog")).toBeVisible();
+      expect(await violations(page), "Save dialog").toEqual([]);
+      await page.locator("#saveConfirmBtn").click();
+      await expect(page.locator("#editorStatus")).toContainText("Saved");
       await page.getByRole("button", { name: "Profile", exact: true }).click();
-      await page.getByRole("button", { name: /^Save/ }).first().click();
-      await expect(page.locator("#profileStatus")).toContainText("Saved");
+      await expect(page.locator(".saved-card")).toHaveCount(1);
       expect(await violations(page), "Profile").toEqual([]);
-      for (const link of ["About", "Privacy", "Terms"]) {
-        await page.locator("footer").getByRole("link", { name: link }).click();
-        await expect(page.locator(`[data-view="${link === "About" ? "about" : link.toLowerCase()}"] h1`)).toBeFocused();
+      for (const [link, route] of [["About ISeeCode", "about"], ["Privacy", "privacy"], ["Terms of use", "terms"]]) {
+        await page.getByRole("button", { name: "More information" }).click();
+        expect(await violations(page), "More information").toEqual([]);
+        await page.locator("#moreInfo").getByRole("link", { name: link }).click();
+        await expect(page.locator(`[data-view="${route}"] h1`)).toBeFocused();
         expect(await violations(page), link).toEqual([]);
       }
     });
@@ -120,10 +128,14 @@ test.describe("keyboard and focus", () => {
     const s = getComputedStyle(target);
     const ring = (s.outlineStyle !== "none" && parseFloat(s.outlineWidth) >= 2) || (s.boxShadow !== "none" && /\d+px/.test(s.boxShadow));
     const r = el.getBoundingClientRect();
+    if (el === document.body) return { id: "", text: "", body: true };
     return { id: el.id, text: (el.getAttribute("aria-label") || el.textContent).trim().replace(/\s+/g, " ").slice(0, 30), ring, inView: r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth };
   };
 
-  test("a fresh page tabs through the skip link, navigation, toolbar, editor, explanation and footer, with focus always visible", async ({ page }) => {
+  // FRONTEND-FINAL-A: the order is now navigation (Lessons, Help, More,
+  // Profile, Languages), Settings, the editor toolbar (File, Save, Examples,
+  // Explain), the editor and the explanation; there is no footer.
+  test("a fresh page tabs through the skip link, navigation, toolbar, editor and explanation, with focus always visible", async ({ page }) => {
     await freshPage(page);
     await page.locator("#codeInput").fill("int age = 45;");
     // Reload once the draft is saved, so Tab starts from the top of a fresh
@@ -144,12 +156,16 @@ test.describe("keyboard and focus", () => {
       expect(stop.inView, `${stop.id || stop.text} scrolled into view`).toBe(true);
       // Leaving the editor takes Escape, then Tab.
       if (stop.id === "codeInput") await page.keyboard.press("Escape");
-      if (stop.text === "Terms") break;
+      if (stop.text === "Skip to the code editor") break;
     }
     const names = stops.map((s) => s.id || s.text);
-    for (const expected of ["languagesBtn", "examplesBtn", "explainBtn", "runBtn", "codeInput", "fontDownBtn", "About", "Terms"]) expect(names, expected).toContain(expected);
-    expect(names.indexOf("codeInput")).toBeGreaterThan(names.indexOf("runBtn"));
-    expect(names.indexOf("fontDownBtn")).toBe(names.indexOf("codeInput") + 1);
+    const order = ["Lessons", "Help", "moreInfoBtn", "Profile", "languagesBtn", "Settings", "fileBtn", "saveBtn", "examplesBtn", "explainBtn", "codeInput"];
+    for (const expected of order) expect(names, expected).toContain(expected);
+    for (let i = 1; i < order.length; i += 1) expect(names.indexOf(order[i]), `${order[i]} after ${order[i - 1]}`).toBeGreaterThan(names.indexOf(order[i - 1]));
+    // C++: no Run button to reach.
+    expect(names).not.toContain("runBtn");
+    // After the editor, focus moves into the explanation.
+    expect(stops.slice(names.indexOf("codeInput") + 1).length).toBeGreaterThan(0);
   });
 
   test("the editor shows how to leave it while focused; Escape swaps in the live hint", async ({ page }) => {
@@ -167,7 +183,7 @@ test.describe("keyboard and focus", () => {
     await expect(page.locator("#editorKeyHint")).toHaveText("Tab now moves to the next control.");
     await expect(help).toBeHidden();
     await page.keyboard.press("Tab");
-    await expect(page.locator("#fontDownBtn")).toBeFocused();
+    expect(await page.evaluate(() => document.activeElement.id)).not.toBe("codeInput");
     await expect(help).toBeHidden();
   });
 
@@ -211,8 +227,11 @@ test.describe("keyboard and focus", () => {
     await freshPage(page);
     const out = page.locator("#outputContent");
     await expect(out).not.toHaveAttribute("tabindex");
-    // C++ shows a text-only note; make the panel shorter than its text.
-    await page.locator("#codeInput").fill(Array.from({ length: 40 }, (_, i) => `int v${i} = ${i};`).join("\n"));
+    // FRONTEND-FINAL-A: Output is a drawer for runnable languages. Its idle
+    // note is text only; make the region shorter than its text.
+    await selectLanguage(page, "JavaScript");
+    await openOutput(page);
+    await page.locator("#codeInput").fill(Array.from({ length: 40 }, (_, i) => `let v${i} = ${i};`).join("\n"));
     await page.getByRole("button", { name: "Explain", exact: true }).click();
     await page.evaluate(() => { const o = document.getElementById("outputContent"); o.style.maxHeight = "2.5rem"; });
     await expect(out).toHaveAttribute("tabindex", "0");

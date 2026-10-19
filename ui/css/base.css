@@ -170,21 +170,85 @@ a {
   text-underline-offset: 2px;
 }
 
-/* Run stays focusable so it can say why it is unavailable. */
-.run-btn[aria-disabled="true"] {
-  background: transparent;
-  color: var(--muted);
-  border-style: dashed;
+.btn-icon {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
 }
 
-.run-btn[aria-disabled="true"]:hover {
-  border-color: var(--border-strong);
+/* Run shows a play icon; while a program runs it becomes Stop, a solid
+   button in the danger colour with a square icon. */
+.run-btn .icon-stop,
+.run-btn.is-running .icon-run {
+  display: none;
 }
 
-/* While a program runs, Run becomes Stop. */
-.run-btn.is-running {
+.run-btn.is-running .icon-stop {
+  display: block;
+}
+
+.run-btn.is-running,
+.run-btn.is-running:hover {
+  background: var(--danger);
   border-color: var(--danger);
+  color: var(--stop-ink);
+}
+
+/* The Save dialog (native <dialog>). */
+.save-dialog {
+  width: min(30rem, calc(100vw - 2rem));
+  padding: 1.1rem 1.25rem 1rem;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.save-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.save-dialog h2 {
+  font-size: 1.1rem;
+}
+
+.save-dialog p {
+  font-size: 0.925rem;
+  color: var(--text-soft);
+}
+
+.field-label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+}
+
+.save-dialog input[type="text"] {
+  width: 100%;
+  min-height: 2.5rem;
+  padding: 0.4rem 0.6rem;
+}
+
+.save-dialog input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.field-message {
+  min-height: 1.25rem;
+  margin: 0.35rem 0 0.75rem;
+}
+
+.field-message.is-problem {
   color: var(--danger);
+  font-weight: 600;
+}
+
+.dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
 }
 
 input[type="text"],

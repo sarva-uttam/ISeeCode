@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { freshPage, typeCode, liveMeaning, allowClipboard } from "./helpers.mjs";
+import { freshPage, typeCode, liveMeaning, allowClipboard, selectLanguage, openOutput } from "./helpers.mjs";
 
 async function noHorizontalScroll(page) {
   const { scrollWidth, clientWidth } = await page.evaluate(() => ({ scrollWidth: document.documentElement.scrollWidth, clientWidth: document.documentElement.clientWidth }));
@@ -8,6 +8,8 @@ async function noHorizontalScroll(page) {
 
 // Lines wide and numerous enough to need scrolling in every region.
 const LONG_CODE = Array.from({ length: 60 }, (_, i) => `int a_really_long_variable_name_number_${i} = ${i} * 2; // a long trailing comment that makes this line much wider than the editor`).join("\n");
+// The same in JavaScript, for the layouts that need a runnable language.
+const LONG_JS = LONG_CODE.replace(/^int /gm, "let ");
 
 // Long code arrives the way a learner brings it in: one real paste. (Playwright's
 // fill() and insertText() split multi-line text into one input event per line,
@@ -32,26 +34,50 @@ async function box(page, selector) {
 }
 
 test.describe("layout", () => {
-  test("wide screens show editor and guidance side by side, output separate", async ({ page }) => {
+  // FRONTEND-FINAL-A: editor about 65% and explanation about 35%, in live
+  // and detailed modes; Output is a drawer at the bottom of the editor
+  // column (it was a separate panel, and Explain widened the explanation).
+  test("wide screens: editor and guidance side by side at about 65/35, Output a drawer in the editor column", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
     await freshPage(page);
-    const editor = await page.locator(".editor-panel").boundingBox();
-    const learning = await page.locator(".learning-panel").boundingBox();
-    const output = await page.locator(".output-panel").boundingBox();
-    expect(learning.x).toBeGreaterThan(editor.x + editor.width - 1);
-    expect(Math.abs(learning.y - editor.y)).toBeLessThan(2);
-    expect(output.y).toBeGreaterThan(editor.y + editor.height - 1);
-    await page.getByRole("button", { name: "Explain", exact: true }).click();
-    const wider = await page.locator(".learning-panel").boundingBox();
-    expect(wider.width).toBeGreaterThan(learning.width);
-    await expect(page.locator(".editor-panel")).toBeVisible();
+    await selectLanguage(page, "JavaScript");
+    for (const mode of ["live", "detailed"]) {
+      if (mode === "detailed") await page.getByRole("button", { name: "Explain", exact: true }).click();
+      const editor = await page.locator(".editor-panel").boundingBox();
+      const learning = await page.locator(".learning-panel").boundingBox();
+      expect(learning.x).toBeGreaterThan(editor.x + editor.width - 1);
+      expect(Math.abs(learning.y - editor.y)).toBeLessThan(2);
+      const share = editor.width / (editor.width + learning.width);
+      expect(share, mode).toBeGreaterThan(0.6);
+      expect(share, mode).toBeLessThan(0.7);
+    }
+    await page.getByRole("button", { name: "Back to editing" }).click();
+    const panel = await box(page, ".editor-panel");
+    const drawer = await box(page, ".output-drawer");
+    const code = await box(page, ".editor");
+    // Collapsed: only its header, at the bottom of the editor column.
+    await expect(page.locator("#outputToggle")).toHaveAttribute("aria-expanded", "false");
+    await expect(page.locator("#outputBody")).toBeHidden();
+    expect(drawer.top).toBeGreaterThanOrEqual(code.bottom);
+    expect(drawer.bottom).toBeLessThanOrEqual(panel.bottom + 1);
+    expect(drawer.height).toBeLessThan(60);
+    // Open: about 30% of the column.
+    await openOutput(page);
+    const open = await box(page, ".output-drawer");
+    expect(open.height / panel.height).toBeGreaterThan(0.24);
+    expect(open.height / panel.height).toBeLessThan(0.4);
+    expect(open.bottom).toBeLessThanOrEqual(panel.bottom + 1);
   });
 
   for (const size of [{ width: 1280, height: 720 }, { width: 1366, height: 768 }, { width: 1440, height: 900 }, { width: 1920, height: 1080 }]) {
     test(`${size.width}×${size.height}: header, editor, explanation and output are all on screen and usable`, async ({ page }) => {
       await page.setViewportSize(size);
       await freshPage(page);
-      await pasteCode(page, LONG_CODE);
+      // A runnable language with its Output drawer open: everything on screen.
+      await selectLanguage(page, "JavaScript");
+      await pasteCode(page, LONG_JS);
       await expect(liveMeaning(page)).toBeVisible();
+      await openOutput(page);
 
       for (const mode of ["live", "detailed"]) {
         if (mode === "detailed") {
@@ -61,7 +87,7 @@ test.describe("layout", () => {
         const topbar = await box(page, ".topbar");
         const editor = await box(page, ".editor");
         const learning = await box(page, ".learning-panel");
-        const output = await box(page, ".output-panel");
+        const output = await box(page, ".output-drawer");
         expect(topbar.top).toBeGreaterThanOrEqual(0);
         for (const [name, b] of [["editor", editor], ["learning", learning], ["output", output]]) {
           expect(b.bottom, `${mode}: ${name} bottom`).toBeLessThanOrEqual(size.height);
@@ -74,7 +100,8 @@ test.describe("layout", () => {
         expect(output.height).toBeGreaterThanOrEqual(100);
         await expect(page.locator("#explainBtn")).toBeInViewport({ ratio: 1 });
         await expect(page.locator("#runBtn")).toBeInViewport({ ratio: 1 });
-        await expect(page.locator("#outputTitle")).toBeInViewport({ ratio: 1 });
+        await expect(page.locator("#outputToggle")).toBeInViewport({ ratio: 1 });
+        await expect(page.locator("#saveBtn")).toBeInViewport({ ratio: 1 });
 
         // The page itself does not scroll; long content scrolls in its own region.
         const doc = await page.evaluate(() => ({ h: document.documentElement.scrollHeight, w: document.documentElement.scrollWidth }));
@@ -138,11 +165,14 @@ test.describe("layout", () => {
     // 1366×768 at 200% zoom gives a 683×384 CSS viewport.
     await page.setViewportSize({ width: 683, height: 384 });
     await freshPage(page);
+    await selectLanguage(page, "JavaScript");
     const editor = await box(page, ".editor-panel");
     const learning = await box(page, ".learning-panel");
-    const output = await box(page, ".output-panel");
+    const output = await box(page, ".output-drawer");
     expect(learning.top).toBeGreaterThanOrEqual(editor.bottom);
-    expect(output.top).toBeGreaterThanOrEqual(learning.bottom);
+    // Output belongs to the editor column (FRONTEND-FINAL-A).
+    expect(output.top).toBeGreaterThanOrEqual((await box(page, ".editor")).bottom);
+    expect(output.bottom).toBeLessThanOrEqual(editor.bottom + 1);
     expect((await box(page, ".editor")).height).toBeGreaterThanOrEqual(140);
   });
 
@@ -175,7 +205,8 @@ test.describe("layout", () => {
   test("touch-size targets for primary controls", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await freshPage(page);
-    for (const name of ["Languages", "Lessons", "Help", "Profile", "Settings", "Explain", "Run"]) {
+    await selectLanguage(page, "JavaScript");
+    for (const name of ["Languages", "Lessons", "Help", "Profile", "Settings", "Explain", "Run", "File", "Save", "Examples"]) {
       const box = await page.getByRole("button", { name, exact: true }).boundingBox();
       expect(box.height, name).toBeGreaterThanOrEqual(40);
     }
@@ -194,7 +225,6 @@ test.describe("settings", () => {
     await input.press("Enter");
     await input.blur();
     await page.getByRole("button", { name: "Back to editor" }).last().click();
-    await expect(page.locator("#fontSizeLabel")).toHaveText("20 px");
     expect(await page.locator("#codeInput").evaluate((el) => getComputedStyle(el).fontSize)).toBe("20px");
     // Out-of-range values are clamped, not stored as-is.
     await page.getByRole("button", { name: "Settings", exact: true }).click();

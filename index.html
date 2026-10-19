@@ -19,21 +19,29 @@
 
     <nav class="primary-nav" aria-label="Main">
       <ul class="nav-list">
-        <li class="nav-languages">
-          <button type="button" class="nav-btn" id="languagesBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="languagesMenu">Languages</button>
-          <div class="menu" id="languagesMenu" role="menu" aria-label="Choose a programming language" hidden></div>
-        </li>
         <li><button type="button" class="nav-btn" data-nav-view="lessons">Lessons</button></li>
-        <li><button type="button" class="nav-btn" data-nav-view="help">Help</button></li>
+        <li class="nav-help">
+          <button type="button" class="nav-btn" data-nav-view="help">Help</button>
+          <!-- About, Privacy and Terms: a small disclosure beside Help (FRONTEND-FINAL-A). -->
+          <button type="button" class="nav-more-btn" id="moreInfoBtn" aria-label="More information" aria-expanded="false" aria-controls="moreInfo" title="More information: About, Privacy and Terms">More<svg class="chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <div class="more-info" id="moreInfo" hidden>
+            <ul>
+              <li><a href="#/about" data-route-link="about">About ISeeCode</a></li>
+              <li><a href="#/privacy" data-route-link="privacy">Privacy</a></li>
+              <li><a href="#/terms" data-route-link="terms">Terms of use</a></li>
+            </ul>
+          </div>
+        </li>
         <li><button type="button" class="nav-btn" data-nav-view="profile">Profile</button></li>
+        <li class="nav-languages">
+          <!-- Named "Languages"; the selected language is its description and is shown in the button. -->
+          <button type="button" class="lang-btn" id="languagesBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="languagesMenu" aria-labelledby="languagesLabel" aria-describedby="currentLanguage"><span class="lang-btn-label" id="languagesLabel">Languages</span> <span class="lang-chip" id="currentLanguage">C++</span><svg class="chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <div class="menu menu--end" id="languagesMenu" role="menu" aria-label="Choose a programming language" hidden></div>
+        </li>
       </ul>
     </nav>
 
     <div class="topbar-utilities">
-      <p class="current-language">
-        <span class="sr-only">Selected language:</span>
-        <span class="lang-chip" id="currentLanguage">C++</span>
-      </p>
       <button type="button" class="utility-btn" data-nav-view="settings" aria-label="Settings">
         <svg class="utility-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.1 4.6-.1-1.1 2-1.6-2-3.4-2.4.9a7.6 7.6 0 0 0-1.9-1.1L15.3 4h-4l-.4 2.6c-.7.3-1.3.6-1.9 1.1l-2.4-.9-2 3.4 2 1.6a7.6 7.6 0 0 0 0 2.2l-2 1.6 2 3.4 2.4-.9c.6.5 1.2.8 1.9 1.1l.4 2.6h4l.4-2.6c.7-.3 1.3-.6 1.9-1.1l2.4.9 2-3.4-2-1.6.1-1.1Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
         <span class="utility-label" aria-hidden="true">Settings</span>
@@ -45,22 +53,31 @@
     <!-- Workspace: editor and learning guidance side by side; output separate. -->
     <div class="workspace" id="workspace" data-view="workspace">
       <section class="panel editor-panel" aria-labelledby="editorTitle">
-        <div class="panel-header editor-header">
-          <h1 class="panel-title" id="editorTitle">Your code</h1>
-          <div class="editor-toolbar" role="toolbar" aria-label="Editor tools">
+        <h1 class="sr-only" id="editorTitle">Your code</h1>
+        <!-- One compact toolbar (FRONTEND-FINAL-A): File, Save and Examples on
+             the left; Explain and Run on the right. -->
+        <div class="editor-toolbar" role="toolbar" aria-label="Editor tools">
+          <div class="toolbar-group">
             <div class="menu-wrap">
-              <button type="button" class="tool-btn" id="examplesBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="examplesMenu">Examples</button>
-              <div class="menu menu--wide" id="examplesMenu" role="menu" aria-label="Examples" hidden></div>
+              <button type="button" class="tool-btn" id="fileBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="fileMenu"><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 1.75h5l3.25 3.25v9.25H4z M9 1.75V5h3.25" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><span>File</span><svg class="chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <div class="menu menu--wide" id="fileMenu" role="menu" aria-label="File" hidden>
+                <button type="button" role="menuitem" class="menu-item" id="uploadBtn"><span class="menu-item-title">Upload file…</span><span class="menu-item-status">Open a code file from this device (up to 256 KB)</span></button>
+                <button type="button" role="menuitem" class="menu-item" id="downloadBtn"><span class="menu-item-title">Download code</span><span class="menu-item-status">Save the code in the editor as a file on this device</span></button>
+                <button type="button" role="menuitem" class="menu-item" id="clearBtn"><span class="menu-item-title">Clear code</span><span class="menu-item-status">Empty the editor. Saved work in Profile is kept</span></button>
+              </div>
             </div>
-            <button type="button" class="tool-btn" id="uploadBtn">Upload file</button>
             <input type="file" id="fileInput" class="visually-hidden-input" tabindex="-1" aria-hidden="true"
               accept=".cpp,.cc,.cxx,.hpp,.h,.py,.js,.mjs,.cs,.txt" />
-            <button type="button" class="tool-btn" id="downloadBtn" aria-label="Download code" title="Save the code in the editor as a file on this device">Download</button>
-            <button type="button" class="tool-btn" id="clearBtn">Clear</button>
+            <button type="button" class="tool-btn" id="saveBtn" aria-haspopup="dialog"><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.75 2.75h8.5l2 2v8.5H2.75z M5 2.75v3.5h5v-3.5 M5 13.25v-4h6v4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><span>Save</span></button>
+            <div class="menu-wrap">
+              <button type="button" class="tool-btn" id="examplesBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="examplesMenu"><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 3.25h4.25a1.75 1.75 0 0 1 1.25.5 1.75 1.75 0 0 1 1.25-.5h4.25v9.5H9.25A1.25 1.25 0 0 0 8 14a1.25 1.25 0 0 0-1.25-1.25H2.5z M8 3.75V14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><span>Examples</span><svg class="chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <div class="menu menu--wide" id="examplesMenu" role="menu" aria-label="Examples" hidden></div>
+            </div>
           </div>
-          <div class="editor-actions">
-            <button type="button" class="primary-btn" id="explainBtn" aria-keyshortcuts="Control+Enter">Explain</button>
-            <button type="button" class="secondary-btn run-btn" id="runBtn" aria-disabled="true" aria-describedby="runNote">Run</button>
+          <div class="toolbar-group toolbar-actions">
+            <p class="run-unavailable" id="runUnavailable" hidden><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 7.25v4 M8 4.75v.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>C++ execution is not available yet</span></p>
+            <button type="button" class="secondary-btn explain-btn" id="explainBtn" aria-keyshortcuts="Control+Enter" title="Explain all of your code (Ctrl+Enter)"><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 1.75a4.5 4.5 0 0 0-2.75 8.06V11.5h5.5V9.81A4.5 4.5 0 0 0 8 1.75z M6 14h4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Explain</span></button>
+            <button type="button" class="primary-btn run-btn" id="runBtn" aria-describedby="runNote"><svg class="btn-icon icon-run" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5 3.25v9.5L12.5 8z" fill="currentColor"/></svg><svg class="btn-icon icon-stop" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="4" y="4" width="8" height="8" rx="1" fill="currentColor"/></svg><span id="runLabel">Run</span></button>
           </div>
         </div>
 
@@ -82,6 +99,12 @@
               aria-label="Code editor"
               aria-describedby="editorHelp"
             ></textarea>
+            <!-- Shown only while the editor is empty. Not part of the code:
+                 clicks pass through to the editor except on the button. -->
+            <div class="empty-prompt" id="emptyPrompt" hidden>
+              <p class="empty-prompt-text">Start typing <span id="emptyPromptLanguage">C++</span></p>
+              <button type="button" class="secondary-btn empty-prompt-btn" id="emptyExampleBtn">Load an example</button>
+            </div>
           </div>
         </div>
         <p class="sr-only" id="editorHelp">Tab inserts spaces. Press Escape, then Tab, to leave the editor. Control plus Enter explains your code.</p>
@@ -91,12 +114,37 @@
                how to leave it; screen readers get #editorHelp instead. -->
           <p class="key-hint key-help" id="editorKeyHelp" aria-hidden="true"><kbd>Tab</kbd> indents · <kbd>Esc</kbd> then <kbd>Tab</kbd> leaves the editor · <kbd>Ctrl</kbd>+<kbd>Enter</kbd> explains</p>
           <p class="editor-status" id="editorStatus" role="status"></p>
-          <div class="font-controls" role="group" aria-label="Code text size">
-            <button type="button" class="tool-btn" id="fontDownBtn" aria-label="Smaller code text">A−</button>
-            <span class="font-size-label" id="fontSizeLabel">16 px</span>
-            <button type="button" class="tool-btn" id="fontUpBtn" aria-label="Larger code text">A+</button>
-          </div>
         </div>
+
+        <!-- Output (FRONTEND-FINAL-A): a drawer at the bottom of the editor
+             column, collapsed on a fresh visit and opened by Run. Not shown
+             for languages that can't run yet. -->
+        <section class="output-drawer" id="outputDrawer" aria-labelledby="outputTitle" data-open="false">
+          <div class="drawer-head">
+            <h2 class="drawer-title">
+              <button type="button" class="drawer-toggle" id="outputToggle" aria-expanded="false" aria-controls="outputBody"><svg class="chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="outputTitle">Output</span></button>
+            </h2>
+            <span class="drawer-summary" id="outputSummary" aria-hidden="true"></span>
+            <span class="input-indicator" id="inputIndicator" hidden>Input provided</span>
+            <button type="button" class="tool-btn" id="programInputToggle" hidden>Program input</button>
+          </div>
+          <div class="output-body" id="outputBody" hidden>
+            <!-- Program input (Stage 8C): standard input, typed before Run. Only
+                 shown for languages whose Run reads it; kept in memory only. -->
+            <div class="program-input" id="programInputArea" hidden>
+              <div class="program-input-head">
+                <label class="program-input-label" for="programInput">Program input</label>
+                <button type="button" class="tool-btn" id="clearInputBtn">Clear input</button>
+              </div>
+              <textarea id="programInput" class="program-input-text" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-describedby="programInputHelp programInputStatus"></textarea>
+              <p class="muted small program-input-help" id="programInputHelp">Enter input before running. When this text ends, the program reaches end of input.</p>
+              <p class="small program-input-status" id="programInputStatus" aria-live="polite"></p>
+            </div>
+            <div class="output-content" id="outputContent">
+              <p class="muted" id="runNote">Program output will appear here, separate from explanations.</p>
+            </div>
+          </div>
+        </section>
       </section>
 
       <section class="panel learning-panel" id="learningPanel" aria-labelledby="learningTitle">
@@ -113,28 +161,6 @@
           </div>
           <p class="detail-meta muted small" id="detailMeta"></p>
           <div class="detail-body" id="detailBody"></div>
-        </div>
-      </section>
-
-      <section class="panel output-panel" aria-labelledby="outputTitle">
-        <div class="panel-header">
-          <h2 class="panel-title" id="outputTitle">Output</h2>
-        </div>
-        <div class="output-body">
-          <!-- Program input (Stage 8C): standard input, typed before Run. Only
-               shown for languages whose Run reads it; kept in memory only. -->
-          <div class="program-input" id="programInputArea" hidden>
-            <div class="program-input-head">
-              <label class="program-input-label" for="programInput">Program input</label>
-              <button type="button" class="tool-btn" id="clearInputBtn">Clear input</button>
-            </div>
-            <textarea id="programInput" class="program-input-text" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-describedby="programInputHelp programInputStatus"></textarea>
-            <p class="muted small program-input-help" id="programInputHelp">Enter input before running. When this text ends, the program reaches end of input.</p>
-            <p class="small program-input-status" id="programInputStatus" aria-live="polite"></p>
-          </div>
-          <div class="output-content" id="outputContent">
-            <p class="muted" id="runNote">Program output will appear here, separate from explanations.</p>
-          </div>
         </div>
       </section>
     </div>
@@ -162,19 +188,21 @@
           <h2 id="h-start">Getting started</h2>
           <ol>
             <li>Choose a language from <strong>Languages</strong>. ISeeCode explains code only in the language you choose.</li>
-            <li>Type, paste, upload or pick an example. The <strong>Meaning</strong> panel explains the line your cursor is on in a sentence or two.</li>
+            <li>Type or paste code, open a file from <strong>File</strong>, or pick one from <strong>Examples</strong>. The <strong>Meaning</strong> panel explains the line your cursor is on in a sentence or two, as you type.</li>
             <li>Press <strong>Explain</strong> (or Ctrl+Enter) for a detailed walkthrough of all your code: what each part is called, how it fits, theory and common mistakes.</li>
+            <li>For JavaScript, Python and C#, press <strong>Run</strong> to run the program. Its output appears in the <strong>Output</strong> drawer under the editor, which opens when you press Run and can be collapsed with its arrow.</li>
+            <li>Press <strong>Save</strong> to keep a named copy in this browser; <strong>Profile</strong> lists what you have saved.</li>
             <li>Open <strong>Lessons</strong> to learn the names of the parts of code with labelled examples.</li>
           </ol>
         </section>
         <section aria-labelledby="h-explain">
           <h2 id="h-explain">Explain and Run are different</h2>
           <p><strong>Explain</strong> teaches what the source means. It reads your code; it does not run it, so it never shows printed output or values that only exist while a program runs.</p>
-          <p><strong>Run</strong> executes your program and shows what it actually printed, in the Output panel. Today Run works for <strong>JavaScript, Python and C#</strong>. A JavaScript program runs on this device in a sandboxed copy of the QuickJS engine (not your browser's own JavaScript engine) and is stopped after 2 seconds, 32 MB of engine memory or 64 KB of output. It supports plain JavaScript that runs from top to bottom, with <code>console.log</code>, <code>console.error</code> and <code>console.warn</code>. JavaScript has no standard input, so there is no Program input box for it. Timers, promises and <code>async</code> code, modules and browser features such as the page (<code>document</code>, <code>window</code>) and <code>fetch</code> are not available. While a program runs, the Run button becomes <strong>Stop</strong>.</p>
+          <p><strong>Run</strong> executes your program and shows what it actually printed, in the Output drawer under the editor. Today Run works for <strong>JavaScript, Python and C#</strong>. A JavaScript program runs on this device in a sandboxed copy of the QuickJS engine (not your browser's own JavaScript engine) and is stopped after 2 seconds, 32 MB of engine memory or 64 KB of output. It supports plain JavaScript that runs from top to bottom, with <code>console.log</code>, <code>console.error</code> and <code>console.warn</code>. JavaScript has no standard input, so there is no Program input box for it. Timers, promises and <code>async</code> code, modules and browser features such as the page (<code>document</code>, <code>window</code>) and <code>fetch</code> are not available. While a program runs, the Run button becomes <strong>Stop</strong>.</p>
           <p>A <strong>Python</strong> program runs on this device in a sandboxed copy of Pyodide, which is CPython 3.14 (Python's standard interpreter) compiled to WebAssembly. The first Python run downloads the Python runtime (about 14 MB) from this site and takes a few seconds to start; JavaScript and the rest of ISeeCode never download it. Programs are stopped after 2 seconds, 64 MB of engine memory or 64 KB of output. Output from <code>print</code> and Python's error messages (tracebacks) are shown. Python's standard library is included, for example <code>math</code>, <code>random</code>, <code>datetime</code>, <code>json</code> and <code>collections</code>. Packages such as numpy or requests can't be installed, and the network, threads and browser features are not available. A program reads its input from <strong>Program input</strong> (see below). Every Python run starts in a fresh interpreter, so nothing a program changes (its variables, imported modules, built-ins, settings or files) carries over to the next run. Preparing the fresh interpreter takes a few seconds after each run, without downloading anything again; the Output panel says when it is ready.</p>
           <p>A <strong>C#</strong> program is compiled and run on this device. The C# compiler (Roslyn 5.9, C# 14) turns your code into a program, exactly as you wrote it: ISeeCode doesn't add <code>using</code> directives, a class or <code>Main</code>, so write <code>using System;</code> yourself when you use <code>Console</code>. Top-level statements and a <code>static Main</code> method (also returning <code>int</code>, or <code>async</code>) both work. Compiler errors and warnings are listed with their line, column and code (such as <code>CS0103</code>), and nothing runs until the program compiles. The program then runs in a fresh .NET 10 runtime compiled to WebAssembly, used only for that run. The first C# run downloads the compiler and the .NET runtime from this site: about 40 MB, or less if the site compresses it; nothing is downloaded until you press Run for C#. Compiling is stopped after 20 seconds and a program after 2 seconds, 128 MB of memory or 64 KB of output. An unhandled exception is shown with its type, message and where it happened as .NET reports it (without line numbers). A program reads its input from <strong>Program input</strong> (see below); <code>Console.ReadKey()</code> isn't supported. Not available: threads, the network, files outside the program's own temporary space, and cultures other than the invariant one. <code>Thread.Sleep</code> waits, and the wait counts towards the 2 seconds. If a program ends the .NET runtime itself (for example by running out of stack), Run says it ended unexpectedly rather than guessing why. Text written without a line break just before a program hangs or crashes may not be shown.</p>
-          <p><strong>Program input</strong> is for programs that read input: Python's <code>input()</code> and <code>sys.stdin</code>, and C#'s <code>Console.ReadLine()</code>, <code>Console.Read()</code> and <code>Console.In</code>. Type everything the program will read into the Program input box <em>before</em> pressing Run, one line for each line the program reads. There is no typing while the program runs: Run gives the program that text as its standard input, as if it came from a file. When the text ends, the program reaches <strong>end of input</strong>: Python's <code>input()</code> then raises <code>EOFError</code> and <code>sys.stdin.readline()</code> returns an empty string; C#'s <code>Console.ReadLine()</code> returns <code>null</code> and <code>Console.Read()</code> returns -1. An empty line in the box is a line with no text, which is different from end of input. ISeeCode never makes up a value: if the program asks for more lines than you typed, or converts text that isn't a number (for example <code>int("twelve")</code>), it fails as it would on a computer, and the Output panel explains why. Prompts the program prints, such as <code>Name? </code>, appear in the output, but the input you typed doesn't, so a prompt and the next output can share a line. Up to 64 KiB (65,536 bytes) of input is accepted; longer input is not cut off, the program just isn't run until it is shorter. The input is kept only while the page is open: it isn't saved with your draft, saved work or downloads, and it is cleared when you change language, replace or clear the code, or reload. Changing it after a run marks the output as from older input. JavaScript has no Program input, and C++ doesn't run yet.</p>
-          <p>Running C++ is <strong>not available yet</strong>, so for C++ the Run button explains that instead of pretending.</p>
+          <p><strong>Program input</strong> is in the Output drawer; when the drawer is closed, its <strong>Program input</strong> button opens it at the input box. It is for programs that read input: Python's <code>input()</code> and <code>sys.stdin</code>, and C#'s <code>Console.ReadLine()</code>, <code>Console.Read()</code> and <code>Console.In</code>. Type everything the program will read into the Program input box <em>before</em> pressing Run, one line for each line the program reads. There is no typing while the program runs: Run gives the program that text as its standard input, as if it came from a file. When the text ends, the program reaches <strong>end of input</strong>: Python's <code>input()</code> then raises <code>EOFError</code> and <code>sys.stdin.readline()</code> returns an empty string; C#'s <code>Console.ReadLine()</code> returns <code>null</code> and <code>Console.Read()</code> returns -1. An empty line in the box is a line with no text, which is different from end of input. ISeeCode never makes up a value: if the program asks for more lines than you typed, or converts text that isn't a number (for example <code>int("twelve")</code>), it fails as it would on a computer, and the Output panel explains why. Prompts the program prints, such as <code>Name? </code>, appear in the output, but the input you typed doesn't, so a prompt and the next output can share a line. Up to 64 KiB (65,536 bytes) of input is accepted; longer input is not cut off, the program just isn't run until it is shorter. The input is kept only while the page is open: it isn't saved with your draft, saved work or downloads, and it is cleared when you change language, replace or clear the code, or reload. Changing it after a run marks the output as from older input. JavaScript has no Program input, and C++ doesn't run yet.</p>
+          <p>Running C++ is <strong>not available yet</strong>. For C++ there is no Run button: the toolbar says that execution is not available, and Explain is the main action.</p>
           <p>Lesson figures and walkthroughs explain what code would do; they are not recorded executions. For JavaScript, Python and C#, use <strong>Try it</strong>, then <strong>Run</strong> in the editor, to execute supported code.</p>
         </section>
         <section aria-labelledby="h-states">
@@ -192,13 +220,14 @@
           <ul>
             <li><kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd> indent or outdent inside the editor (2 or 4 spaces, chosen in Settings).</li>
             <li><kbd>Esc</kbd> then <kbd>Tab</kbd> moves focus out of the editor.</li>
-            <li><kbd>Ctrl</kbd>+<kbd>Enter</kbd> (or <kbd>⌘</kbd>+<kbd>Enter</kbd>) explains your code.</li>
+            <li><kbd>Ctrl</kbd>+<kbd>Enter</kbd> (or <kbd>⌘</kbd>+<kbd>Enter</kbd>) in the editor explains your code. Run has no keyboard shortcut; use its button.</li>
+            <li>The <strong>File</strong>, <strong>Examples</strong> and <strong>Languages</strong> menus open with <kbd>Enter</kbd> or <kbd>Space</kbd>; arrow keys move between items and <kbd>Esc</kbd> closes them.</li>
             <li>In a detailed walkthrough, line buttons move the cursor back to that code.</li>
           </ul>
         </section>
         <section aria-labelledby="h-storage">
           <h2 id="h-storage">Where your work is kept</h2>
-          <p>Your current code and saved work are stored <strong>only in this browser</strong> on this device. There is no account, cloud backup or sync. Clearing your browser's site data deletes them. Manage saved work in <strong>Profile</strong>. Display and editor preferences in <strong>Settings</strong> are kept the same way. To keep a copy of your code outside the browser, use <strong>Download</strong> in the editor.</p>
+          <p>Your current code and saved work are stored <strong>only in this browser</strong> on this device. There is no account, cloud backup or sync. Clearing your browser's site data deletes them. <strong>Save</strong> in the editor keeps a named copy; manage saved work in <strong>Profile</strong>. Your draft (the code in the editor) is saved automatically and separately. Display and editor preferences in <strong>Settings</strong> are kept the same way. Saved work isn't a backup: to keep a copy outside the browser, use <strong>File → Download code</strong>.</p>
         </section>
         <section aria-labelledby="h-policies">
           <h2 id="h-policies">About and policies</h2>
@@ -207,7 +236,7 @@
             <li><a href="#/privacy">Privacy</a>: what is stored in your browser and what the website host receives.</li>
             <li><a href="#/terms">Terms of use</a>: how explanations should and shouldn't be relied on.</li>
           </ul>
-          <p class="muted small">These links are also at the bottom of every page.</p>
+          <p class="muted small">They are also under <strong>More</strong>, next to Help at the top of every page.</p>
         </section>
         <section aria-labelledby="h-coverage" class="help-wide">
           <h2 id="h-coverage">What each language covers today</h2>
@@ -221,21 +250,17 @@
     <div class="page profile-page" data-view="profile" hidden>
       <div class="page-header">
         <h1>Profile</h1>
-        <button type="button" class="secondary-btn" data-back-to-editor>Back to editor</button>
+        <div class="page-header-actions">
+          <button type="button" class="secondary-btn" id="newSnippetBtn">New snippet</button>
+          <button type="button" class="secondary-btn" data-back-to-editor>Back to editor</button>
+        </div>
       </div>
       <p class="storage-note"><strong>Stored in this browser only.</strong> Saved work stays on this device. There is no sign-in, cloud backup or sync, and clearing site data removes it. <a href="#/privacy">Privacy</a></p>
-      <section aria-labelledby="savedTitle" class="profile-section">
+      <section aria-labelledby="savedTitle" class="saved-section">
         <h2 id="savedTitle">Saved work</h2>
-        <form id="saveForm" class="save-form">
-          <label for="saveName">Name for your current code</label>
-          <div class="save-row">
-            <input type="text" id="saveName" maxlength="80" placeholder="For example: My first loop" />
-            <button type="submit" class="primary-btn">Save current code</button>
-          </div>
-        </form>
         <p class="profile-status" id="profileStatus" role="status"></p>
         <div class="saved-notes" id="savedNotes" hidden></div>
-        <ul class="saved-list" id="savedList"></ul>
+        <ul class="saved-grid" id="savedList"></ul>
       </section>
       <p class="muted small">Display options such as code text size: <button type="button" class="link-btn" data-nav-view="settings">Settings</button></p>
     </div>
@@ -343,7 +368,7 @@
         </ul>
 
         <h2>Lessons, settings and saved work</h2>
-        <p><strong>Lessons</strong> teach the names of the parts of code with labelled examples: eight lessons in each language. <strong>Settings</strong> change the theme, code text size, spacing, indentation, wrapping and motion. <strong>Profile</strong> keeps work you choose to save. Everything you save stays in this browser on this device. There is no account, and nothing is backed up or synced. See <a href="#/privacy">Privacy</a>.</p>
+        <p><strong>Lessons</strong> teach the names of the parts of code with labelled examples: eight lessons in each language. <strong>Settings</strong> change the theme, code text size, spacing, indentation, wrapping and motion. <strong>Save</strong> in the editor keeps a named copy of your code, and <strong>Profile</strong> lists it. Everything you save stays in this browser on this device. There is no account, and nothing is backed up or synced. See <a href="#/privacy">Privacy</a>.</p>
 
         <h2>What it covers today</h2>
         <p>Each language covers common beginner constructs: variables, values, input and output, conditions, loops, functions and comments. Code outside that is labelled <em>Not covered yet</em>, which is not a verdict that it is wrong. <a href="#/help">Help</a> lists exactly what each language covers.</p>
@@ -380,7 +405,7 @@
           <table class="doc-table">
             <thead><tr><th scope="col">What</th><th scope="col">Contents</th><th scope="col">Why</th><th scope="col">How to remove it</th></tr></thead>
             <tbody>
-              <tr><th scope="row">Current draft</th><td data-label="Contents">Your code, the selected language, the cursor position and when it was saved</td><td data-label="Why">So a reload doesn't lose your work</td><td data-label="How to remove it"><strong>Clear</strong> in the editor, or empty the editor</td></tr>
+              <tr><th scope="row">Current draft</th><td data-label="Contents">Your code, the selected language, the cursor position and when it was saved</td><td data-label="Why">So a reload doesn't lose your work</td><td data-label="How to remove it"><strong>File → Clear code</strong> in the editor, or empty the editor</td></tr>
               <tr><th scope="row">Saved work</th><td data-label="Contents">The name you give, the code, its language, the teaching-catalogue version and when it was saved or renamed</td><td data-label="Why">So you can reopen work later</td><td data-label="How to remove it"><strong>Delete</strong> next to each item in <a href="#/profile">Profile</a></td></tr>
               <tr><th scope="row">Preferences</th><td data-label="Contents">The selected language and your <a href="#/settings">Settings</a></td><td data-label="Why">To keep your choices between visits</td><td data-label="How to remove it"><strong>Reset settings</strong> (the language is kept)</td></tr>
               <tr><th scope="row">From older versions</th><td data-label="Contents">A plain-text draft and a “History” list saved by earlier versions of ISeeCode</td><td data-label="Why">So work from earlier versions isn't lost</td><td data-label="How to remove it">History is copied into Saved work. Once the copy is stored and checked, the old list is removed, so deleting an item in Profile deletes it. If the copy can't be made, the old list is kept and the copy is tried again next time. The old draft is removed once a newer draft is saved</td></tr>
@@ -389,10 +414,10 @@
           </table>
         </div>
         <p><strong>Program input</strong> (text you type for a Python or C# program to read when it runs) is not stored: it stays in the page only while the page is open, goes only to the program in its isolated part of the page, and isn't part of the draft, saved work or downloads. It is cleared when you change language, replace or clear the code, or reload the page.</p>
-        <p>To remove everything at once, clear this site's data in your browser settings. <strong>Download</strong> in the editor saves the code in the editor as a file on your device. It does not include saved work or settings, so it is not a full backup.</p>
+        <p>To remove everything at once, clear this site's data in your browser settings. <strong>File → Download code</strong> in the editor saves the code in the editor as a file on your device. It does not include saved work or settings, so it is not a full backup.</p>
 
         <h2>Opening files</h2>
-        <p><strong>Upload file</strong> opens a file from your device inside your browser. It is not uploaded to a server. Files larger than 256 KB are refused. The file's text is put into the editor and, like anything you type, saved as your current draft. The file name is not stored. <strong>Download</strong> creates its file in your browser too; nothing is uploaded.</p>
+        <p><strong>File → Upload file</strong> opens a file from your device inside your browser. It is not uploaded to a server. Files larger than 256 KB are refused. The file's text is put into the editor and, like anything you type, saved as your current draft. The file name is not stored. <strong>Download</strong> creates its file in your browser too; nothing is uploaded.</p>
 
         <h2>Hosting and network requests</h2>
         <p>When you open ISeeCode, your browser downloads its files (the page, styles, scripts and icon) from the website that hosts it. ISeeCode loads no third-party fonts, scripts, analytics or embedded content. When you type code or program input, explain, run, open files, save or change settings, nothing you enter is sent anywhere. The only requests are your browser fetching the site's own files, such as its icon. The first time you press Run for JavaScript, your browser also downloads the JavaScript engine (about 0.6 MB) from the same website; the first time you press Run for Python, the Python runtime (about 14 MB); and the first time you press Run for C#, the C# compiler and .NET runtime (about 40 MB, less if the site compresses it). None of them is loaded from anywhere else, and the Python and C# runtimes are not downloaded unless you run a program in that language. They are kept only in your browser's ordinary cache, if at all; ISeeCode doesn't store them. The program runs in an isolated part of the page that has no network access and can't read this site's stored data.</p>
@@ -457,15 +482,21 @@
     </div>
   </main>
 
-  <footer class="site-footer">
-    <nav aria-label="About and policies">
-      <ul class="footer-links">
-        <li><a href="#/about" data-route-link="about">About</a></li>
-        <li><a href="#/privacy" data-route-link="privacy">Privacy</a></li>
-        <li><a href="#/terms" data-route-link="terms">Terms</a></li>
-      </ul>
-    </nav>
-  </footer>
+  <!-- Save from the editor (FRONTEND-FINAL-A): names a copy of the code and
+       keeps it in this browser's saved work. -->
+  <dialog class="save-dialog" id="saveDialog" aria-labelledby="saveDialogTitle" aria-describedby="saveDialogHelp">
+    <form id="saveDialogForm" novalidate>
+      <h2 id="saveDialogTitle">Save to this browser</h2>
+      <p id="saveDialogHelp">Keeps a named copy of the code in the editor, listed in <strong>Profile</strong>. It stays in this browser on this device until you delete it. This is separate from your draft, which is saved automatically as you type. Program input isn't saved, and this isn't a backup: clearing this browser's data deletes it.</p>
+      <label for="saveName" class="field-label">Name</label>
+      <input type="text" id="saveName" maxlength="80" autocomplete="off" aria-describedby="saveNameMessage" />
+      <p class="field-message" id="saveNameMessage" aria-live="polite"></p>
+      <div class="dialog-actions">
+        <button type="button" class="secondary-btn" id="saveCancelBtn">Cancel</button>
+        <button type="submit" class="primary-btn" id="saveConfirmBtn">Save</button>
+      </div>
+    </form>
+  </dialog>
 
   <div class="sr-only" id="announcer" aria-live="polite" aria-atomic="true"></div>
 

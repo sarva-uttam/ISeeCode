@@ -72,6 +72,12 @@ refer to.
 The final frontend redesign and its approval have **not** happened; by the
 owner's order it follows functionality and comes before Kid Mode.
 
+*Update:* the owner authorised the final frontend refinement in three
+checkpoints ([FRONTEND-PLAN.md](FRONTEND-PLAN.md)). FRONTEND-FINAL-A
+(workspace, header, toolbar, Save, Output drawer, empty states, Profile)
+is implemented and **awaiting owner review**; FRONTEND-FINAL-B and C have
+not started. Nothing is owner-approved.
+
 **F. Deployment verification (only after authorisation)**
 
 RUN-10 and the deployed half of RUN-08 can only be checked after the owner

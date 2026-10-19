@@ -212,12 +212,19 @@ export function resultHints(result, source = "") {
   return hints;
 }
 
-export function createOutputView({ root }) {
+// onSummary(text, { problem, stale }): a one-line summary of the output on
+// screen, for the Output drawer's header while it is collapsed
+// (FRONTEND-FINAL-A). The full text is always in the drawer itself.
+export function createOutputView({ root, onSummary = () => {} }) {
   let stale = null;
   let pre = null;
   let status = null;
   let current = "quickjs"; // runtime of the run on screen
   let lifecycleNote = null;
+
+  function summarize(text = status ? status.textContent : "", problem = Boolean(status && status.classList.contains("is-problem"))) {
+    onSummary(text, { problem, stale: Boolean(stale && !stale.hidden) });
+  }
 
   function reset(...children) {
     clear(root);
@@ -233,6 +240,7 @@ export function createOutputView({ root }) {
       reset(h("p", { class: "muted", id: "runNote", text: runnable
         ? `Press Run to run this ${label} on your device. Its output will appear here, separate from explanations.${note ? ` ${note}` : ""}`
         : `Running ${label} code is not available yet. Program output will appear here, separate from explanations.` }));
+      summarize("");
     },
 
     unavailable(message) {
@@ -240,6 +248,7 @@ export function createOutputView({ root }) {
         h("p", { class: "output-unavailable" }, h("strong", { text: "Run is not available. " }), message),
         h("p", { class: "muted small", text: "Nothing was run, so there is no output. See Help for how Explain and Run differ." })
       );
+      summarize("Run is not available.", true);
     },
 
     // Run was pressed but the program wasn't started (its input can't be
@@ -248,6 +257,7 @@ export function createOutputView({ root }) {
       reset(
         h("p", { class: "run-status is-problem", id: "runStatus", role: "status", "data-state": "not-run" }, h("strong", { text: "Not run. " }), message)
       );
+      summarize("Not run: the program input can't be used.", true);
     },
 
     start({ runtimeId = "quickjs" } = {}) {
@@ -263,6 +273,7 @@ export function createOutputView({ root }) {
       status = nextStatus;
       stale = nextStale;
       pre = nextPre;
+      summarize();
     },
 
     state(state, info = {}) {
@@ -277,10 +288,12 @@ export function createOutputView({ root }) {
         else if (state === "compiling") status.textContent = "Compiling…";
         else if (state === "preparing") status.textContent = "Compiled. Preparing a fresh .NET runtime for this run…";
         else status.textContent = "Compiled. Running…";
+        summarize();
         return;
       }
       if (current !== "pyodide") {
         status.textContent = state === "loading" ? "Loading the JavaScript runtime (first run only)…" : "Running…";
+        summarize();
         return;
       }
       if (state === "loading") {
@@ -290,6 +303,7 @@ export function createOutputView({ root }) {
       } else if (state === "starting") status.textContent = "Starting Python…";
       else if (state === "preparing") status.textContent = "Preparing a fresh Python for this run (a few seconds)…";
       else status.textContent = "Running…";
+      summarize();
     },
 
     // After every Python run a fresh interpreter is prepared for the next
@@ -367,6 +381,7 @@ export function createOutputView({ root }) {
       if (!stale) return;
       const { code, input } = typeof isStale === "object" && isStale ? isStale : { code: Boolean(isStale), input: false };
       stale.hidden = !(code || input);
+      summarize();
       stale.textContent = code && input
         ? "The code and the program input have changed since this run. Run again to see the output for them."
         : input

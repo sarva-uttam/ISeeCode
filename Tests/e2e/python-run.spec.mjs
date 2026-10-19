@@ -1,7 +1,7 @@
 // Stage 7D: running Python with the real vendored Pyodide runtime in its
 // sandbox. No mocked runtime: every test loads ui/vendor/pyodide.
 import { test, expect } from "@playwright/test";
-import { freshPage, selectLanguage } from "./helpers.mjs";
+import { freshPage, selectLanguage, fileAction } from "./helpers.mjs";
 import { getLesson, listLessons } from "../../ui/js/content/lessons/index.js";
 
 // Exact output of each Python lesson's Try it program under CPython 3.14
@@ -56,7 +56,7 @@ async function run(page, code) {
 // the attempt is repeated.
 async function runThenStop(page, code, printed = null) {
   await expect(async () => {
-    await page.locator(FINAL).or(page.locator("#runNote")).first().waitFor({ timeout: 60000 });
+    await page.locator(FINAL).or(page.locator("#runNote")).first().waitFor({ state: "attached", timeout: 60000 });
     await expect(page.locator("#runBtn")).toHaveText("Run");
     await setCode(page, code);
     await page.locator("#runBtn").click();
@@ -291,7 +291,7 @@ test.describe("Run Python", () => {
     await page.locator("#runBtn").click();
     await expect(page.locator("#runBtn")).toHaveText("Stop");
     page.once("dialog", (d) => d.accept());
-    await page.locator("#clearBtn").click();
+    await fileAction(page, "clearBtn");
     await expect(page.locator("#runBtn")).toHaveText("Run");
     await expect(page.locator("#runNote")).toContainText("Press Run to run this Python on your device");
     expect((await run(page, 'print("fine")')).output).toBe("fine\n");

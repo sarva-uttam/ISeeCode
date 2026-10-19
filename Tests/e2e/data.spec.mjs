@@ -2,7 +2,7 @@
 // migration and replacement safeguards. Each test fails on console errors.
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { freshPage, typeCode, selectLanguage, liveMeaning, allowClipboard } from "./helpers.mjs";
+import { freshPage, typeCode, selectLanguage, liveMeaning, allowClipboard, fileAction, saveCode } from "./helpers.mjs";
 
 function trackErrors(page) {
   const errors = [];
@@ -38,11 +38,12 @@ async function openProfile(page) {
   await expect(page.locator('[data-view="profile"]')).toBeVisible();
 }
 
+// FRONTEND-FINAL-A: saving is done with the editor toolbar's Save dialog.
 async function saveCurrent(page, name) {
+  await saveCode(page, name);
+  await expect(page.locator("#editorStatus")).toContainText("Saved");
+  await expect(page.locator("#saveDialog")).toBeHidden();
   await openProfile(page);
-  await page.getByLabel("Name for your current code").fill(name);
-  await page.getByRole("button", { name: "Save current code" }).click();
-  await expect(page.locator("#profileStatus")).toContainText("Saved");
 }
 
 test.describe("every way code enters the editor", () => {
@@ -112,7 +113,7 @@ test.describe("drafts", () => {
     await page.waitForTimeout(600);
     await page.keyboard.insertText("\nint b = 2;");
     page.once("dialog", (d) => d.accept());
-    await page.getByRole("button", { name: "Clear", exact: true }).click();
+    await fileAction(page, "clearBtn");
     await page.waitForTimeout(700);
     expect(await draftOf(page)).toBeNull();
     await page.reload();
@@ -123,7 +124,7 @@ test.describe("drafts", () => {
     await freshPage(page);
     await typeCode(page, "int a = 1;");
     page.once("dialog", (d) => d.dismiss());
-    await page.getByRole("button", { name: "Clear", exact: true }).click();
+    await fileAction(page, "clearBtn");
     await expect(page.locator("#codeInput")).toHaveValue("int a = 1;");
     await expect.poll(() => draftOf(page).then((d) => d?.source)).toBe("int a = 1;");
   });
@@ -183,7 +184,7 @@ test.describe("saved work", () => {
     // Open into a different language: source and language restored exactly.
     await page.getByRole("button", { name: "Back to editor" }).first().click();
     page.once("dialog", (d) => d.accept());
-    await page.getByRole("button", { name: "Clear", exact: true }).click();
+    await fileAction(page, "clearBtn");
     await selectLanguage(page, "C++");
     await openProfile(page);
     await page.getByRole("button", { name: "Open Loop practice" }).click();
@@ -194,11 +195,11 @@ test.describe("saved work", () => {
     await openProfile(page);
     page.once("dialog", (d) => d.dismiss());
     await page.getByRole("button", { name: "Delete Loop practice" }).click();
-    await expect(page.locator(".saved-item")).toHaveCount(1);
+    await expect(page.locator(".saved-card")).toHaveCount(1);
     page.once("dialog", (d) => d.accept());
     await page.getByRole("button", { name: "Delete Loop practice" }).click();
     await expect(page.locator("#profileStatus")).toHaveText("Deleted “Loop practice”.");
-    await expect(page.locator(".saved-item")).toHaveCount(0);
+    await expect(page.locator(".saved-card")).toHaveCount(0);
     expect(await savedOf(page)).toEqual([]);
     expect(await page.evaluate(() => window.__pwned)).toBeUndefined();
     expect(errors).toEqual([]);
@@ -213,7 +214,7 @@ test.describe("saved work", () => {
     page.once("dialog", (d) => d.accept());
     await page.getByRole("button", { name: "Delete Mine" }).click();
     await expect(page.locator("#profileStatus")).toContainText("Couldn't delete: that item is no longer in saved work");
-    await expect(page.locator(".saved-item")).toHaveCount(0);
+    await expect(page.locator(".saved-card")).toHaveCount(0);
   });
 
   test("failed saves are reported and leave the code in the editor", async ({ page }) => {
@@ -226,11 +227,16 @@ test.describe("saved work", () => {
     });
     await freshPage(page);
     await typeCode(page, "int a = 1;");
+    await saveCode(page, "Mine");
+    // The failure is shown in the dialog, which stays open; nothing claims success.
+    await expect(page.locator("#saveNameMessage")).toHaveText("Couldn't save: this browser's storage is full. Your code is still in the editor.");
+    await expect(page.locator("#saveDialog")).toBeVisible();
+    await expect(page.locator("#editorStatus")).not.toContainText("Saved");
+    await page.locator("#saveCancelBtn").click();
+    await expect(page.locator("#saveBtn")).toBeFocused();
+    await expect(page.locator("#codeInput")).toHaveValue("int a = 1;");
     await openProfile(page);
-    await page.getByLabel("Name for your current code").fill("Mine");
-    await page.getByRole("button", { name: "Save current code" }).click();
-    await expect(page.locator("#profileStatus")).toHaveText("Couldn't save: this browser's storage is full. Your code is still in the editor.");
-    await expect(page.locator(".saved-item")).toHaveCount(0);
+    await expect(page.locator(".saved-card")).toHaveCount(0);
   });
 
   test("unreadable saved work is reported and kept, and new saves still work", async ({ page }) => {
@@ -239,9 +245,10 @@ test.describe("saved work", () => {
     await typeCode(page, "int a = 1;");
     await openProfile(page);
     await expect(page.locator("#savedNotes")).toContainText("couldn't be read");
-    await page.getByLabel("Name for your current code").fill("Fresh");
-    await page.getByRole("button", { name: "Save current code" }).click();
-    await expect(page.locator(".saved-item")).toHaveCount(1);
+    await page.getByRole("button", { name: "Back to editor" }).click();
+    await saveCode(page, "Fresh");
+    await openProfile(page);
+    await expect(page.locator(".saved-card")).toHaveCount(1);
     expect(await page.evaluate(() => localStorage.getItem("iseecode.saved.v2.unreadable"))).toBe("{broken");
     expect(errors).toEqual([]);
   });
@@ -257,7 +264,7 @@ test.describe("download", () => {
       await freshPage(page);
       await selectLanguage(page, label);
       await page.locator("#codeInput").fill(source);
-      const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download code" }).click()]);
+      const [download] = await Promise.all([page.waitForEvent("download"), fileAction(page, "downloadBtn")]);
       expect(download.suggestedFilename()).toMatch(new RegExp(`^iseecode-\\d{4}-\\d{2}-\\d{2}\\.${ext}$`));
       const bytes = readFileSync(await download.path());
       expect(bytes.toString("utf8")).toBe(source);
@@ -275,7 +282,7 @@ test.describe("download", () => {
     await freshPage(page);
     await page.locator("#codeInput").click();
     await page.keyboard.insertText("int a = 1;");
-    const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download code" }).click()]);
+    const [download] = await Promise.all([page.waitForEvent("download"), fileAction(page, "downloadBtn")]);
     expect(readFileSync(await download.path(), "utf8")).toBe("int a = 1;");
     await page.clock.runFor(2000);
     await expect(page.locator("#editorStatus")).toContainText("not saved work or settings");
@@ -293,7 +300,7 @@ test.describe("download", () => {
     await freshPage(page);
     let downloads = 0;
     page.on("download", () => downloads++);
-    await page.getByRole("button", { name: "Download code" }).click();
+    await fileAction(page, "downloadBtn");
     await expect(page.locator("#editorStatus")).toHaveText("There is no code to download yet.");
     await page.waitForTimeout(300);
     expect(downloads).toBe(0);

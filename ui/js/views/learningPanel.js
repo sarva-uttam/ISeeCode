@@ -58,7 +58,7 @@ function stateGuidance(state, result) {
   return result.quick;
 }
 
-export function createLearningPanel({ root, onExplain, onBackToLive, onOpenLesson, onShowConstruct, onLinkTokens }) {
+export function createLearningPanel({ root, onExplain, onBackToLive, onOpenLesson, onShowConstruct, onLinkTokens, onLoadStarter }) {
   const live = root.querySelector("#liveView");
   const detail = root.querySelector("#detailView");
   const detailBody = root.querySelector("#detailBody");
@@ -91,14 +91,15 @@ export function createLearningPanel({ root, onExplain, onBackToLive, onOpenLesso
     clear(live);
 
     if (analysis.isEmpty) {
+      const studyOnly = analysis.languageId === "cpp";
       live.append(
-        h("h3", { class: "live-title", text: `Start writing ${analysis.languageLabel}` }),
-        h("p", { class: "muted", text: "The meaning of the line you're on appears here as you type." }),
+        h("p", { class: "live-empty", text: "Meaning follows the line your cursor is on: as you type, it explains that line." }),
         h(
           "div",
           { class: "live-actions" },
-          h("button", { type: "button", class: "secondary-btn", onclick: () => onOpenLesson("variables"), text: "Start with the Variables lesson" })
-        )
+          h("button", { type: "button", class: "secondary-btn", id: "starterExampleBtn", onclick: () => onLoadStarter?.(), text: "Load starter example" })
+        ),
+        ...(studyOnly ? [h("p", { class: "muted small", text: "The C++ example is for exploring with Explain: running C++ isn't available yet." })] : [])
       );
       return;
     }

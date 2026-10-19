@@ -2,10 +2,12 @@ import { test, expect } from "@playwright/test";
 import { freshPage, typeCode, selectLanguage, liveMeaning } from "./helpers.mjs";
 
 test.describe("navigation and language", () => {
+  // FRONTEND-FINAL-A: the same four, with Languages (and the selection) at the
+  // right end of the main navigation; About · Privacy · Terms under "More".
   test("UX-01: primary navigation is exactly Languages, Lessons, Help, Profile", async ({ page }) => {
     await freshPage(page);
-    const labels = await page.locator('nav[aria-label="Main"] .nav-btn').allTextContents();
-    expect(labels.map((l) => l.trim())).toEqual(["Languages", "Lessons", "Help", "Profile"]);
+    const labels = await page.locator('nav[aria-label="Main"] :is(.nav-btn, #languagesLabel)').allTextContents();
+    expect(labels.map((l) => l.trim())).toEqual(["Lessons", "Help", "Profile", "Languages"]);
     await expect(page.getByRole("button", { name: /History/i })).toHaveCount(0);
   });
 
@@ -66,7 +68,9 @@ test.describe("navigation and language", () => {
     for (const label of ["C++", "Python", "JavaScript", "C#"]) {
       await selectLanguage(page, label);
       identities[label] = await page.locator("#currentLanguage").evaluate((el) => getComputedStyle(el).borderTopColor);
-      actions.add(await page.locator("#explainBtn").evaluate((el) => `${getComputedStyle(el).backgroundColor} ${getComputedStyle(document.body).getPropertyValue("--focus")}`));
+      // The primary action (Run, or Explain for C++) keeps one colour.
+      const primary = label === "C++" ? "#explainBtn" : "#runBtn";
+      actions.add(await page.locator(primary).evaluate((el) => `${getComputedStyle(el).backgroundColor} ${getComputedStyle(document.body).getPropertyValue("--focus")}`));
       await expect(page.locator("#currentLanguage")).toHaveText(label);
     }
     expect(new Set(Object.values(identities)).size).toBe(4);
@@ -90,16 +94,14 @@ test.describe("execution boundary", () => {
     page.on("request", (r) => requests.push(r.url()));
     await freshPage(page);
     await typeCode(page, 'cout << "Hi";');
-    const run = page.getByRole("button", { name: "Run", exact: true });
-    // aria-disabled (not disabled): announced as unavailable, still
-    // focusable and clickable so it can explain why.
-    await expect(run).toHaveAttribute("aria-disabled", "true");
-    await run.click({ force: true });
-    await expect(page.locator("#outputContent")).toContainText("Running C++ code is not available yet.");
-    await expect(page.locator("#outputContent")).toContainText("Nothing was run");
+    // FRONTEND-FINAL-A: C++ shows no Run button (nothing that looks runnable)
+    // and no Output drawer; a short note says why, and Explain is primary.
+    await expect(page.getByRole("button", { name: "Run", exact: true })).toHaveCount(0);
+    await expect(page.locator("#runUnavailable")).toBeVisible();
+    await expect(page.locator("#runUnavailable")).toHaveText("C++ execution is not available yet");
+    await expect(page.locator("#outputDrawer")).toBeHidden();
+    await expect(page.locator("#explainBtn")).toHaveClass(/primary-btn/);
     expect(requests.some((u) => u.includes("vi_wasm"))).toBe(false);
-    // Output and explanations stay separate.
-    await expect(page.locator("#outputContent")).not.toContainText("Prints");
   });
 });
 
@@ -173,8 +175,9 @@ test.describe("editor keyboard", () => {
   test("font size changes keep overlay and caret aligned", async ({ page }) => {
     await freshPage(page);
     await typeCode(page, "int age = 45;\nage = 46;");
-    for (let i = 0; i < 6; i += 1) await page.getByRole("button", { name: "Larger code text" }).click();
-    await expect(page.locator("#fontSizeLabel")).toHaveText("22 px");
+    // FRONTEND-FINAL-A: code text size is set in Settings only.
+    await page.evaluate(() => window.__iseecode.preferences.set({ fontSize: 22 }));
+    await expect(page.locator("#codeInput")).toHaveCSS("font-size", "22px");
     const metrics = await page.evaluate(() => {
       const ta = document.getElementById("codeInput");
       const ov = document.getElementById("codeOverlay");

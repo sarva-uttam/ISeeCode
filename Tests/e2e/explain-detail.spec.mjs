@@ -261,7 +261,7 @@ test("a wrapped editor header never overlaps the editor (detailed view, 1366×76
   for (const size of [{ width: 1366, height: 768 }, { width: 1024, height: 768 }]) {
     await page.setViewportSize(size);
     await expect(page.locator("#detailView")).toBeVisible();
-    for (const id of ["#explainBtn", "#runBtn", "#downloadBtn"]) {
+    for (const id of ["#explainBtn", "#fileBtn", "#saveBtn"]) {
       const button = await page.locator(id).boundingBox();
       const editor = await page.locator(".editor").boundingBox();
       expect(button.y + button.height, `${size.width}: ${id}`).toBeLessThanOrEqual(editor.y);

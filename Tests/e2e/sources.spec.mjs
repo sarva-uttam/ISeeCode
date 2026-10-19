@@ -1,7 +1,7 @@
 // LANG-05: every way code arrives goes through the same pipeline: the live
 // explanation, language, draft persistence and stale markers all update.
 import { test, expect } from "@playwright/test";
-import { freshPage, typeCode, selectLanguage, liveMeaning, allowClipboard } from "./helpers.mjs";
+import { freshPage, typeCode, selectLanguage, liveMeaning, allowClipboard, fileAction, saveCode } from "./helpers.mjs";
 
 const draftOf = (page) => page.evaluate(() => JSON.parse(localStorage.getItem("iseecode.draft.v2") || "null"));
 
@@ -77,17 +77,16 @@ test.describe("source pipeline", () => {
     await freshPage(page);
     await selectLanguage(page, "C#");
     await typeCode(page, 'Console.WriteLine("Hi");');
+    await saveCode(page, "Greeting");
+    await expect(page.locator("#editorStatus")).toHaveText("Saved “Greeting” in this browser. It is listed in Profile.");
     await page.getByRole("button", { name: "Profile" }).click();
     await expect(page.locator(".storage-note")).toContainText("Stored in this browser only");
-    await page.getByLabel("Name for your current code").fill("Greeting");
-    await page.getByRole("button", { name: "Save current code" }).click();
-    await expect(page.locator("#profileStatus")).toHaveText("Saved “Greeting” in this browser.");
-    await expect(page.locator(".saved-item")).toContainText("Greeting");
-    await expect(page.locator(".saved-item .lang-chip")).toHaveText("C#");
+    await expect(page.locator(".saved-card")).toContainText("Greeting");
+    await expect(page.locator(".saved-card .lang-chip")).toHaveText("C#");
 
     await page.getByRole("button", { name: "Back to editor" }).first().click();
     page.once("dialog", (d) => d.accept());
-    await page.getByRole("button", { name: "Clear", exact: true }).click();
+    await fileAction(page, "clearBtn");
     await selectLanguage(page, "Python");
 
     await page.getByRole("button", { name: "Profile" }).click();
@@ -101,8 +100,8 @@ test.describe("source pipeline", () => {
     const legacy = [{ id: "old1", createdAt: "2025-01-01T00:00:00.000Z", name: "Old work", source: "def f():\n    return 1" }];
     await freshPage(page, { "iseecode-history": JSON.stringify(legacy) });
     await page.getByRole("button", { name: "Profile" }).click();
-    await expect(page.locator(".saved-item")).toContainText("Old work");
-    await expect(page.locator(".saved-item .lang-chip")).toHaveText("Language not recorded");
+    await expect(page.locator(".saved-card")).toContainText("Old work");
+    await expect(page.locator(".saved-card .lang-chip")).toHaveText("Language not recorded");
     await page.getByRole("button", { name: "Open Old work" }).click();
     await expect(page.locator("#codeInput")).toHaveValue("def f():\n    return 1");
     await expect(page.locator("#currentLanguage")).toHaveText("C++");
@@ -114,11 +113,11 @@ test.describe("source pipeline", () => {
     await typeCode(page, "int a = 1;");
     await page.getByRole("button", { name: "Explain", exact: true }).click();
     page.once("dialog", (d) => d.accept());
-    await page.getByRole("button", { name: "Clear", exact: true }).click();
+    await fileAction(page, "clearBtn");
     await page.waitForTimeout(700);
     expect(await draftOf(page)).toBeNull();
     await expect(page.locator("#detailView")).toBeHidden();
-    await expect(page.locator("#liveView")).toContainText("Start writing C++");
+    await expect(page.locator("#liveView")).toContainText("Meaning follows the line");
   });
 
   test("UX-07: blocked storage does not break learning", async ({ page }) => {
@@ -129,10 +128,8 @@ test.describe("source pipeline", () => {
     await page.goto("/");
     await typeCode(page, "int age = 45;");
     await expect(liveMeaning(page)).toHaveText("Creates a whole-number variable called age, starting at 45.");
-    await page.getByRole("button", { name: "Profile" }).click();
-    await page.getByLabel("Name for your current code").fill("x");
-    await page.getByRole("button", { name: "Save current code" }).click();
-    await expect(page.locator("#profileStatus")).toContainText("Couldn't save");
+    await saveCode(page, "x");
+    await expect(page.locator("#saveNameMessage")).toContainText("Couldn't save");
   });
 
   test("LANG-06: rapid edits never leave an older explanation on screen", async ({ page }) => {

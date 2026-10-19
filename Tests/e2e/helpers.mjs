@@ -11,7 +11,7 @@ export async function freshPage(page, storage = {}) {
     sessionStorage.setItem("__seeded", "1");
   }, storage);
   await page.goto("/");
-  await expect(page.locator("#liveView")).toContainText("Start writing");
+  await expect(page.locator("#liveView")).toContainText("Meaning follows the line");
 }
 
 export async function typeCode(page, text) {
@@ -20,7 +20,7 @@ export async function typeCode(page, text) {
 }
 
 export async function selectLanguage(page, label) {
-  await page.getByRole("button", { name: "Languages", exact: true }).click();
+  await page.getByRole("button", { name: /^Languages\b/ }).click();
   await page.getByRole("menuitemradio", { name: new RegExp(`^${label.replace("+", "\\+")}`) }).click();
   await expect(page.locator("#currentLanguage")).toHaveText(label);
 }
@@ -41,4 +41,33 @@ export const liveMeaning = (page) => page.locator("#liveMeaning");
 // (DESKTOP-FIREFOX-PARITY).
 export async function allowClipboard(context, browserName) {
   if (browserName === "chromium") await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+}
+
+// FRONTEND-FINAL-A toolbar and Output drawer.
+
+// File menu items: "uploadBtn", "downloadBtn" or "clearBtn".
+export async function fileAction(page, id) {
+  await page.locator("#fileBtn").click();
+  await page.locator(`#${id}`).click();
+}
+
+export async function openOutput(page) {
+  const toggle = page.locator("#outputToggle");
+  if ((await toggle.getAttribute("aria-expanded")) !== "true") await toggle.click();
+  await expect(page.locator("#outputBody")).toBeVisible();
+}
+
+// Fills Program input, opening the drawer through its header button.
+export async function fillProgramInput(page, text) {
+  const button = page.locator("#programInputToggle");
+  if (await button.isVisible()) await button.click();
+  await page.locator("#programInput").fill(text);
+}
+
+// Saves the editor's code under a name with the toolbar's Save dialog.
+export async function saveCode(page, name) {
+  await page.locator("#saveBtn").click();
+  await expect(page.locator("#saveDialog")).toBeVisible();
+  await page.locator("#saveName").fill(name);
+  await page.locator("#saveConfirmBtn").click();
 }

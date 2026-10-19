@@ -8,8 +8,11 @@ implementation differs from it.
 
 ## 1. The interface
 
-One **Program input** box in the Output panel (beside the output on wide
-screens, above it on narrow ones), typed before pressing Run. Under it:
+One **Program input** box in the Output drawer (beside the output on wide
+screens, above it on narrow ones), typed before pressing Run. Since
+FRONTEND-FINAL-A the drawer starts collapsed; its header then shows a
+**Program input** button that opens it at the box, and "Input provided"
+when the box holds text (its contents are never shown elsewhere). Under it:
 "Enter input before running. When this text ends, the program reaches end
 of input."
 

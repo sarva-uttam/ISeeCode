@@ -40,3 +40,12 @@ export function getExamples(languageId) {
     { id: "practice", title: practice.title, code: practice.code, status: "Incomplete on purpose · for practice" },
   ];
 }
+
+// The example offered by the empty editor and the empty Meaning panel
+// (FRONTEND-FINAL-A): the complete "parts of code" lesson program, which
+// prints its result (lesson tests check that it runs, and for C++ that it
+// compiles). For C++ it is for exploring with Explain.
+export function starterExample(languageId) {
+  const lesson = getLesson(languageId, "parts-of-code");
+  return { title: lesson.title, code: lesson.tryCode, runnable: runAvailability(languageId).available };
+}

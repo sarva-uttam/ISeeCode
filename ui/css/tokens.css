@@ -27,6 +27,8 @@
   --text-soft: #c5d0dc;
   --muted: #aab7c5;
   --danger: #ffa39b;
+  /* Text on a solid --danger button (Stop). */
+  --stop-ink: #2a0b09;
   --shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
 
   --primary: #55c7b0;
@@ -111,6 +113,7 @@
   --text-soft: #46505f;
   --muted: #5a6474;
   --danger: #a12622;
+  --stop-ink: #ffffff;
   --shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
 
   --primary: #0e6e60;

@@ -1,7 +1,7 @@
 // Stage 8C: program input (standard input given before the run) for Python
 // and C#, with the real vendored runtimes. No mocked runtime.
 import { test, expect } from "@playwright/test";
-import { freshPage, selectLanguage } from "./helpers.mjs";
+import { freshPage, selectLanguage, fillProgramInput, fileAction, openOutput } from "./helpers.mjs";
 import { CSHARP_INPUT_CASES, PYTHON_INPUT_CASES } from "../fixtures/program-input-cases.mjs";
 import AxeBuilder from "@axe-core/playwright";
 
@@ -68,12 +68,22 @@ test.describe("Program input", () => {
 
   test("the box is shown for Python and C# only; JavaScript is unchanged and C++ doesn't run", async ({ page }) => {
     await freshPage(page);
+    // FRONTEND-FINAL-A: the Output drawer starts collapsed, and its header then
+    // offers a Program input button for Python and C# (and nothing for
+    // JavaScript or C++), so the box is reachable before Run.
     for (const [label, shown] of [["Python", true], ["C#", true], ["JavaScript", false], ["C++", false]]) {
       await selectLanguage(page, label);
-      await expect(page.locator("#programInputArea"), label).toBeVisible({ visible: shown });
+      await expect(page.locator("#programInputToggle"), label).toBeVisible({ visible: shown });
+      if (label !== "C++") {
+        await openOutput(page);
+        await expect(page.locator("#programInputArea"), label).toBeVisible({ visible: shown });
+        await page.locator("#outputToggle").click();
+      }
     }
     await selectLanguage(page, "Python");
-    await expect(page.getByLabel("Program input")).toBeVisible();
+    await page.locator("#programInputToggle").click();
+    await expect(page.getByRole("textbox", { name: "Program input" })).toBeVisible();
+    await expect(page.getByRole("textbox", { name: "Program input" })).toBeFocused();
     await expect(page.locator("#programInputHelp")).toHaveText("Enter input before running. When this text ends, the program reaches end of input.");
     await expect(page.locator(INPUT)).toHaveAttribute("aria-describedby", "programInputHelp programInputStatus");
     // JavaScript: no box, no invented input API, output as before.
@@ -85,20 +95,21 @@ test.describe("Program input", () => {
     // C++: Run is still unavailable.
     await selectLanguage(page, "C++");
     await page.locator("#codeInput").fill("int main() { return 0; }");
-    await expect(page.locator("#runBtn")).toHaveAttribute("aria-disabled", "true");
-    await expect(page.locator("#runNote")).toContainText("Running C++ code is not available yet.");
+    await expect(page.locator("#runBtn")).toBeHidden();
+    await expect(page.locator("#runUnavailable")).toHaveText("C++ execution is not available yet");
+    await expect(page.locator("#programInputToggle")).toBeHidden();
   });
 
   test("Python through the box: prompts are output, the input isn't echoed, and the result says what was given", async ({ page }) => {
     await freshPage(page);
     await selectLanguage(page, "Python");
-    await page.locator(INPUT).fill("Ana\n12");
+    await fillProgramInput(page, "Ana\n12");
     const r = await run(page, 'name = input("Name? ")\nage = int(input("Age? "))\nprint("Hello,", name, "next year", age + 1)');
     expect(r.state).toBe("succeeded");
     expect(r.output).toBe("Name? Age? Hello, Ana next year 13\n");
     expect(r.given).toBe("Program input: 2 lines (6 bytes), with no line break at the end, given before the run. The output shows only what the program printed, not the input.");
     // A conversion error is the program's own, not repaired.
-    await page.locator(INPUT).fill("Ana\ntwelve\n");
+    await fillProgramInput(page, "Ana\ntwelve\n");
     const bad = await run(page);
     expect(bad.state).toBe("runtime");
     expect(bad.status).toBe("ValueError on line 2: invalid literal for int() with base 10: 'twelve'");
@@ -113,17 +124,17 @@ test.describe("Program input", () => {
     await run(page, "print(1)");
     await expect(page.locator("#runLifecycle")).toHaveText("A fresh Python is ready for the next run.", { timeout: 60000 });
     await page.locator("#codeInput").fill("import time\nt = time.time()\nwhile time.time() - t < 1.2:\n    pass\nprint(input())");
-    await page.locator(INPUT).fill("first");
+    await fillProgramInput(page, "first");
     await page.locator("#runBtn").click();
     await expect(page.locator("#runStatus")).toHaveAttribute("data-state", "running", { timeout: 30000 });
-    await page.locator(INPUT).fill("second");
+    await fillProgramInput(page, "second");
     await expect(page.locator(FINAL)).toHaveAttribute("data-state", "succeeded", { timeout: 30000 });
     await expect(page.locator("#runOutput")).toHaveText("first\n");
     await expect(page.locator(".run-stale")).toHaveText("The program input has changed since this run. Run again to see the output for the current input.");
     // Changing it back to what the run used isn't a change.
-    await page.locator(INPUT).fill("first");
+    await fillProgramInput(page, "first");
     await expect(page.locator(".run-stale")).toBeHidden();
-    await page.locator(INPUT).fill("second");
+    await fillProgramInput(page, "second");
     await page.locator("#codeInput").press("End");
     await page.keyboard.type(" ");
     await expect(page.locator(".run-stale")).toHaveText("The code and the program input have changed since this run. Run again to see the output for them.");
@@ -137,7 +148,7 @@ test.describe("Program input", () => {
     await selectLanguage(page, "Python");
     const box = page.locator(INPUT);
     await page.locator("#codeInput").fill('print("mine")');
-    await box.fill("kept");
+    await fillProgramInput(page, "kept");
     // Cancelled replacement (an example over existing code): kept.
     await page.locator("#examplesBtn").click();
     page.once("dialog", (d) => d.dismiss());
@@ -146,7 +157,7 @@ test.describe("Program input", () => {
     await expect(box).toHaveValue("kept");
     // Cancelled Clear: kept.
     page.once("dialog", (d) => d.dismiss());
-    await page.locator("#clearBtn").click();
+    await fileAction(page, "clearBtn");
     await expect(box).toHaveValue("kept");
     // Accepted replacement: cleared. The example's first line says what to type.
     await page.locator("#examplesBtn").click();
@@ -154,19 +165,19 @@ test.describe("Program input", () => {
     await page.getByRole("menuitem", { name: /Input: read a name and an age/ }).click();
     await expect(page.locator("#codeInput")).toHaveValue(/^# Type a name and an age into Program input/);
     await expect(box).toHaveValue("");
-    await box.fill("Ana\n12\n");
+    await fillProgramInput(page, "Ana\n12\n");
     const r = await run(page);
     expect(r.output).toBe("Name? Age? Hello, Ana\nNext year you will be 13\n");
     // Confirmed Clear: cleared.
     page.once("dialog", (d) => d.accept());
-    await page.locator("#clearBtn").click();
+    await fileAction(page, "clearBtn");
     await expect(box).toHaveValue("");
     // Language change: cleared.
-    await box.fill("for python");
+    await fillProgramInput(page, "for python");
     await selectLanguage(page, "C#");
     await expect(box).toHaveValue("");
     // Clear input: cleared, and the box keeps focus.
-    await box.fill("x");
+    await fillProgramInput(page, "x");
     await page.getByRole("button", { name: "Clear input" }).click();
     await expect(box).toHaveValue("");
     await expect(box).toBeFocused();
@@ -178,12 +189,12 @@ test.describe("Program input", () => {
     const box = page.locator(INPUT);
     const status = page.locator("#programInputStatus");
     await page.locator("#codeInput").fill("import sys\ndata = sys.stdin.read()\nprint(len(data), len(data.encode()))");
-    await box.fill("a".repeat(65536));
+    await fillProgramInput(page, "a".repeat(65536));
     await expect(status).toBeHidden();
     expect((await run(page)).output).toBe("65536 65536\n");
-    await box.fill("é".repeat(32768));
+    await fillProgramInput(page, "é".repeat(32768));
     expect((await run(page)).output).toBe("32768 65536\n");
-    await box.fill("é".repeat(32768) + "a");
+    await fillProgramInput(page, "é".repeat(32768) + "a");
     await expect(status).toHaveText("This input is 65,537 bytes. Run accepts at most 65,536 bytes (64 KiB) of input, so the program won't run with it. Nothing has been cut off: remove some text to run.");
     await expect(box).toHaveAttribute("aria-invalid", "true");
     const refused = await run(page);
@@ -198,9 +209,9 @@ test.describe("Program input", () => {
     // C#: 16,384 emoji are 65,536 bytes and 32,768 UTF-16 characters.
     await selectLanguage(page, "C#");
     await page.locator("#codeInput").fill("using System;\n\nstring all = Console.In.ReadToEnd();\nConsole.WriteLine(all.Length + \" \" + System.Text.Encoding.UTF8.GetByteCount(all));");
-    await box.fill("😀".repeat(16384));
+    await fillProgramInput(page, "😀".repeat(16384));
     expect((await run(page)).output).toBe("32768 65536\n");
-    await box.fill("😀".repeat(16384) + "!");
+    await fillProgramInput(page, "😀".repeat(16384) + "!");
     expect((await run(page)).state).toBe("not-run");
   });
 
@@ -256,7 +267,7 @@ test.describe("Program input", () => {
     await freshPage(page);
     await selectLanguage(page, "Python");
     await page.locator("#codeInput").fill("print(input())");
-    await page.locator(INPUT).fill(secret);
+    await fillProgramInput(page, secret);
     expect((await run(page)).output).toBe(`${secret}\n`);
     // Saved work, then draft and preferences.
     await page.evaluate(() => new Promise((r) => setTimeout(r, 600)));
@@ -264,7 +275,7 @@ test.describe("Program input", () => {
     expect(stored).not.toContain(secret);
     expect(stored).toContain("print(input())");
     expect(page.url()).not.toContain(secret);
-    const [download] = await Promise.all([page.waitForEvent("download"), page.locator("#downloadBtn").click()]);
+    const [download] = await Promise.all([page.waitForEvent("download"), fileAction(page, "downloadBtn")]);
     const file = await download.createReadStream();
     let text = "";
     for await (const chunk of file) text += chunk;
@@ -279,7 +290,7 @@ test.describe("Program input", () => {
   test("Stop, the time limit and later runs: each run reads its input from the start", async ({ page }) => {
     await freshPage(page);
     await selectLanguage(page, "Python");
-    await page.locator(INPUT).fill("line\n");
+    await fillProgramInput(page, "line\n");
     // Reading after end of input forever is an ordinary endless loop.
     const looping = await run(page, "import sys\nwhile True:\n    sys.stdin.readline()");
     expect(looping.state).toBe("timeout");
@@ -292,7 +303,7 @@ test.describe("Program input", () => {
     await expect(page.locator(FINAL)).toHaveAttribute("data-state", "cancelled");
     expect((await run(page, "print(input(), input())")).state).toBe("runtime");
     await selectLanguage(page, "C#");
-    await page.locator(INPUT).fill("one\ntwo\n");
+    await fillProgramInput(page, "one\ntwo\n");
     const csLoop = await run(page, "using System;\n\nwhile (true) Console.ReadLine();");
     expect(csLoop.state).toBe("timeout");
     const csNext = await run(page, 'using System;\n\nConsole.WriteLine(Console.ReadLine() + "+" + Console.ReadLine());\nwhile (true) { }');
@@ -311,18 +322,18 @@ test.describe("Program input", () => {
     for (const theme of ["light", "dark"]) {
       await page.evaluate((t) => window.__iseecode.preferences.set({ theme: t }), theme);
       await selectLanguage(page, "Python");
-      await page.locator(INPUT).fill("Ana");
+      await fillProgramInput(page, "Ana");
       const py = await run(page, 'name = input("Name? ")\nage = input("Age? ")');
       expect(py.state).toBe("runtime");
       expect(py.hints.join(" ")).toContain("more input");
       expect(await axe(), `${theme} Python EOFError`).toEqual([]);
-      await page.locator(INPUT).fill("Ana\n12");
+      await fillProgramInput(page, "Ana\n12");
       expect(await axe(), `${theme} Python stale input`).toEqual([]);
       await selectLanguage(page, "C#");
       const cs = await run(page, 'using System;\nConsole.WriteLine(missing);');
       expect(cs.state).toBe("compile-error");
       expect(await axe(), `${theme} C# compile error`).toEqual([]);
-      await page.locator(INPUT).fill("Ana\n");
+      await fillProgramInput(page, "Ana\n");
       const ok = await run(page, 'using System;\nConsole.WriteLine("Hi " + Console.ReadLine());');
       expect(ok.output).toBe("Hi Ana\n");
       expect(await axe(), `${theme} C# output with input`).toEqual([]);

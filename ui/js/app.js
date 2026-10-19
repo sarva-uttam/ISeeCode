@@ -14,12 +14,13 @@ import { createLatestWins } from "./core/scheduler.js";
 import { createStorage } from "./core/storage.js";
 import { createPreferences } from "./core/preferences.js";
 import { downloadSource } from "./core/download.js";
-import { getExamples } from "./content/examples.js";
+import { getExamples, starterExample } from "./content/examples.js";
 import { createEditorView } from "./views/editorView.js";
 import { createLearningPanel } from "./views/learningPanel.js";
 import { createNavigation } from "./views/navigation.js";
 import { createLessonsView } from "./views/lessonsView.js";
-import { createProfileView } from "./views/profileView.js";
+import { createProfileView, failure as storageFailure } from "./views/profileView.js";
+import { createMenuButton } from "./views/menu.js";
 import { createSettingsView } from "./views/settingsView.js";
 import { renderCoverage } from "./views/helpView.js";
 import { clear, h, keepCodeBlocksReachable, keepScrollableReachable } from "./views/render.js";
@@ -102,6 +103,7 @@ function initApp() {
       editor.moveCaretTo(item.start);
     },
     onLinkTokens: (tokens) => editor.setLinked(tokens),
+    onLoadStarter: () => loadStarter(),
   });
 
   const nav = createNavigation({
@@ -142,7 +144,11 @@ function initApp() {
   const profile = createProfileView({
     root: document.querySelector('[data-view="profile"]'),
     storage,
-    getCurrent: () => ({ ...store.getState(), catalogueVersion: analysis.catalogueVersion }),
+    onNew: () => newSnippet(),
+    onGoToEditor: () => {
+      nav.show("workspace");
+      requestAnimationFrame(() => document.getElementById("saveBtn").focus());
+    },
     onOpen: (item) => {
       if (!confirmReplace(item.source)) return;
       if (item.languageId) {
@@ -358,6 +364,7 @@ function initApp() {
 
     clearTimeout(draftTimer);
     draftTimer = setTimeout(saveDraftNow, change.origin === "typing" ? 400 : 0);
+    updateEmptyPrompt();
   });
 
   // --- Draft ------------------------------------------------------------------------
@@ -416,6 +423,12 @@ function initApp() {
     document.body.dataset.language = languageId;
     showProgramInput(takesInput(languageId));
     document.getElementById("currentLanguage").textContent = label;
+    document.getElementById("emptyPromptLanguage").textContent = label;
+    // Languages that can't run yet get no Output drawer and no Run button.
+    const runnable = runAvailability(languageId).available;
+    document.getElementById("outputDrawer").hidden = !runnable;
+    workspace.classList.toggle("is-runnable", runnable);
+    updateDrawerHead();
     storage.savePrefs({ languageId });
     if (nav.current === "lessons") lessons.refresh();
     renderOutputIdle();
@@ -433,6 +446,29 @@ function initApp() {
 
   const EDITOR_KEYS = ["fontSize", "lineHeight", "wrap", "lineNumbers", "currentLine"];
 
+  // --- Empty editor (FRONTEND-FINAL-A) ---------------------------------------------
+  // A prompt inside the empty editor, never part of the code; both it and the
+  // empty Meaning panel load the starter example through the usual example
+  // path (with its replacement confirmation).
+
+  const emptyPrompt = document.getElementById("emptyPrompt");
+  function updateEmptyPrompt() {
+    emptyPrompt.hidden = store.getState().source.length > 0;
+  }
+
+  function loadExample(code) {
+    if (!confirmReplace(code)) return false;
+    store.load({ source: code, origin: "example", caret: { start: code.length, end: code.length } });
+    editor.textarea.focus();
+    return true;
+  }
+
+  function loadStarter() {
+    const example = starterExample(store.getState().languageId);
+    if (loadExample(example.code)) announce(`Loaded the example “${example.title}”.${example.runnable ? " Press Run to run it, or Explain to study it." : " Press Explain to study it; running C++ isn't available yet."}`);
+  }
+  document.getElementById("emptyExampleBtn").addEventListener("click", loadStarter);
+
   function applySettings(changed = null) {
     const s = preferences.get();
     const { theme, motion } = preferences.resolved();
@@ -442,13 +478,9 @@ function initApp() {
     const display = Object.fromEntries(keys.filter((k) => EDITOR_KEYS.includes(k)).map((k) => [k, s[k]]));
     if (Object.keys(display).length) editor.setDisplay(display);
     editor.setIndent(s.indent);
-    document.getElementById("fontSizeLabel").textContent = `${s.fontSize} px`;
   }
 
   preferences.subscribe((_, changed) => applySettings(changed));
-
-  document.getElementById("fontUpBtn").addEventListener("click", () => preferences.set({ fontSize: preferences.get().fontSize + 1 }));
-  document.getElementById("fontDownBtn").addEventListener("click", () => preferences.set({ fontSize: preferences.get().fontSize - 1 }));
 
   document.getElementById("explainBtn").addEventListener("click", explain);
 
@@ -459,6 +491,42 @@ function initApp() {
   // are only downloaded when a program in that language is first run.
 
   const runBtn = document.getElementById("runBtn");
+  const runLabel = document.getElementById("runLabel");
+  const explainBtn = document.getElementById("explainBtn");
+
+  // --- Output drawer (FRONTEND-FINAL-A) ---------------------------------------------
+  // Collapsed on a fresh visit; Run opens it. Collapsing never stops a run
+  // or discards its result, and streamed output doesn't reopen it.
+  const drawer = document.getElementById("outputDrawer");
+  const drawerBody = document.getElementById("outputBody");
+  const drawerToggle = document.getElementById("outputToggle");
+  const drawerSummary = document.getElementById("outputSummary");
+  const inputIndicator = document.getElementById("inputIndicator");
+  const inputToggle = document.getElementById("programInputToggle");
+  let drawerOpen = false;
+
+  function setDrawer(open) {
+    drawerOpen = open;
+    drawer.dataset.open = String(open);
+    drawerBody.hidden = !open;
+    drawerToggle.setAttribute("aria-expanded", String(open));
+    drawerToggle.setAttribute("aria-label", open ? "Output, collapse" : "Output, expand");
+    workspace.classList.toggle("has-output-open", open);
+    updateDrawerHead();
+  }
+
+  function updateDrawerHead() {
+    const input = takesInput(store.getState().languageId);
+    inputToggle.hidden = drawerOpen || !input;
+    inputIndicator.hidden = drawerOpen || !input || !inputBox.value;
+    drawerSummary.hidden = drawerOpen || !drawerSummary.textContent;
+  }
+
+  drawerToggle.addEventListener("click", () => setDrawer(!drawerOpen));
+  inputToggle.addEventListener("click", () => {
+    setDrawer(true);
+    inputBox.focus();
+  });
 
   // --- Program input (Stage 8C) ---------------------------------------------------
   // Standard input for Python and C#, typed before Run. It is held only in
@@ -502,6 +570,7 @@ function initApp() {
     if (!inputBox.value) return;
     inputBox.value = "";
     renderInputStatus();
+    updateDrawerHead();
   }
 
   // What has changed since the run on screen: its code, its input or both.
@@ -511,6 +580,7 @@ function initApp() {
   }
 
   inputBox.addEventListener("input", () => {
+    updateDrawerHead();
     renderInputStatus();
     if (shownRun) output.markStale(staleness());
   });
@@ -519,7 +589,15 @@ function initApp() {
     if (shownRun) output.markStale(staleness());
     inputBox.focus();
   });
-  const output = createOutputView({ root: outputContent });
+  const output = createOutputView({
+    root: outputContent,
+    onSummary: (text, { problem, stale }) => {
+      drawerSummary.textContent = text ? `${text}${stale ? " (out of date)" : ""}` : "";
+      drawerSummary.title = drawerSummary.textContent;
+      drawerSummary.classList.toggle("is-problem", problem);
+      updateDrawerHead();
+    },
+  });
   const jsRunner = createJavaScriptRunner();
   const pythonRunner = createPythonRunner();
   const csharpRunner = createCSharpRunner();
@@ -543,13 +621,19 @@ function initApp() {
     if (shownRun && shownRun.runtimeId === "pyodide" && shownRun.finished && !pythonRunner.busy) output.lifecycle(state);
   });
 
+  // JavaScript, Python and C#: Run is the primary action and Explain the
+  // secondary one. C++: no Run button; Explain is primary and a short note
+  // says execution isn't available (FRONTEND-FINAL-A).
   function updateRunButton() {
     const running = anyBusy();
     const available = runAvailability(store.getState().languageId).available;
-    runBtn.textContent = running ? "Stop" : "Run";
+    runLabel.textContent = running ? "Stop" : "Run";
     runBtn.classList.toggle("is-running", running);
-    runBtn.setAttribute("aria-disabled", String(!available && !running));
+    runBtn.hidden = !available && !running;
     runBtn.setAttribute("aria-describedby", shownRun ? "runStatus" : "runNote");
+    document.getElementById("runUnavailable").hidden = available || running;
+    explainBtn.classList.toggle("primary-btn", !available && !running);
+    explainBtn.classList.toggle("secondary-btn", available || running);
   }
 
   // New code was loaded or the language changed: any run in progress belongs
@@ -603,6 +687,7 @@ function initApp() {
       cancelRuns();
       return;
     }
+    setDrawer(true);
     const run = runAvailability(store.getState().languageId);
     if (!run.available) {
       shownRun = null;
@@ -624,8 +709,8 @@ function initApp() {
     runProgram();
   });
 
-  document.getElementById("clearBtn").addEventListener("click", () => {
-    if (store.getState().source.trim() && !window.confirm("Clear the editor? (Saved work in Profile is not affected.)")) return;
+  // Empties the editor (Clear code, New snippet), once the learner agreed.
+  function emptyEditor() {
     clearTimeout(draftTimer);
     draftTimer = null;
     clearTimeout(suggestTimer);
@@ -636,9 +721,28 @@ function initApp() {
     if (detailed) setDetailed(false);
     renderOutputIdle();
     editor.textarea.focus();
+  }
+
+  document.getElementById("clearBtn").addEventListener("click", () => {
+    fileMenu.close();
+    if (store.getState().source.trim() && !window.confirm("Clear the editor? (Saved work in Profile is not affected.)")) return;
+    emptyEditor();
   });
 
+  // Profile's New snippet: the same replacement confirmation as other code
+  // that replaces the editor's; cancelling changes nothing.
+  function newSnippet() {
+    if (!confirmReplace("")) return;
+    emptyEditor();
+    nav.show("workspace");
+    requestAnimationFrame(() => editor.textarea.focus());
+  }
+
+  // File menu: Upload, Download, Clear.
+  const fileMenu = createMenuButton({ button: document.getElementById("fileBtn"), menu: document.getElementById("fileMenu") });
+
   document.getElementById("downloadBtn").addEventListener("click", () => {
+    fileMenu.close({ focusButton: true });
     // Save a draft still waiting from earlier typing now, so that save can't
     // fire after this note and clear it as if work had continued.
     if (draftTimer) saveDraftNow();
@@ -654,52 +758,99 @@ function initApp() {
   // Examples menu
   const examplesBtn = document.getElementById("examplesBtn");
   const examplesMenu = document.getElementById("examplesMenu");
-  function closeExamples() {
-    examplesMenu.hidden = true;
-    examplesBtn.setAttribute("aria-expanded", "false");
-  }
-  examplesBtn.addEventListener("click", () => {
-    if (!examplesMenu.hidden) return closeExamples();
-    clear(examplesMenu);
-    for (const example of getExamples(store.getState().languageId)) {
-      examplesMenu.append(
-        h(
-          "button",
-          {
-            type: "button",
-            role: "menuitem",
-            class: "menu-item",
-            onclick: () => {
-              closeExamples();
-              if (!confirmReplace(example.code)) return;
-              store.load({ source: example.code, origin: "example", caret: { start: example.code.length, end: example.code.length } });
-              editor.textarea.focus();
+  const examples = createMenuButton({
+    button: examplesBtn,
+    menu: examplesMenu,
+    onOpen: () => {
+      clear(examplesMenu);
+      for (const example of getExamples(store.getState().languageId)) {
+        examplesMenu.append(
+          h(
+            "button",
+            {
+              type: "button",
+              role: "menuitem",
+              class: "menu-item",
+              onclick: () => {
+                examples.close();
+                loadExample(example.code);
+              },
             },
-          },
-          h("span", { class: "menu-item-title", text: example.title }),
-          h("span", { class: "menu-item-status", text: example.status })
-        )
-      );
+            h("span", { class: "menu-item-title", text: example.title }),
+            h("span", { class: "menu-item-status", text: example.status })
+          )
+        );
+      }
+    },
+  });
+
+  // --- Save (FRONTEND-FINAL-A) --------------------------------------------------
+  // Names a copy of the editor's code and keeps it in saved work. Nothing in
+  // the editor changes; Program input is never saved. Success is reported
+  // only when storage accepted it.
+  const saveBtn = document.getElementById("saveBtn");
+  const saveDialog = document.getElementById("saveDialog");
+  const saveForm = document.getElementById("saveDialogForm");
+  const saveName = document.getElementById("saveName");
+  const saveMessage = document.getElementById("saveNameMessage");
+
+  function setSaveMessage(text, { invalid = false, problem = false } = {}) {
+    saveMessage.textContent = text;
+    saveMessage.classList.toggle("is-problem", invalid || problem);
+    saveName.setAttribute("aria-invalid", String(invalid));
+  }
+
+  saveBtn.addEventListener("click", () => {
+    if (draftTimer) saveDraftNow();
+    const { source, languageId } = store.getState();
+    if (!source.trim()) {
+      setEditorStatus("There is no code to save yet.");
+      announce("There is no code to save yet.");
+      return;
     }
-    examplesMenu.hidden = false;
-    examplesBtn.setAttribute("aria-expanded", "true");
-    examplesMenu.querySelector("button")?.focus();
+    saveName.value = `My ${getLanguage(languageId).label} code`;
+    setSaveMessage("");
+    saveDialog.showModal();
+    saveName.focus();
+    saveName.select();
   });
-  examplesMenu.addEventListener("keydown", (event) => {
-    const items = [...examplesMenu.querySelectorAll("button")];
-    const index = items.indexOf(document.activeElement);
-    if (event.key === "ArrowDown") { event.preventDefault(); items[(index + 1) % items.length].focus(); }
-    if (event.key === "ArrowUp") { event.preventDefault(); items[(index - 1 + items.length) % items.length].focus(); }
-    if (event.key === "Escape") { closeExamples(); examplesBtn.focus(); }
-    if (event.key === "Tab") closeExamples();
+
+  saveName.addEventListener("input", () => {
+    const name = saveName.value.trim();
+    const taken = name && storage.listSaved().some((item) => item.name === name);
+    setSaveMessage(taken ? `Saved work called “${name}” already exists. Saving keeps both.` : "");
   });
-  document.addEventListener("pointerdown", (event) => {
-    if (!examplesMenu.hidden && !examplesMenu.contains(event.target) && event.target !== examplesBtn) closeExamples();
+
+  saveForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const name = saveName.value.trim();
+    if (!name) {
+      setSaveMessage("Enter a name for this saved work.", { invalid: true });
+      saveName.focus();
+      return;
+    }
+    const { source, languageId } = store.getState();
+    const result = storage.saveWork({ name, source, languageId, catalogueVersion: analysis.catalogueVersion });
+    if (!result.ok) {
+      setSaveMessage(`Couldn't save: ${storageFailure(result)}. Your code is still in the editor.`, { problem: true });
+      announce(saveMessage.textContent);
+      return;
+    }
+    saveDialog.close("saved");
+    const message = `Saved “${result.item.name}” in this browser. It is listed in Profile.`;
+    setEditorStatus(message);
+    announce(message);
   });
+
+  document.getElementById("saveCancelBtn").addEventListener("click", () => saveDialog.close("cancel"));
+  saveDialog.addEventListener("close", () => saveBtn.focus());
 
   // Upload
   const fileInput = document.getElementById("fileInput");
-  document.getElementById("uploadBtn").addEventListener("click", () => fileInput.click());
+  document.getElementById("uploadBtn").addEventListener("click", () => {
+    fileMenu.close({ focusButton: true });
+    fileInput.click();
+  });
   fileInput.addEventListener("change", async () => {
     const file = fileInput.files && fileInput.files[0];
     fileInput.value = "";
@@ -739,12 +890,14 @@ function initApp() {
   // --- Start --------------------------------------------------------------------
 
   applySettings();
+  setDrawer(false);
   applyLanguageChrome(startLanguage);
   if (draft && draft.source) {
     store.load({ source: draft.source, languageId: startLanguage, origin: "draft", caret: draft.caret });
   } else {
     scheduleAnalysis(0);
   }
+  updateEmptyPrompt();
   nav.start();
   // Diagnostics for tests and measurements (runners: lifecycle and stats).
   window.__iseecode = { store, preferences, runners: { javascript: jsRunner, python: pythonRunner, csharp: csharpRunner }, get analysis() { return analysis; } };

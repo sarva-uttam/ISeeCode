@@ -1,12 +1,13 @@
-// Primary navigation: Languages · Lessons · Help · Profile, plus a Settings
-// utility button in the top bar and About · Privacy · Terms links in the
-// footer, all using the same view switching and URLs.
-// Languages is a menu (it selects; it is not a page). The other three show a
-// view in place of the workspace; the workspace stays in the DOM so the
-// editor keeps its text, caret and scroll.
+// Primary navigation: Lessons · Help · Profile, a "More" disclosure beside
+// Help (About · Privacy · Terms), and at the right the Languages menu and
+// Settings, all using the same view switching and URLs (FRONTEND-FINAL-A).
+// Languages is a menu (it selects; it is not a page). The others show a view
+// in place of the workspace; the workspace stays in the DOM so the editor
+// keeps its text, caret and scroll.
 
 import { LANGUAGES } from "../catalogues/index.js";
 import { clear, h } from "./render.js";
+import { createMenuButton } from "./menu.js";
 
 export function createNavigation({ onLanguage, onView, onLeave = () => {}, getLanguageId }) {
   const button = document.getElementById("languagesBtn");
@@ -28,7 +29,7 @@ export function createNavigation({ onLanguage, onView, onLeave = () => {}, getLa
           class: "language-option",
           dataset: { language: language.id },
           onclick: () => {
-            close();
+            languages.close();
             onLanguage(language.id);
             button.focus();
           },
@@ -41,41 +42,37 @@ export function createNavigation({ onLanguage, onView, onLeave = () => {}, getLa
     }
   }
 
-  function open() {
-    renderMenu();
-    menu.hidden = false;
-    button.setAttribute("aria-expanded", "true");
-    (menu.querySelector('[aria-checked="true"]') || menu.firstElementChild)?.focus();
-  }
+  const languages = createMenuButton({
+    button,
+    menu,
+    itemSelector: ".language-option",
+    onOpen: renderMenu,
+    initialItem: (items) => items.find((el) => el.getAttribute("aria-checked") === "true"),
+  });
 
-  function close() {
-    menu.hidden = true;
-    button.setAttribute("aria-expanded", "false");
+  // "More" beside Help: a disclosure with three links (not a menu).
+  const moreButton = document.getElementById("moreInfoBtn");
+  const morePanel = document.getElementById("moreInfo");
+  function setMore(open, { focusButton = false } = {}) {
+    morePanel.hidden = !open;
+    moreButton.setAttribute("aria-expanded", String(open));
+    if (focusButton) moreButton.focus();
   }
-
-  button.addEventListener("click", () => (menu.hidden ? open() : close()));
-  menu.addEventListener("keydown", (event) => {
-    const items = [...menu.querySelectorAll(".language-option")];
-    const index = items.indexOf(document.activeElement);
-    if (event.key === "ArrowDown") {
-      event.preventDefault();
-      items[(index + 1) % items.length].focus();
-    } else if (event.key === "ArrowUp") {
-      event.preventDefault();
-      items[(index - 1 + items.length) % items.length].focus();
-    } else if (event.key === "Home") {
-      event.preventDefault();
-      items[0].focus();
-    } else if (event.key === "End") {
-      event.preventDefault();
-      items[items.length - 1].focus();
-    } else if (event.key === "Escape" || event.key === "Tab") {
-      close();
-      if (event.key === "Escape") button.focus();
-    }
+  moreButton?.addEventListener("click", () => setMore(morePanel.hidden));
+  morePanel?.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") setMore(false, { focusButton: true });
+  });
+  moreButton?.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !morePanel.hidden) setMore(false);
+  });
+  morePanel?.addEventListener("click", (event) => {
+    if (event.target.closest("a")) setMore(false);
   });
   document.addEventListener("pointerdown", (event) => {
-    if (!menu.hidden && !menu.contains(event.target) && event.target !== button) close();
+    if (morePanel && !morePanel.hidden && !morePanel.contains(event.target) && !moreButton.contains(event.target)) setMore(false);
+  });
+  document.addEventListener("focusin", (event) => {
+    if (morePanel && !morePanel.hidden && !morePanel.contains(event.target) && event.target !== moreButton) setMore(false);
   });
 
   // Routing: every view except the workspace has a URL (#/help, #/privacy,
@@ -142,5 +139,5 @@ export function createNavigation({ onLanguage, onView, onLeave = () => {}, getLa
     else if (location.hash.startsWith("#/")) history.replaceState(null, "", urlFor("workspace"));
   }
 
-  return { show, close, start, get current() { return current; } };
+  return { show, close: () => languages.close(), start, get current() { return current; } };
 }

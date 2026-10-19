@@ -155,9 +155,83 @@ Coverage left as it was: index and attribute assignment (`nums[0] = 5`,
 `p.x = 3`), classes, `try`/`except`, lambdas, comprehensions and `:=` are
 named as not taught; an expression on its own (`x == 1`) is not covered.
 
-## 4. JavaScript
+## 4. JavaScript (`javascript-1.1.0`, 16 entries after this review)
 
-(pending)
+Corpus: verification sources plus 70 review snippets (declarations with
+one and several names, `const` rules, text and number `+`, `==` and
+`===`, truthiness, `&&`/`||`/`!`, `if`/`else if`/`else` chains and
+orphans, bodies with and without braces on the same and the next line,
+empty bodies, `while (true)`, `for (;;)`, `for … of`/`for … in`,
+`do … while`, `break` and `continue` inside and outside loops and across
+a function, bare blocks and block scope, the temporal dead zone,
+shadowing, `return` after a line break and outside a function, console
+calls with and without parentheses, `prompt`, `document`, `print`,
+compound operators, `++` on undeclared and `const` names, automatic
+semicolon insertion, method calls, classes, `switch`, `try`, unclosed
+strings and parentheses, lookalike C++ and Python lines). Each claimed
+error and value was reproduced with Node.js 24.20.0 (`node -e`).
+
+Already correct and left alone: the temporal dead zone (including a
+function body that runs later), `const` reassignment (TypeError),
+`return` followed by a line break, `return` outside a function, argument
+pairing with defaults, rest parameters and missing or extra arguments,
+hoisted functions and `for … in`.
+
+| # | Sev. | Finding | Fix |
+|---|---|---|---|
+| J1 | S1 | `let a = 1, b = 2;` said "Creates a variable called a, starting with the result of 1, b = 2" | Each name declared, labelled and explained: "Creates two variables in one statement: a starting at 1 and b starting at 2"; `const a = 1, b;` is "Check this" (Missing initializer) |
+| J2 | S1 | `if (x > 2)` with its body on the next line (valid JavaScript) was "Add { to start the block", then "Check this"; same for `while` and `for` | Recognised: "If it is, the statement on line 3 runs", with a note on braces |
+| J3 | S1 | `if (x > 2);` was explained as "(Its body is a single statement without braces.)" | "Check this": the `;` is an empty body, so the lines below run every time; same for `while (…);` and `for (…);` |
+| J4 | S1 | `else {` with no `if` before it was explained normally (SyntaxError: Unexpected token 'else') | "Check this" |
+| J5 | S1 | The `} while (i < 3)` that ends a `do … while` was explained as a `while` loop with a body | Named as the end of a do-while (checked after each run) and left "Not covered yet" |
+| J6 | S2 | `console.log(inner)` after `inner`'s block had ended had no note (ReferenceError: inner is not defined) | A detail naming the declaration line and where its block ends; also for assignments and `++` |
+| J7 | S2 | `const c = 1; c++;` said "Adds 1 to c" (TypeError: Assignment to constant variable) | "Check this" |
+| J8 | S2 | `prompt("Name?")` and `document.title = …` were explained with no note that ISeeCode's Run has neither (EXECUTION.md; `typeof prompt` is `undefined` there) | A detail: using them in Run is a ReferenceError; `print(…)` gets a pointer to `console.log` |
+| J9 | S2 | `break;` and `continue;` were "Not covered", including outside a loop (SyntaxError: Illegal break statement) | New entry: linked to its loop ("Leaves the for loop on line 1 …"); outside a loop or across a function boundary "Check this" |
+| J10 | S3 | `let x = "5" + 1;` didn't say `+` joins text | Detail: `"5" + 1` gives `"51"` |
+| J11 | S3 | `if` and `while` details never explained the condition | Details for the comparison, loose `==` versus `===`, `&&`/`\|\|`/`!`, or the falsy values |
+| J12 | S3 | `s **= 2`, a bare `{ … }` block and `console.log "Hi"` were "Not covered" | Recognised (`**=`, block with its scope rule); the missing parentheses are "Check this" (SyntaxError: Unexpected string) |
+| J13 | S4 | "Updates s using *= with 3" for every operator but `+=` and `-=`; `msg += "!"` "Adds "!" to msg" | Plain verbs: "Multiplies s by 3", "Raises s to the power 2", "Adds the text "!" to the end of msg" |
+| J14 | S4 | The undeclared-assignment detail read "for example let score = …;; assigning …" and only mentioned strict mode | One semicolon; names the ReferenceError and the sloppy-mode global |
+| J15 | S4 | "Three levels of description: 45 is a literal; …" on every literal declaration | The C++ wording ("45 is a literal, and here it is also the whole initializer expression; …") |
+| J16 | S4 | "starting at "Ana"", "starting at null" | "with the starting value "Ana""; "starting at" only for numbers |
+| J17 | S4 | "while true stays true"; `for (;;)` "while the condition is true"; `if (true)` "Checks whether true is true" | "the condition true never becomes false, so only something inside the loop … can end it"; "with no condition between the semicolons …"; "The condition is the value true, so the block below always runs" |
+| J18 | S4 | The console.log detail named only the developer tools and Node.js | Adds "In ISeeCode, Run shows it in the Output panel" |
+| J19 | S4 | "Still being written: This text value…" (capital mid-sentence); `if (x > 2 {` asked for a condition that was already written | Lower case; "Close the condition x > 2 with ) before {" |
+| J20 | S4 | Static text: while mistake "would run forever and freeze the page"; "(documented expectation)" in examples; "simply undefined"; "Write age = 46;; let age = 46; …"; `print` hint said only "not the console output function" | Run's 2-second limit and the browser case; "When the program runs, this logs …"; one semicolon; `print()` opens the print dialog |
+| C22 | S4 | (C++, found here) a loop body without braces got "only that one statement depends on the condition" | Loops now say "only that one statement is repeated" (C++ and JavaScript) |
+
+Before and after:
+
+| Code | Before | After |
+|---|---|---|
+| `let a = 1, b = 2;` | "Creates a variable called a, starting with the result of 1, b = 2." | "Creates two variables in one statement: a starting at 1 and b starting at 2." |
+| `if (x > 2);` | "Checks whether x > 2 is true. If it is, the block below runs. (Its body is a single statement without braces.)" | "The ; straight after the condition ends this if with an empty statement, so nothing depends on x > 2: the lines below run every time. Remove the ; to make the block below its body." |
+| `} while (i < 3)` after `do {` | "Repeats the block below while i < 3 stays true. (Its body is a single statement without braces.)" | "This ends a do … while loop, which ISeeCode's JavaScript lessons don't cover yet. The block above runs once, then again each time i < 3 is true." |
+| `console.log(inner);` after the block | "Prints the value of inner to the console." (no note) | same, plus "inner was declared with let on line 2, inside a block that ends on line 3, so it doesn't exist here: using it is an error (ReferenceError). …" |
+| `continue;` | "ISeeCode's JavaScript lessons don't cover this form yet …" | "Skips the rest of this repetition of the for loop on line 2 and goes on to the next one." + "In a counting for loop, the update (such as i++) still runs before the condition is checked again." |
+
+References: MDN JavaScript Reference — `let`, `const`, `var`, `if...else`,
+`while`, `do...while`, `for`, `for...of`, `for...in`, `break`,
+`continue`, block statement, empty statement, addition (`+`, string
+concatenation), equality (`==`) and strict equality (`===`), logical AND,
+OR and NOT, exponentiation assignment (`**=`), the glossary entries
+"Falsy" and "Truthy", the errors "x is not defined" (ReferenceError),
+"invalid assignment to const" (TypeError) and "missing = in const
+declaration"; `Window.print()`. ECMAScript 2025, "BreakStatement" and
+"ContinueStatement" early errors (no enclosing iteration, or for `break`
+`switch`, statement within the same function). ISeeCode
+`docs/product/EXECUTION.md` (Run has no `prompt`, `document` or
+`window`; 2-second execution deadline).
+
+Regressions: `Tests/unit/javascript-catalogue.test.mjs`, "review
+JavaScript" tests (6). `docs/product/JAVASCRIPT-COVERAGE.md` updated to
+match.
+
+Coverage left as it was: classes, `switch`, `try`/`catch`, the `do {`
+header itself, labels, expression statements on their own (`x === 5;`),
+method chains (brief), destructuring (brief), and `async`/`await`
+behaviour.
 
 ## 5. C#
 

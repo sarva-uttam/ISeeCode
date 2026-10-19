@@ -194,3 +194,102 @@ test("Python and C# are not routed through JavaScript rules", () => {
   assert.equal(cs.results[3].state, "malformed", "a missing argument is a C# compile error");
   assert.doesNotMatch(plain(cs.results[3].quick), /undefined/);
 });
+
+// Catalogue engineering and editorial review (docs/product/CATALOGUE-REVIEW.md,
+// section 4). Each claim was checked with Node.js 24.
+
+test("review JavaScript: several names in one declaration are each declared", () => {
+  const a = js("let a = 1, b = 2;\nconsole.log(b);");
+  assert.equal(plain(a.results[0].quick), "Creates two variables in one statement: a starting at 1 and b starting at 2.");
+  assert.doesNotMatch(plain(a.results[0].quick), /result of 1, b/);
+  assert.deepEqual(labels(a, a.results[0]).filter(([, l]) => l === "Identifier").map(([t]) => t), ["a", "b"]);
+  assert.match(termOf(a.results[1], "b"), /declared with let on line 1/);
+  assert.match(plain(js("let a, b;").results[0].quick), /a with no starting value yet \(undefined\) and b/);
+  // const needs every value (SyntaxError: Missing initializer in const declaration).
+  assert.equal(js("const a = 1, b;").results[0].state, "malformed");
+  // Commas inside a call or an arrow function's parameters are not declarators.
+  assert.match(plain(js("let x = Math.max(1, 2);").results[0].quick), /^Creates a variable called x, starting with the result of Math\.max\(1, 2\)\.$/);
+  assert.match(plain(js("let f = (a, b) => a + b;").results[0].quick), /holds an arrow function/);
+});
+
+test("review JavaScript: braceless and empty bodies, orphan else and the end of a do … while", () => {
+  const next = js("let x = 3\nif (x > 2)\n  console.log(x)");
+  assert.equal(next.results[1].state, "recognized");
+  assert.equal(plain(next.results[1].quick), "Checks whether x > 2 is true. If it is, the statement on line 3 runs.");
+  const same = js("let a = 1\nif (a) {\n} else console.log(1)");
+  assert.equal(plain(same.results[3].quick), "Runs the statement after it when the condition of the if before it was false.");
+  // if (x > 2); has an empty body; the block below always runs.
+  const empty = js("let x = 3\nif (x > 2);\n{\n  console.log(x);\n}");
+  assert.equal(empty.results[1].state, "malformed");
+  assert.doesNotMatch(plain(empty.results[1].quick), /single statement/);
+  assert.equal(empty.results[2].entryId, "javascript.block");
+  assert.equal(js("let x = 1\nwhile (x);").results[1].state, "malformed");
+  assert.equal(js("for (let i = 0; i < 3; i++);").results[0].state, "malformed");
+  const loop = js("for (const n of [1, 2])\n  console.log(n)");
+  assert.equal(plain(loop.results[0].quick), "Repeats the statement on line 2 once for each value in [1, 2], storing it in n.");
+  assert.ok(loop.results[0].details.some((d) => /only that one statement is repeated/.test(plain(d))));
+  // else with no if: SyntaxError: Unexpected token 'else'.
+  assert.equal(js("else {\n}").results[0].state, "malformed");
+  const doWhile = js("let i = 0\ndo {\n  i++\n} while (i < 3)");
+  assert.equal(doWhile.results[4].state, "unsupported");
+  assert.match(plain(doWhile.results[4].quick), /ends a do … while loop/);
+  assert.match(plain(js("if (x > 2 {\n}").results[0].quick), /^Close the condition x > 2 with \) before \{\.$/);
+});
+
+test("review JavaScript: condition details name the operator and the truthiness rule", () => {
+  const detailsOf = (src, n) => js(src).results[n].details.map(plain).join(" | ");
+  assert.match(detailsOf("let a = 20\nif (a == \"20\") {\n}", 1), /compares loosely: .*"5" == 5 is true\. === compares without converting/);
+  assert.match(detailsOf("let a = 20\nif (a === 20) {\n}", 1), /=== compares two values/);
+  assert.match(detailsOf("let a = 1, b = 2\nif (a > 1 && b > 1) {\n}", 1), /&& needs both sides to count as true/);
+  assert.match(detailsOf("let name = \"\"\nif (name) {\n}", 1), /"" \(empty text\).*count as false/);
+  assert.match(detailsOf("let done = false\nif (!done) {\n}", 1), /! reverses the result/);
+  assert.equal(plain(js("if (true) {\n}").results[0].quick), "The condition is the value true, so the block below always runs.");
+  assert.match(plain(js("while (true) {\n}").results[0].quick), /never becomes false, so only something inside the loop/);
+  assert.match(plain(js("for (;;) {\n}").results[0].quick), /with no condition between the semicolons/);
+});
+
+test("review JavaScript: break and continue belong to a loop in the same function", () => {
+  const nested = js("for (let i = 0; i < 4; i++) {\n  if (i === 1) {\n    continue;\n  }\n  break;\n}");
+  assert.equal(plain(nested.results[2].quick), "Skips the rest of this repetition of the for loop on line 1 and goes on to the next one.");
+  assert.match(plain(nested.results[2].details[0]), /the update \(such as i\+\+\) still runs/);
+  assert.equal(plain(nested.results[4].quick), "Leaves the for loop on line 1 straight away; the program continues after its closing }.");
+  // SyntaxError: Illegal break statement (a function body is its own boundary).
+  assert.equal(js("break;").results[0].state, "malformed");
+  const crossed = js("while (true) {\n  function g() {\n    continue;\n  }\n}");
+  assert.equal(crossed.results[2].state, "malformed");
+  assert.match(plain(crossed.results[2].details[0]), /A loop outside the function doesn't count/);
+});
+
+test("review JavaScript: text joining, compound operators and missing names", () => {
+  const join = js("let x = \"5\" + 1;").results[0];
+  assert.ok(join.details.some((d) => /joins the two into one piece of text.*"5" \+ 1 gives "51"/.test(plain(d))));
+  assert.ok(!js("let x = 5 + 1;").results[0].details.some((d) => /joins/.test(plain(d))));
+  const ops = js("let s = 10;\ns *= 3;\ns /= 2;\ns %= 4;\ns **= 2;\ns += \"!\";");
+  assert.deepEqual(ops.results.slice(1).map((r) => plain(r.quick)), [
+    "Multiplies s by 3.", "Divides s by 2.", "Replaces s with the remainder after dividing it by 4.", "Raises s to the power 2.", "Adds the text \"!\" to the end of s.",
+  ]);
+  // The undeclared-assignment detail: no doubled semicolon, and sloppy mode is named.
+  const undeclared = js("score = 5;").results[0].details.map(plain).join(" ");
+  assert.doesNotMatch(undeclared, /;;/);
+  assert.match(undeclared, /ReferenceError\) in strict mode; outside strict mode it quietly creates a global variable/);
+  // ReferenceError: inner is not defined.
+  const ended = js("if (true) {\n  let inner = 1;\n}\nconsole.log(inner);").results[3];
+  assert.ok(ended.details.some((d) => /inner was declared with let on line 2, inside a block that ends on line 3/.test(plain(d))));
+  assert.ok(js("count++;").results[0].details.some((d) => /can't see a declaration of count/.test(plain(d))));
+  // TypeError: Assignment to constant variable.
+  assert.equal(js("const c = 1;\nc++;").results[1].state, "malformed");
+});
+
+test("review JavaScript: Run's missing browser features and output wording", () => {
+  const p = js("let name = prompt(\"Name?\");").results[0];
+  assert.ok(p.details.some((d) => /Run in ISeeCode doesn't provide prompt/.test(plain(d))));
+  assert.ok(js("document.title = \"Hi\";").results[0].details.some((d) => /Run in ISeeCode has no page/.test(plain(d))));
+  assert.ok(js("print(\"Hi\");").results[0].details.some((d) => /use console\.log/.test(plain(d))));
+  const log = js("console.log(\"Hi\");").results[0];
+  assert.ok(log.details.some((d) => /Run shows it in the Output panel/.test(plain(d))));
+  assert.equal(js("console.log \"Hi\";").results[0].state, "malformed");
+  assert.equal(plain(js("let s = \"abc").results[0].quick), "Still being written: this text value is missing its closing quote.");
+  // Literal starting values: numbers "start at", other literals are "the starting value".
+  assert.equal(plain(js("let name = \"Ana\";").results[0].quick), "Creates a variable called name, with the starting value \"Ana\".");
+  assert.ok(!js("let age = 45;").results[0].details.some((d) => /Three levels/.test(plain(d))));
+});

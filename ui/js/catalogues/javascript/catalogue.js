@@ -39,7 +39,8 @@ const OPERATORS = {
   "-=": ["Subtract and assign", "Subtracts the right value from the variable"],
   "*=": ["Multiply and assign", "Multiplies the variable by the right value"],
   "/=": ["Divide and assign", "Divides the variable by the right value"],
-  "%=": ["Remainder and assign", "Stores the remainder"],
+  "%=": ["Remainder and assign", "Replaces the variable with the remainder after dividing it by the right value"],
+  "**=": ["Power and assign", "Raises the variable to the power of the right value"],
   "++": ["Increment", "Adds 1 to the variable"],
   "--": ["Decrement", "Subtracts 1 from the variable"],
   ".": ["Property access", "Dot: reaches a property or method of an object, as in console.log"],
@@ -54,7 +55,9 @@ const GLOBALS = {
   Math: "Math: the built-in object with maths functions",
   undefined: "undefined: the value of something that has not been given a value",
   prompt: "prompt: a browser function that shows a dialog asking the user to type text. Explain doesn't run code, and Run doesn't provide prompt, so no dialog appears here",
-  alert: "alert: a browser function that shows a message box",
+  alert: "alert: a browser function that shows a message box. Run in ISeeCode doesn't provide alert",
+  document: "document: in a browser, the web page being shown. Run in ISeeCode has no page, so document isn't available there",
+  window: "window: in a browser, the browser window and its page. Run in ISeeCode has no page, so window isn't available there",
   parseInt: "parseInt: converts text to a whole number",
   Number: "Number: converts a value to a number",
   String: "String: converts a value to text",
@@ -237,6 +240,156 @@ function unclosed(item) {
   return item.problems.find((p) => p.kind === "unclosed" || p.kind === "unterminatedString");
 }
 
+function stillBeingWritten(problem) {
+  const message = problem.message;
+  return say`Still being written: ${message.charAt(0).toLowerCase()}${message.slice(1)}`;
+}
+
+// The nearest item before (step -1) or after (step 1), skipping comments.
+function neighbour(item, ctx, step) {
+  for (let i = item.id + step; i >= 0 && i < ctx.items.length; i += step) {
+    if (ctx.items[i].kind !== "comment") return ctx.items[i];
+  }
+  return null;
+}
+
+function startsWith(item, ctx, words) {
+  const sig = ctx.sig(item);
+  return words.every((word, i) => sig[i]?.text === word);
+}
+
+// A header written without braces. JavaScript ends a complete statement at a
+// line break, so the body is the statement after the ) on the same line, or
+// the next statement when the line ends at ).
+// Returns { kind: "same-line" | "next-line" | "empty", body } or null.
+function bracelessBody(item, ctx, rest) {
+  if (rest.length === 1 && rest[0].text === ";") return { kind: "empty" };
+  if (rest.length) return { kind: "same-line" };
+  if (item.implicitEnd) {
+    const body = neighbour(item, ctx, 1);
+    if (body && (body.kind === "statement" || body.kind === "header") && body.startLine > item.endLine) return { kind: "next-line", body };
+  }
+  return null;
+}
+
+function bracelessWhat(body, ctx) {
+  if (body.kind !== "next-line") return "the statement after it";
+  const sig = ctx.sig(body.body);
+  return sig.length === 1 && sig[0].text === "{" ? say`the block that starts on line ${body.body.startLine}` : say`the statement on line ${body.body.startLine}`;
+}
+
+const BRACELESS_NOTE = say`Without braces, only that one statement depends on the condition. Braces around it make the body clear and stay correct when more lines are added.`;
+const BRACELESS_LOOP_NOTE = say`Without braces, only that one statement is repeated. Braces around it make the loop body clear and stay correct when more lines are added.`;
+
+// Does this else (or else if) follow an if's block or single statement?
+function followsIf(item, ctx) {
+  const isIf = (other) => startsWith(other, ctx, ["if"]) || startsWith(other, ctx, ["else", "if"]);
+  const prev = neighbour(item, ctx, -1);
+  if (!prev) return false;
+  if (prev.kind === "close") return prev.opens !== null && prev.opens !== undefined && isIf(ctx.item(prev.opens));
+  if (prev.kind === "statement") {
+    if (isIf(prev)) return true;
+    const before = neighbour(prev, ctx, -1);
+    return Boolean(before && before.kind === "statement" && before.implicitEnd && isIf(before));
+  }
+  return false;
+}
+
+// The } of a do { … } block, just before a while: the tail of a do-while.
+function endsDoBlock(item, ctx) {
+  const prev = neighbour(item, ctx, -1);
+  return Boolean(prev && prev.kind === "close" && prev.opens !== null && prev.opens !== undefined && startsWith(ctx.item(prev.opens), ctx, ["do"]));
+}
+
+function topLevel(tokens) {
+  const top = [];
+  let depth = 0;
+  for (const t of tokens) {
+    if (t.type === "punctuation" && "([{".includes(t.text)) depth += 1;
+    else if (t.type === "punctuation" && ")]}".includes(t.text)) depth -= 1;
+    else if (depth === 0) top.push(t);
+  }
+  return top;
+}
+
+const COMPARISONS = new Set(["===", "!==", "==", "!=", "<", ">", "<=", ">="]);
+const isBooleanLiteral = (tokens) => tokens.length === 1 && (tokens[0].text === "true" || tokens[0].text === "false");
+
+// What makes a condition true or false, for the condition actually written.
+function conditionDetails(cond) {
+  const top = topLevel(cond);
+  const details = [];
+  const comparison = top.find((t) => t.type === "operator" && COMPARISONS.has(t.text));
+  if (comparison && (comparison.text === "==" || comparison.text === "!=")) {
+    details.push(say`${code(comparison.text, "operator", comparison.index)} compares loosely: it may convert the two values to the same type first, so ${code('"5" == 5', null)} is ${code("true", "literal")}. ${code(comparison.text === "==" ? "===" : "!==", "operator")} compares without converting.`);
+  } else if (comparison) {
+    details.push(say`${code(comparison.text, "operator", comparison.index)} compares two values and gives ${code("true", "literal")} or ${code("false", "literal")}.`);
+  }
+  const and = top.some((t) => t.text === "&&");
+  const or = top.some((t) => t.text === "||");
+  if (and || or) details.push(say`In a condition, ${and ? say`${code("&&", "operator")} needs both sides to count as true` : ""}${and && or ? "; " : ""}${or ? say`${code("||", "operator")} needs at least one side to count as true` : ""}.`);
+  if (top[0]?.text === "!" && !comparison && !and && !or) details.push(say`${code("!", "operator", top[0].index)} reverses the result: a value that counts as true gives ${code("false", "literal")}, and the other way round.`);
+  if (!comparison && !and && !or && !isBooleanLiteral(cond)) {
+    details.push(say`JavaScript turns this value into true or false. ${code("0", "literal")}, ${code('""', "literal")} (empty text), ${code("null", "literal")}, ${code("undefined", "literal")}, ${code("NaN", "literal")} and ${code("false", "literal")} count as false (they are ${term("falsy")}); every other value counts as true.`);
+  }
+  return details;
+}
+
+// "5" + 1 is "51": a top-level + with a string literal on either side.
+function textJoinNote(tokens) {
+  const top = topLevel(tokens);
+  const joins = top.some((t, i) => t.type === "operator" && t.text === "+" && i > 0 && (top[i - 1].type === "string" || top[i + 1]?.type === "string"));
+  return joins ? say`Because one side of ${code("+", "operator")} is text, ${code("+", "operator")} joins the two into one piece of text instead of adding numbers: ${code('"5" + 1', null)} gives ${code('"51"', "literal")}.` : null;
+}
+
+// Names Run in ISeeCode doesn't provide (see docs/product/EXECUTION.md).
+const NOT_IN_RUN = new Set(["prompt", "alert", "document", "window"]);
+function notInRunNote(tokens, ctx) {
+  const token = tokens.find((t, i) => t.type === "identifier" && NOT_IN_RUN.has(t.text) && !(i > 0 && (tokens[i - 1].text === "." || tokens[i - 1].text === "?.")) && resolveName(ctx, t.text, itemAt(ctx, t.start), t.start).status === "global");
+  if (!token) return null;
+  return token.text === "prompt"
+    ? say`Run in ISeeCode doesn't provide ${ref(token, "identifier")}, so programs there can't ask for typed input; calling it there is an error (${term("ReferenceError")}). In a browser page it shows a dialog.`
+    : say`${ref(token, "identifier")} belongs to a browser page. Run in ISeeCode has no page, so using it there is an error (${term("ReferenceError")}).`;
+}
+
+// No declaration in scope: either a let/const in a block that has already
+// ended, or none that ISeeCode can see.
+function undeclaredNote(name, item, ctx) {
+  const m = scopeModel(ctx);
+  const ended = m.decls.filter((d) => {
+    if (d.name !== name.text || (d.kind !== "let" && d.kind !== "const") || d.scope === "module" || d.offset > name.start) return false;
+    const close = closeItemOf(ctx.items[d.scope], ctx);
+    return Boolean(close && close.end <= name.start);
+  }).pop();
+  if (ended) {
+    const endLine = closeItemOf(ctx.items[ended.scope], ctx).startLine;
+    return say`${ref(name, "identifier")} was declared with ${code(ended.kind, "keyword")} on line ${ended.line}, inside a block that ends on line ${endLine}, so it doesn't exist here: using it is an error (${term("ReferenceError")}). Declare it before that block if both places need it.`;
+  }
+  return say`ISeeCode can't see a declaration of ${ref(name, "identifier")}. Declare it first, for example with ${code(`let ${name.text} = …;`, "keyword")}. Assigning to a name that was never declared is an error (${term("ReferenceError")}) in strict mode; outside strict mode it quietly creates a global variable.`;
+}
+
+function startingWith(value, tokens) {
+  const numeric = tokens.length === 1 ? tokens[0].type === "number" : tokens.length === 2 && tokens[0].text === "-" && tokens[1].type === "number";
+  if (numeric) return say`starting at ${value}`;
+  if (value.code !== undefined) return say`with the starting value ${value}`;
+  return say`starting with ${value}`;
+}
+
+// The loop (or, for break, switch) that a break or continue belongs to: the
+// nearest enclosing for, while or do, without crossing a function.
+function enclosingLoop(item, ctx, allowSwitch) {
+  const isLoop = (it) => ["for", "while", "do"].includes(ctx.sig(it)[0]?.text) || (allowSwitch && ctx.sig(it)[0]?.text === "switch");
+  const prev = neighbour(item, ctx, -1);
+  if (prev && prev.kind === "statement" && prev.implicitEnd && prev.endLine < item.startLine && isLoop(prev) && !endsDoBlock(prev, ctx)) return { loop: prev, braceless: true };
+  const m = scopeModel(ctx);
+  for (const id of m.ancestors(item)) {
+    const it = ctx.items[id];
+    if (m.isFunctionHeader(it)) return { loop: null, crossedFunction: true };
+    if (isLoop(it)) return { loop: it, braceless: false };
+  }
+  return { loop: null, crossedFunction: false };
+}
+
 // ---------------------------------------------------------------------------
 
 const comment = {
@@ -263,14 +416,54 @@ const comment = {
   verification: [{ source: "// hi", expect: { state: "recognized", quick: "A comment: a note for people reading the code. JavaScript ignores it." } }],
 };
 
+// let a = 1, b = 2;  or  let a, b;  (several names in one declaration)
+function severalDeclarators(item, ctx, kw, tail, semi, parts) {
+  const declarators = [];
+  for (const group of splitTopLevel(tail)) {
+    const [nameToken, eq, ...value] = group;
+    if (!nameToken || nameToken.type !== "identifier") return null;
+    if (eq && (eq.text !== "=" || !value.length)) return null;
+    if (value.some((t) => t.text === "=>" || t.text === "function")) return null;
+    declarators.push({ name: nameToken, eq: eq || null, value });
+  }
+  const commas = topLevel(tail).filter((t) => t.text === "," && t.type === "punctuation");
+  for (const d of declarators) {
+    ctx.declare({ name: d.name.text, kind: "variable", keyword: kw.text, line: item.startLine, offset: d.name.start, scopeEnd: kw.text === "var" ? null : ctx.scopeEndOf(item), parent: item.parent });
+    parts.push(part(d.name, { role: "identifier", label: "Identifier", term: kw.text === "const" ? "Identifier naming one of the constants" : "Identifier naming one of the variables", conceptId: "identifiers" }));
+    if (d.eq) parts.push(part(d.eq, { role: "operator", label: "Initializer", term: "The = here introduces this name's starting value" }));
+    parts.push(...exprParts(d.value, ctx));
+  }
+  for (const comma of commas) parts.push(part(comma, { role: "delimiter", label: "Separator", term: "Comma separating the names declared here" }));
+  if (semi) parts.push(terminatorPart(semi, "declaration statement"));
+  const missing = declarators.find((d) => !d.eq);
+  if (kw.text === "const" && missing) {
+    return { state: item.terminated || semi ? "malformed" : "incomplete", parts, quick: say`Every name in a ${code("const", "keyword")} declaration needs a starting value, and ${ref(missing.name, "identifier")} has none, so this is a syntax error.`, whole: say`const declarations must be initialized.`, details: [], missing: "value" };
+  }
+  const count = ["", "one", "two", "three", "four", "five"][declarators.length] || String(declarators.length);
+  const noun = kw.text === "const" ? "constants" : "variables";
+  const each = declarators.map((d) => (d.value.length
+    ? say`${ref(d.name, "identifier")} ${startingWith(valuePhrase(d.value, ctx), d.value)}`
+    : say`${ref(d.name, "identifier")} with no starting value yet (${code("undefined", "literal")})`));
+  const details = [say`It means the same as writing one declaration for each name, for example ${code(declarators.slice(0, 2).map((d) => `${kw.text} ${d.name.text}${d.value.length ? ` = ${shorten(textOf(d.value, ctx.source), 12) || "…"}` : ""};`).join(" "), "keyword")}`];
+  const note = semicolonNote(semi);
+  if (note) details.push(note);
+  return {
+    state: "recognized",
+    parts,
+    quick: say`Creates ${count} ${noun} in one statement: ${list(each)}.`,
+    whole: say`A ${term("declaration")} of several names: each name after ${ref(kw, "keyword")} is a separate ${kw.text === "const" ? "constant" : "variable"}.`,
+    details,
+  };
+}
+
 const declaration = {
   id: "javascript.declaration",
   conceptId: "variables.declaration",
   title: "Variable declaration (let, const, var)",
   kinds: ["statement", "header"],
   coverage: {
-    supported: ["let age = 45;", "let age;", "const MAX = 10;", "var count = 0;", "let total = price * 2", "const add = (a, b) => a + b;"],
-    limitations: ["Destructuring (let { a } = obj) and several names in one declaration are only briefly explained."],
+    supported: ["let age = 45;", "let age;", "const MAX = 10;", "var count = 0;", "let total = price * 2", "const add = (a, b) => a + b;", "let a = 1, b = 2;"],
+    limitations: ["Destructuring (let { a } = obj) is only briefly explained."],
   },
   match(item, ctx) {
     const { body, semi } = splitSemicolon(ctx.sig(item));
@@ -289,6 +482,10 @@ const declaration = {
         return { state: "recognized", parts, quick: say`Unpacks values into several variables at once (destructuring).`, whole: say`A destructuring declaration.`, details: [], coverageNote: true };
       }
       return { state: "incomplete", parts, quick: say`${ref(kw, "keyword")} starts a declaration. Next, write a name for the variable.`, whole: say`An unfinished declaration.`, details: [] };
+    }
+    if (item.kind === "statement" && splitTopLevel(body.slice(1)).length > 1) {
+      const several = severalDeclarators(item, ctx, kw, body.slice(1), semi, parts);
+      if (several) return several;
     }
     const earlier = ctx.lookup(name.text, name.start);
     ctx.declare({ name: name.text, kind: "variable", keyword: kw.text, line: item.startLine, offset: name.start, scopeEnd: kw.text === "var" ? null : ctx.scopeEndOf(item), parent: item.parent });
@@ -318,7 +515,7 @@ const declaration = {
       return { state: "incomplete", parts, quick: say`The declaration of ${ref(name, "identifier")} is still being written: a starting value is needed after ${code("=", "operator")}.`, whole: say`An unfinished declaration.`, details: [], missing: "value" };
     }
     if (unclosed(item) && item.kind !== "header") {
-      return { state: "incomplete", parts, quick: say`Still being written: ${unclosed(item).message}`, whole: say`An unfinished declaration.`, details: [] };
+      return { state: "incomplete", parts, quick: stillBeingWritten(unclosed(item)), whole: say`An unfinished declaration.`, details: [] };
     }
     if (kw.text === "const" && !eq) {
       return { state: item.terminated || semi ? "malformed" : "incomplete", parts, quick: say`A ${code("const", "keyword")} needs a starting value: ${code(`const ${name.text} = …;`, "keyword")}.`, whole: say`const declarations must be initialized.`, details: [], missing: "value" };
@@ -343,13 +540,17 @@ const declaration = {
       quick = say`Creates a variable called ${ref(name, "identifier")} without a starting value, so it is ${code("undefined", "literal")} for now.`;
     } else {
       const v = valuePhrase(value, ctx);
-      quick = say`Creates a ${noun} called ${ref(name, "identifier")}, starting ${v.code !== undefined ? "at" : "with"} ${v}.`;
+      quick = say`Creates a ${noun} called ${ref(name, "identifier")}, ${startingWith(v, value)}.`;
     }
 
     const details = [];
     if (eq && value.length === 1 && value[0].type !== "identifier" && !isFilledTemplate(value[0])) {
-      details.push(say`Three levels of description: ${code(value[0].text, "literal", value[0].index)} is a ${term("literal")}; here it is also the whole ${term("initializer")}; the entire statement is a ${term("declaration with initialization")}.`);
+      details.push(say`${code(value[0].text, "literal", value[0].index)} is a ${term("literal")}, and here it is also the whole ${term("initializer")} expression; the statement as a whole is a ${term("declaration with initialization")}.`);
     }
+    const joinNote = eq && !isFunction ? textJoinNote(value) : null;
+    if (joinNote) details.push(joinNote);
+    const runNote = eq ? notInRunNote(value, ctx) : null;
+    if (runNote) details.push(runNote);
     details.push(say`${ref(kw, "keyword")} is a ${term("declaration keyword")}, not a type. JavaScript variables have no fixed type; the value decides it.`);
     if (kw.text === "const") {
       details.push(say`Because it is ${code("const", "keyword")}, a later ${code(`${name.text} = …`, "identifier")} would be an error: the name can't be pointed at a different value.`);
@@ -376,12 +577,13 @@ const declaration = {
   },
   theory: [
     say`A ${term("variable")} is a named place for a value. ${code("let", "keyword")} and ${code("const", "keyword")} create one.`,
+    say`${term("Initialization")} gives the starting value as part of the declaration. ${term("Assignment")} changes the value later.`,
     say`Use ${code("const", "keyword")} when the name should always refer to the same value, and ${code("let", "keyword")} when it will change.`,
     say`Identifiers may use letters, digits, _ and $, must not start with a digit, and are case-sensitive.`,
   ],
   example: { code: "let age = 45;\nage = 46;", note: "Line 1 declares and initializes age; line 2 assigns a new value." },
   commonMistakes: [
-    { mistake: say`Repeating ${code("let", "keyword")} when changing the value.`, hint: say`Write ${code("age = 46;", "identifier")}; ${code("let age = 46;", "keyword")} again in the same block is an error.` },
+    { mistake: say`Repeating ${code("let", "keyword")} when changing the value.`, hint: say`Write ${code("age = 46;", "identifier")} instead. Writing ${code("let age = 46;", "keyword")} again in the same block is a syntax error.` },
     { mistake: say`Reassigning a ${code("const", "keyword")}.`, hint: say`Use ${code("let", "keyword")} if the value must change.` },
     { mistake: say`Writing a type: ${code("int age = 45;", "type")}.`, hint: say`JavaScript has no type keywords for variables; use ${code("let", "keyword")}.` },
   ],
@@ -402,7 +604,7 @@ const assignment = {
   conceptId: "variables.assignment",
   title: "Assignment",
   kinds: ["statement"],
-  coverage: { supported: ["age = 46;", "total += 5;", "items[0] = 1;"], limitations: ["Property assignment (obj.x = 1) is explained briefly."] },
+  coverage: { supported: ["age = 46;", "total += 5;", "s *= 2;", "items[0] = 1;"], limitations: ["Property assignment (obj.x = 1) is explained briefly."] },
   match(item, ctx) {
     const { body, semi } = splitSemicolon(ctx.sig(item));
     const c = new Cursor(body);
@@ -423,13 +625,13 @@ const assignment = {
       }
     }
     const op = c.peek();
-    if (!op || op.type !== "operator" || !/^(=|\+=|-=|\*=|\/=|%=)$/.test(op.text)) return null;
+    if (!op || op.type !== "operator" || !/^(=|\+=|-=|\*=|\/=|%=|\*\*=)$/.test(op.text)) return null;
     c.next();
     const value = c.rest();
     const resolved = resolveName(ctx, name.text, item, name.start);
     const decl = ["variable", "parameter", "function"].includes(resolved.status) ? { ...resolved.decl, keyword: resolved.decl.kind } : null;
     const parts = [
-      part(name, { role: "identifier", label: resolved.status === "parameter" ? "Parameter" : "Identifier", term: decl ? `Names the existing ${decl.keyword === "const" ? "constant" : decl.kind === "parameter" ? "parameter" : "variable"} ${name.text} (declared on line ${decl.line})` : `Names ${name.text}` }),
+      part(name, { role: "identifier", label: resolved.status === "parameter" ? "Parameter" : resolved.status === "global" && GLOBALS[name.text] ? "Built-in" : "Identifier", term: decl ? `Names the existing ${decl.keyword === "const" ? "constant" : decl.kind === "parameter" ? "parameter" : "variable"} ${name.text} (declared on line ${decl.line})` : resolved.status === "global" && GLOBALS[name.text] ? GLOBALS[name.text] : `Names ${name.text}` }),
       ...exprParts(targetExtra, ctx),
       part(op, { role: "operator", label: OPERATORS[op.text][0], term: op.text === "=" ? "Assignment operator: replaces the current value with the value on the right" : OPERATORS[op.text][1] }),
       ...exprParts(value, ctx),
@@ -441,21 +643,30 @@ const assignment = {
     }
     const target = targetExtra.length ? refTokens([name, ...targetExtra], "identifier", ctx.source) : ref(name, "identifier");
     const v = valuePhrase(value, ctx);
-    const quick =
-      op.text === "=" ? say`Changes ${target} to ${v}.`
-        : op.text === "+=" ? say`Adds ${v} to ${target}.`
-          : op.text === "-=" ? say`Subtracts ${v} from ${target}.`
-            : say`Updates ${target} using ${code(op.text, "operator")} with ${v}.`;
+    const isText = value.length === 1 && value[0].type === "string";
+    const quick = {
+      "=": () => say`Changes ${target} to ${v}.`,
+      "+=": () => (isText ? say`Adds the text ${v} to the end of ${target}.` : say`Adds ${v} to ${target}.`),
+      "-=": () => say`Subtracts ${v} from ${target}.`,
+      "*=": () => say`Multiplies ${target} by ${v}.`,
+      "/=": () => say`Divides ${target} by ${v}.`,
+      "%=": () => say`Replaces ${target} with the remainder after dividing it by ${v}.`,
+      "**=": () => say`Raises ${target} to the power ${v}.`,
+    }[op.text]();
     const details = [];
     if (decl && decl.keyword === "const" && targetExtra.length) details.push(say`${ref(name, "identifier")} is a ${code("const", "keyword")} (line ${decl.line}), but this changes something inside it, not the name itself, so it is allowed.`);
     else if (decl) details.push(say`${ref(name, "identifier")} was declared on line ${decl.line}. This statement changes its value; it does not create a new variable.`);
-    else if (!targetExtra.length) details.push(say`ISeeCode can't see a declaration of ${ref(name, "identifier")}. Declare it first, for example ${code(`let ${name.text} = …;`, "keyword")}; assigning to an undeclared name is an error in strict mode.`);
+    else if (!targetExtra.length) details.push(undeclaredNote(name, item, ctx));
+    const joinNote = op.text === "=" ? textJoinNote(value) : null;
+    if (joinNote) details.push(joinNote);
+    const runNote = notInRunNote([name, ...targetExtra, ...value], ctx);
+    if (runNote) details.push(runNote);
     const note = semicolonNote(semi);
     if (note) details.push(note);
     return { state: "recognized", parts, quick, whole: say`The whole statement is an ${term("assignment")}.`, details };
   },
   theory: [say`${term("Assignment")} replaces the value stored in an existing variable. ${code("=", "operator")} assigns; ${code("===", "operator")} compares.`],
-  example: { code: "let score = 0;\nscore = 10;\nscore += 5;", note: "score ends as 15." },
+  example: { code: "let score = 0;\nscore = 10;\nscore += 5;", note: "score ends as 15: assigned 10, then 5 is added." },
   commonMistakes: [{ mistake: say`Reassigning a constant.`, hint: say`Declare it with ${code("let", "keyword")} instead of ${code("const", "keyword")}.` }],
   lessonRefs: ["assignment", "variables", "code-structure"],
   verification: [
@@ -476,15 +687,21 @@ const increment = {
     const op = body.find((t) => t.type === "operator" && (t.text === "++" || t.text === "--"));
     const name = body.find((t) => t.type === "identifier");
     if (!op || !name) return null;
+    const parts = [part(name, { role: "identifier", label: "Identifier", term: `Names the variable ${name.text}` }), part(op, { role: "operator", label: OPERATORS[op.text][0], term: OPERATORS[op.text][1] }), semi && terminatorPart(semi, "statement")];
+    const resolved = resolveName(ctx, name.text, item, name.start);
+    if (resolved.status === "variable" && resolved.decl.kind === "const") {
+      return { state: "malformed", parts, quick: say`${ref(name, "identifier")} is a constant (declared with ${code("const", "keyword")} on line ${resolved.decl.line}), so it can't be changed: ${ref(op, "operator")} here is an error (${term("TypeError")}) when the line runs.`, whole: say`Changing a const is a TypeError.`, details: [say`Declare it with ${code("let", "keyword")} if its value must change.`] };
+    }
+    const known = ["variable", "parameter", "function", "tdz"].includes(resolved.status);
     return {
       state: "recognized",
-      parts: [part(name, { role: "identifier", label: "Identifier", term: `Names the variable ${name.text}` }), part(op, { role: "operator", label: OPERATORS[op.text][0], term: OPERATORS[op.text][1] }), semi && terminatorPart(semi, "statement")],
+      parts,
       quick: say`${op.text === "++" ? "Adds 1 to" : "Subtracts 1 from"} ${ref(name, "identifier")}.`,
       whole: say`Shorthand for ${code(`${name.text} = ${name.text} ${op.text[0]} 1`, "identifier")}.`,
-      details: [],
+      details: known ? [] : [undeclaredNote(name, item, ctx)],
     };
   },
-  theory: [say`${code("i++", "identifier")} adds one to i.`],
+  theory: [say`${code("i++", "identifier")} adds 1 to ${code("i", "identifier")}, and ${code("i--", "identifier")} subtracts 1. Both change the variable itself.`],
   example: { code: "let lives = 3;\nlives--;", note: "lives becomes 2." },
   commonMistakes: [],
   lessonRefs: ["assignment"],
@@ -523,6 +740,16 @@ const consoleLog = {
     const open = c.accept("(");
     const inner = open ? c.until([")"]) : [];
     const close = open ? c.accept(")") : null;
+    const loose = !open ? c.peek() : null;
+    if (loose && ["string", "number", "identifier"].includes(loose.type)) {
+      return {
+        state: "malformed",
+        parts,
+        quick: say`${code(`console.${method.text}`, "identifier")} needs parentheses around what it prints: ${code(`console.${method.text}(${compactText(c.rest().filter((t) => t.text !== ";"), ctx.source)});`, "identifier")}. Without them this is a syntax error.`,
+        whole: say`A console call without its parentheses.`,
+        details: [],
+      };
+    }
     if (!c.atEnd()) return null;
     if (open) parts.push(part([open, close].filter(Boolean), { role: "delimiter", label: "Arguments", term: "Parentheses holding the values to print" }));
     const argGroups = splitTopLevel(inner);
@@ -531,7 +758,8 @@ const consoleLog = {
       return index >= 0 ? { ...p, label: "Argument", term: `Argument ${index + 1} of console.${method.text}. ${p.term}` } : p;
     }));
     if (semi) parts.push(terminatorPart(semi, "statement"));
-    if (!open || !close || unclosed(item)) return { state: "incomplete", parts, quick: say`Still being written: close the parentheses with ${code(")", "delimiter")}.`, whole: say`An unfinished call.`, details: [] };
+    if (!open) return { state: "incomplete", parts, quick: say`Add parentheses with what to print, for example ${code(`console.${method.text}("Hi");`, "identifier")}.`, whole: say`An unfinished call.`, details: [] };
+    if (!close || unclosed(item)) return { state: "incomplete", parts, quick: say`Still being written: close the parentheses with ${code(")", "delimiter")}.`, whole: say`An unfinished call.`, details: [] };
     const phrases = argPhrases(splitTopLevel(inner), ctx);
     const quick = !phrases.length
       ? say`Prints an empty line to the console.`
@@ -539,16 +767,23 @@ const consoleLog = {
         ? say`Prints ${list(phrases)}${phrases.length > 1 ? " separated by spaces" : ""} to the console.`
         : say`Prints ${phrases.length} values to the console.`;
     const details = [
-      say`${code("console.log", "identifier")} writes to the developer console (in a browser's developer tools, or the terminal in Node.js). It is a ${term("method call")}: ${code("log", "identifier")} belongs to the ${code("console", "identifier")} object.`,
+      say`${code("console.log", "identifier")} writes a line of output. In ISeeCode, Run shows it in the Output panel; in a browser it goes to the developer tools console, and in Node.js to the terminal. It is a ${term("method call")}: ${code("log", "identifier")} belongs to the ${code("console", "identifier")} object.`,
       say`Explain reads this line without running it, so it doesn't show the printed values; Run shows what the program actually prints.`,
     ];
+    for (const g of argGroups) {
+      if (g.length !== 1 || g[0].type !== "identifier") continue;
+      const r = resolveName(ctx, g[0].text, item, g[0].start);
+      if (r.status === "unknown") { details.push(undeclaredNote(g[0], item, ctx)); break; }
+    }
+    const joinNote = argGroups.map(textJoinNote).find(Boolean);
+    if (joinNote) details.push(joinNote);
     const note = semicolonNote(semi);
     if (note) details.push(note);
     return { state: "recognized", parts, quick, whole: say`A ${term("method call")} statement that prints output.`, details };
   },
   theory: [say`${code("console.log", "identifier")} prints its arguments for the programmer to see. Text inside quotes or backticks is printed without them.`],
-  example: { code: "let age = 45;\nconsole.log(\"Age:\", age);", note: "When run, prints Age: 45 (documented expectation)." },
-  commonMistakes: [{ mistake: say`Writing ${code("console.log", "identifier")} without parentheses.`, hint: say`Call it: ${code("console.log(\"Hi\");", "identifier")}.` }, { mistake: say`Using ${code("print(...)", "identifier")}.`, hint: say`In JavaScript, ${code("print", "identifier")} is not the console output function.` }],
+  example: { code: "let age = 45;\nconsole.log(\"Age:\", age);", note: "When the program runs, this prints Age: 45 (console.log puts a space between its arguments)." },
+  commonMistakes: [{ mistake: say`Writing ${code("console.log", "identifier")} without parentheses.`, hint: say`Call it: ${code("console.log(\"Hi\");", "identifier")}.` }, { mistake: say`Using ${code("print(...)", "identifier")}.`, hint: say`${code("print", "identifier")} is not JavaScript's output function; in a browser, ${code("print()", "identifier")} opens the print dialog. Use ${code("console.log(…)", "identifier")}.` }],
   lessonRefs: ["parts-of-code"],
   verification: [
     { source: "console.log(\"Hello\");", expect: { state: "recognized", quick: "Prints \"Hello\" to the console.", labels: { console: "Built-in object", log: "Method" } } },
@@ -556,28 +791,75 @@ const consoleLog = {
   ],
 };
 
-function conditional({ id, title, keywordTexts, needsCondition, quick, whole, theory, example, mistakes, verification, lessonRefs, conceptId }) {
+function conditional({ id, title, keywordTexts, needsCondition, quick, whole, detailsFor, theory, example, mistakes, verification, lessonRefs, conceptId }) {
   return {
     id,
     conceptId,
     title,
     kinds: ["header", "statement"],
-    coverage: { supported: [`${keywordTexts.join(" ")}${needsCondition ? " (condition)" : ""} {`], limitations: ["Bodies without braces are only briefly explained."] },
+    coverage: { supported: [`${keywordTexts.join(" ")}${needsCondition ? " (condition)" : ""} {`], limitations: ["Bodies without braces are only partly explained."] },
     match(item, ctx) {
       const h = parseKeywordHeader(ctx.sig(item), keywordTexts);
       if (!h) return null;
-      if (!needsCondition && h.rest.length === 0 && ctx.sig(item)[1]?.text === "if") return null;
+      if (!needsCondition && ctx.sig(item)[1]?.text === "if") return null;
       if (!needsCondition && h.open) return null;
       const parts = h.keywords.map((k) => part(k, { role: "keyword", label: "Keyword", term: `Keyword ${k.text}` }));
       if (h.open) parts.push(part([h.open, h.close].filter(Boolean), { role: "delimiter", label: "Condition", term: "Parentheses around the condition" }));
       parts.push(...exprParts(h.inner, ctx));
       if (h.brace) parts.push(part(h.brace, { role: "delimiter", label: "Block starts", term: "Opening brace: the block starts here" }));
+      const extra = detailsFor ? detailsFor(h, ctx) : [];
+      if (keywordTexts[0] === "else" && !followsIf(item, ctx)) {
+        return {
+          state: "malformed",
+          parts,
+          quick: say`This ${code(keywordTexts.join(" "), "keyword")} has no ${code("if", "keyword")} before it. It must come straight after the block (or single statement) of an if; otherwise JavaScript reports a syntax error.`,
+          whole: whole(),
+          details: [],
+        };
+      }
+      if (needsCondition && h.open && h.inner.length && !h.close) {
+        const braceAt = h.inner.findIndex((t) => t.text === "{" && t.type === "punctuation");
+        const written = braceAt >= 0 ? h.inner.slice(0, braceAt) : h.inner;
+        return {
+          state: "incomplete",
+          parts,
+          quick: written.length
+            ? say`Close the condition ${condSummary(written, ctx)} with ${code(")", "delimiter")}${braceAt >= 0 ? say` before ${code("{", "delimiter")}` : ""}.`
+            : say`Write the condition after ${code("(", "delimiter")}, then close it with ${code(")", "delimiter")}.`,
+          whole: say`An unfinished ${title}.`,
+          details: [],
+        };
+      }
       if (needsCondition && (!h.open || !h.inner.length || !h.close)) {
         return { state: "incomplete", parts, quick: say`Write the condition in parentheses after ${code(keywordTexts.join(" "), "keyword")}, for example ${code(`${keywordTexts.join(" ")} (age >= 18)`, "keyword")}.`, whole: say`An unfinished ${title}.`, details: [] };
       }
       if (item.kind !== "header") {
-        if (!h.rest.length) return { state: "incomplete", parts, quick: say`Add ${code("{", "delimiter")} to start the block.`, whole: say`An unfinished ${title}.`, details: [] };
-        return { state: "recognized", parts, quick: say`${quick(h, ctx)} (Its body is a single statement without braces.)`, whole: whole(), details: [], coverageNote: true };
+        if (id === "javascript.while" && endsDoBlock(item, ctx)) {
+          return {
+            state: "unsupported",
+            parts,
+            quick: say`This ends a ${code("do … while", "keyword")} loop, which ISeeCode's JavaScript lessons don't cover yet. The block above runs once, then again each time ${condSummary(h.inner, ctx)} is true.`,
+            whole: say`The end of a do-while loop: its condition is checked after each run of the block, not before.`,
+            details: [],
+          };
+        }
+        if (unclosed(item)) return { state: "incomplete", parts, quick: stillBeingWritten(unclosed(item)), whole: say`An unfinished ${title}.`, details: [] };
+        const body = bracelessBody(item, ctx, h.rest);
+        if (body && body.kind === "empty") {
+          return {
+            state: "malformed",
+            parts,
+            quick: id === "javascript.while"
+              ? say`The ${code(";", "delimiter")} straight after the condition gives this loop an empty body: it repeats nothing, so if ${condSummary(h.inner, ctx)} is true and nothing changes it, the loop never finishes. Remove the ${code(";", "delimiter")} to make the block below its body.`
+              : say`The ${code(";", "delimiter")} straight after the condition ends this ${code(keywordTexts.join(" "), "keyword")} with an empty statement, so nothing depends on ${needsCondition ? condSummary(h.inner, ctx) : "it"}: the lines below run every time. Remove the ${code(";", "delimiter")} to make the block below its body.`,
+            whole: whole(),
+            details: [say`JavaScript accepts this, so it isn't a syntax error, but it is almost never what was meant.`],
+          };
+        }
+        if (body) {
+          return { state: "recognized", parts, quick: quick(h, ctx, bracelessWhat(body, ctx)), whole: whole(), details: [...extra, id === "javascript.while" ? BRACELESS_LOOP_NOTE : BRACELESS_NOTE], coverageNote: true };
+        }
+        return { state: "incomplete", parts, quick: say`Add ${code("{", "delimiter")} to start the block that runs ${needsCondition ? "when the condition is true" : "otherwise"}.`, whole: say`An unfinished ${title}.`, details: [] };
       }
       const closeItem = closeItemOf(item, ctx);
       const blockDetail = closeItem ? say`Its block runs to the matching ${code("}", "delimiter")} on line ${closeItem.startLine}.` : say`The matching ${code("}", "delimiter")} has not been written yet.`;
@@ -609,7 +891,7 @@ function conditional({ id, title, keywordTexts, needsCondition, quick, whole, th
         parts,
         quick: quick(h, ctx),
         whole: whole(),
-        details: [blockDetail],
+        details: [...extra, blockDetail],
         block: { title },
       };
     },
@@ -628,8 +910,11 @@ function condSummary(tokens, ctx) {
 
 const jsConditionMistakes = [
   { mistake: say`${code("if (age = 18)", "keyword")} assigns instead of comparing.`, hint: say`Use ${code("===", "operator")}: ${code("if (age === 18)", "keyword")}.` },
-  { mistake: say`Using ${code("==", "operator")}.`, hint: say`${code("==", "operator")} converts types first; ${code("===", "operator")} is usually what you mean.` },
+  { mistake: say`Using ${code("==", "operator")}.`, hint: say`${code("==", "operator")} may convert types first; ${code("===", "operator")} is usually what you mean.` },
+  { mistake: say`A semicolon after the condition: ${code("if (x > 0);", "keyword")}.`, hint: say`That ends the if with an empty statement, so the block below always runs.` },
 ];
+
+const ALWAYS = (h) => (isBooleanLiteral(h.inner) ? h.inner[0] : null);
 
 const ifStatement = conditional({
   id: "javascript.if",
@@ -637,10 +922,20 @@ const ifStatement = conditional({
   conceptId: "conditions",
   keywordTexts: ["if"],
   needsCondition: true,
-  quick: (h, ctx) => say`Checks whether ${condSummary(h.inner, ctx)} is true. If it is, the block below runs.`,
-  whole: () => say`An ${term("if statement")}: a condition in parentheses and a block that runs only when it is true.`,
-  theory: [say`The condition is converted to true or false. Values such as ${code("0", "literal")}, ${code('""', "literal")}, ${code("null", "literal")} and ${code("undefined", "literal")} count as false (“falsy”).`],
-  example: { code: "if (age >= 18) {\n  console.log(\"Adult\");\n}", note: "The log runs only when age is 18 or more." },
+  quick: (h, ctx, what = "the block below") => {
+    const fixed = ALWAYS(h);
+    if (fixed) return fixed.text === "true"
+      ? say`The condition is the value ${ref(fixed, "literal")}, so ${what} always runs.`
+      : say`The condition is the value ${ref(fixed, "literal")}, so ${what} never runs.`;
+    return say`Checks whether ${condSummary(h.inner, ctx)} is true. If it is, ${what} runs.`;
+  },
+  whole: () => say`An ${term("if statement")}: a ${term("condition")} in parentheses, then a ${term("body")} that runs only when the condition is true.`,
+  detailsFor: (h) => conditionDetails(h.inner),
+  theory: [
+    say`An ${term("if statement")} chooses whether to run its body. The ${term("condition")} is worked out each time the line is reached.`,
+    say`The condition is converted to true or false. ${code("0", "literal")}, ${code('""', "literal")}, ${code("null", "literal")}, ${code("undefined", "literal")}, ${code("NaN", "literal")} and ${code("false", "literal")} count as false (they are ${term("falsy")}); every other value counts as true.`,
+  ],
+  example: { code: "if (age >= 18) {\n  console.log(\"Adult\");\n}", note: "The console.log line runs only when age is 18 or more." },
   mistakes: jsConditionMistakes,
   lessonRefs: ["conditions"],
   verification: [{ source: "let age = 20;\nif (age >= 18) {\n}", item: 1, expect: { state: "recognized", quick: "Checks whether age >= 18 is true. If it is, the block below runs." } }],
@@ -652,9 +947,10 @@ const elseIfStatement = conditional({
   conceptId: "conditions",
   keywordTexts: ["else", "if"],
   needsCondition: true,
-  quick: (h, ctx) => say`If the earlier conditions were false, checks ${condSummary(h.inner, ctx)}; when it is true, the block below runs.`,
-  whole: () => say`An ${term("else if")} branch in an if chain.`,
-  theory: [say`Only the first branch whose condition is true runs.`],
+  quick: (h, ctx, what = "the block below") => say`If the earlier conditions were false, checks ${condSummary(h.inner, ctx)}; when it is true, ${what} runs.`,
+  whole: () => say`An ${term("else if")} branch: tried only when every condition before it in the chain was false.`,
+  detailsFor: (h) => conditionDetails(h.inner),
+  theory: [say`A chain of ${code("if", "keyword")} / ${code("else if", "keyword")} / ${code("else", "keyword")} runs at most one branch: the first whose condition is true.`],
   example: { code: "if (x > 10) {\n} else if (x > 0) {\n}", note: "The second block runs only if x is between 1 and 10." },
   mistakes: jsConditionMistakes,
   lessonRefs: ["conditions"],
@@ -667,11 +963,11 @@ const elseStatement = conditional({
   conceptId: "conditions",
   keywordTexts: ["else"],
   needsCondition: false,
-  quick: () => say`Runs the block below when the condition of the ${code("if", "keyword")} before it was false.`,
-  whole: () => say`An ${term("else")} branch.`,
-  theory: [say`${code("else", "keyword")} has no condition of its own.`],
+  quick: (h, ctx, what = "the block below") => say`Runs ${what} when the condition of the ${code("if", "keyword")} before it was false.`,
+  whole: () => say`An ${term("else")} branch: the fallback for the preceding if.`,
+  theory: [say`${code("else", "keyword")} has no condition of its own. It belongs to the nearest ${code("if", "keyword")} before it that doesn't already have an else.`],
   example: { code: "if (ok) {\n  console.log(\"Yes\");\n} else {\n  console.log(\"No\");\n}", note: "Exactly one message is logged." },
-  mistakes: [],
+  mistakes: [{ mistake: say`Giving else a condition: ${code("else (x > 0)", "keyword")}.`, hint: say`Use ${code("else if (x > 0)", "keyword")} instead.` }],
   lessonRefs: ["conditions"],
   verification: [{ source: "if (x) {\n} else {\n}", item: 2, expect: { state: "recognized", quick: "Runs the block below when the condition of the if before it was false." } }],
 });
@@ -682,13 +978,26 @@ const whileLoop = conditional({
   conceptId: "loops",
   keywordTexts: ["while"],
   needsCondition: true,
-  quick: (h, ctx) => say`Repeats the block below while ${condSummary(h.inner, ctx)} stays true.`,
-  whole: () => say`A ${term("while loop")}.`,
-  theory: [say`The condition is checked before each repetition. Change something in the body so the loop can end.`],
-  example: { code: "let i = 0;\nwhile (i < 3) {\n  i++;\n}", note: "The body runs three times." },
-  mistakes: [{ mistake: say`Never changing the condition's variable.`, hint: say`The loop would run forever and freeze the page.` }],
+  quick: (h, ctx, what = "the block below") =>
+    h.inner.length === 1 && h.inner[0].text === "true"
+      ? say`Repeats ${what} again and again: the condition ${code("true", "literal", h.inner[0].index)} never becomes false, so only something inside the loop (such as ${code("break", "keyword")} or ${code("return", "keyword")}) can end it.`
+      : say`Repeats ${what} while ${condSummary(h.inner, ctx)} is true.`,
+  whole: () => say`A ${term("while loop")}: the condition is checked before every repetition (iteration).`,
+  detailsFor: (h) =>
+    h.inner.length === 1 && h.inner[0].text === "true"
+      ? []
+      : [...conditionDetails(h.inner), say`Something inside the loop should eventually make the condition false; otherwise the loop keeps repeating until something else, such as ${code("break", "keyword")} or ${code("return", "keyword")}, ends it.`],
+  theory: [
+    say`A ${term("loop")} repeats statements. Each repetition is an ${term("iteration")}.`,
+    say`A ${code("while", "keyword")} loop checks its condition before each repetition, so the body may run zero times. Change something in the body so the loop can end.`,
+  ],
+  example: { code: "let i = 0;\nwhile (i < 3) {\n  i++;\n}", note: "The body runs three times; then i < 3 is false." },
+  mistakes: [
+    { mistake: say`Never changing the condition's variable.`, hint: say`The loop never ends (an infinite loop). Run in ISeeCode stops a program that runs for more than 2 seconds; in a browser page, the page can stop responding.` },
+    { mistake: say`A semicolon after the condition: ${code("while (i < 3);", "keyword")}.`, hint: say`That gives the loop an empty body, so the block below isn't repeated. Remove the ${code(";", "delimiter")}.` },
+  ],
   lessonRefs: ["loops"],
-  verification: [{ source: "let i = 0;\nwhile (i < 3) {\n}", item: 1, expect: { state: "recognized", quick: "Repeats the block below while i < 3 stays true." } }],
+  verification: [{ source: "let i = 0;\nwhile (i < 3) {\n}", item: 1, expect: { state: "recognized", quick: "Repeats the block below while i < 3 is true." } }],
 });
 
 const forLoop = {
@@ -704,6 +1013,16 @@ const forLoop = {
     if (h.open) parts.push(part([h.open, h.close].filter(Boolean), { role: "delimiter", label: "Loop header", term: "Parentheses holding the loop header" }));
     if (h.brace) parts.push(part(h.brace, { role: "delimiter", label: "Body starts", term: "Opening brace: the loop body starts here" }));
     const closeItem = closeItemOf(item, ctx);
+    // A body without braces: the statement after the header.
+    const braceless = h.close && !h.brace && item.kind !== "header" && !unclosed(item) ? bracelessBody(item, ctx, h.rest) : null;
+    const what = braceless && braceless.kind !== "empty" ? bracelessWhat(braceless, ctx) : "the block below";
+    const emptyBody = (whatHappens) => ({
+      state: "malformed",
+      parts,
+      quick: say`The ${code(";", "delimiter")} straight after the header gives this loop an empty body: ${whatHappens}. Remove the ${code(";", "delimiter")} to make the block below its body.`,
+      whole: say`A ${term("for loop")} with an empty body.`,
+      details: [say`JavaScript accepts this, so it isn't a syntax error, but it is almost never what was meant.`],
+    });
     const ofIndex = h.inner.findIndex((t) => t.text === "of" || t.text === "in");
     if (ofIndex > 0 && !h.inner.some((t) => t.text === ";")) {
       const kw = h.inner[0].type === "keyword" ? h.inner[0] : null;
@@ -714,18 +1033,19 @@ const forLoop = {
       parts.push(part(h.inner[ofIndex], { role: "keyword", label: h.inner[ofIndex].text === "of" ? "of" : "in", term: h.inner[ofIndex].text === "of" ? "of: loops over the values of the collection" : "in: loops over the property names (keys)" }));
       parts.push(...exprParts(iterable, ctx));
       ctx.declare({ name: name.text, kind: "variable", keyword: kw?.text, line: item.startLine, offset: name.start, scopeEnd: closeItem ? closeItem.end : null, parent: item.id });
-      if (!h.close || !h.brace) return { state: "incomplete", parts, quick: say`Finish the header with ${code(")", "delimiter")} and start the body with ${code("{", "delimiter")}.`, whole: say`An unfinished for loop.`, details: [] };
+      if (!h.close || (!h.brace && !braceless)) return { state: "incomplete", parts, quick: say`Finish the header with ${code(")", "delimiter")} and start the body with ${code("{", "delimiter")}.`, whole: say`An unfinished for loop.`, details: [] };
+      if (braceless && braceless.kind === "empty") return emptyBody("nothing is repeated for each value");
       const isOf = h.inner[ofIndex].text === "of";
       return {
         state: "recognized",
         parts,
         quick: isOf
-          ? say`Repeats the block below once for each value in ${refTokens(iterable, "identifier", ctx.source)}, storing it in ${ref(name, "identifier")}.`
-          : say`Repeats the block below once for each property name (key) of ${refTokens(iterable, "identifier", ctx.source)}, storing it in ${ref(name, "identifier")}.`,
+          ? say`Repeats ${what} once for each value in ${refTokens(iterable, "identifier", ctx.source)}, storing it in ${ref(name, "identifier")}.`
+          : say`Repeats ${what} once for each property name (key) of ${refTokens(iterable, "identifier", ctx.source)}, storing it in ${ref(name, "identifier")}.`,
         whole: say`A ${term(isOf ? "for...of loop" : "for...in loop")}.`,
-        details: isOf ? [] : [say`For arrays, ${code("for...of", "keyword")} is usually what you want: it gives values, not keys.`],
-        block: { title: "for loop" },
-        coverageNote: !isOf,
+        details: [...(isOf ? [] : [say`For arrays, ${code("for...of", "keyword")} is usually what you want: it gives values, not keys.`]), ...(braceless ? [BRACELESS_LOOP_NOTE] : [])],
+        block: braceless ? undefined : { title: "for loop" },
+        coverageNote: !isOf || Boolean(braceless),
       };
     }
     const sections = [[]];
@@ -750,25 +1070,32 @@ const forLoop = {
     if (eq) parts.push(part(eq, { role: "operator", label: "Initializer", term: "Gives the loop counter its starting value" }));
     const startValue = ic.rest();
     parts.push(...exprParts(startValue, ctx), ...exprParts(cond, ctx), ...exprParts(update, ctx));
-    if (!h.close || semis.length < 2 || !h.brace) {
+    if (!h.close || semis.length < 2 || (!h.brace && !braceless)) {
       return { state: "incomplete", parts, quick: semis.length < 2 ? say`A for loop header has three parts separated by ${code(";", "delimiter")}: start; condition; update.` : say`Close the header with ${code(")", "delimiter")} and start the body with ${code("{", "delimiter")}.`, whole: say`An unfinished for loop.`, details: [] };
     }
+    if (braceless && braceless.kind === "empty") return emptyBody("the header still runs, but nothing is repeated");
+    let quick;
+    if (!cond.length) quick = say`Repeats ${what} again and again: with no condition between the semicolons, only something inside the loop (such as ${code("break", "keyword")} or ${code("return", "keyword")}) can end it.`;
+    else if (counter && startValue.length && update.length) quick = say`Repeats ${what}, starting ${ref(counter, "identifier")} at ${refTokens(startValue, "literal", ctx.source)}, while ${condSummary(cond, ctx)} is true, running ${refTokens(update, null, ctx.source)} after each repetition.`;
+    else quick = say`Repeats ${what} while ${condSummary(cond, ctx)} is true.`;
     return {
       state: "recognized",
       parts,
-      quick: counter && startValue.length
-        ? say`Repeats the block below, starting ${ref(counter, "identifier")} at ${refTokens(startValue, "literal", ctx.source)}, while ${condSummary(cond, ctx)} is true, running ${refTokens(update, null, ctx.source)} after each repetition.`
-        : say`Repeats the block below while ${cond.length ? condSummary(cond, ctx) : "the condition"} is true.`,
+      quick,
       whole: say`A ${term("for loop")}: initialization; condition; update — then the body.`,
       details: [
-        say`The initialization runs once. Before each repetition the condition is checked; after each repetition the update runs.`,
+        cond.length
+          ? say`The initialization runs once. Before each repetition the condition is checked; after each repetition the update runs.`
+          : say`The condition part is empty, so nothing in the header can stop the loop.`,
         say`The semicolons inside the parentheses separate the three parts; they do not end statements.`,
+        ...(braceless ? [BRACELESS_LOOP_NOTE] : []),
       ],
-      block: { title: "for loop" },
+      block: braceless ? undefined : { title: "for loop" },
+      coverageNote: Boolean(braceless) || undefined,
     };
   },
   theory: [say`A counting ${code("for", "keyword")} loop keeps start, test and step together. ${code("for...of", "keyword")} visits each value of an array.`],
-  example: { code: "for (let i = 0; i < 3; i++) {\n  console.log(i);\n}", note: "Logs 0, 1 and 2 (documented expectation)." },
+  example: { code: "for (let i = 0; i < 3; i++) {\n  console.log(i);\n}", note: "When the program runs, this logs 0, 1 and 2, each on its own line." },
   commonMistakes: [{ mistake: say`Using commas instead of semicolons in the header.`, hint: say`Separate the three parts with ${code(";", "delimiter")}.` }],
   lessonRefs: ["loops"],
   verification: [
@@ -928,9 +1255,13 @@ const callStatement = {
       details.push(say`${ref(callee, "identifier")} holds a function value (line ${info.resolution.decl.line}), so ISeeCode doesn't check its parameters.`);
     } else if (GLOBALS[callee.text]) {
       details.push(say`${GLOBALS[callee.text]}.`);
+    } else if (callee.text === "print") {
+      details.push(say`ISeeCode can't see a declaration of ${ref(callee, "identifier")} in this code. ${code("print", "identifier")} is not JavaScript's output function (in a browser, ${code("print()", "identifier")} opens the print dialog); to show text, use ${code("console.log(…)", "identifier")}.`);
     } else {
       details.push(say`ISeeCode can't see a declaration of ${ref(callee, "identifier")} in this code.`);
     }
+    const runNote = notInRunNote(nameTokens, ctx);
+    if (runNote) details.push(runNote);
     const note = semicolonNote(semi);
     if (note) details.push(note);
     return {
@@ -948,13 +1279,99 @@ const callStatement = {
   example: { code: "function greet(name, greeting = \"Hi\") {\n  return greeting + \", \" + name;\n}\ngreet(\"Sam\");", note: "\"Sam\" is the argument for name; greeting uses its default." },
   commonMistakes: [
     { mistake: say`Forgetting the parentheses.`, hint: say`${code("greet", "identifier")} alone only names the function.` },
-    { mistake: say`Leaving out an argument the function needs.`, hint: say`JavaScript won't stop you: the parameter is simply ${code("undefined", "literal")}, which can cause surprising results later.` },
+    { mistake: say`Leaving out an argument the function needs.`, hint: say`JavaScript won't stop you: the parameter is ${code("undefined", "literal")}, which can cause surprising results later.` },
   ],
   lessonRefs: ["functions"],
   verification: [
     { source: "function greet() {\n}\ngreet();", item: 2, expect: { state: "recognized", quick: "Calls greet.", labels: { greet: "Function name" } } },
     { source: "function add(a, b) {\n  return a + b;\n}\nadd(1);", item: 3, expect: { state: "recognized", quick: "Calls add, passing 1.", labels: { 1: "Argument" } } },
   ],
+};
+
+const LOOP_TITLES = { for: "for loop", while: "while loop", do: "do-while loop", switch: "switch" };
+
+const breakContinue = {
+  id: "javascript.break-continue",
+  conceptId: "loops",
+  title: "break and continue",
+  kinds: ["statement"],
+  coverage: { supported: ["break;", "continue;"], limitations: ["Labels (break outer;) are not covered."] },
+  match(item, ctx) {
+    const { body, semi } = splitSemicolon(ctx.sig(item));
+    const kw = body[0];
+    if (body.length !== 1 || (kw.text !== "break" && kw.text !== "continue")) return null;
+    const isBreak = kw.text === "break";
+    const parts = [part(kw, { role: "keyword", label: "Keyword", term: isBreak ? "Keyword break: leaves the loop (or switch) straight away" : "Keyword continue: skips the rest of this repetition of the loop" }), semi && terminatorPart(semi, "statement")];
+    const { loop, braceless, crossedFunction } = enclosingLoop(item, ctx, isBreak);
+    if (!loop) {
+      return {
+        state: "malformed",
+        parts,
+        quick: isBreak
+          ? say`${ref(kw, "keyword")} has no loop (or ${code("switch", "keyword")}) around it to leave, so JavaScript reports a syntax error.`
+          : say`${ref(kw, "keyword")} has no loop around it, so JavaScript reports a syntax error.`,
+        whole: say`A ${term(isBreak ? "break statement" : "continue statement")} outside a loop.`,
+        details: crossedFunction ? [say`A loop outside the function doesn't count: ${code(kw.text, "keyword")} works only in a loop inside the same function.`] : [],
+      };
+    }
+    const first = ctx.sig(loop)[0].text;
+    const loopName = say`the ${LOOP_TITLES[first]} on line ${loop.startLine}`;
+    const details = [];
+    if (!isBreak) {
+      details.push(first === "for" && ctx.sig(loop).filter((t) => t.text === ";").length >= 2
+        ? say`In a counting ${code("for", "keyword")} loop, the update (such as ${code("i++", "identifier")}) still runs before the condition is checked again.`
+        : say`The loop's condition is checked again before the next repetition.`);
+    }
+    const note = semicolonNote(semi);
+    if (note) details.push(note);
+    return {
+      state: "recognized",
+      parts,
+      quick: isBreak
+        ? say`Leaves ${loopName} straight away; the program continues after ${braceless ? "the loop" : say`its closing ${code("}", "delimiter")}`}.`
+        : say`Skips the rest of this repetition of ${loopName} and goes on to the next one.`,
+      whole: say`A ${term(isBreak ? "break statement" : "continue statement")}.`,
+      details,
+    };
+  },
+  theory: [say`${code("break", "keyword")} leaves the nearest loop at once. ${code("continue", "keyword")} skips the rest of the current repetition and goes on to the next one.`],
+  example: { code: "for (let i = 0; i < 10; i++) {\n  if (i === 3) {\n    break;\n  }\n  console.log(i);\n}", note: "When the program runs, this logs 0, 1 and 2; when i is 3, break ends the loop." },
+  commonMistakes: [{ mistake: say`Using ${code("break", "keyword")} to leave an if.`, hint: say`${code("break", "keyword")} leaves the loop around the if, not just the if.` }],
+  lessonRefs: ["loops"],
+  verification: [
+    { source: "while (true) {\n  break;\n}", item: 1, expect: { state: "recognized", quick: "Leaves the while loop on line 1 straight away; the program continues after its closing }." } },
+    { source: "break;", expect: { state: "malformed" } },
+  ],
+};
+
+// A block on its own: { … } grouping statements and limiting where the
+// let and const names declared in it can be used.
+const plainBlock = {
+  id: "javascript.block",
+  conceptId: "blocks",
+  title: "Block",
+  kinds: ["header"],
+  coverage: { supported: ["{ … } on its own line"], limitations: [] },
+  match(item, ctx) {
+    const sig = ctx.sig(item);
+    if (sig.length !== 1 || sig[0].text !== "{") return null;
+    const closeItem = closeItemOf(item, ctx);
+    return {
+      state: "recognized",
+      parts: [part(sig[0], { role: "delimiter", label: "Block starts", term: "Opening brace of a block" })],
+      quick: closeItem
+        ? say`Starts a block: the statements up to the matching ${code("}", "delimiter")} on line ${closeItem.startLine} are grouped together.`
+        : say`Starts a block; the matching ${code("}", "delimiter")} has not been written yet.`,
+      whole: say`A ${term("block")}: braces around a group of statements, which together count as one statement.`,
+      details: [say`A name declared inside the block with ${code("let", "keyword")} or ${code("const", "keyword")} exists only until its closing ${code("}", "delimiter")}. A ${code("var", "keyword")} name is not limited by the block.`],
+      block: { title: "block", plain: true },
+    };
+  },
+  theory: [say`A ${term("block")} groups statements between ${code("{", "delimiter")} and ${code("}", "delimiter")}. Names declared inside it with ${code("let", "keyword")} or ${code("const", "keyword")} can be used only inside it (its ${term("scope")}).`],
+  example: { code: "{\n  let temp = 5;\n}", note: "temp exists only inside the block." },
+  commonMistakes: [{ mistake: say`Using a variable after the block that declared it has closed.`, hint: say`Declare it before the block if the code after the block needs it.` }],
+  lessonRefs: ["code-structure"],
+  verification: [{ source: "{\n  let x = 1;\n}", expect: { state: "recognized", quick: "Starts a block: the statements up to the matching } on line 3 are grouped together." } }],
 };
 
 const blockClose = {
@@ -975,9 +1392,9 @@ const blockClose = {
         part(ctx.sig(item)[0], { role: "delimiter", label: "Block ends", term: `Closing brace matching the { on line ${header.startLine}` }),
         semi && terminatorPart(semi, `declaration that starts on line ${header.startLine}`),
       ],
-      quick: say`Closes the body of ${what} that starts on line ${header.startLine}.`,
-      whole: say`A closing brace ends a ${term("block")}.`,
-      details: [],
+      quick: m && m.block && m.block.plain ? say`Closes the block that starts on line ${header.startLine}.` : say`Closes the body of ${what} that starts on line ${header.startLine}.`,
+      whole: say`A closing brace ends a ${term("block")}. Statements after it are outside that block.`,
+      details: m && m.block && m.block.plain ? [say`Names declared inside the block with ${code("let", "keyword")} or ${code("const", "keyword")} can't be used after this brace.`] : [],
     };
   },
   theory: [say`Every ${code("{", "delimiter")} needs a matching ${code("}", "delimiter")}.`],
@@ -1049,13 +1466,15 @@ export const javascriptCatalogue = {
     whileLoop,
     forLoop,
     returnStatement,
+    breakContinue,
     declaration,
     consoleLog,
     increment,
     assignment,
     callStatement,
+    plainBlock,
     blockClose,
-  ].map((entry) => ([comment, functionDeclaration, blockClose].includes(entry) ? entry : withTemporalDeadZoneCheck(entry))),
+  ].map((entry) => ([comment, functionDeclaration, plainBlock, blockClose].includes(entry) ? entry : withTemporalDeadZoneCheck(entry))),
   foreignHint(item, ctx) {
     const text = ctx.text(item);
     const sign = FOREIGN_SIGNS.find((s) => s.pattern.test(text));

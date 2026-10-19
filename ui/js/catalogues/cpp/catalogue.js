@@ -217,6 +217,7 @@ function conditionDetails(cond, ctx) {
 }
 
 const BRACELESS_NOTE = say`Without braces, only that one statement depends on the condition. Braces around it make the body clear and stay correct when more lines are added.`;
+const BRACELESS_LOOP_NOTE = say`Without braces, only that one statement is repeated. Braces around it make the loop body clear and stay correct when more lines are added.`;
 
 function functionOfItem(item, ctx) {
   let parentId = item.parent;
@@ -1520,7 +1521,7 @@ function makeConditional({ id, title, keywordTexts, conceptId, quick, whole, det
             parts,
             quick: quick(h, ctx, body.kind === "next-line" ? say`the statement on line ${body.body.startLine}` : "the statement after it"),
             whole: whole(h, ctx, item),
-            details: [...(detailsFor ? detailsFor(h, ctx) : []), BRACELESS_NOTE],
+            details: [...(detailsFor ? detailsFor(h, ctx) : []), id === "cpp.while" ? BRACELESS_LOOP_NOTE : BRACELESS_NOTE],
             coverageNote: true,
           };
         }
@@ -1764,7 +1765,7 @@ const forLoop = {
       details: [
         say`Order: the initialization runs once; then the condition is checked; if true, the body runs, then the update; then the condition is checked again.`,
         say`The two semicolons inside the parentheses are separators between the three parts; they do not end statements.`,
-        bodyless ? BRACELESS_NOTE : closeItem ? say`The loop body ends at the ${code("}", "delimiter")} on line ${closeItem.startLine}.` : say`The matching ${code("}", "delimiter")} has not been written yet.`,
+        bodyless ? BRACELESS_LOOP_NOTE : closeItem ? say`The loop body ends at the ${code("}", "delimiter")} on line ${closeItem.startLine}.` : say`The matching ${code("}", "delimiter")} has not been written yet.`,
       ],
       coverageNote: Boolean(bodyless),
       block: { kind: "cpp.for", title: "for loop" },

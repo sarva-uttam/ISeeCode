@@ -162,7 +162,7 @@ test("unfinished forms say what is missing without inventing meaning", () => {
     ["int x = add(", "Still being written: the call to add needs its closing )."],
     ["x = add(1", "Still being written: the call to add needs its closing )."],
     ["cout << (1 + 2", "Still being written: this ( needs a matching )."],
-    ["int x = add(1, 2)", "Almost done: this declares a whole-number variable x starting at the result of add(1, 2). End the statement with ;."],
+    ["int x = add(1, 2)", "Almost done: this declares a whole-number variable x starting with the result of add(1, 2). End the statement with ;."],
   ]) {
     const r = last(src);
     assert.equal(r.state, "incomplete", src);
@@ -213,4 +213,124 @@ test("pointers, references and brace initialization are described without overcl
   const brace = cpp("double p{2.5};").results[0];
   assert.ok(brace.details.some((d) => /brace initialization/.test(plain(d))));
   assert.ok(!brace.details.some((d) => /This = is part of the declaration/.test(plain(d))));
+});
+
+// --- CATALOGUE-ENGINEERING-AND-EDITORIAL-REVIEW: C++ findings ------------------
+// Each case is checked on the generated explanation, not on string constants.
+
+const result = (source, index) => { const a = cpp(source); return a.results[index ?? a.results.length - 1]; };
+const allText = (r) => [r.quick, r.whole, ...(r.details || [])].map((x) => plain(x)).join(" ");
+
+test("review C++: a braceless if body on the next line is recognised, not 'still being written'", () => {
+  const r = result("int x = 3;\nif (x > 2)\n    x = 0;", 1);
+  assert.equal(r.state, "recognized");
+  assert.equal(plain(r.quick), "Checks whether x > 2 is true. If it is, the statement on line 3 runs.");
+  assert.match(allText(r), /Without braces, only that one statement depends on the condition/);
+  const same = result("int x = 3;\nif (x > 2) x = 0;", 1);
+  assert.equal(plain(same.quick), "Checks whether x > 2 is true. If it is, the statement after it runs.");
+  const loop = result("int i = 0;\nwhile (i < 3)\n    i++;", 1);
+  assert.equal(loop.state, "recognized");
+  assert.match(plain(loop.quick), /^Repeats the statement on line 3 while i < 3 stays true\./);
+  const counting = result("int t = 0;\nfor (int i = 0; i < 3; i++)\n    t += i;", 1);
+  assert.equal(counting.state, "recognized");
+  assert.match(plain(counting.quick), /^Repeats the statement on line 3, starting i at 0/);
+});
+
+test("review C++: a ; straight after a condition is an empty body, never the body itself", () => {
+  const r = result("int x = 3;\nif (x > 2);\n{\n    x = 0;\n}", 1);
+  assert.equal(r.state, "malformed");
+  assert.match(plain(r.quick), /ends this if with an empty statement, so nothing depends on x > 2: the lines below run every time/);
+  assert.doesNotMatch(allText(r), /single statement without braces/);
+  assert.equal(result("int x = 3;\nwhile (x > 2);", 1).state, "malformed");
+  assert.equal(result("for (int i = 0; i < 3; i++);").state, "malformed");
+  // The block after it is a plain block, explained as one.
+  assert.equal(cpp("int x = 3;\nif (x > 2);\n{\n    x = 0;\n}").results[2].entryId, "cpp.block");
+});
+
+test("review C++: the end of a do … while is not explained as a while loop", () => {
+  const a = cpp("int i = 0;\ndo {\n    i++;\n} while (i < 3);");
+  const tail = a.results[a.results.length - 1];
+  assert.equal(tail.entryId, "cpp.while");
+  assert.equal(tail.state, "unsupported");
+  assert.match(plain(tail.quick), /ends a do … while loop, which ISeeCode's C\+\+ lessons don't cover yet\. The block above runs once, then again each time i < 3 is true/);
+});
+
+test("review C++: else without an if before it is an error; a real else is recognised", () => {
+  assert.equal(result("else {\n}", 0).state, "malformed");
+  assert.match(plain(result("int a = 1;\nelse {\n}", 1).quick), /has no if before it/);
+  assert.equal(result("if (x) {\n} else {\n}", 2).state, "recognized");
+  assert.equal(result("if (x) {\n} else if (y) {\n}", 2).state, "recognized");
+  assert.equal(result("int y = 0;\nif (y) y = 1;\nelse y = 2;", 2).state, "recognized");
+});
+
+test("review C++: conditions are described by what they contain", () => {
+  const cmp = allText(result("int age = 1;\nif (age > 18) {\n}", 1));
+  assert.match(cmp, /> compares two values and gives true or false/);
+  assert.doesNotMatch(cmp, />= produce/);
+  const both = allText(result("int a = 1;\nint b = 2;\nif (a > 0 && b > 0) {\n}", 2));
+  assert.match(both, /&& is true only when both sides are true/);
+  assert.match(allText(result("bool ready = true;\nif (ready) {\n}", 1)), /ready is a true\/false \(bool\) variable, so its value is the condition/);
+  assert.match(allText(result("int n = 2;\nif (n) {\n}", 1)), /zero is false, and any other value is true/);
+  assert.match(plain(result("while (true) {\n}", 0).quick), /the condition true never becomes false, so only something inside the loop \(such as break or return\) can end it/);
+  assert.match(plain(result("for (;;) {\n}", 0).quick), /with no condition, so it keeps going until something inside it/);
+  assert.equal(plain(result("if (x > 2 {\n}", 0).quick), "Close the condition x > 2 with ) before {.");
+});
+
+test("review C++: semicolons in a for header separate parts; they never 'end a line'", () => {
+  const r = result("for (int i = 0; i < 3; i++) {\n}", 0);
+  const semis = r.parts.filter((p) => p.text === ";");
+  assert.equal(semis.length, 2);
+  assert.ok(semis.every((p) => !/end a line/.test(p.term)), semis.map((p) => p.term).join(" | "));
+  assert.match(semis[0].term, /here it does not end a statement/);
+});
+
+test("review C++: several variables in one declaration are each declared", () => {
+  const a = cpp("int a = 1, b = 2;\nb = 3;");
+  assert.equal(plain(a.results[0].quick), "Creates two whole-number variables in one statement: a starting at 1 and b starting at 2.");
+  assert.deepEqual(a.results[0].parts.filter((p) => p.label === "Identifier").map((p) => p.text), ["a", "b"]);
+  assert.match(allText(a.results[1]), /b already exists \(declared on line 1\)/);
+  assert.equal(plain(cpp("int x, y;").results[0].quick), "Creates two whole-number variables in one statement: x with no starting value yet and y with no starting value yet.");
+});
+
+test("review C++: a decimal stored in an int, and integer division, are explained", () => {
+  const n = result("int x = 5.7;");
+  assert.match(plain(n.quick), /It starts at 5, not 5\.7: the type int holds only whole numbers, so the fraction is dropped/);
+  assert.match(plain(result("int x = -2.5;").quick), /It starts at -2, not -2\.5/);
+  assert.match(plain(result("double d = 5.7;").quick), /starting at 5\.7/);
+  const d = allText(result("int a = 7;\nint b = 2;\ndouble r = a / b;"));
+  assert.match(d, /Both sides of \/ are whole numbers, so this is integer division: the remainder is dropped \(7 \/ 2 gives 3\), before the result is stored in r/);
+  assert.doesNotMatch(allText(result("double a = 7;\nint b = 2;\ndouble r = a / b;")), /integer division/);
+});
+
+test("review C++: text and other literal values read naturally; numbers 'start at'", () => {
+  assert.equal(plain(result('std::string name = "Ana";').quick), 'Creates a text variable called name, with the starting value "Ana".');
+  assert.equal(plain(result("char grade = 'A';").quick), "Creates a single-character variable called grade, with the starting value 'A'.");
+  assert.equal(plain(result("int age = 45;").quick), "Creates a whole-number variable called age, starting at 45.");
+});
+
+test("review C++: return errors and main's return type are diagnosed with certainty", () => {
+  const voidValue = result("void f() {\n    return 1;\n}", 1);
+  assert.equal(voidValue.state, "malformed");
+  assert.doesNotMatch(plain(voidValue.quick), /gives back/);
+  assert.equal(result("int f() {\n    return;\n}", 1).state, "malformed");
+  assert.match(plain(result("int f() {\n    return;\n}", 1).quick), /must return a value of type int/);
+  assert.equal(result("void f() {\n    return;\n}", 1).state, "recognized");
+  assert.equal(result("void main() {\n}", 0).state, "malformed");
+  assert.match(allText(result("return 0;")), /can't see a function around this line/);
+  assert.match(plain(result("int main() {\n    return 3;\n}", 1).quick), /reporting 3 as its exit status/);
+});
+
+test("review C++: names out of scope or undeclared are reported for assignment and ++", () => {
+  const a = cpp("int main() {\n    {\n        int inner = 1;\n    }\n    inner = 2;\n    return 0;\n}");
+  assert.match(allText(a.results[4]), /inner was declared on line 3, inside a block that ended on line 4, so it no longer exists here/);
+  assert.match(allText(result("count++;")), /can't see a declaration of count/);
+  assert.equal(allText(result("int i = 0;\ni++;", 1)).includes("can't see"), false);
+});
+
+test("review C++: std::endl ends the line; an unclosed string is reported as such", () => {
+  assert.equal(plain(result("int a = 1;\nstd::cout << a << std::endl;").quick), "Prints the value of a, then moves to a new line.");
+  assert.deepEqual(result("std::cout << 1 << std::endl;").parts.filter((p) => p.label === "End line").map((p) => p.text), ["std::endl"]);
+  const s = result('std::string s = "hello;');
+  assert.equal(s.state, "incomplete");
+  assert.match(plain(s.quick), /The text in quotes isn't closed yet: add the closing "\. The ; you typed is still inside the quotes/);
 });

@@ -133,3 +133,51 @@ export async function arrangementFlips(page) {
     requestAnimationFrame(tick);
   }));
 }
+
+// R2 aligned figures: each one-token term sits directly under its token
+// (centred on it, just below, same colour), terms don't overlap, each larger
+// note's bracket spans exactly its tokens with its term under the bracket,
+// and selecting the code copies exactly the example's source.
+export async function alignedProblems(page) {
+  return page.evaluate(() => {
+    const problems = [];
+    for (const [f, figure] of [...document.querySelectorAll('.lesson-figure[data-arrangement="aligned"]')].entries()) {
+      const pre = figure.querySelector(".lesson-code");
+      const range = document.createRange();
+      range.selectNodeContents(pre);
+      const selection = getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      const copied = selection.toString();
+      selection.removeAllRanges();
+      if (copied !== pre.textContent) problems.push(`figure ${f}: copied text differs from the code`);
+      if (figure.querySelectorAll(".arrow").length) problems.push(`figure ${f}: has arrows`);
+      const buttons = [...figure.querySelectorAll(".lesson-label")];
+      const rects = buttons.map((b) => b.getBoundingClientRect());
+      rects.forEach((a, i) => rects.forEach((b, j) => {
+        if (i < j && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) problems.push(`figure ${f}: labels ${i + 1} and ${j + 1} overlap`);
+      }));
+      buttons.forEach((button, i) => {
+        const r = rects[i];
+        const spans = button.dataset.tokens.split(",").map((t) => pre.querySelector(`[data-token="${t}"]`));
+        const boxes = spans.map((s) => s.getBoundingClientRect());
+        const left = Math.min(...boxes.map((b) => b.left));
+        const right = Math.max(...boxes.map((b) => b.right));
+        const bottom = Math.max(...boxes.map((b) => b.bottom));
+        const centre = (r.left + r.right) / 2;
+        if (button.classList.contains("is-group")) {
+          const bracket = figure.querySelector(`.aligned-bracket[data-index="${button.dataset.index}"]`)?.getBoundingClientRect();
+          if (!bracket) return problems.push(`figure ${f}: group ${i + 1} has no bracket`);
+          if (Math.abs(bracket.left - left) > 1 || Math.abs(bracket.right - right) > 1) problems.push(`figure ${f}: bracket ${i + 1} doesn't span its tokens`);
+          if (bracket.top < bottom) problems.push(`figure ${f}: bracket ${i + 1} overlaps the code`);
+          if (r.top < bracket.bottom - 1) problems.push(`figure ${f}: group term ${i + 1} is not under its bracket`);
+        } else {
+          if (centre < left - 1 || centre > right + 1) problems.push(`figure ${f}: term ${i + 1} is not under its token`);
+          if (r.top < bottom - 1 || r.top > bottom + 40) problems.push(`figure ${f}: term ${i + 1} is not just below its token`);
+          if (getComputedStyle(button).color !== getComputedStyle(spans[0]).color) problems.push(`figure ${f}: term ${i + 1} colour differs from its token`);
+        }
+      });
+    }
+    return problems;
+  });
+}

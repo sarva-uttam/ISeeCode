@@ -91,7 +91,7 @@ test.describe("detailed Explain", () => {
     // The focused step opens its first two sections.
     await expect(item.locator("details").nth(0)).toHaveAttribute("open", "");
     await expect(item.locator(".components-table tbody tr")).toHaveCount(5);
-    await expect(item.locator(".components-table")).toContainText("Initializer");
+    await expect(item.locator(".components-table")).toContainText("Introduces initializer");
     await expect(item).toContainText("The whole statement is a variable declaration with initialization");
     await expect(item).toContainText("Later, age = …; without a type is an assignment");
     await item.locator("summary", { hasText: "Theory and example" }).click();

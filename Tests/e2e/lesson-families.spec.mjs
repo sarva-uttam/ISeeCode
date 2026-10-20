@@ -10,7 +10,7 @@ test.describe("lesson families", () => {
   async function openParts(page, label) {
     if (label) await selectLanguage(page, label);
     await page.getByRole("button", { name: "Lessons" }).click();
-    await page.locator("#lessonList").getByRole("button", { name: /^Keywords/ }).click();
+    await page.locator("#lessonList").getByRole("button", { name: /Keywords/ }).click();
     await page.waitForTimeout(150);
   }
 
@@ -22,7 +22,7 @@ test.describe("lesson families", () => {
       await freshPage(page);
       await openParts(page, label);
       await expect(page.locator("#lessonTitle")).toHaveText(title);
-      await expect(page.locator("#lessonBody > p").first()).toHaveText(/^Goal: point at any piece/);
+      await expect(page.locator(".lesson-brief dd").first()).toHaveText(/^point at any piece/);
       await expect(page.locator(".lesson-figure")).toHaveCount(3);
       const table = page.locator(".lesson-table");
       await expect(table.locator("caption")).toContainText("The five kinds of token");
@@ -49,7 +49,8 @@ test.describe("lesson families", () => {
     await openParts(page, "C++");
     const first = page.locator(".lesson-figure").first();
     const linear = (await first.locator(".lesson-labels li").allInnerTexts()).map((t) => t.replace(/\s+/g, " ").trim());
-    expect(linear).toEqual(["1 int Keyword", "2 total Identifier", "3 = Punctuation", "4 price Identifier", "5 * Operator", "6 2 Literal", "7 ; Punctuation"]);
+    // R2: in source order, each part's code then its term (no numbers).
+    expect(linear).toEqual(["int Keyword", "total Identifier", "= Punctuation", "price Identifier", "* Operator", "2 Literal", "; Punctuation"]);
     await first.locator(".lesson-label").nth(3).focus();
     await page.keyboard.press("Tab");
     await page.keyboard.press("Space");
@@ -63,7 +64,7 @@ test.describe("lesson families", () => {
     await page.getByRole("button", { name: "Lessons" }).click();
     await openParts(page, "Python");
     const py = (await page.locator(".lesson-figure").first().locator(".lesson-labels li").allInnerTexts()).map((t) => t.replace(/\s+/g, " ").trim());
-    expect(py).toEqual(["1 total Name", "2 = Delimiter", "3 price Name", "4 * Operator", "5 2 Literal"]);
+    expect(py).toEqual(["total Name", "= Delimiter", "price Name", "* Operator", "2 Literal"]);
   });
 
   test("Stage 8D.1: Try it asks first, keeps code and input when cancelled, and clears input when accepted", async ({ page }) => {
@@ -75,7 +76,7 @@ test.describe("lesson families", () => {
     await openParts(page);
     page.once("dialog", (d) => d.dismiss());
     await page.getByRole("button", { name: "Try it in the editor" }).click();
-    await page.locator("#lessonBody").getByRole("button", { name: "Back to editor" }).click();
+    await page.locator(".lesson-nav").getByRole("button", { name: "Back to workspace" }).click();
     await expect(page.locator("#codeInput")).toHaveValue("mine = input()");
     await expect(page.locator("#programInput")).toHaveValue("Ana");
     await openParts(page);
@@ -119,9 +120,9 @@ test.describe("lesson families", () => {
     await page.getByRole("button", { name: "Explain", exact: true }).click();
     await page.getByRole("button", { name: "Lesson: Keywords, names, literals, operators and delimiters" }).first().click();
     await expect(page.locator("#lessonTitle")).toHaveText("Keywords, names, literals, operators and delimiters");
-    await expect(page.locator("#lessonsHeading")).toHaveText("Lessons · Python");
+    await expect(page.locator("#lessonsHeading")).toHaveText("Python lessons");
     await selectLanguage(page, "C++");
-    await page.locator("#lessonList").getByRole("button", { name: /^Keywords/ }).click();
+    await page.locator("#lessonList").getByRole("button", { name: /Keywords/ }).click();
     await expect(page.locator("#lessonTitle")).toHaveText("Keywords, identifiers, literals, operators and punctuation");
   });
 
@@ -142,7 +143,7 @@ test.describe("lesson families", () => {
       await freshPage(page);
       await openAssignment(page, label);
       await expect(page.locator("#lessonTitle")).toHaveText(title);
-      await expect(page.locator("#lessonBody > p").first()).toHaveText(/^Goal: read an assignment/);
+      await expect(page.locator(".lesson-brief dd").first()).toHaveText(/^read an assignment/);
       await expect(page.locator(".lesson-figure")).toHaveCount(5);
       await expect(page.locator(".lesson-steps li")).toHaveCount(5);
       for (const width of [1400, 1024, 360]) {
@@ -167,7 +168,8 @@ test.describe("lesson families", () => {
     await openAssignment(page, "C++");
     const update = page.locator(".lesson-figure").nth(2);
     const linear = (await update.locator(".lesson-labels li").allInnerTexts()).map((t) => t.replace(/\s+/g, " ").trim());
-    expect(linear).toEqual(["1 count Target", "2 = Assignment", "3 count + 1 Right-hand expression", "4 count Reads the value"]);
+    // R2: one-token parts in source order, then the expression they form.
+    expect(linear).toEqual(["count Target", "= Assignment", "count Reads the value", "count + 1 Right-hand expression"]);
     // Tapping the count on the right selects the smallest part: the value read.
     await update.locator(".lesson-code .tok", { hasText: "count" }).nth(2).click();
     await expect(update.locator(".lesson-label.is-selected")).toContainText("Reads the value");
@@ -185,7 +187,7 @@ test.describe("lesson families", () => {
     await openAssignment(page, "JavaScript");
     const compare = page.locator(".lesson-figure").nth(3);
     const labels = (await compare.locator(".lesson-labels li").allInnerTexts()).map((t) => t.replace(/\s+/g, " ").trim());
-    expect(labels).toEqual(["1 = Assignment", "2 = Initializer", "3 === Strictly equal", "4 age === 46 Comparison"]);
+    expect(labels).toEqual(["1 = Assignment", "2 = Introduces initializer", "3 === Strictly equal", "4 age === 46 Comparison"]);
   });
 
   test("LESSON-ASSIGNMENT: Try it asks first, keeps code and input when cancelled, and clears input when accepted", async ({ page }) => {
@@ -197,7 +199,7 @@ test.describe("lesson families", () => {
     await openAssignment(page);
     page.once("dialog", (d) => d.dismiss());
     await page.getByRole("button", { name: "Try it in the editor" }).click();
-    await page.locator("#lessonBody").getByRole("button", { name: "Back to editor" }).click();
+    await page.locator(".lesson-nav").getByRole("button", { name: "Back to workspace" }).click();
     await expect(page.locator("#codeInput")).toHaveValue("string mine = Console.ReadLine();");
     await expect(page.locator("#programInput")).toHaveValue("Ana\n");
     await openAssignment(page);
@@ -235,7 +237,7 @@ test.describe("lesson families", () => {
     await page.getByRole("button", { name: "Explain", exact: true }).click();
     await page.getByRole("button", { name: "Lesson: Assignment: binding a name again" }).first().click();
     await expect(page.locator("#lessonTitle")).toHaveText("Assignment: binding a name again");
-    await expect(page.locator("#lessonsHeading")).toHaveText("Lessons · Python");
+    await expect(page.locator("#lessonsHeading")).toHaveText("Python lessons");
     await selectLanguage(page, "C#");
     await page.locator("#lessonList").getByRole("button", { name: /^Assignment/ }).click();
     await expect(page.locator("#lessonTitle")).toHaveText("Assignment: changing a variable");
@@ -258,7 +260,7 @@ test.describe("lesson families", () => {
       await freshPage(page);
       await openLayout(page, label);
       await expect(page.locator("#lessonTitle")).toHaveText("How a program is laid out");
-      await expect(page.locator("#lessonBody > p").first()).toHaveText(/^Goal: look at a small complete/);
+      await expect(page.locator(".lesson-brief dd").first()).toHaveText(/^look at a small complete/);
       await expect(page.locator(".lesson-figure")).toHaveCount(figures);
       await expect(page.locator(".lesson-steps li")).toHaveCount(steps);
       for (const width of [1400, 1024, 360]) {
@@ -316,7 +318,7 @@ test.describe("lesson families", () => {
     await openLayout(page);
     page.once("dialog", (d) => d.dismiss());
     await page.getByRole("button", { name: "Try it in the editor" }).click();
-    await page.locator("#lessonBody").getByRole("button", { name: "Back to editor" }).click();
+    await page.locator(".lesson-nav").getByRole("button", { name: "Back to workspace" }).click();
     await expect(page.locator("#codeInput")).toHaveValue("name = input()");
     await expect(page.locator("#programInput")).toHaveValue("Ana");
     await openLayout(page);
@@ -356,8 +358,8 @@ test.describe("lesson families", () => {
       await page.getByRole("button", { name: "Explain", exact: true }).click();
       await page.getByRole("button", { name: "Lesson: How a program is laid out" }).first().click();
       await expect(page.locator("#lessonTitle")).toHaveText("How a program is laid out");
-      await expect(page.locator("#lessonsHeading")).toHaveText(`Lessons · ${label}`);
-      await page.locator("#lessonBody").getByRole("button", { name: "Back to editor" }).click();
+      await expect(page.locator("#lessonsHeading")).toHaveText(`${label} lessons`);
+      await page.locator(".lesson-nav").getByRole("button", { name: "Back to workspace" }).click();
     }
   });
 });

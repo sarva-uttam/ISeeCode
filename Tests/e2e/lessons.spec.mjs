@@ -1,24 +1,27 @@
 import { test, expect } from "@playwright/test";
 import { freshPage, selectLanguage } from "./helpers.mjs";
-import { arrowOffsets, expectAnchored, spanOffsets, expectSpansAnchored, layoutProblems, arrangementFlips } from "./lesson-helpers.mjs";
+import { arrowOffsets, expectAnchored, spanOffsets, expectSpansAnchored, layoutProblems, arrangementFlips, alignedProblems } from "./lesson-helpers.mjs";
 
 test.describe("structure lessons", () => {
-  test("TERM-01: the worked C++ example has five labelled, arrowed components", async ({ page }) => {
+  // R2: single-line syntax uses the aligned format: each term directly under
+  // its token, in its colour, with no arrows.
+  test("TERM-01: the worked C++ example has five labelled components, each term under its token", async ({ page }) => {
     await freshPage(page);
     await page.getByRole("button", { name: "Lessons" }).click();
-    await page.getByRole("button", { name: /Variables: declaration/ }).click();
+    await page.locator("#lessonList").getByRole("button", { name: /Variables: declaration/ }).click();
     const figure = page.locator(".lesson-figure").first();
     await expect(figure.locator(".lesson-code")).toHaveText("int age = 45;");
-    await expect(figure.locator(".lesson-label .label-text")).toHaveText(["Type", "Identifier", "Initializer", "Literal", "Terminator"]);
-    await expect(figure.locator(".arrow")).toHaveCount(5);
+    await expect(figure.locator(".lesson-label .label-text")).toHaveText(["Type", "Identifier", "Introduces initializer", "Literal", "Terminator"]);
     await page.waitForTimeout(100);
-    expectAnchored(await arrowOffsets(page));
+    await expect(figure).toHaveAttribute("data-arrangement", "aligned");
+    await expect(figure.locator(".arrow")).toHaveCount(0);
+    expect(await alignedProblems(page)).toEqual([]);
   });
 
   test("TERM-07: arrows stay anchored after font changes, zoom-like text scaling and phone layout", async ({ page }) => {
     await freshPage(page);
     await page.getByRole("button", { name: "Lessons" }).click();
-    await page.getByRole("button", { name: /Loops/ }).click();
+    await page.locator("#lessonList").getByRole("button", { name: /Loops/ }).click();
     await page.waitForTimeout(100);
     expectAnchored(await arrowOffsets(page));
 
@@ -26,8 +29,10 @@ test.describe("structure lessons", () => {
     await page.waitForTimeout(150);
     expectAnchored(await arrowOffsets(page));
 
-    // A phone with 24px text leaves too little width for code, braces and
-    // lanes: the figure deliberately switches to its list arrangement.
+    // A phone with 28px text leaves too little width for code, braces and
+    // lanes: the figure deliberately switches to its list arrangement. (R2:
+    // the lesson column is wider without its card, so 24px still fits.)
+    await page.evaluate(() => (document.documentElement.style.fontSize = "28px"));
     await page.setViewportSize({ width: 390, height: 844 });
     await page.waitForTimeout(150);
     await expect(page.locator(".lesson-figure").first()).toHaveAttribute("data-arrangement", "list");
@@ -43,7 +48,7 @@ test.describe("structure lessons", () => {
   test("TERM-06/TERM-08: components are keyboard selectable and have a linear text equivalent", async ({ page }) => {
     await freshPage(page);
     await page.getByRole("button", { name: "Lessons" }).click();
-    await page.getByRole("button", { name: /Variables: declaration/ }).click();
+    await page.locator("#lessonList").getByRole("button", { name: /Variables: declaration/ }).click();
     const label = page.locator(".lesson-label").nth(1);
     await label.focus();
     await page.keyboard.press("Enter");
@@ -52,7 +57,7 @@ test.describe("structure lessons", () => {
     await expect(page.locator(".theory-item.is-selected")).toContainText("Identifier");
     // Reading order without arrows: number, code text, label.
     const linear = await page.locator(".lesson-figure").first().locator(".lesson-labels li").allInnerTexts();
-    expect(linear.map((t) => t.replace(/\s+/g, " ").trim())).toEqual(["1 int Type", "2 age Identifier", "3 = Initializer", "4 45 Literal", "5 ; Terminator"]);
+    expect(linear.map((t) => t.replace(/\s+/g, " ").trim())).toEqual(["int Type", "age Identifier", "= Introduces initializer", "45 Literal", "; Terminator"]);
     await expect(page.locator(".lesson-arrows").first()).toHaveAttribute("aria-hidden", "true");
     // Touch: tapping selects too.
     await page.locator(".lesson-label").nth(3).dispatchEvent("click");
@@ -65,8 +70,8 @@ test.describe("structure lessons", () => {
     for (const [label, expected] of [["C++", "int age = 45;"], ["Python", "age = 45"], ["JavaScript", "let age = 45;"], ["C#", "int age = 45;"]]) {
       await selectLanguage(page, label);
       await page.getByRole("button", { name: "Lessons" }).click();
-      await page.getByRole("button", { name: /^Variables/ }).click();
-      await expect(page.locator("#lessonsHeading")).toHaveText(`Lessons · ${label}`);
+      await page.locator("#lessonList").getByRole("button", { name: /^Variables/ }).click();
+      await expect(page.locator("#lessonsHeading")).toHaveText(`${label} lessons`);
       await expect(page.locator(".lesson-code").first()).toHaveText(expected);
       examples[label] = await page.locator(".lesson-figure").first().locator(".label-text").allTextContents();
       await page.getByRole("button", { name: "Lessons" }).click();
@@ -86,7 +91,7 @@ test.describe("structure lessons", () => {
     ]) {
       await selectLanguage(page, label);
       await page.getByRole("button", { name: "Lessons" }).click();
-      await page.getByRole("button", { name: /^Conditions/ }).click();
+      await page.locator("#lessonList").getByRole("button", { name: /^Conditions/ }).click();
       await expect(page.locator(".lesson-execution-note")).toHaveText(note);
       await expect(page.locator("#lessonBody")).not.toContainText("ISeeCode doesn't run it");
       await page.getByRole("button", { name: "Lessons" }).click();
@@ -101,7 +106,7 @@ test.describe("structure lessons", () => {
     await page.getByRole("button", { name: "Explain", exact: true }).click();
     await page.getByRole("button", { name: "Lesson: Loops" }).first().click();
     await expect(page.locator("#lessonTitle")).toHaveText("Loops");
-    await expect(page.locator("#lessonsHeading")).toHaveText("Lessons · Python");
+    await expect(page.locator("#lessonsHeading")).toHaveText("Python lessons");
   });
 
   // --- Stage 6A: the annotated variables lesson ---------------------------------
@@ -109,7 +114,7 @@ test.describe("structure lessons", () => {
   async function openVariables(page, label) {
     if (label) await selectLanguage(page, label);
     await page.getByRole("button", { name: "Lessons" }).click();
-    await page.getByRole("button", { name: /^Variables/ }).click();
+    await page.locator("#lessonList").getByRole("button", { name: /^Variables/ }).click();
     await page.waitForTimeout(150);
   }
 
@@ -125,22 +130,23 @@ test.describe("structure lessons", () => {
       await expect(figures.nth(0).locator(".lesson-code")).toHaveText(first);
       await expect(figures.nth(0).locator(".figure-heading")).toBeVisible();
       await expect(figures.nth(0).locator("figcaption")).toBeVisible();
-      await expect(page.locator(".lesson-section h4").first()).toHaveText("How the parts work together");
-      // Row when every label fits on one line, otherwise stacked cards.
-      for (const arrangement of await figures.evaluateAll((f) => f.map((x) => x.dataset.arrangement))) expect(["row", "stacked"]).toContain(arrangement);
-      expect(await figures.nth(1).getAttribute("data-arrangement")).toBe("row");
-      expectAnchored(await arrowOffsets(page));
-      expect(await layoutProblems(page)).toEqual([]);
+      await expect(page.locator(".lesson-section :is(h2, h3)").first()).toHaveText("How the parts work together");
+      // R2: both are one-line syntax, so aligned on a desktop; on a phone the
+      // terms become a list under the unchanged code (no squeezed labels).
+      expect(await figures.evaluateAll((f) => f.map((x) => x.dataset.arrangement))).toEqual(["aligned", "aligned"]);
+      expect(await alignedProblems(page)).toEqual([]);
       await page.setViewportSize({ width: 360, height: 800 });
       await page.waitForTimeout(200);
-      expect(await figures.evaluateAll((f) => f.map((x) => x.dataset.arrangement))).toEqual(["stacked", "stacked"]);
-      expectAnchored(await arrowOffsets(page));
+      // Python's short lines may still fit aligned at 360px.
+      for (const arrangement of await figures.evaluateAll((f) => f.map((x) => x.dataset.arrangement))) expect(["aligned", "aligned-list"]).toContain(arrangement);
+      expect(await alignedProblems(page)).toEqual([]);
       expect(await layoutProblems(page)).toEqual([]);
+      await expect(figures.locator(".arrow")).toHaveCount(0);
       expect(errors).toEqual([]);
     });
   }
 
-  test("Stage 6A: long labels and enlarged text switch to stacked cards without overlap", async ({ page }) => {
+  test("Stage 6A: long labels and enlarged text switch to a list without overlap", async ({ page }) => {
     await freshPage(page);
     await openVariables(page);
     await page.evaluate(() => {
@@ -149,15 +155,15 @@ test.describe("structure lessons", () => {
       document.documentElement.style.fontSize = "28px";
     });
     await page.waitForTimeout(250);
-    await expect(page.locator(".lesson-figure").first()).toHaveAttribute("data-arrangement", "stacked");
-    expectAnchored(await arrowOffsets(page));
+    await expect(page.locator(".lesson-figure").first()).toHaveAttribute("data-arrangement", "aligned-list");
     expect(await layoutProblems(page)).toEqual([]);
-    // Back to normal text: the row arrangement returns.
+    // Back to normal text: the aligned arrangement returns.
     await page.evaluate(() => (document.documentElement.style.fontSize = ""));
     await page.reload();
-    await page.getByRole("button", { name: /^Variables/ }).click();
+    await page.locator("#lessonList").getByRole("button", { name: /^Variables/ }).click();
     await page.waitForTimeout(150);
-    await expect(page.locator(".lesson-figure").first()).toHaveAttribute("data-arrangement", "row");
+    await expect(page.locator(".lesson-figure").first()).toHaveAttribute("data-arrangement", "aligned");
+    expect(await alignedProblems(page)).toEqual([]);
   });
 
   test("Stage 6A: tapping code or theory, and keyboard focus, select the same component everywhere", async ({ page }) => {
@@ -168,7 +174,8 @@ test.describe("structure lessons", () => {
     await figure.locator(".lesson-code .tok", { hasText: "45" }).tap().catch(() => figure.locator(".lesson-code .tok", { hasText: "45" }).click());
     await expect(figure.locator(".lesson-label").nth(3)).toHaveAttribute("aria-pressed", "true");
     await expect(figure.locator(".theory-item.is-selected")).toContainText("Literal");
-    await expect(figure.locator(".arrow.is-selected")).toHaveAttribute("data-index", "3");
+    // The theory list opens to show the selected part.
+    await expect(figure.locator(".theory-item.is-selected")).toBeVisible();
     await expect(figure.locator(".lesson-code .tok.is-linked")).toHaveText("45");
     // Click a theory item.
     await figure.locator(".theory-item").first().click();
@@ -185,17 +192,17 @@ test.describe("structure lessons", () => {
     expect(await figure.locator(".lesson-label.is-selected .label-text").evaluate((el) => getComputedStyle(el).textDecorationLine)).toContain("underline");
     // Linear reading order of the contrast example.
     const linear = await page.locator(".lesson-figure").nth(1).locator(".lesson-labels li").allInnerTexts();
-    expect(linear.map((t) => t.replace(/\s+/g, " ").trim())).toEqual(["1 age Identifier", "2 = Assignment", "3 46 Literal", "4 ; Terminator"]);
+    expect(linear.map((t) => t.replace(/\s+/g, " ").trim())).toEqual(["age Identifier", "= Assignment", "46 Literal", "; Terminator"]);
   });
 
-  test("Stage 6A: both themes draw visible arrows and readable labels", async ({ page }) => {
+  test("Stage 6A: both themes draw visible term bars and readable terms", async ({ page }) => {
     await freshPage(page);
     await openVariables(page);
     for (const theme of ["light", "dark"]) {
       await page.evaluate((t) => (document.documentElement.dataset.theme = t), theme);
       const colours = await page.locator(".lesson-figure").first().evaluate((figure) => {
         const bg = getComputedStyle(document.querySelector(".lesson-body")).backgroundColor;
-        return { bg, strokes: [...figure.querySelectorAll(".arrow")].map((a) => getComputedStyle(a).stroke), label: getComputedStyle(figure.querySelector(".label-text")).color };
+        return { bg, strokes: [...figure.querySelectorAll(".lesson-label")].map((a) => getComputedStyle(a).borderTopColor), label: getComputedStyle(figure.querySelector(".label-text")).color };
       });
       expect(colours.strokes).toHaveLength(5);
       for (const stroke of colours.strokes) expect(stroke).not.toBe(colours.bg);
@@ -211,14 +218,14 @@ test.describe("structure lessons", () => {
     await openVariables(page);
     await expect(page.locator("#lessonTitle")).toHaveText("Variables: names and assignment");
     // Back to editor: nothing changes.
-    await page.locator("#lessonBody").getByRole("button", { name: "Back to editor" }).click();
+    await page.locator(".lesson-nav").getByRole("button", { name: "Back to workspace" }).click();
     await expect(page.locator("#codeInput")).toHaveValue("total = 1");
     // Try it, cancelled: the editor keeps the learner's code.
     await openVariables(page);
     page.once("dialog", (d) => d.dismiss());
     await page.getByRole("button", { name: "Try it in the editor" }).click();
     await expect(page.locator("#lessonTitle")).toBeVisible();
-    await page.locator("#lessonBody").getByRole("button", { name: "Back to editor" }).click();
+    await page.locator(".lesson-nav").getByRole("button", { name: "Back to workspace" }).click();
     await expect(page.locator("#codeInput")).toHaveValue("total = 1");
     // Try it, accepted: the lesson's code, same language, fully explained.
     await openVariables(page);
@@ -241,7 +248,7 @@ test.describe("structure lessons", () => {
     await page.getByRole("button", { name: "Explain", exact: true }).click();
     await page.getByRole("button", { name: "Lesson: Variables: declaration and initialization" }).first().click();
     await expect(page.locator("#lessonTitle")).toHaveText("Variables: declaration and initialization");
-    await expect(page.locator("#lessonsHeading")).toHaveText("Lessons · C#");
+    await expect(page.locator("#lessonsHeading")).toHaveText("C# lessons");
     await expect(page.locator(".lesson-code").nth(1)).toHaveText("int age = 45;\nage = 46;");
   });
 
@@ -250,7 +257,7 @@ test.describe("structure lessons", () => {
   async function openStructure(page, label) {
     if (label) await selectLanguage(page, label);
     await page.getByRole("button", { name: "Lessons" }).click();
-    await page.getByRole("button", { name: /^Lines, expressions/ }).click();
+    await page.locator("#lessonList").getByRole("button", { name: /Lines, expressions/ }).click();
     await page.waitForTimeout(150);
   }
 
@@ -279,14 +286,17 @@ test.describe("structure lessons", () => {
           expectAnchored(await arrowOffsets(page));
           expectSpansAnchored(await spanOffsets(page));
           expect(await layoutProblems(page)).toEqual([]);
-          const visible = await figures.first().evaluate((figure) => {
+          expect(await alignedProblems(page)).toEqual([]);
+          const visible = await figures.last().evaluate((figure) => {
             const bg = getComputedStyle(document.querySelector(".lesson-body")).backgroundColor;
             return [...figure.querySelectorAll(".span-mark, .arrow")].every((a) => getComputedStyle(a).stroke !== bg && getComputedStyle(a).stroke !== "none");
           });
           expect(visible).toBe(true);
         }
       }
-      expect(await figures.evaluateAll((f) => f.map((x) => x.dataset.arrangement))).toEqual(codes.map(() => "stacked"));
+      // R2: one-line figures are aligned (a list on a phone); figures over
+      // several lines keep their stacked arrows at this width.
+      expect(await figures.evaluateAll((f) => f.map((x) => x.dataset.arrangement))).toEqual(codes.map((code) => (code.includes("\n") && !/^(int|let) price = 4;\n(int|let) total = price \* 3;$|^price = 4\ntotal = price \* 3$/.test(code) ? "stacked" : label === "Python" ? "aligned" : "aligned-list")));
       expect(errors).toEqual([]);
     });
   }
@@ -299,7 +309,7 @@ test.describe("structure lessons", () => {
     await first.locator(".lesson-code .tok", { hasText: "*" }).click();
     await expect(first.locator(".lesson-label.is-selected")).toContainText("Expression");
     expect(await first.locator(".lesson-code .tok.is-linked").allTextContents()).toEqual(["price", "*", "3"]);
-    await expect(first.locator('.span-mark.is-selected')).toHaveAttribute("data-index", "2");
+    await expect(first.locator(".aligned-bracket.is-selected")).toHaveAttribute("data-index", "2");
     // Tap = : only in the statement → the whole statement, from int to ;.
     await first.locator(".lesson-code .tok", { hasText: "=" }).nth(1).click();
     await expect(first.locator(".lesson-label.is-selected")).toContainText("Statement");
@@ -355,7 +365,7 @@ test.describe("structure lessons", () => {
     await openStructure(page);
     page.once("dialog", (d) => d.dismiss());
     await page.getByRole("button", { name: "Try it in the editor" }).click();
-    await page.locator("#lessonBody").getByRole("button", { name: "Back to editor" }).click();
+    await page.locator(".lesson-nav").getByRole("button", { name: "Back to workspace" }).click();
     await expect(page.locator("#codeInput")).toHaveValue("int mine = 1;");
     await openStructure(page);
     page.once("dialog", (d) => d.accept());
@@ -376,10 +386,11 @@ test.describe("structure lessons", () => {
     await page.getByRole("button", { name: "Explain", exact: true }).click();
     await page.getByRole("button", { name: "Lesson: Lines, expressions, statements and blocks" }).first().click();
     await expect(page.locator("#lessonTitle")).toHaveText("Lines, expressions, statements and blocks");
-    await expect(page.locator("#lessonsHeading")).toHaveText("Lessons · JavaScript");
-    await page.getByRole("button", { name: /^Variables/ }).click();
+    await expect(page.locator("#lessonsHeading")).toHaveText("JavaScript lessons");
+    await page.locator("#lessonList").getByRole("button", { name: /^Variables/ }).click();
     await expect(page.locator(".lesson-figure")).toHaveCount(2);
-    expectAnchored(await arrowOffsets(page));
+    await page.waitForTimeout(150);
+    expect(await alignedProblems(page)).toEqual([]);
   });
 
   // --- Stage 6B.1: genuinely wide code ------------------------------------------
@@ -436,7 +447,12 @@ test.describe("structure lessons", () => {
     });
   }
 
-  for (const [width, font, arrangement] of [[1400, "", "stacked"], [1400, "26px", "stacked"], [700, "", "stacked"], [360, "", "list"], [360, "26px", "list"]]) {
+  // R2: the lesson column is wider (no card, 240px sidebar), so at 1400px
+  // with 26px text loyaltyBonusForReturningCustomers would break inside the
+  // stacked layout but fits on one row of the list; the renderer's rule
+  // (never split a name that a list would keep whole) now picks the list.
+  // At 360px with normal text the wider column now fits the stacked layout.
+  for (const [width, font, arrangement] of [[1400, "", "stacked"], [1400, "26px", "list"], [700, "", "stacked"], [360, "", "stacked"], [360, "26px", "list"]]) {
     test(`Stage 6B.1: wide code at ${width}px${font ? ` with ${font} text` : ""} wraps and stays anchored (${arrangement})`, async ({ page }) => {
       const errors = [];
       page.on("pageerror", (e) => errors.push(e.message));
@@ -477,7 +493,8 @@ test.describe("structure lessons", () => {
     await freshPage(page);
     await openStructure(page, "C++");
     const figures = page.locator(".lesson-figure");
-    expect(await figures.evaluateAll((f) => f.map((x) => x.dataset.arrangement))).toEqual(["stacked", "stacked", "stacked", "stacked"]);
+    // R2: the two one-line figures become term lists at this width.
+    expect(await figures.evaluateAll((f) => f.map((x) => x.dataset.arrangement))).toEqual(["aligned-list", "stacked", "aligned-list", "stacked"]);
     expect(await figures.evaluateAll((f) => f.filter((x) => x.classList.contains("is-wrapped")).length)).toBe(0);
     await expect(page.locator(".wrap-note:visible, .list-note:visible")).toHaveCount(0);
     expect(await containment(page)).toEqual([]);
@@ -544,7 +561,7 @@ test.describe("structure lessons", () => {
     await openConditions(page);
     page.once("dialog", (d) => d.dismiss());
     await page.getByRole("button", { name: "Try it in the editor" }).click();
-    await page.locator("#lessonBody").getByRole("button", { name: "Back to editor" }).click();
+    await page.locator(".lesson-nav").getByRole("button", { name: "Back to workspace" }).click();
     await expect(page.locator("#codeInput")).toHaveValue("let mine = 1;");
     await openConditions(page);
     page.once("dialog", (d) => d.accept());
@@ -564,7 +581,7 @@ test.describe("structure lessons", () => {
     await page.getByRole("button", { name: "Explain", exact: true }).click();
     await page.getByRole("button", { name: "Lesson: Conditions and comparisons" }).first().click();
     await expect(page.locator("#lessonTitle")).toHaveText("Conditions and comparisons");
-    await expect(page.locator("#lessonsHeading")).toHaveText("Lessons · C#");
+    await expect(page.locator("#lessonsHeading")).toHaveText("C# lessons");
   });
 
   // --- Stage 6D: loops ------------------------------------------------------------
@@ -633,7 +650,7 @@ test.describe("structure lessons", () => {
     await openLoops(page);
     page.once("dialog", (d) => d.dismiss());
     await page.getByRole("button", { name: "Try it in the editor" }).click();
-    await page.locator("#lessonBody").getByRole("button", { name: "Back to editor" }).click();
+    await page.locator(".lesson-nav").getByRole("button", { name: "Back to workspace" }).click();
     await expect(page.locator("#codeInput")).toHaveValue("int mine = 1;");
     await openLoops(page);
     page.once("dialog", (d) => d.accept());
@@ -653,7 +670,7 @@ test.describe("structure lessons", () => {
     await page.getByRole("button", { name: "Explain", exact: true }).click();
     await page.getByRole("button", { name: "Lesson: Loops" }).first().click();
     await expect(page.locator("#lessonTitle")).toHaveText("Loops");
-    await expect(page.locator("#lessonsHeading")).toHaveText("Lessons · JavaScript");
+    await expect(page.locator("#lessonsHeading")).toHaveText("JavaScript lessons");
   });
 
   // --- Stage 6E: functions and methods ---------------------------------------------
@@ -726,7 +743,7 @@ test.describe("structure lessons", () => {
     await openFunctions(page);
     page.once("dialog", (d) => d.dismiss());
     await page.getByRole("button", { name: "Try it in the editor" }).click();
-    await page.locator("#lessonBody").getByRole("button", { name: "Back to editor" }).click();
+    await page.locator(".lesson-nav").getByRole("button", { name: "Back to workspace" }).click();
     await expect(page.locator("#codeInput")).toHaveValue("mine = 1");
     await openFunctions(page);
     page.once("dialog", (d) => d.accept());
@@ -746,9 +763,92 @@ test.describe("structure lessons", () => {
     await page.getByRole("button", { name: "Explain", exact: true }).click();
     await page.getByRole("button", { name: "Lesson: Methods: parameters, arguments and return" }).first().click();
     await expect(page.locator("#lessonTitle")).toHaveText("Methods: parameters, arguments and return");
-    await expect(page.locator("#lessonsHeading")).toHaveText("Lessons · C#");
+    await expect(page.locator("#lessonsHeading")).toHaveText("C# lessons");
     await selectLanguage(page, "C++");
     await page.locator("#lessonList").getByRole("button", { name: /^Functions/ }).click();
     await expect(page.locator("#lessonTitle")).toHaveText("Functions: parameters, arguments and return");
+  });
+});
+
+// --- R2: lesson shell and aligned teaching figures ------------------------------
+
+test.describe("R2 lesson shell", () => {
+  test("sidebar: course heading, eight short numbered names with full titles in their names, and the current lesson marked", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await freshPage(page);
+    await selectLanguage(page, "C#");
+    await page.getByRole("button", { name: "Lessons", exact: true }).click();
+    await expect(page.locator("#lessonsHeading")).toHaveText("C# lessons");
+    await expect(page.locator("#lessonsMeta")).toHaveText("8 lessons");
+    await expect(page.locator(".lesson-link-name")).toHaveText(["Code structure", "Tokens and syntax", "Variables", "Assignment", "Conditions", "Loops", "Methods", "Program layout"]);
+    const links = page.locator("#lessonList .lesson-link");
+    await expect(links.nth(0)).toHaveAccessibleName("Code structure: Lines, expressions, statements and blocks");
+    await expect(links.nth(2)).toHaveAccessibleName("Variables: declaration and initialization");
+    await expect(links.nth(6)).toHaveAccessibleName("Methods: parameters, arguments and return");
+    await expect(links.nth(2)).toHaveAttribute("aria-current", "page");
+    // About 240px wide, beside the reading area.
+    const nav = await page.locator(".lesson-nav").boundingBox();
+    const body = await page.locator("#lessonBody").boundingBox();
+    expect(nav.width).toBeGreaterThanOrEqual(230);
+    expect(nav.width).toBeLessThanOrEqual(250);
+    expect(body.x).toBeGreaterThan(nav.x + nav.width);
+  });
+
+  test("breadcrumb, position, title, goal brief, previous/next and Back to workspace", async ({ page }) => {
+    await page.setViewportSize({ width: 1366, height: 768 });
+    await freshPage(page);
+    await page.locator("#codeInput").click();
+    await page.keyboard.insertText("int kept = 1;");
+    await page.getByRole("button", { name: "Lessons", exact: true }).click();
+    await page.locator("#lessonList").getByRole("button", { name: /Keywords/ }).click();
+    await expect(page.getByRole("navigation", { name: "Breadcrumb" })).toHaveText(/Lessons.*C\+\+.*Tokens and syntax/);
+    await expect(page.locator(".lesson-position")).toHaveText("Lesson 2 of 8");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Keywords, identifiers, literals, operators and punctuation");
+    await expect(page.locator(".lesson-brief dt")).toHaveText(["Goal", "Before you start"]);
+    const pager = page.getByRole("navigation", { name: "Previous and next lesson" });
+    await expect(pager.getByRole("button")).toHaveText([/Previous\s*Code structure/, /Next\s*Variables/]);
+    await pager.getByRole("button", { name: /Next/ }).click();
+    await expect(page.locator("#lessonTitle")).toHaveText("Variables: declaration and initialization");
+    await expect(page.locator("#lessonTitle")).toBeFocused();
+    await expect(page.locator(".lesson-position")).toHaveText("Lesson 3 of 8");
+    await pager.getByRole("button", { name: /Previous/ }).click();
+    await expect(page.locator(".lesson-position")).toHaveText("Lesson 2 of 8");
+    // The last lesson offers the way back instead of Next.
+    await page.locator("#lessonList").getByRole("button", { name: /How a program/ }).click();
+    await expect(pager.getByRole("button")).toHaveText([/Previous\s*Functions/, /Done\s*Back to workspace/]);
+    await page.locator(".lesson-nav").getByRole("button", { name: "Back to workspace" }).click();
+    await expect(page.locator(".workspace")).toBeVisible();
+    await expect(page.locator("#codeInput")).toHaveValue("int kept = 1;");
+  });
+
+  test("Try it shows the complete program, ready to open; mistakes and theory stay visible", async ({ page }) => {
+    await freshPage(page);
+    await selectLanguage(page, "Python");
+    await page.getByRole("button", { name: "Lessons", exact: true }).click();
+    await page.locator("#lessonList").getByRole("button", { name: /Keywords/ }).click();
+    const tryCode = await page.evaluate(async () => (await import("/ui/js/content/lessons/index.js")).getLesson("python", "parts-of-code").tryCode);
+    await expect(page.getByRole("region", { name: "Python program" })).toHaveText(tryCode);
+    await expect(page.locator(".lesson-mistakes h2")).toHaveText(/Common mistakes/);
+    await expect(page.locator(".lesson-mistakes")).toBeVisible();
+    // Part-by-part theory starts closed; selecting a part opens it.
+    const first = page.locator(".lesson-figure").first();
+    await expect(first.locator(".theory-details")).not.toHaveAttribute("open", "");
+    await first.locator(".lesson-label").first().click();
+    await expect(first.locator(".theory-details")).toHaveAttribute("open", "");
+    await expect(first.locator(".theory-item.is-selected")).toBeVisible();
+  });
+
+  test("aligned figures keep each language's own terms: Python binds names and has no declaration parts", async ({ page }) => {
+    await freshPage(page);
+    await selectLanguage(page, "Python");
+    await page.getByRole("button", { name: "Lessons", exact: true }).click();
+    await page.locator("#lessonList").getByRole("button", { name: /^Variables/ }).click();
+    const figure = page.locator(".lesson-figure").first();
+    await expect(figure).toHaveAttribute("data-arrangement", "aligned");
+    const terms = await figure.locator(".lesson-label .label-text").allTextContents();
+    expect(terms).not.toContain("Type");
+    expect(terms).not.toContain("Introduces initializer");
+    expect(terms).not.toContain("Terminator");
+    expect(await alignedProblems(page)).toEqual([]);
   });
 });

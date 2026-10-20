@@ -241,3 +241,33 @@ longer exists.
 - **Fonts.** Self-hosted Inter and JetBrains Mono with system fallbacks;
   text still resizes with the browser and the editor's own size setting.
 
+## 9. Changes in R2 (not a new audit)
+
+The lesson shell and figures (see [FRONTEND-PLAN.md](FRONTEND-PLAN.md)).
+The automated scans of every lesson family, with a part selected, pass in
+both themes.
+
+- **Structure.** The lesson title is the page's `h1`; figure and section
+  headings are `h2`, a figure's own sections `h3`. A breadcrumb `nav`
+  ("Breadcrumb", current item `aria-current="page"`), and a "Previous and
+  next lesson" `nav`. The sidebar `nav` is named by its heading ("C++
+  lessons").
+- **Lesson list.** Each button shows a number and a short name; its
+  accessible name starts with that short name and gives the full title
+  (WCAG 2.5.3); the current one has `aria-current="page"` and is marked by a
+  filled number, bar, tint and bold text, not colour alone.
+- **Aligned figures.** The code line is unchanged text (copying gives the
+  exact source). Each term is a button after the code in DOM order, in
+  source order, named by its code and term ("int Type"); `aria-pressed`
+  and `aria-controls` as before. A selected term gets a tint, a 2px ring
+  and an underline; brackets thicken. Brackets are decorative
+  (`aria-hidden`). Terms use their token's role colour, already checked at
+  4.5:1 on every surface.
+- **Theory.** "What each part is" is a native `details`/`summary`, closed at
+  first; selecting a part opens it.
+- **Try it code.** Shown in full; if a long line scrolls sideways the block
+  is a focusable named region ("C++ program", WCAG 2.1.1; axe
+  `scrollable-region-focusable` found this before the fix).
+- **Structured figures.** Leader lines pass behind code text; the row
+  arrangement is used only when its curves can't cross.
+

@@ -445,6 +445,7 @@ export const csharpLessons = {
 
   functions: {
     title: "Methods: parameters, arguments and return",
+    short: "Methods",
     intro: [
       say`In C#, a named piece of work that belongs to a class is a ${term("method")}. Here the work is adding two numbers, and the method is called ${code("Add", "identifier")}.`,
       say`There are two separate steps. The ${term("method declaration")} says what ${code("Add", "identifier")} does; writing it doesn't run its body. A ${term("call")}, such as ${code("Add(2, 3)", "identifier")}, asks for the work to be done: only then does the body run, with the values the call supplies. The method can ${term("return")} a result to the code that called it.`,

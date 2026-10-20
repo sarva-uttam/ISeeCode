@@ -76,7 +76,7 @@ test("multi-line calls keep exact ranges; nested calls are labelled", () => {
   const a = js(PROGRAM);
   const r = at(a, 'const result = greet("Bo",\n  "Hello");');
   assert.deepEqual([r.item.startLine, r.item.endLine], [13, 14]);
-  assert.deepEqual(labels(a, r).map(([, l]) => l), ["Declaration", "Identifier", "Initializer", "Function name", "Arguments", "Argument", "Separator", "Argument", "Terminator"]);
+  assert.deepEqual(labels(a, r).map(([, l]) => l), ["Declaration", "Identifier", "Introduces initializer", "Function name", "Arguments", "Argument", "Separator", "Argument", "Terminator"]);
   assert.equal(plain(r.quick), 'Creates a constant called result, starting with the result of greet("Bo", "Hello").');
 });
 

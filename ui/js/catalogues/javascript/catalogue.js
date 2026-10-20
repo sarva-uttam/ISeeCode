@@ -443,7 +443,7 @@ function severalDeclarators(item, ctx, kw, tail, semi, parts) {
   for (const d of declarators) {
     ctx.declare({ name: d.name.text, kind: "variable", keyword: kw.text, line: item.startLine, offset: d.name.start, scopeEnd: kw.text === "var" ? null : ctx.scopeEndOf(item), parent: item.parent });
     parts.push(part(d.name, { role: "identifier", label: "Identifier", term: kw.text === "const" ? "Identifier naming one of the constants" : "Identifier naming one of the variables", conceptId: "identifiers" }));
-    if (d.eq) parts.push(part(d.eq, { role: "operator", label: "Initializer", term: "The = here introduces this name's starting value" }));
+    if (d.eq) parts.push(part(d.eq, { role: "operator", label: "Introduces initializer", term: "The = here introduces this name's starting value" }));
     parts.push(...exprParts(d.value, ctx));
   }
   for (const comma of commas) parts.push(part(comma, { role: "delimiter", label: "Separator", term: "Comma separating the names declared here" }));
@@ -509,7 +509,7 @@ const declaration = {
     if (c.is("=")) {
       eq = c.next();
       value = item.kind === "header" ? c.rest().filter((t) => t.text !== "{") : c.rest();
-      parts.push(part(eq, { role: "operator", label: "Initializer", term: "The = here introduces the initializer: the starting value" }));
+      parts.push(part(eq, { role: "operator", label: "Introduces initializer", term: "The = here introduces the initializer: the starting value" }));
       const arrowAt = value.findIndex((t) => t.text === "=>");
       const paramParen = arrowAt > 0 && value[arrowAt - 1].text === ")" ? value.find((t) => t.text === "(") : null;
       parts.push(...exprParts(value, ctx).map((p) => (paramParen && p.tokens[0] === paramParen.index ? { ...p, label: "Parameter list", term: "Parentheses holding the arrow function's parameters" } : p)));
@@ -602,7 +602,7 @@ const declaration = {
   ],
   lessonRefs: ["variables", "parts-of-code", "code-structure"],
   verification: [
-    { source: "let age = 45;", expect: { state: "recognized", quick: "Creates a variable called age, starting at 45.", roles: { let: "keyword", age: "identifier", "=": "operator", 45: "literal", ";": "delimiter" }, labels: { let: "Declaration", "=": "Initializer", ";": "Terminator" } } },
+    { source: "let age = 45;", expect: { state: "recognized", quick: "Creates a variable called age, starting at 45.", roles: { let: "keyword", age: "identifier", "=": "operator", 45: "literal", ";": "delimiter" }, labels: { let: "Declaration", "=": "Introduces initializer", ";": "Terminator" } } },
     { source: "let age = 45", expect: { state: "recognized" } },
     { source: "const MAX = 10;", expect: { state: "recognized", quick: "Creates a constant called MAX, starting at 10." } },
     { source: "let age;", expect: { state: "recognized", quick: "Creates a variable called age without a starting value, so it is undefined for now." } },
@@ -1080,7 +1080,7 @@ const forLoop = {
       if (kw) ctx.declare({ name: counter.text, kind: "variable", keyword: kw.text, line: item.startLine, offset: counter.start, scopeEnd: closeItem ? closeItem.end : null, parent: item.id });
     }
     const eq = ic.accept("=");
-    if (eq) parts.push(part(eq, { role: "operator", label: "Initializer", term: "Gives the loop counter its starting value" }));
+    if (eq) parts.push(part(eq, { role: "operator", label: "Introduces initializer", term: "Gives the loop counter its starting value" }));
     const startValue = ic.rest();
     parts.push(...exprParts(startValue, ctx), ...exprParts(cond, ctx), ...exprParts(update, ctx));
     if (!h.close || semis.length < 2 || (!h.brace && !braceless)) {

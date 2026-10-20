@@ -159,7 +159,7 @@ test("multi-line calls keep exact ranges", () => {
   const a = cs(PROGRAM);
   const r = at(a, "int r = Twice(age) + Twice(\n            3);");
   assert.deepEqual([r.item.startLine, r.item.endLine], [23, 24]);
-  assert.deepEqual(labels(a, r).map(([, l]) => l), ["Type", "Identifier", "Initializer", "Method name", "Arguments", "Argument", "Addition", "Method name", "Arguments", "Argument", "Terminator"]);
+  assert.deepEqual(labels(a, r).map(([, l]) => l), ["Type", "Identifier", "Introduces initializer", "Method name", "Arguments", "Argument", "Addition", "Method name", "Arguments", "Argument", "Terminator"]);
   assert.equal(plain(r.quick), "Creates a whole-number variable called r, starting with the result of Twice(age) + Twice(3).");
   const multi = cs("static int Twice(int n) {\n    return n;\n}\nConsole.WriteLine(\n    Twice(4));").results[3];
   assert.deepEqual([multi.item.startLine, multi.item.endLine], [4, 5]);

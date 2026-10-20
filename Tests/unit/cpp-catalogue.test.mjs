@@ -56,7 +56,7 @@ test("definitions name parameters; calls name the function and label arguments",
   ]);
   const decl = at(a, "int x = add(a, twice(3));");
   assert.deepEqual(labels(a, decl), [
-    ["int", "Type"], ["x", "Identifier"], ["=", "Initializer"], ["add", "Function name"], ["( )", "Arguments"], ["a", "Argument"], [",", "Separator"], ["twice", "Function name"], ["( )", "Arguments"], ["3", "Argument"], [";", "Terminator"],
+    ["int", "Type"], ["x", "Identifier"], ["=", "Introduces initializer"], ["add", "Function name"], ["( )", "Arguments"], ["a", "Argument"], [",", "Separator"], ["twice", "Function name"], ["( )", "Arguments"], ["3", "Argument"], [";", "Terminator"],
   ]);
   assert.match(termOf(decl, "a"), /^Argument 1 of the call to add, given to the parameter a\. Names the variable a \(declared on line 20\)/);
   assert.match(termOf(decl, "3"), /^Argument 1 of the call to twice, given to the parameter n\./);

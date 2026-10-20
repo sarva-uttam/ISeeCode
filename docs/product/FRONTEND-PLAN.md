@@ -20,7 +20,7 @@ nothing here is owner-approved yet.
 | 5 | Current token chips | Replaced as the primary teaching format by aligned token → term presentation (live panel in R1; lesson figures in R2). |
 | 6 | Help centre (mockup) | R3: topic sidebar, heading, functional local search, starting steps, Explain versus Run, question accordions, label definitions, shortcuts, policy links, return to workspace. |
 
-## R1 — Visual foundation and global shell (implemented, awaiting review)
+## R1 — Visual foundation and global shell (accepted by the owner)
 
 **Colour system** (`ui/css/tokens.css`). Dark is the navy direction of
 image 1: page `#0a1120`, panels `#0f1a2b`, raised surfaces `#152338`, code
@@ -98,34 +98,47 @@ panels stay readable at 1280×720; measured in the responsive tests).
 layout and teaching figures, lesson mini-editors. Lessons, Help, Profile,
 Settings and the policy pages only pick up the new tokens, fonts and header.
 
-## R2 — Lesson shell and teaching figures (not started)
+## R2 — Lesson shell and teaching figures (implemented, awaiting review)
 
-- A 230–250px lesson sidebar with the language/course heading and short
-  numbered names (Code structure, Tokens and syntax, Variables, Assignment,
-  Conditions, Loops, Functions / Methods, Program layout) while full titles
-  stay as page titles; clear selected state; breadcrumb and "Lesson n of 8";
-  Back to workspace; previous/next.
-- Content order: title, goal and prerequisite, first example, meaning,
-  interactive parts, further examples, expandable detailed theory (keeping
-  essential definitions visible), common mistakes, Try it, previous/next.
-- Aligned token → term rows for single-line syntax (each token and its term
-  in the same colour, plus a non-colour cue), grouped ranges for
-  expressions and statements (for `int total = price * 2;`: `price * 2` is
-  the initializer expression and the whole line the declaration statement;
-  `=` introduces the initializer and is not called the initializer),
-  structured figures for blocks, short connectors only for relationships
-  such as arguments and parameters, and a different layout (not squeezed
-  labels or crossing arrows) at narrow widths. Source stays selectable and
-  copyable; keyboard and screen-reader order follow the code.
-- Each language keeps its own terminology (Python has no C++ declaration
-  concepts). Catalogue text changes only where narrowly justified, each
-  documented. *Known item:* the live panel and lesson figures label `=` in a
-  C++/C#/JavaScript declaration as "Initializer"; R2 should review this
-  against the owner's rule above.
-- Progress or Mark complete only if specified: learner-controlled,
-  local, honestly worded; no reading-time estimates without data.
-- From FRONTEND-FINAL-B: code-first lesson hierarchy and expandable theory in
-  linear reading order.
+R1 was accepted by the owner ("R1 checks out") and R2 authorised. The two R1 questions for the owner (the C++ "not available
+yet" wording and the dark logo's lighter blue) were not answered and are
+unchanged.
+
+**Lesson shell.**
+- *Sidebar (240px, sticky on desktop):* "C++ lessons", "8 lessons", then
+  the short numbered names (Code structure, Tokens and syntax, Variables,
+  Assignment, Conditions, Loops, Functions, or Methods in C#, Program
+  layout). Each button's accessible name starts with the short name and
+  gives the full title ("Code structure: Lines, expressions, statements and
+  blocks"); its tooltip is the full title. The current lesson has a filled
+  number, a teal bar, a tint and bold text. "Back to workspace" is at the
+  foot.
+- *Reading area:* breadcrumb (Lessons / C++ / Variables) and "Lesson 3 of 8",
+  then the full title as the page's `h1`. No outer card, and prose at a 46rem
+  measure.
+- *Content order:* the goal and prerequisite as a compact brief, only where
+  the lesson states them ("Goal:", "Before you start:"); the rest of the
+  introduction; each example with its meaning, its part-by-part theory and
+  the sections that belong to it; further theory (visible); common mistakes
+  as a callout; **Try it** with the complete program shown as code and the
+  "Try it in the editor" button; previous/next ("Done · Back to workspace"
+  after the last). Nothing was invented: no progress, Mark complete or
+  reading time. Lesson text is unchanged apart from the label below.
+
+**Teaching figures.** Aligned token → term layout for single-line syntax,
+grouped brackets for expressions and statements, structured figures with
+non-crossing, short connectors for blocks, and a list layout when the
+aligned line doesn't fit; details in
+[STRUCTURE-LESSONS.md](STRUCTURE-LESSONS.md#figure-formats-r2).
+
+**Correction.** `=` in a C++, C# or JavaScript declaration is now
+"Introduces initializer", not "Initializer", in the live panel, the
+walkthrough and the lessons
+([CATALOGUE-REVIEW.md](CATALOGUE-REVIEW.md#9-r2-label-correction)).
+
+**Not in R2:** lesson URLs (the lessons view still has one route,
+`#/lessons`; per-lesson deep links could come with R5), Help, document
+tabs, homepage, inline practice.
 
 ## R3 — Help centre (not started)
 

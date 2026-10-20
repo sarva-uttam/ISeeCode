@@ -171,14 +171,15 @@
       </section>
     </div>
 
-    <!-- Lessons -->
+    <!-- Lessons (R2): a course sidebar and one lesson at a time. -->
     <div class="page lessons-page" data-view="lessons" hidden>
-      <div class="page-header">
-        <h1 id="lessonsHeading">Lessons</h1>
-        <button type="button" class="secondary-btn" data-back-to-editor>Back to editor</button>
-      </div>
       <div class="lessons-layout">
-        <nav class="lesson-nav" aria-label="Lesson list"><ol class="lesson-list" id="lessonList"></ol></nav>
+        <nav class="lesson-nav" aria-labelledby="lessonsHeading">
+          <h2 class="course-title" id="lessonsHeading">Lessons</h2>
+          <p class="course-meta" id="lessonsMeta"></p>
+          <ol class="lesson-list" id="lessonList"></ol>
+          <button type="button" class="back-link" data-back-to-editor><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M10 3.5 5.5 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Back to workspace</button>
+        </nav>
         <article class="lesson-body" id="lessonBody" aria-labelledby="lessonTitle"></article>
       </div>
     </div>

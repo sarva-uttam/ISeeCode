@@ -42,7 +42,7 @@ test("live view: parameters, nested call arguments, missing argument without a f
   const errors = trackErrors(page);
   await load(page);
   await setCaret(page, PROGRAM.indexOf("const message"));
-  expect(await chips(page)).toEqual([["const", "Declaration"], ["message", "Identifier"], ["=", "Initializer"], ["greeting", "Parameter"], ["+", "Addition"], ['", "', "Literal"], ["+", "Addition"], ["person", "Parameter"], [";", "Terminator"]]);
+  expect(await chips(page)).toEqual([["const", "Declaration"], ["message", "Identifier"], ["=", "Introduces initializer"], ["greeting", "Parameter"], ["+", "Addition"], ['", "', "Literal"], ["+", "Addition"], ["person", "Parameter"], [";", "Terminator"]]);
   await setCaret(page, PROGRAM.indexOf("console.log(greet"));
   expect((await chips(page)).slice(4, 7)).toEqual([["greet", "Function name"], ["( )", "Arguments"], ['"Ada"', "Argument"]]);
   await setCaret(page, PROGRAM.indexOf("greet();"));

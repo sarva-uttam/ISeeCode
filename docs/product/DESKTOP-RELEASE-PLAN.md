@@ -76,8 +76,9 @@ owner's order it follows functionality and comes before Kid Mode.
 checkpoints, then (20 October 2026, after reviewing FRONTEND-FINAL-A)
 replaced the remaining B and C checkpoints with R1–R7
 ([FRONTEND-PLAN.md](FRONTEND-PLAN.md), the canonical roadmap). R1 (visual
-foundation and global shell) is implemented and **awaiting owner review**;
-R2–R7 have not started. Nothing is owner-approved.
+foundation and global shell) was accepted by the owner; R2 (lesson shell
+and teaching figures) is implemented and **awaiting owner review**; R3–R7
+have not started.
 
 **F. Deployment verification (only after authorisation)**
 

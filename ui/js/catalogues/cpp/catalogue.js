@@ -797,7 +797,7 @@ function severalDeclarators({ item, ctx, type, phrase, first, tail, semi, parts 
   for (const d of declarators) {
     ctx.declare({ name: d.name.text, kind: "variable", type: type.text, line: item.startLine, offset: d.name.start, scopeEnd: ctx.scopeEndOf(item), parent: item.parent });
     parts.push(part(d.name, { role: "identifier", label: "Identifier", term: "Identifier naming one of the variables", conceptId: "identifiers" }));
-    if (d.eq) parts.push(part(d.eq, { role: "operator", label: "Initializer", term: "The = here introduces this variable's starting value", conceptId: "initialization" }));
+    if (d.eq) parts.push(part(d.eq, { role: "operator", label: "Introduces initializer", term: "The = here introduces this variable's starting value", conceptId: "initialization" }));
     parts.push(...exprParts(d.value, ctx));
   }
   for (const comma of commas) parts.push(part(comma, { role: "delimiter", label: "Separator", term: "Comma separating the variables declared here" }));
@@ -882,7 +882,7 @@ const variableDeclaration = {
       assignTok = c.next();
       initStyle = "equals";
       initTokens = c.until([";"]);
-      parts.push(part(assignTok, { role: "operator", label: "Initializer", term: "The = here introduces the initializer: the variable's starting value", conceptId: "initialization" }));
+      parts.push(part(assignTok, { role: "operator", label: "Introduces initializer", term: "The = here introduces the initializer: the variable's starting value", conceptId: "initialization" }));
     } else if (c.is("{")) {
       const open = c.next();
       initTokens = c.until(["}"]);
@@ -1040,7 +1040,7 @@ const variableDeclaration = {
   ],
   lessonRefs: ["variables", "parts-of-code", "code-structure"],
   verification: [
-    { source: "int age = 45;", expect: { state: "recognized", quick: "Creates a whole-number variable called age, starting at 45.", roles: { int: "type", age: "identifier", "=": "operator", 45: "literal", ";": "delimiter" }, labels: { int: "Type", age: "Identifier", "=": "Initializer", 45: "Literal", ";": "Terminator" } } },
+    { source: "int age = 45;", expect: { state: "recognized", quick: "Creates a whole-number variable called age, starting at 45.", roles: { int: "type", age: "identifier", "=": "operator", 45: "literal", ";": "delimiter" }, labels: { int: "Type", age: "Identifier", "=": "Introduces initializer", 45: "Literal", ";": "Terminator" } } },
     { source: "int age;", expect: { state: "recognized", quick: "Creates a whole-number variable called age, without giving it a starting value yet." } },
     { source: "std::string name = \"Ana\";", expect: { state: "recognized", quick: "Creates a text variable called name, with the starting value \"Ana\"." } },
     { source: "int age =", expect: { state: "incomplete", quick: "The declaration of age is still being written: a starting value is needed after =." } },
@@ -1729,7 +1729,7 @@ const forLoop = {
       parts.push(...typeParts(type));
       parts.push(part(counter, { role: "identifier", label: "Loop counter", term: "Identifier naming the loop variable" }));
       const eq = ic.accept("=");
-      if (eq) parts.push(part(eq, { role: "operator", label: "Initializer", term: "Gives the loop counter its starting value" }));
+      if (eq) parts.push(part(eq, { role: "operator", label: "Introduces initializer", term: "Gives the loop counter its starting value" }));
       parts.push(...exprParts(ic.rest(), ctx));
       const closeItem = item.closeItem !== null && item.closeItem !== undefined ? ctx.item(item.closeItem) : null;
       ctx.declare({ name: counter.text, kind: "variable", type: type.text, line: item.startLine, offset: counter.start, scopeEnd: closeItem ? closeItem.end : null, parent: item.id });

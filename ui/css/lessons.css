@@ -1,29 +1,58 @@
+/* Lessons (R2): a 240px course sidebar beside the reading area on desktop;
+   stacked on narrow windows. The reading text keeps a comfortable measure
+   while figures may use the full width. */
+.lessons-page {
+  max-width: 1320px;
+}
+
 .lessons-layout {
   display: grid;
-  gap: 1rem;
+  gap: 1.25rem;
   grid-template-columns: minmax(0, 1fr);
 }
 
 @media (min-width: 900px) {
   .lessons-layout {
-    grid-template-columns: 17rem minmax(0, 1fr);
+    grid-template-columns: 240px minmax(0, 1fr);
     align-items: start;
+    gap: 2rem;
   }
 
   .lesson-nav {
     position: sticky;
     top: 0.75rem;
+    max-height: calc(100vh - 1.5rem);
+    overflow: auto;
   }
+}
+
+.lesson-nav {
+  display: flex;
+  flex-direction: column;
+  padding: 1rem 0.6rem 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.course-title {
+  margin: 0 0.5rem;
+  font-size: 1.125rem;
+}
+
+.course-meta {
+  margin: 0.15rem 0.5rem 0.75rem;
+  font-size: 0.85rem;
+  color: var(--muted);
 }
 
 .lesson-list {
   margin: 0;
-  padding: 0.5rem;
+  padding: 0;
   list-style: none;
   counter-reset: lesson;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  display: grid;
+  gap: 0.1rem;
 }
 
 .lesson-list li {
@@ -32,48 +61,187 @@
 
 .lesson-link {
   display: flex;
-  gap: 0.5rem;
+  align-items: center;
+  gap: 0.65rem;
   width: 100%;
+  min-height: 2.5rem;
+  padding: 0.4rem 0.55rem;
   text-align: left;
   background: none;
   border: 0;
-  border-radius: 6px;
-  padding: 0.5rem 0.6rem;
-  color: var(--text);
-  min-height: 2.5rem;
+  border-radius: var(--radius-sm);
+  color: var(--text-soft);
+  font-size: 0.925rem;
 }
 
-.lesson-link::before {
-  content: counter(lesson) ".";
-  color: var(--muted);
-  min-width: 1.2rem;
+/* The number in a small circle; the current lesson's circle is filled. */
+.lesson-link-number::before {
+  content: counter(lesson);
 }
 
-.lesson-link:hover,
-.lesson-link[aria-current="true"] {
+.lesson-link-number {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-soft);
+}
+
+.lesson-link:hover {
   background: var(--surface-2);
+  color: var(--text);
 }
 
-.lesson-link[aria-current="true"] {
-  font-weight: 700;
+/* Current: brighter, bold, a teal bar and a filled number (not colour alone). */
+.lesson-link[aria-current="page"] {
+  color: var(--text);
+  font-weight: 650;
+  background: var(--primary-soft);
   box-shadow: inset 3px 0 0 var(--primary);
 }
 
+.lesson-link[aria-current="page"] .lesson-link-number {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--primary-ink);
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  align-self: flex-start;
+  min-height: 2.5rem;
+  margin-top: 0.75rem;
+  padding: 0.3rem 0.55rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--primary-text);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.back-link:hover {
+  background: var(--surface-2);
+}
+
+/* The reading area: no outer card; the lesson sits on the page. */
 .lesson-body {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-top: 3px solid var(--lang);
-  border-radius: var(--radius);
-  padding: clamp(1rem, 3vw, 1.75rem);
   min-width: 0;
+  padding: 0.25rem 0 2rem;
 }
 
-.lesson-body > h3 {
-  font-size: 1.4rem;
+.lesson-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  margin-bottom: 0.35rem;
 }
 
+.breadcrumb ol {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.breadcrumb li + li::before {
+  content: "/";
+  margin: 0 0.45rem;
+  color: var(--muted);
+}
+
+.breadcrumb li[aria-current="page"] {
+  color: var(--text-soft);
+}
+
+.lesson-position {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.lesson-body > h1 {
+  margin: 0 0 1rem;
+  font-size: clamp(1.5rem, 2.4vw, 1.875rem);
+  line-height: 1.2;
+}
+
+.lesson-body h1:focus {
+  outline: none;
+}
+
+.lesson-body h1:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+}
+
+/* Goal and prerequisite: a compact two-column brief. */
+.lesson-brief {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.4rem 1rem;
+  max-width: 46rem;
+  margin: 0 0 1.25rem;
+  padding: 0.75rem 1rem;
+  border-left: 3px solid var(--primary);
+  background: var(--surface);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.lesson-brief dt {
+  font-weight: 650;
+  color: var(--text);
+}
+
+.lesson-brief dd {
+  margin: 0;
+  color: var(--text-soft);
+}
+
+@media (max-width: 599px) {
+  .lesson-brief {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lesson-brief dd + dt {
+    margin-top: 0.4rem;
+  }
+}
+
+/* Prose at a readable measure. */
+.lesson-intro,
+.lesson-section,
+.lesson-figure figcaption,
+.figure-intro {
+  max-width: 46rem;
+}
+
+.lesson-intro p,
+.lesson-section p {
+  line-height: 1.65;
+}
+
+.lesson-intro {
+  color: var(--text-soft);
+}
+
+/* Each example: its heading, the figure, its meaning and its parts. */
 .lesson-figure {
-  margin: 1.25rem 0;
+  margin: 1.75rem 0;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border);
 }
 
 .lesson-stage {
@@ -84,7 +252,7 @@
   margin: 0;
   padding: 1rem 1.25rem;
   background: var(--code-bg);
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   font-size: clamp(1.05rem, 2.6vw, 1.5rem);
   line-height: 1.7;
@@ -318,9 +486,51 @@
   color: var(--text-soft);
 }
 
+.theory-details {
+  margin-top: 1rem;
+  max-width: 52rem;
+}
+
 .theory-title {
-  margin-top: 1.25rem;
-  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 2.5rem;
+  cursor: pointer;
+  font-weight: 650;
+  color: var(--primary-text);
+}
+
+.theory-title {
+  list-style: none;
+}
+
+.theory-title::-webkit-details-marker {
+  display: none;
+}
+
+/* A visible open/closed arrow (the flex summary hides the native marker). */
+.theory-title::before {
+  content: "";
+  width: 0.45rem;
+  height: 0.45rem;
+  margin: 0 0.45rem 0 0.15rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+}
+
+.theory-details[open] > .theory-title::before {
+  transform: rotate(45deg);
+}
+
+.theory-count {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.theory-details[open] > .theory-title {
+  margin-bottom: 0.5rem;
 }
 
 .lesson-theory {
@@ -360,17 +570,117 @@
 }
 
 .figure-heading {
-  margin: 0 0 0.6rem;
-  font-size: 1.05rem;
+  margin: 0 0 0.75rem;
+  font-size: 1.2rem;
 }
 
-.lesson-figure + .lesson-section,
-.lesson-section + .lesson-figure {
+.lesson-section > h2 {
+  font-size: 1.2rem;
+  margin-bottom: 0.5rem;
+}
+
+.lesson-section > h3 {
+  font-size: 1.05rem;
+  margin-bottom: 0.4rem;
+}
+
+/* Common mistakes: a callout with a warning edge and a heading icon. */
+.lesson-mistakes {
+  padding: 0.85rem 1.1rem;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--state-incomplete-fg);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--surface);
+}
+
+.lesson-mistakes > h2::before {
+  content: "! ";
+  color: var(--state-incomplete-fg);
+}
+
+/* Try it: the complete program and the button that opens it. */
+.lesson-try {
+  margin-top: 2rem;
+  padding: 1.1rem 1.25rem;
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--lang);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.lesson-try > h2 {
+  font-size: 1.2rem;
+}
+
+.lesson-try p {
+  max-width: 46rem;
+}
+
+.lesson-try-intro {
+  margin-bottom: 0.4rem;
+  color: var(--text-soft);
+  font-size: 0.925rem;
+}
+
+.lesson-try-code {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  /* Shown in full; only a long line scrolls sideways (the region is
+     focusable so the keyboard can scroll it too). */
+  overflow-x: auto;
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 0.925rem;
+  line-height: 1.55;
+}
+
+/* Previous and next. */
+.lesson-pager {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
   margin-top: 1.5rem;
 }
 
+.lesson-pager .secondary-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.1rem;
+  min-width: min(14rem, 45%);
+  padding: 0.55rem 0.9rem;
+}
+
+.lesson-pager .pager-next {
+  align-items: flex-end;
+  margin-left: auto;
+  text-align: right;
+}
+
+.pager-dir {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.pager-prev .pager-dir::before {
+  content: "← ";
+}
+
+.pager-next .pager-dir::after {
+  content: " →";
+}
+
+.pager-name {
+  font-weight: 650;
+}
+
+.lesson-language-note {
+  margin-top: 1rem;
+}
+
 .lesson-section {
-  margin-top: 1.25rem;
+  margin-top: 1.5rem;
 }
 
 .lesson-table-wrap {
@@ -416,7 +726,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  margin: 1.5rem 0 0.75rem;
+  margin: 0.85rem 0 0.5rem;
 }
 
 /* Labels sit above the arrows so lines never cross label text. */
@@ -430,3 +740,161 @@
 }
 
 
+
+/* --- Aligned figures (R2) ------------------------------------------------
+   Single-line syntax: each annotated token keeps its place in the code
+   (widened so its term fits) and its term sits directly below it in the same
+   colour, with a short bar of that colour between them. Notes covering
+   several tokens get a bracket under their columns and their term beneath.
+   lessonFigure.js measures and positions everything; the code's text is
+   unchanged, so selecting and copying it gives the exact source. */
+.lesson-stage.is-aligned .lesson-code .code-line .tok {
+  text-indent: 0;
+}
+
+.lesson-stage.is-aligned .lesson-code .code-line [data-token][style*="min-width"] {
+  display: inline-block;
+  text-align: center;
+}
+
+.lesson-stage.is-aligned .lesson-arrows,
+.lesson-stage.is-aligned-list .lesson-arrows,
+.lesson-figure.is-aligned-format .list-note,
+.lesson-figure.is-aligned-format .wrap-note,
+.lesson-figure.is-aligned-format .label-number {
+  display: none;
+}
+
+.lesson-stage.is-aligned .lesson-labels {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  display: block;
+  pointer-events: none;
+}
+
+.lesson-stage.is-aligned .lesson-labels > li {
+  position: absolute;
+  pointer-events: auto;
+}
+
+.lesson-stage.is-aligned .lesson-label {
+  min-height: 0;
+  padding: 0.2rem 0.35rem 0.15rem;
+  border: 0;
+  border-top: 2px solid currentColor;
+  border-radius: 0 0 4px 4px;
+  background: none;
+  font-size: 0.875rem;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+/* The term takes its token's colour; the token itself is right above, so
+   the code copy inside the button is for screen readers only. */
+.lesson-stage.is-aligned .lesson-label .label-text {
+  color: inherit;
+  font-weight: 600;
+}
+
+.lesson-stage.is-aligned .lesson-label code {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+.lesson-stage.is-aligned .lesson-label.is-group {
+  border-top: 0;
+}
+
+.lesson-stage.is-aligned .lesson-label.is-selected {
+  background: var(--primary-soft);
+  box-shadow: 0 0 0 2px var(--primary);
+}
+
+.aligned-brackets {
+  display: none;
+}
+
+.lesson-stage.is-aligned .aligned-brackets {
+  display: block;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.aligned-bracket {
+  position: absolute;
+  height: 7px;
+  border: 2px solid currentColor;
+  border-top: 0;
+  border-radius: 0 0 3px 3px;
+  opacity: 0.85;
+}
+
+.aligned-bracket.is-selected {
+  border-width: 0 3px 3px;
+  opacity: 1;
+}
+
+/* Too narrow for the aligned line: the code stays as written and the parts
+   become an aligned two-column list (token, then term) under it. */
+.lesson-stage.is-aligned-list .lesson-labels {
+  display: grid;
+  grid-template-columns: fit-content(50%) minmax(0, 1fr);
+  gap: 0.15rem 0;
+  margin-top: 0.75rem;
+  padding: 0;
+}
+
+.lesson-stage.is-aligned-list .lesson-labels > li {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+}
+
+.lesson-stage.is-aligned-list .lesson-label {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+  min-height: 2.25rem;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid transparent;
+  border-left: 3px solid currentColor;
+  border-radius: var(--radius-sm);
+  background: none;
+  text-align: left;
+}
+
+.lesson-stage.is-aligned-list .lesson-label code {
+  padding-right: 1rem;
+}
+
+.lesson-stage.is-aligned-list .lesson-label .label-text {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.lesson-stage.is-aligned-list .lesson-label.is-selected {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  border-left-color: currentColor;
+}
+
+/* Leader lines that pass a line of code on their way up go behind its text
+   (R2): the tokens sit above the lines on the code's own background, so a
+   line never strikes through characters. */
+.lesson-stage:not(.is-aligned) .lesson-code .tok {
+  position: relative;
+  z-index: 2;
+  background: var(--code-bg);
+}
+
+.lesson-stage:not(.is-aligned) .lesson-code .tok.is-linked {
+  background: var(--linked-bg);
+}

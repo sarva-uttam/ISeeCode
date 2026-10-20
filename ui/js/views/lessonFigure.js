@@ -33,6 +33,17 @@
 // full width, and the numbered labels and theory, which still highlight the
 // code when selected.
 //
+// Aligned (R2, the primary format for single-line syntax): when every note
+// is on one source line and none marks whole lines, that line is laid out
+// as columns: each annotated token keeps its place in the real code text
+// (only widened, so copying gives the exact source) with its term directly
+// below it in the same colour. Notes covering several tokens (an
+// expression, a statement) get a bracket under their columns with their
+// term beneath; nested ones sit lower. If the widened line can't fit (a
+// narrow window, large text), it falls back to a two-column list of token
+// and term under the unchanged code, rather than squeezing labels or
+// splitting a name.
+//
 // The SVG is decorative (aria-hidden). The labels are buttons in reading
 // order and each names its code text, so the same mapping is available
 // without arrows or colour. Code tokens and theory items can also be
@@ -48,6 +59,8 @@ const MIN_CODE_CHARS = 14;
 const BRACE_OFFSET = 12;
 const BRACE_STEP = 10;
 const LANE_STEP = 8;
+// The furthest a row-arrangement curve may run sideways (R2).
+const MAX_CURVE_RUN = 140;
 let figureCount = 0;
 
 // One block per source line, carrying its indentation so a wrapped part can
@@ -78,6 +91,23 @@ export function createLessonFigure({ languageId, example, onSelect }) {
   const id = `fig${(figureCount += 1)}`;
   let selected = -1;
 
+  // The aligned format: every note on one source line, none marking lines.
+  const lineOf = (offset) => example.code.slice(0, offset).split("\n").length;
+  const noteLines = new Set(notes.flatMap((note) => [lineOf(note.start), lineOf(note.end)]));
+  const alignedLine = noteLines.size === 1 && !notes.some((note) => note.span === "lines") ? [...noteLines][0] : 0;
+  // In the aligned format the labels follow the code: one-token notes from
+  // left to right, then the larger ones from the smallest outwards.
+  const isGroup = (note) => note.tokens.length > 1 || Boolean(note.span);
+  const labelOrder = notes.map((_, i) => i);
+  if (alignedLine) {
+    labelOrder.sort((a, b) => {
+      const [x, y] = [notes[a], notes[b]];
+      if (isGroup(x) !== isGroup(y)) return isGroup(x) ? 1 : -1;
+      if (isGroup(x)) return x.tokens.length - y.tokens.length || x.start - y.start;
+      return x.start - y.start || a - b;
+    });
+  }
+
   const codeEl = h("code", {}, renderLines(analysis));
   const pre = h("pre", { class: "lesson-code", "aria-label": `${analysis.languageLabel} example` }, codeEl);
   const arrows = svg("svg", { class: "lesson-arrows", "aria-hidden": "true", focusable: "false" });
@@ -103,12 +133,13 @@ export function createLessonFigure({ languageId, example, onSelect }) {
   const labels = h("ol", { class: "lesson-labels", "aria-label": "Labelled parts of the example" });
   const theory = h("ol", { class: "lesson-theory" });
 
+  const labelItems = [];
   notes.forEach((note, index) => {
     const button = h(
       "button",
       {
         type: "button",
-        class: `lesson-label role-${note.role}`,
+        class: `lesson-label role-${note.role}${alignedLine && isGroup(note) ? " is-group" : ""}`,
         "aria-pressed": "false",
         "aria-controls": `${id}-t${index}`,
         dataset: { index: String(index), tokens: note.tokens.join(",") },
@@ -118,7 +149,7 @@ export function createLessonFigure({ languageId, example, onSelect }) {
       h("code", { class: `role-${note.role}`, text: note.display }),
       h("span", { class: "label-text", text: note.label })
     );
-    labels.append(h("li", {}, button));
+    labelItems[index] = h("li", {}, button);
     theory.append(
       h(
         "li",
@@ -128,6 +159,13 @@ export function createLessonFigure({ languageId, example, onSelect }) {
         note.theory ? h("p", {}, renderSegments(note.theory)) : null
       )
     );
+  });
+  labels.append(...labelOrder.map((index) => labelItems[index]));
+  const labelButton = (index) => labelItems[index].firstElementChild;
+  // Aligned: the brackets under multi-token notes (decorative, like the SVG).
+  const brackets = h("div", { class: "aligned-brackets", "aria-hidden": "true" });
+  notes.forEach((note, index) => {
+    if (alignedLine && isGroup(note)) brackets.append(h("span", { class: `aligned-bracket role-${note.role}`, dataset: { index: String(index) } }));
   });
 
   // Pointer and touch: tapping a component's code or its theory selects it,
@@ -151,20 +189,27 @@ export function createLessonFigure({ languageId, example, onSelect }) {
 
   // Room (when stacked) for one leader-line lane per note, in pixels so
   // large text doesn't squeeze the code. The brace gutter is set in layout().
-  const stage = h("div", { class: "lesson-stage", style: `--lane-gutter: ${Math.min(56, 10 + notes.length * LANE_STEP)}px` }, pre, labels, arrows);
+  const stage = h("div", { class: "lesson-stage", style: `--lane-gutter: ${Math.min(56, 10 + notes.length * LANE_STEP)}px` }, pre, labels, arrows, alignedLine ? brackets : null);
   const listNote = h("p", { class: "list-note muted small", text: "The arrows are hidden at this size. Select a numbered label to highlight its part of the code." });
   const wrapNote = h("p", { class: "wrap-note muted small", text: "Long lines are wrapped to fit. Each numbered line continues on the indented rows below it until the next number." });
+  // The part-by-part theory: closed at first (each part's name is already on
+  // the figure), opened when the learner asks or selects a part.
+  const theoryDetails = h(
+    "details",
+    { class: "theory-details" },
+    h("summary", { class: "theory-title" }, example.theoryTitle || "What each part is", h("span", { class: "theory-count", text: ` (${notes.length} part${notes.length === 1 ? "" : "s"})` })),
+    theory
+  );
   const figure = h(
     "figure",
-    { class: "lesson-figure", dataset: { language: languageId } },
-    example.heading ? h("h4", { class: "figure-heading", text: example.heading }) : null,
+    { class: `lesson-figure${alignedLine ? " is-aligned-format" : ""}`, dataset: { language: languageId, format: alignedLine ? "aligned" : "arrows" } },
+    example.heading ? h("h2", { class: "figure-heading", text: example.heading }) : null,
     example.intro ? h("p", { class: "figure-intro" }, renderSegments(example.intro)) : null,
     stage,
     listNote,
     wrapNote,
     example.caption ? h("figcaption", {}, renderSegments(example.caption)) : null,
-    h("h5", { class: "theory-title", text: example.theoryTitle || "What each part is" }),
-    theory
+    theoryDetails
   );
 
   function tokenSpans(note) {
@@ -173,14 +218,17 @@ export function createLessonFigure({ languageId, example, onSelect }) {
 
   function select(index, { scroll = true } = {}) {
     selected = selected === index ? -1 : index;
-    labels.querySelectorAll(".lesson-label").forEach((b, i) => {
-      b.setAttribute("aria-pressed", String(i === selected));
-      b.classList.toggle("is-selected", i === selected);
+    labels.querySelectorAll(".lesson-label").forEach((b) => {
+      const on = Number(b.dataset.index) === selected;
+      b.setAttribute("aria-pressed", String(on));
+      b.classList.toggle("is-selected", on);
     });
+    brackets.querySelectorAll(".aligned-bracket").forEach((b) => b.classList.toggle("is-selected", Number(b.dataset.index) === selected));
     theory.querySelectorAll(".theory-item").forEach((t, i) => t.classList.toggle("is-selected", i === selected));
     codeEl.querySelectorAll(".tok").forEach((t) => t.classList.remove("is-linked"));
     if (selected >= 0) tokenSpans(notes[selected]).forEach((t) => t.classList.add("is-linked"));
     arrows.querySelectorAll(".arrow, .span-mark").forEach((a) => a.classList.toggle("is-selected", Number(a.dataset.index) === selected));
+    if (selected >= 0) theoryDetails.open = true;
     if (scroll && selected >= 0) theory.children[selected]?.scrollIntoView?.({ block: "nearest" });
     onSelect?.(selected);
   }
@@ -304,17 +352,103 @@ export function createLessonFigure({ languageId, example, onSelect }) {
     return furthest > limit;
   }
 
+  // --- Aligned format -------------------------------------------------------
+
+  const ALIGN_GAP = 12;
+  const lineEl = alignedLine ? codeEl.querySelector(`.code-line[data-line="${alignedLine}"]`) : null;
+  const tokenNotes = notes.map((note, index) => index).filter((index) => !isGroup(notes[index]));
+  const groupNotes = notes.map((note, index) => index).filter((index) => isGroup(notes[index]));
+
+  function resetAligned() {
+    stage.classList.remove("is-aligned", "is-aligned-list");
+    lineEl.style.paddingBottom = "";
+    for (const span of lineEl.querySelectorAll("[data-token]")) span.style.minWidth = "";
+    for (const li of labelItems) li.style.left = li.style.top = "";
+    for (const b of brackets.children) b.style.cssText = "";
+  }
+
+  function layoutAligned() {
+    resetAligned();
+    stage.classList.add("is-aligned");
+    // Widen each annotated token to its term's width, centring the token.
+    const widths = new Map();
+    for (const index of tokenNotes) {
+      const span = tokenSpans(notes[index])[0];
+      const want = labelItems[index].getBoundingClientRect().width + ALIGN_GAP;
+      widths.set(span, Math.max(widths.get(span) || 0, want));
+    }
+    for (const [span, width] of widths) span.style.minWidth = `${Math.ceil(width)}px`;
+    // Does the widened line still fit on one row of the code box?
+    const spans = [...lineEl.querySelectorAll("[data-token]")].filter((s) => s.textContent.trim());
+    const preBox = pre.getBoundingClientRect();
+    const style = getComputedStyle(pre);
+    const contentRight = preBox.right - parseFloat(style.paddingRight) - parseFloat(style.borderRightWidth) + 0.5;
+    // (Widened tokens are inline blocks whose boxes are taller than plain
+    // tokens', so the line's own height says whether it wrapped.)
+    const rowHeight = parseFloat(getComputedStyle(pre).lineHeight) || 0;
+    const fits = lineEl.getBoundingClientRect().height < rowHeight * 1.5 && spans.every((s) => s.getBoundingClientRect().right <= contentRight);
+    if (!fits) {
+      resetAligned();
+      stage.classList.add("is-aligned-list");
+      figure.dataset.arrangement = "aligned-list";
+      return;
+    }
+    figure.dataset.arrangement = "aligned";
+    const box = stage.getBoundingClientRect();
+    const lineBottom = Math.max(...spans.map((s) => s.getBoundingClientRect().bottom)) - box.top;
+    // Terms directly under their tokens (a second term on the same token
+    // goes under the first).
+    const nextY = new Map();
+    let bottom = lineBottom;
+    for (const index of tokenNotes) {
+      const r = tokenSpans(notes[index])[0].getBoundingClientRect();
+      const li = labelItems[index];
+      const w = li.getBoundingClientRect().width;
+      const y = nextY.get(r.left) ?? lineBottom + 2;
+      li.style.left = `${r.left + r.width / 2 - w / 2 - box.left}px`;
+      li.style.top = `${y}px`;
+      const h2 = li.getBoundingClientRect().height;
+      nextY.set(r.left, y + h2 + 2);
+      bottom = Math.max(bottom, y + h2);
+    }
+    // Brackets for larger notes, smallest first; a bracket goes below every
+    // bracket or term it would touch, so nested ones step outwards.
+    const placed = [];
+    const overlaps = (a, b) => a.left < b.right + 4 && b.left < a.right + 4;
+    for (const index of [...groupNotes].sort((a, b) => notes[a].tokens.length - notes[b].tokens.length || a - b)) {
+      const rects = tokenSpans(notes[index]).map((s) => s.getBoundingClientRect());
+      const left = Math.min(...rects.map((r) => r.left)) - box.left;
+      const right = Math.max(...rects.map((r) => r.right)) - box.left;
+      const li = labelItems[index];
+      const w = li.getBoundingClientRect().width;
+      const h2 = li.getBoundingClientRect().height;
+      const labelLeft = Math.max(0, Math.min((left + right) / 2 - w / 2, box.width - w));
+      const extent = { left: Math.min(left, labelLeft), right: Math.max(right, labelLeft + w) };
+      const y = Math.max(bottom + 6, ...placed.filter((p) => overlaps(p, extent)).map((p) => p.bottom + 6));
+      const bracket = brackets.querySelector(`[data-index="${index}"]`);
+      Object.assign(bracket.style, { left: `${left}px`, width: `${right - left}px`, top: `${y}px` });
+      li.style.left = `${labelLeft}px`;
+      li.style.top = `${y + 9}px`;
+      placed.push({ ...extent, bottom: y + 9 + h2 });
+    }
+    const lowest = Math.max(bottom, ...placed.map((p) => p.bottom));
+    lineEl.style.paddingBottom = `${Math.ceil(lowest - lineBottom + 6)}px`;
+  }
+
   // Every pass starts from a clean state and decides in a fixed order
   // (wrapping, reserved space, wrapping again, list or not), so the result
   // depends only on the figure's size and content, never on the previous
   // pass. (Carrying the line-number gutter over made figures flip between
   // stacked and list on every frame.)
-  function layout() {
+  // forceStacked: the row arrangement's curves would cross (R2), so use the
+  // stacked one, whose leader lines each have their own lane.
+  function layout(forceStacked = false) {
     if (!stage.getBoundingClientRect().width) return;
+    if (alignedLine) return layoutAligned();
     labels.style.gridTemplateColumns = "";
     stage.classList.remove("is-list", "is-reserved");
     figure.classList.remove("is-wrapped");
-    const stacked = notes.length > 1 && wouldWrap();
+    const stacked = notes.length > 1 && (wouldWrap() || forceStacked);
     stage.classList.toggle("is-stacked", stacked);
     if (codeWraps()) figure.classList.add("is-wrapped");
     if (needsReserve(stacked)) {
@@ -337,7 +471,7 @@ export function createLessonFigure({ languageId, example, onSelect }) {
     arrows.querySelectorAll(".arrow, .span-mark").forEach((a) => a.remove());
     const spanTargets = drawMarks(box);
     const targets = notes.map((note) => spanTargets.get(note) || targetOf(note, box));
-    let buttons = [...labels.children].map((li) => li.firstElementChild.getBoundingClientRect());
+    let buttons = notes.map((_, index) => labelButton(index).getBoundingClientRect());
 
     if (stacked) {
       // Widen the label column to reach the furthest target (the reserved
@@ -351,11 +485,18 @@ export function createLessonFigure({ languageId, example, onSelect }) {
         const height = stage.getBoundingClientRect().height;
         arrows.setAttribute("height", String(height));
         arrows.setAttribute("viewBox", `0 0 ${box.width} ${height}`);
-        buttons = [...labels.children].map((li) => li.firstElementChild.getBoundingClientRect());
+        buttons = notes.map((_, index) => labelButton(index).getBoundingClientRect());
       }
     }
 
     if (!stacked) {
+      // Labels are in reading order; if that isn't also the targets' order
+      // from left to right, two curves would cross.
+      const byLabel = notes.map((_, i) => i).filter((i) => targets[i] && buttons[i]).sort((a, b) => buttons[a].left - buttons[b].left);
+      if (byLabel.some((i, k) => k > 0 && targets[i].x < targets[byLabel[k - 1]].x - 1)) return layout(true);
+      // Curves should be short: a label far to the side of its target makes a
+      // long sweep that runs alongside its neighbours. Then stack instead.
+      if (byLabel.some((i) => Math.abs(buttons[i].left + buttons[i].width / 2 - box.left - targets[i].x) > MAX_CURVE_RUN)) return layout(true);
       // Curved arrow from the top-centre of each label to its token.
       notes.forEach((note, index) => {
         const target = targets[index];
@@ -391,7 +532,7 @@ export function createLessonFigure({ languageId, example, onSelect }) {
   let frame = 0;
   function scheduleLayout() {
     cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(layout);
+    frame = requestAnimationFrame(() => layout());
   }
   if (typeof ResizeObserver === "function") {
     const observer = new ResizeObserver(scheduleLayout);

@@ -414,6 +414,44 @@ the recorded output in `Tests/fixtures/csharp-lesson-output.mjs` (skipped
 without a .NET 10 SDK; set `DOTNET`). The browser tests run the same programs
 with the shipped runtime (`Tests/e2e/csharp-run.spec.mjs`).
 
+### Figure formats (R2)
+
+R2 (owner-reviewed direction, [FRONTEND-PLAN.md](FRONTEND-PLAN.md)) adds a
+primary format and tightens the old one. 47 of the 123 lesson figures are
+aligned; the other 76 cover several lines or whole blocks and keep the
+structured format.
+
+- **Aligned** (single-line syntax): used when every note in an example is on
+  one source line and none marks whole lines. That line's annotated tokens
+  are widened in place (the text itself is unchanged, so selecting and
+  copying the code gives the exact source) and each term sits directly
+  under its token in the token's role colour, joined by a short bar of that
+  colour. Notes covering several tokens (an expression, a statement, a
+  header part) get a bracket under exactly their tokens with their term
+  beneath; nested ones step further down. No arrows. The terms are buttons
+  in source order (one-token parts left to right, then the larger parts
+  from the smallest), each named by its code and term, after the exact
+  line in the code itself, so screen readers and keyboards meet the code
+  first and then each part in order. If the widened line can't fit on one
+  row (a narrow window, large text), the code stays as written and the
+  parts become a two-column list (token, term) under it: labels are never
+  squeezed and names are never split.
+- **Structured** (blocks and several lines): the existing arrows, range
+  markers and braces, with two new rules. The row arrangement is used only
+  when its curves can't cross (labels in the same left-to-right order as
+  their targets) and none runs more than 140px sideways; otherwise the
+  stacked arrangement is used, whose leader lines each have their own lane.
+  Code text is drawn above the leader lines, so a line passing an earlier
+  row of code goes behind the characters instead of striking through them.
+- Each figure's part-by-part theory ("What each part is") starts closed:
+  every part's name is already on the figure. Selecting a part opens it at
+  that part.
+
+Each language keeps its own terms in both formats (Python names, binding
+and delimiters; no C++ declaration parts). One catalogue label was
+corrected for the owner's rule that `=` alone is not the initializer; see
+[CATALOGUE-REVIEW.md](CATALOGUE-REVIEW.md#9-r2-label-correction).
+
 ### Figure layout limits
 
 - Long lines wrap inside the figure with a hanging indent, line numbers and
@@ -426,7 +464,8 @@ with the shipped runtime (`Tests/e2e/csharp-run.spec.mjs`).
   the labels differs from the left-to-right order of their targets (for
   example Python's block figure, where "After the block" is last but leftmost).
   They never overlap each other or cross a label.
-- Arrows to tokens on an earlier line pass between the rows of later lines.
+- Arrows to tokens on an earlier line pass between the rows of later lines
+  (since R2, behind the code's characters).
 
 Not covered: labelled, jump, `switch` and loop statements; expression
 evaluation order; Python's `:=`; C++ preprocessor line rules beyond a mention.

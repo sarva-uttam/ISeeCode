@@ -42,7 +42,7 @@ test("live view: parameters, function names and arguments are named in context",
   await freshPage(page);
   await load(page);
   await setCaret(page, PROGRAM.indexOf("int total"));
-  expect(await chips(page)).toEqual([["int", "Type"], ["total", "Identifier"], ["=", "Initializer"], ["a", "Parameter"], ["+", "Addition"], ["b", "Parameter"], [";", "Terminator"]]);
+  expect(await chips(page)).toEqual([["int", "Type"], ["total", "Identifier"], ["=", "Introduces initializer"], ["a", "Parameter"], ["+", "Addition"], ["b", "Parameter"], [";", "Terminator"]]);
   await page.locator('#liveView .component[data-part="3"]').click();
   await expect(page.locator("#liveView .component-detail")).toContainText("Uses the parameter a of the function add (line 4)");
   // Hovering the parameter highlights that same token in the editor.
@@ -53,7 +53,7 @@ test("live view: parameters, function names and arguments are named in context",
   expect(Number(linked)).toBe(expected);
 
   await setCaret(page, PROGRAM.indexOf("int sum"));
-  expect(await chips(page)).toEqual([["int", "Type"], ["sum", "Identifier"], ["=", "Initializer"], ["add", "Function name"], ["( )", "Arguments"], ["x", "Argument"], [",", "Separator"], ["2", "Argument"], [";", "Terminator"]]);
+  expect(await chips(page)).toEqual([["int", "Type"], ["sum", "Identifier"], ["=", "Introduces initializer"], ["add", "Function name"], ["( )", "Arguments"], ["x", "Argument"], [",", "Separator"], ["2", "Argument"], [";", "Terminator"]]);
   expect(errors).toEqual([]);
 });
 

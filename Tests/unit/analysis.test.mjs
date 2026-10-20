@@ -99,7 +99,7 @@ test("C++ declaration and later assignment are distinguished", () => {
   const a = analyzeSource({ languageId: "cpp", source: "int age = 45;\nage = 46;" });
   assert.equal(a.results[0].entryId, "cpp.variable-declaration");
   assert.equal(a.results[1].entryId, "cpp.assignment");
-  assert.equal(a.results[0].parts.find((p) => p.text === "=").label, "Initializer");
+  assert.equal(a.results[0].parts.find((p) => p.text === "=").label, "Introduces initializer");
   assert.equal(a.results[1].parts.find((p) => p.text === "=").label, "Assignment");
   assert.match(toPlainText(a.results[1].details[0]), /declared on line 1/);
 });
@@ -111,7 +111,7 @@ test("TERM-01: int age = 45; has exactly five components at exact source ranges"
   assert.deepEqual(parts.map((p) => [p.text, p.label, source.slice(p.start, p.end)]), [
     ["int", "Type", "int"],
     ["age", "Identifier", "age"],
-    ["=", "Initializer", "="],
+    ["=", "Introduces initializer", "="],
     ["45", "Literal", "45"],
     [";", "Terminator", ";"],
   ]);

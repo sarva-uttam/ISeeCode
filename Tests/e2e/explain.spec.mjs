@@ -63,7 +63,7 @@ test.describe("two explanation levels", () => {
     // Five named components with their roles.
     const rows = focus.locator(".components-table tbody tr");
     await expect(rows).toHaveCount(5);
-    await expect(rows.locator("td:nth-child(2)")).toHaveText(["Type", "Identifier", "Initializer", "Literal", "Terminator"]);
+    await expect(rows.locator("td:nth-child(2)")).toHaveText(["Type", "Identifier", "Introduces initializer", "Literal", "Terminator"]);
     // Assignment on line 3 is distinguished from initialization.
     const assign = page.locator(".walk-item").nth(2);
     await expect(assign.locator(".walk-title")).toHaveText("Assignment");

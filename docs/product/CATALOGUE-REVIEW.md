@@ -456,3 +456,18 @@ Each language was also checked on its own while it was being changed
 passing). Native tools used for the claims: g++ 15.2, CPython 3.14.4,
 Node.js 24.20.0 and the .NET 10 C# compiler.
 
+## 9. R2 label correction
+
+The owner's R2 direction says `=` alone must not be called the initializer:
+in `int total = price * 2;` the initializer is `price * 2`, and `=`
+introduces it. The C++, C# and JavaScript catalogues labelled the `=` of a
+declaration (and of a `for` loop's counter) "Initializer". The label is now
+**"Introduces initializer"** (the owner's wording) in all three; the
+existing term text ("The = here introduces …") was already accurate and is
+unchanged. Python is unaffected (its `=` is "Assignment", binding a name).
+Not changed: the C++ brace-initialization part, whose braces carry the
+label "Initializer"; the braces are part of the braced initializer, so it
+is not the same mistake, but the owner may want it reviewed too. Tests
+that pinned the old label now check the new one; no explanation sentence
+changed.
+

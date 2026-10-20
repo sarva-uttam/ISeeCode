@@ -1083,7 +1083,7 @@ const declaration = {
     if (c.is("=")) {
       eq = c.next();
       value = c.rest();
-      parts.push(part(eq, { role: "operator", label: "Initializer", term: "The = here introduces the initializer: the variable's starting value" }), ...exprParts(value, ctx));
+      parts.push(part(eq, { role: "operator", label: "Introduces initializer", term: "The = here introduces the initializer: the variable's starting value" }), ...exprParts(value, ctx));
     } else if (c.is(",")) {
       const sepParts = exprParts(c.rest(), ctx);
       return { state: "recognized", parts: [...parts, ...sepParts, semi && terminatorPart(semi, "declaration statement")], quick: say`Declares several ${type.text} variables, starting with ${ref(name, "identifier")}.`, whole: say`A declaration of more than one variable.`, details: [], coverageNote: true };
@@ -1212,7 +1212,7 @@ const declaration = {
   ],
   lessonRefs: ["variables", "parts-of-code", "code-structure"],
   verification: [
-    { source: "int age = 45;", expect: { state: "recognized", quick: "Creates a whole-number variable called age, starting at 45.", roles: { int: "type", age: "identifier", "=": "operator", 45: "literal", ";": "delimiter" }, labels: { int: "Type", age: "Identifier", "=": "Initializer", 45: "Literal", ";": "Terminator" } } },
+    { source: "int age = 45;", expect: { state: "recognized", quick: "Creates a whole-number variable called age, starting at 45.", roles: { int: "type", age: "identifier", "=": "operator", 45: "literal", ";": "delimiter" }, labels: { int: "Type", age: "Identifier", "=": "Introduces initializer", 45: "Literal", ";": "Terminator" } } },
     { source: "string name = Console.ReadLine();", expect: { state: "recognized", quick: "When the program runs, waits for the user to type a line and stores the text in name.", labels: { Console: "Class", ReadLine: "Method name" } } },
     { source: "int age = int.Parse(Console.ReadLine());", expect: { state: "recognized", quick: "When the program runs, waits for the user to type a line, converts it to a whole number and stores it in age." } },
     { source: "var x;", expect: { state: "malformed" } },
@@ -1247,7 +1247,7 @@ function severalDeclarators({ item, ctx, type, typeKey, modifiers, constTok, tai
   for (const d of declarators) {
     ctx.declare({ name: d.name.text, kind: "variable", type: type.text, line: item.startLine, offset: d.name.start, scopeEnd: ctx.scopeEndOf(item), parent: item.parent, fn: enclosingFunction(item, ctx)?.name ?? null });
     parts.push(part(d.name, { role: "identifier", label: "Identifier", term: constTok ? "Names one of the constants declared here" : "Names one of the variables declared here", conceptId: "identifiers" }));
-    if (d.eq) parts.push(part(d.eq, { role: "operator", label: "Initializer", term: "The = here introduces this variable's starting value" }), ...exprParts(d.value, ctx));
+    if (d.eq) parts.push(part(d.eq, { role: "operator", label: "Introduces initializer", term: "The = here introduces this variable's starting value" }), ...exprParts(d.value, ctx));
   }
   for (const comma of commas) parts.push(part(comma, { role: "delimiter", label: "Separator", term: "Comma separating the variables declared here" }));
   if (semi) parts.push(terminatorPart(semi, "declaration statement"));
@@ -1793,7 +1793,7 @@ const forLoop = {
       ctx.declare({ name: counter.text, kind: "variable", line: item.startLine, offset: counter.start, scopeEnd: closeItem ? closeItem.end : null, parent: item.id, fn: enclosingFunction(item, ctx)?.name ?? null });
     }
     const eq = ic.accept("=");
-    if (eq) parts.push(part(eq, { role: "operator", label: "Initializer", term: "Gives the loop counter its starting value" }));
+    if (eq) parts.push(part(eq, { role: "operator", label: "Introduces initializer", term: "Gives the loop counter its starting value" }));
     const startValue = ic.rest();
     parts.push(...exprParts(startValue, ctx), ...exprParts(cond, ctx), ...exprParts(update, ctx));
     if (!h.close || semis.length < 2 || (!h.brace && !braceless)) return { state: "incomplete", parts, quick: semis.length < 2 ? say`A for loop header has three parts separated by ${code(";", "delimiter")}: start; condition; update.` : say`Close the header with ${code(")", "delimiter")} and start the body with ${code("{", "delimiter")}.`, whole: say`An unfinished for loop.`, details: [] };

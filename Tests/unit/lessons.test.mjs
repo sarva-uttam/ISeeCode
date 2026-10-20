@@ -40,7 +40,7 @@ test("TERM-01: the C++ worked example has five components with the owner's label
   const lesson = getLesson("cpp", "variables");
   const analysis = analyzeSource({ languageId: "cpp", source: lesson.examples[0].code });
   const notes = resolveAnnotations(analysis, lesson.examples[0].annotate);
-  assert.deepEqual(notes.map((n) => [n.text, n.label]), [["int", "Type"], ["age", "Identifier"], ["=", "Initializer"], ["45", "Literal"], [";", "Terminator"]]);
+  assert.deepEqual(notes.map((n) => [n.text, n.label]), [["int", "Type"], ["age", "Identifier"], ["=", "Introduces initializer"], ["45", "Literal"], [";", "Terminator"]]);
   assert.ok(notes.every((n) => n.fromCatalogue), "labels come from the catalogue, matching the editor");
 });
 
@@ -50,7 +50,7 @@ test("TERM-02: the assignment lesson distinguishes assignment from initializatio
   for (const id of ["cpp", "javascript", "csharp"]) {
     const lesson = getLesson(id, "assignment");
     const [create, later] = lesson.examples.map((e) => resolveAnnotations(analyzeSource({ languageId: id, source: e.code }), e.annotate));
-    assert.equal(create.find((n) => n.text === "=").label, "Initializer", id);
+    assert.equal(create.find((n) => n.text === "=").label, "Introduces initializer", id);
     const eq = later.find((n) => n.text === "=");
     assert.equal(eq.label, "Assignment", id);
     assert.ok(eq.start > lesson.examples[1].code.indexOf("\n"), `${id}: the assignment is the later line`);
@@ -61,7 +61,7 @@ test("TERM-04: each language has its own variables example", () => {
   const codes = LANGUAGES.map((l) => getLesson(l.id, "variables").examples[0].code);
   assert.deepEqual(codes, ["int age = 45;", "age = 45", "let age = 45;", "int age = 45;"]);
   const pyNotes = resolveAnnotations(analyzeSource({ languageId: "python", source: "age = 45" }), getLesson("python", "variables").examples[0].annotate);
-  assert.ok(!pyNotes.some((n) => n.label === "Type" || n.label === "Terminator" || n.label === "Initializer"), "Python lesson does not borrow C++ terminology");
+  assert.ok(!pyNotes.some((n) => n.label === "Type" || n.label === "Terminator" || n.label === "Initializer" || n.label === "Introduces initializer"), "Python lesson does not borrow C++ terminology");
 });
 
 // Stage 6A: the variables lesson in every language.
@@ -91,9 +91,9 @@ const allText = (lesson) => [
 
 test("Stage 6A: variables lesson labels per language, from the same catalogue as the editor", () => {
   const expected = {
-    cpp: [["int", "Type"], ["age", "Identifier"], ["=", "Initializer"], ["45", "Literal"], [";", "Terminator"]],
-    csharp: [["int", "Type"], ["age", "Identifier"], ["=", "Initializer"], ["45", "Literal"], [";", "Terminator"]],
-    javascript: [["let", "Declaration"], ["age", "Identifier"], ["=", "Initializer"], ["45", "Literal"], [";", "Terminator"]],
+    cpp: [["int", "Type"], ["age", "Identifier"], ["=", "Introduces initializer"], ["45", "Literal"], [";", "Terminator"]],
+    csharp: [["int", "Type"], ["age", "Identifier"], ["=", "Introduces initializer"], ["45", "Literal"], [";", "Terminator"]],
+    javascript: [["let", "Declaration"], ["age", "Identifier"], ["=", "Introduces initializer"], ["45", "Literal"], [";", "Terminator"]],
     python: [["age", "Name"], ["=", "Assignment"], ["45", "Literal"]],
   };
   for (const [id, labels] of Object.entries(expected)) {
@@ -758,11 +758,11 @@ test("LESSON-ASSIGNMENT: assignment, initializer and equality are labelled diffe
   for (const { id } of LANGUAGES) {
     const [create, , , compare] = assignLesson(id).examples;
     const first = notesOf(id, create).find((n) => n.text === "=");
-    assert.equal(first.label, id === "python" ? "Assignment" : "Initializer", `${id}: Python binds; the others initialize`);
+    assert.equal(first.label, id === "python" ? "Assignment" : "Introduces initializer", `${id}: Python binds; the others initialize`);
     const c = notesOf(id, compare);
     const [assign, second] = c.filter((n) => n.text === "=");
     assert.equal(assign.label, "Assignment", id);
-    assert.equal(second.label, id === "python" ? "Assignment" : "Initializer", id);
+    assert.equal(second.label, id === "python" ? "Assignment" : "Introduces initializer", id);
     const cmp = c.find((n) => n.text === eq[id]);
     assert.match(cmp.label, /^(Equal to|Strictly equal)$/, id);
     assert.ok(contains(c.find((n) => n.label === "Comparison"), cmp), id);

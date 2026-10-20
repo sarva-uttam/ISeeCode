@@ -46,7 +46,7 @@ test("C++: declaration, later assignment, multi-line statement, closers and outp
   const a = explain("cpp", CPP);
   const decl = at(a, "int age = 45;");
   assert.equal(plain(decl.quick), "Creates a whole-number variable called age, starting at 45.");
-  assert.deepEqual(parts(decl), [["int", "Type"], ["age", "Identifier"], ["=", "Initializer"], ["45", "Literal"], [";", "Terminator"]]);
+  assert.deepEqual(parts(decl), [["int", "Type"], ["age", "Identifier"], ["=", "Introduces initializer"], ["45", "Literal"], [";", "Terminator"]]);
   const assign = at(a, "age = 46;");
   assert.equal(plain(assign.quick), "Changes age to 46.");
   assert.match(plain(assign.details[0]), /declared on line 10/);

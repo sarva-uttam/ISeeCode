@@ -384,6 +384,12 @@ export function createEditorView({ root, store, onExplain, onCaret }) {
       else syncScroll();
     }).observe(textarea);
   }
+  // The self-hosted fonts can arrive after the first layout (font-display:
+  // swap); wrapped rows may then break differently, so measure again.
+  document.fonts?.addEventListener?.("loadingdone", () => {
+    fitOverlay();
+    relayout();
+  });
 
   // Puts the selection back and the view where it was. Firefox scrolls a
   // focused textarea to its caret after setSelectionRange, later, even when

@@ -42,7 +42,7 @@ test.describe("Run limits", () => {
     await expect(page.locator("#runStatus")).toHaveAttribute("data-state", "running");
     // The interface responds while the program runs: open and close a menu.
     const t = Date.now();
-    await page.getByRole("button", { name: "Languages", exact: true }).click();
+    await page.getByRole("button", { name: /^Language / }).click();
     await expect(page.getByRole("menuitemradio", { name: /^Python/ })).toBeVisible();
     await page.keyboard.press("Escape");
     expect(Date.now() - t).toBeLessThan(1500);

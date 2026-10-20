@@ -15,7 +15,7 @@ function trackErrors(page) {
 }
 
 async function openSettings(page) {
-  await page.locator(".utility-btn").click();
+  await page.locator('.icon-btn[data-nav-view="settings"]').click();
   await expect(page.locator('[data-view="settings"]')).toBeVisible();
 }
 
@@ -70,7 +70,8 @@ test.describe("settings: appearance", () => {
     await page.route("**/ui/js/app.js", (route) => route.abort());
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-    expect(await bg(page)).toBe("rgb(244, 246, 250)");
+    // R1 light page colour (--bg #eef2f8).
+    expect(await bg(page)).toBe("rgb(238, 242, 248)");
   });
 
   test("System follows the operating system and responds when it changes", async ({ page }) => {
@@ -93,7 +94,7 @@ test.describe("settings: appearance", () => {
     await freshPage(page);
     await typeCode(page, "int age = 45;");
     const sample = () => page.evaluate(() => ({
-      chip: getComputedStyle(document.getElementById("currentLanguage")).color,
+      chip: getComputedStyle(document.querySelector("#languagesBtn .language-swatch")).backgroundColor,
       type: getComputedStyle(document.querySelector("#codeOverlay .role-type")).color,
       literal: getComputedStyle(document.querySelector("#codeOverlay .role-literal")).color,
     }));
@@ -317,7 +318,7 @@ test.describe("settings: accessibility", () => {
   const detailScroll = (page) => page.locator("#detailView").evaluate((el) => getComputedStyle(el).scrollBehavior);
 
   async function openLanguages(page) {
-    await page.getByRole("button", { name: "Languages", exact: true }).click();
+    await page.getByRole("button", { name: /^Language / }).click();
     await expect(page.locator("#languagesMenu")).toBeVisible();
   }
 
@@ -390,15 +391,21 @@ test.describe("settings: touch", () => {
       const box = await page.locator(".setting-check", { hasText: label }).boundingBox();
       expect(box.height, label).toBeGreaterThanOrEqual(40);
     }
-    // Primary navigation: four separate targets of at least 44px.
+    // Primary navigation: three separate targets of at least 44px.
     const boxes = [];
-    // FRONTEND-FINAL-A: Languages has its own row on a phone.
-    for (const name of ["Lessons", "Help", "Profile"]) boxes.push(await page.getByRole("button", { name, exact: true }).boundingBox());
+    // R1: on a phone the language, Settings and Profile share the logo's row
+    // and the navigation fills the row below.
+    for (const name of ["Workspace", "Lessons", "Help"]) boxes.push(await page.getByRole("button", { name, exact: true }).boundingBox());
     for (const b of boxes) expect(b.height).toBeGreaterThanOrEqual(44);
     for (let i = 1; i < boxes.length; i += 1) expect(boxes[i].x).toBeGreaterThanOrEqual(boxes[i - 1].x + boxes[i - 1].width + 2);
-    const languages = await page.getByRole("button", { name: "Languages", exact: true }).boundingBox();
+    for (const name of ["Settings", "Profile"]) {
+      const b = await page.getByRole("button", { name, exact: true }).boundingBox();
+      expect(b.height, name).toBeGreaterThanOrEqual(44);
+      expect(b.width, name).toBeGreaterThanOrEqual(44);
+    }
+    const languages = await page.getByRole("button", { name: /^Language / }).boundingBox();
     expect(languages.height).toBeGreaterThanOrEqual(44);
-    expect(languages.y).toBeGreaterThanOrEqual(boxes[0].y + boxes[0].height);
+    expect(languages.y + languages.height).toBeLessThanOrEqual(boxes[0].y + 1);
   });
 });
 
@@ -452,7 +459,7 @@ test.describe("settings: storage", () => {
   test("reset asks first, then restores defaults and keeps code, draft, saved work and language", async ({ page }) => {
     const errors = trackErrors(page);
     await freshPage(page);
-    await page.getByRole("button", { name: "Languages", exact: true }).click();
+    await page.getByRole("button", { name: /^Language / }).click();
     await page.getByRole("menuitemradio", { name: /^Python/ }).click();
     await typeCode(page, "price = 7");
     await saveCode(page, "Mine");

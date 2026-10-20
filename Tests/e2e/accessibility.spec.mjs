@@ -61,7 +61,7 @@ test.describe("automated checks (axe-core, WCAG 2.2 A and AA)", () => {
       // An open menu covers the toolbar under it (axe then reports those
       // buttons as obscured targets); the menu itself is what is in use, so
       // it is checked on its own, and the page again once it is closed.
-      await page.getByRole("button", { name: "Languages", exact: true }).click();
+      await page.getByRole("button", { name: /^Language / }).click();
       expect(await violations(page, { include: "#languagesMenu" }), "Languages menu").toEqual([]);
       await page.keyboard.press("Escape");
       await page.getByRole("button", { name: "Examples" }).click();
@@ -110,9 +110,8 @@ test.describe("automated checks (axe-core, WCAG 2.2 A and AA)", () => {
       await expect(page.locator(".saved-card")).toHaveCount(1);
       expect(await violations(page), "Profile").toEqual([]);
       for (const [link, route] of [["About ISeeCode", "about"], ["Privacy", "privacy"], ["Terms of use", "terms"]]) {
-        await page.getByRole("button", { name: "More information" }).click();
-        expect(await violations(page), "More information").toEqual([]);
-        await page.locator("#moreInfo").getByRole("link", { name: link }).click();
+        await page.locator(".topbar").getByRole("button", { name: "Settings", exact: true }).click();
+        await page.locator('[data-view="settings"] .page-links').getByRole("link", { name: link }).click();
         await expect(page.locator(`[data-view="${route}"] h1`)).toBeFocused();
         expect(await violations(page), link).toEqual([]);
       }
@@ -132,9 +131,9 @@ test.describe("keyboard and focus", () => {
     return { id: el.id, text: (el.getAttribute("aria-label") || el.textContent).trim().replace(/\s+/g, " ").slice(0, 30), ring, inView: r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth };
   };
 
-  // FRONTEND-FINAL-A: the order is now navigation (Lessons, Help, More,
-  // Profile, Languages), Settings, the editor toolbar (File, Save, Examples,
-  // Explain), the editor and the explanation; there is no footer.
+  // R1: the order is the logo, the navigation (Workspace, Lessons, Help),
+  // the language, Settings and Profile, the editor toolbar (File, Save,
+  // Examples, Explain), the editor and the explanation; there is no footer.
   test("a fresh page tabs through the skip link, navigation, toolbar, editor and explanation, with focus always visible", async ({ page }) => {
     await freshPage(page);
     await page.locator("#codeInput").fill("int age = 45;");
@@ -159,7 +158,7 @@ test.describe("keyboard and focus", () => {
       if (stop.text === "Skip to the code editor") break;
     }
     const names = stops.map((s) => s.id || s.text);
-    const order = ["Lessons", "Help", "moreInfoBtn", "Profile", "languagesBtn", "Settings", "fileBtn", "saveBtn", "examplesBtn", "explainBtn", "codeInput"];
+    const order = ["ISeeCode, go to the workspace", "Workspace", "Lessons", "Help", "languagesBtn", "Settings", "Profile", "fileBtn", "saveBtn", "examplesBtn", "explainBtn", "codeInput", "liveTab"];
     for (const expected of order) expect(names, expected).toContain(expected);
     for (let i = 1; i < order.length; i += 1) expect(names.indexOf(order[i]), `${order[i]} after ${order[i - 1]}`).toBeGreaterThan(names.indexOf(order[i - 1]));
     // C++: no Run button to reach.
@@ -242,7 +241,7 @@ test.describe("keyboard and focus", () => {
     await expect.poll(() => out.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
     // Not scrolling any more: no stop.
     await page.evaluate(() => { document.getElementById("outputContent").style.maxHeight = ""; });
-    await page.getByRole("button", { name: "Back to editing" }).click();
+    await page.getByRole("tab", { name: "Live meaning" }).click();
     await expect(out).not.toHaveAttribute("tabindex");
   });
 });

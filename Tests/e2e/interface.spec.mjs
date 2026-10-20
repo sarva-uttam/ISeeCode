@@ -2,18 +2,20 @@ import { test, expect } from "@playwright/test";
 import { freshPage, typeCode, selectLanguage, liveMeaning } from "./helpers.mjs";
 
 test.describe("navigation and language", () => {
-  // FRONTEND-FINAL-A: the same four, with Languages (and the selection) at the
-  // right end of the main navigation; About · Privacy · Terms under "More".
-  test("UX-01: primary navigation is exactly Languages, Lessons, Help, Profile", async ({ page }) => {
+  // R1: Workspace, Lessons and Help in the main navigation; the language,
+  // Settings and Profile at the right of the header.
+  test("UX-01: primary navigation is exactly Workspace, Lessons, Help; then language, Settings and Profile", async ({ page }) => {
     await freshPage(page);
-    const labels = await page.locator('nav[aria-label="Main"] :is(.nav-btn, #languagesLabel)').allTextContents();
-    expect(labels.map((l) => l.trim())).toEqual(["Lessons", "Help", "Profile", "Languages"]);
+    const labels = await page.locator('nav[aria-label="Main"] .nav-btn').allTextContents();
+    expect(labels.map((l) => l.trim())).toEqual(["Workspace", "Lessons", "Help"]);
+    const utilities = await page.locator(".topbar-utilities button").evaluateAll((els) => els.map((el) => el.id || el.getAttribute("aria-label")));
+    expect(utilities).toEqual(["languagesBtn", "Settings", "Profile"]);
     await expect(page.getByRole("button", { name: /History/i })).toHaveCount(0);
   });
 
   test("LANG-01: Languages offers four languages with visible selection and keyboard control", async ({ page }) => {
     await freshPage(page);
-    const button = page.getByRole("button", { name: "Languages", exact: true });
+    const button = page.getByRole("button", { name: /^Language / });
     await button.focus();
     await page.keyboard.press("Enter");
     const options = page.getByRole("menuitemradio");
@@ -67,7 +69,7 @@ test.describe("navigation and language", () => {
     const actions = new Set();
     for (const label of ["C++", "Python", "JavaScript", "C#"]) {
       await selectLanguage(page, label);
-      identities[label] = await page.locator("#currentLanguage").evaluate((el) => getComputedStyle(el).borderTopColor);
+      identities[label] = await page.locator("#languagesBtn .language-swatch").evaluate((el) => getComputedStyle(el).backgroundColor);
       // The primary action (Run, or Explain for C++) keeps one colour.
       const primary = label === "C++" ? "#explainBtn" : "#runBtn";
       actions.add(await page.locator(primary).evaluate((el) => `${getComputedStyle(el).backgroundColor} ${getComputedStyle(document.body).getPropertyValue("--focus")}`));
@@ -113,9 +115,10 @@ test.describe("safe rendering", () => {
     await page.getByRole("button", { name: "Explain", exact: true }).click();
     await expect(page.locator(".walk-item .walk-code")).toHaveText(payload);
     await expect(page.locator("#liveView")).toBeHidden();
-    // The only image on the page is the header logo; no learner text became one.
+    // The only images on the page are the header logo (one per theme); no
+    // learner text became one.
     expect(await page.locator("img:not(.brand-logo)").count()).toBe(0);
-    expect(await page.locator("img").count()).toBe(1);
+    expect(await page.locator("img").count()).toBe(2);
     expect(await page.evaluate(() => window.__pwned)).toBeUndefined();
     const overlay = await page.locator("#codeOverlay code").textContent();
     expect(overlay.trimEnd()).toBe(payload);

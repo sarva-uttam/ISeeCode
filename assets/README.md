@@ -1,0 +1,19 @@
+# Brand assets
+
+| File | Size | What it is | Used for |
+| --- | --- | --- | --- |
+| `iseecode-logo.png` | 2121 × 633 | The supplied logo (raster PNG, transparent background, navy wordmark, blue "See" and symbol). Unchanged. | Source for the files below |
+| `iseecode-logo-light.png` | 640 × 109 | The supplied artwork trimmed to its visible area (8px transparent margin) and scaled down. Colours unchanged. | Header logo, light theme |
+| `iseecode-logo-dark.png` | 640 × 109 | The same trim and scale, recoloured for dark backgrounds: the navy "I" and "Code" are white, and the blue "See" and symbol are lifted from #145BF6 to #4A8BFF so they read on navy (about 5.7:1 on the page colour instead of 3.4:1). Anti-aliased edges keep their original transparency. | Header logo, dark theme |
+| `iseecode-icon.png` | 64 × 64 | The eye-and-brackets symbol from the supplied artwork, centred on a transparent square. | Browser tab icon |
+| `logo.svg` | empty | An empty placeholder from an earlier version; no longer referenced. | — |
+| `fonts/` | | Self-hosted Inter and JetBrains Mono; see [fonts/README.md](fonts/README.md). | Interface and code text |
+
+All derived files are rasters made from the supplied PNG (cropped, scaled and,
+for the dark version, recoloured pixel by pixel). None is a vector redrawing,
+and the artwork's proportions are not changed.
+
+**For owner review.** The lighter blue in the dark-theme logo is a proposal.
+The derived PNGs are adequate at header size but are not a substitute for
+vector originals: a vector logo (SVG, with the dark and light colourways) and
+a matching vector icon would give sharp results at every size.

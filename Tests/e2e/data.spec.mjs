@@ -63,7 +63,7 @@ test.describe("every way code enters the editor", () => {
     await page.keyboard.press("Control+V");
     await expect(page.locator("#staleBanner")).toBeVisible();
     await expectWorkspace(page, { source: "int age = 45;\nint total = age * 2;", language: "C++" });
-    await page.getByRole("button", { name: "Back to editing" }).click();
+    await page.getByRole("tab", { name: "Live meaning" }).click();
 
     page.on("dialog", (d) => d.accept());
     await page.locator("#fileInput").setInputFiles({ name: "hello.py", mimeType: "text/plain", buffer: Buffer.from('name = "Ada"\nprint(name)') });

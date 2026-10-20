@@ -57,6 +57,12 @@ that can't run yet. One toolbar above the code holds File (Upload, Download,
 Clear), Save (names a copy for saved work), Examples, Explain and Run. Code
 text size is set in Settings only. See [FRONTEND-PLAN.md](FRONTEND-PLAN.md).
 
+*R1 (owner-reviewed direction, 20 October 2026):* the header is the logo,
+Workspace, Lessons and Help, then the language control, Settings and
+Profile. The explanation panel has two tabs, Live meaning and Walkthrough;
+switching between them never analyses or runs anything, and Explain builds
+the walkthrough. See [FRONTEND-PLAN.md](FRONTEND-PLAN.md#r1--visual-foundation-and-global-shell-implemented-awaiting-review).
+
 Detailed study expands the learning panel and gives it more space. On narrow
 screens it can become a dedicated reading view with a clear return-to-editor
 action. Preserve code, caret and scroll position. Exact layout/breakpoints are

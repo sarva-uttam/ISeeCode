@@ -23,6 +23,7 @@ h1, h2, h3, h4 {
   line-height: 1.25;
   margin: 0 0 0.5rem;
   font-weight: 650;
+  letter-spacing: -0.01em;
 }
 
 p {
@@ -38,8 +39,11 @@ button {
   cursor: pointer;
 }
 
-code, pre, kbd {
+/* Code keeps its own font everywhere, without programming ligatures, so
+   each character is shown as typed. */
+code, pre, kbd, samp {
   font-family: var(--mono);
+  font-variant-ligatures: none;
 }
 
 kbd {
@@ -297,13 +301,15 @@ input[type="number"] {
 .role-comment { color: var(--role-comment); font-style: italic; }
 .role-range { color: var(--role-range); }
 
+/* Inline code in explanations: the code font at a medium weight, so it
+   reads as code beside the prose without looking heavier than it. */
 code.ref {
-  font-size: 0.9em;
+  font-size: 0.875em;
   padding: 0.05em 0.3em;
   border-radius: 4px;
   background: var(--code-bg);
   border: 1px solid var(--border);
-  font-weight: 600;
+  font-weight: 500;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -346,7 +352,8 @@ code.ref:not([class*="role-"]) {
 :root[data-motion="allow"] .secondary-btn,
 :root[data-motion="allow"] .tool-btn,
 :root[data-motion="allow"] .nav-btn,
-:root[data-motion="allow"] .utility-btn,
+:root[data-motion="allow"] .icon-btn,
+:root[data-motion="allow"] .lang-btn,
 :root[data-motion="allow"] .component,
 :root[data-motion="allow"] .lesson-link,
 :root[data-motion="allow"] .segmented label {

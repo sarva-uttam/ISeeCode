@@ -1,27 +1,46 @@
-/* Live view */
+/* Live view (R1): the line and what it is, the code, its meaning in a
+   sentence, then its parts as aligned token → name rows. */
 .live-head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
-  margin-bottom: 0.4rem;
+  gap: 0.4rem;
+  margin-bottom: 0.6rem;
+}
+
+/* "Line 5" and the construct ("Variable declaration"): small outlined tags. */
+.live-lines,
+.live-construct {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.6rem;
+  padding: 0.05rem 0.55rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.8125rem;
+  font-weight: 600;
 }
 
 .live-lines {
-  font-weight: 700;
+  color: var(--primary-text);
+  border: 1px solid var(--primary);
+  background: var(--primary-soft);
+}
+
+.live-construct {
   color: var(--text-soft);
-  font-size: 0.9rem;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
 }
 
 .live-title {
-  font-size: 1rem;
+  font-size: 1.05rem;
 }
 
 .live-code,
 .walk-code,
 .example-code {
-  margin: 0 0 0.6rem;
-  padding: 0.6rem 0.75rem;
+  margin: 0 0 0.75rem;
+  padding: 0.6rem 0.8rem;
   background: var(--code-bg);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
@@ -36,9 +55,21 @@
   box-shadow: inset 0 -2px 0 var(--primary);
 }
 
+/* The meaning itself: the most prominent text in the panel. */
 .live-meaning {
-  font-size: 1.02rem;
-  line-height: 1.55;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--text);
+  max-width: 40rem;
+}
+
+.live-subhead {
+  margin: 1rem 0 0.4rem;
+  font-size: 0.75rem;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
 
 .live-actions {
@@ -47,40 +78,51 @@
   gap: 0.5rem;
 }
 
+.live-empty {
+  color: var(--text-soft);
+  max-width: 34rem;
+}
+
+/* Parts: one row per part, the source token in its role colour in the first
+   column and its name in the second, both columns aligned down the list. A
+   long token wraps inside its own column instead of widening the panel. */
 .components {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
+  display: grid;
+  grid-template-columns: fit-content(55%) minmax(0, 1fr);
+  gap: 0.1rem 0;
   list-style: none;
-  margin: 0.4rem 0 0.5rem;
+  margin: 0 0 0.5rem;
   padding: 0;
+  max-width: 40rem;
 }
 
 .components > li {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
   min-width: 0;
-  max-width: 100%;
 }
 
-/* A chip may wrap: a long name must not widen the panel. */
 .component {
-  display: inline-flex;
-  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
   align-items: baseline;
-  max-width: 100%;
+  min-width: 0;
   text-align: left;
-  gap: 0.35rem;
-  padding: 0.25rem 0.55rem;
-  min-height: 2.25rem;
+  min-height: 2rem;
+  padding: 0.2rem 0.6rem;
   border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
-  background: var(--surface-2);
+  border: 1px solid transparent;
+  background: none;
   color: var(--text);
-  font-size: 0.85rem;
+  font-size: 0.9rem;
 }
 
 .component code {
-  font-weight: 700;
-  font-size: 0.92rem;
+  padding-right: 1rem;
+  font-weight: 600;
+  font-size: 0.9rem;
   overflow-wrap: anywhere;
   min-width: 0;
 }
@@ -89,44 +131,95 @@
   color: var(--text-soft);
 }
 
-.component:hover,
-.component.is-selected {
-  border-color: var(--primary);
-  background: var(--primary-soft);
+.component.is-long {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.1rem;
 }
 
+.component.is-long code {
+  padding-right: 0;
+}
+
+.component:hover {
+  background: var(--surface-2);
+  border-color: var(--border);
+}
+
+/* Selected: tint, border and a bar at the start (not colour alone). */
 .component.is-selected {
-  box-shadow: inset 0 0 0 1px var(--primary);
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  box-shadow: inset 3px 0 0 var(--primary);
+}
+
+.component.is-selected .component-label {
+  color: var(--text);
+  font-weight: 600;
 }
 
 .component-detail {
+  max-width: 40rem;
+  margin-top: 0.25rem;
   font-size: 0.95rem;
-  padding: 0.5rem 0.7rem;
-  border-left: 3px solid var(--border-strong);
+  padding: 0.55rem 0.75rem;
+  border-left: 3px solid var(--primary);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
   background: var(--surface-2);
   overflow-wrap: anywhere;
 }
 
 .live-hint {
-  margin-top: 0.75rem;
+  margin-top: 1rem;
+}
+
+/* An empty panel view: a short title, what will appear, one action. */
+.panel-empty {
+  max-width: 34rem;
+  padding: 0.25rem 0;
+}
+
+.panel-empty-title {
+  margin-bottom: 0.35rem;
+  font-weight: 650;
+  font-size: 1rem;
+}
+
+.panel-empty p:not(.panel-empty-title) {
+  color: var(--text-soft);
 }
 
 /* Detailed view */
 .stale-banner {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
-  padding: 0.6rem 0.8rem;
+  gap: 0.5rem 0.75rem;
+  padding: 0.45rem 0.5rem 0.45rem 0.75rem;
   margin-bottom: 0.75rem;
   border-radius: var(--radius-sm);
   border: 1px solid var(--state-incomplete-fg);
   background: var(--state-incomplete-bg);
   color: var(--state-incomplete-fg);
+  font-size: 0.875rem;
+  line-height: 1.4;
   position: sticky;
   top: 0;
   z-index: 3;
+}
+
+.stale-banner .primary-btn {
+  flex: none;
+  min-height: 2.25rem;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.875rem;
+}
+
+/* While the banner sticks to the top, anything scrolled or focused into
+   view stops below it instead of underneath (WCAG 2.4.11). */
+.detail-view[data-stale="true"] {
+  scroll-padding-top: 5.5rem;
 }
 
 /* Out of date: marked by the banner above and a dashed edge, not by fading
@@ -142,9 +235,13 @@
 }
 
 .detail-section h3 {
-  font-size: 1rem;
+  font-size: 0.75rem;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
   border-bottom: 1px solid var(--border);
-  padding-bottom: 0.3rem;
+  padding-bottom: 0.35rem;
 }
 
 .walkthrough {
@@ -158,9 +255,9 @@
 
 .walk-item {
   border: 1px solid var(--border);
-  border-left: 4px solid var(--border-strong);
+  border-left: 3px solid var(--border-strong);
   border-radius: var(--radius-sm);
-  padding: 0.6rem 0.75rem;
+  padding: 0.65rem 0.85rem;
   background: var(--surface);
   min-width: 0;
 }
@@ -171,8 +268,9 @@
 .walk-item.state-unsupported { border-left-color: var(--state-unsupported-fg); }
 
 .walk-item.is-focus {
-  background: var(--surface-2);
-  box-shadow: 0 0 0 1px var(--primary);
+  background: var(--focus-band);
+  border-color: var(--primary);
+  border-left-color: var(--primary);
 }
 
 .walk-head {

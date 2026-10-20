@@ -1012,3 +1012,10 @@ reduced timer precision for the clock `DateTime` reads; not investigated
 further). It passed in the full run and 5 of 5 repeats.
 The test is unchanged; it is recorded as a known timing sensitivity, not a
 defect in `Thread.Sleep`.
+
+R1 (frontend only, no runtime changes): the same assertion failed in Firefox
+in both full suite runs (`DateTime.UtcNow` difference under 149 ms, the
+`Stopwatch` at 150 ms) and passed 3 of 3 when run alone. It now fails more
+often under a full parallel run than when first recorded; the test is still
+unchanged and the cause (the clock `DateTime` reads in Firefox) is still
+not investigated.

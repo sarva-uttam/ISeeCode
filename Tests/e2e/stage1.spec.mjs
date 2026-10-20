@@ -102,7 +102,7 @@ test.describe("stage 1", () => {
       await page.locator("#codeInput").fill("");
       await explainAndBack(page);
       await expect(page.locator("#detailBody")).toContainText("There is no code to explain yet");
-      await page.locator("#backToLiveBtn").click();
+      await page.locator("#liveTab").click();
 
       for (const partial of ["if (", "x = [1, 2", "{", '"open', "@@@ ???"]) {
         await page.locator("#codeInput").fill("");
@@ -110,7 +110,7 @@ test.describe("stage 1", () => {
         await expect(page.locator("#liveView .state-badge")).toBeVisible();
         await explainAndBack(page);
         await expect(page.locator(".walk-item").first()).toBeVisible();
-        await page.locator("#backToLiveBtn").click();
+        await page.locator("#liveTab").click();
       }
     }
     // The editor still works afterwards.

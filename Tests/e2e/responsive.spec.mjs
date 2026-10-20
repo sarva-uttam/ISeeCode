@@ -51,7 +51,7 @@ test.describe("layout", () => {
       expect(share, mode).toBeGreaterThan(0.6);
       expect(share, mode).toBeLessThan(0.7);
     }
-    await page.getByRole("button", { name: "Back to editing" }).click();
+    await page.getByRole("tab", { name: "Live meaning" }).click();
     const panel = await box(page, ".editor-panel");
     const drawer = await box(page, ".output-drawer");
     const code = await box(page, ".editor");
@@ -153,7 +153,7 @@ test.describe("layout", () => {
       await page.getByRole("button", { name: "Explain", exact: true }).click();
       await expect(page.locator(".walk-item").first()).toBeVisible();
       await noHorizontalScroll(page);
-      await page.getByRole("button", { name: "Back to editing" }).click();
+      await page.getByRole("tab", { name: "Live meaning" }).click();
       for (const view of ["Lessons", "Help", "Profile", "Settings"]) {
         await page.getByRole("button", { name: view, exact: true }).first().click();
         await noHorizontalScroll(page);
@@ -179,7 +179,7 @@ test.describe("layout", () => {
   test("menus open inside the viewport on a phone", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await freshPage(page);
-    await page.getByRole("button", { name: "Languages", exact: true }).click();
+    await page.getByRole("button", { name: /^Language / }).click();
     await expect(page.locator("#languagesMenu")).toBeInViewport({ ratio: 1 });
     await page.keyboard.press("Escape");
     await page.locator("#examplesBtn").click();
@@ -206,10 +206,11 @@ test.describe("layout", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await freshPage(page);
     await selectLanguage(page, "JavaScript");
-    for (const name of ["Languages", "Lessons", "Help", "Profile", "Settings", "Explain", "Run", "File", "Save", "Examples"]) {
+    for (const name of ["Workspace", "Lessons", "Help", "Profile", "Settings", "Explain", "Run", "File", "Save", "Examples"]) {
       const box = await page.getByRole("button", { name, exact: true }).boundingBox();
       expect(box.height, name).toBeGreaterThanOrEqual(40);
     }
+    expect((await page.getByRole("button", { name: /^Language / }).boundingBox()).height, "Language").toBeGreaterThanOrEqual(40);
   });
 });
 
@@ -250,14 +251,14 @@ test.describe("settings", () => {
       await page.evaluate((f) => (document.documentElement.style.fontSize = f), font);
       await page.waitForTimeout(150);
       const r = await page.evaluate(() => {
-        const items = [...document.querySelectorAll(".brand, .nav-btn, .lang-chip, .utility-btn")].map((el) => ({ el, b: el.getBoundingClientRect() }));
+        const items = [...document.querySelectorAll(".brand, .nav-btn, .lang-btn, .icon-btn")].map((el) => ({ el, b: el.getBoundingClientRect() }));
         const overlaps = [];
         items.forEach((a, i) => items.forEach((c, j) => {
           if (i < j && !a.el.contains(c.el) && !c.el.contains(a.el) && a.b.left < c.b.right - 1 && c.b.left < a.b.right - 1 && a.b.top < c.b.bottom - 1 && c.b.top < a.b.bottom - 1) overlaps.push(`${a.el.textContent.trim() || a.el.className} / ${c.el.textContent.trim() || c.el.className}`);
         }));
         return {
           overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-          clipped: [...document.querySelectorAll(".nav-btn, .lang-chip")].filter((b) => b.scrollWidth > b.clientWidth + 1).map((b) => b.textContent.trim()),
+          clipped: [...document.querySelectorAll(".nav-btn, .lang-btn")].filter((b) => b.scrollWidth > b.clientWidth + 1).map((b) => b.textContent.trim()),
           outside: items.filter(({ b }) => b.left < -1 || b.right > document.documentElement.clientWidth + 1).map(({ el }) => el.className),
           overlaps,
           logoInside: (() => { const i = document.querySelector(".brand-logo").getBoundingClientRect(); const b = document.querySelector(".brand").getBoundingClientRect(); return i.left >= b.left - 0.5 && i.right <= b.right + 0.5; })(),
@@ -270,7 +271,7 @@ test.describe("settings", () => {
         await page.getByRole("button", { name: view, exact: true }).first().click();
         await expect(page.locator(`[data-view="${view.toLowerCase()}"] h1`).first()).toBeVisible();
       }
-      await page.getByRole("button", { name: "Languages", exact: true }).click();
+      await page.getByRole("button", { name: /^Language / }).click();
       await expect(page.getByRole("menuitemradio", { name: /^Python/ })).toBeVisible();
       await page.keyboard.press("Escape");
       if (font === "16px") expect(await page.locator(".nav-btn").evaluateAll((b) => new Set(b.map((x) => Math.round(x.getBoundingClientRect().top))).size)).toBe(1);

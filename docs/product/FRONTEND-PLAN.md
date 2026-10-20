@@ -1,101 +1,211 @@
-# Frontend plan (final refinement)
+# Frontend plan (canonical roadmap)
 
-The owner authorised the final frontend refinement in three checkpoints.
-Each stops for owner review of the real interface before the next one
-starts. Nothing here is owner-approved yet.
+This is the single frontend roadmap. On 20 October 2026 the owner reviewed
+FRONTEND-FINAL-A with six visual references and set a new direction in seven
+checkpoints, **R1–R7**. That direction **supersedes the earlier
+FRONTEND-FINAL-B / FRONTEND-FINAL-C split**: the B and C items are not
+abandoned but are redistributed into R2–R7 (table below). Each checkpoint
+stops for owner review of the real interface before the next one starts.
+Implementation completing a checkpoint is not owner visual approval, and
+nothing here is owner-approved yet.
 
-## FRONTEND-FINAL-A: workspace, header and saved work (implemented, awaiting review)
+## Owner references
 
-**Header.** The logo (at most 130px wide), then Lessons, Help and Profile as
-flat links, with a small **More** disclosure beside Help for About, Privacy
-and Terms. At the right: the Languages menu, whose button shows the
-selected language ("Languages · Python"), then Settings. The About · Privacy ·
-Terms footer is gone from every page; the links are under More and at the
-end of Help, and their routes (`#/about`, `#/privacy`, `#/terms`) are
-unchanged.
+| Image | What it shows | How it is used |
+| --- | --- | --- |
+| 1 | Desired workspace (mockup) | Visual direction: deep navy, layered dark-blue panels, restrained blue borders, cyan/teal accents, compact navigation, distinct Live meaning and Walkthrough views. **Not** adopted: predicted output, evaluated values, "Variables so far" and execution tracing (they would need real analysis or execution evidence), and the duplicate language selector (one language control only). |
+| 2 | Current workspace (FRONTEND-FINAL-A) | Keep the working functionality; fix the boxed logo, bulky language control, inconsistent prose typography, weak hierarchy, disconnected token chips and unproductive empty space. |
+| 3 | Current lesson | R2: long sidebar labels, dense opening prose, weak concept/example/theory separation, prominent containers, long or crossing connectors. |
+| 4 | Desired lesson shell (mockup) | R2: course heading, short numbered lesson names, breadcrumbs, position, Back to workspace, previous/next. Not the white rectangle or fixed-height empty content. Progress, Mark complete and reading time only with defined behaviour and real data. |
+| 5 | Current token chips | Replaced as the primary teaching format by aligned token → term presentation (live panel in R1; lesson figures in R2). |
+| 6 | Help centre (mockup) | R3: topic sidebar, heading, functional local search, starting steps, Explain versus Run, question accordions, label definitions, shortcuts, policy links, return to workspace. |
 
-**Workspace.** On desktop widths (1024px and up) the editor column takes
-about 65% and the Meaning or detailed-explanation column about 35%, in live
-and detailed modes. Below 1024px the columns stack, as before.
+## R1 — Visual foundation and global shell (implemented, awaiting review)
 
-**Editor toolbar.** One row above the code: **File** (Upload file…,
-Download code, Clear code), **Save**, **Examples**; then **Explain** and
-**Run**. For JavaScript, Python and C#, Run is the solid primary action and
-Explain the secondary one; while a program runs, Run is a solid Stop. For
-C++ there is no Run button: a short note says "C++ execution is not
-available yet" and Explain is primary. Code text size is in Settings only
-(the editor's A−/A+ controls were removed). Shortcuts are unchanged:
-Ctrl+Enter (⌘+Enter) explains; Tab, Shift+Tab and Esc-then-Tab work as
-before; Run has no shortcut.
+**Colour system** (`ui/css/tokens.css`). Dark is the navy direction of
+image 1: page `#0a1120`, panels `#0f1a2b`, raised surfaces `#152338`, code
+`#0c1626`, borders `#1e2e47`, control borders `#5b759b`, teal accent
+`#3ccbbd` (actions, current line, selection, focus). Light is designed, not
+inverted: pale blue-grey page `#eef2f8`, white panels, deep teal `#0b6e66`.
+Every text, badge, role, focus and control-border pair is checked by
+`Tests/unit/core.test.mjs` (4.5:1 text, 3:1 controls and focus) in both
+themes. Code-role and state colours are unchanged in meaning.
 
-**Save.** Save opens a dialog that names a copy of the editor's code for
-saved work in this browser (suggested name "My Python code"). It explains
-that this is separate from the automatic draft and is not a backup. An empty
-name is refused with a message on the field; an existing name is allowed
-(both are kept, as before) with a note; a storage failure is shown in the
-dialog and nothing claims success. The editor's code, language, caret and
-scroll don't change, Program input is never saved, and focus returns to
-Save.
+**Typography.** The serif-looking text in the owner's Windows screenshots was
+not the prose font (Segoe UI, sans-serif) but inline code and token chips:
+`--mono` resolved to Cascadia Code or Consolas (both have slab serifs) and
+was set at weight 600–700 inside sans-serif sentences. Fix: self-hosted
+**Inter** (interface and explanations) and **JetBrains Mono** (code; no slab
+serifs), SIL OFL 1.1, in `assets/fonts/` with licences and checksums
+(`assets/fonts/README.md`); system fallbacks remain for other scripts.
+Inline code is weight 500. The editor's text size and line spacing settings
+are unchanged; both editor layers use the same font, ligatures are off, and
+the editor re-measures its rows when the fonts finish loading. No font is
+requested from another site.
 
-**Output drawer.** Output is the bottom part of the editor column, in the
-same frame. It starts collapsed on every visit and is not shown for C++.
-Pressing Run opens it (also for loading, compiling and "not run" messages).
-Collapsing it never stops a run or discards a result, and streamed output
-doesn't reopen it; the next Run does. Collapsed, its header shows the run's
-status in one line, "Input provided" when Program input holds text, and for
-Python and C# a **Program input** button that opens the drawer at the input
-box. Open, it takes about 30% of the column (at least 11rem); the output
-and the input scroll inside it.
+**Header.** Logo (a link to the workspace) · Workspace · Lessons · Help ·
+flexible space · language control · Settings (icon) · Profile (round icon,
+far right). The current page has a teal bar under it and a bolder, brighter
+label. The language control shows the selected language with its swatch
+("C++"); its accessible name is "Language C++"; the menu, keyboard model and
+language-change/freshness rules are unchanged. Clicking a navigation item
+shows that view (the earlier "click again to return" toggle is gone, since
+Workspace is now explicit). The "More" disclosure is removed: About, Privacy
+and Terms are linked at the end of Help and of Settings, and their routes
+are unchanged. Navigation never reloads the page, so drafts and editor
+state are kept.
 
-**Empty states.** An empty editor shows "Start typing Python" and **Load an
-example** inside the code area (not part of the code; clicks reach the
-editor). An empty Meaning panel says it follows the current line and offers
-**Load starter example**. Both load the "parts of code" lesson program,
-which prints its result, through the usual example path and its replacement
-confirmation; for C++ it is described as something to explore with Explain.
-Nothing is inserted on a language switch, nothing runs by itself, and no
-runtime is downloaded before Run.
+**Logo.** Two transparent versions of the supplied raster, trimmed and
+scaled without distortion (`assets/README.md`): the light one with the
+original colours, the dark one with a white "I" and "Code" and the blue
+lifted from `#145BF6` to `#4A8BFF` (a proposal for owner review). The
+backing rectangle is gone. A 64px raster icon from the eye symbol replaces
+the empty `logo.svg` favicon. A vector original is still needed.
 
-**Profile.** Saved-work management only: a grid of cards with the name, the
-language and the saved (and renamed) date where one is stored. History
-migrated from old versions without a date shows none. Each card has Open,
-Rename and Delete. **New snippet** empties the editor through the usual
-replacement confirmation. The "Name your current code" form moved to Save.
+**Workspace.** About 65/35 editor/explanation from 1024px, as before (both
+panels stay readable at 1280×720; measured in the responsive tests).
+- *Editor panel:* a visible "Your code" heading with the toolbar beside it
+  (File, Save, Examples; Explain and Run). The C++ note ("C++ execution is
+  not available yet", unchanged as R1 required) wraps onto two short lines
+  rather than pushing the toolbar onto a second row. The current line has a
+  teal bar in the gutter and a bold number as well as its band; the token at
+  the caret has a teal underline. The focus ring is drawn on the editor's
+  own frame (2px), not as a second box.
+- *Explanation panel:* heading "Understand your code", then two tabs,
+  **Live meaning** and **Walkthrough** (WAI-ARIA tabs; arrow keys, Home,
+  End). Switching only changes the view: it never analyses or runs
+  anything. Before the first Explain, Walkthrough says "No walkthrough yet"
+  and offers **Explain code**. A walkthrough is kept when switching to Live
+  meaning; edits made meanwhile mark it out of date (banner, dashed edge,
+  disabled line links) when it is shown again. "Back to editing" remains
+  for windows narrower than 1024px, where the walkthrough replaces the
+  editor; Escape inside the walkthrough still returns to the editor.
+- *Live meaning:* tags for the line and the construct ("Line 5",
+  "Variable declaration") and the state badge; the code; the meaning as the
+  most prominent text; then **Parts of this line** as aligned rows (token in
+  its role colour, then its name). The selected row has a tint, border and
+  bar; its description follows the list. Long tokens put the name below
+  instead of being broken up.
+- *Walkthrough:* the same content, with quieter section headings and
+  lighter cards; the step at the caret uses the current-line colour and a
+  teal edge. The out-of-date banner is compact and the walkthrough keeps
+  scrolled or focused items clear of it (`scroll-padding-top`).
+- Output drawer, Program input, Save, Profile, empty states, run states and
+  Stop are unchanged in behaviour (FRONTEND-FINAL-A) and restyled through
+  the shared tokens. Actual output stays separate from explanations.
 
-**Logo asset.** The supplied logo is a raster PNG drawn for a light
-background, so on the dark theme it keeps a small light backdrop; a
-dark-theme version of the asset is needed to remove it. `assets/logo.svg`
-(the favicon) is an empty file and needs a real icon.
+**Not in R1:** document tabs, homepage, Help search and layout, lesson
+layout and teaching figures, lesson mini-editors. Lessons, Help, Profile,
+Settings and the policy pages only pick up the new tokens, fonts and header.
 
-## FRONTEND-FINAL-B (not started)
+## R2 — Lesson shell and teaching figures (not started)
 
-- Lessons: a 250px lesson navigation column on desktop where space permits;
-  code-first lesson hierarchy; expandable detailed theory that keeps a
+- A 230–250px lesson sidebar with the language/course heading and short
+  numbered names (Code structure, Tokens and syntax, Variables, Assignment,
+  Conditions, Loops, Functions / Methods, Program layout) while full titles
+  stay as page titles; clear selected state; breadcrumb and "Lesson n of 8";
+  Back to workspace; previous/next.
+- Content order: title, goal and prerequisite, first example, meaning,
+  interactive parts, further examples, expandable detailed theory (keeping
+  essential definitions visible), common mistakes, Try it, previous/next.
+- Aligned token → term rows for single-line syntax (each token and its term
+  in the same colour, plus a non-colour cue), grouped ranges for
+  expressions and statements (for `int total = price * 2;`: `price * 2` is
+  the initializer expression and the whole line the declaration statement;
+  `=` introduces the initializer and is not called the initializer),
+  structured figures for blocks, short connectors only for relationships
+  such as arguments and parameters, and a different layout (not squeezed
+  labels or crossing arrows) at narrow widths. Source stays selectable and
+  copyable; keyboard and screen-reader order follow the code.
+- Each language keeps its own terminology (Python has no C++ declaration
+  concepts). Catalogue text changes only where narrowly justified, each
+  documented. *Known item:* the live panel and lesson figures label `=` in a
+  C++/C#/JavaScript declaration as "Initializer"; R2 should review this
+  against the owner's rule above.
+- Progress or Mark complete only if specified: learner-controlled,
+  local, honestly worded; no reading-time estimates without data.
+- From FRONTEND-FINAL-B: code-first lesson hierarchy and expandable theory in
   linear reading order.
-- A static (not animated) Live badge, and accurate token-selection
-  interaction in the Meaning panel.
-- Searchable Help in four parts: Quick Start, Editor, Troubleshooting,
-  Language Support. Architecture and runtime details move off the
-  beginner's critical path.
-- An explicitly bounded lesson mini-editor: complete runnable programs,
-  output independent of the main editor, and source freshness.
 
-Facts the Help rewrite must keep:
+## R3 — Help centre (not started)
 
-- C# compiles and runs in the browser, not on a server.
-- JavaScript runs in a restricted runtime (QuickJS), not with full browser
-  or Node.js support.
-- C++ Run remains unavailable.
-- An advisory marker does not necessarily prove a syntax error.
-- Explain describes; Run executes.
-- Save keeps a copy in this browser's local storage; it is not an
-  independent backup.
+Topic sidebar (Getting started, Explain and Run, Program input, Explanation
+labels, Keyboard shortcuts, Saving your work, Language support) with About,
+Privacy and Terms as secondary links (Contact only once confirmed); heading;
+local search over the real help text (keyboard operable, result context,
+opens the answer, no-results and clear states, nothing sent anywhere);
+topic answers; Back to workspace. Content must match the product, including
+(from FRONTEND-FINAL-B):
 
-## FRONTEND-FINAL-C (not started)
+- Explain describes recognised code; it does not run it or prove it correct.
+- Run executes supported programs and shows actual output, with
+  language-specific limits: JavaScript in a restricted browser-local runtime
+  (QuickJS, not full browser or Node.js); Python browser-local with
+  pre-supplied input; C# compiled and run in the browser (not on a server)
+  with pre-supplied input; C++ execution unavailable (explanations and
+  lessons available).
+- Labels: Explained (recognised and explained); Still being written
+  (incomplete form); Check this (a concern to review, not necessarily
+  invalid code); Not covered yet (outside coverage, not a verdict).
+- Troubleshooting: blank output, compile versus runtime errors, input and
+  end of input, limits and Stop, stale explanations and results,
+  unavailable language features, local storage failures, missing saved
+  work. Save is browser-local, not a backup; Download is an independent
+  file. Only implemented shortcuts are listed.
 
-- Final typography and colour system.
-- Settings grouping, and an evaluation of font families.
-- A genuine high-contrast option with measured contrast.
-- Final brand assets (including the dark-theme logo and favicon) and visual
-  consistency.
-- An accessibility and layout regression review.
+## R4 — Workspace document tabs (not started)
+
+Independent source documents (not a linked project), each with a stable id
+and name, language, code, caret/selection/scroll, live and detailed
+explanation state, output and its freshness, and a defined saved/unsaved
+relationship. Create, switch, rename, close, unsaved-change protection,
+reload restoration, Save/Open behaviour, the language control applying to
+the active document. Migrate the existing single draft without losing it.
+Program input stays memory-only and is not restored. One run at a time
+globally: switching documents cancels a run through the existing
+cancellation contract, and a late result can't land in another document. No
+"Saved" badge unless its meaning is defined and true. Storage changes
+documented in LOCAL-DATA.md and Privacy.
+
+## R5 — Homepage and entry (not started)
+
+A public homepage: what ISeeCode does and for whom, the write / understand /
+run loop, current languages and capabilities, lessons and saved work, local
+processing, a central **Open workspace** action, About/Privacy/Terms and
+confirmed contact details. The logo then goes Home; Workspace stays the
+direct editor route; existing workspace and lesson deep links keep working
+and drafts are kept. Modes shown honestly: Normal (today's companion), Kid
+Mode (planned), Pro Mode (proposed, not specified); no fake launch buttons,
+prices, dates or claims. An optional short code-to-meaning transition with
+no artificial delay, no fake compiling, no runtime download, reduced-motion
+support and working keyboard and direct links.
+
+## R6 — Inline lesson practice (not started)
+
+Only after R2 is approved. Identify complete runnable programs; give each
+its own source, input and output state; reuse the sandbox protections;
+prevent runtime multiplication; define reset and cancellation on
+navigation; and stop annotations from describing edited code they no longer
+match. Explanatory figures are not replaced by text boxes. (Replaces the
+FRONTEND-FINAL-B "bounded lesson mini-editor" item.)
+
+## R7 — Final desktop integration review (not started)
+
+Visual consistency across all views, accessibility (including a genuine
+high-contrast option with measured contrast, from FRONTEND-FINAL-C), Settings
+grouping, final brand assets (vector logo and icon), owner testing in real
+browsers, and complete regression checks.
+
+## Where the earlier B and C items went
+
+| Earlier item | Now |
+| --- | --- |
+| B: 250px lesson navigation, code-first hierarchy, expandable theory | R2 |
+| B: static Live badge; accurate token selection in the Meaning panel | R1 (the Live badge became the Live meaning tab; parts are aligned, selectable rows) |
+| B: searchable Help in four parts | R3 (seven topics, per the owner's reference) |
+| B: bounded lesson mini-editor | R6 |
+| C: final typography and colour system | R1 (foundation); R7 (review) |
+| C: Settings grouping, font evaluation | R1 (fonts chosen); R7 (Settings) |
+| C: high-contrast option | R7 |
+| C: final brand assets | R1 (transparent raster variants); R7 (vector originals) |
+| C: accessibility and layout regression review | R7 |

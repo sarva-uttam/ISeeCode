@@ -27,7 +27,7 @@ server, the first C# run about 40 MB.
 Window about 1280×800. Do this in Chrome and in Firefox.
 
 1. Press Ctrl and + (⌘ and + on macOS) until the zoom shows **200%**.
-2. Editor view: Languages, Lessons, Help, Profile, Settings, the toolbar,
+2. Editor view: the logo, Workspace, Lessons, Help, the language control, Settings, Profile, the toolbar,
    Explain, Run, the editor, the Output drawer (open it) and Program input
    (choose Python) can
    all be reached and read. The page scrolls only up and down.
@@ -92,8 +92,8 @@ A step that isn't spoken, is spoken repeatedly or is confusing is a defect.
    `Console.WriteLine(Console.ReadLine());` with and without input. Run an
    endless loop, `while (true) {}`, and press Stop. C++: there is no Run
    button, and the toolbar says C++ execution is not available yet.
-6. **Pages:** About, Privacy and Terms (drafts) open from **More**, beside
-   Help (and from the end of Help); Back
+6. **Pages:** About, Privacy and Terms (drafts) open from the end of
+   Settings and of Help; Back
    and Forward return to the code unchanged.
 
 ## 5. Responsiveness during C# limits (RUN-06)

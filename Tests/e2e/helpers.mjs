@@ -20,7 +20,7 @@ export async function typeCode(page, text) {
 }
 
 export async function selectLanguage(page, label) {
-  await page.getByRole("button", { name: /^Languages\b/ }).click();
+  await page.getByRole("button", { name: /^Language / }).click();
   await page.getByRole("menuitemradio", { name: new RegExp(`^${label.replace("+", "\\+")}`) }).click();
   await expect(page.locator("#currentLanguage")).toHaveText(label);
 }

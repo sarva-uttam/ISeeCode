@@ -28,7 +28,9 @@ function componentList(result, { selected = -1, onSelect, compact = false }) {
       "button",
       {
         type: "button",
-        class: `component role-${p.role}${index === selected ? " is-selected" : ""}`,
+        // A long part (a long name or string) puts its name below it instead
+        // of being broken up in the token column.
+        class: `component role-${p.role}${p.text.length > 22 ? " is-long" : ""}${index === selected ? " is-selected" : ""}`,
         "aria-pressed": index === selected ? "true" : "false",
         dataset: { tokens: p.tokens.join(","), part: String(index) },
         onclick: () => onSelect?.(index),
@@ -118,12 +120,19 @@ export function createLearningPanel({ root, onExplain, onBackToLive, onOpenLesso
     const shown = selectedPart >= 0 ? selectedPart : caretPart;
 
     live.append(
-      h("div", { class: "live-head" }, h("span", { class: "live-lines", text: linesLabel(result.item) }), stateBadge(state)),
+      h(
+        "div",
+        { class: "live-head" },
+        h("span", { class: "live-lines", text: linesLabel(result.item) }),
+        result.entry ? h("span", { class: "live-construct", text: result.entry.title }) : null,
+        stateBadge(state)
+      ),
       h("pre", { class: "live-code" }, h("code", {}, renderCode(analysis, result.item.start, result.item.end, { highlightTokens: new Set(caretToken >= 0 ? [caretToken] : []) }))),
       paragraph(stateGuidance(state, result), { class: "live-meaning", id: "liveMeaning" })
     );
     if (result.parts.length) {
       live.append(
+        h("h3", { class: "live-subhead", text: result.item.startLine === result.item.endLine ? "Parts of this line" : "Parts of these lines" }),
         componentList(result, {
           selected: shown,
           compact: true,
@@ -355,12 +364,30 @@ export function createLearningPanel({ root, onExplain, onBackToLive, onOpenLesso
     detail.removeAttribute("data-stale");
   }
 
+  // The Walkthrough tab before the first Explain: what it will hold and the
+  // button that builds it. Nothing is built until the learner presses it.
+  function showPlaceholder() {
+    if (snapshot) return;
+    clear(detailBody);
+    detailMeta.textContent = "";
+    detailBody.append(
+      h(
+        "div",
+        { class: "panel-empty" },
+        h("p", { class: "panel-empty-title", text: "No walkthrough yet" }),
+        h("p", { text: "Explain reads all of your code and writes a step-by-step walkthrough: what each part is called, how it fits together, theory and common mistakes. It doesn't run the code." }),
+        h("button", { type: "button", class: "primary-btn", id: "walkExplainBtn", onclick: () => onExplain(), text: "Explain code" })
+      )
+    );
+  }
+
   root.querySelector("#explainAgainBtn")?.addEventListener("click", onExplain);
   root.querySelector("#backToLiveBtn")?.addEventListener("click", onBackToLive);
 
   return {
     renderLive,
     buildDetailed,
+    showPlaceholder,
     markStale,
     discard,
     get snapshot() {

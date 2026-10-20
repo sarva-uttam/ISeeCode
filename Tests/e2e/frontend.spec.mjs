@@ -25,39 +25,112 @@ function trackRuntimeRequests(page) {
 const box = (page, selector) => page.locator(selector).evaluate((el) => el.getBoundingClientRect().toJSON());
 
 test.describe("header", () => {
-  test("logo at most 130px, Lessons · Help · More · Profile, then Languages (with the selection) and Settings", async ({ page }) => {
+  // R1: logo at the far left, Workspace · Lessons · Help, then (after the
+  // flexible space) the language, Settings and Profile at the far right.
+  test("logo, Workspace · Lessons · Help, then the language (showing the selection), Settings and Profile", async ({ page }) => {
     const errors = trackErrors(page);
     await page.setViewportSize({ width: 1366, height: 768 });
     await freshPage(page);
-    const logo = await box(page, ".brand-logo");
-    expect(logo.width).toBeLessThanOrEqual(130);
-    expect(logo.width).toBeGreaterThanOrEqual(110);
-    // The image keeps its aspect ratio (2121 × 633).
-    expect(logo.height / logo.width).toBeCloseTo(633 / 2121, 2);
+    const logo = await box(page, ".brand-logo--dark");
+    expect(logo.width).toBeLessThanOrEqual(140);
+    expect(logo.width).toBeGreaterThanOrEqual(120);
+    // The image keeps its aspect ratio (640 × 109).
+    expect(logo.height / logo.width).toBeCloseTo(109 / 640, 2);
     const topbar = await box(page, ".topbar");
     expect(topbar.height).toBeLessThanOrEqual(60);
     const brand = await box(page, ".brand");
-    const lessons = await page.getByRole("button", { name: "Lessons", exact: true }).boundingBox();
-    // About 32px between the brand and the navigation.
-    expect(lessons.x - brand.right).toBeGreaterThanOrEqual(24);
-    const languages = page.getByRole("button", { name: "Languages", exact: true });
-    await expect(languages).toHaveAccessibleDescription("C++");
-    await expect(languages).toContainText("C++");
-    const settings = await page.getByRole("button", { name: "Settings", exact: true }).boundingBox();
-    const lang = await languages.boundingBox();
-    expect(lang.x).toBeGreaterThan(lessons.x);
-    expect(settings.x).toBeGreaterThan(lang.x);
+    expect(brand.left).toBeLessThan(40);
+    const order = [];
+    for (const name of ["Workspace", "Lessons", "Help"]) order.push(await page.getByRole("button", { name, exact: true }).boundingBox());
+    const language = page.getByRole("button", { name: /^Language / });
+    await expect(language).toHaveAccessibleName("Language C++");
+    await expect(page.locator("#currentLanguage")).toHaveText("C++");
+    for (const control of [language, page.getByRole("button", { name: "Settings", exact: true }), page.getByRole("button", { name: "Profile", exact: true })]) order.push(await control.boundingBox());
+    expect(order[0].x).toBeGreaterThan(brand.right);
+    for (let i = 1; i < order.length; i += 1) expect(order[i].x, `control ${i}`).toBeGreaterThan(order[i - 1].x + order[i - 1].width - 1);
+    // The flexible space: the right-hand group ends at the right edge.
+    const profile = order[order.length - 1];
+    expect(1366 - (profile.x + profile.width)).toBeLessThan(40);
+    expect(order[3].x - (order[2].x + order[2].width)).toBeGreaterThan(300);
+    // Icon buttons have accessible names and tooltips, and usable targets.
+    for (const name of ["Settings", "Profile"]) {
+      const button = page.getByRole("button", { name, exact: true });
+      await expect(button).toHaveAttribute("title", /\S/);
+      const b = await button.boundingBox();
+      expect(Math.min(b.width, b.height), name).toBeGreaterThanOrEqual(40);
+    }
+    // The workspace is the current page.
+    await expect(page.getByRole("button", { name: "Workspace", exact: true })).toHaveAttribute("aria-current", "page");
     await selectLanguage(page, "Python");
-    await expect(languages).toHaveAccessibleDescription("Python");
+    await expect(language).toHaveAccessibleName("Language Python");
+    await expect(page.getByRole("button", { name: /More/ })).toHaveCount(0);
     expect(errors).toEqual([]);
   });
 
-  test("the logo stays readable: a light backdrop on the dark theme, none on the light theme", async ({ page }) => {
+  test("the logo has no backdrop: each theme shows its own transparent version", async ({ page }) => {
     await freshPage(page);
-    const dark = await page.locator(".brand").evaluate((el) => getComputedStyle(el).backgroundColor);
-    expect(dark).toBe("rgb(248, 250, 252)");
-    await page.evaluate(() => window.__iseecode.preferences.set({ theme: "light" }));
     await expect(page.locator(".brand")).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    await expect(page.locator(".brand-logo--dark")).toBeVisible();
+    await expect(page.locator(".brand-logo--light")).toBeHidden();
+    await page.evaluate(() => window.__iseecode.preferences.set({ theme: "light" }));
+    await expect(page.locator(".brand-logo--light")).toBeVisible();
+    await expect(page.locator(".brand-logo--dark")).toBeHidden();
+    await expect(page.locator(".brand")).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    // The link has one name; the images themselves are decorative.
+    await expect(page.getByRole("link", { name: "ISeeCode, go to the workspace" })).toBeVisible();
+    await expect(page.locator(".brand img[alt='']")).toHaveCount(2);
+  });
+
+  test("the logo and Workspace return to the workspace without reloading; the draft and caret are kept", async ({ page }) => {
+    await freshPage(page);
+    await typeCode(page, "int age = 45;\nint total = age * 2;");
+    await setCaret(page, 5);
+    for (const back of [() => page.getByRole("link", { name: "ISeeCode, go to the workspace" }).click(), () => page.getByRole("button", { name: "Workspace", exact: true }).click()]) {
+      await page.getByRole("button", { name: "Help", exact: true }).click();
+      await expect(page.locator('[data-view="help"]')).toBeVisible();
+      await page.evaluate(() => (window.__notReloaded = true));
+      await back();
+      await expect(page.locator(".workspace")).toBeVisible();
+      await expect(page).toHaveURL(/\/$/);
+      expect(await page.evaluate(() => window.__notReloaded)).toBe(true);
+      await expect(page.locator("#codeInput")).toHaveValue("int age = 45;\nint total = age * 2;");
+      expect(await page.locator("#codeInput").evaluate((el) => el.selectionStart)).toBe(5);
+    }
+  });
+});
+
+test.describe("explanation views", () => {
+  test("Live meaning and Walkthrough are tabs; switching never explains or runs anything", async ({ page }) => {
+    await freshPage(page);
+    const runtime = trackRuntimeRequests(page);
+    const live = page.getByRole("tab", { name: "Live meaning" });
+    const walk = page.getByRole("tab", { name: "Walkthrough" });
+    await expect(live).toHaveAttribute("aria-selected", "true");
+    await typeCode(page, "int age = 45;");
+    // Before the first Explain, the Walkthrough tab says how to get one.
+    await walk.click();
+    await expect(walk).toHaveAttribute("aria-selected", "true");
+    await expect(page.locator("#detailView")).toContainText("No walkthrough yet");
+    await expect(page.locator(".walk-item")).toHaveCount(0);
+    // Arrow keys move between the tabs.
+    await walk.focus();
+    await page.keyboard.press("ArrowLeft");
+    await expect(live).toBeFocused();
+    await expect(page.locator("#liveView")).toBeVisible();
+    await page.keyboard.press("ArrowRight");
+    await expect(walk).toBeFocused();
+    await page.getByRole("button", { name: "Explain code" }).click();
+    await expect(page.locator(".walk-item")).toHaveCount(1);
+    // An edit made while Live meaning is shown marks the walkthrough when
+    // the tab is opened again; it is not rebuilt.
+    await live.click();
+    await page.locator("#codeInput").press("End");
+    await page.keyboard.insertText("\nint b = 1;");
+    await walk.click();
+    await expect(page.locator("#staleBanner")).toBeVisible();
+    await expect(page.locator(".walk-item")).toHaveCount(1);
+    await expect(page.locator(".walk-lines").first()).toHaveAttribute("aria-disabled", "true");
+    expect(runtime).toEqual([]);
   });
 });
 

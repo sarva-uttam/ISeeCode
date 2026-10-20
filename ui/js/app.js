@@ -242,8 +242,39 @@ function initApp() {
     document.getElementById("liveView").hidden = on;
     document.getElementById("detailView").hidden = !on;
     document.getElementById("backToLiveBtn").hidden = !on;
-    document.getElementById("learningMode").textContent = on ? "Detailed" : "Live";
+    for (const [tab, selected] of [[liveTab, !on], [walkTab, on]]) {
+      tab.setAttribute("aria-selected", String(selected));
+      tab.tabIndex = selected ? 0 : -1;
+    }
     if (on && window.matchMedia(NARROW).matches) document.getElementById("learningTitle").focus?.();
+  }
+
+  // The Live meaning and Walkthrough tabs only change the view (R1): the
+  // Walkthrough tab shows the last walkthrough (marked if the code changed
+  // since) or, before the first Explain, says how to get one. Nothing is
+  // analysed or run by switching.
+  const liveTab = document.getElementById("liveTab");
+  const walkTab = document.getElementById("walkTab");
+  function showWalkthrough() {
+    if (detailed) return;
+    const state = store.getState();
+    if (learning.snapshot) learning.markStale(learning.snapshot.revision !== state.revision);
+    else learning.showPlaceholder();
+    if (window.matchMedia(NARROW).matches) savedEditorView = editor.getView();
+    setDetailed(true);
+  }
+  liveTab.addEventListener("click", () => {
+    if (detailed) backToLive({ focus: false });
+  });
+  walkTab.addEventListener("click", showWalkthrough);
+  for (const tab of [liveTab, walkTab]) {
+    tab.addEventListener("keydown", (event) => {
+      if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+      event.preventDefault();
+      const next = event.key === "Home" ? liveTab : event.key === "End" ? walkTab : tab === liveTab ? walkTab : liveTab;
+      next.focus();
+      next.click();
+    });
   }
 
   function backToLive({ focus = true } = {}) {
@@ -353,7 +384,7 @@ function initApp() {
         setDetailed(false);
         announce(`The ${previous} walkthrough was removed. Explaining as ${getLanguage(state.languageId).label}.`);
       }
-    } else if (detailed && learning.snapshot) {
+    } else if (learning.snapshot) {
       learning.markStale(learning.snapshot.revision !== state.revision);
     }
     scheduleAnalysis(change.origin === "typing" ? 40 : 0);

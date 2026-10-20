@@ -205,3 +205,39 @@ dialog, the open "More" disclosure and Profile's saved-work cards.
   not a control.
 
 Still unverified, as before: a real screen reader and real browser zoom.
+
+## 8. Changes in R1 (not a new audit)
+
+R1 (see [FRONTEND-PLAN.md](FRONTEND-PLAN.md)) changed these controls. The
+automated scans (section 3) cover the new header, both explanation tabs and
+the Settings links to the information pages; the "More" disclosure no
+longer exists.
+
+- **Header order and names.** The logo is a link named "ISeeCode, go to the
+  workspace" (its two theme images are decorative, `alt=""`). Workspace,
+  Lessons and Help are buttons with `aria-current="page"` on the current
+  view, shown by a teal bar and a bolder label as well as colour. Settings
+  and Profile are icon buttons with accessible names and `title` tooltips
+  (the tooltip only supplements the name), 40px targets on desktop and 44px
+  below 720px.
+- **Language control.** One button; its name is "Language" plus the
+  selected language ("Language C++", built with `aria-labelledby`, so the
+  visible text "C++" is part of the name, WCAG 2.5.3). The menu and its
+  keyboard model are unchanged.
+- **Explanation tabs.** `role="tablist"` with two `role="tab"` buttons
+  controlling the Live meaning and Walkthrough `tabpanel`s; roving
+  `tabindex`; Left/Right, Home and End move and activate (activation only
+  changes the view). Focus stays on the tab when switching; Escape inside
+  the walkthrough still returns focus to the editor.
+- **Parts of the line.** The same toggle buttons (`aria-pressed`) as
+  before, laid out as aligned rows; selection is a tint, border and bar.
+- **Editor focus.** The ring is the editor frame turning teal and 2px wide,
+  plus a transparent 2px outline that forced-colours mode draws instead.
+- **Out-of-date walkthrough.** The sticky banner is compact, and the
+  walkthrough uses `scroll-padding-top` so items scrolled or focused into
+  view are not hidden under it (WCAG 2.4.11).
+- **Contrast.** New dark and light tokens; every text, badge, role, focus
+  and control-border pair is checked by `Tests/unit/core.test.mjs`.
+- **Fonts.** Self-hosted Inter and JetBrains Mono with system fallbacks;
+  text still resizes with the browser and the editor's own size setting.
+

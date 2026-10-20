@@ -54,7 +54,8 @@ test.describe("two explanation levels", () => {
     await page.getByRole("button", { name: "Explain", exact: true }).click();
 
     await expect(page.locator("#detailView")).toBeVisible();
-    await expect(page.locator("#learningMode")).toHaveText("Detailed");
+    await expect(page.getByRole("tab", { name: "Walkthrough" })).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByRole("tab", { name: "Live meaning" })).toHaveAttribute("aria-selected", "false");
     await expect(page.locator(".walk-item")).toHaveCount(4);
     const focus = page.locator(".walk-item.is-focus");
     await expect(focus).toContainText("You are here");
@@ -107,13 +108,19 @@ test.describe("two explanation levels", () => {
     await setCaret(page, caret);
     await page.locator("#codeInput").evaluate((el) => (el.scrollTop = 500));
     await page.getByRole("button", { name: "Explain", exact: true }).click();
-    await page.getByRole("button", { name: "Back to editing" }).click();
-    const view = await page.locator("#codeInput").evaluate((el) => ({ value: el.value, start: el.selectionStart, scrollTop: el.scrollTop, focused: document.activeElement === el }));
-    expect(view.value).toBe(lines);
-    expect(view.start).toBe(caret);
-    expect(view.scrollTop).toBe(500);
-    expect(view.focused).toBe(true);
+    // R1: the Live meaning tab switches the view back; focus stays on the tab.
+    const liveTab = page.getByRole("tab", { name: "Live meaning" });
+    await liveTab.click();
+    const view = () => page.locator("#codeInput").evaluate((el) => ({ value: el.value, start: el.selectionStart, scrollTop: el.scrollTop, focused: document.activeElement === el }));
+    expect(await view()).toEqual({ value: lines, start: caret, scrollTop: 500, focused: false });
+    await expect(liveTab).toBeFocused();
     await expect(page.locator("#liveView")).toBeVisible();
+    // Escape from inside the walkthrough returns to the editor, focused.
+    await page.getByRole("tab", { name: "Walkthrough" }).click();
+    await page.locator(".walk-lines").first().focus();
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#liveView")).toBeVisible();
+    expect(await view()).toEqual({ value: lines, start: caret, scrollTop: 500, focused: true });
   });
 
   const SAMPLES = [

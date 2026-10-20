@@ -1,9 +1,9 @@
-// Primary navigation: Lessons · Help · Profile, a "More" disclosure beside
-// Help (About · Privacy · Terms), and at the right the Languages menu and
-// Settings, all using the same view switching and URLs (FRONTEND-FINAL-A).
-// Languages is a menu (it selects; it is not a page). The others show a view
-// in place of the workspace; the workspace stays in the DOM so the editor
-// keeps its text, caret and scroll.
+// Primary navigation (R1): the logo and Workspace · Lessons · Help, and at
+// the right the language menu, Settings and Profile, all using the same view
+// switching and URLs. The language control is a menu (it selects; it is not
+// a page). The others show a view in place of the workspace; the workspace
+// stays in the DOM so the editor keeps its text, caret and scroll. About,
+// Privacy and Terms are linked from Help and Settings.
 
 import { LANGUAGES } from "../catalogues/index.js";
 import { clear, h } from "./render.js";
@@ -50,31 +50,6 @@ export function createNavigation({ onLanguage, onView, onLeave = () => {}, getLa
     initialItem: (items) => items.find((el) => el.getAttribute("aria-checked") === "true"),
   });
 
-  // "More" beside Help: a disclosure with three links (not a menu).
-  const moreButton = document.getElementById("moreInfoBtn");
-  const morePanel = document.getElementById("moreInfo");
-  function setMore(open, { focusButton = false } = {}) {
-    morePanel.hidden = !open;
-    moreButton.setAttribute("aria-expanded", String(open));
-    if (focusButton) moreButton.focus();
-  }
-  moreButton?.addEventListener("click", () => setMore(morePanel.hidden));
-  morePanel?.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") setMore(false, { focusButton: true });
-  });
-  moreButton?.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && !morePanel.hidden) setMore(false);
-  });
-  morePanel?.addEventListener("click", (event) => {
-    if (event.target.closest("a")) setMore(false);
-  });
-  document.addEventListener("pointerdown", (event) => {
-    if (morePanel && !morePanel.hidden && !morePanel.contains(event.target) && !moreButton.contains(event.target)) setMore(false);
-  });
-  document.addEventListener("focusin", (event) => {
-    if (morePanel && !morePanel.hidden && !morePanel.contains(event.target) && event.target !== moreButton) setMore(false);
-  });
-
   // Routing: every view except the workspace has a URL (#/help, #/privacy,
   // …) so pages can be linked, reloaded and reached with Back/Forward. Hash
   // URLs need no server configuration. Other hashes (such as the skip link's
@@ -93,6 +68,14 @@ export function createNavigation({ onLanguage, onView, onLeave = () => {}, getLa
     return view === "workspace" ? location.pathname + location.search : `#/${view}`;
   }
 
+  function markCurrent(view) {
+    for (const nav of [...navButtons, ...routeLinks]) {
+      const target = nav.dataset.navView || nav.dataset.routeLink;
+      if (target === view) nav.setAttribute("aria-current", "page");
+      else nav.removeAttribute("aria-current");
+    }
+  }
+
   // history: "push" (a user action), "replace" or "none" (already there).
   function show(view, { history: mode = "push" } = {}) {
     // Before anything is hidden: a hidden textarea reports scrollTop 0.
@@ -101,11 +84,7 @@ export function createNavigation({ onLanguage, onView, onLeave = () => {}, getLa
     document.body.dataset.currentView = view;
     document.title = view === "workspace" ? TITLES.workspace : `${TITLES[view] || view} · ISeeCode`;
     for (const el of views) el.hidden = el.dataset.view !== view;
-    for (const nav of [...navButtons, ...routeLinks]) {
-      const target = nav.dataset.navView || nav.dataset.routeLink;
-      if (target === view) nav.setAttribute("aria-current", "page");
-      else nav.removeAttribute("aria-current");
-    }
+    markCurrent(view);
     if (mode !== "none" && routeFromHash() !== view) {
       if (mode === "replace") history.replaceState(null, "", urlFor(view));
       else history.pushState(null, "", urlFor(view));
@@ -118,8 +97,14 @@ export function createNavigation({ onLanguage, onView, onLeave = () => {}, getLa
     }
   }
 
+  // Each control shows its own view (the logo is a link to the workspace's
+  // URL, handled here so the page isn't reloaded and the draft and editor
+  // state stay as they are).
   for (const nav of navButtons) {
-    nav.addEventListener("click", () => show(current === nav.dataset.navView ? "workspace" : nav.dataset.navView));
+    nav.addEventListener("click", (event) => {
+      event.preventDefault();
+      if (nav.dataset.navView !== current) show(nav.dataset.navView);
+    });
   }
 
   // Links (#/privacy), Back/Forward and edited URLs all arrive here.
@@ -135,8 +120,9 @@ export function createNavigation({ onLanguage, onView, onLeave = () => {}, getLa
   // Called once the app is ready: open the view named in the URL.
   function start() {
     const view = routeFromHash();
-    if (view && view !== "workspace") show(view, { history: "none" });
-    else if (location.hash.startsWith("#/")) history.replaceState(null, "", urlFor("workspace"));
+    if (view && view !== "workspace") return show(view, { history: "none" });
+    if (location.hash.startsWith("#/")) history.replaceState(null, "", urlFor("workspace"));
+    markCurrent("workspace");
   }
 
   return { show, close: () => languages.close(), start, get current() { return current; } };

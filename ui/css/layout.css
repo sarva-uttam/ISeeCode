@@ -1,152 +1,105 @@
-/* Top bar (FRONTEND-FINAL-A): logo, then Lessons · Help · Profile; the
-   Languages menu and Settings at the right. About, Privacy and Terms are
-   under "More" beside Help. */
+/* Header (R1): the logo and Workspace · Lessons · Help at the left; the
+   language, Settings and Profile at the right. One compact row on desktop,
+   on the page colour, separated from the workspace by a single border. */
 .topbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.35rem 2rem;
-  min-height: 3.25rem;
-  padding: 0.3rem clamp(0.75rem, 2vw, 1.25rem);
-  background: var(--surface);
+  gap: 0.35rem 1.75rem;
+  min-height: 3.5rem;
+  padding: 0.35rem clamp(0.75rem, 2vw, 1.5rem);
+  background: var(--bg);
   border-bottom: 1px solid var(--border);
 }
 
-/* The supplied logo (raster PNG, eye-and-brackets symbol plus the full
-   wordmark) is drawn for a light background. On the dark theme it sits on
-   the smallest light backdrop that keeps the navy lettering readable; the
-   light theme needs none. A dark-theme version of the asset would remove
-   the backdrop (see FRONTEND-PLAN.md). */
+/* The logo is a link to the workspace. Two transparent versions of the
+   supplied artwork (assets/README: the dark one has a white "I" and "Code"
+   and a lighter blue "See"); each theme shows its own, with no backdrop. */
 .brand {
   display: flex;
   align-items: center;
   flex: none;
   min-width: 0;
-  padding: 0.2rem 0.4rem;
+  min-height: 2.75rem;
+  padding: 0.25rem 0.2rem;
   border-radius: var(--radius-sm);
-  background: var(--logo-surface);
-  /* Clips only the image's transparent top and bottom band (see below). */
-  overflow: hidden;
 }
 
-:root[data-theme="light"] .brand {
-  padding-inline: 0;
-  background: none;
-}
-
-/* The artwork fills rows 196–505 of the 633-pixel-high image; the rest is
-   transparent. Negative margins let that empty band overlap the padding, so
-   the header is sized by the visible artwork. The image itself is unchanged
-   and keeps its aspect ratio; it is never wider than 130px. */
 .brand-logo {
-  --logo-width: clamp(112px, 9vw, 130px);
   display: block;
-  width: var(--logo-width);
+  width: clamp(124px, 10vw, 140px);
   max-width: none;
   height: auto;
-  margin-block: calc(var(--logo-width) * -0.0896) calc(var(--logo-width) * -0.0575);
+}
+
+.brand-logo--light,
+:root[data-theme="light"] .brand-logo--dark {
+  display: none;
+}
+
+:root[data-theme="light"] .brand-logo--light {
+  display: block;
 }
 
 .primary-nav {
   flex: 1 1 auto;
+  align-self: stretch;
+  display: flex;
 }
 
 .nav-list {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 0.15rem 0.35rem;
+  align-items: stretch;
+  gap: 0.15rem 0.5rem;
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
+.nav-list > li {
+  display: flex;
+}
+
+/* Navigation: plain labels; the current page is brighter, bolder and has a
+   teal bar along the header's lower edge (not colour alone). */
 .nav-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
   background: none;
+  border: 0;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
   color: var(--text-soft);
-  font-size: 0.925rem;
-  font-weight: 600;
-  padding-inline: 0.7rem;
+  font-size: 0.95rem;
+  font-weight: 500;
+  padding-inline: 0.75rem;
 }
 
 .nav-btn:hover {
-  background: var(--surface-2);
   color: var(--text);
+  background: var(--surface);
 }
 
 .nav-btn[aria-current="page"] {
   color: var(--text);
-  box-shadow: inset 0 -2px 0 var(--primary);
+  font-weight: 650;
+}
+
+.nav-btn[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  left: 0.5rem;
+  right: 0.5rem;
+  bottom: -0.35rem;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--primary);
 }
 
 .nav-languages,
-.nav-help,
 .menu-wrap {
   position: relative;
-}
-
-/* Languages: the last item of the main navigation, at its right end. */
-.nav-languages {
-  margin-left: auto;
-}
-
-.nav-help {
-  display: flex;
-  align-items: center;
-}
-
-/* "More" beside Help: small, but a full-height target with a visible label. */
-.nav-more-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.15rem;
-  min-height: 2.5rem;
-  padding: 0.3rem 0.45rem;
-  border: 1px solid transparent;
-  border-radius: var(--radius-sm);
-  background: none;
-  color: var(--text-soft);
-  font-size: 0.85rem;
-}
-
-.nav-more-btn:hover,
-.nav-more-btn[aria-expanded="true"] {
-  background: var(--surface-2);
-  color: var(--text);
-}
-
-.more-info {
-  position: absolute;
-  z-index: 20;
-  top: calc(100% + 4px);
-  left: 0;
-  min-width: 12rem;
-  padding: 0.3rem;
-  background: var(--surface-2);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
-  box-shadow: var(--shadow);
-}
-
-.more-info ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.more-info a {
-  display: block;
-  padding: 0.55rem 0.6rem;
-  border-radius: 4px;
-  color: var(--text);
-  text-underline-offset: 3px;
-}
-
-.more-info a:hover,
-.more-info a:focus-visible,
-.more-info a[aria-current="page"] {
-  background: var(--surface);
-  color: var(--primary-text);
 }
 
 .chevron {
@@ -162,54 +115,68 @@
   margin-left: auto;
 }
 
-/* Languages: the selected language is shown in the button itself. */
+/* The language control: the selected language itself ("C++"), its swatch
+   and a chevron, in one compact bordered button. */
 .lang-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.5rem;
+  min-width: 7.25rem;
   min-height: 2.5rem;
-  padding: 0.3rem 0.55rem 0.3rem 0.7rem;
-  border: 1px solid var(--border);
+  padding: 0.3rem 0.6rem 0.3rem 0.75rem;
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
-  background: none;
-  color: var(--text-soft);
+  background: var(--surface);
+  color: var(--text);
   font-size: 0.925rem;
   font-weight: 600;
+}
+
+.lang-btn .chevron {
+  margin-left: auto;
+  color: var(--text-soft);
 }
 
 .lang-btn:hover,
 .lang-btn[aria-expanded="true"] {
-  color: var(--text);
-  border-color: var(--border-strong);
-}
-
-.utility-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  min-height: 2.5rem;
-  padding: 0.35rem 0.65rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
-  background: none;
-  color: var(--text-soft);
-  font-size: 0.925rem;
-  font-weight: 600;
-}
-
-.utility-btn:hover {
-  color: var(--text);
-  border-color: var(--border-strong);
-}
-
-.utility-btn[aria-current="page"] {
-  color: var(--text);
   border-color: var(--primary);
 }
 
+/* Settings and Profile: icon buttons with accessible names and tooltips. */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.625rem;
+  height: 2.625rem;
+  padding: 0;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: none;
+  color: var(--text-soft);
+}
+
+.icon-btn:hover {
+  color: var(--text);
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+.icon-btn[aria-current="page"] {
+  color: var(--primary-text);
+  background: var(--primary-soft);
+  border-color: var(--primary);
+}
+
+/* Profile: a round button at the far right. */
+.profile-btn {
+  border-radius: 999px;
+  border-color: var(--border-strong);
+}
+
 .utility-icon {
-  width: 1.15rem;
-  height: 1.15rem;
+  width: 1.25rem;
+  height: 1.25rem;
 }
 
 /* Menus (Languages, File, Examples) */
@@ -300,9 +267,16 @@ main {
   padding: 0.75rem clamp(0.75rem, 2vw, 1rem) 1.5rem;
 }
 
+/* The workspace lines up with the header's wider gutter (R1). Other pages
+   keep their width until their own checkpoints (lesson figures are laid out
+   for it). */
+body[data-current-view="workspace"] main {
+  padding: 0.85rem clamp(0.75rem, 2vw, 1.5rem) 1.5rem;
+}
+
 .workspace {
   display: grid;
-  gap: 0.625rem;
+  gap: 0.85rem;
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas: "editor" "learning";
   max-width: 1760px;
@@ -329,25 +303,71 @@ main {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.4rem 0.6rem;
-  padding: 0.45rem 0.75rem;
-  border-bottom: 1px solid var(--border);
+  padding: 0.4rem 1.1rem;
   min-height: 3.25rem;
 }
 
 .panel-title {
-  font-size: 0.95rem;
+  font-size: 1rem;
   font-weight: 650;
   margin: 0;
-  letter-spacing: 0.01em;
 }
 
-.mode-chip {
-  font-size: 0.75rem;
-  font-weight: 600;
+/* Live meaning | Walkthrough: two views of the explanation, as tabs under
+   the panel heading. The selected tab is bolder, brighter and underlined in
+   teal. */
+.view-tabs {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.25rem;
+  padding: 0 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.view-tab {
+  position: relative;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.8rem;
+  border: 0;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  background: none;
   color: var(--text-soft);
-  border: 1px solid var(--border-strong);
-  border-radius: 999px;
-  padding: 0 0.5rem;
+  font-size: 0.925rem;
+  font-weight: 500;
+}
+
+.view-tab:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+.view-tab[aria-selected="true"] {
+  color: var(--primary-text);
+  font-weight: 650;
+}
+
+.view-tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  left: 0.4rem;
+  right: 0.4rem;
+  bottom: -1px;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--primary);
+}
+
+.view-tab:focus-visible {
+  outline-offset: -3px;
+}
+
+/* On desktop the Live meaning tab returns from the walkthrough; the button
+   is for narrow windows, where the walkthrough replaces the editor. */
+@media (min-width: 1024px) {
+  #backToLiveBtn {
+    display: none;
+  }
 }
 
 #backToLiveBtn {
@@ -356,7 +376,7 @@ main {
 
 .live-view,
 .detail-view {
-  padding: 0.75rem 0.9rem;
+  padding: 1rem 1.1rem;
   min-width: 0;
 }
 
@@ -1024,18 +1044,12 @@ main {
   margin-top: 0;
 }
 
-/* Phone header: brand and utilities on one row, four nav buttons below.
-   With large text, the utilities move under the brand and the nav buttons
-   wrap onto more rows instead of overlapping or clipping their labels. */
-@media (max-width: 599px) {
+/* Narrow header: the logo and the utilities share the first row, and the
+   three navigation buttons fill the row below with 44px targets. With large
+   text the rows wrap instead of overlapping or clipping their labels. */
+@media (max-width: 719px) {
   .topbar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-  }
-
-  .brand {
-    flex: none;
+    gap: 0.4rem 0.75rem;
   }
 
   .primary-nav {
@@ -1043,15 +1057,8 @@ main {
     order: 3;
   }
 
-  /* On phones the brand shares its row only with the utilities. */
-  .brand-logo {
-    --logo-width: 130px;
-  }
-
-  /* Shared width, but never narrower than a button's own label. */
   .nav-list {
-    display: flex;
-    flex-wrap: wrap;
+    flex: 1 1 auto;
     gap: 0.3rem;
   }
 
@@ -1060,28 +1067,37 @@ main {
     min-width: max-content;
   }
 
-  /* Each primary label gets its own clearly separated 44px touch target. */
   .nav-btn {
     width: 100%;
-    min-height: 2.75rem;
-    padding: 0.4rem 0.15rem;
-    font-size: 0.85rem;
-    background: var(--surface-2);
-    border-color: var(--border);
-  }
-
-  .utility-btn {
-    min-height: 2.75rem;
-    min-width: 2.75rem;
     justify-content: center;
+    min-height: 2.75rem;
+    border-radius: var(--radius-sm);
   }
 
-  .utility-label {
-    display: none;
+  .nav-btn[aria-current="page"] {
+    background: var(--surface);
   }
 
+  .nav-btn[aria-current="page"]::after {
+    bottom: 0;
+  }
+
+  .icon-btn {
+    width: 2.875rem;
+    height: 2.875rem;
+  }
+
+  /* With very large text the utilities wrap (and may take their own row)
+     rather than run off the screen. */
   .topbar-utilities {
-    margin-left: auto;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    min-width: 0;
+  }
+
+  .lang-btn {
+    min-width: 0;
+    min-height: 2.875rem;
   }
 }
 
@@ -1184,44 +1200,9 @@ main {
   }
 }
 
-/* Phones (FRONTEND-FINAL-A): Languages gets its own row and may wrap its
-   label and selection; Help and More may wrap; toolbar controls keep
-   44px-class targets; toolbar menus open across the toolbar instead of from
-   their button, so they stay on screen. */
+/* Phones: toolbar controls keep 44px-class targets; toolbar menus open
+   across the toolbar instead of from their button, so they stay on screen. */
 @media (max-width: 599px) {
-  .nav-list > li.nav-languages {
-    flex: 1 1 100%;
-    min-width: 0;
-    margin-left: 0;
-  }
-
-  .lang-btn {
-    width: 100%;
-    flex-wrap: wrap;
-    justify-content: center;
-    min-height: 2.75rem;
-  }
-
-  .nav-list {
-    align-items: flex-start;
-  }
-
-  .nav-list > li.nav-help {
-    flex: 1.6 1 0;
-    flex-wrap: wrap;
-    gap: 0.3rem;
-    min-width: 0;
-  }
-
-  .nav-help .nav-btn {
-    flex: 1 1 auto;
-    width: auto;
-  }
-
-  .nav-more-btn {
-    min-height: 2.75rem;
-  }
-
   .editor-toolbar {
     position: relative;
   }

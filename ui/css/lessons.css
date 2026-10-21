@@ -55,7 +55,7 @@
   gap: 0.1rem;
 }
 
-.lesson-list li {
+.lesson-list > li {
   counter-increment: lesson;
 }
 
@@ -109,6 +109,99 @@
   border-color: var(--primary);
   background: var(--primary);
   color: var(--primary-ink);
+}
+
+/* The current lesson's topics: a disclosure button beside it, then short
+   bulleted topic links under it. */
+.lesson-link-row {
+  display: flex;
+  align-items: stretch;
+  gap: 0.15rem;
+}
+
+.lesson-topics-toggle {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 2.25rem;
+  min-height: 2.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-soft);
+}
+
+.lesson-topics-toggle:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.lesson-topics-toggle[aria-expanded="true"] .chevron {
+  transform: rotate(180deg);
+}
+
+.lesson-topics {
+  margin: 0.15rem 0 0.4rem 1.6rem;
+  padding: 0 0 0 0.75rem;
+  border-left: 1px solid var(--border);
+  list-style: none;
+  display: grid;
+}
+
+.lesson-topic {
+  position: relative;
+  width: 100%;
+  min-height: 2rem;
+  padding: 0.25rem 0.5rem 0.25rem 0.9rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-soft);
+  font-size: 0.86rem;
+  line-height: 1.35;
+  text-align: left;
+}
+
+/* A small bullet before each topic; the chosen one is filled and bold. */
+.lesson-topic::before {
+  content: "";
+  position: absolute;
+  left: 0.15rem;
+  top: 0.8rem;
+  width: 0.35rem;
+  height: 0.35rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+}
+
+.lesson-topic:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.lesson-topic[aria-current="true"] {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.lesson-topic[aria-current="true"]::before {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+/* Headings reached from the topic list stay clear of the window's edge. */
+.lesson-body :is(h2, h3)[id] {
+  scroll-margin-top: 1rem;
+}
+
+.lesson-body :is(h2, h3)[tabindex="-1"]:focus {
+  outline: none;
+}
+
+.lesson-body :is(h2, h3)[tabindex="-1"]:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
 }
 
 .back-link {

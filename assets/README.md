@@ -17,3 +17,11 @@ and the artwork's proportions are not changed.
 The derived PNGs are adequate at header size but are not a substitute for
 vector originals: a vector logo (SVG, with the dark and light colourways) and
 a matching vector icon would give sharp results at every size.
+
+## Contact symbols (R5.3)
+
+The GitHub, LinkedIn, Facebook, Pinterest and WhatsApp symbols on Home's
+footer are the path data from Simple Icons 13.21.0 (CC0 1.0), inlined in
+`index.html` and drawn in the text colour. The marks are their owners'
+trademarks, used only to label links to those sites. The envelope is drawn
+for this project.

@@ -4,6 +4,8 @@
 // annotated examples with their meaning and (expandable) part-by-part
 // theory, the lesson's further theory, common mistakes, the complete Try it
 // program and previous/next. Try it goes through the normal source pipeline.
+// The current lesson's main headings are listed as topics under it in the
+// sidebar (an expandable list; choosing one scrolls to it).
 
 import { analyzeSource } from "../analysis/analyze.js";
 import { getLanguage, runAvailability } from "../catalogues/index.js";
@@ -33,6 +35,37 @@ function briefItem(segments) {
 const isMistakes = (s) => /^common mistakes/i.test(s.heading);
 const isTryIt = (s) => /^try it/i.test(s.heading);
 
+// The same chevron as the header's menus.
+function chevron() {
+  const ns = "http://www.w3.org/2000/svg";
+  const icon = document.createElementNS(ns, "svg");
+  for (const [k, v] of Object.entries({ class: "chevron", viewBox: "0 0 16 16", "aria-hidden": "true", focusable: "false" })) icon.setAttribute(k, v);
+  const path = document.createElementNS(ns, "path");
+  for (const [k, v] of Object.entries({ d: "M4 6l4 4 4-4", fill: "none", stroke: "currentColor", "stroke-width": "1.8", "stroke-linecap": "round", "stroke-linejoin": "round" })) path.setAttribute(k, v);
+  icon.append(path);
+  return icon;
+}
+
+// The lesson's topics, for the sidebar: its main headings in page order
+// (each example with a heading, the further theory, common mistakes, Try
+// it). Ids come from the lesson id and each part's place in the lesson data,
+// never from heading text, so two headings with the same words still get
+// different targets.
+function topicsOf(lesson) {
+  const id = (part) => `lesson-${lesson.id}-${part}`;
+  const topics = [];
+  lesson.examples.forEach((example, i) => {
+    if (example.heading) topics.push({ id: id(`example-${i + 1}`), label: example.heading });
+  });
+  lesson.sections.forEach((s, i) => {
+    if (!isTryIt(s)) topics.push({ id: id(`section-${i + 1}`), label: s.heading, section: s });
+  });
+  // Mistakes come after the rest of the theory on the page.
+  topics.sort((a, b) => Number(Boolean(a.section && isMistakes(a.section))) - Number(Boolean(b.section && isMistakes(b.section))));
+  topics.push({ id: id("try"), label: "Try it" });
+  return topics;
+}
+
 export function createLessonsView({ root, getLanguageId, onTry, onBack }) {
   const list = root.querySelector("#lessonList");
   const body = root.querySelector("#lessonBody");
@@ -40,33 +73,90 @@ export function createLessonsView({ root, getLanguageId, onTry, onBack }) {
   const meta = root.querySelector("#lessonsMeta");
   let currentId = "variables";
   let figures = [];
+  // The current lesson's topic list in the sidebar: whether it is expanded,
+  // and the topic last chosen from it (cleared when leaving Lessons).
+  let topicsOpen = false;
+  let currentTopic = null;
 
   function renderList() {
     clear(list);
-    for (const lesson of listLessons(getLanguageId())) {
+    const languageId = getLanguageId();
+    for (const lesson of listLessons(languageId)) {
       const current = lesson.id === currentId;
-      list.append(
-        h(
-          "li",
-          {},
+      const link = h(
+        "button",
+        {
+          type: "button",
+          class: "lesson-link",
+          "aria-current": current ? "page" : null,
+          title: lesson.title,
+          // The name starts with the visible short name and gives the full
+          // title ("Variables: declaration and initialization").
+          "aria-label": lesson.title.startsWith(lesson.short) ? lesson.title : `${lesson.short}: ${lesson.title}`,
+          onclick: () => open(lesson.id, { focus: true }),
+        },
+        h("span", { class: "lesson-link-number", "aria-hidden": "true" }),
+        h("span", { class: "lesson-link-name", text: lesson.short })
+      );
+      const full = current ? getLesson(languageId, lesson.id) : null;
+      if (!full) {
+        list.append(h("li", {}, link));
+        continue;
+      }
+      // The current lesson: a disclosure button for its topics, and the
+      // topics as short links that scroll to their heading.
+      const topics = topicsOf(full);
+      const toggle = h(
+        "button",
+        {
+          type: "button",
+          class: "lesson-topics-toggle",
+          "aria-expanded": String(topicsOpen),
+          "aria-controls": "lessonTopics",
+          "aria-label": `Topics in ${lesson.short}`,
+          title: "Topics in this lesson",
+          onclick: () => {
+            topicsOpen = !topicsOpen;
+            toggle.setAttribute("aria-expanded", String(topicsOpen));
+            topicList.hidden = !topicsOpen;
+          },
+        },
+        chevron()
+      );
+      const topicList = h(
+        "ul",
+        { class: "lesson-topics", id: "lessonTopics", "aria-label": `Topics in ${lesson.short}`, hidden: !topicsOpen },
+        topics.map((topic) =>
           h(
-            "button",
-            {
+            "li",
+            {},
+            h("button", {
               type: "button",
-              class: "lesson-link",
-              "aria-current": current ? "page" : null,
-              title: lesson.title,
-              // The name starts with the visible short name and gives the full
-              // title ("Variables: declaration and initialization").
-              "aria-label": lesson.title.startsWith(lesson.short) ? lesson.title : `${lesson.short}: ${lesson.title}`,
-              onclick: () => open(lesson.id, { focus: true }),
-            },
-            h("span", { class: "lesson-link-number", "aria-hidden": "true" }),
-            h("span", { class: "lesson-link-name", text: lesson.short })
+              class: "lesson-topic",
+              "aria-current": topic.id === currentTopic ? "true" : null,
+              dataset: { topic: topic.id },
+              text: topic.label,
+              onclick: () => goToTopic(topic.id),
+            })
           )
         )
       );
+      list.append(h("li", { class: "is-current" }, h("div", { class: "lesson-link-row" }, link, toggle), topicList));
     }
+  }
+
+  // Scrolls to a topic's heading (clear of the top of the window, see
+  // lessons.css) and moves focus there, so reading continues from it.
+  function goToTopic(id) {
+    const heading = body.querySelector(`#${id}`);
+    if (!heading) return;
+    currentTopic = id;
+    for (const button of list.querySelectorAll(".lesson-topic")) {
+      if (button.dataset.topic === id) button.setAttribute("aria-current", "true");
+      else button.removeAttribute("aria-current");
+    }
+    heading.scrollIntoView({ block: "start" });
+    heading.focus({ preventScroll: true });
   }
 
   // A small table: a caption, column headings, and rows whose first cell
@@ -152,25 +242,33 @@ export function createLessonsView({ root, getLanguageId, onTry, onBack }) {
     if (prose.length) body.append(h("div", { class: "lesson-intro" }, ...prose.map((p) => paragraph(p))));
 
     // The examples, each with the sections that belong right after it.
-    for (const example of lesson.examples) {
+    const topicIds = new Map(topicsOf(lesson).map((topic) => [topic.section || topic.label, topic.id]));
+    lesson.examples.forEach((example, i) => {
       const figure = createLessonFigure({ languageId, example });
       figures.push(figure);
+      const figureHeading = figure.element.querySelector(".figure-heading");
+      if (figureHeading) Object.assign(figureHeading, { id: `lesson-${lesson.id}-example-${i + 1}`, tabIndex: -1 });
       body.append(figure.element, ...(example.after || []).map((s) => section(s, { level: "h3" })));
-    }
+    });
 
-    // Further theory, then common mistakes, then Try it.
+    // Further theory, then common mistakes, then Try it. Each heading is a
+    // topic in the sidebar.
     const theory = lesson.sections.filter((s) => !isMistakes(s) && !isTryIt(s));
     const mistakes = lesson.sections.filter(isMistakes);
     const tryNotes = lesson.sections.filter(isTryIt);
-    body.append(...theory.map((s) => section(s)));
-    body.append(...mistakes.map((s) => section(s, { className: "lesson-mistakes" })));
+    const withTopic = (el, s) => {
+      Object.assign(el.querySelector("h2"), { id: topicIds.get(s), tabIndex: -1 });
+      return el;
+    };
+    body.append(...theory.map((s) => withTopic(section(s), s)));
+    body.append(...mistakes.map((s) => withTopic(section(s, { className: "lesson-mistakes" }), s)));
 
     const tryAnalysis = analyzeSource({ languageId, source: lesson.tryCode });
     body.append(
       h(
         "section",
-        { class: "lesson-try", "aria-labelledby": "lessonTryTitle" },
-        h("h2", { id: "lessonTryTitle", text: "Try it" }),
+        { class: "lesson-try", "aria-labelledby": `lesson-${lesson.id}-try` },
+        h("h2", { id: `lesson-${lesson.id}-try`, tabindex: "-1", text: "Try it" }),
         ...tryNotes.flatMap((s) => [
           ...(s.heading.toLowerCase() === "try it" ? [] : [h("h3", { text: s.heading })]),
           ...(s.body || []).map((p) => paragraph(p)),
@@ -215,6 +313,11 @@ export function createLessonsView({ root, getLanguageId, onTry, onBack }) {
   }
 
   function open(id, options = {}) {
+    // Another lesson starts with its topics closed and none chosen.
+    if (id && id !== currentId) {
+      topicsOpen = false;
+      currentTopic = null;
+    }
     if (id) currentId = id;
     renderList();
     renderLesson(options);
@@ -222,6 +325,14 @@ export function createLessonsView({ root, getLanguageId, onTry, onBack }) {
 
   return {
     open,
+    // Leaving Lessons: the topic list closes and the chosen topic is
+    // forgotten; the language and lesson are kept, and the lesson opens at
+    // its start next time (open() scrolls to the top).
+    leave() {
+      topicsOpen = false;
+      currentTopic = null;
+      renderList();
+    },
     refresh: () => open(currentId),
     get figures() {
       return figures;

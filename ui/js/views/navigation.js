@@ -4,7 +4,7 @@
 // a page). The others show a view in place of the workspace; the workspace
 // stays in the DOM so the editor keeps its text, caret and scroll. The logo
 // goes Home (R5), which is the site's root URL; About, Privacy and Terms are
-// linked from Home and Help.
+// linked from Home only (R5.3).
 
 import { LANGUAGES } from "../catalogues/index.js";
 import { clear, h } from "./render.js";
@@ -103,6 +103,9 @@ export function createNavigation({ onLanguage, onView, onLeave = () => {}, getLa
   function show(view, { history: mode = "push", initial = false } = {}) {
     // Before anything is hidden: a hidden textarea reports scrollTop 0.
     onLeave(current, view);
+    // Views shown after the first fade in briefly (base.css), unless motion
+    // is reduced.
+    if (!initial) document.body.dataset.navigated = "";
     current = view;
     document.body.dataset.currentView = view;
     // boot.js shows Home before this module runs (no flash of the editor).

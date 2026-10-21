@@ -463,6 +463,57 @@ a.primary-btn.home-cta {
   color: var(--text);
 }
 
+/* Choose your experience: three compact choices in one row, not cards.
+   Normal opens the workspace; Kid and Pro Mode only open a note on their
+   status. The status is written out, not shown by colour alone. */
+.home-mode-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-mode {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15rem 0.75rem;
+  min-height: 2.75rem;
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: none;
+  color: var(--text);
+  text-align: left;
+  text-decoration: none;
+  font-size: 1rem;
+}
+
+.home-mode:hover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.home-mode-name {
+  font-weight: 600;
+}
+
+.home-mode-status {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.home-mode-status.is-available {
+  color: var(--primary-text);
+  font-weight: 600;
+}
+
+.mode-dialog-status {
+  font-weight: 600;
+}
+
 /* Lessons and your work: two open areas. */
 .home-pair {
   display: grid;
@@ -498,7 +549,7 @@ a.primary-btn.home-cta {
   color: var(--muted);
 }
 
-/* Footer: two groups of links on the page colour, under a hairline. */
+/* Footer: groups of links on the page colour, under a hairline. */
 .home-footer {
   display: flex;
   flex-wrap: wrap;
@@ -534,6 +585,26 @@ a.primary-btn.home-cta {
 
 .home-footer a:hover {
   color: var(--text);
+}
+
+/* Contact: each destination by name with its symbol (the symbol alone
+   wouldn't say where the link goes). They open in a new tab, so work in the
+   workspace stays open. */
+.home-contact ul {
+  grid-template-columns: repeat(2, minmax(0, auto));
+  column-gap: 1.75rem;
+}
+
+.home-contact a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.contact-icon {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
 }
 
 /* Short desktop windows: less space above the hero, so its action stays in

@@ -52,16 +52,28 @@ test.describe("about and policy pages", () => {
     expect(errors).toEqual([]);
   });
 
-  test("Help links to About, Privacy and Terms", async ({ page }) => {
+  // Owner's correction: About, Privacy and Terms are navigation links on
+  // Home only. The workspace, Lessons, Help and Settings don't repeat them;
+  // the pages and their URLs still work. (Profile's storage note keeps its
+  // inline Privacy link: it explains what is stored, so it is context, not
+  // navigation. The policy pages still link to each other in their text.)
+  test("policy navigation is on Home only; the pages keep their URLs", async ({ page }) => {
     await freshPage(page);
-    await page.getByRole("button", { name: "Help", exact: true }).click();
-    const section = page.locator('[data-view="help"] .help-nav-links');
-    for (const [, route] of PAGES) {
-      await section.locator(`a[href="#/${route}"]`).click();
-      await expect(page.locator(`[data-view="${route}"]`)).toBeVisible();
-      await page.goBack();
-      await expect(page.locator('[data-view="help"]')).toBeVisible();
+    const policy = 'a[href="#/about"], a[href="#/privacy"], a[href="#/terms"]';
+    for (const view of ["workspace", "lessons", "help", "settings"]) {
+      await page.goto(`/#/${view}`);
+      await expect(page.locator(`[data-view="${view}"]`)).toBeVisible();
+      await expect(page.locator(`[data-view="${view}"]`).locator(policy), view).toHaveCount(0);
+      await expect(page.locator("header").locator(policy)).toHaveCount(0);
     }
+    await expect(page.locator('[data-view="home"] .home-links').locator(policy)).toHaveCount(3);
+    for (const [, route] of PAGES) {
+      await page.goto(`/#/${route}`);
+      await expect(page.locator(`[data-view="${route}"]`)).toBeVisible();
+    }
+    // Home stays one click away through the logo.
+    await page.locator(".brand").click();
+    await expect(page.locator('[data-view="home"]')).toBeVisible();
   });
 
   test("direct URLs, reload, Back and Forward", async ({ page }) => {

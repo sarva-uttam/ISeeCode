@@ -219,21 +219,23 @@ test.describe("what Home shows", () => {
     await expect(languages).toHaveText(["Python", "JavaScript", "C#", "C++"]);
     await expect(home(page).locator("#homeLanguages").locator("a, button")).toHaveCount(0);
     await expect(home(page).locator("#homeLanguageNote")).toHaveText("Python, JavaScript and C# run locally. C++ explanations are available; execution is unavailable.");
-    // No roadmap, capability table or future modes on Home.
+    // No roadmap or capability table. (Kid and Pro Mode are back, as
+    // modes in development: see "Choose your experience" below.)
     await expect(home(page).locator("table, details")).toHaveCount(0);
-    await expect(home(page)).not.toContainText(/Kid Mode|Pro Mode|What's next|roadmap/i);
-    // No launch buttons, prices, dates, claims, accounts or contact form.
-    await expect(home(page)).not.toContainText(/£|\$|€|price|coming soon|launch|20\d\d|100%|completely safe|instant|log in|sign in|sync|backup|cloud/i);
+    await expect(home(page)).not.toContainText(/What's next|roadmap/i);
+    // No launch buttons, prices, dates, claims, accounts, contact form or
+    // newsletter sign-up.
+    await expect(home(page)).not.toContainText(/£|\$|€|price|coming soon|launch|20\d\d|100%|completely safe|instant|log in|sign in|sync|backup|cloud|newsletter|subscribe/i);
     await expect(home(page).locator("form, input, textarea")).toHaveCount(0);
-    await expect(home(page).getByText(/contact|©|copyright/i)).toHaveCount(0);
+    await expect(home(page).getByText(/©|copyright/i)).toHaveCount(0);
     // Marketing paragraphs: 15 words at most (Continue coding lists
     // document names, so it isn't counted).
     const counts = await home(page).locator("p:not(#homeContinue p)").evaluateAll((ps) => ps.map((p) => [p.textContent.trim().replace(/\s+/g, " "), p.textContent.trim().split(/\s+/).length]));
     for (const [text, words] of counts) expect(words, text).toBeLessThanOrEqual(15);
-    // The footer: Learn and Information.
+    // The footer: Learn, Information and Contact.
     const footer = home(page).locator(".home-footer");
-    await expect(footer.locator("h2")).toHaveText(["Learn", "Information"]);
-    await expect(footer.locator("a")).toHaveText(["Workspace", "Lessons", "Help", "About ISeeCode", "Privacy", "Terms of use"]);
+    await expect(footer.locator("h2")).toHaveText(["Learn", "Information", "Contact"]);
+    await expect(footer.locator("nav:not(.home-contact) a")).toHaveText(["Workspace", "Lessons", "Help", "About ISeeCode", "Privacy", "Terms of use"]);
     // The privacy note links to Privacy.
     await home(page).locator(".home-local").getByRole("link", { name: "Code and input are processed locally." }).click();
     await expect(page.locator('[data-view="privacy"]')).toBeVisible();
@@ -331,4 +333,63 @@ test.describe("what Home shows", () => {
       }
     });
   }
+});
+
+// Modes and contact (interaction and content corrections): Kid and Pro Mode
+// are shown as in development, with an honest note and no empty pages; the
+// owner's contact destinations are labelled links with no embedded widgets.
+test.describe("modes and contact", () => {
+  test("Choose your experience: Normal opens the workspace; Kid and Pro open a note and give focus back", async ({ page }) => {
+    await openRoot(page);
+    const section = home(page).getByRole("region", { name: "Choose your experience" });
+    await expect(section.locator(".home-mode")).toHaveText(["Normal Available", "Kid Mode In development", "Pro Mode Concept in development"]);
+    const dialog = page.getByRole("dialog");
+    for (const [name, status, text] of [
+      ["Kid Mode", "In development. Not available yet.", /young children learning with a parent/],
+      ["Pro Mode", "Concept in development. Not available yet.", /features are still being defined/],
+    ]) {
+      const opener = section.getByRole("button", { name: new RegExp(`^${name}`) });
+      await opener.click();
+      await expect(dialog).toBeVisible();
+      await expect(dialog).toHaveAccessibleName(name);
+      await expect(dialog.locator("#modeDialogStatus")).toHaveText(status);
+      await expect(dialog.locator("#modeDialogText")).toHaveText(text);
+      // Nothing about prices, dates, sign-ups or features that don't exist.
+      await expect(dialog).not.toContainText(/£|\$|€|price|20\d\d|launch|waitlist|sign up|subscribe/i);
+      await expect(dialog.getByRole("button", { name: "Close" })).toBeFocused();
+      // Close and Escape both return focus to the button; the URL is unchanged.
+      if (name === "Kid Mode") await dialog.getByRole("button", { name: "Close" }).click();
+      else await page.keyboard.press("Escape");
+      await expect(dialog).toBeHidden();
+      await expect(opener).toBeFocused();
+      await expect(page).toHaveURL(/\/$/);
+    }
+    await section.getByRole("link", { name: /^Normal/ }).click();
+    await expect(page.locator(".workspace")).toBeVisible();
+    await expect(page).toHaveURL(/#\/workspace$/);
+  });
+
+  test("Contact: each destination is a labelled link; nothing is embedded or loaded from those sites", async ({ page }) => {
+    const requests = [];
+    page.on("request", (r) => requests.push(new URL(r.url())));
+    await openRoot(page);
+    const contact = home(page).getByRole("navigation", { name: "Contact" });
+    const links = await contact.locator("a").evaluateAll((as) => as.map((a) => ({ name: a.textContent.replace(/\s+/g, " ").trim(), href: a.getAttribute("href"), target: a.target, rel: a.rel })));
+    const external = (name, href) => ({ name: `${name} (opens in a new tab)`, href, target: "_blank", rel: "noopener noreferrer" });
+    expect(links).toEqual([
+      external("GitHub", "https://github.com/sarva-uttam"),
+      external("LinkedIn", "https://www.linkedin.com/in/uttam-torry-490702361/"),
+      external("Facebook", "https://www.facebook.com/profile.php?id=61593826331134"),
+      external("Pinterest", "https://www.pinterest.com/sarva_uttam/"),
+      // The owner asked for the WhatsApp symbol only: the number is in the
+      // link, not written on the page.
+      external("WhatsApp", "https://wa.me/23059219524"),
+      { name: "Email", href: "mailto:uttamtorry@gmail.com", target: "", rel: "" },
+    ]);
+    await expect(home(page)).not.toContainText("59219524");
+    // Each symbol is decoration beside its written name.
+    await expect(contact.locator("svg:not([aria-hidden='true'])")).toHaveCount(0);
+    await expect(page.locator("iframe, script[src^='http']")).toHaveCount(0);
+    expect(requests.filter((u) => u.origin !== new URL(page.url()).origin).map(String)).toEqual([]);
+  });
 });

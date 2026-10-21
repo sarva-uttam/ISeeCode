@@ -142,6 +142,9 @@ function initApp() {
     // shown (saved after hiding, the scroll position read as 0).
     onLeave: (from, to) => {
       if (from === "workspace" && to !== "workspace" && (!savedEditorView || document.activeElement === editor.textarea)) savedEditorView = editor.getView();
+      // Lessons: its topic list closes and the chosen topic is forgotten
+      // (the language and lesson are kept).
+      if (from === "lessons" && to !== "lessons") lessons.leave();
     },
     onView: (view) => {
       if (view === "workspace") {

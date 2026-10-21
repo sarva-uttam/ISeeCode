@@ -17,15 +17,16 @@ async function openHelp(page) {
 const visibleTopics = (help) => help.locator(".help-topic:not([hidden])");
 
 test.describe("R3 Help centre", () => {
-  test("sidebar topics, policy links, heading and Back to workspace", async ({ page }) => {
+  test("sidebar topics (no policy links), heading and Back to workspace", async ({ page }) => {
     const help = await openHelp(page);
     await expect(help.getByRole("heading", { level: 1 })).toHaveText("How can we help?");
     await expect(help.getByRole("heading", { level: 1 })).toBeFocused();
     const nav = help.getByRole("navigation", { name: "Help topics" });
     expect((await nav.locator(".help-topic-link").allTextContents()).map((t) => t.trim())).toEqual(TOPICS);
     await expect(nav.locator('[aria-current="page"]')).toHaveText("Getting started");
-    expect((await nav.locator(".help-nav-links a").allTextContents()).map((t) => t.trim())).toEqual(["About ISeeCode", "Privacy", "Terms of use"]);
-    // Contact is not offered until it is confirmed.
+    // About, Privacy and Terms are linked from Home's footer only (owner's
+    // correction); their pages and URLs are unchanged (pages.spec.mjs).
+    await expect(help.locator('a[href="#/about"], a[href="#/privacy"], a[href="#/terms"]')).toHaveCount(0);
     await expect(nav.getByText(/contact/i)).toHaveCount(0);
     await help.getByRole("button", { name: "Back to workspace" }).click();
     await expect(page.locator(".workspace")).toBeVisible();
@@ -148,6 +149,45 @@ test.describe("R3 Help centre", () => {
     await page.keyboard.press("Escape");
     await expect(search).toHaveValue("");
     await expect(search).toBeFocused();
+  });
+
+  // Owner's correction: one answer open at a time in each group of
+  // questions; the coverage lists are not questions and stay independent.
+  test("questions: one answer open per group, closable, by mouse, keyboard and search", async ({ page }) => {
+    const help = await openHelp(page);
+    await help.getByRole("button", { name: "Explain and Run", exact: true }).click();
+    const group = visibleTopics(help).locator(".help-questions");
+    const open = group.locator(":scope > details[open]");
+    const q = (id) => help.locator(`#${id}`);
+    await q("q-explain-blank").locator("summary").click();
+    await expect(open).toHaveCount(1);
+    // Opening another closes the first; focus stays on the question used.
+    await q("q-explain-errors").locator("summary").focus();
+    await page.keyboard.press("Enter");
+    await expect(q("q-explain-errors")).toHaveAttribute("open", "");
+    await expect(q("q-explain-blank")).not.toHaveAttribute("open", "");
+    await expect(open).toHaveCount(1);
+    await expect(q("q-explain-errors").locator("summary")).toBeFocused();
+    // Closing the open answer leaves all closed.
+    await page.keyboard.press("Space");
+    await expect(open).toHaveCount(0);
+    // A search result opens its answer and closes the other one in its group.
+    await q("q-explain-blank").locator("summary").click();
+    await help.getByRole("searchbox", { name: "Search help" }).fill("compile error runtime");
+    await help.locator(".help-result", { hasText: "What is the difference between a compile error and a runtime error?" }).click();
+    await expect(q("q-explain-errors")).toHaveAttribute("open", "");
+    await expect(q("q-explain-blank")).not.toHaveAttribute("open", "");
+    await expect(q("q-explain-errors").locator("summary")).toBeFocused();
+    // Getting started's common questions are their own group.
+    await help.getByRole("button", { name: "Getting started", exact: true }).click();
+    const common = help.locator("#helpCommon > details");
+    await common.nth(0).locator("summary").click();
+    await common.nth(1).locator("summary").click();
+    await expect(help.locator("#helpCommon > details[open]")).toHaveCount(1);
+    // The coverage lists (not questions) can be open together.
+    await help.getByRole("button", { name: "Language support", exact: true }).click();
+    for (const id of ["cpp", "python"]) await help.locator(`#help-coverage-${id} > summary`).click();
+    await expect(help.locator("#coverage details[open]")).toHaveCount(2);
   });
 
   test("content matches the product: labels, runtimes and C++", async ({ page }) => {

@@ -794,6 +794,66 @@ test.describe("R2 lesson shell", () => {
     expect(body.x).toBeGreaterThan(nav.x + nav.width);
   });
 
+  // Owner's correction: the current lesson's topics, as an expandable list
+  // under it in the sidebar. Choosing one scrolls to its heading; leaving
+  // Lessons closes the list, forgets the topic and starts the lesson from
+  // the top next time, keeping the language and lesson.
+  test("topics: an expandable list under the current lesson that scrolls to each heading, reset on leaving", async ({ page }) => {
+    await page.setViewportSize({ width: 1366, height: 768 });
+    await freshPage(page);
+    await selectLanguage(page, "Python");
+    await page.locator("#codeInput").fill("x = 1");
+    await page.getByRole("button", { name: "Lessons", exact: true }).click();
+    const toggle = page.getByRole("button", { name: "Topics in Variables" });
+    // Only the current lesson has topics; closed at first.
+    await expect(page.locator(".lesson-topics-toggle")).toHaveCount(1);
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await expect(page.locator("#lessonTopics")).toBeHidden();
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    const topics = page.getByRole("list", { name: "Topics in Variables" }).getByRole("button");
+    // The topics are the lesson's main headings, in page order, each with
+    // its own target (no two share an id).
+    const headings = await page.locator("#lessonBody :is(.figure-heading, .lesson-section > h2, .lesson-try > h2)").evaluateAll((hs) => hs.map((el) => [el.textContent, el.id]));
+    const listed = await topics.evaluateAll((bs) => bs.map((b) => [b.textContent, b.dataset.topic]));
+    expect(listed).toEqual(headings);
+    expect(new Set(listed.map(([, id]) => id)).size).toBe(listed.length);
+    expect(listed.at(-1)[0]).toBe("Try it");
+    // Choosing a topic: its heading is focused, near the top of the window
+    // (not hidden behind anything), and the topic is marked.
+    const pick = topics.nth(1);
+    const id = await pick.getAttribute("data-topic");
+    await pick.click();
+    const heading = page.locator(`#${id}`);
+    await expect(heading).toBeFocused();
+    await expect(pick).toHaveAttribute("aria-current", "true");
+    // (Near the end of a lesson the page can't scroll any further, so the
+    // heading may sit lower, but it is still fully in view.)
+    const place = await heading.evaluate((el) => ({ top: el.getBoundingClientRect().top, bottom: el.getBoundingClientRect().bottom, atEnd: Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight }));
+    expect(place.top).toBeGreaterThanOrEqual(0);
+    expect(place.bottom).toBeLessThanOrEqual(768);
+    if (!place.atEnd) expect(place.top).toBeLessThan(80);
+    expect(await page.evaluate(() => scrollY)).toBeGreaterThan(0);
+    // Keyboard: the toggle and topics are buttons in the sidebar's order.
+    await toggle.focus();
+    await page.keyboard.press("Tab");
+    await expect(topics.first()).toBeFocused();
+    // Leaving Lessons and coming back: closed, nothing marked, at the top,
+    // the same language and lesson; the workspace is untouched.
+    await page.getByRole("button", { name: "Workspace", exact: true }).click();
+    await expect(page.locator("#codeInput")).toHaveValue("x = 1");
+    await page.getByRole("button", { name: "Lessons", exact: true }).click();
+    await expect(page.locator("#lessonsHeading")).toHaveText("Python lessons");
+    await expect(page.locator('.lesson-link[aria-current="page"]')).toContainText("Variables");
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await expect(page.locator("#lessonTopics")).toBeHidden();
+    await expect(page.locator('.lesson-topic[aria-current]')).toHaveCount(0);
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+    // Another lesson has its own topics.
+    await page.locator("#lessonList").getByRole("button", { name: /^Loops/ }).click();
+    await expect(page.getByRole("button", { name: "Topics in Loops" })).toHaveAttribute("aria-expanded", "false");
+  });
+
   test("breadcrumb, position, title, goal brief, previous/next and Back to workspace", async ({ page }) => {
     await page.setViewportSize({ width: 1366, height: 768 });
     await freshPage(page);

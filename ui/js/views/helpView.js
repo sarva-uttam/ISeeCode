@@ -87,6 +87,22 @@ export function createHelpView({ root }) {
     common.append(copy);
   }
 
+  // In each group of questions, at most one answer is open: opening one
+  // closes the one open before (closing it leaves all closed). Focus stays on
+  // the question being used. Other disclosures, such as the coverage lists,
+  // are independent.
+  for (const group of root.querySelectorAll(".help-questions")) {
+    group.addEventListener(
+      "toggle",
+      (event) => {
+        const opened = event.target;
+        if (!opened.matches?.("details") || !opened.open || opened.parentElement !== group) return;
+        for (const other of group.querySelectorAll(":scope > details[open]")) if (other !== opened) other.open = false;
+      },
+      true
+    );
+  }
+
   function showTopic(id, { focus = false } = {}) {
     current = id;
     for (const topic of topics) topic.hidden = topic.dataset.topic !== id;

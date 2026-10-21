@@ -13,6 +13,104 @@ test.describe("navigation and language", () => {
     await expect(page.getByRole("button", { name: /History/i })).toHaveCount(0);
   });
 
+  // Owner's correction: the Settings gear is drawn about one centre (the
+  // hole is a true circle in the middle of the teeth), with the Profile
+  // icon's stroke, square and untransformed, on Home and in the workspace.
+  test("the Settings icon is a concentric, undistorted gear with its name and focus ring", async ({ page }) => {
+    await freshPage(page);
+    for (const view of ["workspace", "home"]) {
+      if (view === "home") await page.locator(".brand").click();
+      for (const theme of ["dark", "light"]) {
+        await page.evaluate((t) => window.__iseecode.preferences.set({ theme: t }), theme);
+        const button = page.getByRole("button", { name: "Settings", exact: true });
+        await expect(button).toBeVisible();
+        const geometry = await button.evaluate((el) => {
+          const svg = el.querySelector("svg");
+          const path = svg.querySelector("path");
+          const circle = svg.querySelector("circle");
+          const length = path.getTotalLength();
+          const radii = Array.from({ length: 64 }, (_, i) => {
+            const p = path.getPointAtLength((length * i) / 64);
+            return Math.hypot(p.x - 12, p.y - 12);
+          });
+          const box = svg.getBoundingClientRect();
+          return {
+            centre: [circle.cx.baseVal.value, circle.cy.baseVal.value],
+            hole: circle.r.baseVal.value,
+            inner: Math.min(...radii),
+            outer: Math.max(...radii),
+            strokes: [path.getAttribute("stroke-width"), circle.getAttribute("stroke-width"), document.querySelector(".profile-btn svg circle").getAttribute("stroke-width")],
+            square: Math.abs(box.width - box.height) < 0.5,
+            size: box.width,
+            transform: getComputedStyle(svg).transform,
+          };
+        });
+        expect(geometry.centre).toEqual([12, 12]);
+        // Every point of the outline is between the tooth roots and tips,
+        // measured from the hole's centre.
+        expect(geometry.inner).toBeGreaterThan(7.2);
+        expect(geometry.outer).toBeLessThan(9.55);
+        expect(geometry.hole).toBe(3);
+        expect(new Set(geometry.strokes).size).toBe(1);
+        expect(geometry.square).toBe(true);
+        expect(geometry.size).toBeGreaterThanOrEqual(18);
+        expect(geometry.transform).toBe("none");
+        await button.focus();
+        await page.keyboard.press("Shift+Tab");
+        await page.keyboard.press("Tab");
+        await expect(button).toBeFocused();
+        expect(await button.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe("solid");
+        const target = await button.boundingBox();
+        expect(Math.min(target.width, target.height)).toBeGreaterThanOrEqual(40);
+      }
+    }
+  });
+
+  // Owner's correction: a short fade (about 150 ms) on the view shown after
+  // navigation. It never delays controls, history or focus, and is off when
+  // motion is reduced (by Settings or the system) and on the first load.
+  test("navigation fades the new view in briefly, never delays it, and respects reduced motion", async ({ page }) => {
+    await freshPage(page);
+    // Clicks the navigation buttons for these views in one go and returns
+    // the fades running straight afterwards (getAnimations() brings styles
+    // up to date first, so a slow test machine can't miss a 150 ms fade).
+    const navigate = (views) =>
+      page.evaluate((list) => {
+        for (const view of list) document.querySelector(`.nav-btn[data-nav-view="${view}"]`).click();
+        return document.getAnimations().filter((a) => a.animationName === "view-in").map((a) => ({ view: a.effect.target.dataset.view, duration: a.effect.getTiming().duration }));
+      }, views);
+    expect(await page.evaluate(() => document.getAnimations().filter((a) => a.animationName === "view-in").length)).toBe(0);
+    const historyLength = await page.evaluate(() => history.length);
+    // Several quick route changes: every click lands, in order, with no
+    // waiting, and only the last view is shown (and fading in).
+    const running = await navigate(["lessons", "help", "workspace", "lessons", "help"]);
+    expect(running.map((a) => a.view)).toEqual(["help"]);
+    expect(running[0].duration).toBeGreaterThanOrEqual(120);
+    expect(running[0].duration).toBeLessThanOrEqual(180);
+    expect(await page.evaluate(() => history.length)).toBe(historyLength + 5);
+    await expect(page.locator('[data-view="help"]')).toBeVisible();
+    await expect(page.locator("main > [data-view]:not([hidden])")).toHaveCount(1);
+    // The page colour itself never fades.
+    expect(await page.evaluate(() => getComputedStyle(document.body).animationName)).toBe("none");
+    // Controls work at once: the search box takes text.
+    await page.getByRole("searchbox", { name: "Search help" }).fill("input");
+    await expect(page.locator("#helpSearch")).toHaveValue("input");
+    // Back and Forward behave as before.
+    await page.goBack();
+    await expect(page.locator('[data-view="lessons"]')).toBeVisible();
+    // Reduce motion in Settings: no fade.
+    await page.evaluate(() => window.__iseecode.preferences.set({ motion: "reduce" }));
+    expect(await navigate(["workspace"])).toEqual([]);
+    // The system setting, with Motion on "Follow system", too.
+    await page.evaluate(() => window.__iseecode.preferences.set({ motion: "system" }));
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(page.locator("html")).toHaveAttribute("data-motion", "reduce");
+    expect(await navigate(["help"])).toEqual([]);
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await expect(page.locator("html")).toHaveAttribute("data-motion", "allow");
+    expect((await navigate(["lessons"])).map((a) => a.view)).toEqual(["lessons"]);
+  });
+
   test("LANG-01: Languages offers four languages with visible selection and keyboard control", async ({ page }) => {
     await freshPage(page);
     const button = page.getByRole("button", { name: /^Language / });

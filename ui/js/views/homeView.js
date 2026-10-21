@@ -5,6 +5,8 @@
 //   workspace uses (not a hand-written imitation);
 // - the language row and the sentence under it come from the language
 //   registry;
+// - Kid and Pro Mode open a short note on their status (they aren't
+//   available);
 // - "Continue coding" appears only when there is work to go back to: open
 //   documents with code, or saved work.
 // Opening the workspace from here changes nothing in it.
@@ -61,6 +63,45 @@ function renderLanguages(list, note) {
   note.textContent = sentences.join(" ");
 }
 
+// Kid and Pro Mode: their status and what they are, from the owner's plans
+// (kid-mode/README.md; Pro Mode has no specification yet). No dates,
+// prices or features that haven't been decided.
+const MODES = {
+  kid: {
+    title: "Kid Mode",
+    status: "In development. Not available yet.",
+    text: "A guided mode for young children learning with a parent: short, picture-led steps, with tools introduced one at a time.",
+  },
+  pro: {
+    title: "Pro Mode",
+    status: "Concept in development. Not available yet.",
+    text: "A mode for more experienced learners. Its features are still being defined.",
+  },
+};
+
+function setUpModes(root) {
+  const dialog = document.getElementById("modeDialog");
+  if (!dialog) return;
+  let opener = null;
+  for (const button of root.querySelectorAll("[data-mode-info]")) {
+    button.addEventListener("click", () => {
+      const mode = MODES[button.dataset.modeInfo];
+      opener = button;
+      dialog.querySelector("#modeDialogTitle").textContent = mode.title;
+      dialog.querySelector("#modeDialogStatus").textContent = mode.status;
+      dialog.querySelector("#modeDialogText").textContent = mode.text;
+      dialog.showModal();
+      dialog.querySelector("#modeDialogClose").focus();
+    });
+  }
+  dialog.querySelector("#modeDialogClose").addEventListener("click", () => dialog.close());
+  // Escape closes the dialog too; either way focus goes back to the button.
+  dialog.addEventListener("close", () => {
+    opener?.focus();
+    opener = null;
+  });
+}
+
 // A plain click is handled in the page; a modified one (new tab or window)
 // is left to the browser.
 const plainClick = (event) => !(event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0);
@@ -72,6 +113,7 @@ export function createHomeView({ root, getDocuments, getActiveId, isRunning, sav
   renderDemo(demo);
   renderLanguages(root.querySelector("#homeLanguages"), root.querySelector("#homeLanguageNote"));
   for (const button of root.querySelectorAll("[data-home-help]")) button.addEventListener("click", () => onHelpTopic(button.dataset.homeHelp));
+  setUpModes(root);
 
   // Open documents with code, and how much saved work there is. Nothing is
   // shown when there is nothing to return to.

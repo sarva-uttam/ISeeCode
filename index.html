@@ -17,7 +17,7 @@
 
   <!-- Header (R1): logo, Workspace · Lessons · Help, then the language,
        Settings and Profile at the right. The logo goes Home (R5); About,
-       Privacy and Terms are linked from Home and Help. On Home (R5.2) the
+       Privacy and Terms are linked from Home only (R5.3). On Home (R5.2) the
        header takes Home's palette and the language control is not shown. -->
   <header class="topbar">
     <a class="brand" href="./" data-nav-view="home" aria-label="ISeeCode home">
@@ -41,7 +41,7 @@
         <div class="menu menu--end" id="languagesMenu" role="menu" aria-label="Choose a programming language" hidden></div>
       </div>
       <button type="button" class="icon-btn" data-nav-view="settings" aria-label="Settings" title="Settings">
-        <svg class="utility-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.1 4.6-.1-1.1 2-1.6-2-3.4-2.4.9a7.6 7.6 0 0 0-1.9-1.1L15.3 4h-4l-.4 2.6c-.7.3-1.3.6-1.9 1.1l-2.4-.9-2 3.4 2 1.6a7.6 7.6 0 0 0 0 2.2l-2 1.6 2 3.4 2.4-.9c.6.5 1.2.8 1.9 1.1l.4 2.6h4l.4-2.6c.7-.3 1.3-.6 1.9-1.1l2.4.9 2-3.4-2-1.6.1-1.1Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        <svg class="utility-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10.12 5 L10.35 2.64 A9.5 9.5 0 0 1 13.65 2.64 L13.88 5 A7.25 7.25 0 0 1 15.63 5.72 L17.45 4.22 A9.5 9.5 0 0 1 19.78 6.55 L18.28 8.38 A7.25 7.25 0 0 1 19 10.12 L21.36 10.35 A9.5 9.5 0 0 1 21.36 13.65 L19 13.88 A7.25 7.25 0 0 1 18.28 15.63 L19.78 17.45 A9.5 9.5 0 0 1 17.45 19.78 L15.63 18.28 A7.25 7.25 0 0 1 13.88 19 L13.65 21.36 A9.5 9.5 0 0 1 10.35 21.36 L10.12 19 A7.25 7.25 0 0 1 8.38 18.28 L6.55 19.78 A9.5 9.5 0 0 1 4.22 17.45 L5.72 15.63 A7.25 7.25 0 0 1 5 13.88 L2.64 13.65 A9.5 9.5 0 0 1 2.64 10.35 L5 10.12 A7.25 7.25 0 0 1 5.72 8.38 L4.22 6.55 A9.5 9.5 0 0 1 6.55 4.22 L8.38 5.72 A7.25 7.25 0 0 1 10.12 5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
       </button>
       <button type="button" class="icon-btn profile-btn" data-nav-view="profile" aria-label="Profile" title="Profile: your saved work">
         <svg class="utility-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8.5" r="3.75" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.75 19.5c.9-3.6 3.8-5.5 7.25-5.5s6.35 1.9 7.25 5.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
@@ -102,6 +102,33 @@
         <p class="home-note"><span id="homeLanguageNote"></span> <button type="button" class="link-btn home-inline-link" data-home-help="languages">Language support</button></p>
       </section>
 
+      <!-- Modes: Normal is the ISeeCode described above; Kid and Pro Mode
+           are in development, and their buttons only open a note on their
+           status (homeView.js). Nothing here implies they work yet. -->
+      <section class="home-section home-modes" aria-labelledby="homeModesTitle">
+        <h2 id="homeModesTitle">Choose your experience</h2>
+        <ul class="home-mode-list">
+          <li>
+            <a class="home-mode" href="#/workspace" data-nav-view="workspace">
+              <span class="home-mode-name">Normal</span>
+              <span class="home-mode-status is-available">Available</span>
+            </a>
+          </li>
+          <li>
+            <button type="button" class="home-mode" data-mode-info="kid" aria-haspopup="dialog">
+              <span class="home-mode-name">Kid Mode</span>
+              <span class="home-mode-status">In development</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="home-mode" data-mode-info="pro" aria-haspopup="dialog">
+              <span class="home-mode-name">Pro Mode</span>
+              <span class="home-mode-status">Concept in development</span>
+            </button>
+          </li>
+        </ul>
+      </section>
+
       <section class="home-section home-pair" aria-label="Lessons and your work">
         <div class="home-pair-part">
           <h2>Learn one idea at a time.</h2>
@@ -131,6 +158,17 @@
             <li><a href="#/about" data-route-link="about">About ISeeCode</a></li>
             <li><a href="#/privacy" data-route-link="privacy">Privacy</a></li>
             <li><a href="#/terms" data-route-link="terms">Terms of use</a></li>
+          </ul>
+        </nav>
+        <nav class="home-contact" aria-labelledby="homeFooterContact">
+          <h2 id="homeFooterContact">Contact</h2>
+          <ul>
+            <li><a href="https://github.com/sarva-uttam" target="_blank" rel="noopener noreferrer"><svg class="contact-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" fill="currentColor"/></svg><span>GitHub</span> <span class="sr-only">(opens in a new tab)</span></a></li>
+            <li><a href="https://www.linkedin.com/in/uttam-torry-490702361/" target="_blank" rel="noopener noreferrer"><svg class="contact-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" fill="currentColor"/></svg><span>LinkedIn</span> <span class="sr-only">(opens in a new tab)</span></a></li>
+            <li><a href="https://www.facebook.com/profile.php?id=61593826331134" target="_blank" rel="noopener noreferrer"><svg class="contact-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z" fill="currentColor"/></svg><span>Facebook</span> <span class="sr-only">(opens in a new tab)</span></a></li>
+            <li><a href="https://www.pinterest.com/sarva_uttam/" target="_blank" rel="noopener noreferrer"><svg class="contact-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.017 0C5.396 0 .029 5.367.029 11.987c0 5.079 3.158 9.417 7.618 11.162-.105-.949-.199-2.403.041-3.439.219-.937 1.406-5.957 1.406-5.957s-.359-.72-.359-1.781c0-1.663.967-2.911 2.168-2.911 1.024 0 1.518.769 1.518 1.688 0 1.029-.653 2.567-.992 3.992-.285 1.193.6 2.165 1.775 2.165 2.128 0 3.768-2.245 3.768-5.487 0-2.861-2.063-4.869-5.008-4.869-3.41 0-5.409 2.562-5.409 5.199 0 1.033.394 2.143.889 2.741.099.12.112.225.085.345-.09.375-.293 1.199-.334 1.363-.053.225-.172.271-.401.165-1.495-.69-2.433-2.878-2.433-4.646 0-3.776 2.748-7.252 7.92-7.252 4.158 0 7.392 2.967 7.392 6.923 0 4.135-2.607 7.462-6.233 7.462-1.214 0-2.354-.629-2.758-1.379l-.749 2.848c-.269 1.045-1.004 2.352-1.498 3.146 1.123.345 2.306.535 3.55.535 6.607 0 11.985-5.365 11.985-11.987C23.97 5.39 18.592.026 11.985.026L12.017 0z" fill="currentColor"/></svg><span>Pinterest</span> <span class="sr-only">(opens in a new tab)</span></a></li>
+            <li><a href="https://wa.me/23059219524" target="_blank" rel="noopener noreferrer"><svg class="contact-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" fill="currentColor"/></svg><span>WhatsApp</span> <span class="sr-only">(opens in a new tab)</span></a></li>
+            <li><a href="mailto:uttamtorry@gmail.com" title="uttamtorry@gmail.com"><svg class="contact-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="m3.75 6.75 8.25 6.5 8.25-6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Email</span></a></li>
           </ul>
         </nav>
       </footer>
@@ -299,11 +337,6 @@
             <li><button type="button" class="help-topic-link" data-help-topic="shortcuts"><svg class="help-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 9V6.5A2.5 2.5 0 1 0 6.5 9H17.5A2.5 2.5 0 1 0 15 6.5v11a2.5 2.5 0 1 0 2.5-2.5h-11A2.5 2.5 0 1 0 9 17.5z"/></svg><span>Keyboard shortcuts</span></button></li>
             <li><button type="button" class="help-topic-link" data-help-topic="saving"><svg class="help-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 3.5h11l3.5 3.5v12a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19V5A1.5 1.5 0 0 1 5 3.5z"/><path d="M7.5 3.5v5h7v-5M7.5 20.5v-6h9v6"/></svg><span>Saving your work</span></button></li>
             <li><button type="button" class="help-topic-link" data-help-topic="languages"><svg class="help-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg><span>Language support</span></button></li>
-          </ul>
-          <ul class="help-nav-links">
-            <li><a href="#/about"><svg class="help-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>About ISeeCode</a></li>
-            <li><a href="#/privacy"><svg class="help-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 6v5c0 4.5 3 8.5 7 10 4-1.5 7-5.5 7-10V6z"/></svg>Privacy</a></li>
-            <li><a href="#/terms"><svg class="help-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/></svg>Terms of use</a></li>
           </ul>
         </nav>
 
@@ -900,6 +933,17 @@
         <button type="submit" class="primary-btn" id="saveConfirmBtn">Save</button>
       </div>
     </form>
+  </dialog>
+
+  <!-- Kid and Pro Mode (Home): what each is and its honest status. Opened
+       by Home's mode buttons; closing returns focus to the button. -->
+  <dialog class="save-dialog mode-dialog" id="modeDialog" aria-labelledby="modeDialogTitle" aria-describedby="modeDialogStatus modeDialogText">
+    <h2 id="modeDialogTitle"></h2>
+    <p class="mode-dialog-status" id="modeDialogStatus"></p>
+    <p id="modeDialogText"></p>
+    <div class="dialog-actions">
+      <button type="button" class="primary-btn" id="modeDialogClose">Close</button>
+    </div>
   </dialog>
 
   <div class="sr-only" id="announcer" aria-live="polite" aria-atomic="true"></div>

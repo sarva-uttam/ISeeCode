@@ -466,6 +466,54 @@ interactive language row (it would need a destination per language and
 source-replacement protection); dots between the language labels (screen
 readers may read them).
 
+## R5.3 — Interaction and content corrections (implemented, awaiting review)
+
+From the owner's correction brief. It supersedes two earlier decisions:
+future modes removed from Home (R5.2), and policy links kept in Help (R3).
+
+- *Settings icon:* a new gear drawn about one centre (eight teeth between
+  radii 7.25 and 9.5, a true 3-unit hole at the same centre), with the
+  Profile icon's 1.6 stroke; same name, focus ring and 42px target. Tested
+  for concentricity, stroke, aspect and transform.
+- *Navigation fade:* the view shown after navigation fades in over 150 ms
+  (opacity only; `base.css`). Not on first load, not for the header or page
+  colour, and off when Motion resolves to Reduce (Settings or the system).
+  Clicks, history, focus and scroll are unchanged; rapid changes are tested.
+- *Choose your experience (Home):* Normal (Available) opens the workspace;
+  Kid Mode (In development) and Pro Mode (Concept in development) open a
+  short dialog with their status and a description from the plans
+  (`kid-mode/README.md`; Pro Mode has none yet). Close or Escape returns
+  focus to the button. No pages, dates, prices, waitlists or features.
+- *Lesson topics:* the current lesson has a disclosure button beside it in
+  the sidebar; its topics are the lesson's main headings (examples,
+  further theory, common mistakes, Try it), as buttons that scroll to and
+  focus the heading, the chosen one marked. Ids come from the lesson id and
+  each part's place in the lesson data, not from heading text. Leaving
+  Lessons closes the list and forgets the topic; the lesson reopens at the
+  top in the same language. There are still no per-lesson URLs.
+- *Help questions:* at most one answer open per group (search opens its
+  answer and closes the other); the coverage lists are independent. Entries
+  are divided by faint rules instead of boxes; questions at weight 500.
+- *Policy navigation:* About, Privacy and Terms are linked from Home's
+  footer only; Help's sidebar links are gone (the workspace, Lessons and
+  Settings already had none). The pages and URLs are unchanged. Kept and
+  reported, as context rather than navigation: Profile's storage note links
+  to Privacy, and the policy pages cross-link in their text. No consent or
+  data-collection flow exists.
+- *Contact (Home footer):* GitHub, LinkedIn, Facebook, Pinterest, WhatsApp
+  and Email, each a written name beside its symbol (Simple Icons, CC0; the
+  envelope drawn here). External links open in a new tab so work stays
+  open. WhatsApp: the owner supplied the number and asked for the symbol
+  only, so the number is in the link (`wa.me`) but not written on the page.
+  No widgets, scripts or requests to those sites. Nothing about the
+  operator or jurisdiction is inferred from them.
+- *Newsletter:* not added; the owner asked to skip the proposal for now.
+- *Recorded for the next visual checkpoint:* Home's forced light palette
+  beside a dark workspace is a mismatch a fade doesn't solve; the proposed
+  "Paper and Ink" direction (warm paper light surfaces, soft charcoal dark,
+  a shared muted blue; Times New Roman for headings and prose) was for
+  preview only. The owner has since chosen "Sage & Forest" (R5.4).
+
 ## R6 — Inline lesson practice (not started)
 
 Only after R2 is approved. Identify complete runnable programs; give each

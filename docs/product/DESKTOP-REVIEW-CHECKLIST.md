@@ -18,7 +18,7 @@ node scripts/serve.mjs
 ```
 
 Open **http://127.0.0.1:4173/** (the server prints the same address). Since
-R5 this is the homepage; **Open workspace** (or
+R5 this is the homepage; **Start coding** (or
 http://127.0.0.1:4173/#/workspace) opens the editor. Use
 the newest Chrome and Firefox; add Edge on Windows. Close other heavy
 programs first. The first Python run downloads about 14 MB from this local

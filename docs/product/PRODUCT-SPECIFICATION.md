@@ -74,11 +74,11 @@ in the page and sends nothing
 its own name, language and code, restored after a reload; uploads and saved
 work open in their own document
 ([FRONTEND-PLAN.md](FRONTEND-PLAN.md#r4--workspace-document-tabs-reviewed-r5-authorised)).
-*R5:* the root URL is a homepage introducing ISeeCode, with Open workspace,
+*R5 (refined in R5.1):* the root URL is a homepage introducing ISeeCode, with Start coding,
 the languages and what each can do, honest modes (Kid Mode planned, Pro
 Mode proposed) and, when there is work here, Continue coding; the workspace
 is at `#/workspace`
-([FRONTEND-PLAN.md](FRONTEND-PLAN.md#r5--homepage-and-entry-implemented-awaiting-review)). See [FRONTEND-PLAN.md](FRONTEND-PLAN.md#r1--visual-foundation-and-global-shell-accepted-by-the-owner).
+([FRONTEND-PLAN.md](FRONTEND-PLAN.md#r5--homepage-and-entry-implemented-refined-in-r51-awaiting-review)). See [FRONTEND-PLAN.md](FRONTEND-PLAN.md#r1--visual-foundation-and-global-shell-accepted-by-the-owner).
 
 Detailed study expands the learning panel and gives it more space. On narrow
 screens it can become a dedicated reading view with a clear return-to-editor

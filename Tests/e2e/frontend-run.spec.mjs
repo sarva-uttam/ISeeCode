@@ -100,7 +100,7 @@ test.describe("Run and the Output drawer", () => {
     await page.locator(".brand").click();
     await expect(page.locator("#homeContinue")).toContainText("Program running");
     await page.waitForTimeout(2000);
-    await page.locator('[data-view="home"]').getByRole("link", { name: "Open workspace" }).click();
+    await page.locator('[data-view="home"]').getByRole("link", { name: "Start coding" }).click();
     await expect(page.locator(FINAL)).toHaveAttribute("data-state", "succeeded", { timeout: 30000 });
     await expect(page.locator("#runOutput")).toHaveText("start\nend\n");
     await page.locator(".brand").click();

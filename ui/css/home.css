@@ -1,9 +1,16 @@
-/* Home (R5): an introduction at the root URL. A hero with the main action
-   beside a real explained line, then short sections on cards. Two columns
-   where there is room; one below 960px. */
+/* Home (R5, refined in R5.1): one content column about 1160px wide with
+   aligned section edges, prose kept to a reading measure, generous space
+   between sections and little inside them. Few borders: separators and
+   spacing do the grouping, and only the example and Continue coding sit on
+   a surface. Everything uses the shared tokens, so both themes follow. */
 .home-page {
-  max-width: 1200px;
-  padding: clamp(0.5rem, 2vw, 1.5rem) 0 1rem;
+  --home-gap: clamp(3rem, 6vw, 4.5rem);
+  --home-measure: 36rem;
+  --home-surface: color-mix(in srgb, var(--surface) 70%, var(--bg));
+  --home-line: color-mix(in srgb, var(--border) 75%, var(--bg));
+  max-width: 1160px;
+  padding: clamp(1rem, 3vw, 2.5rem) clamp(0rem, 1vw, 0.5rem) 0;
+  line-height: 1.6;
 }
 
 /* boot.js marks a page opened at the root URL, so the first frame shows
@@ -16,35 +23,39 @@
   display: block;
 }
 
+.home-icon {
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Hero */
 .home-hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 2rem;
+  gap: 2.5rem;
   align-items: center;
-  margin-bottom: 2.5rem;
 }
 
 @media (min-width: 960px) {
   .home-hero {
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-    gap: 3rem;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: 4rem;
   }
-}
-
-.home-eyebrow {
-  margin: 0 0 0.6rem;
-  font-size: 0.8rem;
-  font-weight: 650;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--primary-text);
 }
 
 .home-hero h1 {
   margin: 0;
-  font-size: clamp(1.9rem, 3.4vw, 2.75rem);
+  max-width: 16ch;
+  font-size: clamp(2rem, 1.35rem + 1.9vw, 2.7rem);
+  font-weight: 600;
   line-height: 1.15;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.01em;
   text-wrap: balance;
 }
 
@@ -59,9 +70,8 @@
 
 .home-lead {
   margin: 1rem 0 0;
-  max-width: 36rem;
-  font-size: 1.08rem;
-  line-height: 1.65;
+  max-width: var(--home-measure);
+  font-size: 1.125rem;
   color: var(--text-soft);
 }
 
@@ -69,14 +79,14 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
-  margin-top: 1.5rem;
+  margin-top: 1.75rem;
 }
 
 a.home-cta {
   display: inline-flex;
   align-items: center;
-  min-height: 2.9rem;
-  padding: 0.55rem 1.3rem;
+  min-height: 2.85rem;
+  padding: 0.55rem 1.25rem;
   font-size: 1rem;
   text-decoration: none;
 }
@@ -85,54 +95,63 @@ a.primary-btn.home-cta {
   color: var(--primary-ink);
 }
 
+/* The secondary action is quieter: no fill, a soft outline. */
 a.secondary-btn.home-cta {
+  background: transparent;
+  border-color: var(--border-strong);
   color: var(--text);
+  font-weight: 500;
 }
 
-/* Continue coding: only when there is work to go back to. */
+.home-local {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 1.25rem 0 0;
+  font-size: 0.93rem;
+  color: var(--text-soft);
+}
+
+.home-local .home-icon {
+  color: var(--primary-text);
+}
+
+.home-local a {
+  margin-left: 0.25rem;
+}
+
+/* Continue coding: compact, under the actions, only when there is work. */
 .home-continue {
   margin-top: 1.75rem;
-  padding: 1rem 1.1rem;
-  max-width: 36rem;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-left: 3px solid var(--primary);
-  border-radius: var(--radius);
+  padding-top: 1.1rem;
+  max-width: var(--home-measure);
+  border-top: 1px solid var(--home-line);
 }
 
 .home-continue h2 {
-  margin: 0 0 0.35rem;
-  font-size: 1.05rem;
-}
-
-.home-continue-lead,
-.home-continue-saved {
-  margin: 0.25rem 0;
-  color: var(--text-soft);
-  font-size: 0.93rem;
+  margin: 0 0 0.4rem;
+  font-size: 0.95rem;
+  font-weight: 600;
 }
 
 .home-continue-list {
-  margin: 0.5rem 0;
+  margin: 0;
   padding: 0;
   list-style: none;
-  display: grid;
-  gap: 0.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
 }
 
 .home-continue-list a {
-  display: flex;
+  display: inline-flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.25rem 0.6rem;
-  padding: 0.4rem 0.55rem;
-  border-radius: var(--radius-sm);
+  gap: 0 0.5rem;
+  padding: 0.35rem 0;
+  min-height: 2.25rem;
   color: var(--text);
   text-decoration: none;
-}
-
-.home-continue-list a:hover {
-  background: var(--surface-2);
 }
 
 .home-continue-name {
@@ -141,6 +160,10 @@ a.secondary-btn.home-cta {
   text-decoration-color: var(--border-strong);
   text-underline-offset: 3px;
   overflow-wrap: anywhere;
+}
+
+.home-continue-list a:hover .home-continue-name {
+  text-decoration-color: currentColor;
 }
 
 .home-continue-lang {
@@ -153,78 +176,90 @@ a.secondary-btn.home-cta {
   color: var(--primary-text);
 }
 
+.home-continue-saved {
+  margin: 0.35rem 0 0;
+  font-size: 0.93rem;
+  color: var(--text-soft);
+}
+
 /* The example: a real line and the analyzer's explanation of it. */
 .home-demo {
   margin: 0;
-  padding: 1.1rem 1.2rem 1rem;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: calc(var(--radius) + 4px);
-  box-shadow: var(--shadow);
+  padding: 1.1rem 1.25rem 1rem;
+  background: var(--home-surface);
+  border: 1px solid var(--home-line);
+  border-radius: 10px;
+  line-height: 1.5;
 }
 
 .home-demo-caption {
-  margin-bottom: 0.75rem;
-  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 0.6rem;
+  font-size: 0.8rem;
+  font-weight: 600;
   color: var(--muted);
 }
 
+.home-demo-caption::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 2px;
+  background: var(--lang);
+}
+
 .home-demo-code {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.7rem 0.9rem;
-  background: var(--code-bg);
-  border: 1px solid var(--border);
-  border-left: 3px solid var(--lang);
-  border-radius: var(--radius-sm);
-}
-
-.home-demo-code pre {
   margin: 0;
+  padding: 0.6rem 0.85rem;
+  background: var(--code-bg);
+  border: 1px solid var(--home-line);
+  border-radius: 6px;
   font-family: var(--mono);
-  font-size: 1.15rem;
-}
-
-.home-demo-lang {
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--lang-text);
+  font-size: 1.1rem;
 }
 
 .home-demo-meaning {
-  margin: 0.9rem 0 0.6rem;
-  line-height: 1.6;
+  margin: 0.85rem 0 0.6rem;
 }
 
 .home-demo-parts {
   margin: 0;
-  padding: 0;
-  list-style: none;
   display: grid;
-  gap: 0.3rem;
 }
 
-.home-demo-parts li {
+.home-demo-part {
   display: grid;
-  grid-template-columns: minmax(3.5rem, max-content) 1.5rem minmax(0, 1fr);
+  grid-template-columns: 3.75rem minmax(0, 1fr);
+  gap: 0.75rem;
   align-items: baseline;
-  padding: 0.35rem 0.6rem;
-  background: var(--surface-2);
-  border-radius: var(--radius-sm);
+  padding: 0.4rem 0;
+  border-top: 1px solid var(--home-line);
 }
 
-.home-demo-arrow {
-  color: var(--muted);
-  text-align: center;
+.home-demo-part dt {
+  margin: 0;
+}
+
+.home-demo-part dd {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.home-demo-label {
+  display: block;
+  font-weight: 600;
 }
 
 .home-demo-term {
+  display: block;
   color: var(--text-soft);
+  font-size: 0.85rem;
 }
 
 .home-demo-note {
-  margin: 0.8rem 0 0;
+  margin: 0.55rem 0 0;
   font-size: 0.82rem;
   color: var(--muted);
 }
@@ -244,152 +279,234 @@ a.secondary-btn.home-cta {
 
 /* Sections */
 .home-section {
-  margin-top: 2.25rem;
+  margin-top: var(--home-gap);
 }
 
 .home-section h2 {
-  margin: 0 0 0.75rem;
-  font-size: 1.3rem;
-}
-
-.home-section-lead {
-  max-width: 48rem;
   margin: 0 0 1rem;
-  color: var(--text-soft);
-  line-height: 1.6;
+  font-size: 1.35rem;
+  font-weight: 600;
 }
 
-.home-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 1rem 1.15rem;
-  line-height: 1.6;
-}
-
-.home-card h2,
-.home-card h3 {
-  margin: 0 0 0.4rem;
-  font-size: 1.08rem;
-}
-
-.home-card p {
-  margin: 0.4rem 0 0;
+.home-note {
+  margin: 0.75rem 0 0;
+  max-width: 44rem;
+  font-size: 0.93rem;
   color: var(--text-soft);
 }
 
-.home-steps,
-.home-languages,
-.home-modes {
-  margin: 0;
+.home-inline-link {
   padding: 0;
+  font-size: inherit;
+  vertical-align: baseline;
+}
+
+/* How it works: an open strip of three steps, each an icon beside its
+   heading and one line; a single rule above ties them together. */
+.home-loop {
+  margin: 0;
+  padding: 1.25rem 0 0;
   list-style: none;
   display: grid;
-  gap: 1rem;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1.5rem 2.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  border-top: 1px solid var(--home-line);
 }
 
-.home-languages {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+.home-loop li {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  column-gap: 0.85rem;
+  align-items: start;
 }
 
-.home-step-number {
-  display: inline-grid;
-  place-items: center;
-  width: 1.9rem;
-  height: 1.9rem;
-  margin-bottom: 0.5rem;
+.home-loop-icon {
+  grid-row: span 2;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0.5rem;
   border-radius: 50%;
   background: var(--primary-soft);
   color: var(--primary-text);
-  font-weight: 700;
 }
 
-.home-language {
-  border-top: 3px solid var(--lang);
+.home-loop h3 {
+  margin: 0.1rem 0 0.15rem;
+  font-size: 1.02rem;
+  font-weight: 600;
 }
 
-.home-language h3 {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.home-language dl {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 0.25rem 0.9rem;
-  margin: 0.5rem 0 0;
-  font-size: 0.92rem;
-}
-
-.home-language dt {
-  color: var(--muted);
-}
-
-.home-language dd {
+.home-loop p {
   margin: 0;
+  max-width: 36ch;
   color: var(--text-soft);
 }
 
-.home-language dd.home-language-no {
+/* Languages: one aligned table; the language colour only on its swatch. */
+.home-languages {
+  width: 100%;
+  max-width: 52rem;
+  border-collapse: collapse;
+  font-size: 0.97rem;
+}
+
+.home-languages th,
+.home-languages td {
+  padding: 0.6rem 1rem 0.6rem 0;
+  text-align: left;
+  border-bottom: 1px solid var(--home-line);
+}
+
+/* Narrow windows: cells wrap, so all four columns stay in view. */
+@media (min-width: 640px) {
+  .home-languages th,
+  .home-languages td {
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 639px) {
+  .home-languages {
+    font-size: 0.9rem;
+  }
+
+  .home-languages th,
+  .home-languages td {
+    padding-right: 0.45rem;
+    vertical-align: top;
+  }
+
+  .home-languages tbody th .language-swatch {
+    margin-right: 0.4rem;
+  }
+
+  .home-languages tbody th,
+  .home-languages td:last-child {
+    white-space: nowrap;
+  }
+}
+
+.home-languages thead th {
+  padding-top: 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--muted);
+  border-bottom-color: var(--border);
+}
+
+.home-languages tbody th {
+  font-weight: 600;
+}
+
+.home-languages tbody th .language-swatch {
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-right: 0.6rem;
+  vertical-align: 0.05em;
+}
+
+.home-languages td {
+  color: var(--text-soft);
+}
+
+.home-languages td.home-run-no {
   color: var(--muted);
   font-style: italic;
 }
 
+/* Lessons and your work: two open areas, a rule between them. */
 .home-pair {
   display: grid;
-  gap: 1rem;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: 2rem 3rem;
+  grid-template-columns: minmax(0, 1fr);
 }
 
-.home-pair .home-card h2 {
-  font-size: 1.15rem;
+@media (min-width: 800px) {
+  .home-pair {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .home-pair-part + .home-pair-part {
+    padding-left: 3rem;
+    border-left: 1px solid var(--home-line);
+  }
 }
 
-.home-local h2 {
-  font-size: 1.15rem;
+.home-pair h2 {
+  font-size: 1.2rem;
+  margin-bottom: 0.5rem;
 }
 
-.home-local p {
-  max-width: 60rem;
+.home-pair p {
+  margin: 0;
+  max-width: var(--home-measure);
+  color: var(--text-soft);
 }
 
-.home-mode-status {
-  display: inline-block;
-  padding: 0.1rem 0.55rem;
-  border: 1px solid var(--border-strong);
-  border-radius: 999px;
-  font-size: 0.8rem;
+.home-pair .home-note {
+  margin-top: 0.6rem;
+}
+
+.home-pair .home-pair-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin-top: 0.75rem;
+}
+
+/* What's next: a small disclosure, closed by default. */
+.home-next {
+  margin-top: var(--home-gap);
+  max-width: var(--home-measure);
+  font-size: 0.95rem;
+}
+
+.home-next summary {
+  cursor: pointer;
+  width: fit-content;
+  padding: 0.35rem 0;
+  font-weight: 600;
+  color: var(--text-soft);
+}
+
+.home-next ul {
+  margin: 0.5rem 0 0;
+  padding-left: 1.25rem;
+  color: var(--text-soft);
+}
+
+/* Footer: two groups of links. */
+.home-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem 4rem;
+  margin-top: 2.5rem;
+  padding: 1.75rem 0 0.5rem;
+  border-top: 1px solid var(--home-line);
+}
+
+.home-footer h2 {
+  margin: 0 0 0.5rem;
+  font-size: 0.85rem;
   font-weight: 600;
   color: var(--muted);
 }
 
-.home-card p.home-mode-status {
-  margin: 0 0 0.25rem;
-  color: var(--muted);
-}
-
-.home-card p.home-mode-status--now {
-  border-color: var(--primary);
-  background: var(--primary-soft);
-  color: var(--primary-text);
-}
-
-.home-links {
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--border);
-}
-
-.home-links h2 {
-  font-size: 1rem;
-}
-
-.home-links ul {
+.home-footer ul {
   margin: 0;
   padding: 0;
   list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1.5rem;
+  display: grid;
+  gap: 0.2rem;
+}
+
+.home-footer a {
+  display: inline-block;
+  padding: 0.15rem 0;
+  color: var(--text-soft);
+}
+
+.home-footer a:hover {
+  color: var(--text);
 }

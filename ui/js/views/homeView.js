@@ -1,8 +1,8 @@
-// Home (R5): the site's root URL. The static text is in index.html; this
-// module adds the parts that must stay true to the app:
+// Home (R5, refined in R5.1): the site's root URL. The static text is in
+// index.html; this module adds the parts that must stay true to the app:
 // - the example is one line explained by the same analyzer and catalogue the
 //   workspace uses (not a hand-written imitation);
-// - the language list comes from the language registry and the lessons;
+// - the language table comes from the language registry and the lessons;
 // - "Continue coding" appears only when there is work to go back to: open
 //   documents with code, or saved work.
 // Opening the workspace from here changes nothing in it.
@@ -18,47 +18,41 @@ function renderDemo(figure) {
   const language = LANGUAGES.find((l) => l.id === EXAMPLE.languageId);
   const result = analyzeSource(EXAMPLE).results[0];
   clear(figure);
+  figure.dataset.language = language.id;
   figure.append(
-    h("figcaption", { id: "homeDemoCaption", class: "home-demo-caption", text: `One line of ${language.label}, as the workspace explains it` }),
-    h("div", { class: "home-demo-code", dataset: { language: language.id } }, h("span", { class: "home-demo-lang", text: language.label }), h("pre", {}, h("code", { text: EXAMPLE.source }))),
+    h("figcaption", { id: "homeDemoCaption", class: "home-demo-caption", text: `${language.label} example` }),
+    h("pre", { class: "home-demo-code" }, h("code", { text: EXAMPLE.source })),
     h("p", { class: "home-demo-meaning home-reveal", style: "--i: 0" }, renderSegments(result.quick)),
+    // The same token → name → role rows as the walkthrough's parts table.
     h(
-      "ul",
-      { class: "home-demo-parts", "aria-label": "Parts of this line" },
+      "dl",
+      { class: "home-demo-parts" },
       result.parts.map((part, i) =>
         h(
-          "li",
-          { class: "home-reveal", style: `--i: ${i + 1}` },
-          h("code", { class: `ref role-${part.role}`, text: part.text }),
-          h("span", { class: "home-demo-arrow", "aria-hidden": "true", text: "→" }),
-          h("span", { class: "sr-only", text: ": " }),
-          h("span", { class: "home-demo-term", text: part.label })
+          "div",
+          { class: "home-demo-part home-reveal", style: `--i: ${i + 1}` },
+          h("dt", {}, h("code", { class: `ref role-${part.role}`, text: part.text })),
+          h("dd", {}, h("strong", { class: "home-demo-label", text: part.label }), h("span", { class: "home-demo-term", text: part.term }))
         )
       )
     ),
-    h("p", { class: "home-demo-note", text: "Made in your browser by the same rules the workspace uses. Explaining reads the code; it doesn't run it." })
+    result.parts.some((part) => part.role === "literal") ? h("p", { class: "home-demo-note", text: "A literal is a value written directly in code." }) : null
   );
 }
 
-function renderLanguages(list) {
-  clear(list);
+function renderLanguages(body) {
+  clear(body);
   for (const language of LANGUAGES) {
     const run = language.capabilities.run;
-    list.append(
+    const lessons = listLessons(language.id).length;
+    body.append(
       h(
-        "li",
-        { class: "home-card home-language", dataset: { language: language.id } },
-        h("h3", {}, h("span", { class: "language-swatch", "aria-hidden": "true" }), language.label),
-        h(
-          "dl",
-          {},
-          h("dt", { text: "Explain" }),
-          h("dd", { text: "Live meaning and walkthrough" }),
-          h("dt", { text: "Run" }),
-          h("dd", { class: run ? null : "home-language-no", text: run ? "Yes, in your browser" : "Not available yet" }),
-          h("dt", { text: "Lessons" }),
-          h("dd", { text: String(listLessons(language.id).length) })
-        )
+        "tr",
+        { dataset: { language: language.id } },
+        h("th", { scope: "row" }, h("span", { class: "language-swatch", "aria-hidden": "true" }), language.label),
+        h("td", { text: "Live + detailed" }),
+        h("td", { class: run ? "home-run-yes" : "home-run-no", text: run ? "In your browser" : "Unavailable" }),
+        h("td", { text: `${lessons} ${lessons === 1 ? "lesson" : "lessons"}` })
       )
     );
   }
@@ -88,10 +82,9 @@ export function createHomeView({ root, getDocuments, getActiveId, isRunning, sav
     continueBox.append(h("h2", { id: "homeContinueTitle", text: "Continue coding" }));
     if (documents.length) {
       continueBox.append(
-        h("p", { class: "home-continue-lead", text: documents.length === 1 ? "Your open document is kept in this browser:" : `Your ${documents.length} open documents with code are kept in this browser:` }),
         h(
           "ul",
-          { class: "home-continue-list" },
+          { class: "home-continue-list", "aria-label": documents.length === 1 ? "Your open document" : `Your ${documents.length} open documents with code` },
           documents.map((doc) => {
             const running = doc.id === getActiveId() && isRunning();
             return h(
@@ -119,7 +112,11 @@ export function createHomeView({ root, getDocuments, getActiveId, isRunning, sav
     }
     if (saved) {
       continueBox.append(
-        h("p", { class: "home-continue-saved" }, `Saved work: ${saved} ${saved === 1 ? "item" : "items"} in `, h("a", {
+        h(
+          "p",
+          { class: "home-continue-saved" },
+          `Saved work: ${saved} ${saved === 1 ? "item" : "items"} in `,
+          h("a", {
             href: "#/profile",
             onclick: (event) => {
               if (!plainClick(event)) return;
@@ -127,7 +124,9 @@ export function createHomeView({ root, getDocuments, getActiveId, isRunning, sav
               onOpenProfile();
             },
             text: "Profile",
-          }), ".")
+          }),
+          "."
+        )
       );
     }
   }

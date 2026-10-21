@@ -81,9 +81,9 @@ test.describe("header", () => {
     await expect(page.locator(".brand img[alt='']")).toHaveCount(2);
   });
 
-  // R5: the logo goes Home (the root URL); Workspace and Home's Open
-  // workspace go to #/workspace.
-  test("Workspace, and the logo then Open workspace, return to the workspace without reloading; the draft and caret are kept", async ({ page }) => {
+  // R5: the logo goes Home (the root URL); Workspace and Home's Start
+  // coding go to #/workspace.
+  test("Workspace, and the logo then Start coding, return to the workspace without reloading; the draft and caret are kept", async ({ page }) => {
     await freshPage(page);
     await typeCode(page, "int age = 45;\nint total = age * 2;");
     await setCaret(page, 5);
@@ -91,7 +91,7 @@ test.describe("header", () => {
       await page.getByRole("link", { name: "ISeeCode home" }).click();
       await expect(page.locator('[data-view="home"]')).toBeVisible();
       await expect(page).toHaveURL(/\/$/);
-      await page.locator('[data-view="home"]').getByRole("link", { name: "Open workspace" }).click();
+      await page.locator('[data-view="home"]').getByRole("link", { name: "Start coding" }).click();
     };
     for (const back of [viaHome, () => page.getByRole("button", { name: "Workspace", exact: true }).click()]) {
       await page.getByRole("button", { name: "Help", exact: true }).click();

@@ -272,7 +272,7 @@ documented in LOCAL-DATA.md and Privacy.
 after a reload; sharing documents between browser tabs (the last save wins,
 as the draft did).
 
-## R5 — Homepage and entry (implemented, awaiting review)
+## R5 — Homepage and entry (implemented; refined in R5.1, awaiting review)
 
 **What R5 asked for** (unchanged from the plan):
 
@@ -342,6 +342,59 @@ name and the hosting details, as already listed for Privacy and Terms.
 
 **Not in R5:** per-lesson URLs; a Home item in the main navigation (the
 logo is the way Home, as the brief describes); Kid or Pro Mode themselves.
+
+## R5.1 — Homepage refinement (implemented, awaiting review)
+
+The owner asked for R5's homepage to be welcoming, concise and deliberately
+designed: fewer similar bordered cards, less repetition, a clearer
+difference between primary and secondary content, a lighter hero, future
+modes and the technical privacy text out of the main flow. Routing, Continue
+coding, document restoration, program input and run behaviour are unchanged.
+
+**Order:** hero (with Continue coding under the actions when there is
+work), How it works, Languages, lessons and your work, a closed "What's
+next" disclosure, a grouped footer. One column up to 1160px with aligned
+edges; prose kept to about 36rem; more space between sections, less inside
+them; separators instead of most borders.
+
+- *Hero:* "Make sense of the code you write." (weight 600, responsive size,
+  no eyebrow), the owner's supporting line, **Start coding** (solid) and
+  **Explore lessons** (outline), then a shield icon with "Code and input
+  are processed locally." and a Privacy link.
+- *Example:* smaller, captioned "Python example", the line on a subtle code
+  surface, the meaning, and each part with its name and its role from the
+  catalogue (the walkthrough's parts table: Name, Assignment, Literal, with
+  "Integer literal (a whole number, type int)"), plus "A literal is a value
+  written directly in code." A test checks the parts against the
+  walkthrough. Entrance unchanged (once, under 0.9 s, motion allowed only).
+- *How it works:* an open strip of three steps, each a small pencil,
+  lightbulb or play icon beside a heading and one line; one rule above, no
+  boxes. The C++ limitation is stated only in the table.
+- *Languages:* a table, Language | Explanations | Run | Lessons ("Live +
+  detailed"; "Unavailable" or "In your browser"; lesson counts from the
+  lesson data), language colour only on a small swatch; the owner's note
+  and a link to Help's Language support. Lesson counts are not links: the
+  Lessons view follows the workspace's selected language and has no
+  per-language URL, so a per-language link would have to change the
+  selected language.
+- *Lessons and your work:* two open areas with a rule between them: "Learn
+  one idea at a time" (Explore lessons) and "Pick up where you left off"
+  (Saved work, How saving works), with "Saved in this browser. Download
+  code to keep an independent copy."
+- *Privacy and modes:* the privacy section is gone from the flow (the hero
+  note, the footer and the Privacy page keep it). Normal / Kid / Pro cards
+  became "What's next": Kid Mode planned, parent-supported learning; Pro
+  Mode proposed, scope undecided; neither available nor dated.
+- *Footer:* Learn (Workspace, Lessons, Help) and Information (About,
+  Privacy, Terms). No contact, copyright or owner identity (none confirmed).
+- *Visual:* home-only tokens soften the surface and separators
+  (`color-mix` of the shared tokens), so both themes follow; same fonts,
+  same navy identity, modest radii, no glow, no hover lift.
+
+**Considered and left out:** a hero gradient (didn't improve the
+composition); a copy button for the example (one short line, little use);
+per-language lesson links (see above); a Home item in the main navigation
+(the logo is Home, as before).
 
 ## R6 — Inline lesson practice (not started)
 

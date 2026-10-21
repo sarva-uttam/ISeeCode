@@ -345,7 +345,8 @@ themes; all pass.
   like the other pages. The skip link reads "Skip to main content" outside
   the workspace and moves focus to the page's heading without changing the
   URL. The logo is named "ISeeCode home" and is marked current on Home.
-- **Links, not buttons, for places:** Open workspace, Browse lessons, the
+- **Links, not buttons, for places:** Start coding, Explore lessons (Open
+  workspace and Browse lessons before R5.1), the
   Continue coding documents and the policy links are real links to their
   URLs, so they can be opened in a new tab; a plain click is handled in the
   page without a reload.
@@ -356,3 +357,23 @@ themes; all pass.
   and text tokens; status labels ("Available now", "Planned", "Proposed")
   are words, not colour alone.
 - **Not checked:** real zoom, devices and a screen reader, as before.
+
+## 13. Changes in R5.1 (not a new audit)
+
+Homepage refinement. The scans of Home (with Continue coding) pass in both
+themes, in Chromium and Firefox.
+
+- **Structure.** The steps are a list with `h3` headings; the languages are
+  a table with column and row headers; the example's parts are a
+  description list (code, then name and role); future directions are a
+  native `details` disclosure, closed by default; the footer holds two named
+  navigation groups (Learn, Information).
+- **Icons** are decorative (`aria-hidden`), always beside text.
+- **Text and contrast.** Status is in words ("Unavailable", "In your
+  browser"); secondary text uses the shared `--text-soft` and `--muted`
+  tokens, not opacity. The softer home surfaces are mixes of the shared
+  tokens, and the axe contrast checks pass on them.
+- **Keyboard.** From Home's heading, Tab reaches Start coding, Explore
+  lessons, then the privacy note's link (tested). Focus styles unchanged.
+- **Narrow windows.** The language table wraps its cells at phone width so
+  all four columns stay visible without sideways scrolling.

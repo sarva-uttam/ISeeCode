@@ -48,103 +48,103 @@
   </header>
 
   <main id="main">
-    <!-- Home (R5): the site's root URL. What ISeeCode does and for whom, the
-         write / understand / run loop, languages, lessons and saved work,
-         local processing, modes (only Normal exists) and the policy pages.
-         The example and the language list are generated from the app's own
-         rules (ui/js/views/homeView.js); nothing on this page is a mock-up. -->
+    <!-- Home (R5, refined in R5.1): the site's root URL. In order: the hero
+         (with Continue coding when there is work here), the learning loop,
+         language capabilities, lessons and your work, what's next, and a
+         grouped footer. The example and the language table are generated
+         from the app's own rules (ui/js/views/homeView.js); nothing on this
+         page is a mock-up. Details live on Help and Privacy. -->
     <div class="page home-page" data-view="home" hidden>
       <section class="home-hero" aria-labelledby="homeTitle">
         <div class="home-hero-text">
-          <p class="home-eyebrow">For people learning to code from zero</p>
-          <h1 id="homeTitle" tabindex="-1">See what your code means as you write it</h1>
-          <p class="home-lead">ISeeCode names each part of your code and explains how the parts fit together while you type. For JavaScript, Python and C#, it also runs your program so you can see what it prints. Everything happens in your browser, with no account.</p>
+          <h1 id="homeTitle" tabindex="-1">Make sense of the code you write.</h1>
+          <p class="home-lead">Start with an example, explore what each part means, and run supported code—all in your browser. No account needed.</p>
           <div class="home-actions">
-            <a class="primary-btn home-cta" href="#/workspace" data-nav-view="workspace">Open workspace</a>
-            <a class="secondary-btn home-cta" href="#/lessons" data-nav-view="lessons">Browse lessons</a>
+            <a class="primary-btn home-cta" href="#/workspace" data-nav-view="workspace">Start coding</a>
+            <a class="secondary-btn home-cta" href="#/lessons" data-nav-view="lessons">Explore lessons</a>
           </div>
+          <p class="home-local">
+            <svg class="home-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.5 5 6.25v5.5c0 4.2 2.9 7.6 7 8.75 4.1-1.15 7-4.55 7-8.75v-5.5z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg>
+            <span>Code and input are processed locally. <a href="#/privacy" data-route-link="privacy">Privacy</a></span>
+          </p>
           <section class="home-continue" id="homeContinue" aria-labelledby="homeContinueTitle" hidden></section>
         </div>
         <figure class="home-demo" id="homeDemo" aria-labelledby="homeDemoCaption"></figure>
       </section>
 
       <section class="home-section" aria-labelledby="homeLoopTitle">
-        <h2 id="homeLoopTitle">Write, understand, run</h2>
-        <ol class="home-steps">
-          <li class="home-card">
-            <span class="home-step-number" aria-hidden="true">1</span>
+        <h2 id="homeLoopTitle">How it works</h2>
+        <ol class="home-loop">
+          <li>
+            <svg class="home-icon home-loop-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>
             <h3>Write</h3>
-            <p>Type code in the workspace, start from an example or open a file from your device. Each piece of code has its own tab.</p>
+            <p>Start with an example or your own code.</p>
           </li>
-          <li class="home-card">
-            <span class="home-step-number" aria-hidden="true">2</span>
+          <li>
+            <svg class="home-icon home-loop-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.45 1 1.15 1 1.9V16h5v-.2c0-.75.4-1.45 1-1.9A6 6 0 0 0 12 3z"/></svg>
             <h3>Understand</h3>
-            <p><strong>Live meaning</strong> explains the line your cursor is on as you type. <strong>Explain</strong> walks through all of your code: what each part is called, how the parts fit together, the theory behind them and common mistakes.</p>
+            <p>Explore the current line, then open a detailed walkthrough.</p>
           </li>
-          <li class="home-card">
-            <span class="home-step-number" aria-hidden="true">3</span>
+          <li>
+            <svg class="home-icon home-loop-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l10.5-6.5z"/></svg>
             <h3>Run</h3>
-            <p><strong>Run</strong> runs a JavaScript, Python or C# program and shows what it prints, with input if the program asks for it. Explaining only reads your code; Run is what executes it. Running C++ isn't available yet.</p>
+            <p>Execute supported programs and inspect their output.</p>
           </li>
         </ol>
       </section>
 
       <section class="home-section" aria-labelledby="homeLanguagesTitle">
-        <h2 id="homeLanguagesTitle">Languages today</h2>
-        <p class="home-section-lead">Each language is explained only with its own rules. Explanations cover common beginner code: variables, values, input and output, conditions, loops, functions and comments. Code outside that is labelled <em>Not covered yet</em>.</p>
-        <ul class="home-languages" id="homeLanguages"></ul>
-        <p><button type="button" class="link-btn" data-home-help="languages">See exactly what each language covers</button></p>
+        <h2 id="homeLanguagesTitle">Languages</h2>
+        <div class="table-scroll">
+          <table class="home-languages">
+            <thead><tr><th scope="col">Language</th><th scope="col">Explanations</th><th scope="col">Run</th><th scope="col">Lessons</th></tr></thead>
+            <tbody id="homeLanguages"></tbody>
+          </table>
+        </div>
+        <p class="home-note">Explanation coverage focuses on beginner constructs. Language environments have documented limits. <button type="button" class="link-btn home-inline-link" data-home-help="languages">Language support</button></p>
       </section>
 
       <section class="home-section home-pair" aria-label="Lessons and your work">
-        <div class="home-card">
-          <h2>Lessons</h2>
-          <p>Short lessons teach the names of the parts of code with labelled examples, in each language. Any example can be opened in the workspace to explain or change.</p>
-          <p><a href="#/lessons" data-nav-view="lessons">Browse lessons</a></p>
+        <div class="home-pair-part">
+          <h2>Learn one idea at a time</h2>
+          <p>Short lessons name the parts of code with labelled examples, in each language. Open any example in the workspace to explore it.</p>
+          <p class="home-pair-links"><a href="#/lessons" data-nav-view="lessons">Explore lessons</a></p>
         </div>
-        <div class="home-card">
-          <h2>Your work</h2>
-          <p>Open documents are kept as you type. <strong>Save</strong> keeps a named copy that <strong>Profile</strong> lists, and <strong>File → Download code</strong> saves a file to your device. There is no account, and nothing is backed up or synced, so clearing this browser's site data removes your work.</p>
-          <p><a href="#/profile" data-nav-view="profile">Your saved work</a></p>
+        <div class="home-pair-part">
+          <h2>Pick up where you left off</h2>
+          <p>Your open documents come back when you return. <strong>Save</strong> keeps a named copy in Saved work.</p>
+          <p class="home-pair-links"><a href="#/profile" data-nav-view="profile">Saved work</a> <button type="button" class="link-btn home-inline-link" data-home-help="saving">How saving works</button></p>
+          <p class="home-note">Saved in this browser. Download code to keep an independent copy.</p>
         </div>
       </section>
 
-      <section class="home-section home-card home-local" aria-labelledby="homeLocalTitle">
-        <h2 id="homeLocalTitle">Processed on this device</h2>
-        <p>Explanations are produced in your browser. Run executes your program in an isolated part of the page with no network access, with time, memory and output limits. ISeeCode doesn't send your code, program input or files anywhere. Your browser still downloads the site's files from its host, including a language's runtime the first time you run a program in it.</p>
-        <p><a href="#/privacy" data-route-link="privacy">How ISeeCode handles your data</a></p>
-      </section>
-
-      <section class="home-section" aria-labelledby="homeModesTitle">
-        <h2 id="homeModesTitle">Modes</h2>
-        <ul class="home-modes">
-          <li class="home-card home-mode">
-            <h3>Normal</h3>
-            <p class="home-mode-status home-mode-status--now">Available now</p>
-            <p>The beginner companion described on this page.</p>
-          </li>
-          <li class="home-card home-mode">
-            <h3>Kid Mode</h3>
-            <p class="home-mode-status">Planned</p>
-            <p>A guided, parent-supported way for young children to learn. It is being planned. It isn't available and has no release date.</p>
-          </li>
-          <li class="home-card home-mode">
-            <h3>Pro Mode</h3>
-            <p class="home-mode-status">Proposed</p>
-            <p>An idea for more experienced learners. What it would include hasn't been decided.</p>
-          </li>
-        </ul>
-      </section>
-
-      <nav class="home-section home-links" aria-labelledby="homeLinksTitle">
-        <h2 id="homeLinksTitle">Help and information</h2>
+      <details class="home-next">
+        <summary>What's next</summary>
         <ul>
-          <li><a href="#/help" data-nav-view="help">Help</a></li>
-          <li><a href="#/about" data-route-link="about">About ISeeCode</a></li>
-          <li><a href="#/privacy" data-route-link="privacy">Privacy</a></li>
-          <li><a href="#/terms" data-route-link="terms">Terms of use</a></li>
+          <li><strong>Kid Mode:</strong> planned, parent-supported learning.</li>
+          <li><strong>Pro Mode:</strong> proposed; scope undecided.</li>
         </ul>
-      </nav>
+        <p class="home-note">Neither is available, and neither has a date.</p>
+      </details>
+
+      <footer class="home-footer">
+        <nav aria-labelledby="homeFooterLearn">
+          <h2 id="homeFooterLearn">Learn</h2>
+          <ul>
+            <li><a href="#/workspace" data-nav-view="workspace">Workspace</a></li>
+            <li><a href="#/lessons" data-nav-view="lessons">Lessons</a></li>
+            <li><a href="#/help" data-nav-view="help">Help</a></li>
+          </ul>
+        </nav>
+        <nav class="home-links" aria-labelledby="homeFooterInfo">
+          <h2 id="homeFooterInfo">Information</h2>
+          <ul>
+            <li><a href="#/about" data-route-link="about">About ISeeCode</a></li>
+            <li><a href="#/privacy" data-route-link="privacy">Privacy</a></li>
+            <li><a href="#/terms" data-route-link="terms">Terms of use</a></li>
+          </ul>
+        </nav>
+      </footer>
     </div>
 
     <!-- Workspace: editor and learning guidance side by side; output separate. -->

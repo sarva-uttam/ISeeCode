@@ -826,6 +826,11 @@ test.describe("R2 lesson shell", () => {
     // Another lesson has its own topics.
     await page.locator("#lessonList").getByRole("button", { name: /^Loops/ }).click();
     await expect(page.getByRole("button", { name: "Topics in Loops" })).toHaveAttribute("aria-expanded", "false");
+    // With text at 200% the sidebar's names, topics and links stay inside it.
+    await page.getByRole("button", { name: "Topics in Loops" }).click();
+    await page.evaluate(() => (document.documentElement.style.fontSize = "32px"));
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await expect.poll(() => page.locator(".lesson-nav").evaluate((n) => n.scrollWidth - n.clientWidth)).toBeLessThanOrEqual(0);
   });
 
   test("breadcrumb, position, title, goal brief, previous/next and Back to workspace", async ({ page }) => {

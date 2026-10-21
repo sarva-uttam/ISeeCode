@@ -19,7 +19,7 @@ const PAGES = [
 ];
 
 // R1: the "More" disclosure is gone from the header. About, Privacy and
-// Terms are linked at the end of Help and of Settings.
+// Terms are linked in the Help sidebar (R3) and at the end of Settings.
 const policyLinks = (page) => page.locator('[data-view="settings"] .page-links');
 async function openPolicy(page, name) {
   if (await page.locator('[data-view="settings"]').isHidden()) await page.locator(".topbar").getByRole("button", { name: "Settings", exact: true }).click();
@@ -52,7 +52,7 @@ test.describe("about and policy pages", () => {
   test("Help links to About, Privacy and Terms", async ({ page }) => {
     await freshPage(page);
     await page.getByRole("button", { name: "Help", exact: true }).click();
-    const section = page.locator('section[aria-labelledby="h-policies"]');
+    const section = page.locator('[data-view="help"] .help-nav-links');
     for (const [, route] of PAGES) {
       await section.locator(`a[href="#/${route}"]`).click();
       await expect(page.locator(`[data-view="${route}"]`)).toBeVisible();

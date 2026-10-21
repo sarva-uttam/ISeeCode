@@ -99,8 +99,21 @@ test.describe("automated checks (axe-core, WCAG 2.2 A and AA)", () => {
         await expect(page.locator(`[data-view="${view.toLowerCase()}"] h1`)).toBeVisible();
         expect(await violations(page), view).toEqual([]);
       }
+      // R3: every Help topic with its questions open, and search results.
+      const help = page.locator('[data-view="help"]');
+      for (const topic of await help.locator("[data-help-topic]").all()) {
+        await topic.click();
+        await help.locator(".help-topic:not([hidden]) details").evaluateAll((all) => all.forEach((d) => (d.open = true)));
+        expect(await violations(page), `Help: ${await topic.textContent()}`).toEqual([]);
+      }
+      await help.locator("#helpSearch").fill("input");
+      await expect(help.locator(".help-result").first()).toBeVisible();
+      expect(await violations(page), "Help search results").toEqual([]);
+      await help.locator("#helpSearch").fill("zzqx");
+      await expect(help.locator("#helpSearchStatus")).toContainText("No results");
+      expect(await violations(page), "Help search, no results").toEqual([]);
       // FRONTEND-FINAL-A: the Save dialog (open) and Profile's saved-work cards.
-      await page.getByRole("button", { name: "Back to editor" }).last().click();
+      await page.getByRole("button", { name: "Back to workspace" }).click();
       await page.locator("#saveBtn").click();
       await expect(page.locator("#saveDialog")).toBeVisible();
       expect(await violations(page), "Save dialog").toEqual([]);

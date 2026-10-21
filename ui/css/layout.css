@@ -738,28 +738,6 @@ body[data-current-view="workspace"] main {
   gap: 0.5rem;
 }
 
-.help-columns {
-  display: grid;
-  gap: 0.75rem;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
-}
-
-.help-columns section {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 0.9rem 1.1rem;
-  min-width: 0;
-}
-
-.help-columns h2 {
-  font-size: 1.05rem;
-}
-
-.help-wide {
-  grid-column: 1 / -1;
-}
-
 .states-list dt {
   margin-top: 0.5rem;
 }

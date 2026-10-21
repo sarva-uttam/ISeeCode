@@ -271,3 +271,28 @@ both themes.
 - **Structured figures.** Leader lines pass behind code text; the row
   arrangement is used only when its curves can't cross.
 
+## 10. Changes in R3 (not a new audit)
+
+The Help centre (see [FRONTEND-PLAN.md](FRONTEND-PLAN.md)). The automated
+scans now cover every Help topic with all its questions open, search
+results and the no-results state, in both themes; all pass.
+
+- **Structure.** The page heading ("How can we help?") is the `h1` and
+  takes focus on entry; each topic heading is an `h2` and takes focus when
+  its topic is chosen; sections and "Questions" are `h3`. The sidebar is a
+  `nav` named "Help topics"; the current topic has `aria-current="page"`
+  and is marked by a bar, tint and bold text, not colour alone. Sidebar
+  icons are decorative (`aria-hidden`).
+- **Questions.** Native `details`/`summary`; the chevron is decorative.
+- **Search.** A `form` with `role="search"`; the box is labelled "Search
+  help" and described by a hint (Down arrow to the results, Escape to
+  clear). The result count or "No results" is a polite `role="status"`,
+  updated after a 150 ms pause so it isn't announced on every key. Results
+  are an ordered list named "Search results" of buttons; the opened one has
+  `aria-current="true"`. Opening a result moves focus to the question's
+  `summary` or the section heading. Matched words are `mark` elements (also
+  bold). The Clear button's name is "Clear search". The results list can
+  scroll; it holds only buttons, so it is reachable by keyboard.
+- **Motion.** The brief ring around an opened answer is a static ring with
+  reduced motion.
+

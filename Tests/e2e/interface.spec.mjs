@@ -82,8 +82,12 @@ test.describe("navigation and language", () => {
   test("Help explains Run, storage and generated coverage", async ({ page }) => {
     await freshPage(page);
     await page.getByRole("button", { name: "Help" }).click();
-    await expect(page.locator('[data-view="help"]')).toContainText("Explain and Run are different");
-    await expect(page.locator('[data-view="help"]')).toContainText("only in this browser");
+    await expect(page.locator('[data-view="help"]')).toContainText("Explain and Run do different things");
+    await page.getByRole("button", { name: "Explain and Run", exact: true }).click();
+    await expect(page.locator('[data-topic="explain-run"]')).toContainText("Explain and Run are different");
+    await page.getByRole("button", { name: "Saving your work", exact: true }).click();
+    await expect(page.locator('[data-topic="saving"]')).toContainText("only in this browser");
+    await page.getByRole("button", { name: "Language support", exact: true }).click();
     await expect(page.locator(".coverage-language")).toHaveCount(4);
     await page.locator('.coverage-language[data-language="python"] summary').click();
     await expect(page.locator('.coverage-language[data-language="python"] .coverage-table')).toContainText("for i in range(3):");

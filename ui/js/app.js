@@ -22,7 +22,7 @@ import { createLessonsView } from "./views/lessonsView.js";
 import { createProfileView, failure as storageFailure } from "./views/profileView.js";
 import { createMenuButton } from "./views/menu.js";
 import { createSettingsView } from "./views/settingsView.js";
-import { renderCoverage } from "./views/helpView.js";
+import { createHelpView } from "./views/helpView.js";
 import { clear, h, keepCodeBlocksReachable, keepScrollableReachable } from "./views/render.js";
 import { createOutputView } from "./views/outputView.js";
 import { createJavaScriptRunner } from "./run/javascriptRunner.js";
@@ -120,14 +120,13 @@ function initApp() {
         return;
       }
       if (view === "lessons") lessons.open(null, { focus: true });
-      if (view === "help") {
-        renderCoverage(document.getElementById("coverage"));
-        document.querySelector('[data-view="help"] h1')?.focus?.();
-      }
+      if (view === "help") help.show();
       if (view === "profile") profile.render();
       if (view === "settings") settings.render();
     },
   });
+
+  const help = createHelpView({ root: document.querySelector('[data-view="help"]') });
 
   const lessons = createLessonsView({
     root: document.querySelector('[data-view="lessons"]'),

@@ -98,9 +98,10 @@ panels stay readable at 1280×720; measured in the responsive tests).
 layout and teaching figures, lesson mini-editors. Lessons, Help, Profile,
 Settings and the policy pages only pick up the new tokens, fonts and header.
 
-## R2 — Lesson shell and teaching figures (implemented, awaiting review)
+## R2 — Lesson shell and teaching figures (reviewed; R3 authorised)
 
-R1 was accepted by the owner ("R1 checks out") and R2 authorised. The two R1 questions for the owner (the C++ "not available
+Implemented in `eeb5327`. After reviewing it the owner authorised R3
+("authorised for R3 to continue"). R1 was accepted by the owner ("R1 checks out") and R2 authorised. The two R1 questions for the owner (the C++ "not available
 yet" wording and the dark logo's lighter blue) were not answered and are
 unchanged.
 
@@ -140,7 +141,9 @@ walkthrough and the lessons
 `#/lessons`; per-lesson deep links could come with R5), Help, document
 tabs, homepage, inline practice.
 
-## R3 — Help centre (not started)
+## R3 — Help centre (implemented, awaiting review)
+
+**What R3 asked for** (unchanged from the plan):
 
 Topic sidebar (Getting started, Explain and Run, Program input, Explanation
 labels, Keyboard shortcuts, Saving your work, Language support) with About,
@@ -165,6 +168,44 @@ topic answers; Back to workspace. Content must match the product, including
   unavailable language features, local storage failures, missing saved
   work. Save is browser-local, not a backup; Download is an independent
   file. Only implemented shortcuts are listed.
+
+**What was built.**
+- *Layout:* the R2 pattern. A 240px topic sidebar ("Help topics", sticky on
+  desktop; wrapping buttons above the page below 900px) with the seven
+  topics, each with an icon, then About ISeeCode, Privacy and Terms of use
+  as secondary links. No Contact link. The page heading is "How can we
+  help?" with "Back to workspace" beside it.
+- *One topic at a time*, like lessons: choosing a topic shows it, marks it
+  current (`aria-current`, bar, tint, bold) and focuses its heading. The
+  topic is kept when leaving Help and coming back. Help keeps its single
+  route (`#/help`).
+- *Getting started* is the overview from the mockup: three start steps,
+  "Explain and Run do different things" (Explain for all four languages;
+  Run for JavaScript, Python and C#; "C++ execution is not available yet"),
+  common questions, the four labels and three editor shortcuts, each
+  linking to its full topic. The common questions are copies of the topics'
+  own questions made when the page starts, so each answer is written once.
+- *Topics* hold the existing Help text, regrouped, plus new questions for
+  the troubleshooting list: blank output; compile versus runtime errors;
+  limits and Stop; out-of-date walkthroughs and output; the four input
+  questions; what "Not covered yet" and "Check this" mean; Download as the
+  copy outside the browser; storage failures; missing saved work; features
+  that don't work when run. Every message quoted is the app's own wording.
+  Language support has a summary table and the generated coverage lists.
+- *Search* runs in the page over the help text itself (sections, questions
+  and the coverage lists), as you type: every word must match; title
+  matches rank first. Results show the topic, title and a snippet with the
+  words marked; a result opens its topic, expands the question, scrolls to
+  it and focuses it, and the results stay with that one marked. Down/Up
+  arrows move between the box and the results, Enter opens the best match,
+  Escape or Clear empties the search. "Type at least 2 letters", a
+  no-results message with suggestions, and a polite result count. Nothing is
+  sent anywhere (tested: no requests while searching).
+- *Label wording* follows the plan: "Check this" is now "a concern to check,
+  not a verdict that the code is invalid".
+
+**Not in R3:** per-topic URLs; search does not cover Lessons, About,
+Privacy or Terms.
 
 ## R4 — Workspace document tabs (not started)
 

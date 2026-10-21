@@ -64,7 +64,12 @@ switching between them never analyses or runs anything, and Explain builds
 the walkthrough. *R2:* lessons have a course sidebar with short numbered
 names, a breadcrumb and position, and previous/next; single-line examples
 put each term directly under its token
-([FRONTEND-PLAN.md](FRONTEND-PLAN.md#r2--lesson-shell-and-teaching-figures-implemented-awaiting-review)). See [FRONTEND-PLAN.md](FRONTEND-PLAN.md#r1--visual-foundation-and-global-shell-accepted-by-the-owner).
+([FRONTEND-PLAN.md](FRONTEND-PLAN.md#r2--lesson-shell-and-teaching-figures-reviewed-r3-authorised)).
+*R3:* Help has a topic sidebar (Getting started, Explain and Run, Program
+input, Explanation labels, Keyboard shortcuts, Saving your work, Language
+support), one topic at a time, and a search over the help text that runs
+in the page and sends nothing
+([FRONTEND-PLAN.md](FRONTEND-PLAN.md#r3--help-centre-implemented-awaiting-review)). See [FRONTEND-PLAN.md](FRONTEND-PLAN.md#r1--visual-foundation-and-global-shell-accepted-by-the-owner).
 
 Detailed study expands the learning panel and gives it more space. On narrow
 screens it can become a dedicated reading view with a clear return-to-editor

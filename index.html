@@ -33,14 +33,15 @@
     </nav>
 
     <div class="topbar-utilities">
+      <!-- Quick tour (R5.4): shown in the workspace only; replays the tour. Before the
+           language control, which stays near the right edge so its menu fits. -->
+      <button type="button" class="tool-btn tour-btn" id="tourBtn" aria-haspopup="dialog">Quick tour</button>
       <div class="nav-languages">
         <!-- One language control for the whole workspace: the button shows the
              selected language; its name is "Language" plus that language. -->
         <button type="button" class="lang-btn" id="languagesBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="languagesMenu" aria-labelledby="languagesLabel currentLanguage" title="Choose the programming language"><span class="sr-only" id="languagesLabel">Language</span><span class="language-swatch" aria-hidden="true"></span><span class="lang-current" id="currentLanguage">C++</span><svg class="chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <div class="menu menu--end" id="languagesMenu" role="menu" aria-label="Choose a programming language" hidden></div>
       </div>
-      <!-- Quick tour (R5.4): shown in the workspace only; replays the tour. -->
-      <button type="button" class="tool-btn tour-btn" id="tourBtn" aria-haspopup="dialog">Quick tour</button>
       <button type="button" class="icon-btn" data-nav-view="settings" aria-label="Settings" title="Settings">
         <svg class="utility-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10.12 5 L10.35 2.64 A9.5 9.5 0 0 1 13.65 2.64 L13.88 5 A7.25 7.25 0 0 1 15.63 5.72 L17.45 4.22 A9.5 9.5 0 0 1 19.78 6.55 L18.28 8.38 A7.25 7.25 0 0 1 19 10.12 L21.36 10.35 A9.5 9.5 0 0 1 21.36 13.65 L19 13.88 A7.25 7.25 0 0 1 18.28 15.63 L19.78 17.45 A9.5 9.5 0 0 1 17.45 19.78 L15.63 18.28 A7.25 7.25 0 0 1 13.88 19 L13.65 21.36 A9.5 9.5 0 0 1 10.35 21.36 L10.12 19 A7.25 7.25 0 0 1 8.38 18.28 L6.55 19.78 A9.5 9.5 0 0 1 4.22 17.45 L5.72 15.63 A7.25 7.25 0 0 1 5 13.88 L2.64 13.65 A9.5 9.5 0 0 1 2.64 10.35 L5 10.12 A7.25 7.25 0 0 1 5.72 8.38 L4.22 6.55 A9.5 9.5 0 0 1 6.55 4.22 L8.38 5.72 A7.25 7.25 0 0 1 10.12 5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
       </button>

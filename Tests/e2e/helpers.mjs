@@ -15,7 +15,12 @@ export async function freshPage(page, storage = {}) {
     if (window.top !== window) return;
     if (sessionStorage.getItem("__seeded")) return;
     localStorage.clear();
-    for (const [k, v] of Object.entries(entries)) localStorage.setItem(k, v);
+    // A spec may make storage refuse writes; seeding then just doesn't happen.
+    for (const [k, v] of Object.entries(entries)) {
+      try {
+        localStorage.setItem(k, v);
+      } catch {}
+    }
     sessionStorage.setItem("__seeded", "1");
   }, storage);
   // R5: the root URL is Home; the workspace is #/workspace.

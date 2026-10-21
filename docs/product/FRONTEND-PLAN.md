@@ -563,6 +563,30 @@ a selection shows its explanation under the figure, with "Part of" buttons
 for the larger ranges. Details:
 [STRUCTURE-LESSONS.md](STRUCTURE-LESSONS.md#figure-formats-r54-no-arrows).
 
+**Quick tour.** There was no onboarding before; this is a small
+repository-native one (`ui/js/views/tour.js`, no dependency). **Quick tour**
+in the top bar (workspace only) and **Take the quick tour** in Help's
+Getting started replay it. On a first visit to the workspace a one-line
+offer above the tabs says "New here? Take a quick tour of the workspace."
+with Start tour and Not now; it never takes focus or starts by itself, and
+answering it is the only thing stored (`iseecode.tour.v1`, listed in
+Privacy and [LOCAL-DATA.md](LOCAL-DATA.md); blocked storage just shows the
+offer again next time). Steps, each a short note beside its real control
+(nothing dimmed, page usable): Language, Documents, Editor, Live meaning,
+Explain, Run and Output (C++: "Running code", that execution isn't
+available, pointing at the toolbar note), Program input (Python and C#
+only), Save and Download, Lessons and Help. A control that isn't shown is
+skipped; the steps follow a language change. Back, Next/Done, Close tour,
+"Step n of m", Escape; focus goes to the step's heading at the start and
+back to what started the tour (or Quick tour) at the end. It changes no
+code, input, language, output or storage beyond the answer, runs nothing
+and downloads nothing (tested). Leaving the workspace closes it. No
+animation.
+
+**Kept from R5.3:** the Settings icon, single-open questions, lesson topic
+navigation and its reset, policy links on Home only, the contact links, the
+honest mode dialogs. Newsletter collection is not part of this checkpoint.
+
 ## R6 — Inline lesson practice (not started)
 
 Only after R2 is approved. Identify complete runnable programs; give each

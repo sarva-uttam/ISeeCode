@@ -9,7 +9,8 @@ test.describe("navigation and language", () => {
     const labels = await page.locator('nav[aria-label="Main"] .nav-btn').allTextContents();
     expect(labels.map((l) => l.trim())).toEqual(["Workspace", "Lessons", "Help"]);
     const utilities = await page.locator(".topbar-utilities button").evaluateAll((els) => els.map((el) => el.id || el.getAttribute("aria-label")));
-    expect(utilities).toEqual(["languagesBtn", "Settings", "Profile"]);
+    // R5.4: Quick tour sits before Settings in the workspace.
+    expect(utilities).toEqual(["languagesBtn", "tourBtn", "Settings", "Profile"]);
     await expect(page.getByRole("button", { name: /History/i })).toHaveCount(0);
   });
 

@@ -1204,3 +1204,103 @@ body[data-current-view="workspace"] main {
 .profile-page > p.muted {
   margin-top: 1rem;
 }
+
+/* Quick tour (R5.4). The button is in the top bar in the workspace only. */
+.topbar .tour-btn {
+  display: none;
+  min-height: 2.5rem;
+}
+
+body[data-current-view="workspace"] .topbar .tour-btn {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* The first-visit offer: one quiet line above the document tabs. */
+.tour-offer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+  margin: 0 0 0.5rem;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--primary);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.tour-offer p {
+  margin: 0;
+}
+
+.tour-offer-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.tour-offer .primary-btn,
+.tour-offer .secondary-btn {
+  min-height: 2.25rem;
+  padding-block: 0.25rem;
+}
+
+/* A step's note: beside its control, over the page (nothing moves), with
+   nothing dimmed, so every control stays usable. */
+.tour-pop {
+  position: fixed;
+  z-index: 60;
+  width: min(20rem, calc(100vw - 1.5rem));
+  padding: 0.75rem 0.9rem 0.7rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+
+.tour-count {
+  margin: 0 0 0.15rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.tour-title {
+  margin: 0 0 0.3rem;
+  font-size: 1.15rem;
+}
+
+.tour-title:focus {
+  outline: none;
+}
+
+.tour-title:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.tour-text {
+  margin: 0 0 0.6rem;
+  font-family: var(--serif);
+  font-size: 1.05rem;
+  line-height: 1.45;
+}
+
+.tour-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.tour-close {
+  margin-left: auto;
+}
+
+/* The control being described: a ring (not colour alone: also offset). */
+.tour-target {
+  outline: 3px solid var(--primary) !important;
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
+}

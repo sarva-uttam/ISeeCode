@@ -1,6 +1,14 @@
 import { expect } from "@playwright/test";
 
+// R5.4: the workspace offers a quick tour on a first visit. Specs that
+// aren't about the tour start as a learner who answered it ("Not now"), so
+// the offer doesn't change their layout; tour.spec.mjs passes
+// { tour: null } to start from a true first visit.
+export const TOUR_KEY = "iseecode.tour.v1";
+
 export async function freshPage(page, storage = {}) {
+  const { tour = JSON.stringify({ offer: "dismissed" }), ...rest } = storage;
+  storage = tour === null ? rest : { [TOUR_KEY]: tour, ...rest };
   await page.addInitScript((entries) => {
     // Init scripts run in every frame; the Run sandbox frame (opaque origin)
     // has no storage, by design.

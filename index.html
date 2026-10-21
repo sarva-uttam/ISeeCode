@@ -39,6 +39,8 @@
         <button type="button" class="lang-btn" id="languagesBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="languagesMenu" aria-labelledby="languagesLabel currentLanguage" title="Choose the programming language"><span class="sr-only" id="languagesLabel">Language</span><span class="language-swatch" aria-hidden="true"></span><span class="lang-current" id="currentLanguage">C++</span><svg class="chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <div class="menu menu--end" id="languagesMenu" role="menu" aria-label="Choose a programming language" hidden></div>
       </div>
+      <!-- Quick tour (R5.4): shown in the workspace only; replays the tour. -->
+      <button type="button" class="tool-btn tour-btn" id="tourBtn" aria-haspopup="dialog">Quick tour</button>
       <button type="button" class="icon-btn" data-nav-view="settings" aria-label="Settings" title="Settings">
         <svg class="utility-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10.12 5 L10.35 2.64 A9.5 9.5 0 0 1 13.65 2.64 L13.88 5 A7.25 7.25 0 0 1 15.63 5.72 L17.45 4.22 A9.5 9.5 0 0 1 19.78 6.55 L18.28 8.38 A7.25 7.25 0 0 1 19 10.12 L21.36 10.35 A9.5 9.5 0 0 1 21.36 13.65 L19 13.88 A7.25 7.25 0 0 1 18.28 15.63 L19.78 17.45 A9.5 9.5 0 0 1 17.45 19.78 L15.63 18.28 A7.25 7.25 0 0 1 13.88 19 L13.65 21.36 A9.5 9.5 0 0 1 10.35 21.36 L10.12 19 A7.25 7.25 0 0 1 8.38 18.28 L6.55 19.78 A9.5 9.5 0 0 1 4.22 17.45 L5.72 15.63 A7.25 7.25 0 0 1 5 13.88 L2.64 13.65 A9.5 9.5 0 0 1 2.64 10.35 L5 10.12 A7.25 7.25 0 0 1 5.72 8.38 L4.22 6.55 A9.5 9.5 0 0 1 6.55 4.22 L8.38 5.72 A7.25 7.25 0 0 1 10.12 5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
       </button>
@@ -209,6 +211,16 @@
           </div>
         </div>
 
+        <!-- First visit (R5.4): an offer of the quick tour. It never takes
+             focus or starts by itself; answering it is remembered. -->
+        <section class="tour-offer" id="tourOffer" aria-label="Quick tour offer" hidden>
+          <p><strong>New here?</strong> Take a quick tour of the workspace.</p>
+          <div class="tour-offer-actions">
+            <button type="button" class="primary-btn" id="tourStartBtn">Start tour</button>
+            <button type="button" class="secondary-btn" id="tourLaterBtn">Not now</button>
+          </div>
+        </section>
+
         <!-- Documents (R4): a tab for each open document; Left and Right
              arrows move between them. Each keeps its own code, language,
              walkthrough and output. -->
@@ -372,6 +384,7 @@
               <p>For JavaScript, Python and C#, <strong>Run</strong> then runs the program and shows its output in the <strong>Output</strong> drawer under the editor. <strong>Save</strong> keeps a named copy in this browser, listed in <strong>Profile</strong>. <strong>Lessons</strong> teach the names of the parts of code with labelled examples.</p>
               <p>The <strong>Understand your code</strong> panel has two tabs: <strong>Live meaning</strong> (the current line, with its parts named) and <strong>Walkthrough</strong> (the detailed explanation from Explain). Switching tabs never explains or runs anything by itself.</p>
               <p>Each tab above the code is a separate <strong>document</strong> with its own name, code and language. <strong>+</strong> (or <strong>File → New document</strong>) opens a new one; files you upload and saved work you open get their own document too.</p>
+              <p class="help-tour">New to the workspace? <button type="button" class="link-btn" data-tour-start>Take the quick tour</button> (also <strong>Quick tour</strong> at the top of the workspace). It points out each control and changes nothing.</p>
               <p>The <strong>ISeeCode</strong> logo opens <strong>Home</strong>, which introduces ISeeCode and, when you have code here, lists your open documents under <strong>Continue coding</strong>. <strong>Workspace</strong> opens the editor directly. Going Home and back keeps your documents as they were, and a program that is running keeps running.</p>
             </section>
 
@@ -825,7 +838,7 @@
         <h1 tabindex="-1">Privacy</h1>
         <button type="button" class="secondary-btn" data-back-to-editor>Back to editor</button>
       </div>
-      <p class="draft-note" role="note"><strong>Draft for owner and legal review.</strong> Last updated 21 October 2026. This notice describes how the ISeeCode app itself behaves. The person or organisation responsible for this copy, their contact details and the applicable law have not been added yet.</p>
+      <p class="draft-note" role="note"><strong>Draft for owner and legal review.</strong> Last updated 22 October 2026. This notice describes how the ISeeCode app itself behaves. The person or organisation responsible for this copy, their contact details and the applicable law have not been added yet.</p>
       <article class="prose" aria-label="Privacy notice">
         <h2>In short</h2>
         <ul>
@@ -844,6 +857,7 @@
               <tr><th scope="row">Open documents</th><td data-label="Contents">For each document open in the workspace: its name, code, language and cursor position; which one is open; and when they were saved</td><td data-label="Why">So a reload brings your documents back</td><td data-label="How to remove it">Close the document (its tab's <strong>×</strong>, or <strong>File → Close document</strong>). A workspace with one empty, untitled document stores nothing</td></tr>
               <tr><th scope="row">Saved work</th><td data-label="Contents">The name you give, the code, its language, the teaching-catalogue version and when it was saved or renamed</td><td data-label="Why">So you can reopen work later</td><td data-label="How to remove it"><strong>Delete</strong> next to each item in <a href="#/profile">Profile</a></td></tr>
               <tr><th scope="row">Preferences</th><td data-label="Contents">The selected language and your <a href="#/settings">Settings</a></td><td data-label="Why">To keep your choices between visits</td><td data-label="How to remove it"><strong>Reset settings</strong> (the language is kept)</td></tr>
+              <tr><th scope="row">Quick tour</th><td data-label="Contents">Whether you answered the workspace's offer of a quick tour (started it or chose <strong>Not now</strong>)</td><td data-label="Why">So the offer isn't shown on every visit</td><td data-label="How to remove it">Clear site data (the offer then shows again)</td></tr>
               <tr><th scope="row">From older versions</th><td data-label="Contents">A draft (your code before document tabs, or plain text from older versions) and a “History” list saved by earlier versions of ISeeCode</td><td data-label="Why">So work from earlier versions isn't lost</td><td data-label="How to remove it">History is copied into Saved work. Once the copy is stored and checked, the old list is removed, so deleting an item in Profile deletes it. If the copy can't be made, the old list is kept and the copy is tried again next time. The draft becomes your first document and is removed once the documents holding it are stored and checked</td></tr>
               <tr><th scope="row">Unreadable copies</th><td data-label="Contents">Only if stored documents, saved work or a draft become unreadable: an unchanged copy of them</td><td data-label="Why">So damaged data is not silently overwritten</td><td data-label="How to remove it">Clear site data. ISeeCode can't open these copies, and Profile says when one exists</td></tr>
             </tbody>

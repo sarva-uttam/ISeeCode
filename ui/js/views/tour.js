@@ -1,0 +1,199 @@
+// Quick tour of the workspace (R5.4). A short, replayable walk through the
+// real controls: one note at a time beside its control, with Back, Next,
+// Close, a step count, keyboard operation and Escape. Nothing is dimmed or
+// blocked, so the page stays usable.
+//
+// The tour only points: it never changes code, inserts an example, runs a
+// program, downloads a runtime, clears input, changes the language or
+// discards a result. Steps follow the current interface: C++ gets a note
+// that execution isn't available (no Run or Program input steps), and a
+// control that isn't shown is skipped.
+//
+// First visit to the workspace: a small offer ("Take a quick tour",
+// Start tour / Not now) that never takes focus and never starts by itself.
+// Answering it is the only thing stored (storage.saveTourOffer); if storage
+// is blocked the offer is simply answered for this page only.
+
+import { getLanguage, runAvailability } from "../catalogues/index.js";
+import { h } from "./render.js";
+
+const visible = (el) => Boolean(el && !el.closest("[hidden]") && el.getClientRects().length);
+
+// The steps for the active document's language, in order.
+function stepsFor(languageId) {
+  const run = runAvailability(languageId);
+  const label = getLanguage(languageId).label;
+  const input = run.available && run.runtime.stdin;
+  return [
+    { target: "#languagesBtn", title: "Language", text: `The language explains the active document. It is ${label} now.` },
+    { target: ".doc-strip", title: "Documents", text: "Each tab is a separate example with its own code and language, not one linked project." },
+    { target: "#editorRoot", title: "Editor", text: "Write code here, or load one from Examples." },
+    { target: "#liveTab", title: "Live meaning", text: "Explains the line your cursor is on, as you type." },
+    { target: "#explainBtn", title: "Explain", text: "Builds a detailed walkthrough of all the code. It reads the code; it doesn't run it." },
+    run.available
+      ? { target: "#runBtn", title: "Run and Output", text: "Runs the program here and shows what it printed in Output, below the editor." }
+      : { target: "#runUnavailable", title: "Running code", text: `${label} can't be run yet. Explain and Live meaning work as usual.` },
+    input ? { target: ["#programInputToggle", "#programInput"], title: "Program input", text: "Python and C# programs read input you type before pressing Run." } : null,
+    { target: "#saveBtn", title: "Save and Download", text: "Save keeps a named copy in this browser (Profile). File → Download code saves an independent file." },
+    { target: ".primary-nav", title: "Lessons and Help", text: "Learn one idea at a time in Lessons; find answers in Help. Quick tour replays this." },
+  ].filter(Boolean);
+}
+
+export function createTour({ root, storage, getLanguageId, isWorkspace }) {
+  const button = document.getElementById("tourBtn");
+  const offer = document.getElementById("tourOffer");
+  let answered = storage.loadTourOffer();
+  let steps = [];
+  let at = -1;
+  let target = null;
+  let returnTo = null;
+
+  const pop = h(
+    "div",
+    { class: "tour-pop", role: "dialog", "aria-modal": "false", "aria-labelledby": "tourTitle", "aria-describedby": "tourText", hidden: true },
+    h("p", { class: "tour-count", id: "tourCount" }),
+    h("h2", { class: "tour-title", id: "tourTitle", tabindex: "-1" }),
+    h("p", { class: "tour-text", id: "tourText" }),
+    h(
+      "div",
+      { class: "tour-actions" },
+      h("button", { type: "button", class: "secondary-btn", id: "tourBack", onclick: () => go(-1), text: "Back" }),
+      h("button", { type: "button", class: "primary-btn", id: "tourNext", onclick: () => go(1), text: "Next" }),
+      h("button", { type: "button", class: "link-btn tour-close", id: "tourClose", onclick: () => close(), text: "Close tour" })
+    )
+  );
+  root.append(pop);
+
+  function answer(value) {
+    answered = value;
+    storage.saveTourOffer(value);
+    offer.hidden = true;
+  }
+
+  // The element for a step, if it is shown now.
+  function elementOf(step) {
+    for (const selector of [].concat(step.target)) {
+      const el = document.querySelector(selector);
+      if (visible(el)) return el;
+    }
+    return null;
+  }
+
+  // Beside the target: below it if there is room, otherwise above it, then
+  // to its side; always inside the window and never over the target.
+  function place() {
+    if (!target) return;
+    const r = target.getBoundingClientRect();
+    const p = pop.getBoundingClientRect();
+    const margin = 12;
+    const fitsBelow = r.bottom + margin + p.height <= innerHeight - margin;
+    const fitsAbove = r.top - margin - p.height >= margin;
+    let top;
+    let left = Math.min(Math.max(margin, r.left), innerWidth - p.width - margin);
+    if (fitsBelow) top = r.bottom + margin;
+    else if (fitsAbove) top = r.top - margin - p.height;
+    else {
+      // A tall target (the editor): beside it, or inside its lower edge.
+      top = Math.min(Math.max(margin, r.top + margin), innerHeight - p.height - margin);
+      left = r.right + margin + p.width <= innerWidth - margin ? r.right + margin : r.left - margin - p.width >= margin ? r.left - margin - p.width : left;
+    }
+    pop.style.top = `${Math.round(top)}px`;
+    pop.style.left = `${Math.round(left)}px`;
+  }
+
+  // focusTitle: when the tour starts; afterwards focus stays on the button
+  // being used (moving to Next if Back becomes unavailable).
+  function show(index, direction = 1, { focusTitle = false } = {}) {
+    // Skip a control that isn't shown (missing, hidden or another layout).
+    let i = index;
+    while (i >= 0 && i < steps.length && !elementOf(steps[i])) i += direction;
+    if (i < 0 || i >= steps.length) return direction > 0 ? close() : show(index + 1, 1);
+    target?.classList.remove("tour-target");
+    at = i;
+    target = elementOf(steps[i]);
+    target.classList.add("tour-target");
+    target.scrollIntoView?.({ block: "nearest" });
+    pop.querySelector("#tourCount").textContent = `Step ${i + 1} of ${steps.length}`;
+    pop.querySelector("#tourTitle").textContent = steps[i].title;
+    pop.querySelector("#tourText").textContent = steps[i].text;
+    pop.querySelector("#tourBack").disabled = i === 0;
+    pop.querySelector("#tourNext").textContent = i === steps.length - 1 ? "Done" : "Next";
+    pop.hidden = false;
+    place();
+    if (focusTitle) pop.querySelector("#tourTitle").focus({ preventScroll: true });
+    else if (document.activeElement?.disabled || !pop.contains(document.activeElement)) pop.querySelector("#tourNext").focus({ preventScroll: true });
+  }
+
+  function go(delta) {
+    if (at + delta >= steps.length) return close();
+    show(at + delta, delta);
+  }
+
+  function start() {
+    if (!isWorkspace()) return;
+    if (answered !== "taken") answer("taken");
+    offer.hidden = true;
+    returnTo = document.activeElement && document.activeElement !== document.body && !offer.contains(document.activeElement) ? document.activeElement : button;
+    steps = stepsFor(getLanguageId());
+    show(0, 1, { focusTitle: true });
+  }
+
+  // Closing returns focus to what started the tour (the Quick tour button
+  // when the offer started it, since the offer has gone). quiet: leaving the
+  // workspace, where focus belongs to the next view.
+  function close({ quiet = false } = {}) {
+    if (pop.hidden) return;
+    pop.hidden = true;
+    target?.classList.remove("tour-target");
+    target = null;
+    at = -1;
+    if (!quiet) (visible(returnTo) ? returnTo : button).focus();
+  }
+
+  button.addEventListener("click", () => (pop.hidden ? start() : close()));
+  offer.querySelector("#tourStartBtn").addEventListener("click", start);
+  offer.querySelector("#tourLaterBtn").addEventListener("click", () => {
+    answer("dismissed");
+    button.focus();
+  });
+  pop.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      close();
+    } else if (event.key === "ArrowRight" && !event.target.matches("button")) go(1);
+    else if (event.key === "ArrowLeft" && !event.target.matches("button") && at > 0) go(-1);
+  });
+  // Escape anywhere while the tour is open closes it, unless something else
+  // (a menu, a dialog) handles Escape first.
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !pop.hidden && !event.defaultPrevented && !document.querySelector("dialog[open], .menu:not([hidden])")) close();
+  });
+  addEventListener("resize", () => place());
+  addEventListener("scroll", () => place(), { passive: true, capture: true });
+
+  return {
+    start,
+    close,
+    get open() {
+      return !pop.hidden;
+    },
+    // Entering the workspace: the offer, until it has been answered. It
+    // takes no focus, so typing carries on undisturbed.
+    showOffer() {
+      offer.hidden = Boolean(answered);
+    },
+    // Leaving the workspace closes the tour and hides the offer.
+    leave() {
+      close({ quiet: true });
+      offer.hidden = true;
+    },
+    // The language changed: the steps follow it.
+    refresh() {
+      if (pop.hidden) return;
+      const title = steps[at]?.title;
+      steps = stepsFor(getLanguageId());
+      const same = steps.findIndex((s) => s.title === title);
+      show(same >= 0 ? same : Math.min(at, steps.length - 1));
+    },
+  };
+}

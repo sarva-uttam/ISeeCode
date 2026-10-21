@@ -28,11 +28,12 @@ const DOCUMENTS_KEY = "iseecode.documents.v1";
 const DRAFT_KEY = "iseecode.draft.v2";
 const SAVED_KEY = "iseecode.saved.v2";
 const PREFS_KEY = "iseecode.prefs.v1";
+const TOUR_KEY = "iseecode.tour.v1";
 const LEGACY_DRAFT_KEY = "iseecode-current-draft";
 const LEGACY_HISTORY_KEY = "iseecode-history";
 const UNREADABLE = ".unreadable";
 
-export const STORAGE_KEYS = { DOCUMENTS_KEY, DRAFT_KEY, SAVED_KEY, PREFS_KEY, LEGACY_DRAFT_KEY, LEGACY_HISTORY_KEY, UNREADABLE };
+export const STORAGE_KEYS = { DOCUMENTS_KEY, DRAFT_KEY, SAVED_KEY, PREFS_KEY, TOUR_KEY, LEGACY_DRAFT_KEY, LEGACY_HISTORY_KEY, UNREADABLE };
 
 function safeParse(text, fallback) {
   try {
@@ -337,5 +338,18 @@ export function createStorage(backend = globalThis.localStorage, { isLanguageId 
     return write(PREFS_KEY, JSON.stringify(kept));
   }
 
-  return { loadDocuments, saveDocuments, clearDocuments, loadDraft, saveDraft, clearDraft, listSaved, savedStatus, saveWork, renameWork, deleteWork, migrateLegacy, loadPrefs, savePrefs, removePrefs };
+  // --- Quick tour (R5.4) ------------------------------------------------------------
+  // Only whether the workspace's tour offer has been answered ("taken" or
+  // "dismissed"), written when the learner answers it. Nothing else about
+  // the tour is stored. Unreadable or blocked: treated as not answered.
+  function loadTourOffer() {
+    const stored = safeParse(read(TOUR_KEY), null);
+    return stored && ["taken", "dismissed"].includes(stored.offer) ? stored.offer : null;
+  }
+
+  function saveTourOffer(offer) {
+    return write(TOUR_KEY, JSON.stringify({ offer }));
+  }
+
+  return { loadDocuments, saveDocuments, clearDocuments, loadDraft, saveDraft, clearDraft, listSaved, savedStatus, saveWork, renameWork, deleteWork, migrateLegacy, loadPrefs, savePrefs, removePrefs, loadTourOffer, saveTourOffer };
 }

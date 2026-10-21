@@ -30,6 +30,7 @@ import { createProfileView, failure as storageFailure } from "./views/profileVie
 import { createMenuButton } from "./views/menu.js";
 import { createSettingsView } from "./views/settingsView.js";
 import { createHelpView } from "./views/helpView.js";
+import { createTour } from "./views/tour.js";
 import { clear, h, keepCodeBlocksReachable, keepScrollableReachable } from "./views/render.js";
 import { createOutputView } from "./views/outputView.js";
 import { createJavaScriptRunner } from "./run/javascriptRunner.js";
@@ -145,10 +146,12 @@ function initApp() {
       // Lessons: its topic list closes and the chosen topic is forgotten
       // (the language and lesson are kept).
       if (from === "lessons" && to !== "lessons") lessons.leave();
+      if (from === "workspace" && to !== "workspace") tour.leave();
     },
     onView: (view) => {
       if (view === "workspace") {
         requestAnimationFrame(() => editor.restoreView(savedEditorView, { focus: false }));
+        tour.showOffer();
         return;
       }
       if (view === "home") home.show();
@@ -229,6 +232,21 @@ function initApp() {
   });
 
   document.querySelectorAll("[data-back-to-editor]").forEach((b) => b.addEventListener("click", () => nav.show("workspace")));
+
+  // Quick tour (R5.4): offered on the first visit to the workspace, and
+  // replayable from the top bar and Help. It only points at controls.
+  const tour = createTour({
+    root: document.body,
+    storage,
+    getLanguageId: () => store.getState().languageId,
+    isWorkspace: () => nav.current === "workspace",
+  });
+  for (const link of document.querySelectorAll("[data-tour-start]")) {
+    link.addEventListener("click", () => {
+      nav.show("workspace");
+      requestAnimationFrame(() => tour.start());
+    });
+  }
 
   // --- Analysis (latest wins) -------------------------------------------------
 
@@ -535,6 +553,7 @@ function initApp() {
     document.body.dataset.language = languageId;
     showProgramInput(takesInput(languageId));
     document.getElementById("currentLanguage").textContent = label;
+    tour?.refresh();
     document.getElementById("emptyPromptLanguage").textContent = label;
     // Languages that can't run yet get no Output drawer and no Run button.
     const runnable = runAvailability(languageId).available;

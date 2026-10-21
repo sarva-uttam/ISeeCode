@@ -404,3 +404,41 @@ Chromium and Firefox; Home looks the same in both.
 - **Enlarged text.** No sideways scrolling at 1280px and 640px with text at
   200%, at 1366px with 150%, or at 320px (checked with screenshots; the
   overflow test covers 1280, 1920, 390 and 320px).
+
+## 15. Changes in R5.3 and R5.4 (not a new audit)
+
+The axe scans (WCAG 2.2 A/AA tags) pass in both themes in Chromium and
+Firefox for Home, the workspace, every lesson with a part selected, Help,
+Settings, Profile, the policy pages, and (new) the tour offer and an open
+tour step.
+
+- **Contrast (Sage & Forest).** Every text, state, role and control token
+  is checked in both themes by `Tests/unit/core.test.mjs` (4.5:1 text, 3:1
+  controls and focus). Home now uses the shared tokens, so it is covered by
+  the same checks.
+- **Lesson figures.** No arrows; marks are decorative (`aria-hidden`), and
+  each term is a button in reading order (named by its code and term).
+  Tokens with a name are one Tab stop with arrow-key movement, have
+  `role="button"`, and get their tip through `aria-describedby` only while
+  hovered or focused (no live region, so nothing is announced twice). The
+  tip has `pointer-events: none`, never takes focus, stays inside the
+  window and moves no layout. A selected part's explanation is in a panel
+  right after the figure; Escape closes the tip, then the panel. The list
+  arrangement keeps the code exactly as written at narrow widths and with
+  enlarged text.
+- **Help questions.** Native `details`; one open per group. Focus stays on
+  the question used; a search result still opens and focuses its answer.
+- **Lesson topics.** A disclosure button with `aria-expanded` and
+  `aria-controls`; topics are buttons in a named list; the chosen one has
+  `aria-current`; its heading receives focus and isn't hidden under
+  anything.
+- **Mode dialogs and the tour.** Kid and Pro Mode use a native modal
+  `dialog` with its title and status as name and description; focus returns
+  to the button. The tour's note is a non-modal `dialog` labelled by its
+  step title, operated by keyboard, closed by Escape, returning focus.
+- **Motion.** The 150 ms view fade is off whenever Motion resolves to
+  Reduce; the tour has no animation.
+- **Contact links.** Each symbol is decorative beside its written name;
+  external links say "(opens in a new tab)" to screen readers.
+- **Not checked:** real zoom, devices and a screen reader, as before.
+

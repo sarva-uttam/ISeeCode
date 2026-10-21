@@ -282,6 +282,7 @@ test.describe("privacy claims match the app", () => {
     await page.waitForTimeout(500);
     expect(await context.cookies()).toEqual([]);
     const keys = await page.evaluate(() => Object.keys(localStorage).sort());
-    expect(keys).toEqual(["iseecode.documents.v1", "iseecode.prefs.v1", "iseecode.saved.v2"]);
+    // (The tour key is the answered offer the shared helper starts with.)
+    expect(keys).toEqual(["iseecode.documents.v1", "iseecode.prefs.v1", "iseecode.saved.v2", "iseecode.tour.v1"]);
   });
 });

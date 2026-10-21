@@ -208,3 +208,25 @@ test("download names use the selected language's extension and the local date", 
   assert.equal(downloadFileName("javascript", day), "iseecode-2026-10-07.js");
   assert.equal(downloadFileName("csharp", day), "iseecode-2026-10-07.cs");
 });
+
+// R5.4: the quick tour stores only whether its offer was answered.
+test("tour offer: absent until answered, one small key, unreadable or blocked treated as unanswered", () => {
+  const b = backend();
+  const storage = createStorage(b, { isLanguageId });
+  assert.equal(storage.loadTourOffer(), null);
+  assert.equal(b.data.size, 0);
+  assert.deepEqual(storage.saveTourOffer("dismissed"), { ok: true });
+  assert.deepEqual([...b.data.keys()], ["iseecode.tour.v1"]);
+  assert.equal(b.data.get("iseecode.tour.v1"), '{"offer":"dismissed"}');
+  assert.equal(storage.loadTourOffer(), "dismissed");
+  storage.saveTourOffer("taken");
+  assert.equal(storage.loadTourOffer(), "taken");
+  b.data.set("iseecode.tour.v1", "{not json");
+  assert.equal(storage.loadTourOffer(), null);
+  b.data.set("iseecode.tour.v1", '{"offer":"later"}');
+  assert.equal(storage.loadTourOffer(), null);
+  b.fail.set = "blocked";
+  assert.equal(storage.saveTourOffer("taken").ok, false);
+  assert.equal(createStorage(null, { isLanguageId }).loadTourOffer(), null);
+  assert.equal(createStorage(null, { isLanguageId }).saveTourOffer("taken").ok, false);
+});

@@ -29,7 +29,7 @@ test.describe("R3 Help centre", () => {
     await expect(nav.getByText(/contact/i)).toHaveCount(0);
     await help.getByRole("button", { name: "Back to workspace" }).click();
     await expect(page.locator(".workspace")).toBeVisible();
-    await expect(page).toHaveURL(/\/$/);
+    await expect(page).toHaveURL(/#\/workspace$/);
   });
 
   test("each topic shows on its own, marked current, with its heading focused", async ({ page }) => {

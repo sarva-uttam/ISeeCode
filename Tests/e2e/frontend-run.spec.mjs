@@ -89,6 +89,24 @@ test.describe("Run and the Output drawer", () => {
     await expect(page.locator(".run-stale")).toContainText("The code has changed since this run.");
   });
 
+  // R5: Home is a view like Help: going there doesn't stop a run (only
+  // switching documents does), and the result is there on return.
+  test("going Home while a program runs leaves it running; Home says so and the result is kept", async ({ page }) => {
+    await freshPage(page);
+    await selectLanguage(page, "JavaScript");
+    await setCode(page, 'console.log("start");\nconst t = Date.now();\nwhile (Date.now() - t < 1500) {}\nconsole.log("end");');
+    await page.locator("#runBtn").click();
+    await expect(page.locator("#runOutput")).toContainText("start", { timeout: 30000 });
+    await page.locator(".brand").click();
+    await expect(page.locator("#homeContinue")).toContainText("Program running");
+    await page.waitForTimeout(2000);
+    await page.locator('[data-view="home"]').getByRole("link", { name: "Open workspace" }).click();
+    await expect(page.locator(FINAL)).toHaveAttribute("data-state", "succeeded", { timeout: 30000 });
+    await expect(page.locator("#runOutput")).toHaveText("start\nend\n");
+    await page.locator(".brand").click();
+    await expect(page.locator("#homeContinue")).not.toContainText("Program running");
+  });
+
   test("Python: input typed through the collapsed header reaches the program; the drawer opens for loading and the result", async ({ page }) => {
     await freshPage(page);
     await selectLanguage(page, "Python");

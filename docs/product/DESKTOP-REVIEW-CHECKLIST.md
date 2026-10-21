@@ -17,7 +17,9 @@ git switch feature/beginner-companion-v1
 node scripts/serve.mjs
 ```
 
-Open **http://127.0.0.1:4173/** (the server prints the same address). Use
+Open **http://127.0.0.1:4173/** (the server prints the same address). Since
+R5 this is the homepage; **Open workspace** (or
+http://127.0.0.1:4173/#/workspace) opens the editor. Use
 the newest Chrome and Firefox; add Edge on Windows. Close other heavy
 programs first. The first Python run downloads about 14 MB from this local
 server, the first C# run about 40 MB.

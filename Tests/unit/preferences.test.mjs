@@ -174,3 +174,22 @@ test("boot script applies theme and motion before the app loads, matching the pr
   });
   assert.deepEqual(attrs, { "data-theme": "dark", "data-motion": "allow" });
 });
+
+// R5: a page opened at the root URL is marked so its first frame shows Home.
+test("boot script marks a root-URL load as starting on Home, and no other", () => {
+  const boot = readFileSync(new URL("../../ui/js/boot.js", import.meta.url), "utf8");
+  const startView = (hash) => {
+    const attrs = {};
+    vm.runInNewContext(boot, {
+      document: { documentElement: { setAttribute: (k, v) => (attrs[k] = v) } },
+      localStorage: { getItem: () => null },
+      window: { matchMedia: () => ({ matches: false }), location: { hash } },
+      JSON,
+    });
+    return attrs["data-start-view"];
+  };
+  assert.equal(startView(""), "home");
+  assert.equal(startView("#"), "home");
+  assert.equal(startView("#/workspace"), undefined);
+  assert.equal(startView("#/help"), undefined);
+});

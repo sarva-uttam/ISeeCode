@@ -10,7 +10,8 @@ export async function freshPage(page, storage = {}) {
     for (const [k, v] of Object.entries(entries)) localStorage.setItem(k, v);
     sessionStorage.setItem("__seeded", "1");
   }, storage);
-  await page.goto("/");
+  // R5: the root URL is Home; the workspace is #/workspace.
+  await page.goto("/#/workspace");
   await expect(page.locator("#liveView")).toContainText("Meaning follows the line");
 }
 

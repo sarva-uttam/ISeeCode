@@ -143,9 +143,14 @@ test.describe("automated checks (axe-core, WCAG 2.2 A and AA)", () => {
       await page.getByRole("button", { name: "Profile", exact: true }).click();
       await expect(page.locator(".saved-card")).toHaveCount(1);
       expect(await violations(page), "Profile").toEqual([]);
+      // R5: Home, with Continue coding (there is code and saved work), and
+      // the policy pages through its links.
+      await page.locator(".brand").click();
+      await expect(page.locator("#homeContinue")).toBeVisible();
+      expect(await violations(page), "Home").toEqual([]);
       for (const [link, route] of [["About ISeeCode", "about"], ["Privacy", "privacy"], ["Terms of use", "terms"]]) {
-        await page.locator(".topbar").getByRole("button", { name: "Settings", exact: true }).click();
-        await page.locator('[data-view="settings"] .page-links').getByRole("link", { name: link }).click();
+        await page.locator(".brand").click();
+        await page.locator('[data-view="home"] .home-links').getByRole("link", { name: link }).click();
         await expect(page.locator(`[data-view="${route}"] h1`)).toBeFocused();
         expect(await violations(page), link).toEqual([]);
       }
@@ -192,7 +197,7 @@ test.describe("keyboard and focus", () => {
       if (stop.text === "Skip to the code editor") break;
     }
     const names = stops.map((s) => s.id || s.text);
-    const order = ["ISeeCode, go to the workspace", "Workspace", "Lessons", "Help", "languagesBtn", "Settings", "Profile", "fileBtn", "saveBtn", "examplesBtn", "explainBtn", "newDocBtn", "codeInput", "liveTab"];
+    const order = ["ISeeCode home", "Workspace", "Lessons", "Help", "languagesBtn", "Settings", "Profile", "fileBtn", "saveBtn", "examplesBtn", "explainBtn", "newDocBtn", "codeInput", "liveTab"];
     for (const expected of order) expect(names, expected).toContain(expected);
     for (let i = 1; i < order.length; i += 1) expect(names.indexOf(order[i]), `${order[i]} after ${order[i - 1]}`).toBeGreaterThan(names.indexOf(order[i - 1]));
     // C++: no Run button to reach.

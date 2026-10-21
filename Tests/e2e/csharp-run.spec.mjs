@@ -345,7 +345,7 @@ test.describe("Run C#", () => {
       const url = new URL(r.url());
       if (url.protocol.startsWith("http") && !url.pathname.startsWith("/ISeeCode-VI/") && url.pathname !== "/favicon.ico") outside.push(url.pathname);
     });
-    await page.goto("/ISeeCode-VI/");
+    await page.goto("/ISeeCode-VI/#/workspace");
     await selectLanguage(page, "C#");
     const result = await run(page, getLesson("csharp", "functions").tryCode);
     expect(result.state).toBe("succeeded");

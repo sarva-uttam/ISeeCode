@@ -23,4 +23,9 @@
   if (motion === "system") motion = matches("(prefers-reduced-motion: reduce)") ? "reduce" : "allow";
   root.setAttribute("data-theme", theme);
   root.setAttribute("data-motion", motion);
+  // R5: the root URL opens Home. Marked now so the first frame shows Home
+  // rather than the editor; ui/js/views/navigation.js removes the mark once
+  // it shows a view.
+  var where = window.location;
+  if (where && (where.hash === "" || where.hash === "#")) root.setAttribute("data-start-view", "home");
 })();

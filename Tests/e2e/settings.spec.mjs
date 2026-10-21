@@ -429,7 +429,7 @@ test.describe("settings: storage", () => {
       localStorage.setItem("iseecode.draft.v2", JSON.stringify({ source: "int a = 1;", languageId: "cpp", caret: { start: 0, end: 0 } }));
       sessionStorage.setItem("__seeded", "1");
     });
-    await page.goto("/");
+    await page.goto("/#/workspace");
     await expect(page.locator("#codeInput")).toHaveValue("int a = 1;");
     await expect(page.locator("#liveMeaning")).toContainText("Creates a whole-number variable");
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");

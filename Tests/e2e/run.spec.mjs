@@ -349,7 +349,7 @@ test.describe("Run JavaScript: loading", () => {
       const url = new URL(request.url());
       if (url.pathname.includes("/ui/vendor/quickjs/")) vendor.push(url.pathname);
     });
-    await page.goto("/ISeeCode-VI/");
+    await page.goto("/ISeeCode-VI/#/workspace");
     expect(new URL(page.url()).pathname).toBe("/ISeeCode-VI/");
     await page.evaluate(() => localStorage.clear());
     await page.reload();

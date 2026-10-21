@@ -437,7 +437,7 @@ test.describe("Run Python: loading", () => {
 
   test("runs under a /ISeeCode-VI/ subpath, loading the runtime from that path", async ({ page }) => {
     const vendor = pyodideRequests(page);
-    await page.goto("/ISeeCode-VI/");
+    await page.goto("/ISeeCode-VI/#/workspace");
     expect(new URL(page.url()).pathname).toBe("/ISeeCode-VI/");
     await page.evaluate(() => localStorage.clear());
     await page.reload();

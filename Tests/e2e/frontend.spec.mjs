@@ -77,21 +77,29 @@ test.describe("header", () => {
     await expect(page.locator(".brand-logo--dark")).toBeHidden();
     await expect(page.locator(".brand")).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
     // The link has one name; the images themselves are decorative.
-    await expect(page.getByRole("link", { name: "ISeeCode, go to the workspace" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "ISeeCode home" })).toBeVisible();
     await expect(page.locator(".brand img[alt='']")).toHaveCount(2);
   });
 
-  test("the logo and Workspace return to the workspace without reloading; the draft and caret are kept", async ({ page }) => {
+  // R5: the logo goes Home (the root URL); Workspace and Home's Open
+  // workspace go to #/workspace.
+  test("Workspace, and the logo then Open workspace, return to the workspace without reloading; the draft and caret are kept", async ({ page }) => {
     await freshPage(page);
     await typeCode(page, "int age = 45;\nint total = age * 2;");
     await setCaret(page, 5);
-    for (const back of [() => page.getByRole("link", { name: "ISeeCode, go to the workspace" }).click(), () => page.getByRole("button", { name: "Workspace", exact: true }).click()]) {
+    const viaHome = async () => {
+      await page.getByRole("link", { name: "ISeeCode home" }).click();
+      await expect(page.locator('[data-view="home"]')).toBeVisible();
+      await expect(page).toHaveURL(/\/$/);
+      await page.locator('[data-view="home"]').getByRole("link", { name: "Open workspace" }).click();
+    };
+    for (const back of [viaHome, () => page.getByRole("button", { name: "Workspace", exact: true }).click()]) {
       await page.getByRole("button", { name: "Help", exact: true }).click();
       await expect(page.locator('[data-view="help"]')).toBeVisible();
       await page.evaluate(() => (window.__notReloaded = true));
       await back();
       await expect(page.locator(".workspace")).toBeVisible();
-      await expect(page).toHaveURL(/\/$/);
+      await expect(page).toHaveURL(/#\/workspace$/);
       expect(await page.evaluate(() => window.__notReloaded)).toBe(true);
       await expect(page.locator("#codeInput")).toHaveValue("int age = 45;\nint total = age * 2;");
       expect(await page.locator("#codeInput").evaluate((el) => el.selectionStart)).toBe(5);

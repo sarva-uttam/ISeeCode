@@ -1,0 +1,395 @@
+/* Home (R5): an introduction at the root URL. A hero with the main action
+   beside a real explained line, then short sections on cards. Two columns
+   where there is room; one below 960px. */
+.home-page {
+  max-width: 1200px;
+  padding: clamp(0.5rem, 2vw, 1.5rem) 0 1rem;
+}
+
+/* boot.js marks a page opened at the root URL, so the first frame shows
+   Home, not the editor; navigation.js removes the mark. */
+:root[data-start-view="home"] .workspace {
+  display: none;
+}
+
+:root[data-start-view="home"] [data-view="home"] {
+  display: block;
+}
+
+.home-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+  align-items: center;
+  margin-bottom: 2.5rem;
+}
+
+@media (min-width: 960px) {
+  .home-hero {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 3rem;
+  }
+}
+
+.home-eyebrow {
+  margin: 0 0 0.6rem;
+  font-size: 0.8rem;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--primary-text);
+}
+
+.home-hero h1 {
+  margin: 0;
+  font-size: clamp(1.9rem, 3.4vw, 2.75rem);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.home-hero h1:focus {
+  outline: none;
+}
+
+.home-hero h1:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+}
+
+.home-lead {
+  margin: 1rem 0 0;
+  max-width: 36rem;
+  font-size: 1.08rem;
+  line-height: 1.65;
+  color: var(--text-soft);
+}
+
+.home-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+a.home-cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.9rem;
+  padding: 0.55rem 1.3rem;
+  font-size: 1rem;
+  text-decoration: none;
+}
+
+a.primary-btn.home-cta {
+  color: var(--primary-ink);
+}
+
+a.secondary-btn.home-cta {
+  color: var(--text);
+}
+
+/* Continue coding: only when there is work to go back to. */
+.home-continue {
+  margin-top: 1.75rem;
+  padding: 1rem 1.1rem;
+  max-width: 36rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--primary);
+  border-radius: var(--radius);
+}
+
+.home-continue h2 {
+  margin: 0 0 0.35rem;
+  font-size: 1.05rem;
+}
+
+.home-continue-lead,
+.home-continue-saved {
+  margin: 0.25rem 0;
+  color: var(--text-soft);
+  font-size: 0.93rem;
+}
+
+.home-continue-list {
+  margin: 0.5rem 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.home-continue-list a {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.6rem;
+  padding: 0.4rem 0.55rem;
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.home-continue-list a:hover {
+  background: var(--surface-2);
+}
+
+.home-continue-name {
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+
+.home-continue-lang {
+  font-size: 0.85rem;
+  color: var(--lang-text);
+}
+
+.home-continue-running {
+  font-size: 0.85rem;
+  color: var(--primary-text);
+}
+
+/* The example: a real line and the analyzer's explanation of it. */
+.home-demo {
+  margin: 0;
+  padding: 1.1rem 1.2rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) + 4px);
+  box-shadow: var(--shadow);
+}
+
+.home-demo-caption {
+  margin-bottom: 0.75rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.home-demo-code {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 0.9rem;
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--lang);
+  border-radius: var(--radius-sm);
+}
+
+.home-demo-code pre {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 1.15rem;
+}
+
+.home-demo-lang {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--lang-text);
+}
+
+.home-demo-meaning {
+  margin: 0.9rem 0 0.6rem;
+  line-height: 1.6;
+}
+
+.home-demo-parts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.3rem;
+}
+
+.home-demo-parts li {
+  display: grid;
+  grid-template-columns: minmax(3.5rem, max-content) 1.5rem minmax(0, 1fr);
+  align-items: baseline;
+  padding: 0.35rem 0.6rem;
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+}
+
+.home-demo-arrow {
+  color: var(--muted);
+  text-align: center;
+}
+
+.home-demo-term {
+  color: var(--text-soft);
+}
+
+.home-demo-note {
+  margin: 0.8rem 0 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+/* The reveal: the meaning, then each part, in under a second. Only when
+   motion is allowed, and only on the first visit; the text is in the page
+   (and read by screen readers) from the start. */
+:root[data-motion="allow"] .home-demo.is-intro .home-reveal {
+  animation: home-reveal 320ms ease-out both;
+  animation-delay: calc(150ms + var(--i, 0) * 90ms);
+}
+
+@keyframes home-reveal {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Sections */
+.home-section {
+  margin-top: 2.25rem;
+}
+
+.home-section h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.3rem;
+}
+
+.home-section-lead {
+  max-width: 48rem;
+  margin: 0 0 1rem;
+  color: var(--text-soft);
+  line-height: 1.6;
+}
+
+.home-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.15rem;
+  line-height: 1.6;
+}
+
+.home-card h2,
+.home-card h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1.08rem;
+}
+
+.home-card p {
+  margin: 0.4rem 0 0;
+  color: var(--text-soft);
+}
+
+.home-steps,
+.home-languages,
+.home-modes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+}
+
+.home-languages {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+}
+
+.home-step-number {
+  display: inline-grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  margin-bottom: 0.5rem;
+  border-radius: 50%;
+  background: var(--primary-soft);
+  color: var(--primary-text);
+  font-weight: 700;
+}
+
+.home-language {
+  border-top: 3px solid var(--lang);
+}
+
+.home-language h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.home-language dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 0.9rem;
+  margin: 0.5rem 0 0;
+  font-size: 0.92rem;
+}
+
+.home-language dt {
+  color: var(--muted);
+}
+
+.home-language dd {
+  margin: 0;
+  color: var(--text-soft);
+}
+
+.home-language dd.home-language-no {
+  color: var(--muted);
+  font-style: italic;
+}
+
+.home-pair {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+}
+
+.home-pair .home-card h2 {
+  font-size: 1.15rem;
+}
+
+.home-local h2 {
+  font-size: 1.15rem;
+}
+
+.home-local p {
+  max-width: 60rem;
+}
+
+.home-mode-status {
+  display: inline-block;
+  padding: 0.1rem 0.55rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.home-card p.home-mode-status {
+  margin: 0 0 0.25rem;
+  color: var(--muted);
+}
+
+.home-card p.home-mode-status--now {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary-text);
+}
+
+.home-links {
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border);
+}
+
+.home-links h2 {
+  font-size: 1rem;
+}
+
+.home-links ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+}

@@ -27,7 +27,7 @@ async function seededPage(page, storage) {
     for (const [k, v] of Object.entries(entries)) localStorage.setItem(k, v);
     sessionStorage.setItem("__seeded", "1");
   }, storage);
-  await page.goto("/");
+  await page.goto("/#/workspace");
   await expect(page.locator(".doc-tab")).not.toHaveCount(0);
 }
 

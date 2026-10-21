@@ -210,7 +210,9 @@ topic answers; Back to workspace. Content must match the product, including
 **Not in R3:** per-topic URLs; search does not cover Lessons, About,
 Privacy or Terms.
 
-## R4 — Workspace document tabs (implemented, awaiting review)
+## R4 — Workspace document tabs (reviewed; R5 authorised)
+
+The owner reviewed R4 and authorised R5 ("R5 authorised to proceed").
 
 **What R4 asked for** (unchanged from the plan):
 
@@ -270,7 +272,9 @@ documented in LOCAL-DATA.md and Privacy.
 after a reload; sharing documents between browser tabs (the last save wins,
 as the draft did).
 
-## R5 — Homepage and entry (not started)
+## R5 — Homepage and entry (implemented, awaiting review)
+
+**What R5 asked for** (unchanged from the plan):
 
 A public homepage: what ISeeCode does and for whom, the write / understand /
 run loop, current languages and capabilities, lessons and saved work, local
@@ -282,6 +286,62 @@ Mode (planned), Pro Mode (proposed, not specified); no fake launch buttons,
 prices, dates or claims. An optional short code-to-meaning transition with
 no artificial delay, no fake compiling, no runtime download, reduced-motion
 support and working keyboard and direct links.
+
+**Owner's routing decision** (21 October 2026, asked before building):
+Home is the root URL (`/`) and the workspace is `#/workspace`. Everyone
+visiting the root sees Home, returning users included; nothing bypasses it
+based on stored work. Root bookmarks therefore open Home instead of the
+editor: an approved change. The logo goes Home; Workspace goes to
+`#/workspace`. Explicit routes (Lessons, Help, Profile, Settings, About,
+Privacy, Terms) are unchanged, and `#/`, which opened the editor before, is
+kept as another name for `#/workspace`. Home is the main place for the
+introduction, About, Privacy, Terms and Help; the policy pages keep their
+own URLs. The workspace's secondary navigation is simplified: Settings no
+longer repeats the policy links (they are on Home and in Help). No contact
+details or contact form until the owner confirms them.
+
+**What was built.**
+- *Routing* (`ui/js/views/navigation.js`): Home at the root URL, every other
+  view at `#/name`; unknown `#/…` routes go Home (before R5 they opened the
+  editor); a plain anchor such as `#codeInput` is not a route. The same works
+  under `/ISeeCode-VI/` (hash URLs need no server set-up). `ui/js/boot.js`
+  marks a root-URL load so the first frame shows Home rather than the editor.
+  Titles: "ISeeCode" for Home, "Workspace · ISeeCode" for the workspace.
+  The skip link reads "Skip to the code editor" in the workspace and "Skip
+  to main content" elsewhere, and moves focus without changing the URL.
+- *Home* (`index.html`, `ui/js/views/homeView.js`, `ui/css/home.css`): a
+  heading and short introduction with **Open workspace** (primary) and
+  Browse lessons; the write / understand / run loop; the four languages
+  with Explain, Run (C++: not available yet) and lesson counts, generated
+  from the language registry and lessons; lessons and saved work; processing
+  on this device (with the honest caveat that the host serves the files and
+  runtimes); the modes (Normal available now, Kid Mode planned, Pro Mode
+  proposed, with no buttons, dates or prices); links to Help, About, Privacy
+  and Terms.
+- *The example* beside the introduction is one Python line (`age = 45`)
+  explained at load by the same analyzer and catalogue as the workspace;
+  a test checks it matches what the workspace shows for that line. It was
+  chosen to avoid the C++ "Introduces initializer" wording, which is still an
+  open owner decision.
+- *Continue coding* appears only when there is work to go back to: open
+  documents with code (each a link that opens that document, like choosing
+  its tab) and the number of saved-work items (linking to Profile). Empty
+  documents don't count. Opening the workspace inserts or clears nothing.
+- *State:* Home is a view like Help, so going Home and back keeps documents,
+  tabs, caret, scroll and program input (memory-only, as before). A running
+  program keeps running while Home is shown, Home says "Program running" on
+  its document, and the result is there on return. Choosing another document
+  from Continue coding stops a running program, exactly as switching tabs does.
+- *Transition:* the example's meaning and parts fade in once, on the first
+  visit, within 0.9 s, only when motion is allowed. The text is in the page
+  from the start; nothing waits for it, it loads nothing, and the main
+  action is usable at once.
+
+**Missing owner details (not invented):** contact details, the operator's
+name and the hosting details, as already listed for Privacy and Terms.
+
+**Not in R5:** per-lesson URLs; a Home item in the main navigation (the
+logo is the way Home, as the brief describes); Kid or Pro Mode themselves.
 
 ## R6 — Inline lesson practice (not started)
 

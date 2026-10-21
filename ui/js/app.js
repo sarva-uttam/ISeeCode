@@ -24,6 +24,7 @@ import { getExamples, starterExample } from "./content/examples.js";
 import { createEditorView } from "./views/editorView.js";
 import { createLearningPanel } from "./views/learningPanel.js";
 import { createNavigation } from "./views/navigation.js";
+import { createHomeView } from "./views/homeView.js";
 import { createLessonsView } from "./views/lessonsView.js";
 import { createProfileView, failure as storageFailure } from "./views/profileView.js";
 import { createMenuButton } from "./views/menu.js";
@@ -147,6 +148,7 @@ function initApp() {
         requestAnimationFrame(() => editor.restoreView(savedEditorView, { focus: false }));
         return;
       }
+      if (view === "home") home.show();
       if (view === "lessons") lessons.open(null, { focus: true });
       if (view === "help") help.show();
       if (view === "profile") profile.render();
@@ -155,6 +157,31 @@ function initApp() {
   });
 
   const help = createHelpView({ root: document.querySelector('[data-view="help"]') });
+
+  // Home (R5) lists the open documents with code and links into them;
+  // opening one is the same as choosing its tab (a running program in
+  // another document is stopped, as for any switch).
+  const home = createHomeView({
+    root: document.querySelector('[data-view="home"]'),
+    getDocuments: () => {
+      syncActive();
+      return docs.list;
+    },
+    getActiveId: () => docs.activeId,
+    isRunning: () => Boolean(shownRun && !shownRun.finished),
+    savedCount: () => storage.listSaved().length,
+    languageLabel: (id) => getLanguage(id).label,
+    onOpenDocument: (id) => {
+      switchDocument(id);
+      nav.show("workspace");
+      editor.textarea.focus({ preventScroll: true });
+    },
+    onOpenProfile: () => nav.show("profile"),
+    onHelpTopic: (topic) => {
+      nav.show("help");
+      help.showTopic(topic, { focus: true });
+    },
+  });
 
   const lessons = createLessonsView({
     root: document.querySelector('[data-view="lessons"]'),

@@ -19,15 +19,16 @@ const PAGES = [
 ];
 
 // R1: the "More" disclosure is gone from the header. About, Privacy and
-// Terms are linked in the Help sidebar (R3) and at the end of Settings.
-const policyLinks = (page) => page.locator('[data-view="settings"] .page-links');
+// Terms are linked in the Help sidebar (R3) and on Home (R5), which the logo
+// opens; Settings no longer repeats them.
+const policyLinks = (page) => page.locator('[data-view="home"] .home-links');
 async function openPolicy(page, name) {
-  if (await page.locator('[data-view="settings"]').isHidden()) await page.locator(".topbar").getByRole("button", { name: "Settings", exact: true }).click();
+  if (await page.locator('[data-view="home"]').isHidden()) await page.locator(".brand").click();
   await policyLinks(page).getByRole("link", { name, exact: true }).click();
 }
 
 test.describe("about and policy pages", () => {
-  test("Settings links open each page with its URL, title and focused heading", async ({ page }) => {
+  test("Home links open each page with its URL, title and focused heading", async ({ page }) => {
     const errors = trackErrors(page);
     await freshPage(page);
     for (const [link, route, heading, title] of PAGES) {
@@ -44,8 +45,9 @@ test.describe("about and policy pages", () => {
     // The primary navigation is Workspace, Lessons and Help (R1).
     const labels = await page.locator('nav[aria-label="Main"] .nav-btn').allTextContents();
     expect(labels.map((l) => l.trim())).toEqual(["Workspace", "Lessons", "Help"]);
-    // No footer repeats the links.
+    // No footer repeats the links, and Settings no longer does (R5).
     await expect(page.locator("footer")).toHaveCount(0);
+    await expect(page.locator('[data-view="settings"] a[data-route-link]')).toHaveCount(0);
     expect(errors).toEqual([]);
   });
 
@@ -70,14 +72,14 @@ test.describe("about and policy pages", () => {
     await expect(page.locator('[data-view="privacy"]')).toBeVisible();
     await expect(page).toHaveTitle("Privacy · ISeeCode");
 
-    // R1: the links are in Settings, which is a page of its own in history.
+    // R5: the links are on Home, which is a page of its own in history.
     await openPolicy(page, "Terms of use");
     await page.getByRole("button", { name: "Help", exact: true }).click();
     await expect(page).toHaveURL(/#\/help$/);
     await page.goBack();
     await expect(page.locator('[data-view="terms"]')).toBeVisible();
     await page.goBack();
-    await expect(page.locator('[data-view="settings"]')).toBeVisible();
+    await expect(page.locator('[data-view="home"]')).toBeVisible();
     await page.goBack();
     await expect(page.locator('[data-view="privacy"]')).toBeVisible();
     await page.goForward();
@@ -86,15 +88,17 @@ test.describe("about and policy pages", () => {
 
     await page.locator('[data-view="terms"]').getByRole("button", { name: "Back to editor" }).click();
     await expect(page.locator(".workspace")).toBeVisible();
-    await expect(page).toHaveURL(/\/$/);
-    await expect(page).toHaveTitle("ISeeCode");
+    await expect(page).toHaveURL(/#\/workspace$/);
+    await expect(page).toHaveTitle("Workspace · ISeeCode");
     await page.goBack();
     await expect(page.locator('[data-view="terms"]')).toBeVisible();
 
-    // Unknown routes fall back to the editor without errors.
+    // Unknown routes fall back to Home, at the root URL, without errors (R5;
+    // before R5 they opened the editor).
     await page.goto("/#/nowhere");
-    await expect(page.locator(".workspace")).toBeVisible();
+    await expect(page.locator('[data-view="home"]')).toBeVisible();
     await expect(page).toHaveURL(/\/$/);
+    await expect(page).toHaveTitle("ISeeCode");
     // Ordinary in-page anchors (the skip link) are not routes.
     await page.goto("/#/help");
     await page.evaluate(() => { location.hash = "codeInput"; });
@@ -111,7 +115,7 @@ test.describe("about and policy pages", () => {
 
     await openPolicy(page, "Privacy");
     await openPolicy(page, "About ISeeCode");
-    // Back through About, Settings, Privacy and Settings to the editor.
+    // Back through About, Home, Privacy and Home to the editor.
     for (let i = 0; i < 4; i += 1) await page.goBack();
     await expect(page.locator(".workspace")).toBeVisible();
     await expect(page.locator("#codeInput")).toHaveValue("price = 7\ntotal = price * 2");
@@ -145,7 +149,7 @@ test.describe("about and policy pages", () => {
       el.dispatchEvent(new Event("scroll"));
     });
     expect(await page.locator("#codeInput").evaluate((el) => [el.selectionStart, el.scrollTop])).toEqual([caret, 300]);
-    // About is reached through Settings (R1), so Back passes Settings first.
+    // About is reached through Home (R5), so Back passes Home first.
     await openPolicy(page, "About ISeeCode");
     await expect(page.locator('[data-view="about"] h1')).toBeFocused();
     await page.goBack();
@@ -164,9 +168,9 @@ test.describe("about and policy pages", () => {
     expect((await view()).scrollTop).toBe(300);
   });
 
-  test("keyboard: the policy links in Settings are reachable and open their page", async ({ page }) => {
+  test("keyboard: the policy links on Home are reachable and open their page", async ({ page }) => {
     await freshPage(page);
-    await page.locator(".topbar").getByRole("button", { name: "Settings", exact: true }).click();
+    await page.locator(".brand").click();
     await policyLinks(page).getByRole("link", { name: "About ISeeCode" }).focus();
     await page.keyboard.press("Tab");
     await expect(policyLinks(page).getByRole("link", { name: "Privacy" })).toBeFocused();
@@ -214,6 +218,7 @@ test.describe("privacy claims match the app", () => {
     await freshPage(page);
     for (const view of ["Lessons", "Help", "Profile"]) await page.getByRole("button", { name: view, exact: true }).click();
     await page.locator('.icon-btn[data-nav-view="settings"]').click();
+    await page.locator(".brand").click();
     for (const [link] of PAGES) await openPolicy(page, link);
     expect([...origins]).toEqual([new URL(baseURL).origin]);
   });

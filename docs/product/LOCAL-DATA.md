@@ -2,7 +2,7 @@
 
 Implementation reference for `ui/js/core/storage.js`, `ui/js/core/documents.js`,
 `ui/js/core/download.js` and the document handling in `ui/js/app.js`.
-Updated 21 October 2026 (R4, workspace documents).
+Updated 21 October 2026 (R5: Home reads, stores nothing new).
 
 ## Storage entries (this browser's localStorage only)
 
@@ -128,3 +128,11 @@ shows the old History with the same ids, so actions on it still work.
   (they predate saved work), but an old version running in another tab at
   the same moment could break it.
 - Clearing site data removes everything, including set-aside copies.
+
+## Home (R5)
+
+Home stores nothing. To show **Continue coding** it reads, in the page, the
+open documents already loaded from `iseecode.documents.v1` and the number of
+saved-work items; it shows the names and languages of documents that have
+code. Opening the workspace from Home changes nothing in the documents: it
+inserts no example and clears nothing.

@@ -329,3 +329,30 @@ themes; all pass.
   by one header row. This is the R1 header's behaviour on any language
   change; desktop widths are unaffected.
 
+## 12. Changes in R5 (not a new audit)
+
+The homepage at the root URL (see [FRONTEND-PLAN.md](FRONTEND-PLAN.md)). The
+automated scans now include Home with Continue coding showing, in both
+themes; all pass.
+
+- **Structure.** One `h1`, then `h2` sections; the steps, languages and
+  modes are lists; the example is a `figure` with a caption, its parts a
+  named list ("age: Name", with the arrow hidden from assistive technology
+  and a hidden colon in its place). Help and the policy links are a named
+  navigation region.
+- **Focus.** Opening the site doesn't move focus, so Tab starts at the skip
+  link and the header. Reaching Home from inside the app focuses its heading,
+  like the other pages. The skip link reads "Skip to main content" outside
+  the workspace and moves focus to the page's heading without changing the
+  URL. The logo is named "ISeeCode home" and is marked current on Home.
+- **Links, not buttons, for places:** Open workspace, Browse lessons, the
+  Continue coding documents and the policy links are real links to their
+  URLs, so they can be opened in a new tab; a plain click is handled in the
+  page without a reload.
+- **Motion.** The example's reveal (opacity and a 4px rise, under 0.9 s,
+  first visit only) runs only when Reduce motion resolves to "allow"; the
+  text is present and readable from the start.
+- **Colour.** Language cards and Continue coding use the existing language
+  and text tokens; status labels ("Available now", "Planned", "Proposed")
+  are words, not colour alone.
+- **Not checked:** real zoom, devices and a screen reader, as before.

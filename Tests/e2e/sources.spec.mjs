@@ -126,7 +126,7 @@ test.describe("source pipeline", () => {
       const fail = () => { throw new DOMException("blocked", "SecurityError"); };
       Object.defineProperty(window, "localStorage", { get: fail });
     });
-    await page.goto("/");
+    await page.goto("/#/workspace");
     await typeCode(page, "int age = 45;");
     await expect(liveMeaning(page)).toHaveText("Creates a whole-number variable called age, starting at 45.");
     await saveCode(page, "x");

@@ -15,10 +15,10 @@
   <a class="skip-link" href="#codeInput">Skip to the code editor</a>
 
   <!-- Header (R1): logo, Workspace · Lessons · Help, then the language,
-       Settings and Profile at the right. About, Privacy and Terms are linked
-       from Help (and from Settings). -->
+       Settings and Profile at the right. The logo goes Home (R5); About,
+       Privacy and Terms are linked from Home and Help. -->
   <header class="topbar">
-    <a class="brand" href="./" data-nav-view="workspace" aria-label="ISeeCode, go to the workspace">
+    <a class="brand" href="./" data-nav-view="home" aria-label="ISeeCode home">
       <img class="brand-logo brand-logo--dark" src="assets/iseecode-logo-dark.png" alt="" width="640" height="109" />
       <img class="brand-logo brand-logo--light" src="assets/iseecode-logo-light.png" alt="" width="640" height="109" />
     </a>
@@ -48,6 +48,105 @@
   </header>
 
   <main id="main">
+    <!-- Home (R5): the site's root URL. What ISeeCode does and for whom, the
+         write / understand / run loop, languages, lessons and saved work,
+         local processing, modes (only Normal exists) and the policy pages.
+         The example and the language list are generated from the app's own
+         rules (ui/js/views/homeView.js); nothing on this page is a mock-up. -->
+    <div class="page home-page" data-view="home" hidden>
+      <section class="home-hero" aria-labelledby="homeTitle">
+        <div class="home-hero-text">
+          <p class="home-eyebrow">For people learning to code from zero</p>
+          <h1 id="homeTitle" tabindex="-1">See what your code means as you write it</h1>
+          <p class="home-lead">ISeeCode names each part of your code and explains how the parts fit together while you type. For JavaScript, Python and C#, it also runs your program so you can see what it prints. Everything happens in your browser, with no account.</p>
+          <div class="home-actions">
+            <a class="primary-btn home-cta" href="#/workspace" data-nav-view="workspace">Open workspace</a>
+            <a class="secondary-btn home-cta" href="#/lessons" data-nav-view="lessons">Browse lessons</a>
+          </div>
+          <section class="home-continue" id="homeContinue" aria-labelledby="homeContinueTitle" hidden></section>
+        </div>
+        <figure class="home-demo" id="homeDemo" aria-labelledby="homeDemoCaption"></figure>
+      </section>
+
+      <section class="home-section" aria-labelledby="homeLoopTitle">
+        <h2 id="homeLoopTitle">Write, understand, run</h2>
+        <ol class="home-steps">
+          <li class="home-card">
+            <span class="home-step-number" aria-hidden="true">1</span>
+            <h3>Write</h3>
+            <p>Type code in the workspace, start from an example or open a file from your device. Each piece of code has its own tab.</p>
+          </li>
+          <li class="home-card">
+            <span class="home-step-number" aria-hidden="true">2</span>
+            <h3>Understand</h3>
+            <p><strong>Live meaning</strong> explains the line your cursor is on as you type. <strong>Explain</strong> walks through all of your code: what each part is called, how the parts fit together, the theory behind them and common mistakes.</p>
+          </li>
+          <li class="home-card">
+            <span class="home-step-number" aria-hidden="true">3</span>
+            <h3>Run</h3>
+            <p><strong>Run</strong> runs a JavaScript, Python or C# program and shows what it prints, with input if the program asks for it. Explaining only reads your code; Run is what executes it. Running C++ isn't available yet.</p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="home-section" aria-labelledby="homeLanguagesTitle">
+        <h2 id="homeLanguagesTitle">Languages today</h2>
+        <p class="home-section-lead">Each language is explained only with its own rules. Explanations cover common beginner code: variables, values, input and output, conditions, loops, functions and comments. Code outside that is labelled <em>Not covered yet</em>.</p>
+        <ul class="home-languages" id="homeLanguages"></ul>
+        <p><button type="button" class="link-btn" data-home-help="languages">See exactly what each language covers</button></p>
+      </section>
+
+      <section class="home-section home-pair" aria-label="Lessons and your work">
+        <div class="home-card">
+          <h2>Lessons</h2>
+          <p>Short lessons teach the names of the parts of code with labelled examples, in each language. Any example can be opened in the workspace to explain or change.</p>
+          <p><a href="#/lessons" data-nav-view="lessons">Browse lessons</a></p>
+        </div>
+        <div class="home-card">
+          <h2>Your work</h2>
+          <p>Open documents are kept as you type. <strong>Save</strong> keeps a named copy that <strong>Profile</strong> lists, and <strong>File → Download code</strong> saves a file to your device. There is no account, and nothing is backed up or synced, so clearing this browser's site data removes your work.</p>
+          <p><a href="#/profile" data-nav-view="profile">Your saved work</a></p>
+        </div>
+      </section>
+
+      <section class="home-section home-card home-local" aria-labelledby="homeLocalTitle">
+        <h2 id="homeLocalTitle">Processed on this device</h2>
+        <p>Explanations are produced in your browser. Run executes your program in an isolated part of the page with no network access, with time, memory and output limits. ISeeCode doesn't send your code, program input or files anywhere. Your browser still downloads the site's files from its host, including a language's runtime the first time you run a program in it.</p>
+        <p><a href="#/privacy" data-route-link="privacy">How ISeeCode handles your data</a></p>
+      </section>
+
+      <section class="home-section" aria-labelledby="homeModesTitle">
+        <h2 id="homeModesTitle">Modes</h2>
+        <ul class="home-modes">
+          <li class="home-card home-mode">
+            <h3>Normal</h3>
+            <p class="home-mode-status home-mode-status--now">Available now</p>
+            <p>The beginner companion described on this page.</p>
+          </li>
+          <li class="home-card home-mode">
+            <h3>Kid Mode</h3>
+            <p class="home-mode-status">Planned</p>
+            <p>A guided, parent-supported way for young children to learn. It is being planned. It isn't available and has no release date.</p>
+          </li>
+          <li class="home-card home-mode">
+            <h3>Pro Mode</h3>
+            <p class="home-mode-status">Proposed</p>
+            <p>An idea for more experienced learners. What it would include hasn't been decided.</p>
+          </li>
+        </ul>
+      </section>
+
+      <nav class="home-section home-links" aria-labelledby="homeLinksTitle">
+        <h2 id="homeLinksTitle">Help and information</h2>
+        <ul>
+          <li><a href="#/help" data-nav-view="help">Help</a></li>
+          <li><a href="#/about" data-route-link="about">About ISeeCode</a></li>
+          <li><a href="#/privacy" data-route-link="privacy">Privacy</a></li>
+          <li><a href="#/terms" data-route-link="terms">Terms of use</a></li>
+        </ul>
+      </nav>
+    </div>
+
     <!-- Workspace: editor and learning guidance side by side; output separate. -->
     <div class="workspace" id="workspace" data-view="workspace">
       <section class="panel editor-panel" aria-labelledby="editorTitle">
@@ -252,6 +351,7 @@
               <p>For JavaScript, Python and C#, <strong>Run</strong> then runs the program and shows its output in the <strong>Output</strong> drawer under the editor. <strong>Save</strong> keeps a named copy in this browser, listed in <strong>Profile</strong>. <strong>Lessons</strong> teach the names of the parts of code with labelled examples.</p>
               <p>The <strong>Understand your code</strong> panel has two tabs: <strong>Live meaning</strong> (the current line, with its parts named) and <strong>Walkthrough</strong> (the detailed explanation from Explain). Switching tabs never explains or runs anything by itself.</p>
               <p>Each tab above the code is a separate <strong>document</strong> with its own name, code and language. <strong>+</strong> (or <strong>File → New document</strong>) opens a new one; files you upload and saved work you open get their own document too.</p>
+              <p>The <strong>ISeeCode</strong> logo opens <strong>Home</strong>, which introduces ISeeCode and, when you have code here, lists your open documents under <strong>Continue coding</strong>. <strong>Workspace</strong> opens the editor directly. Going Home and back keeps your documents as they were, and a program that is running keeps running.</p>
             </section>
 
             <section class="help-card help-compare" aria-labelledby="hs-compare">
@@ -661,7 +761,6 @@
         <button type="button" class="danger-btn" id="resetSettingsBtn">Reset settings</button>
       </section>
       <p class="profile-status" id="settingsStatus" role="status"></p>
-      <p class="page-links muted small"><a href="#/about" data-route-link="about">About ISeeCode</a> · <a href="#/privacy" data-route-link="privacy">Privacy</a> · <a href="#/terms" data-route-link="terms">Terms of use</a></p>
     </div>
 
     <!-- About -->

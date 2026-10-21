@@ -78,8 +78,9 @@ replaced the remaining B and C checkpoints with R1–R7
 ([FRONTEND-PLAN.md](FRONTEND-PLAN.md), the canonical roadmap). R1 (visual
 foundation and global shell) was accepted by the owner; after R2 (lesson
 shell and teaching figures) the owner authorised R3; after R3 (Help centre) the owner authorised R4;
-R4 (workspace document tabs) is implemented and **awaiting owner review**;
-R5–R7 have not started.
+after R4 (workspace document tabs) the owner authorised R5; R5 (homepage
+and entry; the root URL is now Home and the workspace `#/workspace`) is
+implemented and **awaiting owner review**; R6–R7 have not started.
 
 **F. Deployment verification (only after authorisation)**
 

@@ -50,13 +50,18 @@ of input."
 
 ### Lifetime and privacy
 
-The text lives only in the box's DOM value while the page is open:
+The text lives only in the page while it is open (the box's value, and, for
+documents not shown, R4's in-memory copy):
 
-- not in the draft, saved work, Download, the address, preferences, logs or
-  analytics (ISeeCode has none);
-- **cleared** when the language changes, when the code is replaced and the
-  replacement is accepted (an example, a lesson's Try it, saved work, an
-  uploaded file) and by a confirmed **Clear**; **kept** across ordinary runs
+- not in the stored documents, saved work, Download, the address,
+  preferences, logs or analytics (ISeeCode has none);
+- **per document** (R4): each open document keeps its own input while the
+  page is open; switching documents puts the other document's input in the
+  box;
+- **cleared** when the document's language changes, when its code is
+  replaced and the replacement is accepted (an example or a lesson's Try
+  it) and by a confirmed **Clear**; uploaded files and saved work open in
+  their own document, which starts with none; **kept** across ordinary runs
   in the same language and when a replacement or Clear is cancelled;
 - not restored after a reload (the box has `autocomplete="off"`, which also
   stops Firefox restoring form fields, and the app empties it at start).

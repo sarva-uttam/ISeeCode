@@ -1,9 +1,10 @@
 // LANG-05: every way code arrives goes through the same pipeline: the live
 // explanation, language, draft persistence and stale markers all update.
 import { test, expect } from "@playwright/test";
-import { freshPage, typeCode, selectLanguage, liveMeaning, allowClipboard, fileAction, saveCode } from "./helpers.mjs";
+import { freshPage, typeCode, selectLanguage, liveMeaning, allowClipboard, fileAction, saveCode, storedDocument } from "./helpers.mjs";
 
-const draftOf = (page) => page.evaluate(() => JSON.parse(localStorage.getItem("iseecode.draft.v2") || "null"));
+// R4: the draft is now the active stored document.
+const draftOf = storedDocument;
 
 test.describe("source pipeline", () => {
   test("typing saves a draft with its language", async ({ page }) => {

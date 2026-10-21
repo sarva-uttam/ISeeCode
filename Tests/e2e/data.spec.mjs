@@ -13,9 +13,11 @@ function trackErrors(page) {
   return errors;
 }
 
+// R4: the draft is the active document in "iseecode.documents.v1".
 const draftOf = (page) => page.evaluate(() => {
   try {
-    return JSON.parse(localStorage.getItem("iseecode.draft.v2") || "null");
+    const stored = JSON.parse(localStorage.getItem("iseecode.documents.v1") || "null");
+    return stored ? stored.documents.find((d) => d.id === stored.activeId) || null : null;
   } catch {
     return "unreadable";
   }
@@ -134,7 +136,7 @@ test.describe("drafts", () => {
     await page.addInitScript(() => {
       const original = Storage.prototype.setItem;
       Storage.prototype.setItem = function (key, value) {
-        if (this === window.localStorage && key === "iseecode.draft.v2") throw new DOMException("full", "QuotaExceededError");
+        if (this === window.localStorage && key === "iseecode.documents.v1") throw new DOMException("full", "QuotaExceededError");
         return original.call(this, key, value);
       };
     });
@@ -286,7 +288,7 @@ test.describe("download", () => {
     expect(readFileSync(await download.path(), "utf8")).toBe("int a = 1;");
     await page.clock.runFor(2000);
     await expect(page.locator("#editorStatus")).toContainText("not saved work or settings");
-    expect(await page.evaluate(() => JSON.parse(localStorage.getItem("iseecode.draft.v2") || "null")?.source)).toBe("int a = 1;");
+    expect((await draftOf(page))?.source).toBe("int a = 1;");
     // Typing again retires the note once that change is saved. Clicking
     // Download leaves focus on the button, so go back to the editor first
     // (Chromium's insertText reached the editor anyway; Firefox's doesn't).
@@ -359,7 +361,9 @@ test.describe("legacy History migration", () => {
 });
 
 test.describe("replacing unsaved work", () => {
-  test("examples, uploads and saved work ask before replacing code; cancelling changes nothing", async ({ page }) => {
+  // R4: uploads and saved work open in their own document, so only examples
+  // (and lessons) replace the active document's code, after asking.
+  test("examples ask before replacing code; uploads and saved work open their own document and replace nothing", async ({ page }) => {
     await freshPage(page);
     await typeCode(page, "int mine = 1;");
     await saveCurrent(page, "Other");
@@ -375,15 +379,22 @@ test.describe("replacing unsaved work", () => {
     });
     await page.locator("#examplesBtn").click();
     await page.locator("#examplesMenu button").first().click();
+    await expect(page.locator("#codeInput")).toHaveValue("int unsaved = 2;");
     await page.locator("#fileInput").setInputFiles({ name: "x.cpp", mimeType: "text/plain", buffer: Buffer.from("int other;") });
+    await expect(page.locator("#codeInput")).toHaveValue("int other;");
     await openProfile(page);
     await page.getByRole("button", { name: "Open Other" }).click();
-    await page.getByRole("button", { name: "Back to editor" }).first().click();
+    await expect(page.locator("#codeInput")).toHaveValue("int mine = 1;");
 
-    expect(dialogs).toHaveLength(3);
-    for (const message of dialogs) expect(message).toContain("Replace the code in the editor?");
+    expect(dialogs).toHaveLength(1);
+    expect(dialogs[0]).toContain("Replace the code in the editor?");
+    // Saving named the first document "Other"; the file and the saved work
+    // each opened after the active document.
+    await expect(page.locator(".doc-tab-name")).toHaveText(["Other", "x.cpp", "Other"]);
+    await page.locator(".doc-tab").first().click();
     await expect(page.locator("#codeInput")).toHaveValue("int unsaved = 2;");
-    expect((await draftOf(page)).source).toBe("int unsaved = 2;");
+    await expect.poll(() => draftOf(page).then((d) => d?.source)).toBe("int unsaved = 2;");
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem("iseecode.documents.v1")).documents.map((d) => d.source))).toEqual(["int unsaved = 2;", "int other;", "int mine = 1;"]);
   });
 
   test("ordinary typing never opens a dialog", async ({ page }) => {

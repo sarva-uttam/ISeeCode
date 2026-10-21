@@ -231,6 +231,14 @@ test.describe("privacy claims match the app", () => {
     page.once("dialog", (d) => d.accept());
     await page.locator("#fileInput").setInputFiles({ name: "secret.py", mimeType: "text/plain", buffer: Buffer.from("x = 1") });
     await expect(page.locator("#codeInput")).toHaveValue("x = 1");
+    // R4: the file opens in a document named after it; that name is the
+    // only place the file name is stored (Privacy says so).
+    await expect.poll(() => page.evaluate(() => localStorage.getItem("iseecode.documents.v1") || "")).toContain("secret.py");
+    const withoutNames = await page.evaluate(() => {
+      const stored = JSON.parse(localStorage.getItem("iseecode.documents.v1"));
+      return JSON.stringify({ ...localStorage, "iseecode.documents.v1": JSON.stringify(stored.documents.map(({ name, ...rest }) => rest)) });
+    });
+    expect(withoutNames).not.toContain("secret.py");
     await saveCode(page, "Mine");
     await page.getByRole("button", { name: "Profile", exact: true }).click();
     await page.evaluate(() => window.__iseecode.preferences.set({ theme: "light", wrap: true }));
@@ -242,7 +250,7 @@ test.describe("privacy claims match the app", () => {
       expect(decodeURIComponent(r.url)).not.toMatch(/age|x = 1|Mine/);
     }
     expect(requests.filter((r) => !r.url.endsWith("/assets/logo.svg")), JSON.stringify(requests)).toEqual([]);
-    // The file name is not stored anywhere.
+    // Saving gave the document the name "Mine", so the file name is gone.
     const stored = await page.evaluate(() => JSON.stringify({ ...localStorage }));
     expect(stored).not.toContain("secret.py");
   });
@@ -256,6 +264,6 @@ test.describe("privacy claims match the app", () => {
     await page.waitForTimeout(500);
     expect(await context.cookies()).toEqual([]);
     const keys = await page.evaluate(() => Object.keys(localStorage).sort());
-    expect(keys).toEqual(["iseecode.draft.v2", "iseecode.prefs.v1", "iseecode.saved.v2"]);
+    expect(keys).toEqual(["iseecode.documents.v1", "iseecode.prefs.v1", "iseecode.saved.v2"]);
   });
 });

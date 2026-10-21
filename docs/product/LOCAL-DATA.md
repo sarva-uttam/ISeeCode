@@ -1,44 +1,80 @@
-# Local data: drafts, saved work, download and migration
+# Local data: documents, saved work, download and migration
 
-Implementation reference for `ui/js/core/storage.js`, `ui/js/core/download.js`
-and the draft handling in `ui/js/app.js`. Updated 17 October 2026 (Stage 3).
+Implementation reference for `ui/js/core/storage.js`, `ui/js/core/documents.js`,
+`ui/js/core/download.js` and the document handling in `ui/js/app.js`.
+Updated 21 October 2026 (R4, workspace documents).
 
 ## Storage entries (this browser's localStorage only)
 
 | Key | Contents | Written when | Removed when |
 |---|---|---|---|
-| `iseecode.draft.v2` | `{ source, languageId, caret, savedAt }` | 400 ms after typing stops; immediately for other changes; when the page is hidden or closed with a save pending | The editor is cleared or emptied |
+| `iseecode.documents.v1` | `{ activeId, documents: [{ id, name, languageId, source, caret }], savedAt }` | 400 ms after typing stops; immediately for other changes (switching, opening, renaming, closing); when the page is hidden or closed with a save pending | The workspace is one empty "Untitled 1" again (an empty workspace stores nothing) |
 | `iseecode.saved.v2` | Array of `{ id, name, source, languageId, catalogueVersion, createdAt, updatedAt }` (migrated items also carry `legacy`, `migratedFrom`) | Save, rename, delete; first migration | Never as a whole; items by Delete |
 | `iseecode.prefs.v1` | Selected language and settings | Settings change, language change | Reset settings removes the settings (the language stays) |
-| `iseecode-current-draft` | Legacy plain-text draft | Older versions only | Once a newer draft is stored |
+| `iseecode.draft.v2` | The single draft from before R4: `{ source, languageId, caret, savedAt }` | Versions before R4 only | Once stored documents hold its code (see "Documents" below) |
+| `iseecode-current-draft` | Legacy plain-text draft | Older versions only | With `iseecode.draft.v2`, once documents hold it |
 | `iseecode-history` | Legacy History list | Older versions only | After verified migration (see below) |
-| `iseecode.draft.v2.unreadable`, `iseecode.saved.v2.unreadable` | An unchanged copy of a draft or saved-work list this version couldn't read | Only before such data would otherwise be overwritten | Only by clearing site data |
+| `iseecode.documents.v1.unreadable`, `iseecode.draft.v2.unreadable`, `iseecode.saved.v2.unreadable` | An unchanged copy of stored documents, a draft or a saved-work list this version couldn't (wholly) read | Only before such data would otherwise be overwritten | Only by clearing site data |
 
 No other keys are read, written or removed.
 
 **Program input** (Stage 8C, [RUN-INPUT.md](RUN-INPUT.md)) is not stored
-anywhere: it exists only as the Program input box's value while the page is
-open, is not part of the draft, saved work or Download, and is emptied when
-the language changes, the code is replaced or cleared, and at every start.
+anywhere: it exists only in the page while it is open (each document keeps
+its own, R4), is not part of the stored documents, saved work or Download,
+and is emptied when a document's language changes, its code is replaced or
+cleared, and at every start.
 
 ## Source changes
 
-Typing, paste, upload, examples, lesson "Try it", opening saved work, draft
-restore and Clear all go through the source store (`ui/js/core/store.js`).
-One subscriber updates the editor, overlay, gutter, live explanation,
-detailed-view freshness, language suggestion and draft. Analysis results are
-applied latest-wins (`ui/js/core/scheduler.js`). The draft save always reads
-the store's current state when it runs, so it can't write an older snapshot.
+Typing, paste, upload, examples, lesson "Try it", opening saved work,
+document restore and switching, and Clear all go through the source store
+(`ui/js/core/store.js`), which always holds the active document. One
+subscriber updates the editor, overlay, gutter, live explanation,
+detailed-view freshness, language suggestion, tabs and storage. Analysis
+results are applied latest-wins (`ui/js/core/scheduler.js`). A save always
+reads the store's current state when it runs, so it can't write an older
+snapshot.
 
-## Drafts
+## Documents (R4)
 
-- Reload restores the last stored source, language and caret.
-- Clear cancels a pending save and removes the stored draft.
+- **What a document is.** Independent code with a stable id, a name
+  ("Untitled n" by default, at most 80 characters), its own language, code
+  and caret. Nothing links documents to each other. At most 10 are open; one
+  is active; there is always at least one.
+- **Stored** (above): every document's name, language, code and caret, and
+  which is active. Reload restores them. The editor's scroll, the
+  walkthrough, run output and program input are kept only while the page is
+  open, per document; they are not restored after a reload.
+- **Open and Save.** Upload and Profile's Open put the code in a new
+  document after the active one (named after the file or the saved item),
+  or in the active document when it is empty and untitled; nothing is
+  replaced, so nothing is confirmed. Examples, lesson "Try it" and Clear act
+  on the active document and still ask before replacing its code. Save
+  copies the active document into saved work and gives the document the
+  saved name; later edits change the document, not the copy.
+- **Close.** Removes the document from this browser. A document whose exact
+  code (in its language) is in saved work closes at once; any other document
+  with code asks first. Closing the last document leaves an empty
+  "Untitled 1".
+- **Runs.** One run at a time. Switching away from a document whose program
+  is running cancels the run through the runner's cancellation (the same as
+  Stop); the run's late result is dropped because it is no longer the run on
+  screen, and that document then says its run was stopped by the switch.
+  A finished run's output stays with its document and is marked when that
+  document's code or input changed since.
+- **Migration from the single draft.** At start, `iseecode.draft.v2` (or the
+  plain-text legacy draft) becomes the first document when there are no
+  stored documents. If documents are stored too (an older version wrote a
+  draft later), it is added as "Recovered draft" unless a document already
+  holds the same code in the same language. The draft is removed only after
+  the documents are written and read back holding its code.
+- **Unreadable documents.** If the stored value can't be read, or some
+  documents in it can't, the whole value is copied aside once before
+  anything is written; the readable documents are used.
 - If storage refuses a save, the editor shows a warning (and suggests
   Download). The code stays on the page; it is not stored.
-- A stored draft that can't be read is copied aside once, so a new draft
-  doesn't destroy it.
-- **Limitation:** two tabs share one draft entry, and the last save wins.
+- **Limitation:** two browser tabs share one documents entry, and the last
+  save wins (before R4 this applied to the single draft).
 
 ## Saved work
 

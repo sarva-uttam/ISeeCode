@@ -1,4 +1,4 @@
-// Local-only persistence for the current draft and saved work. Everything is
+// Local-only persistence for the open documents, saved work and settings. Everything is
 // kept in this browser's localStorage: there is no account, cloud backup or
 // sync. Every read and write is guarded so a blocked or full storage area
 // never breaks learning.
@@ -11,6 +11,12 @@
 // - Operations report failure honestly (storage blocked or full, item not
 //   found); they never report success for a change that wasn't stored.
 //
+// Documents (R4): every open document (name, language, code, caret) and
+// which one is active, under one key. Before R4 there was one draft
+// ("iseecode.draft.v2"); the app turns it into the first document, and the
+// draft is removed only once the documents holding it are stored and read
+// back.
+//
 // Legacy data (versions before saved work had languages):
 // - "iseecode-current-draft": plain-text draft. Used when there is no newer
 //   draft; removed once a newer draft has been stored.
@@ -18,6 +24,7 @@
 //   saved work, checks the copy, and only then removes the old list, so
 //   deleting a migrated item in Profile really deletes it.
 
+const DOCUMENTS_KEY = "iseecode.documents.v1";
 const DRAFT_KEY = "iseecode.draft.v2";
 const SAVED_KEY = "iseecode.saved.v2";
 const PREFS_KEY = "iseecode.prefs.v1";
@@ -25,7 +32,7 @@ const LEGACY_DRAFT_KEY = "iseecode-current-draft";
 const LEGACY_HISTORY_KEY = "iseecode-history";
 const UNREADABLE = ".unreadable";
 
-export const STORAGE_KEYS = { DRAFT_KEY, SAVED_KEY, PREFS_KEY, LEGACY_DRAFT_KEY, LEGACY_HISTORY_KEY, UNREADABLE };
+export const STORAGE_KEYS = { DOCUMENTS_KEY, DRAFT_KEY, SAVED_KEY, PREFS_KEY, LEGACY_DRAFT_KEY, LEGACY_HISTORY_KEY, UNREADABLE };
 
 function safeParse(text, fallback) {
   try {
@@ -50,6 +57,9 @@ function fingerprint(text) {
   }
   return hash.toString(16).padStart(8, "0");
 }
+
+const isCaret = (caret) => !!caret && Number.isInteger(caret.start) && Number.isInteger(caret.end);
+const isDocument = (doc) => !!doc && typeof doc === "object" && typeof doc.id === "string" && doc.id !== "" && typeof doc.name === "string" && typeof doc.source === "string";
 
 const isSavedItem = (item) => !!item && typeof item === "object" && typeof item.source === "string" && typeof item.id === "string" && item.id !== "";
 
@@ -90,7 +100,42 @@ export function createStorage(backend = globalThis.localStorage, { isLanguageId 
     write(key + UNREADABLE, raw);
   }
 
-  // --- Draft -----------------------------------------------------------------
+  // --- Documents ---------------------------------------------------------------
+
+  // The stored documents, or why there are none. Documents this version
+  // can't read are left out, and the whole stored value is copied aside
+  // first, so the next save can't destroy them.
+  function loadDocuments() {
+    const raw = read(DOCUMENTS_KEY);
+    if (raw === null) return { status: "absent", documents: [] };
+    const parsed = safeParse(raw, undefined);
+    if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.documents)) {
+      setAside(DOCUMENTS_KEY, raw);
+      return { status: "unreadable", documents: [] };
+    }
+    const documents = parsed.documents.filter(isDocument).map((doc) => ({
+      id: doc.id,
+      name: doc.name,
+      languageId: isLanguageId(doc.languageId) ? doc.languageId : null,
+      source: doc.source,
+      caret: isCaret(doc.caret) ? doc.caret : { start: 0, end: 0 },
+    }));
+    const skipped = parsed.documents.length - documents.length;
+    if (skipped) setAside(DOCUMENTS_KEY, raw);
+    const activeId = documents.some((d) => d.id === parsed.activeId) ? parsed.activeId : documents[0]?.id ?? null;
+    return { status: documents.length ? "ok" : "unreadable", documents, activeId, skipped };
+  }
+
+  function saveDocuments({ documents, activeId }) {
+    return write(DOCUMENTS_KEY, JSON.stringify({ activeId, documents, savedAt: new Date().toISOString() }));
+  }
+
+  // An empty workspace (one empty, untitled document) stores nothing.
+  function clearDocuments() {
+    return remove(DOCUMENTS_KEY);
+  }
+
+  // --- Draft (before R4) -----------------------------------------------------------------
 
   function loadDraft() {
     const raw = read(DRAFT_KEY);
@@ -292,5 +337,5 @@ export function createStorage(backend = globalThis.localStorage, { isLanguageId 
     return write(PREFS_KEY, JSON.stringify(kept));
   }
 
-  return { loadDraft, saveDraft, clearDraft, listSaved, savedStatus, saveWork, renameWork, deleteWork, migrateLegacy, loadPrefs, savePrefs, removePrefs };
+  return { loadDocuments, saveDocuments, clearDocuments, loadDraft, saveDraft, clearDraft, listSaved, savedStatus, saveWork, renameWork, deleteWork, migrateLegacy, loadPrefs, savePrefs, removePrefs };
 }

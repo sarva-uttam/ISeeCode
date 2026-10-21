@@ -60,9 +60,12 @@
               <div class="menu-wrap">
                 <button type="button" class="tool-btn" id="fileBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="fileMenu"><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 1.75h5l3.25 3.25v9.25H4z M9 1.75V5h3.25" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><span>File</span><svg class="chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
                 <div class="menu menu--wide" id="fileMenu" role="menu" aria-label="File" hidden>
-                  <button type="button" role="menuitem" class="menu-item" id="uploadBtn"><span class="menu-item-title">Upload file…</span><span class="menu-item-status">Open a code file from this device (up to 256 KB)</span></button>
+                  <button type="button" role="menuitem" class="menu-item" id="newDocMenuBtn"><span class="menu-item-title">New document</span><span class="menu-item-status">Open an empty document in a new tab</span></button>
+                  <button type="button" role="menuitem" class="menu-item" id="uploadBtn"><span class="menu-item-title">Upload file…</span><span class="menu-item-status">Open a code file from this device in a new tab (up to 256 KB)</span></button>
+                  <button type="button" role="menuitem" class="menu-item" id="renameDocBtn"><span class="menu-item-title">Rename document…</span><span class="menu-item-status">Change the name on this document's tab</span></button>
                   <button type="button" role="menuitem" class="menu-item" id="downloadBtn"><span class="menu-item-title">Download code</span><span class="menu-item-status">Save the code in the editor as a file on this device</span></button>
-                  <button type="button" role="menuitem" class="menu-item" id="clearBtn"><span class="menu-item-title">Clear code</span><span class="menu-item-status">Empty the editor. Saved work in Profile is kept</span></button>
+                  <button type="button" role="menuitem" class="menu-item" id="clearBtn"><span class="menu-item-title">Clear code</span><span class="menu-item-status">Empty this document. Saved work in Profile is kept</span></button>
+                  <button type="button" role="menuitem" class="menu-item" id="closeDocBtn"><span class="menu-item-title">Close document</span><span class="menu-item-status">Close this tab. Saved work in Profile is kept</span></button>
                 </div>
               </div>
               <input type="file" id="fileInput" class="visually-hidden-input" tabindex="-1" aria-hidden="true"
@@ -79,6 +82,14 @@
               <button type="button" class="primary-btn run-btn" id="runBtn" aria-describedby="runNote"><svg class="btn-icon icon-run" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5 3.25v9.5L12.5 8z" fill="currentColor"/></svg><svg class="btn-icon icon-stop" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="4" y="4" width="8" height="8" rx="1" fill="currentColor"/></svg><span id="runLabel">Run</span></button>
             </div>
           </div>
+        </div>
+
+        <!-- Documents (R4): a tab for each open document; Left and Right
+             arrows move between them. Each keeps its own code, language,
+             walkthrough and output. -->
+        <div class="doc-strip">
+          <ul class="doc-tabs" id="docTabs" aria-label="Open documents"></ul>
+          <button type="button" class="doc-new" id="newDocBtn" aria-label="New document" title="New document"><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
         </div>
 
         <div class="suggestion" id="suggestion" role="status" hidden></div>
@@ -240,6 +251,7 @@
               </ol>
               <p>For JavaScript, Python and C#, <strong>Run</strong> then runs the program and shows its output in the <strong>Output</strong> drawer under the editor. <strong>Save</strong> keeps a named copy in this browser, listed in <strong>Profile</strong>. <strong>Lessons</strong> teach the names of the parts of code with labelled examples.</p>
               <p>The <strong>Understand your code</strong> panel has two tabs: <strong>Live meaning</strong> (the current line, with its parts named) and <strong>Walkthrough</strong> (the detailed explanation from Explain). Switching tabs never explains or runs anything by itself.</p>
+              <p>Each tab above the code is a separate <strong>document</strong> with its own name, code and language. <strong>+</strong> (or <strong>File → New document</strong>) opens a new one; files you upload and saved work you open get their own document too.</p>
             </section>
 
             <section class="help-card help-compare" aria-labelledby="hs-compare">
@@ -349,7 +361,7 @@
                 <summary>Why was my program stopped?</summary>
                 <div class="help-answer">
                   <p>Each run has limits so a program can't freeze the page. A program is stopped after 2 seconds of running (check for a loop that never ends), when it uses more memory than Run allows (32 MB for JavaScript, 64 MB for Python, 128 MB for C#), or when it prints more than 64 KB, in which case the output is cut off there. Compiling C# is stopped after 20 seconds. In JavaScript and Python, too many nested function calls (a function that keeps calling itself) also stop the program; in C#, the run ends unexpectedly.</p>
-                  <p>While a program runs, the Run button becomes <strong>Stop</strong>; pressing it ends the run and the Output panel says <q>Stopped by you.</q></p>
+                  <p>While a program runs, the Run button becomes <strong>Stop</strong>; pressing it ends the run and the Output panel says <q>Stopped by you.</q> Only one program runs at a time: switching to another document stops a program that is running, and that document then says it was stopped.</p>
                 </div>
               </details>
               <details class="help-item" id="q-explain-stale">
@@ -395,7 +407,7 @@
                 <summary>How much input can I give, and is it saved?</summary>
                 <div class="help-answer">
                   <p>Up to 64 KiB (65,536 bytes) of input is accepted; longer input is not cut off, the program just isn't run until it is shorter.</p>
-                  <p>The input is kept only while the page is open: it isn't saved with your draft, saved work or downloads, and it is cleared when you change language, replace or clear the code, or reload. Changing it after a run marks the output as from older input.</p>
+                  <p>The input is kept only while the page is open: it isn't saved with your documents, saved work or downloads, and it is cleared when you change the document's language, replace or clear its code, or reload. Each document keeps its own input while the page is open. Changing it after a run marks the output as from older input.</p>
                 </div>
               </details>
             </div>
@@ -456,6 +468,7 @@
                 <tbody>
                   <tr><td><kbd>Enter</kbd> or <kbd>Space</kbd>, then <kbd>↑</kbd> <kbd>↓</kbd>, <kbd>Esc</kbd></td><td>Open the <strong>File</strong>, <strong>Examples</strong> and language menus, move between items, and close them.</td></tr>
                   <tr><td><kbd>←</kbd> <kbd>→</kbd>, <kbd>Home</kbd>, <kbd>End</kbd></td><td>Move between the <strong>Live meaning</strong> and <strong>Walkthrough</strong> tabs.</td></tr>
+                  <tr><td><kbd>←</kbd> <kbd>→</kbd>, <kbd>Home</kbd>, <kbd>End</kbd>, then <kbd>Enter</kbd>; <kbd>Delete</kbd></td><td>On the document tabs: move between them, then open one; <kbd>Delete</kbd> closes the tab (asking first if its code isn't in saved work).</td></tr>
                   <tr><td><kbd>↓</kbd> <kbd>↑</kbd>, <kbd>Esc</kbd></td><td>In Help search: move between the results; <kbd>Esc</kbd> clears the search.</td></tr>
                 </tbody>
               </table>
@@ -468,14 +481,20 @@
             <h2 id="ht-saving" tabindex="-1">Saving your work</h2>
             <section class="help-item" id="help-saving-where" aria-labelledby="hs-saving-where">
               <h3 id="hs-saving-where" tabindex="-1">Where your work is kept</h3>
-              <p>Your current code and saved work are stored <strong>only in this browser</strong> on this device. There is no account, cloud backup or sync. Clearing your browser's site data deletes them. Display and editor preferences in <strong>Settings</strong> are kept the same way.</p>
+              <p>Your open documents and saved work are stored <strong>only in this browser</strong> on this device. There is no account, cloud backup or sync. Clearing your browser's site data deletes them. Display and editor preferences in <strong>Settings</strong> are kept the same way.</p>
             </section>
             <h3 class="help-questions-title">Questions</h3>
             <div class="help-questions">
               <details class="help-item" id="q-saving-where">
                 <summary>Where is my code saved?</summary>
                 <div class="help-answer">
-                  <p>Your draft (the code in the editor) is saved automatically in this browser, separately from saved work. <strong>Save</strong> in the editor keeps a named copy, also in this browser; manage saved work in <strong>Profile</strong>. Nothing is uploaded, and there is no account or sync.</p>
+                  <p>Each open document (its name, code, language and cursor position) is kept automatically in this browser, so a reload brings your documents back. <strong>Save</strong> in the editor keeps a named copy in saved work, also in this browser, and gives the document that name; later edits change the document, not the copy. Manage saved work in <strong>Profile</strong>. Nothing is uploaded, and there is no account or sync.</p>
+                </div>
+              </details>
+              <details class="help-item" id="q-saving-close">
+                <summary>What happens when I close a document?</summary>
+                <div class="help-answer">
+                  <p>Closing a document removes it from this browser. If saved work holds exactly the same code in the same language, it closes straight away; otherwise ISeeCode asks first, so you can cancel and use Save or Download. Saved work is never changed by closing. Closing the last document leaves an empty one. Up to 10 documents can be open at once.</p>
                 </div>
               </details>
               <details class="help-item" id="q-saving-backup">
@@ -495,6 +514,7 @@
                 <summary>Why is my saved work missing?</summary>
                 <div class="help-answer">
                   <p>Saved work belongs to the browser, device and site address it was saved on. It won't appear in another browser, another browser profile or another device, and a private or incognito window usually discards it when closed. Clearing the browser's site data (cookies and site data, or history settings that include them) deletes it.</p>
+                  <p>Open documents are stored the same way. If ISeeCode is open in two browser tabs at once, they don't share documents: the tab that stores last decides which documents a reload brings back.</p>
                 </div>
               </details>
             </div>
@@ -546,7 +566,7 @@
       <div class="page-header">
         <h1>Profile</h1>
         <div class="page-header-actions">
-          <button type="button" class="secondary-btn" id="newSnippetBtn">New snippet</button>
+          <button type="button" class="secondary-btn" id="newSnippetBtn">New document</button>
           <button type="button" class="secondary-btn" data-back-to-editor>Back to editor</button>
         </div>
       </div>
@@ -637,7 +657,7 @@
 
       <section aria-labelledby="resetTitle" class="profile-section settings-section">
         <h2 id="resetTitle">Reset</h2>
-        <p class="setting-help">Puts every setting back to its default. Your code, draft and saved work are not changed. Saved work is managed in Profile.</p>
+        <p class="setting-help">Puts every setting back to its default. Your documents and saved work are not changed. Saved work is managed in Profile.</p>
         <button type="button" class="danger-btn" id="resetSettingsBtn">Reset settings</button>
       </section>
       <p class="profile-status" id="settingsStatus" role="status"></p>
@@ -685,7 +705,7 @@
         <h1 tabindex="-1">Privacy</h1>
         <button type="button" class="secondary-btn" data-back-to-editor>Back to editor</button>
       </div>
-      <p class="draft-note" role="note"><strong>Draft for owner and legal review.</strong> Last updated 19 October 2026. This notice describes how the ISeeCode app itself behaves. The person or organisation responsible for this copy, their contact details and the applicable law have not been added yet.</p>
+      <p class="draft-note" role="note"><strong>Draft for owner and legal review.</strong> Last updated 21 October 2026. This notice describes how the ISeeCode app itself behaves. The person or organisation responsible for this copy, their contact details and the applicable law have not been added yet.</p>
       <article class="prose" aria-label="Privacy notice">
         <h2>In short</h2>
         <ul>
@@ -701,19 +721,19 @@
           <table class="doc-table">
             <thead><tr><th scope="col">What</th><th scope="col">Contents</th><th scope="col">Why</th><th scope="col">How to remove it</th></tr></thead>
             <tbody>
-              <tr><th scope="row">Current draft</th><td data-label="Contents">Your code, the selected language, the cursor position and when it was saved</td><td data-label="Why">So a reload doesn't lose your work</td><td data-label="How to remove it"><strong>File → Clear code</strong> in the editor, or empty the editor</td></tr>
+              <tr><th scope="row">Open documents</th><td data-label="Contents">For each document open in the workspace: its name, code, language and cursor position; which one is open; and when they were saved</td><td data-label="Why">So a reload brings your documents back</td><td data-label="How to remove it">Close the document (its tab's <strong>×</strong>, or <strong>File → Close document</strong>). A workspace with one empty, untitled document stores nothing</td></tr>
               <tr><th scope="row">Saved work</th><td data-label="Contents">The name you give, the code, its language, the teaching-catalogue version and when it was saved or renamed</td><td data-label="Why">So you can reopen work later</td><td data-label="How to remove it"><strong>Delete</strong> next to each item in <a href="#/profile">Profile</a></td></tr>
               <tr><th scope="row">Preferences</th><td data-label="Contents">The selected language and your <a href="#/settings">Settings</a></td><td data-label="Why">To keep your choices between visits</td><td data-label="How to remove it"><strong>Reset settings</strong> (the language is kept)</td></tr>
-              <tr><th scope="row">From older versions</th><td data-label="Contents">A plain-text draft and a “History” list saved by earlier versions of ISeeCode</td><td data-label="Why">So work from earlier versions isn't lost</td><td data-label="How to remove it">History is copied into Saved work. Once the copy is stored and checked, the old list is removed, so deleting an item in Profile deletes it. If the copy can't be made, the old list is kept and the copy is tried again next time. The old draft is removed once a newer draft is saved</td></tr>
-              <tr><th scope="row">Unreadable copies</th><td data-label="Contents">Only if stored saved work or a draft becomes unreadable: an unchanged copy of it</td><td data-label="Why">So damaged data is not silently overwritten</td><td data-label="How to remove it">Clear site data. ISeeCode can't open these copies, and Profile says when one exists</td></tr>
+              <tr><th scope="row">From older versions</th><td data-label="Contents">A draft (your code before document tabs, or plain text from older versions) and a “History” list saved by earlier versions of ISeeCode</td><td data-label="Why">So work from earlier versions isn't lost</td><td data-label="How to remove it">History is copied into Saved work. Once the copy is stored and checked, the old list is removed, so deleting an item in Profile deletes it. If the copy can't be made, the old list is kept and the copy is tried again next time. The draft becomes your first document and is removed once the documents holding it are stored and checked</td></tr>
+              <tr><th scope="row">Unreadable copies</th><td data-label="Contents">Only if stored documents, saved work or a draft become unreadable: an unchanged copy of them</td><td data-label="Why">So damaged data is not silently overwritten</td><td data-label="How to remove it">Clear site data. ISeeCode can't open these copies, and Profile says when one exists</td></tr>
             </tbody>
           </table>
         </div>
-        <p><strong>Program input</strong> (text you type for a Python or C# program to read when it runs) is not stored: it stays in the page only while the page is open, goes only to the program in its isolated part of the page, and isn't part of the draft, saved work or downloads. It is cleared when you change language, replace or clear the code, or reload the page.</p>
+        <p><strong>Program input</strong> (text you type for a Python or C# program to read when it runs) is not stored: it stays in the page only while the page is open, goes only to the program in its isolated part of the page, and isn't part of your stored documents, saved work or downloads. Each open document keeps its own while the page is open. It is cleared when you change that document's language, replace or clear its code, or reload the page.</p>
         <p>To remove everything at once, clear this site's data in your browser settings. <strong>File → Download code</strong> in the editor saves the code in the editor as a file on your device. It does not include saved work or settings, so it is not a full backup.</p>
 
         <h2>Opening files</h2>
-        <p><strong>File → Upload file</strong> opens a file from your device inside your browser. It is not uploaded to a server. Files larger than 256 KB are refused. The file's text is put into the editor and, like anything you type, saved as your current draft. The file name is not stored. <strong>Download</strong> creates its file in your browser too; nothing is uploaded.</p>
+        <p><strong>File → Upload file</strong> opens a file from your device inside your browser. It is not uploaded to a server. Files larger than 256 KB are refused. The file's text opens in a new document, named after the file, and is stored like anything you type: the file name is stored as that document's name (rename the document to change it). Nothing else about the file is stored. <strong>Download</strong> creates its file in your browser too; nothing is uploaded.</p>
 
         <h2>Hosting and network requests</h2>
         <p>When you open ISeeCode, your browser downloads its files (the page, styles, scripts, fonts and icon) from the website that hosts it. ISeeCode loads no third-party fonts, scripts, analytics or embedded content. When you type code or program input, explain, run, open files, save or change settings, nothing you enter is sent anywhere. The only requests are your browser fetching the site's own files, such as its icon. The first time you press Run for JavaScript, your browser also downloads the JavaScript engine (about 0.6 MB) from the same website; the first time you press Run for Python, the Python runtime (about 14 MB); and the first time you press Run for C#, the C# compiler and .NET runtime (about 40 MB, less if the site compresses it). None of them is loaded from anywhere else, and the Python and C# runtimes are not downloaded unless you run a program in that language. They are kept only in your browser's ordinary cache, if at all; ISeeCode doesn't store them. The program runs in an isolated part of the page that has no network access and can't read this site's stored data.</p>
@@ -783,7 +803,7 @@
   <dialog class="save-dialog" id="saveDialog" aria-labelledby="saveDialogTitle" aria-describedby="saveDialogHelp">
     <form id="saveDialogForm" novalidate>
       <h2 id="saveDialogTitle">Save to this browser</h2>
-      <p id="saveDialogHelp">Keeps a named copy of the code in the editor, listed in <strong>Profile</strong>. It stays in this browser on this device until you delete it. This is separate from your draft, which is saved automatically as you type. Program input isn't saved, and this isn't a backup: clearing this browser's data deletes it.</p>
+      <p id="saveDialogHelp">Keeps a named copy of the code in the editor, listed in <strong>Profile</strong>. It stays in this browser on this device until you delete it. This is separate from your open documents, which are kept automatically as you type. The document takes the name you give. Program input isn't saved, and this isn't a backup: clearing this browser's data deletes it.</p>
       <label for="saveName" class="field-label">Name</label>
       <input type="text" id="saveName" maxlength="80" autocomplete="off" aria-describedby="saveNameMessage" />
       <p class="field-message" id="saveNameMessage" aria-live="polite"></p>

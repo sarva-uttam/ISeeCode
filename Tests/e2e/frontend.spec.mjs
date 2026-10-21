@@ -135,17 +135,16 @@ test.describe("explanation views", () => {
 });
 
 test.describe("toolbar", () => {
-  test("File menu: Upload, Download and Clear by keyboard; Escape returns focus", async ({ page }) => {
+  test("File menu: New, Upload, Rename, Download, Clear and Close by keyboard; Escape returns focus", async ({ page }) => {
     await freshPage(page);
     const file = page.getByRole("button", { name: "File", exact: true });
     await file.focus();
     await page.keyboard.press("Enter");
     await expect(file).toHaveAttribute("aria-expanded", "true");
     const items = page.locator("#fileMenu [role=menuitem]");
-    await expect(items).toHaveCount(3);
-    await expect(items.nth(0)).toContainText("Upload file");
-    await expect(items.nth(1)).toContainText("Download code");
-    await expect(items.nth(2)).toContainText("Clear code");
+    // R4 added the document actions.
+    await expect(items).toHaveCount(6);
+    for (const [i, name] of ["New document", "Upload file", "Rename document", "Download code", "Clear code", "Close document"].entries()) await expect(items.nth(i)).toContainText(name);
     await expect(items.first()).toBeFocused();
     await page.keyboard.press("End");
     await expect(items.last()).toBeFocused();
@@ -220,7 +219,9 @@ test.describe("Save from the editor", () => {
     await page.locator("#saveBtn").click();
     const dialog = page.getByRole("dialog", { name: "Save to this browser" });
     await expect(dialog).toBeVisible();
-    await expect(dialog).toContainText("separate from your draft");
+    // R4: documents replaced the single draft; the document takes the name.
+    await expect(dialog).toContainText("separate from your open documents");
+    await expect(dialog).toContainText("The document takes the name you give.");
     await expect(dialog).toContainText("isn't a backup");
     const name = dialog.getByRole("textbox", { name: "Name" });
     await expect(name).toBeFocused();
@@ -233,6 +234,7 @@ test.describe("Save from the editor", () => {
     await expect(page.locator("#codeInput")).toHaveValue('name = input()\nprint(name)');
     expect(await page.locator("#codeInput").evaluate((el) => el.selectionStart)).toBe(4);
     await expect(page.locator("#programInput")).toHaveValue("SECRET-INPUT");
+    await expect(page.locator(".doc-tab-name")).toHaveText(["Greeting"]);
     const stored = await page.evaluate(() => localStorage.getItem("iseecode.saved.v2"));
     expect(stored).toContain("Greeting");
     expect(stored).not.toContain("SECRET-INPUT");
@@ -305,23 +307,27 @@ test.describe("Profile", () => {
     await expect(page.locator("#saveBtn")).toBeFocused();
   });
 
-  test("open, rename and delete from a card; Open keeps the replacement confirmation", async ({ page }) => {
+  // R4: Open puts saved work in its own document; nothing is replaced, so
+  // there is nothing to confirm.
+  test("open, rename and delete from a card; Open opens saved work in its own document", async ({ page }) => {
     await freshPage(page, {
       "iseecode.saved.v2": JSON.stringify([{ id: "x1", name: "Loop", source: "for i in range(3):\n    print(i)\n", languageId: "python", catalogueVersion: "v", createdAt: "2026-10-18T10:00:00.000Z", updatedAt: "2026-10-18T10:00:00.000Z" }]),
     });
     await typeCode(page, "int keep = 1;");
     await page.getByRole("button", { name: "Profile", exact: true }).click();
-    page.once("dialog", (d) => d.dismiss());
     await page.getByRole("button", { name: "Open Loop" }).click();
-    await expect(page.locator('[data-view="profile"]')).toBeVisible();
-    await page.getByRole("button", { name: "Back to editor" }).last().click();
+    await expect(page.locator(".workspace")).toBeVisible();
+    await expect(page.locator("#codeInput")).toHaveValue("for i in range(3):\n    print(i)\n");
+    await expect(page.locator("#currentLanguage")).toHaveText("Python");
+    await expect(page.locator(".doc-tab-name")).toHaveText(["Untitled 1", "Loop"]);
+    await page.locator(".doc-tab").first().click();
     await expect(page.locator("#codeInput")).toHaveValue("int keep = 1;");
+    await expect(page.locator("#currentLanguage")).toHaveText("C++");
     await page.getByRole("button", { name: "Profile", exact: true }).click();
     page.once("dialog", (d) => d.accept("Loop 2"));
     await page.getByRole("button", { name: "Rename Loop" }).click();
     await expect(page.locator("#profileStatus")).toHaveText("Renamed to “Loop 2”.");
     await expect(page.locator(".saved-date")).toContainText("renamed");
-    page.once("dialog", (d) => d.accept());
     await page.getByRole("button", { name: "Open Loop 2" }).click();
     await expect(page.locator("#codeInput")).toHaveValue("for i in range(3):\n    print(i)\n");
     await expect(page.locator("#currentLanguage")).toHaveText("Python");
@@ -339,27 +345,25 @@ test.describe("Profile", () => {
     await expect(page.locator(".saved-card")).not.toContainText("1970");
   });
 
-  test("New snippet: cancel changes nothing; accepting empties the editor and clears Program input, keeping saved work", async ({ page }) => {
+  // R4: Profile's New document opens an empty document beside the others;
+  // the first keeps its code and (while the page is open) its Program input.
+  test("New document: an empty document in the same language; the other keeps its code and Program input, and saved work is kept", async ({ page }) => {
     await freshPage(page);
     await selectLanguage(page, "Python");
     await typeCode(page, "x = input()");
     await saveCode(page, "Kept");
     await fillProgramInput(page, "abc");
     await page.getByRole("button", { name: "Profile", exact: true }).click();
-    page.once("dialog", (d) => d.dismiss());
-    await page.getByRole("button", { name: "New snippet" }).click();
-    await expect(page.locator('[data-view="profile"]')).toBeVisible();
-    await page.getByRole("button", { name: "Back to editor" }).last().click();
-    await expect(page.locator("#codeInput")).toHaveValue("x = input()");
-    await expect(page.locator("#programInput")).toHaveValue("abc");
-    await page.getByRole("button", { name: "Profile", exact: true }).click();
-    page.once("dialog", (d) => d.accept());
-    await page.getByRole("button", { name: "New snippet" }).click();
+    await page.getByRole("button", { name: "New document" }).click();
     await expect(page.locator(".workspace")).toBeVisible();
     await expect(page.locator("#codeInput")).toHaveValue("");
     await expect(page.locator("#codeInput")).toBeFocused();
     await expect(page.locator("#programInput")).toHaveValue("");
     await expect(page.locator("#currentLanguage")).toHaveText("Python");
+    await expect(page.locator(".doc-tab-name")).toHaveText(["Kept", "Untitled 1"]);
+    await page.locator(".doc-tab").first().click();
+    await expect(page.locator("#codeInput")).toHaveValue("x = input()");
+    await expect(page.locator("#programInput")).toHaveValue("abc");
     await page.getByRole("button", { name: "Profile", exact: true }).click();
     await expect(page.locator(".saved-card")).toHaveCount(1);
   });

@@ -6,7 +6,7 @@
 // (see docs/product/ACCESSIBILITY-AUDIT.md).
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { freshPage, selectLanguage, fillProgramInput, openOutput } from "./helpers.mjs";
+import { freshPage, selectLanguage, fillProgramInput, openOutput, storedDocument } from "./helpers.mjs";
 
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
@@ -35,6 +35,24 @@ const SAMPLES = [
 
 test.describe("automated checks (axe-core, WCAG 2.2 A and AA)", () => {
   for (const theme of ["light", "dark"]) {
+    // R4: the document tabs with documents in different languages, one with
+    // a long name.
+    test(`${theme}: document tabs`, async ({ page }) => {
+      await freshPage(page);
+      await setTheme(page, theme);
+      await page.locator("#codeInput").fill("int a = 1;");
+      for (const label of ["Python", "C#"]) {
+        await page.locator("#newDocBtn").click();
+        await selectLanguage(page, label);
+      }
+      page.once("dialog", (d) => d.accept("A document with a rather long name that will not fit on its tab"));
+      await page.locator(".doc-tab").nth(2).dblclick();
+      await expect(page.locator(".doc-tab")).toHaveCount(3);
+      expect(await violations(page), "three documents").toEqual([]);
+      await page.locator(".doc-tab").first().focus();
+      expect(await violations(page), "a tab focused").toEqual([]);
+    });
+
     test(`${theme}: workspace in every language, live and detailed explanations, stale state`, async ({ page }) => {
       await freshPage(page);
       await setTheme(page, theme);
@@ -90,6 +108,9 @@ test.describe("automated checks (axe-core, WCAG 2.2 A and AA)", () => {
     });
 
     test(`${theme}: Settings, Profile with saved work, Help and the information pages`, async ({ page }) => {
+      // About 20 scans across every Help topic and page; under a full
+      // two-worker run Firefox needs more than the default 30 s.
+      test.slow();
       page.on("dialog", (d) => d.accept("My program"));
       await freshPage(page);
       await setTheme(page, theme);
@@ -152,7 +173,7 @@ test.describe("keyboard and focus", () => {
     await page.locator("#codeInput").fill("int age = 45;");
     // Reload once the draft is saved, so Tab starts from the top of a fresh
     // page (after fill(), the browser would resume from the editor).
-    await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("iseecode.draft.v2") || "null")?.source)).toBe("int age = 45;");
+    await expect.poll(() => storedDocument(page).then((d) => d?.source)).toBe("int age = 45;");
     await page.reload();
     await expect(page.locator("#codeInput")).toHaveValue("int age = 45;");
     await page.keyboard.press("Tab");
@@ -171,7 +192,7 @@ test.describe("keyboard and focus", () => {
       if (stop.text === "Skip to the code editor") break;
     }
     const names = stops.map((s) => s.id || s.text);
-    const order = ["ISeeCode, go to the workspace", "Workspace", "Lessons", "Help", "languagesBtn", "Settings", "Profile", "fileBtn", "saveBtn", "examplesBtn", "explainBtn", "codeInput", "liveTab"];
+    const order = ["ISeeCode, go to the workspace", "Workspace", "Lessons", "Help", "languagesBtn", "Settings", "Profile", "fileBtn", "saveBtn", "examplesBtn", "explainBtn", "newDocBtn", "codeInput", "liveTab"];
     for (const expected of order) expect(names, expected).toContain(expected);
     for (let i = 1; i < order.length; i += 1) expect(names.indexOf(order[i]), `${order[i]} after ${order[i - 1]}`).toBeGreaterThan(names.indexOf(order[i - 1]));
     // C++: no Run button to reach.

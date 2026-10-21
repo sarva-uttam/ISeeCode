@@ -141,7 +141,10 @@ walkthrough and the lessons
 `#/lessons`; per-lesson deep links could come with R5), Help, document
 tabs, homepage, inline practice.
 
-## R3 — Help centre (implemented, awaiting review)
+## R3 — Help centre (reviewed; R4 authorised)
+
+Implemented in `8de9cbc`. After reviewing it the owner authorised R4
+("Authorised for R4").
 
 **What R3 asked for** (unchanged from the plan):
 
@@ -207,7 +210,9 @@ topic answers; Back to workspace. Content must match the product, including
 **Not in R3:** per-topic URLs; search does not cover Lessons, About,
 Privacy or Terms.
 
-## R4 — Workspace document tabs (not started)
+## R4 — Workspace document tabs (implemented, awaiting review)
+
+**What R4 asked for** (unchanged from the plan):
 
 Independent source documents (not a linked project), each with a stable id
 and name, language, code, caret/selection/scroll, live and detailed
@@ -220,6 +225,50 @@ globally: switching documents cancels a run through the existing
 cancellation contract, and a late result can't land in another document. No
 "Saved" badge unless its meaning is defined and true. Storage changes
 documented in LOCAL-DATA.md and Privacy.
+
+**What was built** (details in [LOCAL-DATA.md](LOCAL-DATA.md#documents-r4)).
+- *Tabs* between the toolbar and the code, as in the workspace mockup: each
+  shows the document's name and language, with × to close and + for a new
+  document. The active tab has a raised surface, a teal bar and bold text.
+  The strip scrolls sideways and keeps the active tab in view. Up to 10
+  documents; the limit is explained when reached.
+- *Model.* `ui/js/core/documents.js`: id, name, language, code and caret per
+  document, one active, always at least one ("Untitled n" names). The source
+  store always holds the active document; switching stores it and loads the
+  next one through the same pipeline as every other source change.
+- *Kept per document while the page is open:* scroll, whether the
+  walkthrough was showing, the walkthrough itself (fresh only if the code is
+  unchanged since Explain), the last finished run's output with its
+  freshness, and the program input. None of these is stored.
+- *Create, switch, rename, close:* +, File → New document and Profile's New
+  document; a click or Enter on a tab; File → Rename document or
+  double-click; × , File → Close document or Delete on a tab. Closing asks
+  first unless saved work holds exactly that code in that language; the last
+  close leaves an empty "Untitled 1".
+- *Language control* changes the active document only; each tab shows its
+  language.
+- *Save and Open:* Save keeps a copy in saved work and gives the document
+  that name. Upload and Profile's Open open a new document (or fill an
+  empty, untitled active one), so they no longer ask before replacing code;
+  examples, lesson Try it and Clear still act on the active document and
+  ask first.
+- *Runs:* one at a time. Switching away from a running program cancels it
+  with the runners' existing cancellation; its late result is dropped, and
+  its document says the run was stopped by the switch.
+- *Storage:* one new key, `iseecode.documents.v1`. The single draft
+  (`iseecode.draft.v2`) is migrated into the first document and removed only
+  after the stored documents are read back holding it; a draft written beside
+  stored documents is recovered as "Recovered draft". Unreadable stored
+  documents are copied aside first. An empty workspace stores nothing.
+  Privacy, LOCAL-DATA.md, RUN-INPUT.md and Help are updated, including that
+  an uploaded file's name is now stored as its document's name.
+- *No "Saved" badge:* a tab shows no saved state. The only use of "in saved
+  work" is the close question, where it is defined (exact code and language)
+  and checked when asked.
+
+**Not in R4:** reordering tabs by dragging; restoring walkthroughs or output
+after a reload; sharing documents between browser tabs (the last save wins,
+as the draft did).
 
 ## R5 — Homepage and entry (not started)
 

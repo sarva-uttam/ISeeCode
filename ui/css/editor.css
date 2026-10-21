@@ -12,6 +12,113 @@
   border-bottom: 1px solid var(--border);
 }
 
+/* Document tabs (R4): one per open document, scrolling sideways when
+   there are more than fit. The active tab is marked by a bar, a raised
+   surface and bold text, not colour alone. */
+.doc-strip {
+  flex: none;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.35rem;
+  padding: 0.5rem 0.75rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.doc-tabs {
+  display: flex;
+  gap: 0.2rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.doc-item {
+  flex: none;
+  display: flex;
+  align-items: center;
+  max-width: 15rem;
+  border: 1px solid transparent;
+  border-bottom: 0;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  color: var(--text-soft);
+}
+
+.doc-item:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.doc-item.is-active {
+  background: var(--code-bg);
+  border-color: var(--border);
+  box-shadow: inset 0 2px 0 var(--primary);
+  color: var(--text);
+}
+
+.doc-tab {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  min-width: 0;
+  min-height: 2.5rem;
+  padding: 0.35rem 0.3rem 0.35rem 0.75rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 0.9rem;
+}
+
+.doc-item.is-active .doc-tab {
+  font-weight: 650;
+}
+
+.doc-tab-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.doc-tab-lang {
+  flex: none;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.doc-close,
+.doc-new {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--muted);
+}
+
+.doc-close {
+  width: 1.75rem;
+  height: 1.75rem;
+  margin-right: 0.3rem;
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.doc-close:hover,
+.doc-new:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.doc-new {
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-bottom: 0.1rem;
+}
+
 /* The toolbar stays beside the heading and wraps its own groups when
    space runs out, rather than dropping below the heading as a whole. */
 .editor-toolbar {

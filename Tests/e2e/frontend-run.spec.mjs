@@ -50,6 +50,45 @@ test.describe("Run and the Output drawer", () => {
     await expect(page.locator("#runOutput")).toHaveText("two\n", { timeout: 60000 });
   });
 
+  // R4: one run at a time. Switching documents cancels a run through the
+  // runner's cancellation, and its late result can't land in the document
+  // now shown; each document keeps its own finished output and freshness.
+  test("switching documents cancels a run; its result never lands in another document, and each keeps its own output", async ({ page }) => {
+    await freshPage(page);
+    await selectLanguage(page, "JavaScript");
+    await setCode(page, 'console.log("A done");');
+    await page.locator("#runBtn").click();
+    await expect(page.locator(FINAL)).toHaveAttribute("data-state", "succeeded", { timeout: 60000 });
+
+    await page.locator("#newDocBtn").click();
+    await expect(page.locator("#runNote")).toBeVisible();
+    await setCode(page, 'console.log("B started");\nwhile (true) {}');
+    await page.locator("#runBtn").click();
+    await expect(page.locator("#runOutput")).toContainText("B started", { timeout: 30000 });
+    await expect(page.locator("#runBtn")).toHaveText("Stop");
+    await page.locator(".doc-tab").first().click();
+    await expect(page.locator("#runOutput")).toHaveText("A done\n");
+    await expect(page.locator(".run-stale")).toBeHidden();
+    await expect(page.locator("#runBtn")).toHaveText("Run");
+    // Well past B's 2 s limit: nothing from B arrives here.
+    await page.waitForTimeout(3000);
+    await expect(page.locator("#runOutput")).toHaveText("A done\n");
+    await expect(page.locator(FINAL)).toHaveAttribute("data-state", "succeeded");
+
+    await page.locator(".doc-tab").nth(1).click();
+    await expect(page.locator("#runStatus")).toHaveAttribute("data-state", "interrupted");
+    await expect(page.locator("#runStatus")).toContainText("You switched to another document while this program was running");
+    await expect(page.locator("#runOutput")).toHaveCount(0);
+
+    // Back in A, an edit marks its kept output as from older code.
+    await page.locator(".doc-tab").first().click();
+    await page.locator("#codeInput").focus();
+    await page.keyboard.press("End");
+    await page.keyboard.insertText(" ");
+    await expect(page.locator(".run-stale")).toBeVisible();
+    await expect(page.locator(".run-stale")).toContainText("The code has changed since this run.");
+  });
+
   test("Python: input typed through the collapsed header reaches the program; the drawer opens for loading and the result", async ({ page }) => {
     await freshPage(page);
     await selectLanguage(page, "Python");

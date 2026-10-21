@@ -14,6 +14,13 @@ export async function freshPage(page, storage = {}) {
   await expect(page.locator("#liveView")).toContainText("Meaning follows the line");
 }
 
+// R4: the active document as stored (what was the draft before R4), or null.
+export const storedDocument = (page) =>
+  page.evaluate(() => {
+    const stored = JSON.parse(localStorage.getItem("iseecode.documents.v1") || "null");
+    return stored ? stored.documents.find((d) => d.id === stored.activeId) || null : null;
+  });
+
 export async function typeCode(page, text) {
   await page.locator("#codeInput").click();
   await page.keyboard.insertText(text);

@@ -296,3 +296,36 @@ results and the no-results state, in both themes; all pass.
 - **Motion.** The brief ring around an opened answer is a static ring with
   reduced motion.
 
+## 11. Changes in R4 (not a new audit)
+
+Workspace document tabs (see [FRONTEND-PLAN.md](FRONTEND-PLAN.md)). The
+automated scans now include the workspace with three documents in different
+languages, one with a long, truncated name, and with a tab focused, in both
+themes; all pass.
+
+- **Pattern.** A list named "Open documents" of buttons, not ARIA tabs: the
+  tab panel (the editor) is shared, and each tab has a close button, which
+  can't sit inside a `role="tab"`. The active document's button has
+  `aria-current="true"` and is marked by a raised surface, a bar and bold
+  text, not colour alone. Each button's name is its document's name and
+  language ("Untitled 1 C++"); a truncated name is in full in its tooltip
+  and accessible name.
+- **Keyboard.** One tab stop for the strip (roving `tabindex`): Left and
+  Right (wrapping), Home and End move focus without switching; Enter or
+  Space switches; Delete closes (asking first when the code isn't in saved
+  work). The × buttons are not tab stops (`tabindex="-1"`, named "Close
+  <name>"); from the keyboard, Delete or File → Close document does the
+  same. New document is a named tab stop after the strip, and New, Rename
+  and Close are also in the File menu. After switching by keyboard, focus
+  stays on the tab; after closing, it moves to the now-active tab.
+- **Announcements.** Switching announces the document's name and language;
+  creating, renaming and closing are announced; the 10-document limit is
+  written in the editor status and announced.
+- **Focus order.** The fresh-page Tab order test now includes New document
+  between Explain and the editor.
+- **Known, not changed in R4:** at phone width (390px) the header wraps
+  differently for a long language label ("Python") than a short one ("C#"),
+  so switching between documents in those languages moves the page content
+  by one header row. This is the R1 header's behaviour on any language
+  change; desktop widths are unaffected.
+

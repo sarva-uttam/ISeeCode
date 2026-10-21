@@ -183,9 +183,18 @@ test.describe("freshness", () => {
     await expect(page.locator("#staleBanner")).toBeVisible();
 
     await explainBtn(page).click();
+    const example = await page.locator(".walk-code").allTextContents();
+    // R4: a file opens in its own document, which has no walkthrough yet;
+    // the first document keeps its own, still fresh.
     await page.locator("#fileInput").setInputFiles({ name: "b.cpp", mimeType: "text/plain", buffer: Buffer.from("int b = 2;") });
-    await expect(page.locator("#staleBanner")).toBeVisible();
-    await page.getByRole("button", { name: "Explain again" }).click();
+    await expect(page.locator("#detailView")).toBeHidden();
+    await explainBtn(page).click();
+    await expect(page.locator(".walk-code")).toHaveText(["int b = 2;"]);
+    await page.locator(".doc-tab").first().click();
+    await expect(page.locator("#detailView")).toBeVisible();
+    await expect(page.locator("#staleBanner")).toBeHidden();
+    await expect(page.locator(".walk-code")).toHaveText(example);
+    await page.locator(".doc-tab").nth(1).click();
     await expect(page.locator(".walk-code")).toHaveText(["int b = 2;"]);
 
     // Saved work in another language replaces the walkthrough entirely.

@@ -251,6 +251,35 @@ export function createOutputView({ root, onSummary = () => {} }) {
       summarize("Run is not available.", true);
     },
 
+    // R4: a document's output is kept while another document is shown.
+    // detach() takes the output off the panel with what it needs to keep
+    // working (its freshness note, status and Python's lifecycle note);
+    // attach() puts it back.
+    detach() {
+      const saved = { nodes: [...root.childNodes], pre, stale, status, lifecycleNote, current };
+      clear(root);
+      pre = null;
+      stale = null;
+      status = null;
+      lifecycleNote = null;
+      return saved;
+    },
+
+    attach(saved) {
+      reset(...saved.nodes);
+      ({ pre, stale, status, lifecycleNote, current } = saved);
+      summarize();
+    },
+
+    // The learner switched to another document while this one's program was
+    // running: the run was cancelled, and nothing it printed is kept.
+    interrupted() {
+      reset(
+        h("p", { class: "run-status is-problem", id: "runStatus", role: "status", "data-state": "interrupted" }, h("strong", { text: "Stopped. " }), "You switched to another document while this program was running, so the run was stopped. Press Run to run it again.")
+      );
+      summarize("Stopped: you switched documents while it ran.", true);
+    },
+
     // Run was pressed but the program wasn't started (its input can't be
     // given to it in full).
     notRun(message) {

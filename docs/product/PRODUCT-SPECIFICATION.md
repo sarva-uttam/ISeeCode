@@ -69,7 +69,11 @@ put each term directly under its token
 input, Explanation labels, Keyboard shortcuts, Saving your work, Language
 support), one topic at a time, and a search over the help text that runs
 in the page and sends nothing
-([FRONTEND-PLAN.md](FRONTEND-PLAN.md#r3--help-centre-implemented-awaiting-review)). See [FRONTEND-PLAN.md](FRONTEND-PLAN.md#r1--visual-foundation-and-global-shell-accepted-by-the-owner).
+([FRONTEND-PLAN.md](FRONTEND-PLAN.md#r3--help-centre-reviewed-r4-authorised)).
+*R4:* the workspace holds up to 10 independent documents as tabs, each with
+its own name, language and code, restored after a reload; uploads and saved
+work open in their own document
+([FRONTEND-PLAN.md](FRONTEND-PLAN.md#r4--workspace-document-tabs-implemented-awaiting-review)). See [FRONTEND-PLAN.md](FRONTEND-PLAN.md#r1--visual-foundation-and-global-shell-accepted-by-the-owner).
 
 Detailed study expands the learning panel and gives it more space. On narrow
 screens it can become a dedicated reading view with a clear return-to-editor

@@ -1,5 +1,10 @@
 // ISeeCode application wiring.
 //
+// R4: the workspace holds several documents (tabs). The source store always
+// holds the active one; switching documents loads another into it, and what
+// belongs to a document only while the page is open (scroll, walkthrough,
+// output, program input) is kept beside it.
+//
 // Every source change — typing, paste, upload, examples, lessons, draft
 // restore, saved work, clear — goes through the source store. One
 // subscriber then updates the editor, live explanation, stale markers,
@@ -12,6 +17,7 @@ import { toPlainText } from "./catalogues/shared/text.js";
 import { createSourceStore } from "./core/store.js";
 import { createLatestWins } from "./core/scheduler.js";
 import { createStorage } from "./core/storage.js";
+import { createDocuments, isUntitledName, MAX_DOCUMENTS } from "./core/documents.js";
 import { createPreferences } from "./core/preferences.js";
 import { downloadSource } from "./core/download.js";
 import { getExamples, starterExample } from "./content/examples.js";
@@ -48,8 +54,30 @@ function initApp() {
   // failure the old data stays and this is tried again next time.
   storage.migrateLegacy();
   const prefs = storage.loadPrefs();
+  const preferred = isLanguageId(prefs.languageId) ? prefs.languageId : DEFAULT_LANGUAGE_ID;
+
+  // R4: the open documents. The single draft kept before R4 becomes the
+  // first document (or, when documents are already stored, a "Recovered
+  // draft" beside them, unless one of them holds the same code). The draft is
+  // removed only once documents holding it are stored and read back.
+  const stored = storage.loadDocuments();
+  const docs = createDocuments({
+    documents: stored.documents.map((d) => ({ ...d, languageId: d.languageId || preferred })),
+    activeId: stored.activeId,
+    languageId: preferred,
+  });
   const draft = storage.loadDraft();
-  const startLanguage = isLanguageId(draft?.languageId) ? draft.languageId : isLanguageId(prefs.languageId) ? prefs.languageId : DEFAULT_LANGUAGE_ID;
+  let pendingDraft = null;
+  if (draft && draft.source) {
+    const languageId = isLanguageId(draft.languageId) ? draft.languageId : preferred;
+    pendingDraft = draft.source;
+    const only = docs.list.length === 1 && !docs.list[0].source ? docs.list[0] : null;
+    if (only) docs.update(only.id, { source: draft.source, languageId, caret: draft.caret });
+    else if (!docs.list.some((d) => d.source === draft.source && d.languageId === languageId)) {
+      docs.activate(docs.add({ name: "Recovered draft", source: draft.source, languageId, caret: draft.caret }, { force: true }).id);
+    }
+  }
+  const startLanguage = docs.active().languageId;
 
   const store = createSourceStore({ languageId: startLanguage, source: "" });
   const workspace = document.getElementById("workspace");
@@ -148,15 +176,16 @@ function initApp() {
       nav.show("workspace");
       requestAnimationFrame(() => document.getElementById("saveBtn").focus());
     },
+    // R4: saved work opens in its own document (or the empty active one),
+    // so nothing in the editor is replaced. Saved before languages were
+    // recorded: the selected language, with a switch offered if the code
+    // clearly looks like another one.
     onOpen: (item) => {
-      if (!confirmReplace(item.source)) return;
-      if (item.languageId) {
-        store.load({ source: item.source, languageId: item.languageId, origin: "saved" });
-      } else {
-        // Saved before languages were recorded: keep the selected language
-        // and offer a switch if the code clearly looks like another one.
-        store.load({ source: item.source, origin: "saved" });
+      if (!canOpen()) {
+        profile.say(LIMIT_MESSAGE);
+        return;
       }
+      openDocument({ name: item.name, source: item.source, languageId: item.languageId || store.getState().languageId, origin: "saved" });
       nav.show("workspace");
       editor.textarea.focus();
     },
@@ -231,6 +260,7 @@ function initApp() {
     paint();
     if (window.matchMedia(NARROW).matches) savedEditorView = editor.getView();
     learning.buildDetailed({ analysis: fresh, focusIndex, key: analysisKey });
+    sessionOf(docs.activeId).walk = { analysis: fresh, focusIndex, source: state.source, languageId: state.languageId };
     setDetailed(true);
     announce(`Detailed explanation ready: ${fresh.results.length} constructs.`);
   }
@@ -360,6 +390,7 @@ function initApp() {
       clearProgramInput();
       applyLanguageChrome(state.languageId);
       editor.repaintQuick();
+      renderDocTabs();
     }
     // Run output never silently sits under different code: another language
     // cancels the run and clears it; edits mark it as from older code.
@@ -376,15 +407,20 @@ function initApp() {
       forcedSuggestion = null;
     }
 
-    if (learning.snapshot && learning.snapshot.languageId !== state.languageId) {
-      const previous = getLanguage(learning.snapshot.languageId).label;
-      learning.discard();
-      if (detailed) {
-        setDetailed(false);
-        announce(`The ${previous} walkthrough was removed. Explaining as ${getLanguage(state.languageId).label}.`);
+    // Switching documents restores that document's walkthrough itself
+    // (enterDocument).
+    if (change.origin !== "document") {
+      if (learning.snapshot && learning.snapshot.languageId !== state.languageId) {
+        const previous = getLanguage(learning.snapshot.languageId).label;
+        learning.discard();
+        sessionOf(docs.activeId).walk = null;
+        if (detailed) {
+          setDetailed(false);
+          announce(`The ${previous} walkthrough was removed. Explaining as ${getLanguage(state.languageId).label}.`);
+        }
+      } else if (learning.snapshot) {
+        learning.markStale(learning.snapshot.revision !== state.revision);
       }
-    } else if (learning.snapshot) {
-      learning.markStale(learning.snapshot.revision !== state.revision);
     }
     scheduleAnalysis(change.origin === "typing" ? 40 : 0);
 
@@ -393,7 +429,7 @@ function initApp() {
     else updateSuggestion();
 
     clearTimeout(draftTimer);
-    draftTimer = setTimeout(saveDraftNow, change.origin === "typing" ? 400 : 0);
+    draftTimer = setTimeout(saveDocumentsNow, change.origin === "typing" ? 400 : 0);
     updateEmptyPrompt();
   });
 
@@ -407,13 +443,23 @@ function initApp() {
     editorStatus.classList.toggle("is-warning", warning);
   }
 
-  // Always saves the latest state (never a stale snapshot), and says so when
-  // the browser refuses: the code stays in the editor either way.
-  function saveDraftNow() {
+  // The active document's code, language and caret, from the store.
+  function syncActive() {
+    const { source, languageId, caret } = store.getState();
+    docs.update(docs.activeId, { source, languageId, caret });
+  }
+
+  // Stores every open document, always from the latest state (never a
+  // stale snapshot), and says so when the browser refuses: the code stays in
+  // the editor either way. An empty workspace (one empty "Untitled 1")
+  // stores nothing.
+  function saveDocumentsNow() {
     clearTimeout(draftTimer);
     draftTimer = null;
-    const state = store.getState();
-    const result = storage.saveDraft({ source: state.source, languageId: state.languageId, caret: state.caret });
+    syncActive();
+    const list = docs.list;
+    const empty = list.length === 1 && !list[0].source && list[0].name === "Untitled 1";
+    const result = empty ? storage.clearDocuments() : storage.saveDocuments(docs.serialize());
     document.body.dataset.draft = result.ok ? "saved" : "unsaved";
     if (!result.ok && !draftProblem) {
       draftProblem = true;
@@ -428,14 +474,20 @@ function initApp() {
       draftProblem = false;
       setEditorStatus("");
     }
+    // The draft from before R4 goes once the stored documents hold its code
+    // (or the learner has emptied the workspace since).
+    if (result.ok && pendingDraft !== null && (empty || storage.loadDocuments().documents.some((d) => d.source === pendingDraft))) {
+      storage.clearDraft();
+      pendingDraft = null;
+    }
   }
 
-  // Leaving or hiding the page saves a draft that is still waiting.
+  // Leaving or hiding the page saves documents still waiting to be stored.
   window.addEventListener("pagehide", () => {
-    if (draftTimer) saveDraftNow();
+    if (draftTimer) saveDocumentsNow();
   });
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "hidden" && draftTimer) saveDraftNow();
+    if (document.visibilityState === "hidden" && draftTimer) saveDocumentsNow();
   });
 
   function scheduleAnnounce() {
@@ -463,6 +515,249 @@ function initApp() {
     if (nav.current === "lessons") lessons.refresh();
     renderOutputIdle();
   }
+
+  // --- Documents (R4) -------------------------------------------------------------
+  // A tab for each open document. What a document keeps only while the page
+  // is open: the editor's scroll, whether its walkthrough was showing, the
+  // walkthrough itself, the output of its last finished run and its program
+  // input (never stored). Switching runs through leaveDocument and
+  // enterDocument, so every way of switching (a tab, opening, closing)
+  // behaves the same.
+  const session = new Map();
+  function sessionOf(id) {
+    if (!session.has(id)) session.set(id, { view: null, detailed: false, walk: null, output: null, interrupted: false, input: "" });
+    return session.get(id);
+  }
+  const docTabs = document.getElementById("docTabs");
+  const LIMIT_MESSAGE = `Up to ${MAX_DOCUMENTS} documents can be open at once. Close one to open another.`;
+
+  function renderDocTabs() {
+    // The active document's language and name follow the store.
+    syncActive();
+    const hadFocus = docTabs.contains(document.activeElement);
+    const scrolled = docTabs.scrollLeft;
+    clear(docTabs);
+    for (const doc of docs.list) {
+      const active = doc.id === docs.activeId;
+      docTabs.append(
+        h(
+          "li",
+          { class: `doc-item${active ? " is-active" : ""}` },
+          h(
+            "button",
+            {
+              type: "button",
+              class: "doc-tab",
+              "aria-current": active ? "true" : null,
+              tabindex: active ? "0" : "-1",
+              title: doc.name,
+              dataset: { doc: doc.id },
+              onclick: () => switchDocument(doc.id),
+            },
+            h("span", { class: "doc-tab-name", text: doc.name }),
+            // A space, so the name reads "Untitled 1 C++" (not shown: flex).
+            " ",
+            h("span", { class: "doc-tab-lang", text: getLanguage(doc.languageId).label })
+          ),
+          // Reached by pointer; from the keyboard, Delete on a tab or File →
+          // Close document closes it.
+          h("button", { type: "button", class: "doc-close", tabindex: "-1", "aria-label": `Close ${doc.name}`, title: `Close ${doc.name}`, onclick: () => closeDocument(doc.id) }, h("span", { "aria-hidden": "true", text: "×" }))
+        )
+      );
+    }
+    // The strip keeps its place, then scrolls sideways just enough to show
+    // the active tab.
+    docTabs.scrollLeft = scrolled;
+    const shown = docTabs.querySelector(".doc-item.is-active").getBoundingClientRect();
+    const strip = docTabs.getBoundingClientRect();
+    if (shown.left < strip.left) docTabs.scrollLeft -= strip.left - shown.left;
+    else if (shown.right > strip.right) docTabs.scrollLeft += shown.right - strip.right;
+    if (hadFocus) docTabs.querySelector(".doc-tab[aria-current]")?.focus({ preventScroll: true });
+  }
+
+  // Double-click renames. Listened for on the list: the first click of a
+  // double-click on another tab switches to it and redraws the tabs.
+  docTabs.addEventListener("dblclick", (event) => {
+    const tab = event.target.closest(".doc-tab");
+    if (tab) renameDocument(tab.dataset.doc);
+  });
+
+  // Arrow keys, Home and End move between the tabs; Enter or Space opens
+  // one; Delete closes it (asking first when its code isn't in saved work).
+  docTabs.addEventListener("keydown", (event) => {
+    const tabs = [...docTabs.querySelectorAll(".doc-tab")];
+    const at = tabs.indexOf(document.activeElement);
+    if (at < 0) return;
+    if (event.key === "Delete") {
+      event.preventDefault();
+      closeDocument(tabs[at].dataset.doc);
+      return;
+    }
+    const next = { ArrowRight: tabs[(at + 1) % tabs.length], ArrowLeft: tabs[(at - 1 + tabs.length) % tabs.length], Home: tabs[0], End: tabs[tabs.length - 1] }[event.key];
+    if (!next) return;
+    event.preventDefault();
+    for (const tab of tabs) tab.tabIndex = tab === next ? 0 : -1;
+    next.focus();
+  });
+
+  function leaveDocument() {
+    const kept = sessionOf(docs.activeId);
+    syncActive();
+    kept.view = nav.current === "workspace" ? editor.getView() : savedEditorView;
+    kept.detailed = detailed;
+    kept.input = inputBox.value;
+    kept.output = null;
+    kept.interrupted = false;
+    if (shownRun && !shownRun.finished) {
+      // One run at a time: a run still going belongs to this document, so it
+      // is cancelled. Its late result can't reach another document's output:
+      // runProgram drops a result whose run is no longer shownRun.
+      shownRun = null;
+      cancelRuns();
+      kept.interrupted = true;
+    } else if (shownRun) {
+      kept.output = { run: shownRun, saved: output.detach() };
+      shownRun = null;
+    }
+  }
+
+  function enterDocument({ focusEditor = false } = {}) {
+    const doc = docs.active();
+    const kept = sessionOf(doc.id);
+    store.load({ source: doc.source, languageId: doc.languageId, origin: "document", caret: doc.caret });
+    inputBox.value = kept.input;
+    renderInputStatus();
+    if (kept.output) {
+      // Output and walkthrough are fresh only if the code is what they were
+      // made from (revisions start again when a document is loaded).
+      shownRun = kept.output.run;
+      shownRun.revision = shownRun.source === doc.source ? store.getState().revision : -1;
+      output.attach(kept.output.saved);
+      output.markStale(staleness());
+      if (shownRun.runtimeId === "pyodide" && !pythonRunner.busy) output.lifecycle(pythonRunner.lifecycle);
+    } else if (kept.interrupted) {
+      output.interrupted();
+    }
+    kept.output = null;
+    kept.interrupted = false;
+    updateRunButton();
+    updateDrawerHead();
+    if (kept.walk && kept.walk.languageId === doc.languageId) {
+      const fresh = kept.walk.source === doc.source;
+      learning.buildDetailed({ analysis: kept.walk.analysis, focusIndex: kept.walk.focusIndex, key: { revision: fresh ? store.getState().revision : -1, languageId: doc.languageId } });
+      learning.markStale(!fresh);
+    } else {
+      learning.discard();
+    }
+    if (kept.detailed) {
+      if (!learning.snapshot) learning.showPlaceholder();
+      setDetailed(true);
+    } else if (detailed) {
+      setDetailed(false);
+    }
+    renderDocTabs();
+    const view = kept.view || { caret: doc.caret, scrollTop: 0, scrollLeft: 0 };
+    if (nav.current === "workspace") {
+      savedEditorView = null;
+      requestAnimationFrame(() => editor.restoreView(view, { focus: focusEditor }));
+    } else {
+      savedEditorView = view;
+    }
+  }
+
+  function switchDocument(id) {
+    if (id === docs.activeId || !docs.get(id)) return;
+    leaveDocument();
+    docs.activate(id);
+    enterDocument();
+    saveDocumentsNow();
+    const doc = docs.active();
+    announce(`${doc.name}, ${getLanguage(doc.languageId).label}.`);
+  }
+
+  // An empty, untitled active document is used for new code rather than
+  // left behind empty.
+  const reusable = () => !store.getState().source && isUntitledName(docs.active().name);
+  const canOpen = () => reusable() || !docs.full;
+
+  // Opens code in a new document after the active one (or in the empty
+  // active one). Returns false when the limit is reached.
+  function openDocument({ name, source, languageId = store.getState().languageId, origin }) {
+    if (reusable()) {
+      if (name) docs.rename(docs.activeId, name);
+      store.load({ source, languageId, origin });
+      renderDocTabs();
+      return true;
+    }
+    syncActive();
+    const doc = docs.add({ name, source, languageId });
+    if (!doc) return false;
+    leaveDocument();
+    docs.activate(doc.id);
+    enterDocument();
+    saveDocumentsNow();
+    return true;
+  }
+
+  function newDocument() {
+    syncActive();
+    const doc = docs.add({ languageId: store.getState().languageId });
+    if (!doc) {
+      setEditorStatus(LIMIT_MESSAGE);
+      announce(LIMIT_MESSAGE);
+      return false;
+    }
+    leaveDocument();
+    docs.activate(doc.id);
+    enterDocument({ focusEditor: true });
+    saveDocumentsNow();
+    announce(`New document: ${doc.name}.`);
+    return true;
+  }
+
+  function renameDocument(id = docs.activeId) {
+    const doc = docs.get(id);
+    if (!doc) return;
+    const next = window.prompt("Rename this document", doc.name);
+    if (next === null) return;
+    const result = docs.rename(id, next);
+    if (!result.ok) {
+      setEditorStatus("A document needs a name, so it wasn't renamed.");
+      announce("A document needs a name, so it wasn't renamed.");
+      return;
+    }
+    renderDocTabs();
+    saveDocumentsNow();
+    announce(`Renamed to ${result.name}.`);
+  }
+
+  // A document's code is "in saved work" when saved work holds exactly that
+  // code in that language. Closing anything else asks first.
+  function inSavedWork(doc) {
+    return storage.listSaved().some((item) => item.source === doc.source && (item.languageId || doc.languageId) === doc.languageId);
+  }
+
+  function closeDocument(id = docs.activeId) {
+    syncActive();
+    const doc = docs.get(id);
+    if (!doc) return;
+    if (doc.source.trim() && !inSavedWork(doc) && !window.confirm(`Close “${doc.name}”? Its code isn't in saved work, so closing removes it from this browser. To keep it, cancel, then use Save or File → Download code.`)) return;
+    const wasActive = id === docs.activeId;
+    const hadFocus = docTabs.contains(document.activeElement);
+    if (wasActive && shownRun) {
+      if (!shownRun.finished) cancelRuns();
+      shownRun = null;
+    }
+    session.delete(id);
+    docs.remove(id);
+    if (wasActive) enterDocument();
+    else renderDocTabs();
+    if (hadFocus || wasActive) docTabs.querySelector(".doc-tab[aria-current]")?.focus();
+    saveDocumentsNow();
+    announce(`Closed ${doc.name}.`);
+  }
+
+  document.getElementById("newDocBtn").addEventListener("click", newDocument);
 
   // --- Toolbar actions -------------------------------------------------------------
 
@@ -689,7 +984,7 @@ function initApp() {
     const runner = runnerFor(snapshot.languageId);
     const runtimeId = runAvailability(snapshot.languageId).runtime.id;
     const input = takesInput(snapshot.languageId) ? inputBox.value : null;
-    const current = { revision: snapshot.revision, languageId: snapshot.languageId, runtimeId, input, finished: false };
+    const current = { revision: snapshot.revision, source: snapshot.source, languageId: snapshot.languageId, runtimeId, input, finished: false };
     shownRun = current;
     output.start({ runtimeId });
     const running = runner.run(snapshot.source, {
@@ -746,7 +1041,6 @@ function initApp() {
     clearTimeout(suggestTimer);
     liveRunner.cancel();
     cancelRuns();
-    storage.clearDraft();
     store.load({ source: "", origin: "clear" });
     if (detailed) setDetailed(false);
     renderOutputIdle();
@@ -759,23 +1053,38 @@ function initApp() {
     emptyEditor();
   });
 
-  // Profile's New snippet: the same replacement confirmation as other code
-  // that replaces the editor's; cancelling changes nothing.
+  // Profile's New document: a new, empty document in the workspace; the
+  // others stay open.
   function newSnippet() {
-    if (!confirmReplace("")) return;
-    emptyEditor();
+    if (!newDocument()) {
+      profile.say(LIMIT_MESSAGE);
+      return;
+    }
     nav.show("workspace");
     requestAnimationFrame(() => editor.textarea.focus());
   }
 
-  // File menu: Upload, Download, Clear.
+  // File menu: New, Upload, Rename, Download, Clear, Close.
   const fileMenu = createMenuButton({ button: document.getElementById("fileBtn"), menu: document.getElementById("fileMenu") });
+
+  document.getElementById("newDocMenuBtn").addEventListener("click", () => {
+    fileMenu.close();
+    newDocument();
+  });
+  document.getElementById("renameDocBtn").addEventListener("click", () => {
+    fileMenu.close({ focusButton: true });
+    renameDocument();
+  });
+  document.getElementById("closeDocBtn").addEventListener("click", () => {
+    fileMenu.close();
+    closeDocument();
+  });
 
   document.getElementById("downloadBtn").addEventListener("click", () => {
     fileMenu.close({ focusButton: true });
     // Save a draft still waiting from earlier typing now, so that save can't
     // fire after this note and clear it as if work had continued.
-    if (draftTimer) saveDraftNow();
+    if (draftTimer) saveDocumentsNow();
     const { source, languageId } = store.getState();
     if (!source) {
       setEditorStatus("There is no code to download yet.");
@@ -831,14 +1140,15 @@ function initApp() {
   }
 
   saveBtn.addEventListener("click", () => {
-    if (draftTimer) saveDraftNow();
+    if (draftTimer) saveDocumentsNow();
     const { source, languageId } = store.getState();
     if (!source.trim()) {
       setEditorStatus("There is no code to save yet.");
       announce("There is no code to save yet.");
       return;
     }
-    saveName.value = `My ${getLanguage(languageId).label} code`;
+    const name = docs.active().name;
+    saveName.value = isUntitledName(name) ? `My ${getLanguage(languageId).label} code` : name;
     setSaveMessage("");
     saveDialog.showModal();
     saveName.focus();
@@ -867,6 +1177,11 @@ function initApp() {
       return;
     }
     saveDialog.close("saved");
+    // The document takes the saved name; later edits change the document,
+    // not the saved copy (Save again keeps another copy).
+    docs.rename(docs.activeId, result.item.name);
+    renderDocTabs();
+    saveDocumentsNow();
     const message = `Saved “${result.item.name}” in this browser. It is listed in Profile.`;
     setEditorStatus(message);
     announce(message);
@@ -896,8 +1211,12 @@ function initApp() {
       window.alert("That doesn't look like a text code file.");
       return;
     }
-    if (!confirmReplace(text)) return;
-    store.load({ source: text, origin: "upload" });
+    // R4: a file opens in its own document, named after the file.
+    if (!openDocument({ name: file.name, source: text, origin: "upload" })) {
+      setEditorStatus(LIMIT_MESSAGE);
+      announce(LIMIT_MESSAGE);
+      return;
+    }
     const byExtension = languageForFileName(file.name);
     if (byExtension && byExtension.id !== store.getState().languageId) {
       forcedSuggestion = { languageId: byExtension.id, reason: `${file.name} looks like a ${byExtension.label} file. Switch to ${byExtension.label}?` };
@@ -922,15 +1241,18 @@ function initApp() {
   applySettings();
   setDrawer(false);
   applyLanguageChrome(startLanguage);
-  if (draft && draft.source) {
-    store.load({ source: draft.source, languageId: startLanguage, origin: "draft", caret: draft.caret });
+  const first = docs.active();
+  if (first.source) {
+    store.load({ source: first.source, languageId: first.languageId, origin: "draft", caret: first.caret });
   } else {
     scheduleAnalysis(0);
   }
+  renderDocTabs();
+  if (pendingDraft !== null) saveDocumentsNow();
   updateEmptyPrompt();
   nav.start();
   // Diagnostics for tests and measurements (runners: lifecycle and stats).
-  window.__iseecode = { store, preferences, runners: { javascript: jsRunner, python: pythonRunner, csharp: csharpRunner }, get analysis() { return analysis; } };
+  window.__iseecode = { store, documents: docs, preferences, runners: { javascript: jsRunner, python: pythonRunner, csharp: csharpRunner }, get analysis() { return analysis; } };
 }
 
 document.addEventListener("DOMContentLoaded", initApp);

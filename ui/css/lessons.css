@@ -231,7 +231,7 @@
   border: 0;
   border-radius: var(--radius-sm);
   background: none;
-  color: var(--primary-text);
+  color: var(--link);
   font-size: 0.9rem;
   font-weight: 600;
 }
@@ -304,7 +304,7 @@
   max-width: 46rem;
   margin: 0 0 1.25rem;
   padding: 0.75rem 1rem;
-  border-left: 3px solid var(--primary);
+  border-left: 3px solid var(--link);
   background: var(--surface);
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
 }
@@ -591,8 +591,9 @@
   min-width: 1.5rem;
   height: 1.5rem;
   border-radius: 999px;
-  background: var(--primary);
-  color: var(--primary-ink);
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  color: var(--text);
   font-size: 0.8rem;
   font-weight: 700;
   font-family: var(--sans);
@@ -669,7 +670,7 @@
   min-height: 2.5rem;
   cursor: pointer;
   font-weight: 650;
-  color: var(--primary-text);
+  color: var(--link);
 }
 
 .theory-title {

@@ -200,6 +200,12 @@ for (const [theme, { root, lang }] of Object.entries(THEMES)) {
     atLeast(root["primary-ink"], root["primary-hover"], 4.5, "primary button text on hover");
     for (const bg of ["bg", "surface", "surface-2", "primary-soft"]) atLeast(root["primary-text"], root[bg], 4.5, `primary text on ${bg}`);
     atLeast(root.text, root["primary-soft"], 4.5, "text on selected background");
+    // R5.5: ordinary links and informational accents are slate blue.
+    for (const bg of ["bg", "surface", "surface-2", "code-bg", "primary-soft"]) atLeast(root.link, root[bg], 4.5, `link on ${bg}`);
+    for (const bg of ["surface-2", "primary-soft"]) atLeast(root.focus, root[bg], 3, `focus ring on ${bg}`);
+    // Surfaces are visibly layered: the editor and raised surfaces differ
+    // from the page and panels.
+    for (const [a, b] of [["bg", "surface"], ["surface", "surface-2"], ["surface", "code-bg"]]) assert.notEqual(root[a], root[b], `${a} and ${b} differ`);
     atLeast(root.danger, root["surface-2"], 4.5, "danger text");
     // Non-text: focus rings and control borders need 3:1 (WCAG 1.4.11).
     for (const bg of ["bg", "surface", "code-bg"]) atLeast(root.focus, root[bg], 3, `focus ring on ${bg}`);

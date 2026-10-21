@@ -119,7 +119,7 @@ a.primary-btn.home-cta {
   align-items: center;
   min-height: 2.75rem;
   font-weight: 600;
-  color: var(--primary-text);
+  color: var(--link);
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
   text-underline-offset: 4px;
@@ -209,20 +209,21 @@ a.primary-btn.home-cta {
 .home-continue-running {
   font-size: 0.88rem;
   font-weight: 600;
-  color: var(--primary-text);
+  color: var(--link);
 }
 
 .home-continue-saved {
   margin: 0.25rem 0 0;
 }
 
-/* The example: one dark forest surface in both themes, its own muted
-   syntax colours (each at least 6.5:1 on it), the line, what it does, and
+/* The example: one dark neutral surface in both themes, lighter than the
+   dark theme's page and edged, so it stands apart in either theme; its own
+   syntax colours (each at least 6.4:1 on it), the line, what it does, and
    its named parts. */
 .home-demo {
-  --demo-bg: #1f2a24;
-  --demo-text: #e5ece3;
-  --demo-soft: #b3c0b1;
+  --demo-bg: #2a323a;
+  --demo-text: #e8ece9;
+  --demo-soft: #bcc5cb;
   --role-identifier: #e5c07b;
   --role-operator: #f4aa86;
   --role-literal: #98c379;
@@ -304,7 +305,10 @@ a.primary-btn.home-cta {
 
 /* Sections */
 .home-section {
-  margin-top: var(--home-gap);
+  /* A thin neutral rule between sections; the space is unchanged. */
+  margin-top: calc(var(--home-gap) - 2.5rem);
+  padding-top: 2.5rem;
+  border-top: 1px solid var(--border);
 }
 
 .home-section > h2 {
@@ -356,7 +360,7 @@ a.primary-btn.home-cta {
   border: 1px solid var(--border-strong);
   border-radius: 50%;
   background: var(--bg);
-  color: var(--primary-text);
+  color: var(--text-soft);
 }
 
 .home-steps h3 {
@@ -449,8 +453,8 @@ a.primary-btn.home-cta {
 }
 
 .home-mode:hover {
-  border-color: var(--primary);
-  background: var(--primary-soft);
+  border-color: var(--text-soft);
+  background: var(--surface-2);
 }
 
 .home-mode-name {

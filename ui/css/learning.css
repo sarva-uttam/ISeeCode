@@ -21,9 +21,9 @@
 }
 
 .live-lines {
-  color: var(--primary-text);
-  border: 1px solid var(--primary);
-  background: var(--primary-soft);
+  color: var(--text-soft);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
 }
 
 .live-construct {
@@ -52,7 +52,7 @@
 }
 
 .live-code .tok.is-current {
-  box-shadow: inset 0 -2px 0 var(--primary);
+  box-shadow: inset 0 -2px 0 var(--link);
 }
 
 /* The meaning itself: the most prominent text in the panel. */
@@ -164,7 +164,7 @@
   margin-top: 0.25rem;
   font-size: 0.95rem;
   padding: 0.55rem 0.75rem;
-  border-left: 3px solid var(--primary);
+  border-left: 3px solid var(--link);
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
   background: var(--surface-2);
   overflow-wrap: anywhere;
@@ -313,7 +313,7 @@
 .disclosure > summary {
   cursor: pointer;
   font-weight: 600;
-  color: var(--primary-text);
+  color: var(--link);
   min-height: 1.75rem;
 }
 

@@ -139,7 +139,7 @@
 
 .lang-btn:hover,
 .lang-btn[aria-expanded="true"] {
-  border-color: var(--primary);
+  border-color: var(--text-soft);
 }
 
 /* Settings and Profile: icon buttons with accessible names and tooltips. */
@@ -163,7 +163,7 @@
 }
 
 .icon-btn[aria-current="page"] {
-  color: var(--primary-text);
+  color: var(--text);
   background: var(--primary-soft);
   border-color: var(--primary);
 }
@@ -343,7 +343,7 @@ body[data-current-view="workspace"] main {
 }
 
 .view-tab[aria-selected="true"] {
-  color: var(--primary-text);
+  color: var(--text);
   font-weight: 650;
 }
 
@@ -788,7 +788,7 @@ body[data-current-view="workspace"] main {
   border-radius: var(--radius-sm);
   background: var(--surface-2);
   border: 1px solid var(--border);
-  border-left: 3px solid var(--primary);
+  border-left: 3px solid var(--link);
 }
 
 .profile-section {
@@ -983,8 +983,9 @@ body[data-current-view="workspace"] main {
 }
 
 .segmented input:checked + span {
-  background: var(--primary);
-  color: var(--primary-ink);
+  background: var(--primary-soft);
+  color: var(--text);
+  box-shadow: inset 0 0 0 2px var(--primary);
   font-weight: 650;
 }
 
@@ -1226,9 +1227,9 @@ body[data-current-view="workspace"] .topbar .tour-btn {
   margin: 0 0 0.5rem;
   padding: 0.45rem 0.75rem;
   border: 1px solid var(--border);
-  border-left: 3px solid var(--primary);
+  border-left: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  background: var(--surface-2);
+  background: var(--surface);
 }
 
 .tour-offer p {
@@ -1300,7 +1301,7 @@ body[data-current-view="workspace"] .topbar .tour-btn {
 
 /* The control being described: a ring (not colour alone: also offset). */
 .tour-target {
-  outline: 3px solid var(--primary) !important;
+  outline: 3px solid var(--focus) !important;
   outline-offset: 3px;
   border-radius: var(--radius-sm);
 }

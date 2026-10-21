@@ -1,16 +1,22 @@
-/* Design tokens (R5.4 "Sage & Forest", the owner's chosen direction).
+/* Design tokens (R5.4 "Sage & Forest", corrected in R5.5).
 
-   One theme for the whole application, Home included: Light/Dark/System in
-   Settings governs every view. Dark is a soft forest (page #1D2621, panels
-   #25312A, raised #2D3B32, text #E5ECE3, sage accent #A5C9A2, selection
-   #344B3C); light is paper-green (page #F1F5EF, panels #FBFCF8, text
-   #233B30, accent #3F7154, selection #DCE8DC). Values were adjusted only
-   where a contrast measurement required it.
-
-   The sage accent (--primary) marks actions, the current line, selection
-   and focus. Code roles keep distinct hues (not everything green), and
-   error/warning/success states keep their own colours. Each language has a
-   subtle identity (--lang*) for its swatch, chip and the editor edge.
+   One theme for the whole application. R5.5 (owner's correction): neutral
+   surfaces with visible depth, and colour by role instead of green
+   everywhere.
+   - Surfaces are neutral: dark is charcoal (page #191D21, panels #242A30,
+     raised/hover #303840, editor darker at #151A1E); light is warm paper
+     (page #F4F3EF, panels #FCFCFA, raised #E9EDE9, editor #F8FAF9).
+   - Green (--primary, --primary-soft, --primary-text): primary actions,
+     the active navigation indicator, a restrained selected tint and real
+     success.
+   - Slate blue (--link, --focus): ordinary links, keyboard focus and
+     informational accents.
+   - Neutral greys (--text-soft, --muted, --border*): secondary text,
+     inactive icons, dividers and secondary controls.
+   - Amber warnings and red errors keep their own colours; every state also
+     has a word or symbol.
+   Code roles keep distinct hues (only literals are green), and each
+   language keeps its identity (--lang*).
 
    Contrast for every text token, in both themes, is checked by
    Tests/unit/core.test.mjs. */
@@ -19,30 +25,30 @@
   color-scheme: dark;
 
   /* Surfaces, from the page outwards. */
-  --bg: #1d2621;
-  --surface: #25312a;
-  --surface-2: #2d3b32;
-  --code-bg: #202a24;
-  --border: #3a4a40;
+  --bg: #191d21;
+  --surface: #242a30;
+  --surface-2: #303840;
+  --code-bg: #151a1e;
+  --border: #353e46;
   /* Control and text-field boundaries: at least 3:1 (WCAG 1.4.11). */
-  --border-strong: #7f9785;
-  --text: #e5ece3;
-  --text-soft: #c6d2c4;
-  --muted: #a9b8a7;
+  --border-strong: #7a8691;
+  --text: #e8ece9;
+  --text-soft: #cfd6da;
+  --muted: #b4bec5;
   --danger: #ffa59d;
   /* Text on a solid --danger button (Stop). */
   --stop-ink: #2a0b09;
-  --shadow: 0 8px 24px rgba(5, 10, 7, 0.45);
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
 
-  --primary: #a5c9a2;
-  --primary-hover: #b9d7b6;
-  --primary-ink: #14231a;
-  --primary-text: #a9cda6;
-  --primary-soft: #344b3c;
-  --focus: #b9d7b6;
+  --primary: #a6c7a0;
+  --primary-hover: #bad6b5;
+  --primary-ink: #15201a;
+  --primary-text: #a6c7a0;
+  --primary-soft: #30483a;
+  --focus: #9abdd8;
   /* The current line in the editor, and the selected walkthrough step. */
-  --focus-band: #2a372f;
-  --selection: rgba(165, 201, 162, 0.26);
+  --focus-band: #20272d;
+  --selection: rgba(154, 189, 216, 0.28);
 
   --radius: 8px;
   --radius-sm: 6px;
@@ -63,21 +69,22 @@
   --role-identifier: #ecd9a4;
   --role-operator: #f4aa86;
   --role-literal: #add99a;
-  --role-delimiter: #b9c4b7;
-  --role-comment: #a3b2a1;
-  --role-range: #cfd8cd;
+  --role-delimiter: #b8c0c6;
+  --role-comment: #9ea9b1;
+  --role-range: #cfd6da;
   --linked-bg: #3d3412;
   --linked-ring: #b8961f;
 
   /* State badges: text colour on its own tinted background. */
   --state-recognized-fg: #93dfa8;
-  --state-recognized-bg: #1c3626;
+  --state-recognized-bg: #1d3426;
   --state-incomplete-fg: #f2cc72;
   --state-incomplete-bg: #3a3014;
   --state-malformed-fg: #ffa59d;
   --state-malformed-bg: #42221f;
-  --state-unsupported-fg: #c8d1c6;
-  --state-unsupported-bg: #333f37;
+  --state-unsupported-fg: #c6ced4;
+  --state-unsupported-bg: #2c343b;
+  --link: #9abdd8;
 }
 
 /* Language identities (dark):
@@ -112,36 +119,36 @@
 :root[data-theme="light"] {
   color-scheme: light;
 
-  --bg: #f1f5ef;
-  --surface: #fbfcf8;
-  --surface-2: #edf2ea;
-  --code-bg: #f6f8f3;
-  --border: #d6e0d3;
-  --border-strong: #6c7d6e;
-  --text: #233b30;
-  --text-soft: #3b5045;
-  --muted: #526558;
+  --bg: #f4f3ef;
+  --surface: #fcfcfa;
+  --surface-2: #e9ede9;
+  --code-bg: #f8faf9;
+  --border: #dcdedb;
+  --border-strong: #7d858b;
+  --text: #29312e;
+  --text-soft: #434c50;
+  --muted: #59636a;
   --danger: #a12622;
   --stop-ink: #ffffff;
-  --shadow: 0 6px 20px rgba(35, 59, 48, 0.12);
+  --shadow: 0 6px 20px rgba(30, 35, 40, 0.1);
 
-  --primary: #3f7154;
-  --primary-hover: #345f46;
+  --primary: #37664b;
+  --primary-hover: #2d5640;
   --primary-ink: #ffffff;
-  --primary-text: #36654a;
-  --primary-soft: #dce8dc;
-  --focus: #3f7154;
-  --focus-band: #e5ede2;
-  --selection: rgba(63, 113, 84, 0.2);
+  --primary-text: #30604a;
+  --primary-soft: #e0ebdf;
+  --focus: #315f83;
+  --focus-band: #edf0ee;
+  --selection: rgba(49, 95, 131, 0.2);
 
   --role-type: #0b6870;
   --role-keyword: #872a7a;
   --role-identifier: #1d3f8a;
   --role-operator: #9e3519;
   --role-literal: #2a6912;
-  --role-delimiter: #4d5a52;
-  --role-comment: #5a6860;
-  --role-range: #33443a;
+  --role-delimiter: #4f585f;
+  --role-comment: #5b656c;
+  --role-range: #343c41;
   --linked-bg: #fff0a6;
   /* 4.1:1 on --code-bg and 3.7:1 on --linked-bg (was #c9a400, 2.3:1). */
   --linked-ring: #957800;
@@ -152,8 +159,9 @@
   --state-incomplete-bg: #fbf1d6;
   --state-malformed-fg: #9a1f1b;
   --state-malformed-bg: #fbe5e3;
-  --state-unsupported-fg: #3d4a42;
-  --state-unsupported-bg: #e7ece4;
+  --state-unsupported-fg: #3e474d;
+  --state-unsupported-bg: #e8ebec;
+  --link: #315f83;
 }
 
 [data-theme="light"] [data-language="cpp"] {

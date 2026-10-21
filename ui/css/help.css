@@ -277,8 +277,8 @@
 .help-result mark {
   padding: 0 0.1em;
   border-radius: 3px;
-  background: var(--primary-soft);
-  color: var(--primary-text);
+  background: var(--linked-bg);
+  color: var(--text);
   font-weight: 650;
 }
 
@@ -327,14 +327,14 @@
 }
 
 @keyframes help-found {
-  from { box-shadow: 0 0 0 3px var(--primary); }
+  from { box-shadow: 0 0 0 3px var(--focus); }
   to { box-shadow: 0 0 0 3px transparent; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .help-item.is-found {
     animation: none;
-    box-shadow: 0 0 0 2px var(--primary);
+    box-shadow: 0 0 0 2px var(--focus);
   }
 }
 
@@ -379,9 +379,9 @@
   place-items: center;
   width: 2rem;
   height: 2rem;
-  border: 1.5px solid var(--primary-text);
+  border: 1.5px solid var(--border-strong);
   border-radius: 999px;
-  color: var(--primary-text);
+  color: var(--text-soft);
   font-weight: 650;
 }
 
@@ -389,7 +389,7 @@
   width: 1.75rem;
   height: 1.75rem;
   margin-top: 0.15rem;
-  color: var(--primary-text);
+  color: var(--muted);
 }
 
 /* Explain and Run */
@@ -424,7 +424,7 @@
 .help-compare-icon {
   width: 2.25rem;
   height: 2.25rem;
-  color: var(--primary-text);
+  color: var(--link);
 }
 
 .help-chips {
@@ -509,7 +509,7 @@
 }
 
 .help-questions summary:hover {
-  color: var(--primary-text);
+  color: var(--link);
 }
 
 .help-questions summary::-webkit-details-marker {

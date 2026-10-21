@@ -114,7 +114,7 @@ kbd {
 }
 
 a {
-  color: var(--primary-text);
+  color: var(--link);
 }
 
 :focus-visible {
@@ -213,7 +213,8 @@ a {
 
 .secondary-btn:hover,
 .tool-btn:hover {
-  border-color: var(--primary);
+  border-color: var(--text-soft);
+  background: var(--surface);
 }
 
 .danger-btn {
@@ -227,7 +228,7 @@ a {
   border: 0;
   padding: 0.2rem 0.3rem;
   min-height: 0;
-  color: var(--primary-text);
+  color: var(--link);
   text-decoration: underline;
   text-underline-offset: 2px;
 }

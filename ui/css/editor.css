@@ -52,8 +52,9 @@
 }
 
 .doc-item.is-active {
-  background: var(--code-bg);
-  border-color: var(--border);
+  /* Raised a little above the strip; the others stay neutral (R5.5). */
+  background: var(--surface-2);
+  border-color: var(--border-strong);
   box-shadow: inset 0 2px 0 var(--primary);
   color: var(--text);
 }
@@ -202,7 +203,7 @@
   padding: 0.5rem 0.75rem;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-strong);
-  border-left: 3px solid var(--primary);
+  border-left: 3px solid var(--link);
   background: var(--surface-2);
 }
 
@@ -273,7 +274,7 @@
   color: var(--text);
   font-weight: 700;
   background: var(--focus-band);
-  box-shadow: inset 3px 0 0 var(--primary);
+  box-shadow: inset 3px 0 0 var(--link);
 }
 
 .gutter-line.has-problem {
@@ -383,7 +384,7 @@
 
 /* The token at the caret: a teal underline (its meaning is in the panel). */
 .tok.is-caret-token {
-  box-shadow: inset 0 -2px 0 var(--primary);
+  box-shadow: inset 0 -2px 0 var(--link);
 }
 
 /* Linked to the selected explanation: a tint, a ring and an underline, so

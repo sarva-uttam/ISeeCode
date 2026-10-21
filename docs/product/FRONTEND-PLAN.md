@@ -587,6 +587,52 @@ animation.
 navigation and its reset, policy links on Home only, the contact links, the
 honest mode dialogs. Newsletter collection is not part of this checkpoint.
 
+## R5.5 — Colour-system correction (implemented, awaiting review)
+
+The owner rejected the green-everywhere treatment of R5.4: keep the green
+identity, but with neutral surfaces, tonal depth and complementary
+accents. Layout, typography and behaviour are unchanged.
+
+| Role | Light | Dark |
+| --- | --- | --- |
+| Page | `#F4F3EF` | `#191D21` |
+| Panel | `#FCFCFA` | `#242A30` |
+| Editor | `#F8FAF9` | `#151A1E` |
+| Raised / hover | `#E9EDE9` | `#303840` |
+| Primary text | `#29312E` | `#E8ECE9` |
+| Secondary text | `#59636A` | `#B4BEC5` |
+| Primary action (green) | `#37664B` | `#A6C7A0` |
+| Link / focus (slate blue) | `#315F83` | `#9ABDD8` |
+| Selected surface | `#E0EBDF` | `#30483A` |
+
+The owner's values are used unchanged. Derived neutrals (borders
+`#DCDEDB`/`#353E46`, control boundaries `#7D858B`/`#7A8691`, a second text
+grey) were chosen for contrast: normal text at least 4.5:1, controls and
+focus at least 3:1 (unit tests, both themes; new checks for links on every
+surface and for distinct surface layers).
+
+**Roles.** Green: primary actions (Start coding, Run, or Explain where it is
+primary), the active navigation bar, document tab and lesson/Help topic,
+restrained selection tints (segmented settings, selected lesson parts and
+walkthrough components) and real success. Slate blue (new `--link`
+token): ordinary links, text buttons, keyboard focus and the editor's
+focus ring, the caret's token and current line marker, informational edges
+(storage note, language suggestion, lesson brief, part details), the tour's
+highlight. Neutral grey: secondary text, icons (Home steps, Help steps),
+dividers, line tags, secondary-control hovers. Search matches use the
+yellow "linked" highlight. Amber warnings (stale banner, Still being
+written) and red errors keep their colours, with words or symbols. Code
+roles and language swatches are unchanged (code delimiter, comment and range
+greys lost their green cast).
+
+**Surfaces.** Workspace: charcoal or paper page, lighter toolbar and
+explanation panels, a distinctly darker editor (dark theme), the active
+document tab raised on the raised surface with a stronger edge. Home: the
+same theme family, the example on a neutral slate card (`#2A323A`, edged)
+distinct from either page, blue links, green Start coding, and thin neutral
+rules between sections. The tour offer is a quiet neutral panel; only Start
+tour is green. The logo is unchanged.
+
 ## R6 — Inline lesson practice (not started)
 
 Only after R2 is approved. Identify complete runnable programs; give each

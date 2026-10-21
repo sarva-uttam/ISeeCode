@@ -257,7 +257,7 @@ test.describe("what Home shows", () => {
   // R5.4 ("Sage & Forest"): Home follows the saved theme like every other
   // view (R5.2's own light palette is gone), so Home and the workspace
   // match, and the saved theme applies from the first frame.
-  const PAGE = { dark: "rgb(29, 38, 33)", light: "rgb(241, 245, 239)" };
+  const PAGE = { dark: "rgb(25, 29, 33)", light: "rgb(244, 243, 239)" };
   for (const theme of ["dark", "light"]) {
     test(`Home and the workspace share the saved ${theme} theme`, async ({ page }) => {
       await openRoot(page, { "iseecode.prefs.v1": JSON.stringify({ theme, motion: "reduce" }) });

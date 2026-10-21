@@ -1,7 +1,7 @@
 // R5: Home at the root URL, the workspace at #/workspace, and what Home
 // shows (only what is true: the example is the app's own explanation, and
 // Continue coding appears only when there is work to go back to). R5.2:
-// Home's own palette and type, and brief copy.
+// brief copy. R5.4: Home shares the saved theme.
 import { test, expect } from "@playwright/test";
 import { freshPage, typeCode, selectLanguage, setCaret, saveCode, fillProgramInput } from "./helpers.mjs";
 
@@ -254,72 +254,64 @@ test.describe("what Home shows", () => {
     await expect(page).toHaveURL(/#\/profile$/);
   });
 
-  // R5.2: Home has its own light palette whatever the theme; the saved theme
-  // is untouched and applies the moment the workspace opens.
+  // R5.4 ("Sage & Forest"): Home follows the saved theme like every other
+  // view (R5.2's own light palette is gone), so Home and the workspace
+  // match, and the saved theme applies from the first frame.
+  const PAGE = { dark: "rgb(29, 38, 33)", light: "rgb(241, 245, 239)" };
   for (const theme of ["dark", "light"]) {
-    test(`Home's palette is its own; the saved ${theme} theme is kept for the workspace`, async ({ page }) => {
-      const prefs = JSON.stringify({ theme, motion: "reduce" });
-      await openRoot(page, { "iseecode.prefs.v1": prefs });
-      const colours = () => page.evaluate(() => ({ body: getComputedStyle(document.body).backgroundColor, theme: document.documentElement.dataset.theme }));
-      expect(await colours()).toEqual({ body: "rgb(249, 248, 246)", theme });
-      await expect(page.locator(".brand-logo--light")).toBeVisible();
-      await expect(page.locator(".brand-logo--dark")).toBeHidden();
-      // Headings in the serif, text in the sans-serif, both self-hosted.
-      expect(await home(page).locator("h1").evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/^"Source Serif 4 Variable"/);
-      expect(await home(page).locator(".home-lead").evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/^"Inter Variable"/);
-      // Synchronously after the click, the workspace has its theme's colours.
-      const after = await page.evaluate(() => {
-        document.querySelector('[data-view="home"] .home-cta').click();
-        return getComputedStyle(document.body).backgroundColor;
-      });
-      expect(after).toBe(theme === "dark" ? "rgb(10, 17, 32)" : "rgb(238, 242, 248)");
-      await expect(page.locator("#languagesBtn")).toBeVisible();
+    test(`Home and the workspace share the saved ${theme} theme`, async ({ page }) => {
+      await openRoot(page, { "iseecode.prefs.v1": JSON.stringify({ theme, motion: "reduce" }) });
+      const colours = () => page.evaluate(() => ({ body: getComputedStyle(document.body).backgroundColor, html: getComputedStyle(document.documentElement).backgroundColor, theme: document.documentElement.dataset.theme }));
+      expect((await colours()).body).toBe(PAGE[theme]);
+      expect((await colours()).theme).toBe(theme);
       await expect(page.locator(theme === "dark" ? ".brand-logo--dark" : ".brand-logo--light")).toBeVisible();
-      expect(await colours()).toEqual({ body: after, theme });
+      // Headings in Times New Roman, prose too; controls in the sans-serif.
+      expect(await home(page).locator("h1").evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/^"Times New Roman"/);
+      expect(await home(page).locator(".home-lead").evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/^"Times New Roman"/);
+      expect(await home(page).locator(".home-cta").evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/^"Inter Variable"/);
+      await home(page).locator(".home-cta").click();
+      await expect(page.locator(".workspace")).toBeVisible();
+      expect((await colours()).body).toBe(PAGE[theme]);
       expect(JSON.parse(await page.evaluate(() => localStorage.getItem("iseecode.prefs.v1"))).theme).toBe(theme);
       await page.goBack();
-      expect((await colours()).body).toBe("rgb(249, 248, 246)");
+      expect((await colours()).body).toBe(PAGE[theme]);
     });
   }
 
-  test("the first frame at the root URL is Home's, before the app's script runs", async ({ page }) => {
-    await page.route("**/ui/js/app.js", (route) => route.abort());
-    await page.addInitScript(() => localStorage.setItem("iseecode.prefs.v1", JSON.stringify({ theme: "dark" })));
-    await page.goto("/");
-    await expect(page.locator(".workspace")).toBeHidden();
-    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(249, 248, 246)");
-    await expect(page.locator("#languagesBtn")).toBeHidden();
+  test("System follows the device on Home and in the workspace, and changes with it", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "light" });
+    await openRoot(page, { "iseecode.prefs.v1": JSON.stringify({ theme: "system" }) });
+    const body = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    expect(await body()).toBe(PAGE.light);
+    await page.emulateMedia({ colorScheme: "dark" });
+    await expect.poll(body).toBe(PAGE.dark);
+    await home(page).locator(".home-cta").click();
+    expect(await body()).toBe(PAGE.dark);
   });
 
-  test("Home loads no runtime, and the serif comes from this site", async ({ page }) => {
+  // The saved theme is applied before the stylesheet paints (boot.js), so
+  // neither Home nor the workspace shows the other theme first.
+  for (const [path, theme] of [["/", "light"], ["/", "dark"], ["/#/workspace", "light"]]) {
+    test(`the first frame at ${path} already has the saved ${theme} theme, before the app's script runs`, async ({ page }) => {
+      await page.route("**/ui/js/app.js", (route) => route.abort());
+      await page.addInitScript((t) => localStorage.setItem("iseecode.prefs.v1", JSON.stringify({ theme: t })), theme);
+      await page.goto(path);
+      expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(PAGE[theme]);
+      if (path === "/") {
+        await expect(page.locator(".workspace")).toBeHidden();
+        await expect(page.locator("#languagesBtn")).toBeHidden();
+      }
+    });
+  }
+
+  test("Home loads no runtime and no font from elsewhere; no serif file is downloaded", async ({ page }) => {
     const requests = [];
     page.on("request", (r) => requests.push(new URL(r.url())));
     await openRoot(page);
     await page.waitForTimeout(1500);
     expect(requests.filter((u) => u.pathname.includes("/ui/vendor/")).map(String)).toEqual([]);
     expect(requests.filter((u) => u.origin !== new URL(page.url()).origin).map(String)).toEqual([]);
-    expect(requests.some((u) => u.pathname.endsWith("/assets/fonts/source-serif-4-latin-wght-normal.woff2"))).toBe(true);
-  });
-
-  // Before the serif arrives the headline is set in a resized local serif:
-  // the hero keeps its shape.
-  test("the hero keeps its layout while the serif is loading", async ({ page }) => {
-    await page.setViewportSize({ width: 1366, height: 768 });
-    const measure = async () => {
-      await expect(home(page)).toBeVisible();
-      return page.evaluate(async () => {
-        await document.fonts.ready;
-        const h1 = document.querySelector("#homeTitle").getBoundingClientRect();
-        return { height: Math.round(h1.height), cta: Math.round(document.querySelector(".home-cta").getBoundingClientRect().top) };
-      });
-    };
-    await page.goto("/");
-    const loaded = await measure();
-    await page.route("**/source-serif-4-*.woff2", (route) => route.abort());
-    await page.reload();
-    const fallback = await measure();
-    expect(Math.abs(fallback.height - loaded.height)).toBeLessThanOrEqual(8);
-    expect(Math.abs(fallback.cta - loaded.cta)).toBeLessThanOrEqual(8);
+    expect(requests.filter((u) => /serif/i.test(u.pathname)).map(String)).toEqual([]);
   });
 
   for (const theme of ["dark", "light"]) {

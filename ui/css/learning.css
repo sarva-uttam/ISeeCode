@@ -57,7 +57,7 @@
 
 /* The meaning itself: the most prominent text in the panel. */
 .live-meaning {
-  font-size: 1.0625rem;
+  font-size: 1.2rem;
   line-height: 1.6;
   color: var(--text);
   max-width: 40rem;

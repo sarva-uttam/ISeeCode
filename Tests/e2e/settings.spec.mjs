@@ -70,8 +70,8 @@ test.describe("settings: appearance", () => {
     await page.route("**/ui/js/app.js", (route) => route.abort());
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-    // R1 light page colour (--bg #eef2f8).
-    expect(await bg(page)).toBe("rgb(238, 242, 248)");
+    // R5.4 light page colour (--bg #f1f5ef).
+    expect(await bg(page)).toBe("rgb(241, 245, 239)");
   });
 
   test("System follows the operating system and responds when it changes", async ({ page }) => {

@@ -1,82 +1,83 @@
-/* Design tokens (R1, owner-reviewed direction).
+/* Design tokens (R5.4 "Sage & Forest", the owner's chosen direction).
 
-   Themes: the default (:root) is the dark navy theme of the owner's
-   workspace reference: a deep navy page, layered dark-blue panels,
-   restrained blue borders and a cyan-teal accent for actions, the current
-   selection and focus. The light theme ([data-theme="light"]) is the same
-   system on white and pale blue-grey surfaces with a deep teal accent; it is
-   a complete token set, not an inversion.
+   One theme for the whole application, Home included: Light/Dark/System in
+   Settings governs every view. Dark is a soft forest (page #1D2621, panels
+   #25312A, raised #2D3B32, text #E5ECE3, sage accent #A5C9A2, selection
+   #344B3C); light is paper-green (page #F1F5EF, panels #FBFCF8, text
+   #233B30, accent #3F7154, selection #DCE8DC). Values were adjusted only
+   where a contrast measurement required it.
 
-   Teal (--primary) marks actions, the current line, selection and focus
-   everywhere. Each language has a subtle identity (--lang*) used only for
-   its swatch, chip and the editor edge — changing language does not
-   recolour the interface.
+   The sage accent (--primary) marks actions, the current line, selection
+   and focus. Code roles keep distinct hues (not everything green), and
+   error/warning/success states keep their own colours. Each language has a
+   subtle identity (--lang*) for its swatch, chip and the editor edge.
 
-   Component-role colours are the same in every language. Contrast for every
-   text token, in both themes, is checked by Tests/unit/core.test.mjs. */
+   Contrast for every text token, in both themes, is checked by
+   Tests/unit/core.test.mjs. */
 
 :root {
   color-scheme: dark;
 
   /* Surfaces, from the page outwards. */
-  --bg: #0a1120;
-  --surface: #0f1a2b;
-  --surface-2: #152338;
-  --code-bg: #0c1626;
-  --border: #1e2e47;
+  --bg: #1d2621;
+  --surface: #25312a;
+  --surface-2: #2d3b32;
+  --code-bg: #202a24;
+  --border: #3a4a40;
   /* Control and text-field boundaries: at least 3:1 (WCAG 1.4.11). */
-  --border-strong: #5b759b;
-  --text: #e7eef8;
-  --text-soft: #c2cee0;
-  --muted: #9aabc4;
-  --danger: #ff9e96;
+  --border-strong: #7f9785;
+  --text: #e5ece3;
+  --text-soft: #c6d2c4;
+  --muted: #a9b8a7;
+  --danger: #ffa59d;
   /* Text on a solid --danger button (Stop). */
   --stop-ink: #2a0b09;
-  --shadow: 0 12px 32px rgba(2, 6, 16, 0.55);
+  --shadow: 0 8px 24px rgba(5, 10, 7, 0.45);
 
-  --primary: #3ccbbd;
-  --primary-hover: #5ad6ca;
-  --primary-ink: #042321;
-  --primary-text: #4fd3c6;
-  --primary-soft: #0f2f37;
-  --focus: #5ad6ca;
+  --primary: #a5c9a2;
+  --primary-hover: #b9d7b6;
+  --primary-ink: #14231a;
+  --primary-text: #a9cda6;
+  --primary-soft: #344b3c;
+  --focus: #b9d7b6;
   /* The current line in the editor, and the selected walkthrough step. */
-  --focus-band: #12273b;
-  --selection: rgba(60, 203, 189, 0.28);
+  --focus-band: #2a372f;
+  --selection: rgba(165, 201, 162, 0.26);
 
   --radius: 8px;
   --radius-sm: 6px;
-  /* Inter, Source Serif 4 and JetBrains Mono are self-hosted
-     (ui/css/fonts.css); the system fonts after them cover scripts the
-     bundled subsets don't. */
+  /* Inter and JetBrains Mono are self-hosted (ui/css/fonts.css); the system
+     fonts after them cover scripts the bundled subsets don't. */
   --sans: "Inter Variable", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  /* Homepage headings only (R5.2). */
-  --serif: "Source Serif 4 Variable", "Source Serif fallback", "Source Serif fallback DejaVu", Georgia, serif;
+  /* Headings and explanatory prose (R5.4, the owner's choice). Liberation
+     Serif and Tinos have Times New Roman's metrics. */
+  --serif: "Times New Roman", Times, "Liberation Serif", Tinos, serif;
   --mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, "Cascadia Mono", "SF Mono", "SFMono-Regular", Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace;
   --code-font-size: 16px;
   --code-line-height: 1.6;
 
-  /* Component roles (code tokens and matching references in explanations). */
-  --role-type: #7fd4e8;
-  --role-keyword: #d7a0f2;
-  --role-identifier: #ebd8a3;
-  --role-operator: #f4a47e;
-  --role-literal: #a8dc94;
-  --role-delimiter: #aeb9c6;
-  --role-comment: #96a6ba;
-  --role-range: #c9d2dc;
+  /* Component roles (code tokens and matching references in explanations).
+     Each role keeps its own hue: only literals are green. */
+  --role-type: #86d3e4;
+  --role-keyword: #dba8f0;
+  --role-identifier: #ecd9a4;
+  --role-operator: #f4aa86;
+  --role-literal: #add99a;
+  --role-delimiter: #b9c4b7;
+  --role-comment: #a3b2a1;
+  --role-range: #cfd8cd;
   --linked-bg: #3d3412;
   --linked-ring: #b8961f;
 
   /* State badges: text colour on its own tinted background. */
-  --state-recognized-fg: #8fe0a6;
-  --state-recognized-bg: #11301f;
+  --state-recognized-fg: #93dfa8;
+  --state-recognized-bg: #1c3626;
   --state-incomplete-fg: #f2cc72;
-  --state-incomplete-bg: #33290e;
-  --state-malformed-fg: #ffa39b;
-  --state-malformed-bg: #3a1a1d;
-  --state-unsupported-fg: #c2ccd8;
-  --state-unsupported-bg: #1f2c40;
+  --state-incomplete-bg: #3a3014;
+  --state-malformed-fg: #ffa59d;
+  --state-malformed-bg: #42221f;
+  --state-unsupported-fg: #c8d1c6;
+  --state-unsupported-bg: #333f37;
 }
 
 /* Language identities (dark):
@@ -111,36 +112,36 @@
 :root[data-theme="light"] {
   color-scheme: light;
 
-  --bg: #eef2f8;
-  --surface: #ffffff;
-  --surface-2: #f2f5fa;
-  --code-bg: #f8fafd;
-  --border: #d6dfeb;
-  --border-strong: #6f819b;
-  --text: #0e1a2c;
-  --text-soft: #39485e;
-  --muted: #526178;
+  --bg: #f1f5ef;
+  --surface: #fbfcf8;
+  --surface-2: #edf2ea;
+  --code-bg: #f6f8f3;
+  --border: #d6e0d3;
+  --border-strong: #6c7d6e;
+  --text: #233b30;
+  --text-soft: #3b5045;
+  --muted: #526558;
   --danger: #a12622;
   --stop-ink: #ffffff;
-  --shadow: 0 10px 28px rgba(15, 30, 55, 0.14);
+  --shadow: 0 6px 20px rgba(35, 59, 48, 0.12);
 
-  --primary: #0b6e66;
-  --primary-hover: #095b55;
+  --primary: #3f7154;
+  --primary-hover: #345f46;
   --primary-ink: #ffffff;
-  --primary-text: #0a6660;
-  --primary-soft: #e1f2ef;
-  --focus: #0b6e66;
-  --focus-band: #e8f0fa;
-  --selection: rgba(11, 110, 102, 0.2);
+  --primary-text: #36654a;
+  --primary-soft: #dce8dc;
+  --focus: #3f7154;
+  --focus-band: #e5ede2;
+  --selection: rgba(63, 113, 84, 0.2);
 
-  --role-type: #0b6b70;
-  --role-keyword: #8a2b7d;
+  --role-type: #0b6870;
+  --role-keyword: #872a7a;
   --role-identifier: #1d3f8a;
-  --role-operator: #a2361b;
+  --role-operator: #9e3519;
   --role-literal: #2a6912;
-  --role-delimiter: #535d6b;
-  --role-comment: #5e6878;
-  --role-range: #36404f;
+  --role-delimiter: #4d5a52;
+  --role-comment: #5a6860;
+  --role-range: #33443a;
   --linked-bg: #fff0a6;
   /* 4.1:1 on --code-bg and 3.7:1 on --linked-bg (was #c9a400, 2.3:1). */
   --linked-ring: #957800;
@@ -151,8 +152,8 @@
   --state-incomplete-bg: #fbf1d6;
   --state-malformed-fg: #9a1f1b;
   --state-malformed-bg: #fbe5e3;
-  --state-unsupported-fg: #3f4a5c;
-  --state-unsupported-bg: #e9edf3;
+  --state-unsupported-fg: #3d4a42;
+  --state-unsupported-bg: #e7ece4;
 }
 
 [data-theme="light"] [data-language="cpp"] {

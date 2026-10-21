@@ -1,64 +1,19 @@
-/* Home (R5; R5.2 "Minimalist Notebook"): a calm notebook page. A warm
-   off-white page, soft charcoal text, serif headings over sans-serif prose,
-   one dark code illustration, and spacing instead of boxes: no cards, no
-   shadows, no gradients.
+/* Home (R5; R5.2 layout; R5.4 "Sage & Forest"): a calm page in the shared
+   theme. Since R5.4 Home follows the saved Light/Dark/System theme like
+   every other view (it no longer has a palette of its own). Serif headings
+   over sans-serif prose, one dark code illustration, and spacing instead of
+   boxes: no cards, no shadows, no gradients. */
 
-   Home has this light palette in every theme. It is set on <body> while Home
-   is shown (and on the first frame at the root URL, from boot.js), so the
-   header follows it; the saved theme on <html> is never touched, and the
-   workspace and the other pages keep it. Every text colour here is at least
-   4.5:1 on the page (and on the code illustration for its own colours),
-   checked by Tests/e2e/home.spec.mjs and the accessibility scans. */
-:root[data-start-view="home"] body,
-body[data-current-view="home"] {
-  color-scheme: light;
-
-  --bg: #f9f8f6;
-  --surface: #f1efea;
-  --surface-2: #f1efea;
-  --code-bg: #f1efea;
-  --border: #e5e7eb;
-  /* Control boundaries: at least 3:1 on the page. */
-  --border-strong: #8a8d93;
-  --text: #2d2d2d;
-  --text-soft: #4a4e55;
-  --muted: #5f646c;
-
-  /* A deep sage: white text on it is 7:1 or more. */
-  --primary: #3f6146;
-  --primary-hover: #34513a;
-  --primary-ink: #ffffff;
-  --primary-text: #3b5c42;
-  --primary-soft: #e4ece3;
-  --focus: #3b5c42;
-  --selection: rgba(63, 97, 70, 0.2);
-}
-
-/* The page behind Home (seen past the end of the page) is the same colour. */
-:root[data-start-view="home"],
-:root:has(> body[data-current-view="home"]) {
-  color-scheme: light;
-  background: #f9f8f6;
-}
-
-/* The header on Home: the page's own surface with no rule under it, the logo
-   made for light backgrounds, and no language control (it belongs to the
-   workspace and the lessons). */
+/* The header on Home has no rule under it, and no language control (it
+   belongs to the workspace and the lessons). */
 :root[data-start-view="home"] .topbar,
 body[data-current-view="home"] .topbar {
   border-bottom-color: transparent;
 }
 
 :root[data-start-view="home"] .nav-languages,
-body[data-current-view="home"] .nav-languages,
-:root[data-start-view="home"] .brand-logo--dark,
-body[data-current-view="home"] .brand-logo--dark {
+body[data-current-view="home"] .nav-languages {
   display: none;
-}
-
-:root[data-start-view="home"] .brand-logo--light,
-body[data-current-view="home"] .brand-logo--light {
-  display: block;
 }
 
 .home-page {
@@ -81,9 +36,6 @@ body[data-current-view="home"] .brand-logo--light {
 
 .home-page h1,
 .home-page h2 {
-  font-family: var(--serif);
-  font-weight: 500;
-  letter-spacing: -0.01em;
   color: var(--text);
 }
 
@@ -134,7 +86,9 @@ body[data-current-view="home"] .brand-logo--light {
 .home-lead {
   margin: 1.25rem 0 0;
   max-width: var(--home-measure);
-  font-size: 1.125rem;
+  font-family: var(--serif);
+  font-size: 1.3rem;
+  line-height: 1.5;
   color: var(--text-soft);
 }
 
@@ -262,19 +216,22 @@ a.primary-btn.home-cta {
   margin: 0.25rem 0 0;
 }
 
-/* The example: one dark slate surface, its own muted syntax colours (each
-   at least 6.5:1 on it), the line, what it does, and its named parts. */
+/* The example: one dark forest surface in both themes, its own muted
+   syntax colours (each at least 6.5:1 on it), the line, what it does, and
+   its named parts. */
 .home-demo {
-  --demo-bg: #282c34;
-  --demo-text: #d7dae0;
-  --demo-soft: #aeb4bf;
+  --demo-bg: #1f2a24;
+  --demo-text: #e5ece3;
+  --demo-soft: #b3c0b1;
   --role-identifier: #e5c07b;
-  --role-operator: #c8ccd4;
+  --role-operator: #f4aa86;
   --role-literal: #98c379;
   margin: 0;
   padding: clamp(1.5rem, 3vw, 2.25rem);
   background: var(--demo-bg);
   color: var(--demo-text);
+  /* An edge, so it stands off the dark theme's page. */
+  border: 1px solid var(--border);
   border-radius: 12px;
   line-height: 1.55;
 }
@@ -411,7 +368,7 @@ a.primary-btn.home-cta {
 
 .home-steps p {
   margin: 0;
-  max-width: 28ch;
+  max-width: 32ch;
   color: var(--text-soft);
 }
 

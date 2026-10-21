@@ -22,8 +22,66 @@ body {
 h1, h2, h3, h4 {
   line-height: 1.25;
   margin: 0 0 0.5rem;
-  font-weight: 650;
+  font-weight: 600;
   letter-spacing: -0.01em;
+}
+
+/* Typography (R5.4, the owner's choice): major headings and explanatory
+   prose in Times New Roman at a regular or restrained weight; navigation,
+   controls, tables and status labels stay in the sans-serif; code stays in
+   the monospace. Times New Roman is set a little larger than the sans
+   because its letters are smaller at the same size. */
+h1,
+h2 {
+  font-family: var(--serif);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+/* Compact interface headings stay in the sans-serif. */
+.panel-title,
+.drawer-title,
+.course-title,
+.home-footer h2,
+.home-continue h2 {
+  font-family: var(--sans);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.prose p,
+.prose li,
+.lesson-body p,
+.lesson-body li,
+.lesson-brief dd,
+.help-main p,
+.help-answer,
+.help-steps li,
+.live-meaning,
+.live-view p,
+.component-detail,
+.walk-item p,
+.detail-body p,
+.save-dialog p,
+.home-lead,
+.home-steps p,
+.home-pair p,
+.page-header + p,
+.storage-note {
+  font-family: var(--serif);
+  font-size: 1.075em;
+  font-weight: 400;
+}
+
+/* One step larger only: prose inside prose (a paragraph in an answer, a
+   list item's paragraph) keeps its parent's size. */
+:is(.prose, .lesson-body, .help-main, .help-answer, .live-meaning, .component-detail, .walk-item, .detail-body, .save-dialog) :is(p, li, .help-answer, .live-meaning, .component-detail) :is(p, li) {
+  font-size: inherit;
+}
+
+/* Inside prose, controls and code keep their own families and sizes. */
+:is(.prose, .lesson-body, .help-main, .live-meaning, .walk-item, .detail-body, .save-dialog) :is(button, .state-badge, kbd) {
+  font-family: var(--sans);
 }
 
 p {

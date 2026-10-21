@@ -399,7 +399,7 @@ composition); a copy button for the example (one short line, little use);
 per-language lesson links (see above); a Home item in the main navigation
 (the logo is Home, as before).
 
-## R5.2 — "The Minimalist Notebook" homepage (implemented, awaiting review)
+## R5.2 — "The Minimalist Notebook" homepage (implemented; palette and type superseded by R5.4)
 
 The owner's R5.2 brief replaces the R5.1 design brief (and the earlier navy
 homepage proposal) for Home only; the workspace's visual system is
@@ -513,6 +513,46 @@ future modes removed from Home (R5.2), and policy links kept in Help (R3).
   "Paper and Ink" direction (warm paper light surfaces, soft charcoal dark,
   a shared muted blue; Times New Roman for headings and prose) was for
   preview only. The owner has since chosen "Sage & Forest" (R5.4).
+
+## R5.4 — "Sage & Forest", arrow-free figures and a quick tour (implemented, awaiting review)
+
+The owner chose the green concept. This checkpoint has three commits:
+palette and typography, arrow-free teaching figures, and the tour.
+Implementation is not owner visual approval.
+
+**Palette** (`ui/css/tokens.css`). One theme for the whole application:
+Light/Dark/System in Settings now governs Home as well (R5.2's forced
+light Home and its own tokens are removed), so there is no Home/workspace
+mismatch. The saved theme is applied by `boot.js` before the first paint
+on every route (tested with the app script blocked).
+
+| Token | Dark | Light |
+| --- | --- | --- |
+| Page | `#1D2621` | `#F1F5EF` |
+| Panel | `#25312A` | `#FBFCF8` |
+| Raised | `#2D3B32` | `#EDF2EA` |
+| Text | `#E5ECE3` | `#233B30` |
+| Accent | `#A5C9A2` (dark text on it) | `#3F7154` (white text on it) |
+| Selection / selected | `#344B3C` | `#DCE8DC` |
+
+The owner's starting values are used unchanged; the derived tokens
+(secondary text, borders, focus, code surface) were chosen to pass the
+contrast tests (`Tests/unit/core.test.mjs`: 4.5:1 text, 3:1 controls and
+focus, in both themes). Code roles keep distinct hues (cyan types, violet
+keywords, sand identifiers, coral operators, green literals), so only
+literals are green; state colours (Explained, Still being written, Check
+this, Not covered yet; Stop) keep their own hues. Thin borders, smaller
+shadows, the same modest radii. The logo is unchanged, its blue "See"
+included. Home's example stays a dark card (forest `#1F2A24`) in both themes.
+
+**Typography.** Major headings (`h1`, `h2`) and explanatory prose (lessons,
+Help, policy pages, explanations, Home's lead and steps, dialogs) are in
+"Times New Roman", Times, "Liberation Serif", Tinos, serif, at regular
+weight, a step larger than the sans-serif because Times sets small.
+Navigation, controls, tables, status labels and compact panel headings stay
+in Inter; code, the editor and output stay in JetBrains Mono (editor
+metrics unchanged). Source Serif 4 (R5.2) is removed from the repository;
+no serif file is downloaded.
 
 ## R6 — Inline lesson practice (not started)
 

@@ -8,7 +8,6 @@
   <link rel="icon" href="assets/iseecode-icon.png" type="image/png" />
   <link rel="preload" href="assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="assets/fonts/jetbrains-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="preload" href="assets/fonts/source-serif-4-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <script src="ui/js/boot.js"></script>
   <link rel="stylesheet" href="ui/css/app.css" />
 </head>
@@ -17,8 +16,8 @@
 
   <!-- Header (R1): logo, Workspace · Lessons · Help, then the language,
        Settings and Profile at the right. The logo goes Home (R5); About,
-       Privacy and Terms are linked from Home only (R5.3). On Home (R5.2) the
-       header takes Home's palette and the language control is not shown. -->
+       Privacy and Terms are linked from Home only (R5.3). On Home the language
+       control is not shown. -->
   <header class="topbar">
     <a class="brand" href="./" data-nav-view="home" aria-label="ISeeCode home">
       <img class="brand-logo brand-logo--dark" src="assets/iseecode-logo-dark.png" alt="" width="640" height="109" />
@@ -50,8 +49,8 @@
   </header>
 
   <main id="main">
-    <!-- Home (R5; R5.2 "Minimalist Notebook"): the site's root URL, in a
-         light, warm palette of its own whatever the workspace theme. In
+    <!-- Home (R5; R5.2 layout): the site's root URL, in the shared theme
+         (R5.4). In
          order: the hero (with Continue coding when there is work here) and
          the example, how it works, languages, lessons and your work, and a
          grouped footer. The example and the language row are generated from

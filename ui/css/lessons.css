@@ -337,6 +337,11 @@
   border-top: 1px solid var(--border);
 }
 
+/* --- Annotated figures (R5.4: no arrows) ---------------------------------
+   lessonFigure.js measures the code and places each term: under its token,
+   under a bracket below a range, or beside a rule right of a block's lines.
+   The code's text is unchanged, so selecting and copying it gives the exact
+   source. */
 .lesson-stage {
   position: relative;
 }
@@ -349,95 +354,42 @@
   border-radius: var(--radius-sm);
   font-size: clamp(1.05rem, 2.6vw, 1.5rem);
   line-height: 1.7;
-  /* Long lines wrap (see lessonFigure.js) so every arrow target stays in
-     view. */
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+  white-space: pre;
+  overflow-x: auto;
 }
 
-/* Reserved only when the code would otherwise reach the braces' or the
-   leader-line lanes' space (lessonFigure.js decides). */
-.lesson-stage.is-reserved .lesson-code {
-  padding-right: calc(1.25rem + var(--mark-gutter, 0px));
+/* Too little room at the full size: the same layout with smaller code. */
+.lesson-stage.is-compact .lesson-code {
+  font-size: 1.05rem;
 }
 
-/* A wrapped part hangs two characters in from its line's own text, but
-   never more than a quarter of the width, so deep indents can't squeeze it. */
 .lesson-code .code-line {
-  --hang: min(calc((var(--indent, 0) + 2) * 1ch), 25%);
-  display: block;
-  padding-left: var(--hang);
-  text-indent: calc(-1 * var(--hang));
-}
-
-/* When something wraps, number the source lines so a wrapped row is not
-   mistaken for a new line, and say so in words. */
-.lesson-figure.is-wrapped .lesson-code {
-  padding-left: 3ch;
-}
-
-.lesson-figure.is-wrapped .code-line {
-  position: relative;
-}
-
-.lesson-figure.is-wrapped .code-line::before {
-  content: attr(data-line);
-  position: absolute;
-  left: -3ch;
-  width: 2.6ch;
-  text-align: right;
-  text-indent: 0;
-  color: var(--muted);
-  font-size: 0.75em;
-}
-
-/* List fallback (very narrow code): no arrows or markers, so no gutters. */
-/* (The list arrangement is always also stacked; the extra class keeps these
-   rules ahead of the stacked ones.) */
-.lesson-stage.is-stacked.is-list.is-reserved .lesson-code {
-  padding-right: 1.25rem;
-}
-
-.lesson-stage.is-stacked.is-list .lesson-labels {
-  margin-top: 0.75rem;
-  padding-right: 0;
-}
-
-.lesson-stage.is-list .lesson-arrows {
-  display: none;
-}
-
-.list-note {
-  display: none;
-  margin: 0.5rem 0 0;
-}
-
-.lesson-stage.is-list + .list-note {
   display: block;
 }
 
-.wrap-note {
-  display: none;
-  margin: 0.5rem 0 0;
+.lesson-stage.is-annotated .lesson-code [data-token][style*="min-width"] {
+  display: inline-block;
+  text-align: center;
 }
 
-.lesson-figure.is-wrapped .wrap-note {
-  display: block;
-}
-
-/* Stacked: also keep the code clear of the leader-line lanes, so the label
-   column can reach every target. */
-.lesson-stage.is-stacked.is-reserved .lesson-code {
-  padding-right: calc(1.25rem + var(--lane-gutter, 3.5rem) + var(--mark-gutter, 0px));
-}
-
-.lesson-code .tok.is-annotated {
+.lesson-code .tok.has-term {
   cursor: pointer;
+  border-radius: 3px;
+}
+
+.lesson-code .tok.has-term:hover {
+  background: var(--surface-2);
+}
+
+.lesson-code .tok.has-term:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
 }
 
 /* Selected code: colour plus an outline and underline, so the link doesn't
    depend on colour alone. */
-.lesson-code .tok.is-linked {
+.lesson-code .tok.is-linked,
+.lesson-code .tok.is-linked:hover {
   background: var(--linked-bg);
   box-shadow: 0 0 0 2px var(--linked-ring);
   border-radius: 3px;
@@ -445,70 +397,76 @@
   text-underline-offset: 4px;
 }
 
+/* Terms: buttons in reading order, placed by lessonFigure.js. */
 .lesson-labels {
   list-style: none;
-  margin: 3.25rem 0 0;
+  margin: 0;
   padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
 }
 
-/* Stacked arrangement (chosen by lessonFigure.js when labels would wrap):
-   a column of cards, with a gutter on the right for the leader lines and a
-   band under the code for their horizontal runs. */
-.lesson-stage.is-stacked .lesson-labels {
-  display: grid;
-  grid-template-columns: minmax(0, 30rem);
-  margin-top: 4rem;
-  padding-right: var(--lane-gutter, 3.5rem);
+.lesson-stage.is-annotated .lesson-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
 }
 
-.lesson-stage.is-stacked .lesson-label {
-  width: 100%;
-  justify-content: flex-start;
-  text-align: left;
-  border-top-width: 1px;
-  border-left: 4px solid currentColor;
-}
-
-/* Break between words first; a long word breaks only if it can't fit. In a
-   narrow card the label text moves under the code instead of splitting. */
-.lesson-label .label-text,
-.lesson-label code {
-  overflow-wrap: break-word;
-  min-width: 0;
-}
-
-.lesson-stage.is-stacked .lesson-label {
-  flex-wrap: wrap;
-  row-gap: 0.15rem;
+.lesson-stage.is-annotated .lesson-labels > li {
+  position: absolute;
+  pointer-events: auto;
 }
 
 .lesson-label {
   display: inline-flex;
-  align-items: center;
+  align-items: baseline;
   gap: 0.45rem;
-  padding: 0.35rem 0.65rem;
-  min-height: 2.75rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-strong);
-  border-top: 3px solid currentColor;
-  background: var(--surface-2);
+  border: 0;
+  background: none;
+  text-align: left;
 }
 
-.lesson-label .label-text {
-  color: var(--text);
+/* The order number belongs to the theory list; on the figure, the place of
+   each term says what it names. */
+.lesson-label .label-number {
+  display: none;
+}
+
+.lesson-stage.is-annotated .lesson-label {
+  padding: 0.2rem 0.35rem 0.15rem;
+  border-top: 2px solid currentColor;
+  border-radius: 0 0 4px 4px;
+  font-size: 0.875rem;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.lesson-stage.is-annotated .lesson-label.is-group {
+  border-top: 0;
+}
+
+/* A block's term sits beside its rule, at the rule's top. */
+.lesson-stage.is-annotated .lesson-label.is-block {
+  padding-top: 0;
+}
+
+/* The term takes its token's colour; the token is right above it, so the
+   code copy inside the button is for screen readers only. */
+.lesson-stage.is-annotated .lesson-label .label-text {
+  color: inherit;
   font-weight: 600;
 }
 
-.lesson-label code {
-  font-weight: 700;
+.lesson-stage.is-annotated .lesson-label code {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
 }
 
 .lesson-label.is-selected {
   background: var(--primary-soft);
-  box-shadow: 0 0 0 3px var(--primary);
+  box-shadow: 0 0 0 2px var(--primary);
 }
 
 .lesson-label.is-selected .label-text {
@@ -517,11 +475,101 @@
 }
 
 .lesson-label:focus-visible {
-  outline: 3px solid var(--focus, var(--primary));
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 
-.label-number {
+/* Marks (decorative): a bracket under a range, a rule beside a block. */
+.figure-marks {
+  display: none;
+}
+
+.lesson-stage.is-annotated .figure-marks {
+  display: block;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.figure-bracket,
+.figure-rule {
+  position: absolute;
+  border: 2px solid currentColor;
+  opacity: 0.85;
+}
+
+.figure-bracket {
+  height: 7px;
+  border-top: 0;
+  border-radius: 0 0 3px 3px;
+}
+
+.figure-rule {
+  width: 7px;
+  border-left: 0;
+  border-radius: 0 3px 3px 0;
+}
+
+.figure-bracket.is-selected,
+.figure-rule.is-selected {
+  border-width: 3px;
+  opacity: 1;
+}
+
+.figure-bracket.is-selected {
+  border-top: 0;
+}
+
+.figure-rule.is-selected {
+  border-left: 0;
+}
+
+/* The list (narrow windows, enlarged text): the code exactly as written,
+   wrapping only between words, then each part as its source text and its
+   term, in reading order. */
+.lesson-stage.is-list .lesson-code {
+  white-space: pre-wrap;
+  overflow-wrap: normal;
+}
+
+.lesson-stage.is-list .lesson-labels {
+  display: grid;
+  grid-template-columns: fit-content(50%) minmax(0, 1fr);
+  gap: 0.15rem 0;
+  margin-top: 0.75rem;
+}
+
+.lesson-stage.is-list .lesson-labels > li {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+}
+
+.lesson-stage.is-list .lesson-label {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  min-height: 2.25rem;
+  padding: 0.25rem 0.6rem;
+  border-left: 3px solid currentColor;
+  border-radius: var(--radius-sm);
+}
+
+.lesson-stage.is-list .lesson-label code {
+  min-width: 0;
+  padding-right: 1rem;
+  white-space: pre-wrap;
+  /* Breaks inside a word only when that word is wider than the column. */
+  overflow-wrap: break-word;
+}
+
+.lesson-stage.is-list .lesson-label .label-text {
+  color: var(--text);
+  font-weight: 500;
+}
+
+/* Order numbers in the theory list. */
+.theory-head .label-number {
   display: inline-grid;
   place-items: center;
   min-width: 1.5rem;
@@ -534,44 +582,58 @@
   font-family: var(--sans);
 }
 
-.lesson-arrows {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
+/* The selected part's explanation, right under the figure. */
+.figure-detail {
+  max-width: 46rem;
+  margin: 0.6rem 0 0;
+  padding: 0.6rem 0.85rem;
+  border-left: 3px solid var(--primary);
+  background: var(--surface);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.figure-detail p {
+  margin: 0 0 0.35rem;
+}
+
+.figure-detail p:last-child {
+  margin-bottom: 0;
+}
+
+.figure-detail-term {
+  color: var(--text-soft);
+}
+
+.figure-parent {
+  margin: 0 0.35rem 0.2rem 0;
+  padding: 0.1rem 0.55rem;
+  min-height: 2rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: none;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.figure-parent:hover {
+  background: var(--surface-2);
+}
+
+/* The terminology tip (termTip.js): over the page, never moving it. */
+.term-tip {
+  position: fixed;
+  z-index: 50;
+  max-width: min(22rem, calc(100vw - 1rem));
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 0.875rem;
+  line-height: 1.35;
+  box-shadow: var(--shadow);
   pointer-events: none;
-}
-
-.arrow {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  opacity: 0.75;
-}
-
-.arrow.is-selected {
-  stroke-width: 3;
-  opacity: 1;
-}
-
-/* Range markers for expressions, statements and blocks: a bracket under the
-   text or a brace beside the lines. Selection thickens them (not colour). */
-.span-mark {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linejoin: round;
-  opacity: 0.85;
-}
-
-.span-mark.is-selected {
-  stroke-width: 4;
-  opacity: 1;
-}
-
-.arrow-head {
-  fill: var(--role-delimiter);
 }
 
 .lesson-figure figcaption {
@@ -822,172 +884,3 @@
   margin: 0.85rem 0 0.5rem;
 }
 
-/* Labels sit above the arrows so lines never cross label text. */
-.lesson-arrows {
-  z-index: 1;
-}
-
-.lesson-labels {
-  position: relative;
-  z-index: 2;
-}
-
-
-
-/* --- Aligned figures (R2) ------------------------------------------------
-   Single-line syntax: each annotated token keeps its place in the code
-   (widened so its term fits) and its term sits directly below it in the same
-   colour, with a short bar of that colour between them. Notes covering
-   several tokens get a bracket under their columns and their term beneath.
-   lessonFigure.js measures and positions everything; the code's text is
-   unchanged, so selecting and copying it gives the exact source. */
-.lesson-stage.is-aligned .lesson-code .code-line .tok {
-  text-indent: 0;
-}
-
-.lesson-stage.is-aligned .lesson-code .code-line [data-token][style*="min-width"] {
-  display: inline-block;
-  text-align: center;
-}
-
-.lesson-stage.is-aligned .lesson-arrows,
-.lesson-stage.is-aligned-list .lesson-arrows,
-.lesson-figure.is-aligned-format .list-note,
-.lesson-figure.is-aligned-format .wrap-note,
-.lesson-figure.is-aligned-format .label-number {
-  display: none;
-}
-
-.lesson-stage.is-aligned .lesson-labels {
-  position: absolute;
-  inset: 0;
-  margin: 0;
-  padding: 0;
-  display: block;
-  pointer-events: none;
-}
-
-.lesson-stage.is-aligned .lesson-labels > li {
-  position: absolute;
-  pointer-events: auto;
-}
-
-.lesson-stage.is-aligned .lesson-label {
-  min-height: 0;
-  padding: 0.2rem 0.35rem 0.15rem;
-  border: 0;
-  border-top: 2px solid currentColor;
-  border-radius: 0 0 4px 4px;
-  background: none;
-  font-size: 0.875rem;
-  line-height: 1.25;
-  white-space: nowrap;
-}
-
-/* The term takes its token's colour; the token itself is right above, so
-   the code copy inside the button is for screen readers only. */
-.lesson-stage.is-aligned .lesson-label .label-text {
-  color: inherit;
-  font-weight: 600;
-}
-
-.lesson-stage.is-aligned .lesson-label code {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-}
-
-.lesson-stage.is-aligned .lesson-label.is-group {
-  border-top: 0;
-}
-
-.lesson-stage.is-aligned .lesson-label.is-selected {
-  background: var(--primary-soft);
-  box-shadow: 0 0 0 2px var(--primary);
-}
-
-.aligned-brackets {
-  display: none;
-}
-
-.lesson-stage.is-aligned .aligned-brackets {
-  display: block;
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.aligned-bracket {
-  position: absolute;
-  height: 7px;
-  border: 2px solid currentColor;
-  border-top: 0;
-  border-radius: 0 0 3px 3px;
-  opacity: 0.85;
-}
-
-.aligned-bracket.is-selected {
-  border-width: 0 3px 3px;
-  opacity: 1;
-}
-
-/* Too narrow for the aligned line: the code stays as written and the parts
-   become an aligned two-column list (token, then term) under it. */
-.lesson-stage.is-aligned-list .lesson-labels {
-  display: grid;
-  grid-template-columns: fit-content(50%) minmax(0, 1fr);
-  gap: 0.15rem 0;
-  margin-top: 0.75rem;
-  padding: 0;
-}
-
-.lesson-stage.is-aligned-list .lesson-labels > li {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: subgrid;
-}
-
-.lesson-stage.is-aligned-list .lesson-label {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: subgrid;
-  align-items: baseline;
-  min-height: 2.25rem;
-  padding: 0.25rem 0.6rem;
-  border: 1px solid transparent;
-  border-left: 3px solid currentColor;
-  border-radius: var(--radius-sm);
-  background: none;
-  text-align: left;
-}
-
-.lesson-stage.is-aligned-list .lesson-label code {
-  padding-right: 1rem;
-}
-
-.lesson-stage.is-aligned-list .lesson-label .label-text {
-  color: var(--text);
-  font-weight: 500;
-}
-
-.lesson-stage.is-aligned-list .lesson-label.is-selected {
-  background: var(--primary-soft);
-  border-color: var(--primary);
-  border-left-color: currentColor;
-}
-
-/* Leader lines that pass a line of code on their way up go behind its text
-   (R2): the tokens sit above the lines on the code's own background, so a
-   line never strikes through characters. */
-.lesson-stage:not(.is-aligned) .lesson-code .tok {
-  position: relative;
-  z-index: 2;
-  background: var(--code-bg);
-}
-
-.lesson-stage:not(.is-aligned) .lesson-code .tok.is-linked {
-  background: var(--linked-bg);
-}

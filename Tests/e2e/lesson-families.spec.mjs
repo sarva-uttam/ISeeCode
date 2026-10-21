@@ -2,7 +2,7 @@
 // (the older lesson checks in lessons.spec.mjs run in Chromium only).
 import { test, expect } from "@playwright/test";
 import { freshPage, selectLanguage, fillProgramInput } from "./helpers.mjs";
-import { arrowOffsets, expectAnchored, spanOffsets, expectSpansAnchored, layoutProblems, arrangementFlips } from "./lesson-helpers.mjs";
+import { figureProblems, expectFiguresSound, arrangementFlips } from "./lesson-helpers.mjs";
 
 test.describe("lesson families", () => {
   // --- Stage 8D.1: keywords, identifiers, literals, operators and punctuation ---
@@ -34,8 +34,8 @@ test.describe("lesson families", () => {
           await page.waitForTimeout(200);
           expect(await arrangementFlips(page)).toEqual([]);
           if (width > 360) for (const a of await page.locator(".lesson-figure").evaluateAll((f) => f.map((x) => x.dataset.arrangement))) expect(a).not.toBe("list");
-          expectAnchored(await arrowOffsets(page));
-          expect(await layoutProblems(page)).toEqual([]);
+          await expectFiguresSound(page);
+          expect(await figureProblems(page)).toEqual([]);
           expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
           expect(await page.evaluate(() => { const w = document.querySelector(".lesson-table-wrap"); return w.scrollWidth <= w.clientWidth + 1; })).toBe(true);
         }
@@ -153,9 +153,9 @@ test.describe("lesson families", () => {
           await page.waitForTimeout(200);
           expect(await arrangementFlips(page)).toEqual([]);
           if (width > 360) for (const a of await page.locator(".lesson-figure").evaluateAll((f) => f.map((x) => x.dataset.arrangement))) expect(a).not.toBe("list");
-          expectAnchored(await arrowOffsets(page));
-          expectSpansAnchored(await spanOffsets(page));
-          expect(await layoutProblems(page)).toEqual([]);
+          await expectFiguresSound(page);
+          await expectFiguresSound(page);
+          expect(await figureProblems(page)).toEqual([]);
           expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
         }
       }
@@ -187,7 +187,7 @@ test.describe("lesson families", () => {
     await openAssignment(page, "JavaScript");
     const compare = page.locator(".lesson-figure").nth(3);
     const labels = (await compare.locator(".lesson-labels li").allInnerTexts()).map((t) => t.replace(/\s+/g, " ").trim());
-    expect(labels).toEqual(["1 = Assignment", "2 = Introduces initializer", "3 === Strictly equal", "4 age === 46 Comparison"]);
+    expect(labels).toEqual(["= Assignment", "= Introduces initializer", "=== Strictly equal", "age === 46 Comparison"]);
   });
 
   test("LESSON-ASSIGNMENT: Try it asks first, keeps code and input when cancelled, and clears input when accepted", async ({ page }) => {
@@ -270,10 +270,9 @@ test.describe("lesson families", () => {
           await page.waitForTimeout(200);
           expect(await arrangementFlips(page)).toEqual([]);
           if (width > 360) for (const a of await page.locator(".lesson-figure").evaluateAll((f) => f.map((x) => x.dataset.arrangement))) expect(a).not.toBe("list");
-          const tokens = await arrowOffsets(page);
-          if (tokens.length) expectAnchored(tokens);
-          expectSpansAnchored(await spanOffsets(page));
-          expect(await layoutProblems(page)).toEqual([]);
+          expect(await figureProblems(page)).toEqual([]);
+          await expectFiguresSound(page);
+          expect(await figureProblems(page)).toEqual([]);
           expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
         }
       }
@@ -286,21 +285,25 @@ test.describe("lesson families", () => {
     await openLayout(page, "C#");
     const overview = page.locator(".lesson-figure").first();
     const linear = (await overview.locator(".lesson-labels li").allInnerTexts()).map((t) => t.replace(/\s+/g, " ").trim());
-    expect(linear).toEqual(["1 using System; Namespace", "2 class Program { … } Class", "3 static int Add(…) { … } Method", "4 static void Main() { … } Entry point"]);
+    expect(linear).toEqual(["using System; Namespace", "static int Add(…) { … } Method", "static void Main() { … } Entry point", "class Program { … } Class"]);
     // Tapping a token inside Main selects the smallest section around it.
     await overview.locator(".lesson-code .tok", { hasText: "WriteLine" }).first().click();
     await expect(overview.locator(".lesson-label.is-selected")).toContainText("Entry point");
     const order = page.locator(".lesson-figure").nth(3);
     const steps = (await order.locator(".lesson-labels li").allInnerTexts()).map((t) => t.replace(/\s+/g, " ").trim());
-    expect(steps.map((s) => s.replace(/^\d+ .* (Runs \w+|Call)$/, "$1"))).toEqual(["Runs 1st", "Runs 2nd", "Call", "Runs 3rd"]);
+    // R5.4: in source order, the call before the statement that holds it.
+    expect(steps.map((s) => s.replace(/^.* (Runs \w+|Call)$/, "$1"))).toEqual(["Runs 1st", "Call", "Runs 2nd", "Runs 3rd"]);
     // Tapping ( in the call selects the call, not the whole statement.
     await order.locator(".lesson-code .tok", { hasText: "(" }).nth(2).click();
     await expect(order.locator(".lesson-label.is-selected")).toContainText("Call");
     expect(await order.locator(".tok.is-linked").allTextContents()).toEqual(["Add", "(", "2", ",", "3", ")"]);
-    await order.locator(".lesson-label").first().focus();
+    // Keyboard: from the call's term, Tab reaches the statement holding it
+    // (source order since R5.4).
+    await order.locator(".lesson-label").nth(1).focus();
     await page.keyboard.press("Tab");
     await page.keyboard.press("Space");
-    await expect(order.locator(".lesson-label").nth(1)).toHaveAttribute("aria-pressed", "true");
+    await expect(order.locator(".lesson-label").nth(2)).toHaveAttribute("aria-pressed", "true");
+    await expect(order.locator(".lesson-label").nth(2)).toContainText("Runs 2nd");
     await expect(order.locator(".theory-item.is-selected")).toContainText("the program calls Add first");
     const walk = (await page.locator(".lesson-steps li").allInnerTexts());
     expect(walk[0]).toMatch(/^Source arrangement/);

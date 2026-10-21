@@ -129,8 +129,7 @@ unchanged.
 **Teaching figures.** Aligned token → term layout for single-line syntax,
 grouped brackets for expressions and statements, structured figures with
 non-crossing, short connectors for blocks, and a list layout when the
-aligned line doesn't fit; details in
-[STRUCTURE-LESSONS.md](STRUCTURE-LESSONS.md#figure-formats-r2).
+aligned line doesn't fit. (R5.4 replaced the connectors; see below.)
 
 **Correction.** `=` in a C++, C# or JavaScript declaration is now
 "Introduces initializer", not "Initializer", in the live panel, the
@@ -553,6 +552,16 @@ Navigation, controls, tables, status labels and compact panel headings stay
 in Inter; code, the editor and output stay in JetBrains Mono (editor
 metrics unchanged). Source Serif 4 (R5.2) is removed from the repository;
 no serif file is downloaded.
+
+**Arrow-free teaching figures.** Every lesson figure in all eight lessons
+and four languages (123) uses terms under tokens, brackets under one-line
+ranges and side rules (with lanes) beside multi-line structures; nothing is
+drawn with arrows, and the old arrow, brace and leader-line routing code is
+removed (no other consumer). A list replaces the marked-up code where it
+doesn't fit. Tokens show their names as tips on hover and keyboard focus;
+a selection shows its explanation under the figure, with "Part of" buttons
+for the larger ranges. Details:
+[STRUCTURE-LESSONS.md](STRUCTURE-LESSONS.md#figure-formats-r54-no-arrows).
 
 ## R6 — Inline lesson practice (not started)
 

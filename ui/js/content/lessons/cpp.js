@@ -13,10 +13,10 @@ export const cppLessons = {
         code: "int price = 4;\nint total = price * 3;",
         caption: say`Line 2 is a ${term("declaration statement")}. Its initializer, ${code("price * 3", "identifier")}, is an arithmetic expression: when the statement runs, the expression is evaluated and the result becomes the starting value of ${code("total", "identifier")}.`,
         annotate: [
-          { find: "total", theory: say`One token with its own role: the name of the new variable. It is part of the statement, but not part of the expression.` },
-          { find: "int total = price * 3;", show: "int total = … ;", span: "text", label: "Statement", term: "Declaration statement: declares total and initializes it", role: "range", theory: say`The whole statement, from ${code("int", "type")} to ${code(";", "delimiter")}. It is the complete action: create ${code("total", "identifier")} and give it a starting value.` },
-          { find: "price * 3", span: "text", label: "Expression", term: "Arithmetic expression; here the initializer", role: "range", theory: say`Reads the value of ${code("price", "identifier")} and multiplies it by ${code("3", "literal")}. An expression produces a value, but on its own it doesn't store it anywhere; the surrounding statement does that.` },
-          { find: ";", nth: 1, theory: say`Ends the declaration statement. The semicolon belongs to the statement, not to the expression.` },
+          { find: "total", term: "Variable name: the name introduced here", theory: say`One token with its own role: the name of the new variable. It is part of the statement, but not part of the expression.` },
+          { find: "int total = price * 3;", show: "int total = … ;", span: "text", label: "Declaration statement", term: "Declares total and initializes it", role: "range", theory: say`The whole statement, from ${code("int", "type")} to ${code(";", "delimiter")}. It is the complete action: create ${code("total", "identifier")} and give it a starting value.` },
+          { find: "price * 3", span: "text", label: "Expression", term: "Initializer expression: its value becomes total's starting value", role: "range", theory: say`Reads the value of ${code("price", "identifier")} and multiplies it by ${code("3", "literal")}. An expression produces a value, but on its own it doesn't store it anywhere; the surrounding statement does that.` },
+          { find: ";", nth: 1, label: "Statement terminator", theory: say`Ends the declaration statement. The semicolon belongs to the statement, not to the expression.` },
         ],
       },
       {

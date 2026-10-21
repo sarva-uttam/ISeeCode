@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { freshPage, selectLanguage } from "./helpers.mjs";
-import { arrowOffsets, expectAnchored, spanOffsets, expectSpansAnchored, layoutProblems, arrangementFlips, alignedProblems } from "./lesson-helpers.mjs";
+import { figureProblems, expectFiguresSound, arrangementFlips } from "./lesson-helpers.mjs";
 
 test.describe("structure lessons", () => {
   // R2: single-line syntax uses the aligned format: each term directly under
@@ -13,36 +13,35 @@ test.describe("structure lessons", () => {
     await expect(figure.locator(".lesson-code")).toHaveText("int age = 45;");
     await expect(figure.locator(".lesson-label .label-text")).toHaveText(["Type", "Identifier", "Introduces initializer", "Literal", "Terminator"]);
     await page.waitForTimeout(100);
-    await expect(figure).toHaveAttribute("data-arrangement", "aligned");
-    await expect(figure.locator(".arrow")).toHaveCount(0);
-    expect(await alignedProblems(page)).toEqual([]);
+    await expect(figure).toHaveAttribute("data-arrangement", "annotated");
+    expect(await figureProblems(page)).toEqual([]);
   });
 
-  test("TERM-07: arrows stay anchored after font changes, zoom-like text scaling and phone layout", async ({ page }) => {
+  test("TERM-07: terms and marks stay anchored after font changes, zoom-like text scaling and phone layout", async ({ page }) => {
     await freshPage(page);
     await page.getByRole("button", { name: "Lessons" }).click();
     await page.locator("#lessonList").getByRole("button", { name: /Loops/ }).click();
     await page.waitForTimeout(100);
-    expectAnchored(await arrowOffsets(page));
+    await expectFiguresSound(page);
 
     await page.evaluate(() => (document.documentElement.style.fontSize = "24px"));
     await page.waitForTimeout(150);
-    expectAnchored(await arrowOffsets(page));
+    await expectFiguresSound(page);
 
-    // A phone with 28px text leaves too little width for code, braces and
-    // lanes: the figure deliberately switches to its list arrangement. (R2:
-    // the lesson column is wider without its card, so 24px still fits.)
+    // A phone with 28px text leaves too little width for the marked-up
+    // code: the figure deliberately switches to its list arrangement.
     await page.evaluate(() => (document.documentElement.style.fontSize = "28px"));
     await page.setViewportSize({ width: 390, height: 844 });
     await page.waitForTimeout(150);
-    await expect(page.locator(".lesson-figure").first()).toHaveAttribute("data-arrangement", "list");
-    await expect(page.locator(".lesson-figure").first().locator(".list-note")).toBeVisible();
-    await expect(page.locator(".lesson-figure").first().locator(".arrow")).toHaveCount(0);
+    const arrangements = await page.locator(".lesson-figure").evaluateAll((f) => f.map((x) => x.dataset.arrangement));
+    expect(arrangements).toContain("list");
+    for (const a of arrangements) expect(["annotated", "list"]).toContain(a);
+    await expectFiguresSound(page);
 
     await page.evaluate(() => (document.documentElement.style.fontSize = ""));
     await page.setViewportSize({ width: 768, height: 1024 });
     await page.waitForTimeout(150);
-    expectAnchored(await arrowOffsets(page));
+    await expectFiguresSound(page);
   });
 
   test("TERM-06/TERM-08: components are keyboard selectable and have a linear text equivalent", async ({ page }) => {
@@ -55,10 +54,10 @@ test.describe("structure lessons", () => {
     await expect(label).toHaveAttribute("aria-pressed", "true");
     await expect(page.locator(".lesson-code .tok.is-linked")).toHaveText("age");
     await expect(page.locator(".theory-item.is-selected")).toContainText("Identifier");
-    // Reading order without arrows: number, code text, label.
+    // Reading order: code text, then its term.
     const linear = await page.locator(".lesson-figure").first().locator(".lesson-labels li").allInnerTexts();
     expect(linear.map((t) => t.replace(/\s+/g, " ").trim())).toEqual(["int Type", "age Identifier", "= Introduces initializer", "45 Literal", "; Terminator"]);
-    await expect(page.locator(".lesson-arrows").first()).toHaveAttribute("aria-hidden", "true");
+    await expect(page.locator(".figure-marks").first()).toHaveAttribute("aria-hidden", "true");
     // Touch: tapping selects too.
     await page.locator(".lesson-label").nth(3).dispatchEvent("click");
     await expect(page.locator(".theory-item.is-selected")).toContainText("Literal");
@@ -133,15 +132,14 @@ test.describe("structure lessons", () => {
       await expect(page.locator(".lesson-section :is(h2, h3)").first()).toHaveText("How the parts work together");
       // R2: both are one-line syntax, so aligned on a desktop; on a phone the
       // terms become a list under the unchanged code (no squeezed labels).
-      expect(await figures.evaluateAll((f) => f.map((x) => x.dataset.arrangement))).toEqual(["aligned", "aligned"]);
-      expect(await alignedProblems(page)).toEqual([]);
+      expect(await figures.evaluateAll((f) => f.map((x) => x.dataset.arrangement))).toEqual(["annotated", "annotated"]);
+      expect(await figureProblems(page)).toEqual([]);
       await page.setViewportSize({ width: 360, height: 800 });
       await page.waitForTimeout(200);
       // Python's short lines may still fit aligned at 360px.
-      for (const arrangement of await figures.evaluateAll((f) => f.map((x) => x.dataset.arrangement))) expect(["aligned", "aligned-list"]).toContain(arrangement);
-      expect(await alignedProblems(page)).toEqual([]);
-      expect(await layoutProblems(page)).toEqual([]);
-      await expect(figures.locator(".arrow")).toHaveCount(0);
+      for (const arrangement of await figures.evaluateAll((f) => f.map((x) => x.dataset.arrangement))) expect(["annotated", "list"]).toContain(arrangement);
+      expect(await figureProblems(page)).toEqual([]);
+      expect(await figureProblems(page)).toEqual([]);
       expect(errors).toEqual([]);
     });
   }
@@ -155,15 +153,15 @@ test.describe("structure lessons", () => {
       document.documentElement.style.fontSize = "28px";
     });
     await page.waitForTimeout(250);
-    await expect(page.locator(".lesson-figure").first()).toHaveAttribute("data-arrangement", "aligned-list");
-    expect(await layoutProblems(page)).toEqual([]);
-    // Back to normal text: the aligned arrangement returns.
+    await expect(page.locator(".lesson-figure").first()).toHaveAttribute("data-arrangement", "list");
+    expect(await figureProblems(page)).toEqual([]);
+    // Back to normal text: the marked-up arrangement returns.
     await page.evaluate(() => (document.documentElement.style.fontSize = ""));
     await page.reload();
     await page.locator("#lessonList").getByRole("button", { name: /^Variables/ }).click();
     await page.waitForTimeout(150);
-    await expect(page.locator(".lesson-figure").first()).toHaveAttribute("data-arrangement", "aligned");
-    expect(await alignedProblems(page)).toEqual([]);
+    await expect(page.locator(".lesson-figure").first()).toHaveAttribute("data-arrangement", "annotated");
+    expect(await figureProblems(page)).toEqual([]);
   });
 
   test("Stage 6A: tapping code or theory, and keyboard focus, select the same component everywhere", async ({ page }) => {
@@ -174,10 +172,12 @@ test.describe("structure lessons", () => {
     await figure.locator(".lesson-code .tok", { hasText: "45" }).tap().catch(() => figure.locator(".lesson-code .tok", { hasText: "45" }).click());
     await expect(figure.locator(".lesson-label").nth(3)).toHaveAttribute("aria-pressed", "true");
     await expect(figure.locator(".theory-item.is-selected")).toContainText("Literal");
-    // The theory list opens to show the selected part.
-    await expect(figure.locator(".theory-item.is-selected")).toBeVisible();
+    // R5.4: the selected part's explanation shows right under the figure.
+    await expect(figure.locator(".figure-detail")).toBeVisible();
+    await expect(figure.locator(".figure-detail")).toContainText("Literal");
     await expect(figure.locator(".lesson-code .tok.is-linked")).toHaveText("45");
-    // Click a theory item.
+    // Click a theory item (the list opens from its summary).
+    await figure.locator(".theory-title").click();
     await figure.locator(".theory-item").first().click();
     await expect(figure.locator(".lesson-label").first()).toHaveAttribute("aria-pressed", "true");
     await expect(figure.locator(".lesson-code .tok.is-linked")).toHaveText("let");
@@ -283,20 +283,20 @@ test.describe("structure lessons", () => {
         for (const theme of ["light", "dark"]) {
           await page.evaluate((t) => (document.documentElement.dataset.theme = t), theme);
           await page.waitForTimeout(200);
-          expectAnchored(await arrowOffsets(page));
-          expectSpansAnchored(await spanOffsets(page));
-          expect(await layoutProblems(page)).toEqual([]);
-          expect(await alignedProblems(page)).toEqual([]);
+          await expectFiguresSound(page);
+          await expectFiguresSound(page);
+          expect(await figureProblems(page)).toEqual([]);
+          expect(await figureProblems(page)).toEqual([]);
+          // Marks are drawn in a visible colour (not the page's).
           const visible = await figures.last().evaluate((figure) => {
-            const bg = getComputedStyle(document.querySelector(".lesson-body")).backgroundColor;
-            return [...figure.querySelectorAll(".span-mark, .arrow")].every((a) => getComputedStyle(a).stroke !== bg && getComputedStyle(a).stroke !== "none");
+            const bg = getComputedStyle(document.querySelector(".lesson-code")).backgroundColor;
+            return [...figure.querySelectorAll(".figure-bracket, .figure-rule")].filter((m) => m.getBoundingClientRect().width).every((m) => getComputedStyle(m).borderBottomColor !== bg);
           });
           expect(visible).toBe(true);
+          // R5.4: marked up on a desktop; a list where it doesn't fit.
+          if (width === 1400) expect(await figures.evaluateAll((f) => f.map((x) => x.dataset.arrangement))).toEqual(codes.map(() => "annotated"));
         }
       }
-      // R2: one-line figures are aligned (a list on a phone); figures over
-      // several lines keep their stacked arrows at this width.
-      expect(await figures.evaluateAll((f) => f.map((x) => x.dataset.arrangement))).toEqual(codes.map((code) => (code.includes("\n") && !/^(int|let) price = 4;\n(int|let) total = price \* 3;$|^price = 4\ntotal = price \* 3$/.test(code) ? "stacked" : label === "Python" ? "aligned" : "aligned-list")));
       expect(errors).toEqual([]);
     });
   }
@@ -309,10 +309,12 @@ test.describe("structure lessons", () => {
     await first.locator(".lesson-code .tok", { hasText: "*" }).click();
     await expect(first.locator(".lesson-label.is-selected")).toContainText("Expression");
     expect(await first.locator(".lesson-code .tok.is-linked").allTextContents()).toEqual(["price", "*", "3"]);
-    await expect(first.locator(".aligned-bracket.is-selected")).toHaveAttribute("data-index", "2");
+    await expect(first.locator(".figure-bracket.is-selected")).toHaveAttribute("data-index", "2");
+    // Explicit controls reach the larger parts the token belongs to.
+    await expect(first.locator(".figure-detail .figure-parent")).toHaveText(["Declaration statement"]);
     // Tap = : only in the statement → the whole statement, from int to ;.
     await first.locator(".lesson-code .tok", { hasText: "=" }).nth(1).click();
-    await expect(first.locator(".lesson-label.is-selected")).toContainText("Statement");
+    await expect(first.locator(".lesson-label.is-selected")).toContainText("Declaration statement");
     expect(await first.locator(".lesson-code .tok.is-linked").allTextContents()).toEqual(["int", "total", "=", "price", "*", "3", ";"]);
     // Tap total : its own token role, not the statement.
     await first.locator(".lesson-code .tok", { hasText: "total" }).click();
@@ -328,8 +330,8 @@ test.describe("structure lessons", () => {
     await expect(block.locator(".theory-item.is-selected")).toContainText("Compound statement");
     // Non-colour cues: thicker marker, underlined code, underlined label.
     const cues = await block.evaluate((figure) => ({
-      mark: getComputedStyle(figure.querySelector(".span-mark.is-selected")).strokeWidth,
-      other: getComputedStyle(figure.querySelector(".span-mark:not(.is-selected)")).strokeWidth,
+      mark: getComputedStyle(figure.querySelector(".figure-rule.is-selected")).borderRightWidth,
+      other: getComputedStyle(figure.querySelector(".figure-rule:not(.is-selected)")).borderRightWidth,
       code: getComputedStyle(figure.querySelector(".tok.is-linked")).textDecorationLine,
       label: getComputedStyle(figure.querySelector(".lesson-label.is-selected .label-text")).textDecorationLine,
     }));
@@ -337,13 +339,14 @@ test.describe("structure lessons", () => {
     expect(cues.code).toContain("underline");
     expect(cues.label).toContain("underline");
     // Theory click selects the if statement.
+    await block.locator(".theory-title").click();
     await block.locator(".theory-item").nth(3).click();
     await expect(block.locator(".lesson-label").nth(3)).toHaveAttribute("aria-pressed", "true");
-    // Linear reading order, without arrows.
+    // Linear reading order: the statements, then the block, then the if.
     const linear = (await block.locator(".lesson-labels li").allInnerTexts()).map((t) => t.replace(/\s+/g, " ").trim());
-    expect(linear).toEqual(["1 level = 2; Statement 1", "2 score = 0; Statement 2", "3 { … } Block", "4 if (…) { … } if statement"]);
+    expect(linear).toEqual(["level = 2; Statement 1", "score = 0; Statement 2", "{ … } Block", "if (…) { … } if statement"]);
     const theory = (await block.locator(".theory-item .theory-head").allInnerTexts()).map((t) => t.replace(/\s+/g, " ").trim());
-    expect(theory).toEqual(linear);
+    expect(theory).toEqual(linear.map((t, i) => `${i + 1} ${t}`));
   });
 
   test("Stage 6B: Python shows the block by indentation, with the line after it outside", async ({ page }) => {
@@ -390,7 +393,7 @@ test.describe("structure lessons", () => {
     await page.locator("#lessonList").getByRole("button", { name: /^Variables/ }).click();
     await expect(page.locator(".lesson-figure")).toHaveCount(2);
     await page.waitForTimeout(150);
-    expect(await alignedProblems(page)).toEqual([]);
+    expect(await figureProblems(page)).toEqual([]);
   });
 
   // --- Stage 6B.1: genuinely wide code ------------------------------------------
@@ -412,48 +415,30 @@ test.describe("structure lessons", () => {
     await page.waitForTimeout(300);
   }
 
-  // Everything stays inside the figure, and no two leader lines run along
-  // the same path. (Lines may cross at right angles: with labels in reading
-  // order and targets in code order, crossings can't always be avoided.)
+  // Everything stays inside the figure. The code scrolls sideways only
+  // when one name is wider than the box (names are never split).
   async function containment(page) {
     return page.evaluate(() => {
       const figure = document.querySelector(".lesson-figure");
       const stage = figure.querySelector(".lesson-stage").getBoundingClientRect();
       const pre = figure.querySelector(".lesson-code");
       const problems = [];
-      if (pre.scrollWidth > pre.clientWidth + 1) problems.push("code scrolls sideways");
+      const widest = Math.max(...[...pre.querySelectorAll(".tok")].map((t) => t.getBoundingClientRect().width));
+      if (pre.scrollWidth > pre.clientWidth + 1 && widest < pre.clientWidth - 40) problems.push("code scrolls sideways");
       if (document.documentElement.scrollWidth > document.documentElement.clientWidth + 1 && figure.getBoundingClientRect().right > document.documentElement.clientWidth + 1) problems.push("figure overflows the page");
-      for (const el of figure.querySelectorAll(".arrow, .span-mark")) {
+      for (const el of figure.querySelectorAll(".figure-bracket, .figure-rule, .lesson-label")) {
         const b = el.getBoundingClientRect();
-        if (b.left < stage.left - 1 || b.right > stage.right + 1) problems.push(`${el.getAttribute("class")} ${el.dataset.index} leaves the figure`);
+        if (b.width && (b.left < stage.left - 1 || b.right > stage.right + 1)) problems.push(`${el.getAttribute("class")} ${el.dataset.index} leaves the figure`);
       }
-      const points = [...figure.querySelectorAll(".arrow")].map((a) => {
-        const out = [];
-        for (let d = 0; d < a.getTotalLength() - 8; d += 1.5) out.push(a.getPointAtLength(d));
-        return out;
-      });
-      points.forEach((a, i) => points.forEach((b, j) => {
-        if (i >= j) return;
-        let run = 0;
-        for (const p of a) {
-          run = b.some((q) => Math.abs(p.x - q.x) < 0.6 && Math.abs(p.y - q.y) < 0.6) ? run + 1 : 0;
-          if (run >= 4) {
-            problems.push(`leader lines ${i + 1} and ${j + 1} overlap`);
-            break;
-          }
-        }
-      }));
       return problems;
     });
   }
 
-  // R2: the lesson column is wider (no card, 240px sidebar), so at 1400px
-  // with 26px text loyaltyBonusForReturningCustomers would break inside the
-  // stacked layout but fits on one row of the list; the renderer's rule
-  // (never split a name that a list would keep whole) now picks the list.
-  // At 360px with normal text the wider column now fits the stacked layout.
-  for (const [width, font, arrangement] of [[1400, "", "stacked"], [1400, "26px", "list"], [700, "", "stacked"], [360, "", "stacked"], [360, "26px", "list"]]) {
-    test(`Stage 6B.1: wide code at ${width}px${font ? ` with ${font} text` : ""} wraps and stays anchored (${arrangement})`, async ({ page }) => {
+  // R5.4: genuinely wide code. At 1400px it fits marked up (with the
+  // smaller code size if needed); narrower or with enlarged text it becomes
+  // the list, with the code unchanged and no name split.
+  for (const [width, font, arrangement] of [[1400, "", "annotated"], [1400, "26px", "list"], [700, "", "list"], [360, "", "list"], [360, "26px", "list"]]) {
+    test(`Stage 6B.1: wide code at ${width}px${font ? ` with ${font} text` : ""} stays readable (${arrangement})`, async ({ page }) => {
       const errors = [];
       page.on("pageerror", (e) => errors.push(e.message));
       await page.setViewportSize({ width, height: 900 });
@@ -465,20 +450,11 @@ test.describe("structure lessons", () => {
       await expect(figure).toHaveAttribute("data-arrangement", arrangement);
       await expect(figure.locator(".lesson-code")).toHaveText(WIDE);
       expect(await containment(page)).toEqual([]);
-      expect(await layoutProblems(page)).toEqual([]);
-      if (arrangement === "list") {
-        await expect(figure.locator(".arrow, .span-mark")).toHaveCount(0);
-        await expect(figure.locator(".list-note")).toBeVisible();
-      } else {
-        await expect(figure).toHaveClass(/is-wrapped/);
-        await expect(figure.locator(".wrap-note")).toBeVisible();
-        expectAnchored(await arrowOffsets(page));
-        expectSpansAnchored(await spanOffsets(page));
-        // The long lines really wrap: line 1 takes more than one row.
-        expect(await figure.locator('.code-line[data-line="1"]').evaluate((l) => l.getBoundingClientRect().height / parseFloat(getComputedStyle(l.closest("pre")).lineHeight))).toBeGreaterThan(1.5);
-      }
+      expect(await figureProblems(page)).toEqual([]);
+      // No name is broken across rows.
+      expect(await figure.locator(".tok").evaluateAll((ts) => ts.filter((t) => t.getClientRects().length > 1).map((t) => t.textContent))).toEqual([]);
       // Keyboard, tap and the linear list behave the same in every arrangement.
-      await figure.locator(".lesson-label").nth(3).focus();
+      await figure.getByRole("button", { name: /Statement 2$/ }).focus();
       await page.keyboard.press("Space");
       expect(await figure.locator(".tok.is-linked").allTextContents()).toEqual(["total", "=", "total", "-", "discount", ";"]);
       await figure.locator(".tok", { hasText: "loyaltyBonusForReturningCustomers" }).click();
@@ -488,16 +464,16 @@ test.describe("structure lessons", () => {
     });
   }
 
-  test("Stage 6B.1: a figure that fits keeps its layout (no reserved space, no wrapping)", async ({ page }) => {
+  test("Stage 6B.1: at phone width the structure figures are lists that stay inside the page", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 900 });
     await freshPage(page);
     await openStructure(page, "C++");
     const figures = page.locator(".lesson-figure");
-    // R2: the two one-line figures become term lists at this width.
-    expect(await figures.evaluateAll((f) => f.map((x) => x.dataset.arrangement))).toEqual(["aligned-list", "stacked", "aligned-list", "stacked"]);
-    expect(await figures.evaluateAll((f) => f.filter((x) => x.classList.contains("is-wrapped")).length)).toBe(0);
-    await expect(page.locator(".wrap-note:visible, .list-note:visible")).toHaveCount(0);
+    // R5.4: at this width every figure is the list; nothing scrolls or
+    // leaves its figure, and the code is unchanged.
+    expect(await figures.evaluateAll((f) => f.map((x) => x.dataset.arrangement))).toEqual(["list", "list", "list", "list"]);
     expect(await containment(page)).toEqual([]);
+    expect(await figureProblems(page)).toEqual([]);
   });
 
   // --- Stage 6C: conditions and comparisons --------------------------------------
@@ -523,9 +499,9 @@ test.describe("structure lessons", () => {
         for (const theme of ["light", "dark"]) {
           await page.evaluate((t) => (document.documentElement.dataset.theme = t), theme);
           await page.waitForTimeout(200);
-          expectAnchored(await arrowOffsets(page));
-          expectSpansAnchored(await spanOffsets(page));
-          expect(await layoutProblems(page)).toEqual([]);
+          await expectFiguresSound(page);
+          await expectFiguresSound(page);
+          expect(await figureProblems(page)).toEqual([]);
           expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
         }
       }
@@ -550,7 +526,7 @@ test.describe("structure lessons", () => {
     expect((await branches.locator(".tok.is-linked").allTextContents()).join(" ")).toBe("{ price = 10 ; }");
     await expect(branches.locator(".theory-item.is-selected")).toContainText("Branch if true");
     const linear = (await branches.locator(".lesson-labels li").allInnerTexts()).map((t) => t.replace(/\s+/g, " ").trim());
-    expect(linear).toEqual(["1 if Keyword", "2 { … } Branch if true", "3 else { … } else branch", "4 if (…) { … } else { … } if statement"]);
+    expect(linear).toEqual(["if Keyword", "{ … } Branch if true", "else { … } else branch", "if (…) { … } else { … } if statement"]);
   });
 
   test("Stage 6C: Try it loads a complete conditions program in the same language, after confirmation", async ({ page }) => {
@@ -609,10 +585,9 @@ test.describe("structure lessons", () => {
           await page.evaluate((t) => (document.documentElement.dataset.theme = t), theme);
           await page.waitForTimeout(200);
           expect(await arrangementFlips(page)).toEqual([]);
-          expectAnchored(await arrowOffsets(page));
-          const spans = await spanOffsets(page);
-          if (spans.length) expectSpansAnchored(spans);
-          expect(await layoutProblems(page)).toEqual([]);
+          await expectFiguresSound(page);
+          expect(await figureProblems(page)).toEqual([]);
+          expect(await figureProblems(page)).toEqual([]);
           expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
           // A figure keeps its arrows only if no name, number or string is split across rows
           // (these examples' tokens are all short enough to fit on one row).
@@ -637,7 +612,7 @@ test.describe("structure lessons", () => {
     await expect(loop.locator(".lesson-label").nth(4)).toHaveAttribute("aria-pressed", "true");
     expect((await loop.locator(".tok.is-linked").allTextContents()).join(" ")).toBe("print ( count ) count = count + 1");
     const linear = (await loop.locator(".lesson-labels li").allInnerTexts()).map((t) => t.replace(/\s+/g, " ").trim());
-    expect(linear).toEqual(["1 while Keyword", "2 count = 1 Starting value", "3 count <= 3 Condition", "4 count = count + 1 Update", "5 (indented lines) Body"]);
+    expect(linear).toEqual(["while Keyword", "count = 1 Starting value", "count <= 3 Condition", "count = count + 1 Update", "(indented lines) Body"]);
     const steps = await page.locator(".lesson-steps li").allInnerTexts();
     expect(steps[4]).toContain("4 <= 3 is false, so the loop stops");
   });
@@ -703,10 +678,9 @@ test.describe("structure lessons", () => {
           await page.evaluate((t) => (document.documentElement.dataset.theme = t), theme);
           await page.waitForTimeout(200);
           expect(await arrangementFlips(page)).toEqual([]);
-          expectAnchored(await arrowOffsets(page));
-          const spans = await spanOffsets(page);
-          if (spans.length) expectSpansAnchored(spans);
-          expect(await layoutProblems(page)).toEqual([]);
+          await expectFiguresSound(page);
+          expect(await figureProblems(page)).toEqual([]);
+          expect(await figureProblems(page)).toEqual([]);
           expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
           expect(await page.evaluate(() => { const w = document.querySelector(".lesson-table-wrap"); return w.scrollWidth <= w.clientWidth + 1; })).toBe(true);
         }
@@ -732,7 +706,7 @@ test.describe("structure lessons", () => {
     await header.locator(".lesson-code .tok", { hasText: "b" }).click();
     await expect(header.locator(".lesson-label.is-selected")).toContainText("Parameter 2");
     const linear = (await call.locator(".lesson-labels li").allInnerTexts()).map((t) => t.replace(/\s+/g, " ").trim());
-    expect(linear).toEqual(["1 total Uses the result", "2 add Function name", "3 2 Argument 1", "4 3 Argument 2", "5 add(2, 3) Call"]);
+    expect(linear).toEqual(["total Uses the result", "add Function name", "2 Argument 1", "3 Argument 2", "add(2, 3) Call"]);
   });
 
   test("Stage 6E: Try it loads a complete program in the same language, after confirmation", async ({ page }) => {
@@ -890,25 +864,26 @@ test.describe("R2 lesson shell", () => {
     await expect(page.getByRole("region", { name: "Python program" })).toHaveText(tryCode);
     await expect(page.locator(".lesson-mistakes h2")).toHaveText(/Common mistakes/);
     await expect(page.locator(".lesson-mistakes")).toBeVisible();
-    // Part-by-part theory starts closed; selecting a part opens it.
+    // Part-by-part theory starts closed; selecting a part shows its
+    // explanation right under the figure (R5.4) and marks it in the theory.
     const first = page.locator(".lesson-figure").first();
     await expect(first.locator(".theory-details")).not.toHaveAttribute("open", "");
     await first.locator(".lesson-label").first().click();
-    await expect(first.locator(".theory-details")).toHaveAttribute("open", "");
-    await expect(first.locator(".theory-item.is-selected")).toBeVisible();
+    await expect(first.locator(".figure-detail")).toBeVisible();
+    await expect(first.locator(".theory-item.is-selected")).toHaveCount(1);
   });
 
-  test("aligned figures keep each language's own terms: Python binds names and has no declaration parts", async ({ page }) => {
+  test("marked-up figures keep each language's own terms: Python binds names and has no declaration parts", async ({ page }) => {
     await freshPage(page);
     await selectLanguage(page, "Python");
     await page.getByRole("button", { name: "Lessons", exact: true }).click();
     await page.locator("#lessonList").getByRole("button", { name: /^Variables/ }).click();
     const figure = page.locator(".lesson-figure").first();
-    await expect(figure).toHaveAttribute("data-arrangement", "aligned");
+    await expect(figure).toHaveAttribute("data-arrangement", "annotated");
     const terms = await figure.locator(".lesson-label .label-text").allTextContents();
     expect(terms).not.toContain("Type");
     expect(terms).not.toContain("Introduces initializer");
     expect(terms).not.toContain("Terminator");
-    expect(await alignedProblems(page)).toEqual([]);
+    expect(await figureProblems(page)).toEqual([]);
   });
 });

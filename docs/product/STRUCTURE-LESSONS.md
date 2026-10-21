@@ -414,58 +414,71 @@ the recorded output in `Tests/fixtures/csharp-lesson-output.mjs` (skipped
 without a .NET 10 SDK; set `DOTNET`). The browser tests run the same programs
 with the shipped runtime (`Tests/e2e/csharp-run.spec.mjs`).
 
-### Figure formats (R2)
+### Figure formats (R5.4: no arrows)
 
-R2 (owner-reviewed direction, [FRONTEND-PLAN.md](FRONTEND-PLAN.md)) adds a
-primary format and tightens the old one. 47 of the 123 lesson figures are
-aligned; the other 76 cover several lines or whole blocks and keep the
-structured format.
+The owner asked for every learner-facing figure to drop arrowheads and long
+connectors (R5.4, [FRONTEND-PLAN.md](FRONTEND-PLAN.md)). All 123 figures in
+the eight lessons of the four languages now use one renderer
+(`ui/js/views/lessonFigure.js`) with three marks, chosen per note from its
+source range, so the teaching content and ranges are unchanged:
 
-- **Aligned** (single-line syntax): used when every note in an example is on
-  one source line and none marks whole lines. That line's annotated tokens
-  are widened in place (the text itself is unchanged, so selecting and
-  copying the code gives the exact source) and each term sits directly
-  under its token in the token's role colour, joined by a short bar of that
-  colour. Notes covering several tokens (an expression, a statement, a
-  header part) get a bracket under exactly their tokens with their term
-  beneath; nested ones step further down. No arrows. The terms are buttons
-  in source order (one-token parts left to right, then the larger parts
-  from the smallest), each named by its code and term, after the exact
-  line in the code itself, so screen readers and keyboards meet the code
-  first and then each part in order. If the widened line can't fit on one
-  row (a narrow window, large text), the code stays as written and the
-  parts become a two-column list (token, term) under it: labels are never
-  squeezed and names are never split.
-- **Structured** (blocks and several lines): the existing arrows, range
-  markers and braces, with two new rules. The row arrangement is used only
-  when its curves can't cross (labels in the same left-to-right order as
-  their targets) and none runs more than 140px sideways; otherwise the
-  stacked arrangement is used, whose leader lines each have their own lane.
-  Code text is drawn above the leader lines, so a line passing an earlier
-  row of code goes behind the characters instead of striking through them.
-- Each figure's part-by-part theory ("What each part is") starts closed:
-  every part's name is already on the figure. Selecting a part opens it at
-  that part.
+- **A. One token:** its term directly under it, in the token's role colour,
+  joined by a short bar of that colour. The token is widened in place just
+  enough for its term (the text is unchanged, so copying gives the exact
+  source).
+- **B. An expression or statement on one line:** a short bracket under
+  exactly its text, with the term right under the bracket. Nested ranges
+  step down, the smallest nearest the code; a term never runs into the
+  lanes of C.
+- **C. A structure over several lines** (a block, a body, a statement split
+  over lines, a class or method): a quiet rule beside exactly those lines,
+  right of the code, with its term at the rule's top. A structure sits in a
+  lane outside every structure it contains; structures that don't overlap
+  share a lane (at most three lanes in any figure). A one-line range marked
+  "lines" in the lesson data gets a bracket (B), since it covers one line.
 
-Each language keeps its own terms in both formats (Python names, binding
-and delimiters; no C++ declaration parts). One catalogue label was
-corrected for the owner's rule that `=` alone is not the initializer; see
-[CATALOGUE-REVIEW.md](CATALOGUE-REVIEW.md#9-r2-label-correction).
+Each line's marks are placed under that line, so a figure over several
+lines interleaves code and terms instead of collecting cards below it.
+When the marked-up code doesn't fit at the normal size, the same layout is
+tried with smaller code (1.05rem); if it still doesn't fit (narrow windows,
+enlarged text), the figure is a **list**: the code exactly as written
+(wrapping only between words; a name longer than the box scrolls rather
+than splitting) and each part as its source text and its term.
+
+**Reading order.** The terms are buttons: one-token parts left to right,
+then the larger parts in source order, each after the parts it contains
+(by where they end). Their visible order numbers were dropped from the
+figure; the theory list keeps them.
+
+**Interaction** (one component for every figure; tips in
+`ui/js/views/termTip.js`):
+- Every token with a name in the lesson or the catalogue shows it on hover
+  and on keyboard focus ("Identifier — Variable name: the name introduced
+  here"). The code is one Tab stop; arrow keys, Home and End move between
+  its named tokens. The tip is linked with `aria-describedby`, never takes
+  focus or the pointer, stays inside the window and moves nothing.
+- A click, tap, Enter or Space selects the smallest part containing the
+  token (as before) and shows its explanation in a panel right under the
+  figure, with **Part of** buttons for each larger part around it
+  (expression, statement, block), so the larger ranges stay reachable. The
+  terms on the figure and the theory list select too.
+- Escape hides the tip, then the panel. Selecting text to copy selects
+  nothing.
+
+**The owner's example** (C++ and C#): `total` Identifier (term "Variable
+name: the name introduced here"), `price * 3` Expression ("Initializer
+expression"), the whole second statement Declaration statement, `;`
+Statement terminator. `=` alone is not labelled as the initializer.
+JavaScript and Python keep their own terms (a `let` declaration; Python
+binds names).
 
 ### Figure layout limits
 
-- Long lines wrap inside the figure with a hanging indent, line numbers and
-  a note. When the code would be under 14 characters wide, or keeping the
-  arrows would split a name, number or string that fits the full width
-  (since Stage 6D), the figure uses the list arrangement: no arrows or
-  markers; numbered labels and theory still select and highlight the code.
-  At 360 px a few Loops figures use it.
-- Stacked leader lines can cross at right angles when the reading order of
-  the labels differs from the left-to-right order of their targets (for
-  example Python's block figure, where "After the block" is last but leftmost).
-  They never overlap each other or cross a label.
-- Arrows to tokens on an earlier line pass between the rows of later lines
-  (since R2, behind the code's characters).
+- Widened tokens add space inside a line (only where a term needs it).
+- Figures over several lines need room for their lanes; at about 700px and
+  below most of them use the list.
+- The list fallback breaks a part's source text inside a word only when
+  that word alone is wider than its column.
 
 Not covered: labelled, jump, `switch` and loop statements; expression
 evaluation order; Python's `:=`; C++ preprocessor line rules beyond a mention.

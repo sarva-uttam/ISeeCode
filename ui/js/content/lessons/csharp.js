@@ -13,10 +13,10 @@ export const csharpLessons = {
         code: "int price = 4;\nint total = price * 3;",
         caption: say`Line 2 is a ${term("declaration statement")}. The initializer ${code("price * 3", "identifier")} is an expression within that statement: when the statement runs, it is evaluated and the result becomes the starting value of ${code("total", "identifier")}.`,
         annotate: [
-          { find: "total", theory: say`The name of the new local variable. It is part of the statement, but not part of the expression.` },
-          { find: "int total = price * 3;", show: "int total = … ;", span: "text", label: "Statement", term: "Declaration statement with an initializer", role: "range", theory: say`The whole statement, from ${code("int", "type")} to ${code(";", "delimiter")}: declare ${code("total", "identifier")} and give it a first value.` },
-          { find: "price * 3", span: "text", label: "Expression", term: "Arithmetic expression; here the initializer", role: "range", theory: say`Reads ${code("price", "identifier")} and multiplies it by ${code("3", "literal")}. The expression produces a value; the statement stores it.` },
-          { find: ";", nth: 1, theory: say`Ends the declaration statement. It belongs to the statement, not to the expression.` },
+          { find: "total", term: "Variable name: the name introduced here", theory: say`The name of the new local variable. It is part of the statement, but not part of the expression.` },
+          { find: "int total = price * 3;", show: "int total = … ;", span: "text", label: "Declaration statement", term: "Declares total and gives it a first value", role: "range", theory: say`The whole statement, from ${code("int", "type")} to ${code(";", "delimiter")}: declare ${code("total", "identifier")} and give it a first value.` },
+          { find: "price * 3", span: "text", label: "Expression", term: "Initializer expression: its value becomes total's starting value", role: "range", theory: say`Reads ${code("price", "identifier")} and multiplies it by ${code("3", "literal")}. The expression produces a value; the statement stores it.` },
+          { find: ";", nth: 1, label: "Statement terminator", theory: say`Ends the declaration statement. It belongs to the statement, not to the expression.` },
         ],
       },
       {

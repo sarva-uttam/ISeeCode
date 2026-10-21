@@ -93,6 +93,9 @@ test.describe("automated checks (axe-core, WCAG 2.2 A and AA)", () => {
     });
 
     test(`${theme}: every lesson family, with a component selected`, async ({ page }) => {
+      // Eight scans of whole lessons (R5.4: every named token is now a
+      // control); Firefox can need more than the default 30 s.
+      test.slow();
       await freshPage(page);
       await setTheme(page, theme);
       await selectLanguage(page, "C#");

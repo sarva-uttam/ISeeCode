@@ -8,6 +8,7 @@
   <link rel="icon" href="assets/iseecode-icon.png" type="image/png" />
   <link rel="preload" href="assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="assets/fonts/jetbrains-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="assets/fonts/source-serif-4-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <script src="ui/js/boot.js"></script>
   <link rel="stylesheet" href="ui/css/app.css" />
 </head>
@@ -16,7 +17,8 @@
 
   <!-- Header (R1): logo, Workspace · Lessons · Help, then the language,
        Settings and Profile at the right. The logo goes Home (R5); About,
-       Privacy and Terms are linked from Home and Help. -->
+       Privacy and Terms are linked from Home and Help. On Home (R5.2) the
+       header takes Home's palette and the language control is not shown. -->
   <header class="topbar">
     <a class="brand" href="./" data-nav-view="home" aria-label="ISeeCode home">
       <img class="brand-logo brand-logo--dark" src="assets/iseecode-logo-dark.png" alt="" width="640" height="109" />
@@ -48,45 +50,46 @@
   </header>
 
   <main id="main">
-    <!-- Home (R5, refined in R5.1): the site's root URL. In order: the hero
-         (with Continue coding when there is work here), the learning loop,
-         language capabilities, lessons and your work, what's next, and a
-         grouped footer. The example and the language table are generated
-         from the app's own rules (ui/js/views/homeView.js); nothing on this
-         page is a mock-up. Details live on Help and Privacy. -->
+    <!-- Home (R5; R5.2 "Minimalist Notebook"): the site's root URL, in a
+         light, warm palette of its own whatever the workspace theme. In
+         order: the hero (with Continue coding when there is work here) and
+         the example, how it works, languages, lessons and your work, and a
+         grouped footer. The example and the language row are generated from
+         the app's own rules (ui/js/views/homeView.js); nothing on this page
+         is a mock-up. Details live on Help and Privacy. -->
     <div class="page home-page" data-view="home" hidden>
       <section class="home-hero" aria-labelledby="homeTitle">
         <div class="home-hero-text">
           <h1 id="homeTitle" tabindex="-1">Make sense of the code you write.</h1>
-          <p class="home-lead">Start with an example, explore what each part means, and run supported code—all in your browser. No account needed.</p>
+          <p class="home-lead">Explore code with plain-English explanations, practical lessons, and browser-based execution for supported languages.</p>
           <div class="home-actions">
             <a class="primary-btn home-cta" href="#/workspace" data-nav-view="workspace">Start coding</a>
-            <a class="secondary-btn home-cta" href="#/lessons" data-nav-view="lessons">Explore lessons</a>
+            <a class="home-text-link" href="#/lessons" data-nav-view="lessons">Browse lessons</a>
           </div>
           <p class="home-local">
-            <svg class="home-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.5 5 6.25v5.5c0 4.2 2.9 7.6 7 8.75 4.1-1.15 7-4.55 7-8.75v-5.5z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg>
-            <span>Code and input are processed locally. <a href="#/privacy" data-route-link="privacy">Privacy</a></span>
+            <svg class="home-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg>
+            <a href="#/privacy" data-route-link="privacy">Code and input are processed locally.</a>
           </p>
           <section class="home-continue" id="homeContinue" aria-labelledby="homeContinueTitle" hidden></section>
         </div>
         <figure class="home-demo" id="homeDemo" aria-labelledby="homeDemoCaption"></figure>
       </section>
 
-      <section class="home-section" aria-labelledby="homeLoopTitle">
-        <h2 id="homeLoopTitle">How it works</h2>
-        <ol class="home-loop">
+      <section class="home-section" aria-labelledby="homeStepsTitle">
+        <h2 id="homeStepsTitle">How it works</h2>
+        <ol class="home-steps">
           <li>
-            <svg class="home-icon home-loop-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>
+            <span class="home-step-icon" aria-hidden="true"><svg class="home-icon" viewBox="0 0 24 24" focusable="false"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg></span>
             <h3>Write</h3>
-            <p>Start with an example or your own code.</p>
+            <p>Type code or start from an example.</p>
           </li>
           <li>
-            <svg class="home-icon home-loop-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.45 1 1.15 1 1.9V16h5v-.2c0-.75.4-1.45 1-1.9A6 6 0 0 0 12 3z"/></svg>
+            <span class="home-step-icon" aria-hidden="true"><svg class="home-icon" viewBox="0 0 24 24" focusable="false"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.45 1 1.15 1 1.9V16h5v-.2c0-.75.4-1.45 1-1.9A6 6 0 0 0 12 3z"/></svg></span>
             <h3>Understand</h3>
-            <p>Explore the current line, then open a detailed walkthrough.</p>
+            <p>Explore plain-English explanations as you type.</p>
           </li>
           <li>
-            <svg class="home-icon home-loop-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l10.5-6.5z"/></svg>
+            <span class="home-step-icon" aria-hidden="true"><svg class="home-icon" viewBox="0 0 24 24" focusable="false"><path d="M8 5.5v13l10.5-6.5z"/></svg></span>
             <h3>Run</h3>
             <p>Execute supported programs and inspect their output.</p>
           </li>
@@ -95,37 +98,23 @@
 
       <section class="home-section" aria-labelledby="homeLanguagesTitle">
         <h2 id="homeLanguagesTitle">Languages</h2>
-        <div class="table-scroll">
-          <table class="home-languages">
-            <thead><tr><th scope="col">Language</th><th scope="col">Explanations</th><th scope="col">Run</th><th scope="col">Lessons</th></tr></thead>
-            <tbody id="homeLanguages"></tbody>
-          </table>
-        </div>
-        <p class="home-note">Explanation coverage focuses on beginner constructs. Language environments have documented limits. <button type="button" class="link-btn home-inline-link" data-home-help="languages">Language support</button></p>
+        <ul class="home-language-list" id="homeLanguages"></ul>
+        <p class="home-note"><span id="homeLanguageNote"></span> <button type="button" class="link-btn home-inline-link" data-home-help="languages">Language support</button></p>
       </section>
 
       <section class="home-section home-pair" aria-label="Lessons and your work">
         <div class="home-pair-part">
-          <h2>Learn one idea at a time</h2>
-          <p>Short lessons name the parts of code with labelled examples, in each language. Open any example in the workspace to explore it.</p>
-          <p class="home-pair-links"><a href="#/lessons" data-nav-view="lessons">Explore lessons</a></p>
+          <h2>Learn one idea at a time.</h2>
+          <p>Short lessons with labelled examples.</p>
+          <p class="home-more"><a href="#/lessons" data-nav-view="lessons">Explore lessons<span class="home-arrow" aria-hidden="true">→</span></a></p>
         </div>
         <div class="home-pair-part">
-          <h2>Pick up where you left off</h2>
-          <p>Your open documents come back when you return. <strong>Save</strong> keeps a named copy in Saved work.</p>
-          <p class="home-pair-links"><a href="#/profile" data-nav-view="profile">Saved work</a> <button type="button" class="link-btn home-inline-link" data-home-help="saving">How saving works</button></p>
-          <p class="home-note">Saved in this browser. Download code to keep an independent copy.</p>
+          <h2>Pick up where you left off.</h2>
+          <p>Open documents are restored in this browser. <strong>Save</strong> keeps a named copy.</p>
+          <p class="home-more"><a href="#/profile" data-nav-view="profile">View saved work<span class="home-arrow" aria-hidden="true">→</span></a></p>
+          <p class="home-note">Download code to keep an independent copy.</p>
         </div>
       </section>
-
-      <details class="home-next">
-        <summary>What's next</summary>
-        <ul>
-          <li><strong>Kid Mode:</strong> planned, parent-supported learning.</li>
-          <li><strong>Pro Mode:</strong> proposed; scope undecided.</li>
-        </ul>
-        <p class="home-note">Neither is available, and neither has a date.</p>
-      </details>
 
       <footer class="home-footer">
         <nav aria-labelledby="homeFooterLearn">

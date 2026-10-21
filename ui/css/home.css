@@ -1,15 +1,71 @@
-/* Home (R5, refined in R5.1): one content column about 1160px wide with
-   aligned section edges, prose kept to a reading measure, generous space
-   between sections and little inside them. Few borders: separators and
-   spacing do the grouping, and only the example and Continue coding sit on
-   a surface. Everything uses the shared tokens, so both themes follow. */
+/* Home (R5; R5.2 "Minimalist Notebook"): a calm notebook page. A warm
+   off-white page, soft charcoal text, serif headings over sans-serif prose,
+   one dark code illustration, and spacing instead of boxes: no cards, no
+   shadows, no gradients.
+
+   Home has this light palette in every theme. It is set on <body> while Home
+   is shown (and on the first frame at the root URL, from boot.js), so the
+   header follows it; the saved theme on <html> is never touched, and the
+   workspace and the other pages keep it. Every text colour here is at least
+   4.5:1 on the page (and on the code illustration for its own colours),
+   checked by Tests/e2e/home.spec.mjs and the accessibility scans. */
+:root[data-start-view="home"] body,
+body[data-current-view="home"] {
+  color-scheme: light;
+
+  --bg: #f9f8f6;
+  --surface: #f1efea;
+  --surface-2: #f1efea;
+  --code-bg: #f1efea;
+  --border: #e5e7eb;
+  /* Control boundaries: at least 3:1 on the page. */
+  --border-strong: #8a8d93;
+  --text: #2d2d2d;
+  --text-soft: #4a4e55;
+  --muted: #5f646c;
+
+  /* A deep sage: white text on it is 7:1 or more. */
+  --primary: #3f6146;
+  --primary-hover: #34513a;
+  --primary-ink: #ffffff;
+  --primary-text: #3b5c42;
+  --primary-soft: #e4ece3;
+  --focus: #3b5c42;
+  --selection: rgba(63, 97, 70, 0.2);
+}
+
+/* The page behind Home (seen past the end of the page) is the same colour. */
+:root[data-start-view="home"],
+:root:has(> body[data-current-view="home"]) {
+  color-scheme: light;
+  background: #f9f8f6;
+}
+
+/* The header on Home: the page's own surface with no rule under it, the logo
+   made for light backgrounds, and no language control (it belongs to the
+   workspace and the lessons). */
+:root[data-start-view="home"] .topbar,
+body[data-current-view="home"] .topbar {
+  border-bottom-color: transparent;
+}
+
+:root[data-start-view="home"] .nav-languages,
+body[data-current-view="home"] .nav-languages,
+:root[data-start-view="home"] .brand-logo--dark,
+body[data-current-view="home"] .brand-logo--dark {
+  display: none;
+}
+
+:root[data-start-view="home"] .brand-logo--light,
+body[data-current-view="home"] .brand-logo--light {
+  display: block;
+}
+
 .home-page {
-  --home-gap: clamp(3rem, 6vw, 4.5rem);
-  --home-measure: 36rem;
-  --home-surface: color-mix(in srgb, var(--surface) 70%, var(--bg));
-  --home-line: color-mix(in srgb, var(--border) 75%, var(--bg));
+  --home-gap: clamp(3.5rem, 2rem + 4vw, 6rem);
+  --home-measure: 34rem;
   max-width: 1160px;
-  padding: clamp(1rem, 3vw, 2.5rem) clamp(0rem, 1vw, 0.5rem) 0;
+  padding: clamp(1.5rem, 5vh, 4rem) clamp(0rem, 1vw, 0.5rem) 0;
   line-height: 1.6;
 }
 
@@ -23,18 +79,26 @@
   display: block;
 }
 
+.home-page h1,
+.home-page h2 {
+  font-family: var(--serif);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
 .home-icon {
   flex: none;
-  width: 1.15rem;
-  height: 1.15rem;
+  width: 1.1rem;
+  height: 1.1rem;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.7;
+  stroke-width: 1.6;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
-/* Hero */
+/* Hero: the words at the left, the example a little wider at the right. */
 .home-hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -44,18 +108,17 @@
 
 @media (min-width: 960px) {
   .home-hero {
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-    gap: 4rem;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: clamp(3rem, 5vw, 5rem);
   }
 }
 
 .home-hero h1 {
   margin: 0;
-  max-width: 16ch;
-  font-size: clamp(2rem, 1.35rem + 1.9vw, 2.7rem);
-  font-weight: 600;
-  line-height: 1.15;
-  letter-spacing: -0.01em;
+  max-width: 12ch;
+  font-size: clamp(2.4rem, 1.5rem + 2.6vw, 3.6rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 
@@ -69,7 +132,7 @@
 }
 
 .home-lead {
-  margin: 1rem 0 0;
+  margin: 1.25rem 0 0;
   max-width: var(--home-measure);
   font-size: 1.125rem;
   color: var(--text-soft);
@@ -78,15 +141,16 @@
 .home-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-top: 1.75rem;
+  align-items: center;
+  gap: 0.75rem 1.75rem;
+  margin-top: 2rem;
 }
 
 a.home-cta {
   display: inline-flex;
   align-items: center;
   min-height: 2.85rem;
-  padding: 0.55rem 1.25rem;
+  padding: 0.55rem 1.4rem;
   font-size: 1rem;
   text-decoration: none;
 }
@@ -95,12 +159,25 @@ a.primary-btn.home-cta {
   color: var(--primary-ink);
 }
 
-/* The secondary action is quieter: no fill, a soft outline. */
-a.secondary-btn.home-cta {
-  background: transparent;
-  border-color: var(--border-strong);
-  color: var(--text);
-  font-weight: 500;
+.home-text-link,
+.home-more a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: 600;
+  color: var(--primary-text);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  text-underline-offset: 4px;
+}
+
+.home-arrow {
+  margin-left: 0.35em;
+}
+
+.home-text-link:hover,
+.home-more a:hover {
+  text-decoration-color: currentColor;
 }
 
 .home-local {
@@ -109,29 +186,32 @@ a.secondary-btn.home-cta {
   gap: 0.5rem;
   margin: 1.25rem 0 0;
   font-size: 0.93rem;
-  color: var(--text-soft);
-}
-
-.home-local .home-icon {
-  color: var(--primary-text);
+  color: var(--muted);
 }
 
 .home-local a {
-  margin-left: 0.25rem;
+  color: var(--muted);
+  text-underline-offset: 3px;
+}
+
+.home-local a:hover {
+  color: var(--text);
 }
 
 /* Continue coding: compact, under the actions, only when there is work. */
 .home-continue {
-  margin-top: 1.75rem;
-  padding-top: 1.1rem;
+  margin-top: 1.5rem;
+  padding-top: 1rem;
   max-width: var(--home-measure);
-  border-top: 1px solid var(--home-line);
+  border-top: 1px solid var(--border);
 }
 
 .home-continue h2 {
-  margin: 0 0 0.4rem;
+  margin: 0 0 0.3rem;
+  font-family: var(--sans);
   font-size: 0.95rem;
   font-weight: 600;
+  letter-spacing: 0;
 }
 
 .home-continue-list {
@@ -166,115 +246,103 @@ a.secondary-btn.home-cta {
   text-decoration-color: currentColor;
 }
 
-.home-continue-lang {
-  font-size: 0.85rem;
-  color: var(--lang-text);
+.home-continue-lang,
+.home-continue-saved {
+  font-size: 0.88rem;
+  color: var(--muted);
 }
 
 .home-continue-running {
-  font-size: 0.85rem;
+  font-size: 0.88rem;
+  font-weight: 600;
   color: var(--primary-text);
 }
 
 .home-continue-saved {
-  margin: 0.35rem 0 0;
-  font-size: 0.93rem;
-  color: var(--text-soft);
+  margin: 0.25rem 0 0;
 }
 
-/* The example: a real line and the analyzer's explanation of it. */
+/* The example: one dark slate surface, its own muted syntax colours (each
+   at least 6.5:1 on it), the line, what it does, and its named parts. */
 .home-demo {
+  --demo-bg: #282c34;
+  --demo-text: #d7dae0;
+  --demo-soft: #aeb4bf;
+  --role-identifier: #e5c07b;
+  --role-operator: #c8ccd4;
+  --role-literal: #98c379;
   margin: 0;
-  padding: 1.1rem 1.25rem 1rem;
-  background: var(--home-surface);
-  border: 1px solid var(--home-line);
-  border-radius: 10px;
-  line-height: 1.5;
+  padding: clamp(1.5rem, 3vw, 2.25rem);
+  background: var(--demo-bg);
+  color: var(--demo-text);
+  border-radius: 12px;
+  line-height: 1.55;
+}
+
+.home-demo ::selection {
+  background: rgba(229, 192, 123, 0.3);
+}
+
+.home-demo :focus-visible {
+  outline-color: #e5c07b;
 }
 
 .home-demo-caption {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  margin-bottom: 0.6rem;
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--muted);
-}
-
-.home-demo-caption::before {
-  content: "";
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 2px;
-  background: var(--lang);
+  font-size: 0.85rem;
+  color: var(--demo-soft);
 }
 
 .home-demo-code {
-  margin: 0;
-  padding: 0.6rem 0.85rem;
-  background: var(--code-bg);
-  border: 1px solid var(--home-line);
-  border-radius: 6px;
-  font-family: var(--mono);
-  font-size: 1.1rem;
+  margin: 0.9rem 0 0;
+  font-size: clamp(1.6rem, 1.2rem + 1vw, 2.1rem);
+  line-height: 1.3;
+  font-weight: 500;
+  color: var(--demo-text);
+  white-space: pre-wrap;
 }
 
 .home-demo-meaning {
-  margin: 0.85rem 0 0.6rem;
+  margin: 1.1rem 0 0;
+  font-size: 1.02rem;
+}
+
+/* Inline code in the sentence: coloured, without the page's chip. */
+.home-demo-meaning code.ref {
+  padding: 0;
+  background: none;
+  border: 0;
+  font-size: 0.95em;
 }
 
 .home-demo-parts {
-  margin: 0;
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2.25rem;
+  margin: 1.25rem 0 0;
 }
 
 .home-demo-part {
-  display: grid;
-  grid-template-columns: 3.75rem minmax(0, 1fr);
-  gap: 0.75rem;
-  align-items: baseline;
-  padding: 0.4rem 0;
-  border-top: 1px solid var(--home-line);
+  display: flex;
+  flex-direction: column;
 }
 
 .home-demo-part dt {
   margin: 0;
+  font-family: var(--mono);
+  font-size: 1.05rem;
+  font-weight: 500;
 }
 
 .home-demo-part dd {
   margin: 0;
-  font-size: 0.9rem;
-}
-
-.home-demo-label {
-  display: block;
-  font-weight: 600;
-}
-
-.home-demo-term {
-  display: block;
-  color: var(--text-soft);
-  font-size: 0.85rem;
+  font-size: 0.88rem;
+  color: var(--demo-soft);
 }
 
 .home-demo-note {
-  margin: 0.55rem 0 0;
-  font-size: 0.82rem;
-  color: var(--muted);
-}
-
-/* The reveal: the meaning, then each part, in under a second. Only when
-   motion is allowed, and only on the first visit; the text is in the page
-   (and read by screen readers) from the start. */
-:root[data-motion="allow"] .home-demo.is-intro .home-reveal {
-  animation: home-reveal 320ms ease-out both;
-  animation-delay: calc(150ms + var(--i, 0) * 90ms);
-}
-
-@keyframes home-reveal {
-  from { opacity: 0; transform: translateY(4px); }
-  to { opacity: 1; transform: none; }
+  margin: 1.1rem 0 0;
+  font-size: 0.88rem;
+  color: var(--demo-soft);
 }
 
 /* Sections */
@@ -282,143 +350,123 @@ a.secondary-btn.home-cta {
   margin-top: var(--home-gap);
 }
 
-.home-section h2 {
-  margin: 0 0 1rem;
-  font-size: 1.35rem;
-  font-weight: 600;
+.home-section > h2 {
+  margin: 0 0 1.5rem;
+  font-size: clamp(1.6rem, 1.3rem + 0.8vw, 2rem);
+  line-height: 1.2;
 }
 
 .home-note {
-  margin: 0.75rem 0 0;
+  margin: 1rem 0 0;
   max-width: 44rem;
-  font-size: 0.93rem;
+  font-size: 0.95rem;
   color: var(--text-soft);
 }
 
 .home-inline-link {
   padding: 0;
+  min-height: 0;
   font-size: inherit;
   vertical-align: baseline;
 }
 
-/* How it works: an open strip of three steps, each an icon beside its
-   heading and one line; a single rule above ties them together. */
-.home-loop {
+/* How it works: three steps along one line; the line is drawn between the
+   icons and is decoration only. Stacked on narrow screens. */
+.home-steps {
   margin: 0;
-  padding: 1.25rem 0 0;
+  padding: 0;
   list-style: none;
   display: grid;
-  gap: 1.5rem 2.5rem;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
-  border-top: 1px solid var(--home-line);
+  gap: 1.75rem 2.5rem;
+  grid-template-columns: minmax(0, 1fr);
 }
 
-.home-loop li {
+.home-steps li {
+  position: relative;
   display: grid;
-  grid-template-columns: 2.25rem minmax(0, 1fr);
-  column-gap: 0.85rem;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  column-gap: 1rem;
   align-items: start;
+  align-content: start;
 }
 
-.home-loop-icon {
+.home-step-icon {
   grid-row: span 2;
-  width: 2.25rem;
-  height: 2.25rem;
-  padding: 0.5rem;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--border-strong);
   border-radius: 50%;
-  background: var(--primary-soft);
+  background: var(--bg);
   color: var(--primary-text);
 }
 
-.home-loop h3 {
-  margin: 0.1rem 0 0.15rem;
-  font-size: 1.02rem;
+.home-steps h3 {
+  margin: 0.4rem 0 0.15rem;
+  font-size: 1.05rem;
   font-weight: 600;
+  letter-spacing: 0;
 }
 
-.home-loop p {
+.home-steps p {
   margin: 0;
-  max-width: 36ch;
+  max-width: 28ch;
   color: var(--text-soft);
 }
 
-/* Languages: one aligned table; the language colour only on its swatch. */
-.home-languages {
-  width: 100%;
-  max-width: 52rem;
-  border-collapse: collapse;
+@media (min-width: 760px) {
+  .home-steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .home-steps li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .home-step-icon {
+    grid-row: auto;
+    margin-bottom: 0.75rem;
+  }
+
+  .home-steps h3 {
+    margin-top: 0;
+  }
+
+  /* The connector: from each icon towards the next. */
+  .home-steps li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 1.25rem;
+    left: 3.25rem;
+    right: 0.25rem;
+    height: 1px;
+    background: var(--border);
+  }
+}
+
+/* Languages: plain labels, not controls. */
+.home-language-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-language-list li {
+  padding: 0.3rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
   font-size: 0.97rem;
+  color: var(--text);
 }
 
-.home-languages th,
-.home-languages td {
-  padding: 0.6rem 1rem 0.6rem 0;
-  text-align: left;
-  border-bottom: 1px solid var(--home-line);
-}
-
-/* Narrow windows: cells wrap, so all four columns stay in view. */
-@media (min-width: 640px) {
-  .home-languages th,
-  .home-languages td {
-    white-space: nowrap;
-  }
-}
-
-@media (max-width: 639px) {
-  .home-languages {
-    font-size: 0.9rem;
-  }
-
-  .home-languages th,
-  .home-languages td {
-    padding-right: 0.45rem;
-    vertical-align: top;
-  }
-
-  .home-languages tbody th .language-swatch {
-    margin-right: 0.4rem;
-  }
-
-  .home-languages tbody th,
-  .home-languages td:last-child {
-    white-space: nowrap;
-  }
-}
-
-.home-languages thead th {
-  padding-top: 0;
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: var(--muted);
-  border-bottom-color: var(--border);
-}
-
-.home-languages tbody th {
-  font-weight: 600;
-}
-
-.home-languages tbody th .language-swatch {
-  display: inline-block;
-  width: 0.6rem;
-  height: 0.6rem;
-  margin-right: 0.6rem;
-  vertical-align: 0.05em;
-}
-
-.home-languages td {
-  color: var(--text-soft);
-}
-
-.home-languages td.home-run-no {
-  color: var(--muted);
-  font-style: italic;
-}
-
-/* Lessons and your work: two open areas, a rule between them. */
+/* Lessons and your work: two open areas. */
 .home-pair {
   display: grid;
-  gap: 2rem 3rem;
+  gap: 2.5rem 4rem;
   grid-template-columns: minmax(0, 1fr);
 }
 
@@ -426,16 +474,12 @@ a.secondary-btn.home-cta {
   .home-pair {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
-
-  .home-pair-part + .home-pair-part {
-    padding-left: 3rem;
-    border-left: 1px solid var(--home-line);
-  }
 }
 
 .home-pair h2 {
-  font-size: 1.2rem;
-  margin-bottom: 0.5rem;
+  margin: 0 0 0.6rem;
+  font-size: clamp(1.45rem, 1.25rem + 0.6vw, 1.75rem);
+  line-height: 1.2;
 }
 
 .home-pair p {
@@ -444,52 +488,33 @@ a.secondary-btn.home-cta {
   color: var(--text-soft);
 }
 
+.home-pair .home-more {
+  margin-top: 0.5rem;
+}
+
 .home-pair .home-note {
-  margin-top: 0.6rem;
+  margin-top: 0.25rem;
+  font-size: 0.9rem;
+  color: var(--muted);
 }
 
-.home-pair .home-pair-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1.25rem;
-  margin-top: 0.75rem;
-}
-
-/* What's next: a small disclosure, closed by default. */
-.home-next {
-  margin-top: var(--home-gap);
-  max-width: var(--home-measure);
-  font-size: 0.95rem;
-}
-
-.home-next summary {
-  cursor: pointer;
-  width: fit-content;
-  padding: 0.35rem 0;
-  font-weight: 600;
-  color: var(--text-soft);
-}
-
-.home-next ul {
-  margin: 0.5rem 0 0;
-  padding-left: 1.25rem;
-  color: var(--text-soft);
-}
-
-/* Footer: two groups of links. */
+/* Footer: two groups of links on the page colour, under a hairline. */
 .home-footer {
   display: flex;
   flex-wrap: wrap;
-  gap: 1.5rem 4rem;
-  margin-top: 2.5rem;
-  padding: 1.75rem 0 0.5rem;
-  border-top: 1px solid var(--home-line);
+  gap: 1.5rem 4.5rem;
+  margin-top: var(--home-gap);
+  padding: 2rem 0 2.5rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.92rem;
 }
 
 .home-footer h2 {
   margin: 0 0 0.5rem;
+  font-family: var(--sans);
   font-size: 0.85rem;
   font-weight: 600;
+  letter-spacing: 0;
   color: var(--muted);
 }
 
@@ -498,7 +523,7 @@ a.secondary-btn.home-cta {
   padding: 0;
   list-style: none;
   display: grid;
-  gap: 0.2rem;
+  gap: 0.15rem;
 }
 
 .home-footer a {
@@ -509,4 +534,16 @@ a.secondary-btn.home-cta {
 
 .home-footer a:hover {
   color: var(--text);
+}
+
+/* Short desktop windows: less space above the hero, so its action stays in
+   view. */
+@media (min-width: 960px) and (max-height: 800px) {
+  .home-page {
+    padding-top: 1.75rem;
+  }
+
+  .home-hero h1 {
+    font-size: clamp(2.4rem, 1.6rem + 2vw, 3.2rem);
+  }
 }

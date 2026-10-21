@@ -46,9 +46,12 @@
 
   --radius: 8px;
   --radius-sm: 6px;
-  /* Inter and JetBrains Mono are self-hosted (ui/css/fonts.css); the system
-     fonts after them cover scripts the bundled subsets don't. */
+  /* Inter, Source Serif 4 and JetBrains Mono are self-hosted
+     (ui/css/fonts.css); the system fonts after them cover scripts the
+     bundled subsets don't. */
   --sans: "Inter Variable", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* Homepage headings only (R5.2). */
+  --serif: "Source Serif 4 Variable", "Source Serif fallback", "Source Serif fallback DejaVu", Georgia, serif;
   --mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, "Cascadia Mono", "SF Mono", "SFMono-Regular", Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace;
   --code-font-size: 16px;
   --code-line-height: 1.6;

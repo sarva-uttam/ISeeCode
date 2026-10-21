@@ -1,61 +1,64 @@
-// Home (R5, refined in R5.1): the site's root URL. The static text is in
-// index.html; this module adds the parts that must stay true to the app:
+// Home (R5; R5.2 "Minimalist Notebook"): the site's root URL. The static
+// text is in index.html; this module adds the parts that must stay true to
+// the app:
 // - the example is one line explained by the same analyzer and catalogue the
 //   workspace uses (not a hand-written imitation);
-// - the language table comes from the language registry and the lessons;
+// - the language row and the sentence under it come from the language
+//   registry;
 // - "Continue coding" appears only when there is work to go back to: open
 //   documents with code, or saved work.
 // Opening the workspace from here changes nothing in it.
 
 import { LANGUAGES } from "../catalogues/index.js";
 import { analyzeSource } from "../analysis/analyze.js";
-import { listLessons } from "../content/lessons/index.js";
 import { clear, h, renderSegments } from "./render.js";
 
 const EXAMPLE = { languageId: "python", source: "age = 45" };
 
+// The source stays one piece of text (selectable and copied as typed); its
+// parts are coloured by role, and named in the list under it.
 function renderDemo(figure) {
   const language = LANGUAGES.find((l) => l.id === EXAMPLE.languageId);
   const result = analyzeSource(EXAMPLE).results[0];
+  const code = h("code");
+  let at = 0;
+  for (const part of result.parts) {
+    if (part.start > at) code.append(EXAMPLE.source.slice(at, part.start));
+    code.append(h("span", { class: `role-${part.role}`, text: EXAMPLE.source.slice(part.start, part.end) }));
+    at = part.end;
+  }
+  if (at < EXAMPLE.source.length) code.append(EXAMPLE.source.slice(at));
   clear(figure);
   figure.dataset.language = language.id;
   figure.append(
     h("figcaption", { id: "homeDemoCaption", class: "home-demo-caption", text: `${language.label} example` }),
-    h("pre", { class: "home-demo-code" }, h("code", { text: EXAMPLE.source })),
-    h("p", { class: "home-demo-meaning home-reveal", style: "--i: 0" }, renderSegments(result.quick)),
-    // The same token → name → role rows as the walkthrough's parts table.
+    h("pre", { class: "home-demo-code" }, code),
+    h("p", { class: "home-demo-meaning" }, renderSegments(result.quick)),
+    // The same token → name pairs as the walkthrough's parts table.
     h(
       "dl",
       { class: "home-demo-parts" },
-      result.parts.map((part, i) =>
-        h(
-          "div",
-          { class: "home-demo-part home-reveal", style: `--i: ${i + 1}` },
-          h("dt", {}, h("code", { class: `ref role-${part.role}`, text: part.text })),
-          h("dd", {}, h("strong", { class: "home-demo-label", text: part.label }), h("span", { class: "home-demo-term", text: part.term }))
-        )
+      result.parts.map((part) =>
+        h("div", { class: "home-demo-part" }, h("dt", {}, h("code", { class: `role-${part.role}`, text: part.text })), h("dd", { text: part.label }))
       )
     ),
-    result.parts.some((part) => part.role === "literal") ? h("p", { class: "home-demo-note", text: "A literal is a value written directly in code." }) : null
+    result.parts.some((part) => part.role === "literal") ? h("p", { class: "home-demo-note", text: "Literal: a value written directly in code." }) : null
   );
 }
 
-function renderLanguages(body) {
-  clear(body);
-  for (const language of LANGUAGES) {
-    const run = language.capabilities.run;
-    const lessons = listLessons(language.id).length;
-    body.append(
-      h(
-        "tr",
-        { dataset: { language: language.id } },
-        h("th", { scope: "row" }, h("span", { class: "language-swatch", "aria-hidden": "true" }), language.label),
-        h("td", { text: "Live + detailed" }),
-        h("td", { class: run ? "home-run-yes" : "home-run-no", text: run ? "In your browser" : "Unavailable" }),
-        h("td", { text: `${lessons} ${lessons === 1 ? "lesson" : "lessons"}` })
-      )
-    );
-  }
+const listOf = (names) => (names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`);
+
+// Languages that run first, then the rest, each as a plain label; the
+// sentence says which run and which are explained only.
+function renderLanguages(list, note) {
+  const runs = LANGUAGES.filter((l) => l.capabilities.run);
+  const explainedOnly = LANGUAGES.filter((l) => !l.capabilities.run);
+  clear(list);
+  for (const language of [...runs, ...explainedOnly]) list.append(h("li", { dataset: { language: language.id }, text: language.label }));
+  const sentences = [];
+  if (runs.length) sentences.push(`${listOf(runs.map((l) => l.label))} run locally.`);
+  if (explainedOnly.length) sentences.push(`${listOf(explainedOnly.map((l) => l.label))} explanations are available; execution is unavailable.`);
+  note.textContent = sentences.join(" ");
 }
 
 // A plain click is handled in the page; a modified one (new tab or window)
@@ -65,10 +68,9 @@ const plainClick = (event) => !(event.ctrlKey || event.metaKey || event.shiftKey
 export function createHomeView({ root, getDocuments, getActiveId, isRunning, savedCount, languageLabel, onOpenDocument, onOpenProfile, onHelpTopic }) {
   const demo = root.querySelector("#homeDemo");
   const continueBox = root.querySelector("#homeContinue");
-  let introduced = false;
 
   renderDemo(demo);
-  renderLanguages(root.querySelector("#homeLanguages"));
+  renderLanguages(root.querySelector("#homeLanguages"), root.querySelector("#homeLanguageNote"));
   for (const button of root.querySelectorAll("[data-home-help]")) button.addEventListener("click", () => onHelpTopic(button.dataset.homeHelp));
 
   // Open documents with code, and how much saved work there is. Nothing is
@@ -133,15 +135,8 @@ export function createHomeView({ root, getDocuments, getActiveId, isRunning, sav
 
   return {
     // Shown: the work list is redrawn (documents change in the workspace).
-    // The example's short reveal plays on the first visit only.
     show() {
       renderContinue();
-      if (!introduced) {
-        introduced = true;
-        demo.classList.add("is-intro");
-        // Well after the reveal (under a second) has finished.
-        setTimeout(() => demo.classList.remove("is-intro"), 1500);
-      }
     },
   };
 }

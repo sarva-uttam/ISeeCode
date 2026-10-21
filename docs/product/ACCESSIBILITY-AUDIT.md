@@ -377,3 +377,30 @@ themes, in Chromium and Firefox.
   lessons, then the privacy note's link (tested). Focus styles unchanged.
 - **Narrow windows.** The language table wraps its cells at phone width so
   all four columns stay visible without sideways scrolling.
+
+## 14. Changes in R5.2 (not a new audit)
+
+"The Minimalist Notebook" homepage, which replaces R5.1's Home. The scans
+of Home (with Continue coding) pass with the saved theme Dark and Light, in
+Chromium and Firefox; Home looks the same in both.
+
+- **Contrast.** Home's own palette: text `#2D2D2D` (13:1 on the page),
+  secondary `#4A4E55` (7.9:1) and `#5F646C` (5.6:1), links and icons
+  `#3B5C42` (7.1:1), Start coding white on `#3F6146` (7:1), control and
+  icon-circle borders `#8A8D93` (3.1:1). The dark example's text and syntax
+  colours are 6.7:1 to 10:1 on `#282C34`. The brief's `#6B7280` would have
+  been 4.55:1, so it isn't used for text.
+- **Structure.** The steps are an ordered list with `h3` headings; the
+  connector between them is CSS decoration with no text. The languages are
+  a plain list (not buttons or links). The example's source is one
+  selectable `pre`; its parts are a description list (code, then name).
+- **Keyboard.** From Home's heading, Tab reaches Start coding, Browse
+  lessons, then the privacy note's link (tested). Focus rings use Home's
+  sage; inside the dark example, a yellow ring.
+- **Header.** The language control is hidden on Home only, so it is not in
+  Home's Tab order; Settings and Profile keep their names.
+- **Fonts.** Text stays readable and in place while the serif loads
+  (resized local fallbacks; tested).
+- **Enlarged text.** No sideways scrolling at 1280px and 640px with text at
+  200%, at 1366px with 150%, or at 320px (checked with screenshots; the
+  overflow test covers 1280, 1920, 390 and 320px).

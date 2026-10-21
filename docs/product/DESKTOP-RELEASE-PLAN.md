@@ -81,8 +81,9 @@ shell and teaching figures) the owner authorised R3; after R3 (Help centre) the 
 after R4 (workspace document tabs) the owner authorised R5; R5 (homepage
 and entry; the root URL is now Home and the workspace `#/workspace`) is
 implemented, then refined at the owner's request as R5.1 (a calmer, more
-concise homepage), which is **awaiting owner review**; R6–R7 have not
-started.
+concise homepage) and redesigned as R5.2 ("The Minimalist Notebook", which
+supersedes the R5.1 brief), which is **awaiting owner review**; R6–R7 have
+not started.
 
 **F. Deployment verification (only after authorisation)**
 

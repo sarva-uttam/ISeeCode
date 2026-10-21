@@ -343,7 +343,10 @@ name and the hosting details, as already listed for Privacy and Terms.
 **Not in R5:** per-lesson URLs; a Home item in the main navigation (the
 logo is the way Home, as the brief describes); Kid or Pro Mode themselves.
 
-## R5.1 — Homepage refinement (implemented, awaiting review)
+## R5.1 — Homepage refinement (implemented; superseded by R5.2)
+
+Superseded by the owner's R5.2 brief before review; kept as the record of
+what `3ff006b` built.
 
 The owner asked for R5's homepage to be welcoming, concise and deliberately
 designed: fewer similar bordered cards, less repetition, a clearer
@@ -395,6 +398,73 @@ them; separators instead of most borders.
 composition); a copy button for the example (one short line, little use);
 per-language lesson links (see above); a Home item in the main navigation
 (the logo is Home, as before).
+
+## R5.2 — "The Minimalist Notebook" homepage (implemented, awaiting review)
+
+The owner's R5.2 brief replaces the R5.1 design brief (and the earlier navy
+homepage proposal) for Home only; the workspace's visual system is
+unchanged. Routing, Continue coding, document restoration, memory-only
+program input, run behaviour and "no runtime downloads on Home" are as in
+R5.
+
+- *Palette:* Home has its own light, warm palette in every theme (page
+  `#F9F8F6`, text `#2D2D2D`, secondary `#4A4E55`/`#5F646C`, dividers
+  `#E5E7EB`, a deep sage accent `#3F6146` with white text, 7:1). It is set
+  on `<body>` while Home is shown, and from the first frame at the root URL
+  (`data-start-view`, `boot.js`), so the header follows it. The saved theme
+  on `<html>` is never changed: the workspace and the other pages keep it,
+  from the frame Start coding is pressed. The brief's `#6B7280` would be
+  4.55:1, so the secondary greys are slightly darker.
+- *Type:* Source Serif 4 (self-hosted, Latin, variable; SIL OFL 1.1; see
+  `assets/fonts/README.md`) for Home's `h1`/`h2` only, at weight 500; Inter
+  for prose (line-height 1.6) and JetBrains Mono for code, as before. Two
+  local fallbacks (Times New Roman/Liberation Serif/Tinos, and DejaVu
+  Serif) are resized to Source Serif's measured width and line metrics, so
+  the hero keeps its layout while the font loads (tested).
+- *Header on Home:* the page's own surface with no rule under it, the
+  light-background logo, Workspace · Lessons · Help, Settings and Profile;
+  the language control is hidden on Home only (it stays in the workspace
+  and the lessons). No Log in: there are no accounts.
+- *Hero:* text at the left (about 45%), the example at the right (about
+  55%) from 960px; "Make sense of the code you write.", the owner's
+  13-word subhead, **Start coding** (solid sage) and **Browse lessons** (a
+  text link), and a lock icon with "Code and input are processed locally."
+  linking to Privacy. Continue coding stays compact under it when there is
+  work.
+- *Example:* one dark slate (`#282C34`) surface: "Python example", `age =
+  45` with muted syntax colours (6.7:1 or more), the analyzer's own
+  sentence ("Creates a variable called age and gives it 45."), the parts
+  with their walkthrough names (Name, Assignment, Literal) as a description
+  list, and "Literal: a value written directly in code." Static (the R5
+  reveal is gone); the source is one selectable piece of text.
+- *How it works:* an open three-step timeline (Write, Understand, Run) with
+  pencil, lightbulb and play icons; the connector is CSS decoration.
+  Stacked under 760px.
+- *Languages:* plain labels Python · JavaScript · C# · C++ (not controls)
+  and "Python, JavaScript and C# run locally. C++ explanations are
+  available; execution is unavailable.", both generated from the language
+  registry, then a Language support link to Help. The capability table is
+  gone.
+- *Lessons and saved work:* two open areas, "Learn one idea at a time."
+  (Explore lessons →) and "Pick up where you left off." ("Open documents
+  are restored in this browser. Save keeps a named copy.", View saved work
+  →, "Download code to keep an independent copy.").
+- *Removed from Home:* "What's next" and every mention of Kid and Pro
+  Modes (the planning documents are unchanged), and "How saving works"
+  (Help still has the topic).
+- *Footer:* Learn and Information, as in R5.1, on the page colour under a
+  hairline; no contact, copyright or owner identity (none confirmed).
+- *Copy:* every paragraph on Home is 15 words or fewer (tested; Continue
+  coding's document names are not counted).
+- *Spacing:* about 56–96px between sections depending on width, less above
+  the hero on short desktop windows; Start coding is in the first screen at
+  1366×768 (tested).
+
+**Considered and left out:** token labels placed under each character of
+the line (they overlap at readable sizes and would break copying); an
+interactive language row (it would need a destination per language and
+source-replacement protection); dots between the language labels (screen
+readers may read them).
 
 ## R6 — Inline lesson practice (not started)
 

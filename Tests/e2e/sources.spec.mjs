@@ -40,17 +40,20 @@ test.describe("source pipeline", () => {
     await expect.poll(async () => (await draftOf(page))?.languageId).toBe("python");
   });
 
-  test("examples load through the pipeline and say what they are", async ({ page }) => {
+  // WORKSPACE-HELP-REFINEMENT: the workspace has no example menu; an
+  // example comes from Lessons (the empty editor links there), through the
+  // same pipeline.
+  test("an example from Lessons, reached from the empty editor, goes through the pipeline", async ({ page }) => {
     await freshPage(page);
     await selectLanguage(page, "JavaScript");
-    await page.getByRole("button", { name: "Examples" }).click();
-    const practice = page.getByRole("menuitem", { name: /Practice/ });
-    await expect(practice).toContainText("Incomplete on purpose");
-    await expect(page.getByRole("menuitem", { name: /Variables/ })).toContainText("Explainable · runnable");
-    await practice.click();
-    await expect(page.locator("#codeInput")).toHaveValue("let age =");
-    await expect(page.locator("#liveView .state-badge")).toHaveText("Still being written");
-    await expect.poll(async () => (await draftOf(page))?.source).toBe("let age =");
+    await expect(page.getByRole("button", { name: "Examples" })).toHaveCount(0);
+    await page.locator("#emptyNote").getByRole("link", { name: "Lessons" }).click();
+    await page.getByRole("button", { name: "Try it in the editor" }).click();
+    const code = await page.locator("#codeInput").inputValue();
+    expect(code).not.toBe("");
+    await expect(page.locator("#currentLanguage")).toHaveText("JavaScript");
+    await expect(page.locator("#liveView .state-badge").first()).toBeVisible();
+    await expect.poll(async () => (await draftOf(page))?.source).toBe(code);
   });
 
   test("lesson Try it loads code into the editor", async ({ page }) => {

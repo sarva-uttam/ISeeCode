@@ -129,8 +129,10 @@ export function ovalBox(token, ink, limits) {
   }
   const width = best.right - best.left + 2 * OVAL_BORDER;
   const height = best.h + 2 * OVAL_BORDER;
-  // clean: it holds the ink and keeps clear of the characters beside it.
-  const clean = holds(best.left, best.right, best.h) && best.left >= reachLeft - 0.01 && best.right <= reachRight + 0.01;
+  // clean: it holds the ink and keeps clear of the characters beside it
+  // (NEIGHBOUR_GAP, less up to a quarter pixel for sub-pixel cell widths:
+  // Firefox's cells are 13.92px where Chromium's are 14).
+  const clean = holds(best.left, best.right, best.h) && best.left >= reachLeft - 0.25 && best.right <= reachRight + 0.25;
   return { left: best.left - OVAL_BORDER, top: cy - height / 2, width, height, radius: Math.min(width, height) / 2, clean };
 }
 

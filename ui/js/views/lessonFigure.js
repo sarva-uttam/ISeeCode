@@ -1,40 +1,56 @@
-// An annotated code example (R5.4: arrow-free). The real code text, with
-// each labelled part marked where it is, never joined to a distant card:
+// An annotated code example, set like an open textbook figure
+// (LESSON-VISUAL-DECOMPOSITION, revising R5.4). The real code sits on the
+// lesson's reading surface, with no box, and each labelled part is marked
+// where it is:
 //
-// A. One token: its term directly under it, in the token's colour (the token
-//    is widened just enough for the term; the text is unchanged, so copying
-//    gives the exact source).
-// B. An expression or statement on one line: a short bracket under exactly
-//    its text, with its term right under the bracket. Nested ones step
-//    down, the smallest nearest the code.
-// C. A structure over several lines (a block, a body, a whole statement):
-//    a quiet rule beside exactly those lines, right of the code, with its
-//    term at the rule's top. Nested structures get separate lanes, the
-//    innermost nearest the code; structures that don't overlap share one.
+// A. One token: a short underline (or, for an operator or punctuation, an
+//    oval) on the token, with its term right under it in the token's colour.
+//    Terms that would collide drop to a lower row, joined to their token by a
+//    short arrow that crosses no code, term or other arrow.
+// B. An expression or statement on one line: a bracket under exactly its
+//    text, with its term under the bracket. Nested ones step down, the
+//    smallest nearest the code.
+// C. Anything over several lines (a block, a statement, an expression): a
+//    brace right of the code beside exactly those lines, its term beside the
+//    brace's point. Nested structures get separate lanes, the innermost
+//    nearest the code. A range that starts or ends inside a line (such as an
+//    expression continued on the next line) also shades its exact text on
+//    each line.
 //
-// Every line is laid out from the measured page, so it follows the code's
-// font size, wrapping and zoom. When the marked-up code doesn't fit (a
-// narrow window, enlarged text), the figure becomes a list: the code exactly
-// as written, then each part as its source text and its term, in reading
-// order. Names are never split, brackets never overlap, and nothing is drawn
-// with arrows.
+// Marks are placed from the code's measured position (its source offsets,
+// via the tokens), never from fixed coordinates, so they follow the font
+// size, zoom and window. The source's spacing is never changed to make room:
+// terms go into rows under the line instead. When the marked-up code doesn't
+// fit (a narrow window, enlarged text), the figure becomes a list: the code
+// exactly as written, then each part as its source text and its term, in
+// reading order.
 //
-// The terms are buttons in reading order (tokens left to right, then the
-// larger parts in source order, each after the parts it contains). Selecting one, or tapping a
-// token in the code, shows that part's explanation in a panel right under
-// the figure, with buttons for the larger parts it belongs to ("Part of:
-// Expression, Statement"), so a pointer on the smallest part never hides
-// the larger ones. Tokens with a name show it as a tip on hover and on
-// keyboard focus (termTip.js); Escape hides the tip, then the panel.
+// A figure shows its essential terms; the rest ("level: more" in the lesson)
+// appear with "Show all terms", and every part is always in the parts list,
+// in the list arrangement and reachable from the code. Selecting a term or
+// tapping a token shows that part's explanation right under the figure, with
+// buttons for the larger parts it belongs to ("Part of: Expression,
+// Statement"). Tokens with a name show it as a tip on hover and keyboard
+// focus (termTip.js); Escape hides the tip, then the explanation.
 
 import { analyzeSource } from "../analysis/analyze.js";
 import { resolveAnnotations } from "../content/lessons/resolve.js";
 import { h, renderCode, renderSegments } from "./render.js";
 import { attachTermTips, hideTip } from "./termTip.js";
 
-// Space between widened tokens, and between the code and its lanes.
-const ALIGN_GAP = 12;
-const LANE_GAP = 16;
+// Spacing (px): between a token and the term under it, between rows of terms,
+// between terms on one row, between the code and its brace lanes.
+const TERM_GAP = 5;
+// Above the line, room for a short arrow down to the token.
+const ABOVE_GAP = 11;
+const ROW_GAP = 4;
+const TERM_SPACE = 8;
+const LANE_GAP = 18;
+const BRACE_WIDTH = 10;
+// Rows of terms under one line, and above it. More would need long arrows.
+const MAX_ROWS = 3;
+const MAX_ABOVE = 2;
+const SVG = "http://www.w3.org/2000/svg";
 let figureCount = 0;
 
 // One block per source line; each keeps its newline, so the code's text is
@@ -52,18 +68,87 @@ function renderLines(analysis) {
   return fragment;
 }
 
+// A right-facing curly brace, height px tall, drawn in the current colour.
+function braceSvg(height) {
+  const w = BRACE_WIDTH;
+  const r = Math.min(5, height / 4);
+  const mid = height / 2;
+  const svg = document.createElementNS(SVG, "svg");
+  svg.setAttribute("width", String(w));
+  svg.setAttribute("height", String(height));
+  svg.setAttribute("viewBox", `0 0 ${w} ${height}`);
+  svg.setAttribute("focusable", "false");
+  const path = document.createElementNS(SVG, "path");
+  const x = w / 2;
+  path.setAttribute("d", `M1 1 Q${x} 1 ${x} ${1 + r} L${x} ${mid - r} Q${x} ${mid} ${w - 1} ${mid} Q${x} ${mid} ${x} ${mid + r} L${x} ${height - 1 - r} Q${x} ${height - 1} 1 ${height - 1}`);
+  svg.append(path);
+  return svg;
+}
+
+// Places one line's token terms, in the order given: for each, the first
+// side and row (below row 0, above row 0, below row 1, …) and left edge
+// where the term spans its token's centre, overlaps no other term on that
+// row, its arrow passes no term on the rows between it and the code, and no
+// arrow already drawn passes through it. Returns index → { side, row, left },
+// or null when some term has no place.
+function arrangeTerms(order, centreOf, widthOf, width) {
+  const placed = [];
+  const plan = new Map();
+  const slots = [];
+  for (let row = 0; row < Math.max(MAX_ROWS, MAX_ABOVE); row += 1) {
+    if (row < MAX_ROWS) slots.push(["below", row]);
+    if (row < MAX_ABOVE) slots.push(["above", row]);
+  }
+  for (const index of order) {
+    const c = centreOf(index);
+    const w = widthOf(index);
+    // Centred first, then shifted either way while still spanning the centre.
+    const lefts = [c - w / 2];
+    for (let d = 6; d < w / 2; d += 6) lefts.push(c - w / 2 + d, c - w / 2 - d);
+    let found = null;
+    for (const [side, row] of slots) {
+      for (const raw of lefts) {
+        const left = Math.max(0, Math.min(raw, width - w));
+        const right = left + w;
+        if (c < left + 4 || c > right - 4) continue;
+        const same = placed.filter((p) => p.side === side);
+        if (same.some((p) => p.row === row && left < p.right + TERM_SPACE && p.left < right + TERM_SPACE)) continue;
+        // Arrows (above, or rows after the first) pass the rows nearer the code.
+        if (same.some((p) => p.row < row && c > p.left - 3 && c < p.right + 3)) continue;
+        if (same.some((p) => p.row > row && p.x > left - 3 && p.x < right + 3)) continue;
+        found = { side, row, left, right, x: c };
+        break;
+      }
+      if (found) break;
+    }
+    if (!found) return null;
+    placed.push(found);
+    plan.set(index, found);
+  }
+  return plan;
+}
+
 const contains = (a, b) => a !== b && a.start <= b.start && a.end >= b.end && a.end - a.start > b.end - b.start;
+const SMALL_PUNCTUATION = new Set(["operator", "delimiter"]);
 
 export function createLessonFigure({ languageId, example, onSelect }) {
   const analysis = analyzeSource({ languageId, source: example.code });
   const notes = resolveAnnotations(analysis, example.annotate);
   const id = `fig${(figureCount += 1)}`;
   let selected = -1;
+  let showAll = false;
 
   // What kind of mark each note gets.
   const lineOf = (offset) => example.code.slice(0, offset).split("\n").length;
-  const kindOf = (note) => (note.tokens.length === 1 && !note.span ? "token" : lineOf(note.start) === lineOf(note.end - 1) ? "range" : "block");
+  const kindOf = (note) => {
+    if (note.mark === "brace") return "block";
+    if (note.tokens.length === 1 && !note.span) return "token";
+    return lineOf(note.start) === lineOf(note.end - 1) ? "range" : "block";
+  };
   const kinds = notes.map(kindOf);
+  // Operators and punctuation get an oval (they are too small to underline
+  // visibly); other tokens an underline.
+  const tokenMark = (i) => notes[i].mark || (SMALL_PUNCTUATION.has(analysis.tokenRoles[notes[i].tokens[0]]) && notes[i].text.length <= 3 ? "oval" : "underline");
   const byKind = (kind) => notes.map((_, i) => i).filter((i) => kinds[i] === kind);
   const size = (i) => notes[i].end - notes[i].start;
   const tokenNotes = byKind("token").sort((a, b) => notes[a].start - notes[b].start || a - b);
@@ -75,9 +160,12 @@ export function createLessonFigure({ languageId, example, onSelect }) {
   const labelOrder = [...tokenNotes, ...rangeNotes, ...blockNotes];
   // The larger parts each note belongs to, smallest first.
   const parentsOf = (i) => notes.map((_, j) => j).filter((j) => contains(notes[j], notes[i])).sort((a, b) => size(a) - size(b));
+  const hasMore = notes.some((n) => n.level === "more");
+  const shown = (i) => showAll || notes[i].level !== "more";
 
   const codeEl = h("code", {}, renderLines(analysis));
-  const pre = h("pre", { class: "lesson-code", "aria-label": `${analysis.languageLabel} example` }, codeEl);
+  const multiLine = example.code.includes("\n");
+  const pre = h("pre", { class: `lesson-code${multiLine ? " has-gutter" : ""}`, "aria-label": `${analysis.languageLabel} example` }, codeEl);
 
   // The smallest note each token belongs to (for selecting from the code).
   const noteOfToken = new Map();
@@ -106,28 +194,30 @@ export function createLessonFigure({ languageId, example, onSelect }) {
   }
   attachTermTips(codeEl, { tokens: tipTokens, describe: (span) => tipText(tokenInfo(Number(span.dataset.token))) });
 
-  const labels = h("ol", { class: "lesson-labels", "aria-label": "Labelled parts of the example" });
+  const labels = h("ol", { class: "lesson-labels", id: `${id}-labels`, "aria-label": "Labelled parts of the example" });
   const theory = h("ol", { class: "lesson-theory" });
   const marks = h("div", { class: "figure-marks", "aria-hidden": "true" });
   const detail = h("div", { class: "figure-detail", id: `${id}-detail`, hidden: true });
 
   const labelItems = [];
+  const markOf = [];
   notes.forEach((note, index) => {
+    const kind = kinds[index];
     const button = h(
       "button",
       {
         type: "button",
-        class: `lesson-label role-${note.role} is-${kinds[index]}${kinds[index] !== "token" ? " is-group" : ""}`,
+        class: `lesson-label role-${note.role} is-${kind}${kind !== "token" ? " is-group" : ""}`,
         "aria-pressed": "false",
         "aria-controls": `${id}-detail`,
-        dataset: { index: String(index), tokens: note.tokens.join(","), kind: kinds[index] },
+        dataset: { index: String(index), id: note.id, tokens: note.tokens.join(","), kind, level: note.level },
         onclick: () => select(index),
       },
       h("span", { class: "label-number", text: String(note.number) }),
       h("code", { class: `role-${note.role}`, text: note.display }),
       h("span", { class: "label-text", text: note.label })
     );
-    labelItems[index] = h("li", {}, button);
+    labelItems[index] = h("li", { dataset: { level: note.level } }, button);
     theory.append(
       h(
         "li",
@@ -137,11 +227,23 @@ export function createLessonFigure({ languageId, example, onSelect }) {
         note.theory ? h("p", {}, renderSegments(note.theory)) : null
       )
     );
-    // The mark itself: a bracket under a range, a rule beside a block.
-    if (kinds[index] === "range") marks.append(h("span", { class: `figure-bracket role-${note.role}`, dataset: { index: String(index) } }));
-    if (kinds[index] === "block") marks.append(h("span", { class: `figure-rule role-${note.role}`, dataset: { index: String(index) } }));
+    // The mark itself: an underline or oval on a token, a bracket under a
+    // range, a brace beside a block (and a shade on a partial-line range).
+    const mark =
+      kind === "token"
+        ? h("span", { class: `figure-${tokenMark(index)} role-${note.role}` })
+        : kind === "range"
+          ? h("span", { class: "figure-bracket" })
+          : h("span", { class: "figure-brace" });
+    mark.dataset.index = String(index);
+    marks.append(mark);
+    markOf[index] = mark;
   });
   labels.append(...labelOrder.map((index) => labelItems[index]));
+  // Short arrows from terms on lower rows, and shades of partial-line ranges,
+  // are made by each layout pass.
+  const extras = h("div", { class: "figure-extras" });
+  marks.append(extras);
 
   // Pointer and touch: tapping code or theory selects its part, unless the
   // learner is selecting text to copy.
@@ -174,6 +276,20 @@ export function createLessonFigure({ languageId, example, onSelect }) {
   });
 
   const stage = h("div", { class: "lesson-stage" }, pre, marks, labels);
+  // Every term is one button press away: the essential ones are shown, the
+  // rest join them on request.
+  const moreCount = notes.filter((n) => n.level === "more").length;
+  const moreButton = hasMore
+    ? h("button", { type: "button", class: "link-btn figure-more", "aria-expanded": "false", "aria-controls": `${id}-labels`, onclick: () => setShowAll(!showAll) })
+    : null;
+  function setShowAll(on) {
+    showAll = on;
+    moreButton.setAttribute("aria-expanded", String(on));
+    moreButton.textContent = on ? "Show fewer terms" : `Show all terms (${moreCount} more)`;
+    applyLevels();
+    laidOutFor = "";
+    layout();
+  }
   // The part-by-part theory: closed at first (each part's name is already on
   // the figure, and a selected part's explanation shows right under it).
   const theoryDetails = h(
@@ -188,11 +304,12 @@ export function createLessonFigure({ languageId, example, onSelect }) {
     example.heading ? h("h2", { class: "figure-heading", text: example.heading }) : null,
     example.intro ? h("p", { class: "figure-intro" }, renderSegments(example.intro)) : null,
     stage,
+    moreButton ? h("p", { class: "figure-more-line" }, moreButton) : null,
     detail,
     example.caption ? h("figcaption", {}, renderSegments(example.caption)) : null,
     theoryDetails
   );
-  // Escape: first the tip, then the selected part's panel.
+  // Escape: first the tip, then the selected part's explanation.
   figure.addEventListener("keydown", (event) => {
     if (event.key !== "Escape") return;
     if (hideTip()) return event.stopPropagation();
@@ -204,8 +321,8 @@ export function createLessonFigure({ languageId, example, onSelect }) {
 
   const tokenSpans = (note) => note.tokens.map((t) => codeEl.querySelector(`[data-token="${t}"]`)).filter(Boolean);
 
-  // The explanation panel for a selected part: its code and name, its term
-  // and theory, and the larger parts it belongs to.
+  // The explanation for a selected part: its code and name, its term and
+  // theory, and the larger parts it belongs to.
   function renderDetail(index) {
     detail.replaceChildren();
     if (index < 0) {
@@ -255,6 +372,18 @@ export function createLessonFigure({ languageId, example, onSelect }) {
     onSelect?.(selected);
   }
 
+  // Which terms are on the figure: the essential ones, or all of them. The
+  // list arrangement always lists every part.
+  function applyLevels() {
+    const all = showAll || stage.classList.contains("is-list");
+    notes.forEach((note, index) => {
+      const on = all || note.level !== "more";
+      labelItems[index].hidden = !on;
+      markOf[index].hidden = !on;
+    });
+    if (moreButton) moreButton.parentElement.hidden = stage.classList.contains("is-list");
+  }
+
   // --- Layout -----------------------------------------------------------
 
   const lines = [...codeEl.querySelectorAll(".code-line")];
@@ -262,106 +391,156 @@ export function createLessonFigure({ languageId, example, onSelect }) {
 
   function reset() {
     stage.classList.remove("is-annotated", "is-list", "is-compact");
-    for (const line of lines) line.style.paddingBottom = "";
-    for (const span of codeEl.querySelectorAll("[data-token]")) span.style.minWidth = "";
+    for (const line of lines) line.style.paddingBottom = line.style.paddingTop = "";
     for (const li of labelItems) li.style.left = li.style.top = "";
-    for (const mark of marks.children) mark.style.cssText = "";
+    for (const mark of marks.querySelectorAll("[data-index]")) {
+      mark.style.cssText = "";
+      mark.replaceChildren();
+    }
+    extras.replaceChildren();
   }
+
+  const place = (el, box) => Object.assign(el.style, { left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px`, height: `${box.height}px` });
 
   // Lays out the marked-up figure; false when it doesn't fit.
   function annotate() {
     stage.classList.add("is-annotated");
-    // A: widen each token that has its own term to the term's width.
-    const widths = new Map();
-    for (const index of tokenNotes) {
-      const span = tokenSpans(notes[index])[0];
-      const want = labelItems[index].getBoundingClientRect().width + ALIGN_GAP;
-      widths.set(span, Math.max(widths.get(span) || 0, want));
-    }
-    for (const [span, width] of widths) span.style.minWidth = `${Math.ceil(width)}px`;
-    const style = getComputedStyle(pre);
-    const preBox = pre.getBoundingClientRect();
-    const contentRight = preBox.right - parseFloat(style.paddingRight) - parseFloat(style.borderRightWidth) + 0.5;
+    applyLevels();
+    const box = stage.getBoundingClientRect();
+    const width = box.width;
+    const rel = (r) => ({ left: r.left - box.left, right: r.right - box.left, top: r.top - box.top, bottom: r.bottom - box.top, width: r.width, height: r.height });
     const visible = [...codeEl.querySelectorAll("[data-token]")].filter((s) => s.textContent.trim());
     if (!visible.length) return true;
-    if (visible.some((s) => s.getBoundingClientRect().right > contentRight)) return false;
-    const box = stage.getBoundingClientRect();
+    if (pre.scrollWidth > pre.clientWidth + 1) return false;
     const codeRight = Math.max(...visible.map((s) => s.getBoundingClientRect().right)) - box.left;
+    if (codeRight > width) return false;
+    let rightmost = codeRight;
 
-    // A and B, one line at a time from the top (each line's marks push the
-    // lines below it down).
+    // A and B, one line at a time from the top (each line's terms push the
+    // lines below it down; the source's own spacing is never changed).
     for (const line of lines) {
-      const here = (i) => lineEl(notes[i]) === line;
+      const here = (i) => shown(i) && lineEl(notes[i]) === line;
       const lineTokens = tokenNotes.filter(here);
       const lineRanges = rangeNotes.filter(here);
       if (!lineTokens.length && !lineRanges.length) continue;
+      // Where each term goes: a side of the line (below, or above it), a
+      // row on that side and a left edge, decided from the tokens' x
+      // positions only. A term always spans its token's centre, so its
+      // arrow is a short vertical line crossing nothing.
+      const centreOf = (i) => {
+        const r = tokenSpans(notes[i])[0].getBoundingClientRect();
+        return r.left - box.left + r.width / 2;
+      };
+      const termWidth = (i) => labelItems[i].getBoundingClientRect().width;
+      const plan = arrangeTerms(lineTokens, centreOf, termWidth, width) || arrangeTerms([...lineTokens].reverse(), centreOf, termWidth, width);
+      if (!plan) return false;
+      const rowHeight = Math.max(0, ...lineTokens.map((i) => labelItems[i].getBoundingClientRect().height));
+      const aboveRows = Math.max(0, ...[...plan.values()].filter((p) => p.side === "above").map((p) => p.row + 1));
+      line.style.paddingTop = aboveRows ? `${Math.ceil(aboveRows * (rowHeight + ROW_GAP) + ABOVE_GAP)}px` : "";
       const spans = [...line.querySelectorAll("[data-token]")].filter((s) => s.textContent.trim());
       const lineBottom = Math.max(...spans.map((s) => s.getBoundingClientRect().bottom)) - box.top;
-      const nextY = new Map();
+      const lineTop = Math.min(...spans.map((s) => s.getBoundingClientRect().top)) - box.top;
       let bottom = lineBottom;
       for (const index of lineTokens) {
-        const r = tokenSpans(notes[index])[0].getBoundingClientRect();
+        const token = rel(tokenSpans(notes[index])[0].getBoundingClientRect());
+        const mark = markOf[index];
+        if (mark.classList.contains("figure-oval")) place(mark, { left: token.left - 1, top: token.top + 1, width: token.width + 2, height: token.height - 2 });
+        else place(mark, { left: token.left, top: token.bottom - 1, width: token.width, height: 2 });
+        const { side, row, left } = plan.get(index);
         const li = labelItems[index];
-        const w = li.getBoundingClientRect().width;
-        const y = nextY.get(r.left) ?? lineBottom + 2;
-        li.style.left = `${r.left + r.width / 2 - w / 2 - box.left}px`;
-        li.style.top = `${y}px`;
         const height = li.getBoundingClientRect().height;
-        nextY.set(r.left, y + height + 2);
-        bottom = Math.max(bottom, y + height);
+        const centre = token.left + token.width / 2;
+        const top = side === "below" ? lineBottom + TERM_GAP + row * (rowHeight + ROW_GAP) : lineTop - ABOVE_GAP - (row + 1) * rowHeight - row * ROW_GAP;
+        li.style.left = `${left}px`;
+        li.style.top = `${top}px`;
+        // A term under its token on the first row touches it; any other has
+        // a short arrow to it.
+        if (side === "above" || row > 0) {
+          const arrow = h("span", { class: `figure-arrow role-${notes[index].role}${side === "above" ? " is-down" : ""}`, dataset: { for: String(index) } });
+          if (side === "below") place(arrow, { left: centre - 4, top: token.bottom + 2, width: 8, height: top - token.bottom - 3 });
+          else place(arrow, { left: centre - 4, top: top + height + 1, width: 8, height: token.top - (top + height) - 2 });
+          extras.append(arrow);
+        }
+        if (side === "below") bottom = Math.max(bottom, top + height);
+        rightmost = Math.max(rightmost, left + termWidth(index));
       }
       // Brackets, smallest first; each goes below anything it would touch.
       const placed = [];
       const overlaps = (a, b) => a.left < b.right + 4 && b.left < a.right + 4;
       for (const index of lineRanges) {
-        const rects = tokenSpans(notes[index]).map((s) => s.getBoundingClientRect());
-        const left = Math.min(...rects.map((r) => r.left)) - box.left;
-        const right = Math.max(...rects.map((r) => r.right)) - box.left;
+        const rects = tokenSpans(notes[index]).map((s) => rel(s.getBoundingClientRect()));
+        const left = Math.min(...rects.map((r) => r.left));
+        const right = Math.max(...rects.map((r) => r.right));
         const li = labelItems[index];
         const w = li.getBoundingClientRect().width;
         const height = li.getBoundingClientRect().height;
-        // The term stays under the code, clear of the lanes at the right.
-        const labelLeft = Math.max(0, Math.min((left + right) / 2 - w / 2, codeRight - w));
+        const labelLeft = Math.max(0, Math.min((left + right) / 2 - w / 2, width - w));
         const extent = { left: Math.min(left, labelLeft), right: Math.max(right, labelLeft + w) };
         const y = Math.max(bottom + 6, ...placed.filter((p) => overlaps(p, extent)).map((p) => p.bottom + 6));
-        const bracket = marks.querySelector(`[data-index="${index}"]`);
-        Object.assign(bracket.style, { left: `${left}px`, width: `${right - left}px`, top: `${y}px` });
+        place(markOf[index], { left, top: y, width: right - left, height: 7 });
         li.style.left = `${labelLeft}px`;
         li.style.top = `${y + 9}px`;
         placed.push({ ...extent, bottom: y + 9 + height });
+        rightmost = Math.max(rightmost, labelLeft + w);
       }
       const lowest = Math.max(bottom, ...placed.map((p) => p.bottom));
-      line.style.paddingBottom = `${Math.ceil(lowest - lineBottom + 8)}px`;
+      line.style.paddingBottom = `${Math.ceil(lowest - lineBottom + 10)}px`;
     }
 
-    // C: lanes right of the code. A structure goes outside every structure
-    // it contains; structures on different lines share a lane.
+    // C: lanes right of the code and its terms. A structure goes outside
+    // every structure it contains; structures on different lines share one.
+    const shownBlocks = blockNotes.filter(shown);
     const lanes = [];
     const laneOf = new Map();
     const lineSpan = (i) => [lineOf(notes[i].start), lineOf(notes[i].end - 1)];
-    for (const index of blockNotes) {
-      const inner = blockNotes.filter((j) => laneOf.has(j) && contains(notes[index], notes[j]));
+    for (const index of shownBlocks) {
+      const inner = shownBlocks.filter((j) => laneOf.has(j) && contains(notes[index], notes[j]));
       let lane = inner.length ? Math.max(...inner.map((j) => laneOf.get(j))) + 1 : 0;
       const [from, to] = lineSpan(index);
       while (lanes[lane]?.some((j) => lineSpan(j)[0] <= to && from <= lineSpan(j)[1])) lane += 1;
       (lanes[lane] ||= []).push(index);
       laneOf.set(index, lane);
     }
-    let x = codeRight + LANE_GAP;
+    let x = rightmost + LANE_GAP;
     for (const lane of lanes) {
       const labelWidth = Math.max(...lane.map((i) => labelItems[i].getBoundingClientRect().width));
       for (const index of lane) {
         const spans = tokenSpans(notes[index]);
         const [from, to] = lineSpan(index);
-        const top = lines[from - 1].getBoundingClientRect().top - box.top + 2;
-        const lastLine = spans.filter((s) => lineOf(Number(analysis.tokens[Number(s.dataset.token)].start)) === to);
-        const bottom = Math.max(...lastLine.map((s) => s.getBoundingClientRect().bottom)) - box.top - 2;
-        Object.assign(marks.querySelector(`[data-index="${index}"]`).style, { left: `${x}px`, top: `${top}px`, height: `${bottom - top}px` });
-        Object.assign(labelItems[index].style, { left: `${x + 14}px`, top: `${top - 2}px` });
+        const top = rel(lines[from - 1].querySelector("[data-token]")?.getBoundingClientRect() || lines[from - 1].getBoundingClientRect()).top;
+        const lastLine = spans.filter((s) => lineOf(analysis.tokens[Number(s.dataset.token)].start) === to);
+        const bottom = Math.max(...lastLine.map((s) => s.getBoundingClientRect().bottom)) - box.top;
+        const height = Math.max(12, bottom - top);
+        const brace = markOf[index];
+        place(brace, { left: x, top, width: BRACE_WIDTH, height });
+        brace.append(braceSvg(height));
+        const li = labelItems[index];
+        const lh = li.getBoundingClientRect().height;
+        li.style.left = `${x + BRACE_WIDTH + 6}px`;
+        li.style.top = `${top + height / 2 - lh / 2}px`;
+        // A range that starts or ends inside a line: shade its text on the
+        // lines it only partly covers, so the brace's lines aren't mistaken
+        // for the range itself (an expression continued on the next line, a
+        // block that opens after an if's condition).
+        const text = example.code;
+        let lineStart = 0;
+        text.split("\n").forEach((content, k) => {
+          const n = k + 1;
+          const begin = lineStart + (content.length - content.trimStart().length);
+          const finish = lineStart + content.trimEnd().length;
+          lineStart += content.length + 1;
+          if (n < from || n > to || (notes[index].start <= begin && notes[index].end >= finish)) return;
+          const onLine = spans.filter((s) => lineOf(analysis.tokens[Number(s.dataset.token)].start) === n).map((s) => rel(s.getBoundingClientRect()));
+          if (!onLine.length) return;
+          const shade = h("span", { class: "figure-shade", dataset: { for: String(index) } });
+          const left = Math.min(...onLine.map((r) => r.left)) - 2;
+          place(shade, { left, top: Math.min(...onLine.map((r) => r.top)), width: Math.max(...onLine.map((r) => r.right)) + 2 - left, height: Math.max(...onLine.map((r) => r.height)) });
+          extras.append(shade);
+        });
       }
-      x += 14 + labelWidth + LANE_GAP;
+      x += BRACE_WIDTH + 6 + labelWidth + LANE_GAP;
     }
-    return x - LANE_GAP <= contentRight - box.left;
+    return x - LANE_GAP <= width;
   }
 
   // Every pass starts from a clean state, so the result depends only on the
@@ -376,17 +555,18 @@ export function createLessonFigure({ languageId, example, onSelect }) {
     if (annotate()) return void (figure.dataset.arrangement = "annotated");
     reset();
     stage.classList.add("is-list");
+    applyLevels();
     figure.dataset.arrangement = "list";
   }
 
-  // Laid out again when the width or text size changes (not when its own
-  // marks change the figure's height).
+  // Laid out again when the width, text size or fonts change (not when its
+  // own marks change the figure's height).
   let frame = 0;
   let laidOutFor = "";
   function scheduleLayout() {
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(() => {
-      const key = `${figure.clientWidth}/${getComputedStyle(document.documentElement).fontSize}/${document.fonts?.status}`;
+      const key = `${figure.clientWidth}/${getComputedStyle(document.documentElement).fontSize}/${getComputedStyle(pre).fontSize}/${document.fonts?.status}`;
       if (key === laidOutFor) return;
       laidOutFor = key;
       layout();
@@ -395,6 +575,9 @@ export function createLessonFigure({ languageId, example, onSelect }) {
   if (typeof ResizeObserver === "function") new ResizeObserver(scheduleLayout).observe(figure);
   window.addEventListener("resize", scheduleLayout);
   document.fonts?.ready?.then(scheduleLayout);
+  document.fonts?.addEventListener?.("loadingdone", scheduleLayout);
+  if (moreButton) setShowAll(false);
+  else applyLevels();
 
-  return { element: figure, layout, select, notes, analysis };
+  return { element: figure, layout, select, notes, analysis, setShowAll };
 }

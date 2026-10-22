@@ -95,6 +95,21 @@
   --linked-bg: #3d3412;
   --linked-ring: #b8961f;
 
+  /* Lesson figures (LESSON-VISUAL-DECOMPOSITION): syntax roles after the
+     common IDE convention (types and keywords blue, names light blue,
+     numbers a restrained green, operators and punctuation neutral), and
+     annotation colours: muted gold for local emphasis (ovals), teal for
+     structures (brackets, braces, shades) and a restrained purple for a
+     selected operator. Red stays reserved for errors. */
+  --lesson-type: #7db5ee;
+  --lesson-identifier: #9cdcfe;
+  --lesson-literal: #b5cea8;
+  --lesson-operator: #d4d7da;
+  --lesson-delimiter: #b8c0c6;
+  --ann-gold: #d8b660;
+  --ann-teal: #62c6b9;
+  --ann-purple: #c9a2e8;
+
   /* State badges: text colour on its own tinted background. */
   --state-recognized-fg: #93dfa8;
   --state-recognized-bg: #1d3426;
@@ -172,6 +187,15 @@
   --linked-bg: #fff0a6;
   /* 4.1:1 on --code-bg and 3.7:1 on --linked-bg (was #c9a400, 2.3:1). */
   --linked-ring: #957800;
+
+  --lesson-type: #1f5fa8;
+  --lesson-identifier: #11507a;
+  --lesson-literal: #2f6b2a;
+  --lesson-operator: #3b4248;
+  --lesson-delimiter: #4f585f;
+  --ann-gold: #7f5d0e;
+  --ann-teal: #13665f;
+  --ann-purple: #7a3f98;
 
   --state-recognized-fg: #1f5e2b;
   --state-recognized-bg: #e3f3e6;

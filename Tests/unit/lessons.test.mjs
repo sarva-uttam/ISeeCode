@@ -153,10 +153,62 @@ test("Stage 6A: no lesson text claims a program ran", () => {
   }
 });
 
-test("annotation text matches token boundaries only", () => {
+test("annotation ranges are explicit, on token boundaries, and match their text", () => {
   const analysis = analyzeSource({ languageId: "cpp", source: "int add(int a) {\n}" });
-  const [note] = resolveAnnotations(analysis, [{ find: "a", label: "Parameter" }]);
-  assert.equal(note.start, "int add(int ".length);
+  const at = "int add(int ".length;
+  const [note] = resolveAnnotations(analysis, [{ id: "a", at: [at, at + 1], find: "a", label: "Parameter" }]);
+  assert.equal(note.start, at);
+  assert.equal(note.id, "a");
+  // Text alone is never searched for.
+  assert.throws(() => resolveAnnotations(analysis, [{ find: "a", label: "Parameter" }]), /no source range/);
+  // Inside "add" is not a token boundary.
+  assert.throws(() => resolveAnnotations(analysis, [{ id: "x", at: [4, 5] }]), /token boundaries/);
+  // A range whose text isn't the stated text fails loudly.
+  assert.throws(() => resolveAnnotations(analysis, [{ id: "x", at: [0, 3], find: "add" }]), /marks "int", not "add"/);
+  assert.throws(() => resolveAnnotations(analysis, [{ id: "x", at: [0, 3] }, { id: "x", at: [4, 7] }]), /used twice/);
+});
+
+// LESSON-VISUAL-DECOMPOSITION: every figure's annotations have stable ids and
+// explicit ranges; repeated tokens (int, =, ;) are told apart by offset.
+test("every lesson annotation has an id and an explicit range", () => {
+  let count = 0;
+  for (const { id: languageId } of LANGUAGES) {
+    for (const { id } of listLessons(languageId)) {
+      for (const example of getLesson(languageId, id).examples) {
+        for (const a of example.annotate) {
+          assert.ok(typeof a.id === "string" && a.id && Array.isArray(a.at), `${languageId}/${id}: ${a.find}`);
+          count += 1;
+        }
+      }
+    }
+  }
+  assert.ok(count > 400, `${count} annotations`);
+});
+
+test("the two-line declaration example names each part by its own occurrence", () => {
+  for (const id of ["cpp", "csharp"]) {
+    const example = structure(id).examples[1];
+    assert.equal(example.code, "int price = 4;\nint total = price * 3\n    + 10;");
+    const notes = notesOf(id, example);
+    const at = (text, nth = 0) => notes.filter((n) => n.text === text)[nth];
+    assert.deepEqual(notes.filter((n) => n.text === "int").map((n) => [n.start, n.label]), [[0, "Type"], [15, "Type"]], id);
+    assert.deepEqual(notes.filter((n) => n.text === "=").map((n) => [n.start, n.label]), [[10, "Introduces initializer"], [25, "Introduces initializer"]], id);
+    assert.deepEqual(notes.filter((n) => n.text === ";").map((n) => [n.start, n.label]), [[13, "Terminator"], [45, "Terminator"]], id);
+    assert.equal(at("price").label, "Identifier");
+    assert.equal(at("total").label, "Identifier");
+    assert.equal(at("*").label, "Multiplication");
+    assert.equal(at("+").label, "Addition");
+    for (const literal of ["4", "3", "10"]) assert.equal(at(literal).label, "Integer literal", `${id}: ${literal}`);
+    // The initializer expression spans two physical lines and excludes = and ;.
+    const expression = notes.find((n) => n.label === "Initializer expression");
+    assert.equal(expression.text, "price * 3\n    + 10");
+    const statements = notes.filter((n) => n.label === "Declaration statement");
+    assert.deepEqual(statements.map((n) => n.text), ["int price = 4;", "int total = price * 3\n    + 10;"]);
+    assert.ok(contains(statements[1], expression) && !contains(statements[0], expression));
+    // No mark calls the whole declaration an expression, or = alone "Initializer".
+    assert.ok(!notes.some((n) => n.label === "Initializer"));
+    assert.ok(!notes.some((n) => /expression/i.test(n.label) && n.text.startsWith("int")));
+  }
 });
 
 // --- Stage 6B: lines, expressions, statements and blocks -----------------------

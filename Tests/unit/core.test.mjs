@@ -189,6 +189,23 @@ for (const [theme, { root, lang }] of Object.entries(THEMES)) {
     }
   });
 
+  // LESSON-VISUAL-DECOMPOSITION: lesson syntax roles and annotation colours
+  // are text (terms take their token's colour), so 4.5:1 wherever they
+  // appear: the page, code chips, the explanation panel, hover, selection.
+  test(`lesson figure colours (${theme}) meet 4.5:1 on every surface they use`, () => {
+    for (const name of ["lesson-type", "lesson-identifier", "lesson-literal", "lesson-operator", "lesson-delimiter", "ann-gold", "ann-teal", "ann-purple"]) {
+      for (const bg of ["bg", "code-bg", "surface", "surface-2", "linked-bg", "primary-soft"]) atLeast(root[name], root[bg], 4.5, `${name} on ${bg}`);
+    }
+    // Annotation colours are not red (red is for errors), and the three
+    // annotation colours and the identifier colour are distinct hues.
+    for (const name of ["ann-gold", "ann-teal", "ann-purple"]) {
+      const h = hue(root[name]);
+      assert.ok(h > 25 && h < 340, `${name} is not red (${h.toFixed(0)}°)`);
+    }
+    const hues = ["ann-gold", "ann-teal", "ann-purple", "lesson-identifier"].map((n) => hue(root[n]));
+    for (let i = 0; i < hues.length; i += 1) for (let j = i + 1; j < hues.length; j += 1) assert.ok(Math.abs(hues[i] - hues[j]) >= 15, `hues ${i} and ${j} differ`);
+  });
+
   test(`TERM-09 (${theme}): text, state badges and actions meet contrast minimums`, () => {
     for (const fg of ["text", "text-soft", "muted"]) {
       for (const bg of ["bg", "surface", "surface-2", "code-bg"]) atLeast(root[fg], root[bg], 4.5, `${fg} on ${bg}`);

@@ -522,6 +522,10 @@ future modes removed from Home (R5.2), and policy links kept in Help (R3).
 
 ## R5.4 — "Sage & Forest", arrow-free figures and a quick tour (implemented, awaiting review)
 
+> The figure part of R5.4 is revised by
+> [LESSON-VISUAL-DECOMPOSITION](#lesson-visual-decomposition--open-annotated-figures-implemented-awaiting-review):
+> short local arrows are now allowed and tokens are no longer widened.
+
 The owner chose the green concept. This checkpoint has three commits:
 palette and typography, arrow-free teaching figures, and the tour.
 Implementation is not owner visual approval.
@@ -568,7 +572,7 @@ removed (no other consumer). A list replaces the marked-up code where it
 doesn't fit. Tokens show their names as tips on hover and keyboard focus;
 a selection shows its explanation under the figure, with "Part of" buttons
 for the larger ranges. Details:
-[STRUCTURE-LESSONS.md](STRUCTURE-LESSONS.md#figure-formats-r54-no-arrows).
+[STRUCTURE-LESSONS.md](STRUCTURE-LESSONS.md#figure-formats-lesson-visual-decomposition).
 
 **Quick tour.** There was no onboarding before; this is a small
 repository-native one (`ui/js/views/tour.js`, no dependency). **Quick tour**
@@ -693,6 +697,51 @@ Kept: neutral surfaces, green for primary actions and selection, blue
 links and focus, code and state colours, Times New Roman prose, sans-serif
 controls, monospace code, and every R5.3–R5.5 behaviour. Privacy's list of
 files the browser downloads now names the illustration.
+
+## LESSON-VISUAL-DECOMPOSITION — Open, annotated figures (implemented, awaiting review)
+
+**Owner revision.** The owner marked up a lesson figure and asked for the
+heavy rounded containers to go and for syntax and terminology to be
+visibly connected: labels directly beneath tokens, underlines, expression
+brackets, side braces for multi-line statements and blocks, occasional
+ovals and **short local arrows**. This **updates R5.4's blanket "no arrows"
+rule**: short local arrows are allowed where useful; long connectors to
+distant label cards remain unwanted. The red handwriting was placement
+guidance only (its colour, scribbles and spacing are not reproduced).
+
+**What changed** (details:
+[STRUCTURE-LESSONS.md](STRUCTURE-LESSONS.md#figure-formats-lesson-visual-decomposition)):
+
+- Same renderer and component (`lessonFigure.js`); no new library.
+- Every one of the 510 annotations in the 123 figures has a stable `id`
+  and explicit source offsets (`at`), checked against its text; nothing
+  is located by text alone.
+- The code sits on the reading surface (no box, shadow or outline), with a
+  faint line-number gutter on multi-line figures; source spacing is never
+  changed (R5.4's widened tokens are gone).
+- Marks: underline (or gold oval for operators/punctuation) and term under
+  the token; extra rows above or below with short vertical arrows when
+  terms collide; teal brackets for one-line ranges; teal braces in lanes
+  for multi-line ranges, with a teal shade on partly covered lines.
+- Essential terms by default, **Show all terms (n more)** for the rest
+  (`level: "more"` in the lesson data); every part stays in the parts list,
+  the list arrangement and the code.
+- Lesson syntax colours (types/keywords blue, names light blue, numbers
+  restrained green, operators/punctuation neutral) and annotation colours
+  (gold, teal, purple for a selected operator), separate light and dark
+  values, each 4.5:1 or better on every surface they appear on; no red.
+  The workspace editor's code colours are unchanged.
+- Fallback to the open source-and-definition list when marks don't fit;
+  layout redone on resize, font load, text-size change and the toggle.
+- The owner's C++/C# example `int price = 4; int total = price * 3 + 10;`
+  (over three lines) is relabelled exactly as asked: Type, Identifier,
+  Introduces initializer, Multiplication, Addition, Integer literal,
+  Terminator, the line-1 Declaration statement, the two-line Initializer
+  expression and the second Declaration statement over lines 2–3.
+
+Kept: tips on hover and focus, click/tap selection, the explanation under
+the figure with Part of, Escape, exact copying, theory and parts lists,
+lesson links and complete Try it programs. Execution is unchanged.
 
 ## R6 — Inline lesson practice (not started)
 

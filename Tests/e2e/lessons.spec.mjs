@@ -3,8 +3,9 @@ import { freshPage, selectLanguage } from "./helpers.mjs";
 import { figureProblems, expectFiguresSound, arrangementFlips } from "./lesson-helpers.mjs";
 
 test.describe("structure lessons", () => {
-  // R2: single-line syntax uses the aligned format: each term directly under
-  // its token, in its colour, with no arrows.
+  // R2: single-line syntax uses the aligned format: each term under its
+  // token, in its colour (LESSON-VISUAL-DECOMPOSITION: or joined to it by a
+  // short arrow when terms would collide).
   test("TERM-01: the worked C++ example has five labelled components, each term under its token", async ({ page }) => {
     await freshPage(page);
     await page.getByRole("button", { name: "Lessons" }).click();
@@ -287,10 +288,14 @@ test.describe("structure lessons", () => {
           await expectFiguresSound(page);
           expect(await figureProblems(page)).toEqual([]);
           expect(await figureProblems(page)).toEqual([]);
-          // Marks are drawn in a visible colour (not the page's).
+          // Marks are drawn in a visible colour (not the page's): brackets'
+          // edges and braces' strokes.
           const visible = await figures.last().evaluate((figure) => {
-            const bg = getComputedStyle(document.querySelector(".lesson-code")).backgroundColor;
-            return [...figure.querySelectorAll(".figure-bracket, .figure-rule")].filter((m) => m.getBoundingClientRect().width).every((m) => getComputedStyle(m).borderBottomColor !== bg);
+            const bg = getComputedStyle(document.body).backgroundColor;
+            const brackets = [...figure.querySelectorAll(".figure-bracket")].filter((m) => m.getBoundingClientRect().width).map((m) => getComputedStyle(m).borderBottomColor);
+            const braces = [...figure.querySelectorAll(".figure-brace path")].filter((m) => m.getBoundingClientRect().height).map((m) => getComputedStyle(m).stroke);
+            if (figure.dataset.arrangement === "list") return brackets.length + braces.length === 0;
+            return [...brackets, ...braces].length > 0 && [...brackets, ...braces].every((c) => c !== bg && c !== "none");
           });
           expect(visible).toBe(true);
           // R5.4: marked up on a desktop; a list where it doesn't fit.
@@ -330,8 +335,8 @@ test.describe("structure lessons", () => {
     await expect(block.locator(".theory-item.is-selected")).toContainText("Compound statement");
     // Non-colour cues: thicker marker, underlined code, underlined label.
     const cues = await block.evaluate((figure) => ({
-      mark: getComputedStyle(figure.querySelector(".figure-rule.is-selected")).borderRightWidth,
-      other: getComputedStyle(figure.querySelector(".figure-rule:not(.is-selected)")).borderRightWidth,
+      mark: getComputedStyle(figure.querySelector(".figure-brace.is-selected path")).strokeWidth,
+      other: getComputedStyle(figure.querySelector(".figure-brace:not(.is-selected) path")).strokeWidth,
       code: getComputedStyle(figure.querySelector(".tok.is-linked")).textDecorationLine,
       label: getComputedStyle(figure.querySelector(".lesson-label.is-selected .label-text")).textDecorationLine,
     }));
@@ -403,12 +408,14 @@ test.describe("structure lessons", () => {
   async function addWideFigure(page) {
     await page.evaluate(async (code) => {
       const { createLessonFigure } = await import("/ui/js/views/lessonFigure.js");
+      // Explicit source ranges, as lesson content has them.
+      const at = (find) => ({ find, at: [code.indexOf(find), code.indexOf(find) + find.length] });
       const figure = createLessonFigure({ languageId: "cpp", example: { heading: "Wide", code, annotate: [
-        { find: "total", label: "Identifier" },
-        { find: "firstPrice * quantity + secondPrice * quantity + deliveryCharge", span: "text", label: "Expression", role: "range" },
-        { find: "discount = total * 15 / 100 + loyaltyBonusForReturningCustomers;", span: "lines", label: "Statement 1", role: "range" },
-        { find: "total = total - discount;", span: "lines", label: "Statement 2", role: "range" },
-        { find: code.slice(code.indexOf("{")), show: "{ … }", span: "lines", label: "Block", role: "range" },
+        { id: "total", ...at("total"), label: "Identifier" },
+        { id: "expression", ...at("firstPrice * quantity + secondPrice * quantity + deliveryCharge"), span: "text", label: "Expression", role: "range" },
+        { id: "statement-1", ...at("discount = total * 15 / 100 + loyaltyBonusForReturningCustomers;"), span: "lines", label: "Statement 1", role: "range" },
+        { id: "statement-2", ...at("total = total - discount;"), span: "lines", label: "Statement 2", role: "range" },
+        { id: "block", ...at(code.slice(code.indexOf("{"))), show: "{ … }", span: "lines", label: "Block", role: "range" },
       ] } });
       document.querySelector("#lessonBody").replaceChildren(figure.element);
     }, WIDE);
@@ -426,7 +433,7 @@ test.describe("structure lessons", () => {
       const widest = Math.max(...[...pre.querySelectorAll(".tok")].map((t) => t.getBoundingClientRect().width));
       if (pre.scrollWidth > pre.clientWidth + 1 && widest < pre.clientWidth - 40) problems.push("code scrolls sideways");
       if (document.documentElement.scrollWidth > document.documentElement.clientWidth + 1 && figure.getBoundingClientRect().right > document.documentElement.clientWidth + 1) problems.push("figure overflows the page");
-      for (const el of figure.querySelectorAll(".figure-bracket, .figure-rule, .lesson-label")) {
+      for (const el of figure.querySelectorAll(".figure-bracket, .figure-brace, .lesson-label")) {
         const b = el.getBoundingClientRect();
         if (b.width && (b.left < stage.left - 1 || b.right > stage.right + 1)) problems.push(`${el.getAttribute("class")} ${el.dataset.index} leaves the figure`);
       }
@@ -469,9 +476,14 @@ test.describe("structure lessons", () => {
     await freshPage(page);
     await openStructure(page, "C++");
     const figures = page.locator(".lesson-figure");
-    // R5.4: at this width every figure is the list; nothing scrolls or
-    // leaves its figure, and the code is unchanged.
-    expect(await figures.evaluateAll((f) => f.map((x) => x.dataset.arrangement))).toEqual(["list", "list", "list", "list"]);
+    // At this width the figures over several lines are lists; the short
+    // ones fit marked up now that tokens are no longer widened
+    // (LESSON-VISUAL-DECOMPOSITION). Nothing scrolls or leaves its figure,
+    // nothing collides, and the code is unchanged.
+    const arrangements = await figures.evaluateAll((f) => f.map((x) => x.dataset.arrangement));
+    expect(arrangements[1]).toBe("list");
+    expect(arrangements[3]).toBe("list");
+    expect(arrangements.every((a) => a === "annotated" || a === "list")).toBe(true);
     expect(await containment(page)).toEqual([]);
     expect(await figureProblems(page)).toEqual([]);
   });

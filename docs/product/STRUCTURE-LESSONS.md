@@ -414,69 +414,105 @@ the recorded output in `Tests/fixtures/csharp-lesson-output.mjs` (skipped
 without a .NET 10 SDK; set `DOTNET`). The browser tests run the same programs
 with the shipped runtime (`Tests/e2e/csharp-run.spec.mjs`).
 
-### Figure formats (R5.4: no arrows)
+### Figure formats (LESSON-VISUAL-DECOMPOSITION)
 
-The owner asked for every learner-facing figure to drop arrowheads and long
-connectors (R5.4, [FRONTEND-PLAN.md](FRONTEND-PLAN.md)). All 123 figures in
-the eight lessons of the four languages now use one renderer
-(`ui/js/views/lessonFigure.js`) with three marks, chosen per note from its
-source range, so the teaching content and ranges are unchanged:
+The owner revised R5.4's blanket "no arrows" rule
+([FRONTEND-PLAN.md](FRONTEND-PLAN.md#lesson-visual-decomposition--open-annotated-figures-implemented-awaiting-review)):
+figures are set like an open textbook, and **short local arrows are allowed**
+where a term can't sit right at its token. Long connectors to distant label
+cards remain unwanted and are not used. All 123 figures in the eight
+lessons of the four languages use one renderer
+(`ui/js/views/lessonFigure.js`); the teaching content is unchanged except
+the corrected example below.
 
-- **A. One token:** its term directly under it, in the token's role colour,
-  joined by a short bar of that colour. The token is widened in place just
-  enough for its term (the text is unchanged, so copying gives the exact
-  source).
-- **B. An expression or statement on one line:** a short bracket under
-  exactly its text, with the term right under the bracket. Nested ranges
-  step down, the smallest nearest the code; a term never runs into the
-  lanes of C.
-- **C. A structure over several lines** (a block, a body, a statement split
-  over lines, a class or method): a quiet rule beside exactly those lines,
-  right of the code, with its term at the rule's top. A structure sits in a
-  lane outside every structure it contains; structures that don't overlap
-  share a lane (at most three lanes in any figure). A one-line range marked
-  "lines" in the lesson data gets a bracket (B), since it covers one line.
+**Annotations are explicit.** Every annotation in the lesson data has a
+stable `id` and its source offsets `at: [start, end]`; `find` stays as a
+check that the offsets still hold that text (`resolve.js` refuses a range
+that isn't on token boundaries or doesn't match). Text is never searched
+for, so a repeated `int`, `=` or `;` is always the occurrence the lesson
+means. Optional `level: "more"` and `mark` (`underline`, `oval`, `bracket`,
+`brace`).
 
-Each line's marks are placed under that line, so a figure over several
-lines interleaves code and terms instead of collecting cards below it.
-When the marked-up code doesn't fit at the normal size, the same layout is
-tried with smaller code (1.05rem); if it still doesn't fit (narrow windows,
-enlarged text), the figure is a **list**: the code exactly as written
-(wrapping only between words; a name longer than the box scrolls rather
-than splitting) and each part as its source text and its term.
+**No box.** The code sits on the lesson's reading surface with no
+background, border or shadow; figures are separated by whitespace and a
+faint rule. A figure over several lines has a faint gutter of line numbers
+(generated content, never copied). The code's text and spacing are never
+changed: terms go into rows above or below a line instead (R5.4 widened
+tokens; that is gone).
 
-**Reading order.** The terms are buttons: one-token parts left to right,
-then the larger parts in source order, each after the parts it contains
-(by where they end). Their visible order numbers were dropped from the
-figure; the theory list keeps them.
+**Marks**, placed from the measured positions of the tokens in each range:
 
-**Interaction** (one component for every figure; tips in
-`ui/js/views/termTip.js`):
+- **A. One token:** an underline in the token's colour (an oval in muted
+  gold for an operator or punctuation), and its term in the token's
+  colour, right under the token. When terms would collide, a term goes to a
+  further row below (at most three) or above (at most two) the line,
+  joined to its token by a short vertical arrow; a term always spans its
+  token's centre, so no arrow crosses code, another term or another arrow.
+- **B. An expression or statement on one line:** a teal bracket under
+  exactly its text, with its term under the bracket. Nested ranges step
+  down, the smallest nearest the code.
+- **C. Anything over several lines** (a block, a body, a statement or an
+  expression split over lines): a teal brace right of the code beside
+  exactly those lines, its term beside the brace's point. Nested structures
+  get separate lanes, the innermost nearest the code. On lines a range only
+  partly covers (an expression continued on the next line; a block that
+  opens after an `if` condition), its text is shaded teal too, so the
+  brace's lines aren't mistaken for the range.
+
+**Essential terms first.** A figure shows the terms the lesson marks as
+essential; the others (`level: "more"`) appear with **Show all terms
+(n more)** under the figure (`aria-expanded`, keyboard operable), which lays
+the figure out again. Every part is always in the parts list ("What each
+part is"), in the list arrangement and reachable by tapping its code.
+
+**Fallback.** When the marked-up code doesn't fit at the normal size, the
+same layout is tried with smaller code (1.05rem); if it still doesn't fit
+(narrow windows, enlarged text), the figure is a **list**: the code exactly
+as written and every part as its source text and its term, in reading
+order. The old distant label-and-arrow layout is not a fallback. Layout is
+redone after a resize, font loading, text-size changes and the toggle.
+
+**Colour** (theme-specific, `tokens.css`, each at least 4.5:1 on every
+surface it is used on, unit-tested): inside lessons, types and keywords
+blue, names light blue, numbers a restrained green, operators and
+punctuation neutral; structures teal; local emphasis muted gold; a selected
+operator's oval a restrained purple, drawn heavier. Red is not used.
+Selection always has a non-colour cue too (outline, underline or heavier
+mark). The workspace editor keeps its own code colours.
+
+**Reading order and interaction** (tips in `ui/js/views/termTip.js`):
+- The terms are buttons: one-token parts left to right, then the larger
+  parts in source order, each after the parts it contains.
 - Every token with a name in the lesson or the catalogue shows it on hover
-  and on keyboard focus ("Identifier — Variable name: the name introduced
-  here"). The code is one Tab stop; arrow keys, Home and End move between
-  its named tokens. The tip is linked with `aria-describedby`, never takes
-  focus or the pointer, stays inside the window and moves nothing.
+  and on keyboard focus. The code is one Tab stop; arrow keys, Home and End
+  move between its named tokens (punctuation is not a Tab stop of its own).
+  The tip is linked with `aria-describedby`, never takes focus or the
+  pointer, stays inside the window, sits below (or above) its token
+  without covering it, and moves nothing.
 - A click, tap, Enter or Space selects the smallest part containing the
-  token (as before) and shows its explanation in a panel right under the
-  figure, with **Part of** buttons for each larger part around it
-  (expression, statement, block), so the larger ranges stay reachable. The
-  terms on the figure and the theory list select too.
-- Escape hides the tip, then the panel. Selecting text to copy selects
-  nothing.
+  token and shows its explanation right under the figure, with **Part of**
+  buttons for each larger part around it. The terms on the figure and the
+  theory list select too. Escape hides the tip, then the explanation.
+  Selecting text to copy selects nothing.
 
-**The owner's example** (C++ and C#): `total` Identifier (term "Variable
-name: the name introduced here"), `price * 3` Expression ("Initializer
-expression"), the whole second statement Declaration statement, `;`
-Statement terminator. `=` alone is not labelled as the initializer.
-JavaScript and Python keep their own terms (a `let` declaration; Python
-binds names).
+**The owner's example** (C++ and C#), `int price = 4;` /
+`int total = price * 3` / `    + 10;`: both `int` Type; `price` and `total`
+Identifier (variable names); each `=` "Introduces initializer" (never
+"Initializer" alone); `*` Multiplication; `+` Addition; `4`, `3`, `10`
+Integer literal; each `;` Terminator; line 1 a Declaration statement
+(bracket); `price * 3 + 10` the Initializer expression over two physical
+lines (shaded on each, brace); `int total … ;` the second Declaration
+statement over lines 2–3 (outer brace). Shown by default: `int`, `price`,
+`=` on line 1, `total`, `*`, `+`, the final `;` and the three ranges; the
+other seven with Show all terms. Python and JavaScript keep their own
+terms (a logical line in brackets; a `let` declaration).
 
 ### Figure layout limits
 
-- Widened tokens add space inside a line (only where a term needs it).
-- Figures over several lines need room for their lanes; at about 700px and
-  below most of them use the list.
+- Terms add vertical space between lines (rows above and below), never
+  space inside a line.
+- At 360px and with enlarged text, figures over several lines use the
+  list; short ones may stay marked up.
 - The list fallback breaks a part's source text inside a word only when
   that word alone is wider than its column.
 

@@ -1,6 +1,8 @@
-// R5.4: arrow-free lesson figures and terminology tips, in Chromium and
-// Firefox. Every lesson in every language: terms under tokens, brackets
-// under ranges, rules beside blocks, no arrows or connector paths, exact
+// Lesson figures and terminology tips, in Chromium and Firefox.
+// LESSON-VISUAL-DECOMPOSITION (revising R5.4's arrow-free figures): open
+// figures with no box; terms under (or above) their tokens with underlines
+// and ovals, short local arrows only where terms would collide, brackets
+// under one-line ranges, braces beside ranges over several lines, exact
 // source when copied. Tokens show their name on hover and keyboard focus;
 // a tap or click shows the part's explanation under the figure, with
 // buttons for the larger parts it belongs to.
@@ -16,9 +18,9 @@ async function openLesson(page, name) {
   await page.waitForTimeout(200);
 }
 
-test.describe("arrow-free lesson figures", () => {
+test.describe("annotated lesson figures", () => {
   for (const label of LANGUAGES) {
-    test(`${label}: every lesson's figures are marked up without arrows, in both themes, and copy exactly`, async ({ page }) => {
+    test(`${label}: every lesson's figures are marked up without collisions, in both themes and with all terms shown, and copy exactly`, async ({ page }) => {
       await page.setViewportSize({ width: 1366, height: 900 });
       const errors = [];
       page.on("pageerror", (e) => errors.push(e.message));
@@ -39,8 +41,13 @@ test.describe("arrow-free lesson figures", () => {
         // At a common desktop size every figure fits marked up.
         expect(arrangements.filter((a) => a !== "annotated"), name).toEqual([]);
         figures += arrangements.length;
-        // Each kind of mark is where it belongs.
-        expect(await page.locator(".lesson-figure svg, .lesson-figure path").count()).toBe(0);
+        // With every term shown, too.
+        for (const more of await page.locator(".figure-more").all()) await more.click();
+        await page.waitForTimeout(100);
+        expect(await figureProblems(page), `${name} (all terms)`).toEqual([]);
+        expect(await page.locator(".lesson-figure").evaluateAll((f) => f.filter((x) => x.dataset.arrangement !== "annotated").length), `${name} (all terms)`).toBe(0);
+        // Only braces are drawn as paths; nothing is a long connector.
+        expect(await page.locator(".lesson-figure svg").evaluateAll((svgs) => svgs.every((s) => s.closest(".figure-brace")))).toBe(true);
       }
       expect(figures).toBeGreaterThanOrEqual(28);
       expect(errors).toEqual([]);
@@ -139,7 +146,7 @@ test.describe("arrow-free lesson figures", () => {
     await expect(parents).toHaveText(["Block", "if statement"]);
     await parents.filter({ hasText: "Block" }).click();
     await expect(block.locator(".lesson-label.is-selected")).toContainText("Block");
-    await expect(block.locator(".figure-rule.is-selected")).toHaveCount(1);
+    await expect(block.locator(".figure-brace.is-selected")).toHaveCount(1);
     await expect(block.locator(".figure-detail .figure-parent")).toHaveText(["if statement"]);
     await block.locator(".figure-detail .figure-parent").click();
     await expect(block.locator(".lesson-label.is-selected")).toContainText("if statement");
@@ -172,5 +179,121 @@ test.describe("arrow-free lesson figures", () => {
       const first = await page.locator(".lesson-figure").first().locator(".lesson-labels li").first().innerText();
       expect(first.replace(/\s+/g, " ").trim()).toMatch(/^\S.* \S/);
     }
+  });
+
+  // The owner's marked-up example, in C++ and C#: each repeated int, = and ;
+  // is marked at its own occurrence; essential terms first, the rest on
+  // request; the multi-line expression is shaded on its own text only.
+  for (const label of ["C++", "C#"]) {
+    test(`${label}: the two-line declaration example names every part at its own occurrence`, async ({ page }) => {
+      await page.setViewportSize({ width: 1366, height: 900 });
+      await freshPage(page);
+      if (label === "C#") await selectLanguage(page, "C#");
+      await openLesson(page, "Code structure");
+      const figure = page.locator(".lesson-figure").nth(1);
+      await expect(figure.locator(".figure-heading")).toHaveText("One statement over two lines");
+      await expect(figure.locator(".lesson-code")).toHaveText("int price = 4;\nint total = price * 3\n    + 10;");
+      await expect(figure).toHaveAttribute("data-arrangement", "annotated");
+      // The essential terms are shown; seven more wait behind the toggle.
+      const shown = () => figure.locator(".lesson-label:visible").evaluateAll((bs) => bs.map((b) => [b.querySelector("code").textContent, b.querySelector(".label-text").textContent]));
+      expect(await shown()).toEqual([
+        ["int", "Type"],
+        ["price", "Identifier"],
+        ["=", "Introduces initializer"],
+        ["total", "Identifier"],
+        ["*", "Multiplication"],
+        ["+", "Addition"],
+        [";", "Terminator"],
+        ["int price = 4;", "Declaration statement"],
+        ["price * 3 + 10", "Initializer expression"],
+        ["int total = … ;", "Declaration statement"],
+      ]);
+      const more = figure.getByRole("button", { name: "Show all terms (7 more)" });
+      await expect(more).toHaveAttribute("aria-expanded", "false");
+      await more.focus();
+      await page.keyboard.press("Enter");
+      await expect(figure.getByRole("button", { name: "Show fewer terms" })).toHaveAttribute("aria-expanded", "true");
+      expect((await shown()).length).toBe(17);
+      expect((await shown()).filter(([, term]) => term === "Integer literal").map(([code]) => code)).toEqual(["4", "3", "10"]);
+      expect(await figureProblems(page)).toEqual([]);
+      // Each mark sits on its own occurrence (by source offset, not text).
+      const at = await figure.evaluate((f) => {
+        const tokenAt = (line, text, nth = 0) => [...f.querySelectorAll(`.code-line[data-line="${line}"] .tok`)].filter((t) => t.textContent === text)[nth];
+        const markFor = (code, nth = 0) => {
+          const b = [...f.querySelectorAll(".lesson-label")].filter((x) => x.querySelector("code").textContent === code)[nth];
+          return { tokens: b.dataset.tokens, mark: f.querySelector(`.figure-marks [data-index="${b.dataset.index}"]`) };
+        };
+        const same = (code, nth, line, text) => markFor(code, nth).tokens === tokenAt(line, text).dataset.token;
+        const centreIn = (mark, tok) => { const m = mark.getBoundingClientRect(); const t = tok.getBoundingClientRect(); const c = (m.left + m.right) / 2; return c > t.left && c < t.right; };
+        return {
+          ints: same("int", 0, 1, "int") && same("int", 1, 2, "int"),
+          equals: same("=", 0, 1, "=") && same("=", 1, 2, "="),
+          semicolons: same(";", 0, 1, ";") && same(";", 1, 3, ";"),
+          ovals: [";", "=", "*", "+"].every((code) => markFor(code).mark.classList.contains("figure-oval")),
+          ovalOnSecondSemicolon: centreIn(markFor(";", 1).mark, tokenAt(3, ";")),
+          underlines: ["int", "price", "total", "4", "3", "10"].every((code) => markFor(code).mark.classList.contains("figure-underline")),
+          shades: [...f.querySelectorAll(".figure-shade")].map((s) => {
+            const r = s.getBoundingClientRect();
+            return [...f.querySelectorAll(".lesson-code .tok")].filter((t) => { const b = t.getBoundingClientRect(); return b.left >= r.left - 1 && b.right <= r.right + 1 && b.top >= r.top - 1 && b.bottom <= r.bottom + 1; }).map((t) => t.textContent).join(" ");
+          }),
+          braces: [...f.querySelectorAll(".figure-brace")].filter((b) => b.getClientRects().length).length,
+        };
+      });
+      expect(at).toEqual({ ints: true, equals: true, semicolons: true, ovals: true, ovalOnSecondSemicolon: true, underlines: true, shades: ["price * 3", "+ 10"], braces: 2 });
+      // Selecting an operator: a purple oval, drawn heavier (not colour
+      // alone), and nothing red.
+      await figure.locator(".lesson-code .tok", { hasText: "*" }).click();
+      await expect(figure.locator(".lesson-label.is-selected")).toContainText("Multiplication");
+      const oval = await figure.locator(".figure-oval.is-selected").evaluate((o) => ({ width: parseFloat(getComputedStyle(o).borderTopWidth), colour: getComputedStyle(o).borderTopColor }));
+      const purple = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--ann-purple").trim());
+      expect(oval.width).toBeGreaterThan(2);
+      expect(oval.colour).toBe(`rgb(${[1, 3, 5].map((i) => parseInt(purple.slice(i, i + 2), 16)).join(", ")})`);
+      await expect(figure.locator(".figure-detail .figure-parent")).toHaveText(["Initializer expression", "Declaration statement"]);
+      // The source copies exactly, without line numbers.
+      const copied = await figure.locator(".lesson-code").evaluate((pre) => {
+        const range = document.createRange();
+        range.selectNodeContents(pre);
+        getSelection().removeAllRanges();
+        getSelection().addRange(range);
+        const text = getSelection().toString();
+        getSelection().removeAllRanges();
+        return text;
+      });
+      expect(copied).toBe("int price = 4;\nint total = price * 3\n    + 10;");
+      // Fewer terms again: the extra ones leave the page and the Tab order.
+      await figure.getByRole("button", { name: "Show fewer terms" }).click();
+      expect((await shown()).length).toBe(10);
+      expect(await figureProblems(page)).toEqual([]);
+    });
+  }
+
+  test("the toggle and the explanation reflow the figure; tips stay in the window and off their token", async ({ page }) => {
+    await page.setViewportSize({ width: 1366, height: 768 });
+    await freshPage(page);
+    await openLesson(page, "Code structure");
+    const figure = page.locator(".lesson-figure").nth(1);
+    await figure.scrollIntoViewIfNeeded();
+    // A tip for a token near the window's edge stays inside it and doesn't
+    // cover the token.
+    for (const text of ["int", "10"]) {
+      const token = figure.locator(".lesson-code .tok", { hasText: text }).first();
+      await token.hover();
+      const tip = page.getByRole("tooltip");
+      await expect(tip).toBeVisible();
+      const [t, k] = [await tip.boundingBox(), await token.boundingBox()];
+      expect(t.x).toBeGreaterThanOrEqual(0);
+      expect(t.x + t.width).toBeLessThanOrEqual(1366);
+      const covers = t.x < k.x + k.width && k.x < t.x + t.width && t.y < k.y + k.height && k.y < t.y + t.height;
+      expect(covers).toBe(false);
+      await page.mouse.move(0, 0);
+    }
+    // Text size changes lay the figure out again, still without collisions.
+    await page.evaluate(() => window.__iseecode.preferences.set({ fontSize: 20 }));
+    await page.evaluate(() => (document.documentElement.style.fontSize = "18px"));
+    await page.waitForTimeout(250);
+    expect(await figureProblems(page)).toEqual([]);
+    await page.evaluate(() => (document.documentElement.style.fontSize = ""));
+    await page.waitForTimeout(250);
+    expect(await figureProblems(page)).toEqual([]);
   });
 });

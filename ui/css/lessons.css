@@ -353,25 +353,59 @@
   border-top: 1px solid var(--border);
 }
 
-/* --- Annotated figures (R5.4: no arrows) ---------------------------------
-   lessonFigure.js measures the code and places each term: under its token,
-   under a bracket below a range, or beside a rule right of a block's lines.
-   The code's text is unchanged, so selecting and copying it gives the exact
-   source. */
+/* --- Annotated figures (LESSON-VISUAL-DECOMPOSITION) -----------------------
+   An open textbook figure: the code sits on the lesson's reading surface (no
+   box, shadow or outline), with a faint gutter of line numbers when it has
+   several lines. lessonFigure.js measures the code and places each mark:
+   an underline or oval on a token with its term under it (short arrows to
+   lower rows), a bracket under a one-line range, a brace beside a range
+   over several lines. The code's text and spacing are unchanged, so
+   selecting and copying it gives the exact source.
+
+   Inside lessons, code takes the lesson syntax colours (tokens.css):
+   types and keywords blue, names light blue, numbers green, operators and
+   punctuation neutral; structures are teal and local emphasis gold. */
+.lesson-body {
+  --role-type: var(--lesson-type);
+  --role-keyword: var(--lesson-type);
+  --role-identifier: var(--lesson-identifier);
+  --role-literal: var(--lesson-literal);
+  --role-operator: var(--lesson-operator);
+  --role-delimiter: var(--lesson-delimiter);
+  --role-range: var(--ann-teal);
+}
+
 .lesson-stage {
   position: relative;
+  max-width: 100%;
 }
 
 .lesson-code {
+  position: relative;
+  z-index: 1;
   margin: 0;
-  padding: 1rem 1.25rem;
-  background: var(--code-bg);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  font-size: clamp(1.05rem, 2.6vw, 1.5rem);
-  line-height: 1.7;
+  padding: 0.25rem 0;
+  background: none;
+  font-size: clamp(1.05rem, 2.6vw, 1.45rem);
+  line-height: 1.6;
   white-space: pre;
   overflow-x: auto;
+}
+
+/* Line numbers in a faint gutter (generated content: never copied). */
+.lesson-code.has-gutter .code-line::before {
+  content: attr(data-line);
+  display: inline-block;
+  width: 1.6em;
+  margin-right: 0.9em;
+  padding-right: 0.5em;
+  border-right: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.7em;
+  text-align: right;
+  vertical-align: 0.15em;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 /* Too little room at the full size: the same layout with smaller code. */
@@ -381,11 +415,6 @@
 
 .lesson-code .code-line {
   display: block;
-}
-
-.lesson-stage.is-annotated .lesson-code [data-token][style*="min-width"] {
-  display: inline-block;
-  text-align: center;
 }
 
 .lesson-code .tok.has-term {
@@ -423,12 +452,18 @@
 .lesson-stage.is-annotated .lesson-labels {
   position: absolute;
   inset: 0;
+  z-index: 2;
   pointer-events: none;
 }
 
 .lesson-stage.is-annotated .lesson-labels > li {
   position: absolute;
+  display: flex;
   pointer-events: auto;
+}
+
+.lesson-labels > li[hidden] {
+  display: none;
 }
 
 .lesson-label {
@@ -447,21 +482,16 @@
 }
 
 .lesson-stage.is-annotated .lesson-label {
-  padding: 0.2rem 0.35rem 0.15rem;
-  border-top: 2px solid currentColor;
-  border-radius: 0 0 4px 4px;
-  font-size: 0.875rem;
+  padding: 0.05rem 0.3rem;
+  border-radius: 4px;
+  font-size: 0.8rem;
   line-height: 1.25;
   white-space: nowrap;
 }
 
+/* Structures' terms are teal, like their brackets and braces. */
 .lesson-stage.is-annotated .lesson-label.is-group {
-  border-top: 0;
-}
-
-/* A block's term sits beside its rule, at the rule's top. */
-.lesson-stage.is-annotated .lesson-label.is-block {
-  padding-top: 0;
+  color: var(--ann-teal);
 }
 
 /* The term takes its token's colour; the token is right above it, so the
@@ -480,6 +510,11 @@
   white-space: nowrap;
 }
 
+.lesson-label:hover .label-text {
+  text-decoration: underline 1px;
+  text-underline-offset: 3px;
+}
+
 .lesson-label.is-selected {
   background: var(--primary-soft);
   box-shadow: 0 0 0 2px var(--primary);
@@ -495,7 +530,9 @@
   outline-offset: 2px;
 }
 
-/* Marks (decorative): a bracket under a range, a rule beside a block. */
+/* Marks (decorative), behind the code: an underline or oval on a token, a
+   bracket under a range, a brace beside lines, a shade on a range's text
+   within its lines, and short arrows from lower rows of terms. */
 .figure-marks {
   display: none;
 }
@@ -504,40 +541,125 @@
   display: block;
   position: absolute;
   inset: 0;
+  z-index: 0;
   pointer-events: none;
 }
 
+.figure-marks [hidden] {
+  display: none;
+}
+
+.figure-underline,
+.figure-oval,
 .figure-bracket,
-.figure-rule {
+.figure-brace,
+.figure-shade,
+.figure-arrow {
   position: absolute;
-  border: 2px solid currentColor;
-  opacity: 0.85;
+}
+
+.figure-underline {
+  background: currentColor;
+  border-radius: 1px;
+}
+
+.figure-oval {
+  border: 1.5px solid var(--ann-gold);
+  border-radius: 50%;
 }
 
 .figure-bracket {
-  height: 7px;
+  color: var(--ann-teal);
+  border: 2px solid currentColor;
   border-top: 0;
   border-radius: 0 0 3px 3px;
+  opacity: 0.9;
 }
 
-.figure-rule {
-  width: 7px;
-  border-left: 0;
-  border-radius: 0 3px 3px 0;
+.figure-brace {
+  color: var(--ann-teal);
 }
 
-.figure-bracket.is-selected,
-.figure-rule.is-selected {
+.figure-brace svg {
+  display: block;
+  overflow: visible;
+}
+
+.figure-brace path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.figure-shade {
+  background: color-mix(in srgb, var(--ann-teal) 16%, transparent);
+  border-radius: 3px;
+}
+
+/* A short arrow up from a term on a lower row to its token. */
+.figure-arrow::before {
+  content: "";
+  position: absolute;
+  left: 3.25px;
+  top: 4px;
+  bottom: 0;
+  border-left: 1.5px solid currentColor;
+  opacity: 0.8;
+}
+
+.figure-arrow::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  border: 4px solid transparent;
+  border-top: 0;
+  border-bottom: 5px solid currentColor;
+}
+
+/* From a term above the line: the arrow points down to its token. */
+.figure-arrow.is-down::before {
+  top: 0;
+  bottom: 4px;
+}
+
+.figure-arrow.is-down::after {
+  top: auto;
+  bottom: 0;
+  border-bottom: 0;
+  border-top: 5px solid currentColor;
+}
+
+.figure-underline.is-selected {
+  outline: 1px solid currentColor;
+  outline-offset: 1px;
+}
+
+/* A selected operator: a restrained purple oval, drawn heavier. */
+.figure-oval.is-selected {
   border-width: 3px;
-  opacity: 1;
+  border-color: var(--ann-purple);
 }
 
 .figure-bracket.is-selected {
+  border-width: 3px;
   border-top: 0;
+  opacity: 1;
 }
 
-.figure-rule.is-selected {
-  border-left: 0;
+.figure-brace.is-selected path {
+  stroke-width: 3;
+}
+
+.figure-more-line {
+  margin: 0.25rem 0 0;
+  font-size: 0.875rem;
+}
+
+.figure-more {
+  min-height: 2rem;
 }
 
 /* The list (narrow windows, enlarged text): the code exactly as written,
@@ -568,7 +690,11 @@
   min-height: 2.25rem;
   padding: 0.25rem 0.6rem;
   border-left: 3px solid currentColor;
-  border-radius: var(--radius-sm);
+  border-radius: 0;
+}
+
+.lesson-stage.is-list .lesson-label.is-group {
+  color: var(--ann-teal);
 }
 
 .lesson-stage.is-list .lesson-label code {
@@ -599,14 +725,13 @@
   font-family: var(--sans);
 }
 
-/* The selected part's explanation, right under the figure. */
+/* The selected part's explanation, right under the figure: a rule, not a
+   box. */
 .figure-detail {
   max-width: 46rem;
   margin: 0.6rem 0 0;
-  padding: 0.6rem 0.85rem;
-  border-left: 3px solid var(--primary);
-  background: var(--surface);
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  padding: 0.35rem 0 0.35rem 0.9rem;
+  border-left: 3px solid var(--link);
 }
 
 .figure-detail p {

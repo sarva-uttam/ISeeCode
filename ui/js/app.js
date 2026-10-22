@@ -145,6 +145,7 @@ function initApp() {
       // (the language and lesson are kept).
       if (from === "lessons" && to !== "lessons") lessons.leave();
       if (from === "workspace" && to !== "workspace") tour.leave();
+      if (from === "home" && to !== "home") home.hide();
     },
     onView: (view) => {
       if (view === "workspace") {

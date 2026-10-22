@@ -18,12 +18,24 @@ The derived PNGs are adequate at header size but are not a substitute for
 vector originals: a vector logo (SVG, with the dark and light colourways) and
 a matching vector icon would give sharp results at every size.
 
-## Home illustration (R5.6)
+## Home character (HOME-CHARACTER)
+
+| File | Size | What it is | Used for |
+| --- | --- | --- | --- |
+| `home-character.webp` | 1200 × 600, about 48 KB | A still of the 3D character (`ui/js/views/homeCharacter.js`), rendered from the model itself in headless Chromium (front pose, eyes towards the headline, dark-theme graphite) on a transparent background, scaled once from 1238 × 618 and encoded as WebP at quality 0.9 with alpha. | Home hero: shown in the reserved box until the 3D character is ready, and for good without WebGL |
+
+The owner's reference image for the character was a design reference only;
+it is not in the repository and is not shown. three.js, which draws the
+character, is vendored in `ui/vendor/three/`.
+
+## Home illustration (R5.6; no longer shown)
+
+Replaced on Home by the character above; kept unchanged.
 
 | File | Size | What it is | Used for |
 | --- | --- | --- | --- |
 | `source/home-understanding-original.png` | 1536 × 1024, 1.3 MB | The owner's supplied artwork (code → values → logic → understanding), unchanged. Opaque dark background (#181C21), no transparency. | Source only; not loaded by the app |
-| `home-understanding.webp` | 1232 × 592, about 27 KB | The same artwork cropped to x 280–1512, y 190–782 of the original (only empty background removed; nothing visible is cut) and encoded once as WebP at quality 0.86. Not scaled, filtered or recoloured. | Home hero, both themes |
+| `home-understanding.webp` | 1232 × 592, about 27 KB | The same artwork cropped to x 280–1512, y 190–782 of the original (only empty background removed; nothing visible is cut) and encoded once as WebP at quality 0.86. Not scaled, filtered or recoloured. | Not loaded since HOME-CHARACTER (was the Home hero) |
 
 The background is opaque, so the light theme shows the artwork as a dark
 rectangle. A light-background or transparent version from the artist is

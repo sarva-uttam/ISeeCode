@@ -829,6 +829,77 @@ your code.", "Esc, then Tab: Move out of the editor."), in Help, the
 editor's on-screen hint and its screen-reader description. Only shortcuts
 that work are listed (checked against the code); Run has none.
 
+## HOME-CHARACTER — Interactive code character on Home (implemented, awaiting review)
+
+From the owner's brief and reference image: Home's hero illustration is
+replaced by an interactive 3D character that communicates **code → current
+execution step → visible output**. The reference image is a design
+reference only; it is not shipped or shown.
+
+**The character** (`ui/js/views/homeCharacter.js`, three.js r180 vendored
+in `ui/vendor/three/`, no other library, no UI framework): three thick
+rounded panels with recessed cream faces and graphite rims, joined by hinge
+knuckles, the side panels folded a little towards the viewer. Left: `<>`
+and three code lines, the middle one teal. Centre: three lines, the middle
+one highlighted teal with an amber pointer and a few sparks. Right: three
+teal blocks stepping down, joined by curved arrows, and a ball in a round
+recess. Two eyes (graphite sockets, cream, dark pupils with a glint,
+graphite lids) on the centre panel's top edge; legs with teal shoes. Backs
+have plates and screws, so a full turn shows a built object. Matte
+materials, a faint procedural grain and small seeded irregularities (no
+chrome, gloss or neon); a soft blob shadow instead of shadow maps; about 80
+meshes. Graphite is a little lighter on the dark theme; the canvas is
+transparent, with no card.
+
+**Interaction:**
+- Eyes follow the pointer anywhere in the window (in each eye's own
+  space, so they stay right as it turns), kept inside the eyes, with a
+  slight lean; they relax when the pointer leaves the window. Occasional
+  blinks.
+- Tap or click on the character (a hit on the model, not empty space; not
+  after a drag) boops it: squash, blink, springy rebound, hinge flutter
+  and a foot kick; impulses add up only within limits.
+- Wheel or trackpad over the character turns it (dominant axis; lines and
+  pages converted; extreme deltas clamped; Ctrl+wheel left to the browser;
+  only this box's wheel is used). Dragging sideways (mouse, touch, pen)
+  turns it directly, with a modest throw on release; vertical touch
+  gestures scroll the page (`touch-action: pan-y`); cancelled or captured
+  pointers end cleanly (a release anywhere in the window ends a drag; one
+  event turns it at most a quarter turn). After input stops it settles on
+  the front-facing turn nearest to where friction would stop it: a fast
+  spin coasts into a front ahead at an even deceleration (about 3 to 5
+  seconds for one wheel step), never turning back; a spin that would stop
+  just past a front, or a slow turn, slows first and comes gently back;
+  never a snap.
+- Idle: a gentle float, paused while it is handled.
+- Keyboard: the character is a button ("Boop the code character"):
+  Enter or Space boop, Left and Right arrows turn it, with a visible focus
+  ring and the keys shown while it has focus.
+- Hint: "Drag or scroll to spin · Click to boop" for a mouse, "Drag to spin
+  · Tap to boop" for touch.
+- Reduced motion (the Settings choice or the system's): no float, momentum
+  or automatic blinks; turns follow input directly and the front returns at
+  once after a pause; a boop is a blink and a brief squash.
+
+**Framing.** The camera stands back just far enough that the whole
+character stays inside the canvas at every turn, at the boop's full squash
+and stretch and at the float's height (measured from the model's own
+profile; a test projects every vertex at every 30° turn and four window
+sizes). A panel turning towards the camera needs room, so at the front the
+character fills about 60% of its box's width.
+
+**Loading and performance.** The box keeps its 2:1 size from the start; a
+still picture of the character (`assets/home-character.webp`, rendered from
+the model) fills it until the canvas is ready, and stays without WebGL or
+if rendering fails (three.js isn't downloaded then). three.js loads only
+when Home is shown. Pixel ratio capped at 2; rendering pauses off screen
+and in hidden tabs; leaving Home releases the renderer, geometry,
+textures, listeners, observers and frame, and coming back makes exactly one
+character.
+
+Kept: Home's heading, copy, navigation and actions. Privacy's list of files
+names the still picture and three.js.
+
 ## R6 — Inline lesson practice (not started)
 
 Only after R2 is approved. Identify complete runnable programs; give each

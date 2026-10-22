@@ -55,7 +55,7 @@
   <main id="main">
     <!-- Home (R5; R5.2 layout): the site's root URL, in the shared theme
          (R5.4). In order: the hero (with Continue coding when there is work
-         here) and the owner's illustration (R5.6), how it works, languages,
+         here) and the code character (HOME-CHARACTER), how it works, languages,
          lessons and your work, and a grouped footer. The language row is
          generated from the app's own rules (ui/js/views/homeView.js).
          Details live on Help and Privacy. -->
@@ -74,11 +74,17 @@
           </p>
           <section class="home-continue" id="homeContinue" aria-labelledby="homeContinueTitle" hidden></section>
         </div>
-        <!-- The owner's illustration (code, values, logic, understanding). The
-             headline and lead already say what it shows, so it is decorative.
-             Intrinsic size reserves its space; it is not lazy-loaded. Its
-             background is opaque (assets/README.md). -->
-        <img class="home-art" src="assets/home-understanding.webp" width="1232" height="592" alt="" decoding="async" fetchpriority="high" />
+        <!-- HOME-CHARACTER: the living code walkthrough (code → current step
+             → output), a 3D character drawn by homeCharacter.js. The box
+             keeps its size before anything loads; until the character is
+             ready, and without WebGL, a still picture of it is shown. It is
+             decorative (the headline says what it shows); its button is the
+             way to play with it by keyboard. -->
+        <div class="home-character" id="homeCharacter">
+          <img class="home-character-fallback" src="assets/home-character.webp" width="1200" height="600" alt="" decoding="async" fetchpriority="high" />
+          <button type="button" class="home-character-control" id="homeCharacterControl" aria-label="Boop the code character" aria-describedby="homeCharacterKeys" hidden></button>
+          <p class="home-character-hint" id="homeCharacterHint" hidden><span class="hint-touch">Drag to spin · Tap to boop</span><span class="hint-desktop">Drag or scroll to spin · Click to boop</span><span class="hint-keys" id="homeCharacterKeys">Enter to boop · Left and Right arrows to turn</span></p>
+        </div>
       </section>
 
       <section class="home-section" aria-labelledby="homeStepsTitle">
@@ -897,7 +903,7 @@
         <p><strong>File → Upload file</strong> opens a file from your device inside your browser. It is not uploaded to a server. Files larger than 256 KB are refused. The file's text opens in a new document, named after the file, and is stored like anything you type: the file name is stored as that document's name (rename the document to change it). Nothing else about the file is stored. <strong>Download</strong> creates its file in your browser too; nothing is uploaded.</p>
 
         <h2>Hosting and network requests</h2>
-        <p>When you open ISeeCode, your browser downloads its files (the page, styles, scripts, fonts, icon and the illustration on Home) from the website that hosts it. ISeeCode loads no third-party fonts, scripts, analytics or embedded content. When you type code or program input, explain, run, open files, save or change settings, nothing you enter is sent anywhere. The only requests are your browser fetching the site's own files, such as its icon. The first time you press Run for JavaScript, your browser also downloads the JavaScript engine (about 0.6 MB) from the same website; the first time you press Run for Python, the Python runtime (about 14 MB); and the first time you press Run for C#, the C# compiler and .NET runtime (about 40 MB, less if the site compresses it). None of them is loaded from anywhere else, and the Python and C# runtimes are not downloaded unless you run a program in that language. They are kept only in your browser's ordinary cache, if at all; ISeeCode doesn't store them. The program runs in an isolated part of the page that has no network access and can't read this site's stored data.</p>
+        <p>When you open ISeeCode, your browser downloads its files (the page, styles, scripts, fonts, icon and a picture of the character on Home) from the website that hosts it. On Home, in a browser that can draw 3D graphics, it also downloads the three.js library that draws the character (about 0.7 MB, from the same website). ISeeCode loads no third-party fonts, scripts, analytics or embedded content. When you type code or program input, explain, run, open files, save or change settings, nothing you enter is sent anywhere. The only requests are your browser fetching the site's own files, such as its icon. The first time you press Run for JavaScript, your browser also downloads the JavaScript engine (about 0.6 MB) from the same website; the first time you press Run for Python, the Python runtime (about 14 MB); and the first time you press Run for C#, the C# compiler and .NET runtime (about 40 MB, less if the site compresses it). None of them is loaded from anywhere else, and the Python and C# runtimes are not downloaded unless you run a program in that language. They are kept only in your browser's ordinary cache, if at all; ISeeCode doesn't store them. The program runs in an isolated part of the page that has no network access and can't read this site's stored data.</p>
         <p>The host receives the information every web request carries, such as your IP address, browser details, the address requested and the time. The project's repository is set up to publish with GitHub Pages. GitHub states that when a GitHub Pages site is visited, the visitor's IP address is logged and stored for security purposes. Which host serves this copy of ISeeCode has not yet been confirmed in this notice.</p>
 
         <h2>How long information is kept</h2>

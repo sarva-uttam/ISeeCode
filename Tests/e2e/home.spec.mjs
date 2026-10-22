@@ -1,7 +1,8 @@
 // R5: Home at the root URL, the workspace at #/workspace, and what Home
 // shows (only what is true: Continue coding appears only when there is
 // work to go back to). R5.2: brief copy. R5.4: Home shares the saved theme.
-// R5.6: the owner's illustration in place of the example card.
+// HOME-CHARACTER: the code character in place of R5.6's illustration
+// (its interactions are in home-character.spec.mjs).
 import { test, expect } from "@playwright/test";
 import { freshPage, typeCode, selectLanguage, setCaret, saveCode, fillProgramInput } from "./helpers.mjs";
 
@@ -184,11 +185,10 @@ test.describe("what Home shows", () => {
     await expect(page).toHaveURL(/#\/profile$/);
   });
 
-  // R5.6: the owner's illustration replaces the example card. It is
-  // decorative (the headline says what it shows), sized by its intrinsic
-  // dimensions so nothing moves when it arrives, loaded eagerly, shown at its
-  // own aspect ratio, without a card, border, shadow, filter or animation.
-  test("the hero illustration: decorative, eager, no layout shift, its own proportions", async ({ page }) => {
+  // HOME-CHARACTER: the character's box keeps its size before anything
+  // loads (a still picture of the character, decorative, eager), so nothing
+  // moves when the 3D character replaces it; no card, border or shadow.
+  test("the hero character: reserved box, decorative still picture, no layout shift, no runtime", async ({ page }) => {
     const requests = [];
     page.on("request", (r) => requests.push(r.url()));
     await page.addInitScript(() => {
@@ -196,27 +196,31 @@ test.describe("what Home shows", () => {
       new PerformanceObserver((list) => window.__shifts.push(...list.getEntries().map((e) => e.value))).observe({ type: "layout-shift", buffered: true });
     });
     await openRoot(page);
-    const art = home(page).locator("img.home-art");
-    await expect(art).toHaveCount(1);
-    await expect(art).toHaveAttribute("alt", "");
-    await expect(art).toHaveAttribute("width", "1232");
-    await expect(art).toHaveAttribute("height", "592");
-    expect(await art.getAttribute("loading")).not.toBe("lazy");
-    await expect.poll(() => art.evaluate((img) => img.complete && img.naturalWidth)).toBe(1232);
-    const look = await art.evaluate((img) => {
-      const s = getComputedStyle(img);
-      const r = img.getBoundingClientRect();
-      return { ratio: r.width / r.height, border: s.borderStyle, shadow: s.boxShadow, filter: s.filter, blend: s.mixBlendMode, animation: s.animationName, fit: s.objectFit, top: r.top, bottom: r.bottom };
+    const box = home(page).locator("#homeCharacter");
+    const still = box.locator("img.home-character-fallback");
+    await expect(still).toHaveAttribute("alt", "");
+    await expect(still).toHaveAttribute("width", "1200");
+    await expect(still).toHaveAttribute("height", "600");
+    expect(await still.getAttribute("loading")).not.toBe("lazy");
+    await expect.poll(() => still.evaluate((img) => img.complete && img.naturalWidth)).toBe(1200);
+    const before = await box.boundingBox();
+    expect(Math.abs(before.width / before.height - 2)).toBeLessThan(0.01);
+    await expect(box).toHaveAttribute("data-character", /^(live|fallback)$/);
+    const after = await box.boundingBox();
+    expect(after).toEqual(before);
+    const look = await box.evaluate((el) => {
+      const s = getComputedStyle(el);
+      return { border: s.borderStyle, shadow: s.boxShadow, background: s.backgroundColor };
     });
-    expect(Math.abs(look.ratio - 1232 / 592)).toBeLessThan(0.01);
-    expect(look).toMatchObject({ border: "none", shadow: "none", filter: "none", blend: "normal", animation: "none", fit: "fill" });
-    // The illustration is beside the headline, on the first screen.
-    expect(look.bottom).toBeLessThanOrEqual(page.viewportSize().height);
+    expect(look).toEqual({ border: "none", shadow: "none", background: "rgba(0, 0, 0, 0)" });
+    // The character is beside the headline, on the first screen.
+    expect(after.y + after.height).toBeLessThanOrEqual(page.viewportSize().height);
     // Nothing moved while the page loaded.
     expect(await page.evaluate(() => window.__shifts.reduce((a, b) => a + b, 0))).toBeLessThan(0.01);
-    // The old example is gone, and Home loads no runtime.
+    // The old example is gone, and Home loads no runtime (only three.js,
+    // which draws the character).
     await expect(page.locator("#homeDemo")).toHaveCount(0);
-    expect(requests.filter((u) => u.includes("/ui/vendor/"))).toEqual([]);
+    expect(requests.filter((u) => u.includes("/ui/vendor/") && !u.includes("/ui/vendor/three/"))).toEqual([]);
     await expect(home(page).getByRole("link", { name: "Start coding" })).toBeInViewport();
   });
 
@@ -241,8 +245,9 @@ test.describe("what Home shows", () => {
     await expect(home(page).locator("form, input, textarea")).toHaveCount(0);
     await expect(home(page).getByText(/©|copyright/i)).toHaveCount(0);
     // Marketing paragraphs: 15 words at most (Continue coding lists
-    // document names, so it isn't counted).
-    const counts = await home(page).locator("p:not(#homeContinue p)").evaluateAll((ps) => ps.map((p) => [p.textContent.trim().replace(/\s+/g, " "), p.textContent.trim().split(/\s+/).length]));
+    // document names, so it isn't counted; the character's hint has three
+    // wordings, one shown at a time, each counted on its own).
+    const counts = await home(page).locator("p:not(#homeContinue p):not(.home-character-hint), .home-character-hint > span").evaluateAll((ps) => ps.map((p) => [p.textContent.trim().replace(/\s+/g, " "), p.textContent.trim().split(/\s+/).length]));
     for (const [text, words] of counts) expect(words, text).toBeLessThanOrEqual(15);
     // The footer: Learn, Information and Contact.
     const footer = home(page).locator(".home-footer");
@@ -317,12 +322,14 @@ test.describe("what Home shows", () => {
     });
   }
 
-  test("Home loads no runtime and no font from elsewhere; no serif file is downloaded", async ({ page }) => {
+  test("Home loads no runtime (only three.js for the character) and no font from elsewhere; no serif file is downloaded", async ({ page }) => {
     const requests = [];
     page.on("request", (r) => requests.push(new URL(r.url())));
     await openRoot(page);
     await page.waitForTimeout(1500);
-    expect(requests.filter((u) => u.pathname.includes("/ui/vendor/")).map(String)).toEqual([]);
+    // HOME-CHARACTER: only three.js (which draws the character), from this
+    // site; no runtime.
+    expect([...new Set(requests.filter((u) => u.pathname.includes("/ui/vendor/")).map((u) => u.pathname))].sort()).toEqual(["/ui/vendor/three/three.core.min.js", "/ui/vendor/three/three.module.min.js"]);
     expect(requests.filter((u) => u.origin !== new URL(page.url()).origin).map(String)).toEqual([]);
     expect(requests.filter((u) => /serif/i.test(u.pathname)).map(String)).toEqual([]);
   });

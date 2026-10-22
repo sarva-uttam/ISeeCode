@@ -1,9 +1,8 @@
-/* Home (R5; R5.2 layout; R5.4 "Sage & Forest"; R5.6 illustration): a calm
+/* Home (R5; R5.2 layout; R5.4 "Sage & Forest"; HOME-CHARACTER): a calm
    page in the shared theme. Since R5.4 Home follows the saved
    Light/Dark/System theme like every other view (it no longer has a palette
-   of its own). Serif headings over sans-serif prose, the owner's
-   illustration, and spacing instead of boxes: no cards, no shadows, no
-   gradients. */
+   of its own). Serif headings over sans-serif prose, the code character,
+   and spacing instead of boxes: no cards, no shadows, no gradients. */
 
 /* The header on Home has no rule under it, and no language control (it
    belongs to the workspace and the lessons). */
@@ -218,21 +217,117 @@ a.primary-btn.home-cta {
   margin: 0.25rem 0 0;
 }
 
-/* The illustration (R5.6): the owner's artwork, placed directly in the hero
-   with no card, border or shadow, at its own aspect ratio (width and height
-   attributes reserve its space before it loads). Its background is opaque
-   charcoal (#181C21), within a shade of the dark theme's page, so in the
-   dark theme it sits on the page without a visible edge. In the light theme
-   it shows as a dark rectangle: a light or transparent version of the
-   artwork is needed to change that (assets/README.md); no filter or blend
-   mode imitates one. The rounded corners only clip empty background. */
-.home-art {
-  display: block;
+/* The code character (HOME-CHARACTER, replacing R5.6's illustration): a
+   transparent 3D canvas placed directly in the hero, no card. The box has
+   its own aspect ratio, so its space is kept before anything loads; the
+   still picture fills it until the canvas is ready (or for good, without
+   WebGL). The button over it is the interaction area: pointer, wheel and
+   keyboard. Vertical touch gestures still scroll the page (pan-y). */
+.home-character {
+  position: relative;
   width: 100%;
   max-width: 44rem;
-  height: auto;
+  aspect-ratio: 2 / 1;
   justify-self: center;
-  border-radius: 12px;
+}
+
+.home-character-fallback,
+.home-character-canvas,
+.home-character-control {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.home-character-fallback {
+  object-fit: contain;
+}
+
+.home-character-canvas {
+  display: block;
+  opacity: 0;
+}
+
+.home-character.is-live .home-character-canvas {
+  opacity: 1;
+}
+
+.home-character.is-live .home-character-fallback {
+  visibility: hidden;
+}
+
+:root[data-motion="allow"] .home-character-canvas {
+  transition: opacity 240ms ease-out;
+}
+
+.home-character-control {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  cursor: grab;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.home-character-control:active {
+  cursor: grabbing;
+}
+
+.home-character-control:focus {
+  outline: none;
+}
+
+.home-character-control:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.home-character-control[hidden] {
+  display: none;
+}
+
+/* "Drag to spin · Tap to boop" (touch) or the desktop wording; the keys
+   while the character has keyboard focus. */
+.home-character-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.25rem;
+  margin: 0;
+  text-align: center;
+  font-size: var(--fs-small);
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.home-character-hint[hidden] {
+  display: none;
+}
+
+.home-character-hint .hint-desktop,
+.home-character-hint .hint-keys {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .home-character-hint .hint-touch {
+    display: none;
+  }
+
+  .home-character-hint .hint-desktop {
+    display: inline;
+  }
+}
+
+.home-character:has(.home-character-control:focus-visible) .home-character-hint > span {
+  display: none;
+}
+
+.home-character:has(.home-character-control:focus-visible) .home-character-hint .hint-keys {
+  display: inline;
 }
 
 /* Sections */

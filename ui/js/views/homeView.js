@@ -7,9 +7,12 @@
 //   available);
 // - "Continue coding" appears only when there is work to go back to: open
 //   documents with code, or saved work.
-// Opening the workspace from here changes nothing in it.
+// Opening the workspace from here changes nothing in it. The code character
+// (homeCharacter.js) is set up while Home is shown and released when it is
+// left.
 
 import { LANGUAGES } from "../catalogues/index.js";
+import { createHomeCharacter } from "./homeCharacter.js";
 import { clear, h } from "./render.js";
 
 const listOf = (names) => (names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`);
@@ -73,6 +76,7 @@ const plainClick = (event) => !(event.ctrlKey || event.metaKey || event.shiftKey
 export function createHomeView({ root, getDocuments, getActiveId, isRunning, savedCount, languageLabel, onOpenDocument, onOpenProfile, onHelpTopic }) {
   const continueBox = root.querySelector("#homeContinue");
 
+  const character = createHomeCharacter(root.querySelector("#homeCharacter"));
   renderLanguages(root.querySelector("#homeLanguages"), root.querySelector("#homeLanguageNote"));
   for (const button of root.querySelectorAll("[data-home-help]")) button.addEventListener("click", () => onHelpTopic(button.dataset.homeHelp));
   setUpModes(root);
@@ -138,9 +142,16 @@ export function createHomeView({ root, getDocuments, getActiveId, isRunning, sav
   }
 
   return {
-    // Shown: the work list is redrawn (documents change in the workspace).
+    // Shown: the work list is redrawn (documents change in the workspace),
+    // and the character starts (one at a time: showing Home again doesn't
+    // add another).
     show() {
       renderContinue();
+      character.mount();
+    },
+    // Left: the character's renderer, listeners and frame are released.
+    hide() {
+      character.unmount();
     },
   };
 }

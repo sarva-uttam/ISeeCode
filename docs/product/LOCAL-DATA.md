@@ -2,7 +2,7 @@
 
 Implementation reference for `ui/js/core/storage.js`, `ui/js/core/documents.js`,
 `ui/js/core/download.js` and the document handling in `ui/js/app.js`.
-Updated 22 October 2026 (R5.4: the quick tour's answered offer).
+Updated 22 October 2026 (R5.4: the tutorial's answered offer, then called the quick tour; the refinement checkpoint: pinned documents).
 
 ## Storage entries (this browser's localStorage only)
 
@@ -11,7 +11,7 @@ Updated 22 October 2026 (R5.4: the quick tour's answered offer).
 | `iseecode.documents.v1` | `{ activeId, documents: [{ id, name, languageId, source, caret }], savedAt }` | 400 ms after typing stops; immediately for other changes (switching, opening, renaming, closing); when the page is hidden or closed with a save pending | The workspace is one empty "Untitled 1" again (an empty workspace stores nothing) |
 | `iseecode.saved.v2` | Array of `{ id, name, source, languageId, catalogueVersion, createdAt, updatedAt }` (migrated items also carry `legacy`, `migratedFrom`) | Save, rename, delete; first migration | Never as a whole; items by Delete |
 | `iseecode.prefs.v1` | Selected language and settings | Settings change, language change | Reset settings removes the settings (the language stays) |
-| `iseecode.tour.v1` | `{ offer: "taken" }` or `{ offer: "dismissed" }`: whether the workspace's quick-tour offer was answered (R5.4) | Start tour or Not now on the offer, or starting the tour from the top bar or Help | Clearing site data (if it can't be read or stored, the offer simply shows again on the next visit) |
+| `iseecode.tour.v1` | `{ offer: "taken" }` or `{ offer: "dismissed" }`: whether the workspace's tutorial offer (R5.4's "quick tour") was answered | Start tutorial or Not now on the offer, or starting the tutorial from the top bar or Help | Clearing site data (if it can't be read or stored, the offer simply shows again on the next visit) |
 | `iseecode.draft.v2` | The single draft from before R4: `{ source, languageId, caret, savedAt }` | Versions before R4 only | Once stored documents hold its code (see "Documents" below) |
 | `iseecode-current-draft` | Legacy plain-text draft | Older versions only | With `iseecode.draft.v2`, once documents hold it |
 | `iseecode-history` | Legacy History list | Older versions only | After verified migration (see below) |
@@ -27,7 +27,7 @@ cleared, and at every start.
 
 ## Source changes
 
-Typing, paste, upload, examples, lesson "Try it", opening saved work,
+Typing, paste, upload, lesson "Try it", opening saved work,
 document restore and switching, and Clear all go through the source store
 (`ui/js/core/store.js`), which always holds the active document. One
 subscriber updates the editor, overlay, gutter, live explanation,
@@ -43,16 +43,24 @@ snapshot.
   and caret. Nothing links documents to each other. At most 10 are open; one
   is active; there is always at least one.
 - **Stored** (above): every document's name, language, code and caret, and
-  which is active. Reload restores them. The editor's scroll, the
+  which is active; since the tab menu, also `pinned: true` on a pinned
+  document (absent when unpinned, so documents stored before pinning, and
+  by older versions, read the same). Pinned documents come first. Reload restores them. The editor's scroll, the
   walkthrough, run output and program input are kept only while the page is
   open, per document; they are not restored after a reload.
 - **Open and Save.** Upload and Profile's Open put the code in a new
   document after the active one (named after the file or the saved item),
   or in the active document when it is empty and untitled; nothing is
-  replaced, so nothing is confirmed. Examples, lesson "Try it" and Clear act
-  on the active document and still ask before replacing its code. Save
+  replaced, so nothing is confirmed. Lesson "Try it" and Clear act on the
+  active document and still ask before replacing its code (the workspace
+  has no example menu since the refinement checkpoint). Save
   copies the active document into saved work and gives the document the
   saved name; later edits change the document, not the copy.
+- **Rename, pin and close** from the tab menu (right-click, Shift+F10, the
+  context-menu key or the active tab's ⋯ button). Rename is in place in the
+  tab: Enter keeps the name, Escape keeps the old one, a blank name is
+  refused. Pinning changes only the order; a pinned tab is closed from its
+  menu with the same question as any other.
 - **Close.** Removes the document from this browser. A document whose exact
   code (in its language) is in saved work closes at once; any other document
   with code asks first. Closing the last document leaves an empty

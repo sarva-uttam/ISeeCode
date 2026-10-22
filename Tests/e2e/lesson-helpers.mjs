@@ -3,9 +3,12 @@
 // - copying the code gives exactly the example's source;
 // - the code has no box (no background, border or shadow);
 // - nothing uses the error colour;
-// - in the annotated arrangement, for every term shown: a token's term spans
-//   its token's centre, in its colour, either right under it or joined to it
-//   by a short arrow at the token; a range's bracket spans exactly its text,
+// - in the annotated arrangement, the figure is centred in the lesson's
+//   width; terms are neutral annotation text (not a syntax colour); and for
+//   every term shown: a token's term spans its token's centre, either right
+//   under it or joined to it by a short arrow at the token; an oval holds
+//   its token's ink and stays clear of the ink of the characters beside it;
+//   a range's bracket spans exactly its text,
 //   below it, with the term under the bracket; a structure over several
 //   lines has a brace right of the code beside exactly its lines, with its
 //   term beside the brace; no two terms overlap, no term covers code, and no
@@ -46,6 +49,10 @@ export async function figureProblems(page) {
         continue;
       }
       if (figure.dataset.arrangement !== "annotated") problems.push(`figure ${f}: arrangement ${figure.dataset.arrangement}`);
+      const stage = figure.querySelector(".lesson-stage").getBoundingClientRect();
+      const room = figure.getBoundingClientRect();
+      if (Math.abs(stage.left - room.left - (room.right - stage.right)) > 2) problems.push(`figure ${f}: not centred`);
+      const annText = getComputedStyle(figure).getPropertyValue("--ann-text").trim();
       rects.forEach((a, i) => rects.forEach((b, j) => {
         if (i < j && overlap(a, b)) problems.push(`figure ${f}: terms ${i + 1} and ${j + 1} overlap`);
       }));
@@ -92,8 +99,53 @@ export async function figureProblems(page) {
             const joins = (Math.abs(arrow.top - bottom) < 5 && Math.abs(arrow.bottom - r.top) < 5) || (Math.abs(arrow.bottom - top) < 5 && Math.abs(arrow.top - r.bottom) < 5);
             if (!joins) problems.push(`figure ${f}: term ${i + 1}'s arrow doesn't join term and token`);
           } else if (r.top < bottom - 1 || r.top > bottom + 12) problems.push(`figure ${f}: term ${i + 1} is neither just below its token nor joined by an arrow`);
-          if (getComputedStyle(button).color !== getComputedStyle(spans[0]).color) problems.push(`figure ${f}: term ${i + 1} colour differs from its token`);
+          if (/^#[0-9a-f]{6}$/i.test(annText) && getComputedStyle(button).color !== toRgb(annText)) problems.push(`figure ${f}: term ${i + 1} isn't in the annotation text colour`);
           if (!mark) problems.push(`figure ${f}: token ${i + 1} has no mark`);
+          const oval = figure.querySelector(`.figure-marks .figure-oval[data-index="${button.dataset.index}"]`);
+          if (oval) {
+            // Ink of a character run at a position, from canvas metrics.
+            const ctx = (window.__inkCanvas ||= document.createElement("canvas").getContext("2d"));
+            const st = getComputedStyle(spans[0]);
+            ctx.font = `${st.fontStyle} ${st.fontWeight} ${st.fontSize} ${st.fontFamily}`;
+            const ink = (text, x, y) => {
+              const m = ctx.measureText(text);
+              const base = y + m.fontBoundingBoxAscent;
+              return { left: x - m.actualBoundingBoxLeft, right: x + m.actualBoundingBoxRight, top: base - m.actualBoundingBoxAscent, bottom: base + m.actualBoundingBoxDescent };
+            };
+            const o = oval.getBoundingClientRect();
+            const bw = parseFloat(getComputedStyle(oval).borderTopWidth);
+            const cx = (o.left + o.right) / 2;
+            const cy = (o.top + o.bottom) / 2;
+            // The oval is a stadium: a box with half-circle ends.
+            const inside = (x, y, w, hgt) => {
+              const r = Math.min(w, hgt) / 2;
+              const dx = Math.max(0, Math.abs(x - cx) - (w / 2 - r));
+              const dy = Math.max(0, Math.abs(y - cy) - (hgt / 2 - r));
+              return Math.abs(x - cx) <= w / 2 && Math.abs(y - cy) <= hgt / 2 && dx * dx + dy * dy <= r * r;
+            };
+            const own = ink(spans[0].textContent, boxes[0].left, boxes[0].top);
+            const corners = [[own.left, own.top], [own.right, own.top], [own.left, own.bottom], [own.right, own.bottom]];
+            if (!corners.every(([x, y]) => inside(x, y, o.width - 2 * bw + 1, o.height - 2 * bw + 1))) problems.push(`figure ${f}: oval ${i + 1} doesn't surround its token`);
+            // The characters beside it: the source text next to the token.
+            const cell = boxes[0].width / spans[0].textContent.length;
+            const line = spans[0].closest(".code-line").textContent;
+            const before = document.createRange();
+            before.setStart(spans[0].closest(".code-line"), 0);
+            before.setEndBefore(spans[0]);
+            const at = before.toString().length;
+            for (const [k, x] of [[at - 1, boxes[0].left - cell], [at + spans[0].textContent.length, boxes[0].right]]) {
+              const c = line[k];
+              if (!c || !c.trim()) continue;
+              const near = ink(c, x, boxes[0].top);
+              const edge = k < at ? near.right : near.left;
+              for (let y = near.top; y <= near.bottom; y += (near.bottom - near.top) / 8) {
+                if (inside(edge, y, o.width + 1.5, o.height + 1.5)) {
+                  problems.push(`figure ${f}: oval ${i + 1} touches “${c}” beside it`);
+                  break;
+                }
+              }
+            }
+          }
         } else if (kind === "range") {
           if (!mark) return problems.push(`figure ${f}: range ${i + 1} has no bracket`);
           if (Math.abs(mark.left - left) > 1 || Math.abs(mark.right - right) > 1) problems.push(`figure ${f}: bracket ${i + 1} doesn't span its text`);

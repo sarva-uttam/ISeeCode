@@ -5,7 +5,7 @@
 // belongs to a document only while the page is open (scroll, walkthrough,
 // output, program input) is kept beside it.
 //
-// Every source change — typing, paste, upload, examples, lessons, draft
+// Every source change — typing, paste, upload, lessons, draft
 // restore, saved work, clear — goes through the source store. One
 // subscriber then updates the editor, live explanation, stale markers,
 // language suggestion and draft persistence, so all origins behave alike.
@@ -17,21 +17,20 @@ import { toPlainText } from "./catalogues/shared/text.js";
 import { createSourceStore } from "./core/store.js";
 import { createLatestWins } from "./core/scheduler.js";
 import { createStorage } from "./core/storage.js";
-import { createDocuments, isUntitledName, MAX_DOCUMENTS } from "./core/documents.js";
+import { cleanName, createDocuments, isUntitledName, MAX_DOCUMENTS, NAME_MAX } from "./core/documents.js";
 import { createPreferences } from "./core/preferences.js";
 import { downloadSource } from "./core/download.js";
-import { getExamples, starterExample } from "./content/examples.js";
 import { createEditorView } from "./views/editorView.js";
 import { createLearningPanel } from "./views/learningPanel.js";
 import { createNavigation } from "./views/navigation.js";
 import { createHomeView } from "./views/homeView.js";
 import { createLessonsView } from "./views/lessonsView.js";
 import { createProfileView, failure as storageFailure } from "./views/profileView.js";
-import { createMenuButton } from "./views/menu.js";
+import { createContextMenu, createMenuButton } from "./views/menu.js";
 import { createSettingsView } from "./views/settingsView.js";
 import { createHelpView } from "./views/helpView.js";
 import { createTour } from "./views/tour.js";
-import { clear, h, keepCodeBlocksReachable, keepScrollableReachable } from "./views/render.js";
+import { append, clear, h, keepCodeBlocksReachable, keepScrollableReachable } from "./views/render.js";
 import { createOutputView } from "./views/outputView.js";
 import { createJavaScriptRunner } from "./run/javascriptRunner.js";
 import { createPythonRunner } from "./run/pythonRunner.js";
@@ -133,7 +132,6 @@ function initApp() {
       editor.moveCaretTo(item.start);
     },
     onLinkTokens: (tokens) => editor.setLinked(tokens),
-    onLoadStarter: () => loadStarter(),
   });
 
   const nav = createNavigation({
@@ -554,7 +552,6 @@ function initApp() {
     showProgramInput(takesInput(languageId));
     document.getElementById("currentLanguage").textContent = label;
     tour?.refresh();
-    document.getElementById("emptyPromptLanguage").textContent = label;
     // Languages that can't run yet get no Output drawer and no Run button.
     const runnable = runAvailability(languageId).available;
     document.getElementById("outputDrawer").hidden = !runnable;
@@ -580,18 +577,44 @@ function initApp() {
   const docTabs = document.getElementById("docTabs");
   const LIMIT_MESSAGE = `Up to ${MAX_DOCUMENTS} documents can be open at once. Close one to open another.`;
 
+  // The tab being renamed in place, and the name typed so far (kept when
+  // the tabs are redrawn meanwhile, for example by a language change).
+  let renaming = null;
+
+  const PIN_ICON = '<svg class="doc-pin" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 2.5h4l-.6 4 2.1 2.2v1H4.5v-1L6.6 6.5zM8 9.7V14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const pinIcon = () => {
+    const holder = document.createElement("span");
+    holder.innerHTML = PIN_ICON;
+    return holder.firstChild;
+  };
+
   function renderDocTabs() {
     // The active document's language and name follow the store.
     syncActive();
     const hadFocus = docTabs.contains(document.activeElement);
+    const renameFocused = document.activeElement?.classList.contains("doc-rename");
     const scrolled = docTabs.scrollLeft;
     clear(docTabs);
     for (const doc of docs.list) {
       const active = doc.id === docs.activeId;
-      docTabs.append(
-        h(
-          "li",
-          { class: `doc-item${active ? " is-active" : ""}` },
+      const item = h("li", { class: `doc-item${active ? " is-active" : ""}${doc.pinned ? " is-pinned" : ""}`, dataset: { doc: doc.id } });
+      if (renaming?.id === doc.id) {
+        item.classList.add("is-renaming");
+        item.append(
+          h("input", {
+            type: "text",
+            class: "doc-rename",
+            value: renaming.value,
+            maxlength: String(NAME_MAX),
+            spellcheck: "false",
+            autocomplete: "off",
+            "aria-label": `Rename ${doc.name}`,
+            "aria-describedby": "renameHelp",
+            "aria-invalid": renaming.invalid ? "true" : "false",
+          })
+        );
+      } else {
+        append(item, [
           h(
             "button",
             {
@@ -599,44 +622,200 @@ function initApp() {
               class: "doc-tab",
               "aria-current": active ? "true" : null,
               tabindex: active ? "0" : "-1",
-              title: doc.name,
+              title: doc.pinned ? `${doc.name} (pinned)` : doc.name,
               dataset: { doc: doc.id },
               onclick: () => switchDocument(doc.id),
             },
+            doc.pinned ? pinIcon() : null,
             h("span", { class: "doc-tab-name", text: doc.name }),
             // A space, so the name reads "Untitled 1 C++" (not shown: flex).
             " ",
-            h("span", { class: "doc-tab-lang", text: getLanguage(doc.languageId).label })
+            h("span", { class: "doc-tab-lang", text: getLanguage(doc.languageId).label }),
+            doc.pinned ? h("span", { class: "sr-only", text: ", pinned" }) : null
           ),
-          // Reached by pointer; from the keyboard, Delete on a tab or File →
-          // Close document closes it.
-          h("button", { type: "button", class: "doc-close", tabindex: "-1", "aria-label": `Close ${doc.name}`, title: `Close ${doc.name}`, onclick: () => closeDocument(doc.id) }, h("span", { "aria-hidden": "true", text: "×" }))
-        )
-      );
+          // Tab actions (Rename, Pin, Close), also on a right-click or
+          // Shift+F10 on the tab. Shown on the active tab.
+          active
+            ? h(
+                "button",
+                {
+                  type: "button",
+                  class: "doc-actions",
+                  "aria-label": `Actions for ${doc.name}`,
+                  title: "Tab actions",
+                  "aria-haspopup": "menu",
+                  "aria-expanded": "false",
+                  "aria-controls": "tabMenu",
+                  onclick: (event) => (tabMenu.isOpen ? tabMenu.close() : openTabMenu(doc.id, { at: event.currentTarget, button: event.currentTarget })),
+                },
+                h("span", { "aria-hidden": "true", text: "⋯" })
+              )
+            : null,
+          // Reached by pointer; from the keyboard, Delete on a tab, the tab
+          // menu or File → Close document closes it. A pinned tab has no ×
+          // (Close tab in its menu still asks first, like any close).
+          doc.pinned ? null : h("button", { type: "button", class: "doc-close", tabindex: "-1", "aria-label": `Close ${doc.name}`, title: `Close ${doc.name}`, onclick: () => closeDocument(doc.id) }, h("span", { "aria-hidden": "true", text: "×" })),
+        ]);
+      }
+      docTabs.append(item);
     }
     // The strip keeps its place, then scrolls sideways just enough to show
-    // the active tab.
+    // the active tab (or the one being renamed).
     docTabs.scrollLeft = scrolled;
-    const shown = docTabs.querySelector(".doc-item.is-active").getBoundingClientRect();
+    const shown = (docTabs.querySelector(".doc-item.is-renaming") || docTabs.querySelector(".doc-item.is-active")).getBoundingClientRect();
     const strip = docTabs.getBoundingClientRect();
     if (shown.left < strip.left) docTabs.scrollLeft -= strip.left - shown.left;
     else if (shown.right > strip.right) docTabs.scrollLeft += shown.right - strip.right;
-    if (hadFocus) docTabs.querySelector(".doc-tab[aria-current]")?.focus({ preventScroll: true });
+    if (renameFocused) docTabs.querySelector(".doc-rename")?.focus({ preventScroll: true });
+    else if (hadFocus) docTabs.querySelector(".doc-tab[aria-current]")?.focus({ preventScroll: true });
   }
+
+  const tabFor = (id) => docTabs.querySelector(`.doc-tab[data-doc="${CSS.escape(id)}"]`);
+
+  // Focus on a tab, which becomes the tab stop of the strip.
+  function focusTab(id) {
+    const tab = tabFor(id);
+    if (!tab) return;
+    for (const other of docTabs.querySelectorAll(".doc-tab")) other.tabIndex = other === tab ? 0 : -1;
+    tab.focus();
+  }
+
+  // --- Tab menu: Rename, Pin tab / Unpin tab, Close tab ---------------------
+  // Acts on the tab it was opened for, which needn't be the active one:
+  // renaming or pinning another tab doesn't switch to it.
+  const tabMenu = createContextMenu({ label: "Tab actions", id: "tabMenu" });
+
+  function openTabMenu(id, { at, button = null }) {
+    const doc = docs.get(id);
+    if (!doc) return;
+    tabMenu.element.dataset.for = id;
+    tabMenu.open({
+      at,
+      button,
+      focusTo: button || tabFor(id),
+      entries: [
+        { id: "rename", label: "Rename", onSelect: () => startRename(id) },
+        { id: "pin", label: doc.pinned ? "Unpin tab" : "Pin tab", onSelect: () => togglePin(id) },
+        {
+          id: "close",
+          label: "Close tab",
+          onSelect: () => {
+            closeDocument(id);
+            // Closed, or kept after Cancel: focus stays on the tabs.
+            if (!docTabs.contains(document.activeElement)) focusTab(docs.get(id) ? id : docs.activeId);
+          },
+        },
+      ],
+    });
+  }
+
+  docTabs.addEventListener("contextmenu", (event) => {
+    const item = event.target.closest(".doc-item");
+    if (!item || item.classList.contains("is-renaming")) return;
+    event.preventDefault();
+    // Already opened by Shift+F10 or the context-menu key (keydown below).
+    if (tabMenu.isOpen && tabMenu.element.dataset.for === item.dataset.doc) return;
+    // A right-click opens at the pointer; anything else, under the tab.
+    openTabMenu(item.dataset.doc, { at: event.button === 2 ? { x: event.clientX, y: event.clientY } : item });
+  });
+
+  function togglePin(id) {
+    const doc = docs.get(id);
+    if (!doc) return;
+    syncActive();
+    docs.setPinned(id, !doc.pinned);
+    renderDocTabs();
+    saveDocumentsNow();
+    focusTab(id);
+    announce(doc.pinned ? `Pinned ${doc.name}. Pinned tabs stay first.` : `Unpinned ${doc.name}.`);
+  }
+
+  // Renaming in place: Enter keeps the new name, Escape keeps the old one; a
+  // blank name isn't accepted (Enter says so, leaving the field open; moving
+  // away keeps the old name). Code, language, input, cursor and scroll are
+  // untouched.
+  function startRename(id = docs.activeId) {
+    const doc = docs.get(id);
+    if (!doc) return;
+    renaming = { id, value: doc.name, invalid: false };
+    setEditorStatus("");
+    renderDocTabs();
+    const field = docTabs.querySelector(".doc-rename");
+    field.focus();
+    field.select();
+  }
+
+  function finishRename({ keep, refocus = true }) {
+    if (!renaming) return;
+    const { id, value } = renaming;
+    if (keep) {
+      const result = docs.rename(id, value);
+      if (!result.ok) {
+        renaming.invalid = true;
+        const field = docTabs.querySelector(".doc-rename");
+        field?.setAttribute("aria-invalid", "true");
+        setEditorStatus("A tab needs a name. Type one, or press Escape to keep the old name.", { warning: true });
+        announce("A tab needs a name. Type one, or press Escape to keep the old name.");
+        return;
+      }
+      renaming = null;
+      setEditorStatus("");
+      renderDocTabs();
+      saveDocumentsNow();
+      announce(`Renamed to ${result.name}.`);
+    } else {
+      renaming = null;
+      if (editorStatus.classList.contains("is-warning") && !draftProblem) setEditorStatus("");
+      renderDocTabs();
+    }
+    if (refocus) focusTab(id);
+  }
+
+  docTabs.addEventListener("input", (event) => {
+    if (!event.target.classList.contains("doc-rename") || !renaming) return;
+    renaming.value = event.target.value;
+    if (renaming.invalid && event.target.value.trim()) {
+      renaming.invalid = false;
+      event.target.setAttribute("aria-invalid", "false");
+    }
+  });
+  docTabs.addEventListener("keydown", (event) => {
+    if (!event.target.classList.contains("doc-rename")) return;
+    if (event.key === "Enter") {
+      event.preventDefault();
+      finishRename({ keep: true });
+    } else if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      finishRename({ keep: false });
+    }
+  });
+  // Moving away keeps a usable name and drops a blank one.
+  docTabs.addEventListener("focusout", (event) => {
+    if (!event.target.classList.contains("doc-rename") || !renaming) return;
+    if (!event.target.isConnected) return;
+    finishRename({ keep: Boolean(cleanName(renaming.value)), refocus: false });
+  });
 
   // Double-click renames. Listened for on the list: the first click of a
   // double-click on another tab switches to it and redraws the tabs.
   docTabs.addEventListener("dblclick", (event) => {
     const tab = event.target.closest(".doc-tab");
-    if (tab) renameDocument(tab.dataset.doc);
+    if (tab) startRename(tab.dataset.doc);
   });
 
   // Arrow keys, Home and End move between the tabs; Enter or Space opens
-  // one; Delete closes it (asking first when its code isn't in saved work).
+  // one; Delete closes it (asking first when its code isn't in saved work);
+  // Shift+F10 or the context-menu key opens its menu.
   docTabs.addEventListener("keydown", (event) => {
     const tabs = [...docTabs.querySelectorAll(".doc-tab")];
     const at = tabs.indexOf(document.activeElement);
     if (at < 0) return;
+    if (event.key === "ContextMenu" || (event.key === "F10" && event.shiftKey)) {
+      event.preventDefault();
+      openTabMenu(tabs[at].dataset.doc, { at: tabs[at].closest(".doc-item") });
+      return;
+    }
     if (event.key === "Delete") {
       event.preventDefault();
       closeDocument(tabs[at].dataset.doc);
@@ -764,22 +943,6 @@ function initApp() {
     return true;
   }
 
-  function renameDocument(id = docs.activeId) {
-    const doc = docs.get(id);
-    if (!doc) return;
-    const next = window.prompt("Rename this document", doc.name);
-    if (next === null) return;
-    const result = docs.rename(id, next);
-    if (!result.ok) {
-      setEditorStatus("A document needs a name, so it wasn't renamed.");
-      announce("A document needs a name, so it wasn't renamed.");
-      return;
-    }
-    renderDocTabs();
-    saveDocumentsNow();
-    announce(`Renamed to ${result.name}.`);
-  }
-
   // A document's code is "in saved work" when saved work holds exactly that
   // code in that language. Closing anything else asks first.
   function inSavedWork(doc) {
@@ -820,28 +983,21 @@ function initApp() {
 
   const EDITOR_KEYS = ["fontSize", "lineHeight", "wrap", "lineNumbers", "currentLine"];
 
-  // --- Empty editor (FRONTEND-FINAL-A) ---------------------------------------------
-  // A prompt inside the empty editor, never part of the code; both it and the
-  // empty Meaning panel load the starter example through the usual example
-  // path (with its replacement confirmation).
+  // --- Empty editor ----------------------------------------------------------
+  // "Write your code here." is the editor's placeholder, never part of the
+  // code. While the editor is empty, a note under it points to Lessons for
+  // examples (the workspace has no example menu of its own).
 
-  const emptyPrompt = document.getElementById("emptyPrompt");
+  const emptyNote = document.getElementById("emptyNote");
+  // Pressing the Lessons link mustn't take focus from the editor first: the
+  // editor's key hints would disappear and move the link from under the
+  // pointer before the click. (The keyboard is unaffected.)
+  emptyNote.addEventListener("mousedown", (event) => {
+    if (event.target.closest("a")) event.preventDefault();
+  });
   function updateEmptyPrompt() {
-    emptyPrompt.hidden = store.getState().source.length > 0;
+    emptyNote.hidden = store.getState().source.length > 0;
   }
-
-  function loadExample(code) {
-    if (!confirmReplace(code)) return false;
-    store.load({ source: code, origin: "example", caret: { start: code.length, end: code.length } });
-    editor.textarea.focus();
-    return true;
-  }
-
-  function loadStarter() {
-    const example = starterExample(store.getState().languageId);
-    if (loadExample(example.code)) announce(`Loaded the example “${example.title}”.${example.runnable ? " Press Run to run it, or Explain to study it." : " Press Explain to study it; running C++ isn't available yet."}`);
-  }
-  document.getElementById("emptyExampleBtn").addEventListener("click", loadStarter);
 
   function applySettings(changed = null) {
     const s = preferences.get();
@@ -1121,8 +1277,8 @@ function initApp() {
     newDocument();
   });
   document.getElementById("renameDocBtn").addEventListener("click", () => {
-    fileMenu.close({ focusButton: true });
-    renameDocument();
+    fileMenu.close();
+    startRename();
   });
   document.getElementById("closeDocBtn").addEventListener("click", () => {
     fileMenu.close();
@@ -1141,35 +1297,6 @@ function initApp() {
     }
     const name = downloadSource(source, languageId);
     setEditorStatus(`Downloaded ${name}. It contains only the code in the editor, not saved work or settings.`);
-  });
-
-  // Examples menu
-  const examplesBtn = document.getElementById("examplesBtn");
-  const examplesMenu = document.getElementById("examplesMenu");
-  const examples = createMenuButton({
-    button: examplesBtn,
-    menu: examplesMenu,
-    onOpen: () => {
-      clear(examplesMenu);
-      for (const example of getExamples(store.getState().languageId)) {
-        examplesMenu.append(
-          h(
-            "button",
-            {
-              type: "button",
-              role: "menuitem",
-              class: "menu-item",
-              onclick: () => {
-                examples.close();
-                loadExample(example.code);
-              },
-            },
-            h("span", { class: "menu-item-title", text: example.title }),
-            h("span", { class: "menu-item-status", text: example.status })
-          )
-        );
-      }
-    },
   });
 
   // --- Save (FRONTEND-FINAL-A) --------------------------------------------------

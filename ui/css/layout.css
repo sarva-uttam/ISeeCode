@@ -200,6 +200,20 @@
   min-width: min(22rem, calc(100vw - 1.5rem));
 }
 
+/* A context menu (the document tabs'): placed by script, beside the pointer
+   or under its tab. */
+.context-menu {
+  position: fixed;
+  z-index: 40;
+  top: 0;
+  min-width: 11rem;
+}
+
+.context-menu .menu-item {
+  min-height: 2.25rem;
+  font-weight: 500;
+}
+
 /* Opens leftwards from a control at the right edge. */
 .menu--end {
   left: auto;
@@ -1228,7 +1242,8 @@ body[data-current-view="workspace"] main {
   margin-top: 1rem;
 }
 
-/* Quick tour (R5.4). The button is in the top bar in the workspace only. */
+/* Tutorial (R5.4 "Quick tour", renamed). The button is in the top bar in
+   the workspace only. */
 .topbar .tour-btn {
   display: none;
   min-height: var(--topbar-control-h);
@@ -1269,8 +1284,36 @@ body[data-current-view="workspace"] .topbar .tour-btn {
   padding-block: 0.25rem;
 }
 
-/* A step's note: beside its control, over the page (nothing moves), with
-   nothing dimmed, so every control stays usable. */
+/* The spotlight: the page dimmed round a clear frame on the control. The
+   layer takes clicks (the page is inert meanwhile); the frame lets the
+   control show through undimmed. */
+.tour-shade {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  overflow: hidden;
+}
+
+.tour-shade[hidden] {
+  display: none;
+}
+
+.tour-spot {
+  position: fixed;
+  border-radius: var(--radius);
+  box-shadow: 0 0 0 200vmax rgba(8, 10, 12, 0.58);
+  pointer-events: none;
+}
+
+:root[data-theme="light"] .tour-spot {
+  box-shadow: 0 0 0 200vmax rgba(28, 33, 38, 0.42);
+}
+
+:root[data-motion="allow"] .tour-spot {
+  transition: left 180ms ease, top 180ms ease, width 180ms ease, height 180ms ease;
+}
+
+/* A step's note: beside its control, over the page (nothing moves). */
 .tour-pop {
   position: fixed;
   z-index: 60;

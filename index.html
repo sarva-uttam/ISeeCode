@@ -33,9 +33,10 @@
     </nav>
 
     <div class="topbar-utilities">
-      <!-- Quick tour (R5.4): shown in the workspace only; replays the tour. Before the
-           language control, which stays near the right edge so its menu fits. -->
-      <button type="button" class="tool-btn tour-btn" id="tourBtn" aria-haspopup="dialog">Quick tour</button>
+      <!-- Tutorial (R5.4, renamed from Quick tour): shown in the workspace
+           only; replays the tutorial. Before the language control, which
+           stays near the right edge so its menu fits. -->
+      <button type="button" class="tool-btn tour-btn" id="tourBtn" aria-haspopup="dialog">Tutorial</button>
       <div class="nav-languages">
         <!-- One language control for the whole workspace: the button shows the
              selected language; its name is "Language" plus that language. -->
@@ -183,7 +184,8 @@
     <div class="workspace" id="workspace" data-view="workspace">
       <section class="panel editor-panel" aria-labelledby="editorTitle">
         <!-- The panel heading, then one compact toolbar (FRONTEND-FINAL-A):
-             File, Save and Examples; then Explain and Run at the right. -->
+             File and Save; then Explain and Run at the right. Examples are
+             in Lessons (Try it), not in a workspace menu. -->
         <div class="editor-head">
           <h1 class="panel-title" id="editorTitle">Your code</h1>
           <div class="editor-toolbar" role="toolbar" aria-label="Editor tools">
@@ -202,10 +204,6 @@
               <input type="file" id="fileInput" class="visually-hidden-input" tabindex="-1" aria-hidden="true"
                 accept=".cpp,.cc,.cxx,.hpp,.h,.py,.js,.mjs,.cs,.txt" />
               <button type="button" class="tool-btn" id="saveBtn" aria-haspopup="dialog"><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.75 2.75h8.5l2 2v8.5H2.75z M5 2.75v3.5h5v-3.5 M5 13.25v-4h6v4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><span>Save</span></button>
-              <div class="menu-wrap">
-                <button type="button" class="tool-btn" id="examplesBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="examplesMenu"><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 3.25h4.25a1.75 1.75 0 0 1 1.25.5 1.75 1.75 0 0 1 1.25-.5h4.25v9.5H9.25A1.25 1.25 0 0 0 8 14a1.25 1.25 0 0 0-1.25-1.25H2.5z M8 3.75V14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><span>Examples</span><svg class="chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-                <div class="menu menu--wide" id="examplesMenu" role="menu" aria-label="Examples" hidden></div>
-              </div>
             </div>
             <div class="toolbar-group toolbar-actions">
               <p class="run-unavailable" id="runUnavailable" hidden><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 7.25v4 M8 4.75v.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>C++ execution is not available yet</span></p>
@@ -215,21 +213,23 @@
           </div>
         </div>
 
-        <!-- First visit (R5.4): an offer of the quick tour. It never takes
+        <!-- First visit (R5.4): an offer of the tutorial. It never takes
              focus or starts by itself; answering it is remembered. -->
-        <section class="tour-offer" id="tourOffer" aria-label="Quick tour offer" hidden>
-          <p><strong>New here?</strong> Take a quick tour of the workspace.</p>
+        <section class="tour-offer" id="tourOffer" aria-label="Tutorial offer" hidden>
+          <p><strong>New here?</strong> The tutorial shows you around the workspace.</p>
           <div class="tour-offer-actions">
-            <button type="button" class="primary-btn" id="tourStartBtn">Start tour</button>
+            <button type="button" class="primary-btn" id="tourStartBtn">Start tutorial</button>
             <button type="button" class="secondary-btn" id="tourLaterBtn">Not now</button>
           </div>
         </section>
 
         <!-- Documents (R4): a tab for each open document; Left and Right
              arrows move between them. Each keeps its own code, language,
-             walkthrough and output. -->
+             walkthrough and output. A right-click, Shift+F10 or the active
+             tab's ⋯ button opens Rename, Pin tab and Close tab. -->
         <div class="doc-strip">
           <ul class="doc-tabs" id="docTabs" aria-label="Open documents"></ul>
+          <p class="sr-only" id="renameHelp">Enter keeps the new name. Escape keeps the old one.</p>
           <button type="button" class="doc-new" id="newDocBtn" aria-label="New document" title="New document"><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
         </div>
 
@@ -250,21 +250,18 @@
               wrap="off"
               aria-label="Code editor"
               aria-describedby="editorHelp"
+              placeholder="Write your code here."
             ></textarea>
-            <!-- Shown only while the editor is empty. Not part of the code:
-                 clicks pass through to the editor except on the button. -->
-            <div class="empty-prompt" id="emptyPrompt" hidden>
-              <p class="empty-prompt-text">Start typing <span id="emptyPromptLanguage">C++</span></p>
-              <button type="button" class="secondary-btn empty-prompt-btn" id="emptyExampleBtn">Load an example</button>
-            </div>
           </div>
         </div>
-        <p class="sr-only" id="editorHelp">Tab inserts spaces. Press Escape, then Tab, to leave the editor. Control plus Enter explains your code.</p>
+        <!-- While the editor is empty: where examples are. Outside the code. -->
+        <p class="empty-note" id="emptyNote">Need an example? Choose one in <a href="#/lessons" data-nav-view="lessons">Lessons</a>.</p>
+        <p class="sr-only" id="editorHelp">Control plus Enter: explain your code. Escape, then Tab: move out of the editor. Tab inserts spaces.</p>
         <div class="editor-footer">
           <p class="key-hint" id="editorKeyHint" aria-live="polite"></p>
           <!-- Shown while the editor has focus, so sighted keyboard users know
                how to leave it; screen readers get #editorHelp instead. -->
-          <p class="key-hint key-help" id="editorKeyHelp" aria-hidden="true"><kbd>Tab</kbd> indents · <kbd>Esc</kbd> then <kbd>Tab</kbd> leaves the editor · <kbd>Ctrl</kbd>+<kbd>Enter</kbd> explains</p>
+          <p class="key-hint key-help" id="editorKeyHelp" aria-hidden="true"><kbd>Ctrl</kbd>+<kbd>Enter</kbd>: Explain your code · <kbd>Esc</kbd>, then <kbd>Tab</kbd>: Move out of the editor · <kbd>Tab</kbd>: Indent</p>
           <p class="editor-status" id="editorStatus" role="status"></p>
         </div>
 
@@ -336,364 +333,382 @@
       </div>
     </div>
 
-    <!-- Help (R3): topics beside one topic at a time, with a local search
-         over this text. Questions are <details>; Getting started repeats a
-         few of them (copied in by helpView.js, so each answer is written
-         once). Search reads only this page; nothing is sent anywhere. -->
+    <!-- Help (R3; rewritten for pupils): one page of tasks and problems,
+         each a short list of steps, then optional technical details and
+         Common questions at the bottom. The topics beside it jump to each
+         section. A local search reads only this page; nothing is sent
+         anywhere. One font for text and controls; monospace only for code
+         and keys. Illustrations repeat what the text says (aria-hidden). -->
     <div class="page help-page" data-view="help" hidden>
       <div class="help-layout">
         <nav class="help-nav" aria-labelledby="helpNavTitle">
           <p class="help-nav-title" id="helpNavTitle">Help topics</p>
           <ul class="help-topic-list">
-            <li><button type="button" class="help-topic-link" data-help-topic="start"><svg class="help-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6.5C10.5 5 8 4.5 4 4.5v13c4 0 6.5.5 8 2 1.5-1.5 4-2 8-2v-13c-4 0-6.5.5-8 2zM12 6.5v13"/></svg><span>Getting started</span></button></li>
-            <li><button type="button" class="help-topic-link" data-help-topic="explain-run"><svg class="help-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5z"/></svg><span>Explain and Run</span></button></li>
-            <li><button type="button" class="help-topic-link" data-help-topic="input"><svg class="help-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/></svg><span>Program input</span></button></li>
-            <li><button type="button" class="help-topic-link" data-help-topic="labels"><svg class="help-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.5 12.5V4.5a1 1 0 0 1 1-1h8l8 8-9 9z"/><circle cx="8" cy="8" r="1.5"/></svg><span>Explanation labels</span></button></li>
-            <li><button type="button" class="help-topic-link" data-help-topic="shortcuts"><svg class="help-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 9V6.5A2.5 2.5 0 1 0 6.5 9H17.5A2.5 2.5 0 1 0 15 6.5v11a2.5 2.5 0 1 0 2.5-2.5h-11A2.5 2.5 0 1 0 9 17.5z"/></svg><span>Keyboard shortcuts</span></button></li>
-            <li><button type="button" class="help-topic-link" data-help-topic="saving"><svg class="help-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 3.5h11l3.5 3.5v12a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19V5A1.5 1.5 0 0 1 5 3.5z"/><path d="M7.5 3.5v5h7v-5M7.5 20.5v-6h9v6"/></svg><span>Saving your work</span></button></li>
-            <li><button type="button" class="help-topic-link" data-help-topic="languages"><svg class="help-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg><span>Language support</span></button></li>
+            <li><button type="button" class="help-topic-link" data-help-topic="start">Start writing code</button></li>
+            <li><button type="button" class="help-topic-link" data-help-topic="line">Understand a line</button></li>
+            <li><button type="button" class="help-topic-link" data-help-topic="run">Run a program</button></li>
+            <li><button type="button" class="help-topic-link" data-help-topic="input">Give a program input</button></li>
+            <li><button type="button" class="help-topic-link" data-help-topic="lessons">Find an example in Lessons</button></li>
+            <li><button type="button" class="help-topic-link" data-help-topic="saving">Save and reopen work</button></li>
+            <li><button type="button" class="help-topic-link" data-help-topic="errors">Understand an error</button></li>
+            <li><button type="button" class="help-topic-link" data-help-topic="stop">Stop a program</button></li>
+            <li><button type="button" class="help-topic-link" data-help-topic="languages">Check which languages can run</button></li>
+            <li><button type="button" class="help-topic-link" data-help-topic="shortcuts">Keyboard shortcuts</button></li>
+            <li class="help-topic-gap"><button type="button" class="help-topic-link" data-help-topic="technical">Technical details</button></li>
+            <li><button type="button" class="help-topic-link" data-help-topic="questions">Common questions</button></li>
           </ul>
         </nav>
 
         <div class="help-main">
           <div class="help-head">
-            <div>
-              <h1 tabindex="-1">How can we help?</h1>
-              <p class="help-lead">Find an answer and get back to your code.</p>
-            </div>
-            <button type="button" class="secondary-btn help-back" data-back-to-editor>Back to workspace<svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <h1 tabindex="-1">Help</h1>
+            <p class="help-lead">Find the task you want to do, then go back to your code.</p>
           </div>
 
           <form class="help-search" role="search" id="helpSearchForm">
             <label for="helpSearch" class="sr-only">Search help</label>
             <svg class="help-icon help-search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
-            <input type="search" id="helpSearch" placeholder="Search help, shortcuts or a topic" autocomplete="off" spellcheck="false" aria-describedby="helpSearchHint" />
+            <input type="search" id="helpSearch" placeholder="Search help, for example “input” or “save”" autocomplete="off" spellcheck="false" aria-describedby="helpSearchHint" />
             <button type="button" class="help-search-clear" id="helpSearchClear" hidden>Clear<span class="sr-only"> search</span></button>
           </form>
           <p class="sr-only" id="helpSearchHint">Results appear below as you type. Down arrow moves to them; Escape clears the search.</p>
           <p class="help-search-status" id="helpSearchStatus" role="status"></p>
           <ol class="help-results" id="helpResults" aria-label="Search results" hidden></ol>
 
-          <!-- Getting started -->
-          <section class="help-topic" data-topic="start" aria-labelledby="ht-start">
-            <h2 id="ht-start" tabindex="-1">Getting started</h2>
-            <section class="help-item" id="help-start-steps" aria-labelledby="hs-steps">
-              <h3 id="hs-steps" tabindex="-1">Start here</h3>
-              <p class="help-sub">New to ISeeCode? These steps take you from your first line to a walkthrough.</p>
-              <ol class="help-steps">
-                <li><span class="help-step-number" aria-hidden="true">1</span><svg class="help-icon help-step-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/></svg><div><strong>Choose a language</strong><p>Use the language menu at the top right: C++, Python, JavaScript or C#. ISeeCode explains code only in the language you choose.</p></div></li>
-                <li><span class="help-step-number" aria-hidden="true">2</span><svg class="help-icon help-step-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><div><strong>Write or open code</strong><p>Type or paste code, open a file from <strong>File</strong>, or load a small program from <strong>Examples</strong>.</p></div></li>
-                <li><span class="help-step-number" aria-hidden="true">3</span><svg class="help-icon help-step-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 3.5 18.5 10l-6 1.8-2.2 6z"/></svg><div><strong>Understand your code</strong><p><strong>Live meaning</strong> explains the line your cursor is on as you type. <strong>Explain</strong> (or Ctrl+Enter) gives a walkthrough of all of it.</p></div></li>
-              </ol>
-              <p>For JavaScript, Python and C#, <strong>Run</strong> then runs the program and shows its output in the <strong>Output</strong> drawer under the editor. <strong>Save</strong> keeps a named copy in this browser, listed in <strong>Profile</strong>. <strong>Lessons</strong> teach the names of the parts of code with labelled examples.</p>
-              <p>The <strong>Understand your code</strong> panel has two tabs: <strong>Live meaning</strong> (the current line, with its parts named) and <strong>Walkthrough</strong> (the detailed explanation from Explain). Switching tabs never explains or runs anything by itself.</p>
-              <p>Each tab above the code is a separate <strong>document</strong> with its own name, code and language. <strong>+</strong> (or <strong>File → New document</strong>) opens a new one; files you upload and saved work you open get their own document too.</p>
-              <p class="help-tour">New to the workspace? <button type="button" class="link-btn" data-tour-start>Take the quick tour</button> (also <strong>Quick tour</strong> at the top of the workspace). It points out each control and changes nothing.</p>
-              <p>The <strong>ISeeCode</strong> logo opens <strong>Home</strong>, which introduces ISeeCode and, when you have code here, lists your open documents under <strong>Continue coding</strong>. <strong>Workspace</strong> opens the editor directly. Going Home and back keeps your documents as they were, and a program that is running keeps running.</p>
-            </section>
-
-            <section class="help-card help-compare" aria-labelledby="hs-compare">
-              <h3 id="hs-compare">Explain and Run do different things</h3>
-              <p class="help-sub">ISeeCode can explain your code, and for some languages it can also run it.</p>
-              <div class="help-compare-grid">
-                <div class="help-compare-side">
-                  <svg class="help-icon help-compare-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>
-                  <div>
-                    <h4>Explain</h4>
-                    <p>Describes what your code means. It does not run it or prove it correct.</p>
-                    <p class="muted small">Available for all four languages.</p>
-                  </div>
-                </div>
-                <div class="help-compare-side">
-                  <svg class="help-icon help-compare-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5z"/></svg>
-                  <div>
-                    <h4>Run</h4>
-                    <p>Runs supported programs and shows their actual output.</p>
-                    <ul class="help-chips" aria-label="Languages Run supports"><li>JavaScript</li><li>Python</li><li>C#</li></ul>
-                    <p class="help-note">C++ execution is not available yet.</p>
-                  </div>
-                </div>
-              </div>
-              <button type="button" class="link-btn help-more" data-help-open="explain-run">Runtime details and limits<svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-            </section>
-
-            <div class="help-overview-grid">
-              <section class="help-card" aria-labelledby="hs-common">
-                <h3 id="hs-common">Common questions</h3>
-                <p class="help-sub">Quick answers to the things people ask most often.</p>
-                <div class="help-questions" id="helpCommon" data-help-common="q-input-how q-saving-where q-labels-not-covered q-explain-blank q-languages-features"></div>
-              </section>
-              <section class="help-card" aria-labelledby="hs-labels">
-                <h3 id="hs-labels">Understand the labels</h3>
-                <p class="help-sub">Each explanation is marked with what ISeeCode knows about that code.</p>
-                <dl class="states-list states-compact">
-                  <dt><span class="state-badge state-recognized">Explained</span></dt><dd>Recognised and explained.</dd>
-                  <dt><span class="state-badge state-incomplete">Still being written</span></dt><dd>An unfinished form; keep typing.</dd>
-                  <dt><span class="state-badge state-malformed">Check this</span></dt><dd>Something to review, not a verdict.</dd>
-                  <dt><span class="state-badge state-unsupported">Not covered yet</span></dt><dd>Outside current coverage.</dd>
-                </dl>
-                <button type="button" class="link-btn help-more" data-help-open="labels">More about the labels<svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-              </section>
-            </div>
-
-            <section class="help-card help-shortcut-strip" aria-labelledby="hs-keys">
-              <div>
-                <h3 id="hs-keys">Useful shortcuts</h3>
-                <p class="help-sub">In the editor.</p>
-              </div>
-              <ul class="help-key-list">
-                <li><span class="keys"><kbd>Ctrl</kbd>+<kbd>Enter</kbd></span> Explain</li>
-                <li><span class="keys"><kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd></span> Indent / outdent</li>
-                <li><span class="keys"><kbd>Esc</kbd> then <kbd>Tab</kbd></span> Leave the editor</li>
-              </ul>
-              <button type="button" class="link-btn help-more" data-help-open="shortcuts">All shortcuts<svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-            </section>
+          <section class="help-section help-item" data-topic="start" id="help-start" aria-labelledby="ht-start">
+            <h2 id="ht-start" tabindex="-1">Start writing code</h2>
+            <ul class="help-list">
+              <li>Open <strong>Workspace</strong>.</li>
+              <li>Choose your language with the <strong>language</strong> button at the top right.</li>
+              <li>Click in the editor and type. Until you do, it says <q>Write your code here.</q></li>
+              <li>Press <strong>+</strong> above the editor to open another document.</li>
+              <li>Each tab is a separate document with its own name, code and language.</li>
+              <li>Right-click a tab, or press its <strong>⋯</strong> button, to <strong>rename</strong>, <strong>pin</strong> or <strong>close</strong> it.</li>
+              <li>Pinned tabs stay at the start of the row.</li>
+            </ul>
+            <p class="help-tour">New to the workspace? <button type="button" class="link-btn" data-tour-start>Start the tutorial</button></p>
           </section>
 
-          <!-- Explain and Run -->
-          <section class="help-topic" data-topic="explain-run" aria-labelledby="ht-explain-run" hidden>
-            <h2 id="ht-explain-run" tabindex="-1">Explain and Run</h2>
-            <section class="help-item" id="help-explain-run-difference" aria-labelledby="hs-difference">
-              <h3 id="hs-difference" tabindex="-1">Explain and Run are different</h3>
-              <p><strong>Explain</strong> teaches what the source means. It reads your code; it does not run it or prove it correct, so it never shows printed output or values that only exist while a program runs.</p>
-              <p><strong>Run</strong> executes your program and shows what it actually printed, in the Output drawer under the editor. Today Run works for <strong>JavaScript, Python and C#</strong>, each on this device with its own limits (below). While a program runs, the Run button becomes <strong>Stop</strong>.</p>
-              <p>Lesson figures and walkthroughs explain what code would do; they are not recorded executions. For JavaScript, Python and C#, use <strong>Try it</strong>, then <strong>Run</strong> in the editor, to execute supported code.</p>
-            </section>
-            <section class="help-item" id="help-run-javascript" aria-labelledby="hs-run-js">
-              <h3 id="hs-run-js" tabindex="-1">Running JavaScript</h3>
-              <p>A JavaScript program runs on this device in a sandboxed copy of the QuickJS engine (not your browser's own JavaScript engine, and not Node.js) and is stopped after 2 seconds, 32 MB of engine memory or 64 KB of output. It supports plain JavaScript that runs from top to bottom, with <code>console.log</code>, <code>console.error</code> and <code>console.warn</code>. JavaScript has no standard input, so there is no Program input box for it. Timers, promises and <code>async</code> code, modules and browser features such as the page (<code>document</code>, <code>window</code>) and <code>fetch</code> are not available.</p>
-            </section>
-            <section class="help-item" id="help-run-python" aria-labelledby="hs-run-py">
-              <h3 id="hs-run-py" tabindex="-1">Running Python</h3>
-              <p>A <strong>Python</strong> program runs on this device in a sandboxed copy of Pyodide, which is CPython 3.14 (Python's standard interpreter) compiled to WebAssembly. The first Python run downloads the Python runtime (about 14 MB) from this site and takes a few seconds to start; JavaScript and the rest of ISeeCode never download it. Programs are stopped after 2 seconds, 64 MB of engine memory or 64 KB of output. Output from <code>print</code> and Python's error messages (tracebacks) are shown. Python's standard library is included, for example <code>math</code>, <code>random</code>, <code>datetime</code>, <code>json</code> and <code>collections</code>. Packages such as numpy or requests can't be installed, and the network, threads and browser features are not available. A program reads its input from <strong>Program input</strong>. Every Python run starts in a fresh interpreter, so nothing a program changes (its variables, imported modules, built-ins, settings or files) carries over to the next run. Preparing the fresh interpreter takes a few seconds after each run, without downloading anything again; the Output panel says when it is ready.</p>
-            </section>
-            <section class="help-item" id="help-run-csharp" aria-labelledby="hs-run-cs">
-              <h3 id="hs-run-cs" tabindex="-1">Running C#</h3>
-              <p>A <strong>C#</strong> program is compiled and run on this device, not on a server. The C# compiler (Roslyn 5.9, C# 14) turns your code into a program, exactly as you wrote it: ISeeCode doesn't add <code>using</code> directives, a class or <code>Main</code>, so write <code>using System;</code> yourself when you use <code>Console</code>. Top-level statements and a <code>static Main</code> method (also returning <code>int</code>, or <code>async</code>) both work. Compiler errors and warnings are listed with their line, column and code (such as <code>CS0103</code>), and nothing runs until the program compiles. The program then runs in a fresh .NET 10 runtime compiled to WebAssembly, used only for that run.</p>
-              <p>The first C# run downloads the compiler and the .NET runtime from this site: about 40 MB, or less if the site compresses it; nothing is downloaded until you press Run for C#. Compiling is stopped after 20 seconds and a program after 2 seconds, 128 MB of memory or 64 KB of output. An unhandled exception is shown with its type, message and where it happened as .NET reports it (without line numbers). A program reads its input from <strong>Program input</strong>; <code>Console.ReadKey()</code> isn't supported. Not available: threads, the network, files outside the program's own temporary space, and cultures other than the invariant one. <code>Thread.Sleep</code> waits, and the wait counts towards the 2 seconds. If a program ends the .NET runtime itself (for example by running out of stack), Run says it ended unexpectedly rather than guessing why. Text written without a line break just before a program hangs or crashes may not be shown.</p>
-            </section>
-            <section class="help-item" id="help-run-cpp" aria-labelledby="hs-run-cpp">
-              <h3 id="hs-run-cpp" tabindex="-1">C++</h3>
-              <p>Running C++ is <strong>not available yet</strong>. For C++ there is no Run button: the toolbar says that execution is not available, and Explain is the main action. Live meaning, walkthroughs and lessons all work for C++.</p>
-            </section>
-            <h3 class="help-questions-title">Questions</h3>
+          <section class="help-section help-item" data-topic="line" id="help-line" aria-labelledby="ht-line">
+            <h2 id="ht-line" tabindex="-1">Understand a line</h2>
+            <ul class="help-list">
+              <li>Put the cursor on a line of your code.</li>
+              <li><strong>Live meaning</strong> explains that line and lists its parts.</li>
+              <li>Choose a part in the list to read more about it.</li>
+              <li>Press <strong>Explain</strong> for a <strong>Walkthrough</strong> of all your code.</li>
+              <li>In the walkthrough, a line button takes the cursor back to that line.</li>
+              <li>If you change the code, the walkthrough says <strong>Code changed</strong>. Press <strong>Explain again</strong>.</li>
+            </ul>
+            <h3>What the labels mean</h3>
+            <dl class="states-list">
+              <dt><span class="state-badge state-recognized">Explained</span></dt><dd>ISeeCode recognises this code and explains it.</dd>
+              <dt><span class="state-badge state-incomplete">Still being written</span></dt><dd>The line is not finished yet. You get a hint about what comes next.</dd>
+              <dt><span class="state-badge state-malformed">Check this</span></dt><dd>Something here is worth a look, such as a missing semicolon.</dd>
+              <dt><span class="state-badge state-unsupported">Not covered yet</span></dt><dd>ISeeCode does not explain this form yet. Your code may still be fine.</dd>
+            </dl>
+            <h3>Colours in the code</h3>
+            <p>Each colour shows a part's role: <code class="ref role-type">type</code> <code class="ref role-keyword">keyword</code> <code class="ref role-identifier">identifier</code> <code class="ref role-operator">operator</code> <code class="ref role-literal">literal</code> <code class="ref role-delimiter">punctuation</code> <code class="ref role-comment">comment</code>. Every part also has a written label.</p>
+          </section>
+
+          <section class="help-section help-item" data-topic="run" id="help-run" aria-labelledby="ht-run">
+            <h2 id="ht-run" tabindex="-1">Run a program</h2>
+            <div class="help-with-figure">
+              <div>
+                <h3>Explain or Run?</h3>
+                <ul class="help-list">
+                  <li><strong>Explain</strong>: Learn what your code means.</li>
+                  <li><strong>Run</strong>: Start your program and see its output.</li>
+                  <li><strong>Stop</strong>: End a running program.</li>
+                </ul>
+              </div>
+              <div class="help-flow" aria-hidden="true">
+                <span class="help-flow-node"><svg class="help-icon" viewBox="0 0 24 24" focusable="false"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg>Your code</span>
+                <svg class="help-flow-arrow" viewBox="0 0 24 12" focusable="false"><path d="M2 6h18M15 2l5 4-5 4"/></svg>
+                <span class="help-flow-node is-action"><svg class="help-icon" viewBox="0 0 24 24" focusable="false"><path d="M8 5.5v13l10.5-6.5z"/></svg>Run</span>
+                <svg class="help-flow-arrow" viewBox="0 0 24 12" focusable="false"><path d="M2 6h18M15 2l5 4-5 4"/></svg>
+                <span class="help-flow-node"><svg class="help-icon" viewBox="0 0 24 24" focusable="false"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="m7 10 3 2-3 2M12 15h5"/></svg>Output</span>
+              </div>
+            </div>
+            <ul class="help-list">
+              <li>Run works for <strong>JavaScript</strong>, <strong>Python</strong> and <strong>C#</strong>.</li>
+              <li>Press <strong>Run</strong>. The <strong>Output</strong> drawer opens under the editor.</li>
+              <li>The first Python or C# run downloads what it needs from this site, so it takes longer.</li>
+              <li>Output shows what the program printed. A finished run does not prove the program is correct.</li>
+              <li>C++ cannot run yet. You can still use <strong>Explain</strong> and Lessons.</li>
+            </ul>
+          </section>
+
+          <section class="help-section help-item" data-topic="input" id="help-input" aria-labelledby="ht-input">
+            <h2 id="ht-input" tabindex="-1">Give a program input</h2>
+            <ul class="help-list">
+              <li>Program input works for <strong>Python</strong> and <strong>C#</strong> programs.</li>
+              <li>Press <strong>Program input</strong> under the editor to open the input box.</li>
+              <li>Type the input <strong>before</strong> you press Run.</li>
+              <li>Put each value on its own line, in the order the program reads it.</li>
+              <li>If the program reads more lines than you typed, it reaches the end of input and usually stops with an error.</li>
+              <li>Input is not saved. Changing the language, replacing the code or reloading the page clears it.</li>
+              <li>JavaScript programs cannot read input here.</li>
+            </ul>
+          </section>
+
+          <section class="help-section help-item" data-topic="lessons" id="help-lessons" aria-labelledby="ht-lessons">
+            <h2 id="ht-lessons" tabindex="-1">Find an example in Lessons</h2>
+            <div class="help-with-figure">
+              <ul class="help-list">
+                <li>Open <strong>Lessons</strong>.</li>
+                <li>Choose a lesson. Lessons follow the language you have chosen.</li>
+                <li>Point at a label in an example, or move to it with Tab, to see what it means.</li>
+                <li>Press <strong>Try it in the editor</strong> to copy the lesson's program into your code.</li>
+                <li>If the editor already has code, you are asked before it is replaced.</li>
+                <li>Then press <strong>Run</strong> or <strong>Explain</strong>.</li>
+              </ul>
+              <div class="help-flow" aria-hidden="true">
+                <span class="help-flow-node"><svg class="help-icon" viewBox="0 0 24 24" focusable="false"><path d="M12 6.5C10.5 5 8 4.5 4 4.5v13c4 0 6.5.5 8 2 1.5-1.5 4-2 8-2v-13c-4 0-6.5.5-8 2zM12 6.5v13"/></svg>A lesson</span>
+                <svg class="help-flow-arrow" viewBox="0 0 24 12" focusable="false"><path d="M2 6h18M15 2l5 4-5 4"/></svg>
+                <span class="help-flow-node is-action">Try it</span>
+                <svg class="help-flow-arrow" viewBox="0 0 24 12" focusable="false"><path d="M2 6h18M15 2l5 4-5 4"/></svg>
+                <span class="help-flow-node"><svg class="help-icon" viewBox="0 0 24 24" focusable="false"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg>Workspace</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="help-section help-item" data-topic="saving" id="help-saving" aria-labelledby="ht-saving">
+            <h2 id="ht-saving" tabindex="-1">Save and reopen work</h2>
+            <div class="help-with-figure">
+              <ul class="help-list">
+                <li>Your open documents are kept in this browser while you work.</li>
+                <li>Press <strong>Save</strong> to keep a named copy.</li>
+                <li>To reopen it, go to <strong>Profile</strong> and press <strong>Open</strong>.</li>
+                <li>To keep a file on your device, use <strong>File</strong>, then <strong>Download code</strong>.</li>
+              </ul>
+              <div class="help-flow" aria-hidden="true">
+                <span class="help-flow-node is-action"><svg class="help-icon" viewBox="0 0 24 24" focusable="false"><path d="M5 3.5h11l3.5 3.5v12a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19V5A1.5 1.5 0 0 1 5 3.5z"/><path d="M8 3.5v5h7v-5M8 20.5v-6h8v6"/></svg>Save</span>
+                <svg class="help-flow-arrow" viewBox="0 0 24 12" focusable="false"><path d="M2 6h18M15 2l5 4-5 4"/></svg>
+                <span class="help-flow-node"><svg class="help-icon" viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="8.5" r="3.75"/><path d="M4.75 19.5c.9-3.6 3.8-5.5 7.25-5.5s6.35 1.9 7.25 5.5"/></svg>Profile</span>
+                <svg class="help-flow-arrow" viewBox="0 0 24 12" focusable="false"><path d="M2 6h18M15 2l5 4-5 4"/></svg>
+                <span class="help-flow-node is-action">Open</span>
+              </div>
+            </div>
+            <h3>Where your work is kept</h3>
+            <ul class="help-list">
+              <li>Documents and saved work stay <strong>only in this browser</strong> on this device.</li>
+              <li>There is no account and no cloud backup.</li>
+              <li>Clearing your browser's site data deletes them.</li>
+              <li>Download a copy of anything you want to keep.</li>
+            </ul>
+          </section>
+
+          <section class="help-section help-item" data-topic="errors" id="help-errors" aria-labelledby="ht-errors">
+            <h2 id="ht-errors" tabindex="-1">Understand an error</h2>
+            <ul class="help-list">
+              <li>Errors from Run appear in <strong>Output</strong>.</li>
+              <li>Read the line number first, then the message.</li>
+              <li><strong>Syntax error</strong> (Python and JavaScript): the code could not be read, so nothing ran.</li>
+              <li><strong>Compile error</strong> (C#): the program could not be built. Each error shows its line, column and a code such as <code>CS0103</code>.</li>
+              <li><strong>Runtime error</strong>: something went wrong while the program ran, such as dividing by zero.</li>
+              <li><strong>Check this</strong> in an explanation marks something to look at. It is not a final answer, and explanations do not find every error.</li>
+            </ul>
+          </section>
+
+          <section class="help-section help-item" data-topic="stop" id="help-stop" aria-labelledby="ht-stop">
+            <h2 id="ht-stop" tabindex="-1">Stop a program</h2>
+            <ul class="help-list">
+              <li>While a program runs, <strong>Run</strong> changes to <strong>Stop</strong>.</li>
+              <li>Press <strong>Stop</strong> to end the program. Output says <q>Stopped by you.</q></li>
+              <li>A program that runs for more than 2 seconds is stopped for you.</li>
+              <li>Only one program runs at a time. Switching to another document stops it.</li>
+            </ul>
+          </section>
+
+          <section class="help-section help-item" data-topic="languages" id="help-languages" aria-labelledby="ht-languages">
+            <h2 id="ht-languages" tabindex="-1">Check which languages can run</h2>
+            <div class="table-scroll">
+              <table class="help-support-table">
+                <thead><tr><th scope="col">Language</th><th scope="col">Explain and Lessons</th><th scope="col">Run</th><th scope="col">Program input</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">C++</th><td>Yes</td><td>Not available yet</td><td>No</td></tr>
+                  <tr><th scope="row">Python</th><td>Yes</td><td>Yes, on this device</td><td>Yes</td></tr>
+                  <tr><th scope="row">JavaScript</th><td>Yes</td><td>Yes, on this device</td><td>No</td></tr>
+                  <tr><th scope="row">C#</th><td>Yes</td><td>Yes, on this device</td><td>Yes</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <h3>What each language covers</h3>
+            <p>These lists come from ISeeCode's own catalogues, so they match what it explains today.</p>
+            <div id="coverage"></div>
+          </section>
+
+          <section class="help-section help-item" data-topic="shortcuts" id="help-shortcuts" aria-labelledby="ht-shortcuts">
+            <h2 id="ht-shortcuts" tabindex="-1">Keyboard shortcuts</h2>
+            <h3>In the editor</h3>
+            <ul class="help-keys">
+              <li><span class="keys"><kbd>Ctrl</kbd>+<kbd>Enter</kbd></span>: Explain your code. On a Mac, <kbd>⌘</kbd>+<kbd>Enter</kbd> also works.</li>
+              <li><span class="keys"><kbd>Tab</kbd></span>: Indent the line.</li>
+              <li><span class="keys"><kbd>Shift</kbd>+<kbd>Tab</kbd></span>: Remove an indent.</li>
+              <li><span class="keys"><kbd>Esc</kbd>, then <kbd>Tab</kbd></span>: Move out of the editor.</li>
+            </ul>
+            <p class="help-small">Run has no shortcut. Use its button.</p>
+            <h3>Tabs, menus and panels</h3>
+            <ul class="help-keys">
+              <li><span class="keys"><kbd>←</kbd> <kbd>→</kbd></span>: Move between document tabs.</li>
+              <li><span class="keys"><kbd>Shift</kbd>+<kbd>F10</kbd></span>: Open a tab's actions. The Menu key also works.</li>
+              <li><span class="keys"><kbd>Delete</kbd></span>: Close the tab you are on.</li>
+              <li><span class="keys"><kbd>↑</kbd> <kbd>↓</kbd></span>: Move through an open menu.</li>
+              <li><span class="keys"><kbd>Esc</kbd></span>: Close a menu or the tutorial.</li>
+              <li><span class="keys"><kbd>Esc</kbd></span>: Leave the walkthrough and go back to editing.</li>
+            </ul>
+            <h3>Help search</h3>
+            <ul class="help-keys">
+              <li><span class="keys"><kbd>↓</kbd></span>: Move to the results.</li>
+              <li><span class="keys"><kbd>Esc</kbd></span>: Clear the search.</li>
+            </ul>
+          </section>
+
+          <section class="help-section help-technical" data-topic="technical" aria-labelledby="ht-technical">
+            <h2 id="ht-technical" tabindex="-1">Technical details</h2>
+            <p>You do not need these to use ISeeCode. They describe how Run works and its limits.</p>
+            <div class="help-details">
+              <details class="help-item" id="tech-javascript">
+                <summary>JavaScript</summary>
+                <ul class="help-list">
+                  <li>Runs on this device in a sandboxed copy of the QuickJS engine. It is not your browser's own engine and not Node.js.</li>
+                  <li>Shows <code>console.log</code>, <code>console.error</code> and <code>console.warn</code>.</li>
+                  <li>Not available: timers, promises and <code>async</code> code, modules, the page (<code>document</code>, <code>window</code>) and <code>fetch</code>.</li>
+                  <li>Limits: 2 seconds, 32 MB of memory and 64 KB of output.</li>
+                </ul>
+              </details>
+              <details class="help-item" id="tech-python">
+                <summary>Python</summary>
+                <ul class="help-list">
+                  <li>Runs on this device in Pyodide: CPython 3.14 compiled to WebAssembly.</li>
+                  <li>The first run downloads about 14 MB from this site and takes a few seconds to start.</li>
+                  <li>The standard library is included, for example <code>math</code>, <code>random</code> and <code>json</code>. Packages such as numpy cannot be installed.</li>
+                  <li>Not available: the network and threads.</li>
+                  <li>Every run starts in a fresh interpreter. Nothing carries over between runs.</li>
+                  <li>Limits: 2 seconds, 64 MB of memory and 64 KB of output.</li>
+                </ul>
+              </details>
+              <details class="help-item" id="tech-csharp">
+                <summary>C#</summary>
+                <ul class="help-list">
+                  <li>Compiled on this device with Roslyn 5.9 (C# 14), then run in a fresh .NET 10 runtime compiled to WebAssembly.</li>
+                  <li>Your code is compiled exactly as written. Write <code>using System;</code> yourself when you use <code>Console</code>.</li>
+                  <li>The first run downloads about 40 MB from this site, or less if the site compresses it.</li>
+                  <li>Not available: <code>Console.ReadKey()</code>, threads, the network, files outside the program's own temporary space, and cultures other than the invariant one.</li>
+                  <li><code>Thread.Sleep</code> waits, and the wait counts towards the time limit.</li>
+                  <li>Limits: 20 seconds to compile, then 2 seconds, 128 MB of memory and 64 KB of output.</li>
+                  <li>Text written without a line break just before a program hangs or crashes may not be shown.</li>
+                </ul>
+              </details>
+              <details class="help-item" id="tech-input">
+                <summary>Program input</summary>
+                <ul class="help-list">
+                  <li>The input is given to the program as standard input: Python's <code>input()</code> and <code>sys.stdin</code>, and C#'s <code>Console.ReadLine()</code>, <code>Console.Read()</code> and <code>Console.In</code>.</li>
+                  <li>At the end of input, Python's <code>input()</code> raises <code>EOFError</code>, and C#'s <code>Console.ReadLine()</code> returns <code>null</code>.</li>
+                  <li>An empty line is a line with no text. It is not the end of input.</li>
+                  <li>Up to 64 KiB (65,536 bytes) is accepted. Longer input is not cut off: the program does not run until it is shorter.</li>
+                </ul>
+              </details>
+            </div>
+          </section>
+
+          <section class="help-section help-common" data-topic="questions" aria-labelledby="ht-questions">
+            <h2 id="ht-questions" tabindex="-1">Common questions</h2>
             <div class="help-questions">
-              <details class="help-item" id="q-explain-blank">
+              <details class="help-item" id="q-blank">
                 <summary>Why is the output blank?</summary>
                 <div class="help-answer">
-                  <p>If the program ran and printed nothing, the Output panel says <q>Finished. The program printed nothing.</q> (for C#, <q>Compiled and finished. The program printed nothing.</q>). Check that the program prints something: <code>console.log</code> in JavaScript, <code>print</code> in Python, <code>Console.WriteLine</code> in C#. A function that is defined but never called prints nothing.</p>
-                  <p>In JavaScript, promise callbacks and <code>async</code> functions don't run; the Output panel says so when that happened. In C#, text written without a line break just before a program hangs or crashes may not be shown.</p>
-                  <p>If the Output drawer shows no result at all, the program hasn't been run: press <strong>Run</strong>. C++ can't be run yet.</p>
+                  <ul class="help-list">
+                    <li>Check that your program prints something, for example with <code>print</code> or <code>Console.WriteLine</code>.</li>
+                    <li>A function that is never called prints nothing.</li>
+                    <li>If Output shows nothing at all, press <strong>Run</strong>.</li>
+                  </ul>
                 </div>
               </details>
-              <details class="help-item" id="q-explain-errors">
-                <summary>What is the difference between a compile error and a runtime error?</summary>
-                <div class="help-answer">
-                  <p>A <strong>compile error</strong> means C# couldn't turn your code into a program. The Output panel says <q>Didn't compile</q> and lists each error with its line, column and code (such as <code>CS0103</code>); nothing runs until the program compiles.</p>
-                  <p>Python and JavaScript find <strong>syntax errors</strong> before running anything: the Output panel names the line and says <q>Nothing was run.</q></p>
-                  <p>A <strong>runtime error</strong> happens while the program is running, for example dividing by zero or converting text that isn't a number. Python shows the error and its traceback, JavaScript shows the error's name and message, and C# shows the unhandled exception with its type, message and where it happened.</p>
-                  <p>Explain is separate: it reads the code without running it, so it can't find runtime errors. <strong>Check this</strong> in an explanation is a concern to review, not a compiler's verdict.</p>
-                </div>
-              </details>
-              <details class="help-item" id="q-explain-stopped">
+              <details class="help-item" id="q-stopped">
                 <summary>Why was my program stopped?</summary>
                 <div class="help-answer">
-                  <p>Each run has limits so a program can't freeze the page. A program is stopped after 2 seconds of running (check for a loop that never ends), when it uses more memory than Run allows (32 MB for JavaScript, 64 MB for Python, 128 MB for C#), or when it prints more than 64 KB, in which case the output is cut off there. Compiling C# is stopped after 20 seconds. In JavaScript and Python, too many nested function calls (a function that keeps calling itself) also stop the program; in C#, the run ends unexpectedly.</p>
-                  <p>While a program runs, the Run button becomes <strong>Stop</strong>; pressing it ends the run and the Output panel says <q>Stopped by you.</q> Only one program runs at a time: switching to another document stops a program that is running, and that document then says it was stopped.</p>
+                  <ul class="help-list">
+                    <li>It ran for more than 2 seconds. Look for a loop that never ends.</li>
+                    <li>It used too much memory, or printed more than 64 KB.</li>
+                    <li>You pressed <strong>Stop</strong>, or switched to another document.</li>
+                  </ul>
                 </div>
               </details>
-              <details class="help-item" id="q-explain-stale">
-                <summary>Why does a walkthrough or the output say it is out of date?</summary>
+              <details class="help-item" id="q-stale">
+                <summary>Why does it say my walkthrough or output is out of date?</summary>
                 <div class="help-answer">
-                  <p>A walkthrough describes the code as it was when you pressed Explain. When you change the code afterwards, it is marked <q>Code changed</q>, its line buttons stop moving the cursor, and <strong>Explain again</strong> updates it. Live meaning always follows the current code.</p>
-                  <p>Output is from one run. When you change the code or the program input after a run, the Output panel says so and the drawer's summary is marked <q>(out of date)</q>. Run again to see output for the current code and input.</p>
-                </div>
-              </details>
-            </div>
-          </section>
-
-          <!-- Program input -->
-          <section class="help-topic" data-topic="input" aria-labelledby="ht-input" hidden>
-            <h2 id="ht-input" tabindex="-1">Program input</h2>
-            <section class="help-item" id="help-input-about" aria-labelledby="hs-input-about">
-              <h3 id="hs-input-about" tabindex="-1">What Program input is for</h3>
-              <p><strong>Program input</strong> is the text a Python or C# program reads while it runs: Python's <code>input()</code> and <code>sys.stdin</code>, and C#'s <code>Console.ReadLine()</code>, <code>Console.Read()</code> and <code>Console.In</code>. You type it <em>before</em> pressing Run. JavaScript has no Program input, and C++ doesn't run yet.</p>
-            </section>
-            <h3 class="help-questions-title">Questions</h3>
-            <div class="help-questions">
-              <details class="help-item" id="q-input-how">
-                <summary>How do I give my program input?</summary>
-                <div class="help-answer">
-                  <p>Program input is in the Output drawer; when the drawer is closed, its <strong>Program input</strong> button opens it at the input box. Type everything the program will read into the box <em>before</em> pressing Run, one line for each line the program reads.</p>
-                  <p>There is no typing while the program runs: Run gives the program that text as its standard input, as if it came from a file.</p>
+                  <ul class="help-list">
+                    <li>You changed the code, or the input, after it was made.</li>
+                    <li>Press <strong>Explain again</strong> or <strong>Run</strong> to update it.</li>
+                  </ul>
                 </div>
               </details>
               <details class="help-item" id="q-input-end">
                 <summary>What happens when the input runs out?</summary>
                 <div class="help-answer">
-                  <p>When the text ends, the program reaches <strong>end of input</strong>: Python's <code>input()</code> then raises <code>EOFError</code> and <code>sys.stdin.readline()</code> returns an empty string; C#'s <code>Console.ReadLine()</code> returns <code>null</code> and <code>Console.Read()</code> returns -1. An empty line in the box is a line with no text, which is different from end of input.</p>
-                  <p>ISeeCode never makes up a value: if the program asks for more lines than you typed, or converts text that isn't a number (for example <code>int("twelve")</code>), it fails as it would on a computer, and the Output panel explains why.</p>
+                  <ul class="help-list">
+                    <li>The program reaches the end of input and usually stops with an error.</li>
+                    <li>Add one line to Program input for each value the program reads.</li>
+                  </ul>
                 </div>
               </details>
-              <details class="help-item" id="q-input-prompt">
-                <summary>Why do a prompt and the next output share a line?</summary>
+              <details class="help-item" id="q-prompt">
+                <summary>Why do a question and the next output share a line?</summary>
                 <div class="help-answer">
-                  <p>Prompts the program prints, such as <code>Name? </code>, appear in the output, but the input you typed doesn't, so a prompt and the next output can share a line.</p>
+                  <ul class="help-list">
+                    <li>Output shows what the program prints, such as <code>Name? </code>, but not the input you typed.</li>
+                    <li>So the next printed text can follow on the same line.</li>
+                  </ul>
                 </div>
               </details>
-              <details class="help-item" id="q-input-limits">
-                <summary>How much input can I give, and is it saved?</summary>
-                <div class="help-answer">
-                  <p>Up to 64 KiB (65,536 bytes) of input is accepted; longer input is not cut off, the program just isn't run until it is shorter.</p>
-                  <p>The input is kept only while the page is open: it isn't saved with your documents, saved work or downloads, and it is cleared when you change the document's language, replace or clear its code, or reload. Each document keeps its own input while the page is open. Changing it after a run marks the output as from older input.</p>
-                </div>
-              </details>
-            </div>
-          </section>
-
-          <!-- Explanation labels -->
-          <section class="help-topic" data-topic="labels" aria-labelledby="ht-labels" hidden>
-            <h2 id="ht-labels" tabindex="-1">Explanation labels</h2>
-            <section class="help-item" id="help-labels-states" aria-labelledby="hs-states">
-              <h3 id="hs-states" tabindex="-1">What the labels mean</h3>
-              <dl class="states-list">
-                <dt><span class="state-badge state-recognized">Explained</span></dt><dd>ISeeCode recognises this construct and explains it.</dd>
-                <dt><span class="state-badge state-incomplete">Still being written</span></dt><dd>The line you are on is an unfinished form. You get a hint about what comes next.</dd>
-                <dt><span class="state-badge state-malformed">Check this</span></dt><dd>Something here is worth reviewing, such as a missing semicolon or an unmatched brace. It is a concern to check, not a verdict that the code is invalid.</dd>
-                <dt><span class="state-badge state-unsupported">Not covered yet</span></dt><dd>This form is outside what ISeeCode's lessons cover today. It is not a verdict that your code is wrong.</dd>
-              </dl>
-            </section>
-            <section class="help-item" id="help-labels-colours" aria-labelledby="hs-colours">
-              <h3 id="hs-colours" tabindex="-1">Colours in the code</h3>
-              <p>Colours in the code show each part's role: <code class="ref role-type">type</code> <code class="ref role-keyword">keyword</code> <code class="ref role-identifier">identifier</code> <code class="ref role-operator">operator</code> <code class="ref role-literal">literal</code> <code class="ref role-delimiter">punctuation</code> <code class="ref role-comment">comment</code>. The same colours mark the same parts in explanations, and every part also has a written label.</p>
-            </section>
-            <h3 class="help-questions-title">Questions</h3>
-            <div class="help-questions">
-              <details class="help-item" id="q-labels-not-covered">
-                <summary>Why is a line marked “Not covered yet”?</summary>
-                <div class="help-answer">
-                  <p>ISeeCode explains the constructs in its teaching catalogue for each language. A form outside that catalogue is marked <strong>Not covered yet</strong>: ISeeCode has nothing reliable to say about it, so it says so instead of guessing. It is not a verdict that your code is wrong, and Run (where available) still runs it.</p>
-                  <p><strong>Language support</strong> lists what each language covers today.</p>
-                </div>
-              </details>
-              <details class="help-item" id="q-labels-check">
-                <summary>Does “Check this” mean my code won't work?</summary>
-                <div class="help-answer">
-                  <p>Not necessarily. <strong>Check this</strong> points at something that looks wrong as written, such as a missing semicolon or an unmatched brace, so it is worth a look. ISeeCode reads the code without compiling or running it, so only the language itself (Run, where available) gives the final answer.</p>
-                </div>
-              </details>
-            </div>
-          </section>
-
-          <!-- Keyboard shortcuts -->
-          <section class="help-topic" data-topic="shortcuts" aria-labelledby="ht-shortcuts" hidden>
-            <h2 id="ht-shortcuts" tabindex="-1">Keyboard shortcuts</h2>
-            <section class="help-item" id="help-shortcuts-editor" aria-labelledby="hs-keys-editor">
-              <h3 id="hs-keys-editor" tabindex="-1">In the editor</h3>
-              <table class="help-key-table">
-                <thead><tr><th scope="col">Keys</th><th scope="col">What they do</th></tr></thead>
-                <tbody>
-                  <tr><td><kbd>Ctrl</kbd>+<kbd>Enter</kbd> (or <kbd>⌘</kbd>+<kbd>Enter</kbd>)</td><td>Explain your code. Run has no keyboard shortcut; use its button.</td></tr>
-                  <tr><td><kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>Indent or outdent (2 or 4 spaces, chosen in Settings).</td></tr>
-                  <tr><td><kbd>Esc</kbd> then <kbd>Tab</kbd></td><td>Move focus out of the editor.</td></tr>
-                </tbody>
-              </table>
-            </section>
-            <section class="help-item" id="help-shortcuts-elsewhere" aria-labelledby="hs-keys-elsewhere">
-              <h3 id="hs-keys-elsewhere" tabindex="-1">Menus, tabs and search</h3>
-              <table class="help-key-table">
-                <thead><tr><th scope="col">Keys</th><th scope="col">What they do</th></tr></thead>
-                <tbody>
-                  <tr><td><kbd>Enter</kbd> or <kbd>Space</kbd>, then <kbd>↑</kbd> <kbd>↓</kbd>, <kbd>Esc</kbd></td><td>Open the <strong>File</strong>, <strong>Examples</strong> and language menus, move between items, and close them.</td></tr>
-                  <tr><td><kbd>←</kbd> <kbd>→</kbd>, <kbd>Home</kbd>, <kbd>End</kbd></td><td>Move between the <strong>Live meaning</strong> and <strong>Walkthrough</strong> tabs.</td></tr>
-                  <tr><td><kbd>←</kbd> <kbd>→</kbd>, <kbd>Home</kbd>, <kbd>End</kbd>, then <kbd>Enter</kbd>; <kbd>Delete</kbd></td><td>On the document tabs: move between them, then open one; <kbd>Delete</kbd> closes the tab (asking first if its code isn't in saved work).</td></tr>
-                  <tr><td><kbd>↓</kbd> <kbd>↑</kbd>, <kbd>Esc</kbd></td><td>In Help search: move between the results; <kbd>Esc</kbd> clears the search.</td></tr>
-                </tbody>
-              </table>
-              <p>In a detailed walkthrough, line buttons move the cursor back to that code.</p>
-            </section>
-          </section>
-
-          <!-- Saving your work -->
-          <section class="help-topic" data-topic="saving" aria-labelledby="ht-saving" hidden>
-            <h2 id="ht-saving" tabindex="-1">Saving your work</h2>
-            <section class="help-item" id="help-saving-where" aria-labelledby="hs-saving-where">
-              <h3 id="hs-saving-where" tabindex="-1">Where your work is kept</h3>
-              <p>Your open documents and saved work are stored <strong>only in this browser</strong> on this device. There is no account, cloud backup or sync. Clearing your browser's site data deletes them. Display and editor preferences in <strong>Settings</strong> are kept the same way.</p>
-            </section>
-            <h3 class="help-questions-title">Questions</h3>
-            <div class="help-questions">
-              <details class="help-item" id="q-saving-where">
-                <summary>Where is my code saved?</summary>
-                <div class="help-answer">
-                  <p>Each open document (its name, code, language and cursor position) is kept automatically in this browser, so a reload brings your documents back. <strong>Save</strong> in the editor keeps a named copy in saved work, also in this browser, and gives the document that name; later edits change the document, not the copy. Manage saved work in <strong>Profile</strong>. Nothing is uploaded, and there is no account or sync.</p>
-                </div>
-              </details>
-              <details class="help-item" id="q-saving-close">
-                <summary>What happens when I close a document?</summary>
-                <div class="help-answer">
-                  <p>Closing a document removes it from this browser. If saved work holds exactly the same code in the same language, it closes straight away; otherwise ISeeCode asks first, so you can cancel and use Save or Download. Saved work is never changed by closing. Closing the last document leaves an empty one. Up to 10 documents can be open at once.</p>
-                </div>
-              </details>
-              <details class="help-item" id="q-saving-backup">
-                <summary>How do I keep a copy outside the browser?</summary>
-                <div class="help-answer">
-                  <p>Saved work isn't a backup. Use <strong>File → Download code</strong> to save the code as a file on your device; that file is independent of ISeeCode and isn't changed when you edit or delete saved work.</p>
-                </div>
-              </details>
-              <details class="help-item" id="q-saving-failed">
-                <summary>What if saving doesn't work?</summary>
-                <div class="help-answer">
-                  <p>If the browser's storage is full or blocked, Save says <q>Couldn't save</q> and why, and your code stays in the editor. If the draft can't be saved, the editor says <q>Your draft isn't being saved</q>; your code stays while the page is open. In both cases, use <strong>File → Download code</strong> to keep a copy.</p>
-                  <p>If saved work from an older version, or damaged data, can't be read, Profile says so and keeps it unchanged rather than deleting it.</p>
-                </div>
-              </details>
-              <details class="help-item" id="q-saving-missing">
+              <details class="help-item" id="q-missing">
                 <summary>Why is my saved work missing?</summary>
                 <div class="help-answer">
-                  <p>Saved work belongs to the browser, device and site address it was saved on. It won't appear in another browser, another browser profile or another device, and a private or incognito window usually discards it when closed. Clearing the browser's site data (cookies and site data, or history settings that include them) deletes it.</p>
-                  <p>Open documents are stored the same way. If ISeeCode is open in two browser tabs at once, they don't share documents: the tab that stores last decides which documents a reload brings back.</p>
+                  <ul class="help-list">
+                    <li>Saved work belongs to one browser on one device.</li>
+                    <li>It does not appear in another browser or a private window.</li>
+                    <li>Clearing the browser's site data deletes it.</li>
+                  </ul>
+                </div>
+              </details>
+              <details class="help-item" id="q-save-failed">
+                <summary>What if saving doesn't work?</summary>
+                <div class="help-answer">
+                  <ul class="help-list">
+                    <li>The browser's storage may be full or blocked. ISeeCode says so, and your code stays in the editor.</li>
+                    <li>Use <strong>File</strong>, then <strong>Download code</strong> to keep a copy.</li>
+                  </ul>
+                </div>
+              </details>
+              <details class="help-item" id="q-not-covered">
+                <summary>Why is a line marked “Not covered yet”?</summary>
+                <div class="help-answer">
+                  <ul class="help-list">
+                    <li>ISeeCode does not explain that form yet, so it says so instead of guessing.</li>
+                    <li>It does not mean your code is wrong. Run still runs it where Run is available.</li>
+                  </ul>
+                </div>
+              </details>
+              <details class="help-item" id="q-check-this">
+                <summary>Does “Check this” mean my code is wrong?</summary>
+                <div class="help-answer">
+                  <ul class="help-list">
+                    <li>Not always. It marks something that looks wrong as written, such as a missing semicolon.</li>
+                    <li>Explanations read your code without running it. Run gives the language's own answer.</li>
+                  </ul>
+                </div>
+              </details>
+              <details class="help-item" id="q-feature">
+                <summary>Why doesn't a feature work when I run it?</summary>
+                <div class="help-answer">
+                  <ul class="help-list">
+                    <li>Run uses a restricted version of each language on this device.</li>
+                    <li>Some features, such as the network, are not available. <strong>Technical details</strong> lists them.</li>
+                  </ul>
                 </div>
               </details>
             </div>
-          </section>
-
-          <!-- Language support -->
-          <section class="help-topic" data-topic="languages" aria-labelledby="ht-languages" hidden>
-            <h2 id="ht-languages" tabindex="-1">Language support</h2>
-            <section class="help-item" id="help-languages-table" aria-labelledby="hs-languages-table">
-              <h3 id="hs-languages-table" tabindex="-1">What works in each language</h3>
-              <div class="table-scroll">
-                <table class="help-support-table">
-                  <thead><tr><th scope="col">Language</th><th scope="col">Live meaning, Explain and Lessons</th><th scope="col">Run</th><th scope="col">Program input</th></tr></thead>
-                  <tbody>
-                    <tr><th scope="row">C++</th><td>Yes</td><td>Not available yet</td><td>—</td></tr>
-                    <tr><th scope="row">Python</th><td>Yes</td><td>Yes, on this device (Pyodide, CPython 3.14)</td><td>Yes</td></tr>
-                    <tr><th scope="row">JavaScript</th><td>Yes</td><td>Yes, on this device (QuickJS; not a full browser or Node.js)</td><td>No; JavaScript has no standard input</td></tr>
-                    <tr><th scope="row">C#</th><td>Yes</td><td>Yes, compiled and run on this device (Roslyn, .NET 10)</td><td>Yes</td></tr>
-                  </tbody>
-                </table>
-              </div>
-            </section>
-            <h3 class="help-questions-title">Questions</h3>
-            <div class="help-questions">
-              <details class="help-item" id="q-languages-features">
-                <summary>Which language features are covered?</summary>
-                <div class="help-answer">
-                  <p>ISeeCode teaches real C++, Python, JavaScript and C# syntax, starting with beginner constructs. The lists below are generated from the teaching catalogues themselves, so they match what ISeeCode explains today. A form that isn't listed is marked <strong>Not covered yet</strong>.</p>
-                </div>
-              </details>
-              <details class="help-item" id="q-languages-unavailable">
-                <summary>Why doesn't a language feature work when I run it?</summary>
-                <div class="help-answer">
-                  <p>Run uses a restricted runtime on this device, so some features of each language aren't available: in JavaScript, timers, promises and <code>async</code> code, modules, the page and <code>fetch</code>; in Python, installed packages, the network and threads; in C#, threads, the network, <code>Console.ReadKey()</code> and named cultures. The Output panel explains when a program used one of them. <strong>Explain and Run</strong> has the details for each language.</p>
-                </div>
-              </details>
-            </div>
-            <section class="help-item" id="help-languages-coverage" aria-labelledby="hs-coverage">
-              <h3 id="hs-coverage" tabindex="-1">What each language covers today</h3>
-              <div id="coverage"></div>
-            </section>
           </section>
         </div>
       </div>
@@ -869,7 +884,7 @@
               <tr><th scope="row">Open documents</th><td data-label="Contents">For each document open in the workspace: its name, code, language and cursor position; which one is open; and when they were saved</td><td data-label="Why">So a reload brings your documents back</td><td data-label="How to remove it">Close the document (its tab's <strong>×</strong>, or <strong>File → Close document</strong>). A workspace with one empty, untitled document stores nothing</td></tr>
               <tr><th scope="row">Saved work</th><td data-label="Contents">The name you give, the code, its language, the teaching-catalogue version and when it was saved or renamed</td><td data-label="Why">So you can reopen work later</td><td data-label="How to remove it"><strong>Delete</strong> next to each item in <a href="#/profile">Profile</a></td></tr>
               <tr><th scope="row">Preferences</th><td data-label="Contents">The selected language and your <a href="#/settings">Settings</a></td><td data-label="Why">To keep your choices between visits</td><td data-label="How to remove it"><strong>Reset settings</strong> (the language is kept)</td></tr>
-              <tr><th scope="row">Quick tour</th><td data-label="Contents">Whether you answered the workspace's offer of a quick tour (started it or chose <strong>Not now</strong>)</td><td data-label="Why">So the offer isn't shown on every visit</td><td data-label="How to remove it">Clear site data (the offer then shows again)</td></tr>
+              <tr><th scope="row">Tutorial</th><td data-label="Contents">Whether you answered the workspace's offer of the tutorial (started it or chose <strong>Not now</strong>)</td><td data-label="Why">So the offer isn't shown on every visit</td><td data-label="How to remove it">Clear site data (the offer then shows again)</td></tr>
               <tr><th scope="row">From older versions</th><td data-label="Contents">A draft (your code before document tabs, or plain text from older versions) and a “History” list saved by earlier versions of ISeeCode</td><td data-label="Why">So work from earlier versions isn't lost</td><td data-label="How to remove it">History is copied into Saved work. Once the copy is stored and checked, the old list is removed, so deleting an item in Profile deletes it. If the copy can't be made, the old list is kept and the copy is tried again next time. The draft becomes your first document and is removed once the documents holding it are stored and checked</td></tr>
               <tr><th scope="row">Unreadable copies</th><td data-label="Contents">Only if stored documents, saved work or a draft become unreadable: an unchanged copy of them</td><td data-label="Why">So damaged data is not silently overwritten</td><td data-label="How to remove it">Clear site data. ISeeCode can't open these copies, and Profile says when one exists</td></tr>
             </tbody>

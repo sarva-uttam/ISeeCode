@@ -252,9 +252,10 @@ test.describe("what Home shows", () => {
     await home(page).locator(".home-local").getByRole("link", { name: "Code and input are processed locally." }).click();
     await expect(page.locator('[data-view="privacy"]')).toBeVisible();
     await page.goBack();
-    // Language support opens its Help topic.
+    // Language support opens Help at its section.
     await home(page).getByRole("button", { name: "Language support", exact: true }).click();
-    await expect(page.locator('[data-view="help"] .help-topic:not([hidden]) h2').first()).toHaveText("Language support");
+    await expect(page.locator("#ht-languages")).toBeFocused();
+    await expect(page.locator("#ht-languages")).toBeInViewport();
     await page.goBack();
     await expect(home(page)).toBeVisible();
     // Lessons and saved work.

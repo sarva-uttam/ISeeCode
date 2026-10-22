@@ -1,8 +1,14 @@
-/* Help (R3): a 240px topic sidebar beside the page; stacked on narrow
-   windows, where the topics wrap as a compact list. One topic shows at a
-   time; search results sit between the search box and the topic. */
+/* Help (R3; rewritten for pupils): one page of task sections beside a
+   240px list of topics (links to the sections), stacked on narrow
+   windows. One font family for headings, text and controls; monospace only
+   for code and keys. Sections are divided by thin rules, not cards. */
 .help-page {
   max-width: 1320px;
+  font-family: var(--sans);
+}
+
+.help-page :is(h1, h2, h3, p, li, dd, .help-answer) {
+  font-family: var(--sans);
 }
 
 .help-layout {
@@ -15,7 +21,7 @@
   .help-layout {
     grid-template-columns: 240px minmax(0, 1fr);
     align-items: start;
-    gap: 2rem;
+    gap: 2.5rem;
   }
 
   .help-nav {
@@ -37,7 +43,7 @@
   stroke-linejoin: round;
 }
 
-/* Sidebar */
+/* Topics: links to the sections; the section being read is marked. */
 .help-nav {
   display: flex;
   flex-direction: column;
@@ -62,13 +68,19 @@
   gap: 0.1rem;
 }
 
+/* Technical details and Common questions, after the tasks. */
+.help-topic-gap {
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border);
+}
+
 .help-topic-link {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
   width: 100%;
-  min-height: 2.75rem;
-  padding: 0.45rem 0.65rem;
+  min-height: 2.5rem;
+  padding: 0.4rem 0.65rem;
   text-align: left;
   background: none;
   border: 0;
@@ -82,18 +94,13 @@
   color: var(--text);
 }
 
-/* Current: brighter, bold and a teal bar (not colour alone). */
-.help-topic-link[aria-current="page"] {
+/* Current: brighter, bold and a bar (not colour alone). */
+.help-topic-link[aria-current] {
   color: var(--text);
   font-weight: 650;
   background: var(--primary-soft);
   box-shadow: inset 3px 0 0 var(--primary);
 }
-
-.help-topic-link[aria-current="page"] .help-icon {
-  color: var(--primary-text);
-}
-
 
 @media (max-width: 899px) {
   .help-nav {
@@ -107,6 +114,12 @@
     gap: 0.35rem;
   }
 
+  .help-topic-gap {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
   .help-topic-link {
     width: auto;
     min-height: 2.5rem;
@@ -115,7 +128,7 @@
     font-size: 0.9rem;
   }
 
-  .help-topic-link[aria-current="page"] {
+  .help-topic-link[aria-current] {
     border-color: var(--primary);
     box-shadow: none;
   }
@@ -124,34 +137,35 @@
 /* Main column */
 .help-main {
   min-width: 0;
-  padding-bottom: 2rem;
+  max-width: 54rem;
+  padding-bottom: 3rem;
 }
 
 .help-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 0.75rem 1.5rem;
   margin-bottom: 1rem;
 }
 
 .help-head h1 {
+  width: fit-content;
   margin: 0;
   font-size: var(--fs-page);
+  font-weight: 650;
   line-height: 1.2;
 }
 
-.help-lead {
-  margin: 0.2rem 0 0;
-  font-size: 1.05rem;
-  color: var(--text-soft);
+.help-head h1:focus {
+  outline: none;
 }
 
-.help-back {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
+.help-head h1:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+}
+
+.help-lead {
+  margin: 0.25rem 0 0;
+  font-size: 1.05rem;
+  color: var(--text-soft);
 }
 
 /* Search */
@@ -282,46 +296,252 @@
   font-weight: 650;
 }
 
-/* Topics */
-.help-topic {
-  margin-top: 1.5rem;
-}
-
-.help-topic > h2 {
-  margin: 0 0 0.75rem;
-  font-size: 1.45rem;
-}
-
-.help-topic h3 {
-  font-size: 1.15rem;
-  margin: 0 0 0.35rem;
-}
-
-.help-topic h4 {
-  font-size: 1.05rem;
-  margin: 0 0 0.25rem;
-}
-
-.help-sub {
-  margin: 0 0 0.85rem;
-  color: var(--text-soft);
-}
-
-.help-item,
-.help-card {
+/* Sections: a task, its steps as a short list, thin rules between. */
+.help-section {
+  margin-top: 2rem;
+  padding-top: 1.75rem;
+  border-top: 1px solid var(--border);
   scroll-margin-top: 1rem;
 }
 
-.help-topic > .help-item {
-  margin-bottom: 1.5rem;
+.help-section > h2 {
+  margin: 0 0 0.75rem;
+  font-size: var(--fs-section);
+  font-weight: 650;
+  letter-spacing: -0.01em;
 }
 
-/* Prose keeps a readable measure; step cards and tables use the width. */
-.help-topic > .help-item > :is(p, dl) {
-  max-width: 52rem;
+.help-section > h2:focus {
+  outline: none;
 }
 
-.help-item:target,
+.help-section > h2:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+}
+
+.help-section h3 {
+  margin: 1.25rem 0 0.4rem;
+  font-size: 1.05rem;
+  font-weight: 650;
+}
+
+.help-with-figure h3 {
+  margin-top: 0;
+}
+
+.help-main p,
+.help-list li,
+.help-keys li,
+.help-answer li {
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--text);
+}
+
+.help-main p {
+  max-width: 44rem;
+}
+
+.help-small {
+  color: var(--text-soft) !important;
+  font-size: var(--fs-small) !important;
+}
+
+/* One instruction per bullet. */
+.help-list,
+.help-keys {
+  margin: 0 0 0.5rem;
+  padding-left: 1.25rem;
+  max-width: 44rem;
+}
+
+.help-list li,
+.help-keys li {
+  margin: 0.2rem 0;
+  padding-left: 0.2rem;
+}
+
+.help-list li::marker,
+.help-keys li::marker {
+  color: var(--muted);
+}
+
+.help-keys .keys {
+  white-space: nowrap;
+}
+
+.help-keys kbd,
+.help-main kbd {
+  display: inline-block;
+  min-width: 1.6em;
+  padding: 0 0.35em;
+  font-size: 0.85em;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.help-tour {
+  margin: 0.5rem 0 0;
+}
+
+/* Steps beside a small illustration when there is room. */
+.help-with-figure {
+  display: grid;
+  gap: 1rem 2.5rem;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+@media (min-width: 1100px) {
+  .help-with-figure {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+/* An illustration: the real names of the steps, joined by arrows. It
+   repeats the text beside it, so it is hidden from screen readers. */
+.help-flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 0;
+  color: var(--text-soft);
+}
+
+.help-flow-node {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.25rem;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.help-flow-node .help-icon {
+  width: 1.05rem;
+  height: 1.05rem;
+  color: var(--muted);
+}
+
+.help-flow-node.is-action {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  font-weight: 650;
+}
+
+.help-flow-node.is-action .help-icon {
+  color: var(--primary-text);
+}
+
+.help-flow-arrow {
+  flex: none;
+  width: 1.5rem;
+  height: 0.75rem;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The labels' meanings. */
+.help-section .states-list {
+  max-width: 44rem;
+}
+
+/* Technical details: independent disclosures. */
+.help-details {
+  border-bottom: 1px solid var(--border);
+}
+
+.help-details details {
+  border-top: 1px solid var(--border);
+  scroll-margin-top: 1rem;
+}
+
+.help-details summary,
+.help-questions summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  padding: 0.6rem 0.25rem;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--text);
+  list-style: none;
+}
+
+.help-details summary:hover,
+.help-questions summary:hover {
+  color: var(--link);
+}
+
+.help-details summary::-webkit-details-marker,
+.help-questions summary::-webkit-details-marker {
+  display: none;
+}
+
+/* A chevron that turns when the answer is open. */
+.help-details summary::after,
+.help-questions summary::after {
+  content: "";
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: 0.2rem;
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  transform: translateY(-25%) rotate(45deg);
+}
+
+.help-details details[open] > summary::after,
+.help-questions details[open] > summary::after {
+  transform: translateY(25%) rotate(-135deg);
+}
+
+.help-details details > .help-list {
+  padding-bottom: 0.75rem;
+}
+
+/* Common questions: plain questions between thin rules; one answer open at
+   a time (helpView.js). The open one is marked by a bar and its turned
+   chevron, not colour alone. */
+.help-questions {
+  display: grid;
+  border-bottom: 1px solid var(--border);
+}
+
+.help-questions details {
+  border-top: 1px solid var(--border);
+  scroll-margin-top: 1rem;
+}
+
+.help-questions details[open] {
+  box-shadow: inset 3px 0 0 var(--border-strong);
+}
+
+.help-questions details[open] > summary {
+  padding-left: 0.85rem;
+}
+
+.help-answer {
+  padding: 0 0.25rem 0.75rem 0.85rem;
+}
+
+.help-answer .help-list {
+  margin: 0;
+}
+
 .help-item.is-found {
   animation: help-found 1.6s ease-out;
 }
@@ -338,281 +558,18 @@
   }
 }
 
-.help-card {
-  margin-bottom: 1rem;
-  padding: 1.1rem 1.25rem;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  min-width: 0;
+:root[data-motion="reduce"] .help-item.is-found {
+  animation: none;
+  box-shadow: 0 0 0 2px var(--focus);
 }
 
-/* Start here */
-.help-steps {
-  margin: 0 0 1rem;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  gap: 0.75rem;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
-}
-
-.help-steps li {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.75rem;
-  padding: 1rem;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-}
-
-.help-steps p {
-  margin: 0.25rem 0 0;
-  font-size: 0.92rem;
-  color: var(--text-soft);
-}
-
-.help-step-number {
-  flex: none;
-  display: inline-grid;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  border: 1.5px solid var(--border-strong);
-  border-radius: 999px;
-  color: var(--text-soft);
-  font-weight: 650;
-}
-
-.help-step-icon {
-  width: 1.75rem;
-  height: 1.75rem;
-  margin-top: 0.15rem;
-  color: var(--muted);
-}
-
-/* Explain and Run */
-.help-compare-grid {
-  display: grid;
-  gap: 1rem 2rem;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
-}
-
-.help-compare-side {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.9rem;
-}
-
-.help-compare-side + .help-compare-side {
-  border-left: 1px solid var(--border);
-  padding-left: 2rem;
-}
-
-@media (max-width: 760px) {
-  .help-compare-side + .help-compare-side {
-    border-left: 0;
-    padding-left: 0;
-  }
-}
-
-.help-compare-side p {
-  margin: 0 0 0.4rem;
-}
-
-.help-compare-icon {
-  width: 2.25rem;
-  height: 2.25rem;
-  color: var(--link);
-}
-
-.help-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-  margin: 0.25rem 0 0.6rem;
-  padding: 0;
-  list-style: none;
-}
-
-.help-chips li {
-  padding: 0.15rem 0.7rem;
-  border: 1px solid var(--border-strong);
-  border-radius: 999px;
-  font-size: 0.85rem;
-}
-
-.help-note {
-  display: inline-block;
-  padding: 0.35rem 0.75rem;
-  border: 1px solid var(--state-incomplete-fg);
-  border-radius: var(--radius-sm);
-  background: var(--state-incomplete-bg);
-  color: var(--state-incomplete-fg);
-  font-size: 0.9rem;
-}
-
-.help-note::before {
-  content: "! ";
-  font-weight: 700;
-}
-
-.help-more {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  min-height: 2.5rem;
-  margin-top: 0.4rem;
-  font-weight: 600;
-}
-
-/* Common questions and labels side by side when there is room. */
-.help-overview-grid {
-  display: grid;
-  gap: 0 1rem;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
-}
-
-/* Questions and answers: open entries divided by faint rules, not boxes;
-   one answer open at a time in each group (helpView.js). */
-.help-questions {
-  display: grid;
-  max-width: 52rem;
-  margin-bottom: 1.5rem;
-  border-bottom: 1px solid var(--border);
-}
-
-.help-card .help-questions {
-  margin-bottom: 0;
-}
-
-.help-questions-title {
-  margin-top: 0.5rem;
-}
-
-.help-questions details {
-  border-top: 1px solid var(--border);
-}
-
-.help-questions summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  min-height: 2.75rem;
-  padding: 0.6rem 0.25rem;
-  cursor: pointer;
-  font-weight: 500;
-  color: var(--text);
-  list-style: none;
-}
-
-.help-questions summary:hover {
-  color: var(--link);
-}
-
-.help-questions summary::-webkit-details-marker {
-  display: none;
-}
-
-/* A chevron that turns when the answer is open. */
-.help-questions summary::after {
-  content: "";
-  flex: none;
-  width: 0.5rem;
-  height: 0.5rem;
-  margin-right: 0.2rem;
-  border-right: 2px solid var(--muted);
-  border-bottom: 2px solid var(--muted);
-  transform: translateY(-25%) rotate(45deg);
-}
-
-.help-questions details[open] > summary::after {
-  transform: translateY(25%) rotate(-135deg);
-}
-
-.help-answer {
-  padding: 0 0.25rem 0.75rem;
-  color: var(--text-soft);
-}
-
-.help-answer p {
-  margin: 0 0 0.6rem;
-}
-
-/* Labels */
-.states-compact {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  gap: 0;
-  margin: 0;
-}
-
-.states-compact dt,
-.states-compact dd {
-  margin: 0;
-  padding: 0.5rem 0.5rem;
-  border-top: 1px solid var(--border);
-}
-
-.states-compact dt:first-of-type,
-.states-compact dt:first-of-type + dd {
-  border-top: 0;
-}
-
-.states-compact dd {
-  color: var(--text-soft);
-  font-size: 0.92rem;
-}
-
-/* Shortcuts */
-.help-shortcut-strip {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem 2rem;
-}
-
-.help-shortcut-strip .help-sub {
-  margin: 0;
-}
-
-.help-key-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1.5rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  flex: 1 1 auto;
-}
-
-.help-key-list li {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  color: var(--text-soft);
-}
-
-.help-key-list .keys {
-  color: var(--text);
-}
-
-.help-shortcut-strip .help-more {
-  margin-top: 0;
-}
-
-.help-key-table,
+/* Which languages can run. */
 .help-support-table {
   width: 100%;
   border-collapse: collapse;
   font-size: 0.95rem;
 }
 
-.help-key-table th,
-.help-key-table td,
 .help-support-table th,
 .help-support-table td {
   padding: 0.55rem 0.75rem;
@@ -621,19 +578,9 @@
   border-top: 1px solid var(--border);
 }
 
-.help-key-table thead th,
 .help-support-table thead th {
   border-top: 0;
   font-size: 0.85rem;
   color: var(--muted);
 }
 
-.help-key-table td:first-child {
-  white-space: nowrap;
-}
-
-@media (max-width: 599px) {
-  .help-key-table td:first-child {
-    white-space: normal;
-  }
-}

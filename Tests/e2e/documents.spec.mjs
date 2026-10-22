@@ -4,7 +4,7 @@
 // is open (caret, scroll, walkthrough, program input). Run cancellation on
 // switching is in frontend-run.spec.mjs (a runtime spec).
 import { test, expect } from "@playwright/test";
-import { freshPage, typeCode, selectLanguage, setCaret, saveCode, fillProgramInput, fileAction, liveMeaning } from "./helpers.mjs";
+import { freshPage, typeCode, selectLanguage, setCaret, saveCode, fillProgramInput, fileAction, liveMeaning, renameTab } from "./helpers.mjs";
 
 const DOCUMENTS = "iseecode.documents.v1";
 const names = (page) => page.locator(".doc-tab-name");
@@ -81,15 +81,38 @@ test.describe("R4 workspace documents", () => {
     expect(errors).toEqual([]);
   });
 
-  test("rename by File menu and double-click; an empty name is refused; Save names the document", async ({ page }) => {
+  test("rename in place by File menu and double-click; Escape and a blank name keep the old one; Save names the document", async ({ page }) => {
     await freshPage(page);
+    const dialogs = [];
+    page.on("dialog", (d) => {
+      dialogs.push(d.message());
+      d.dismiss();
+    });
     await typeCode(page, "int a = 1;");
-    page.once("dialog", (d) => d.accept("  Totals  "));
     await fileAction(page, "renameDocBtn");
+    const field = page.getByRole("textbox", { name: "Rename Untitled 1" });
+    await expect(field).toBeFocused();
+    await expect(field).toHaveValue("Untitled 1");
+    await field.fill("  Totals  ");
+    await field.press("Enter");
     await expect(names(page)).toHaveText(["Totals"]);
-    page.once("dialog", (d) => d.accept("   "));
+    await expect(tab(page, 0)).toBeFocused();
+    // A blank name is refused: the field stays, marked, until it is fixed
+    // or Escape keeps the old name.
     await tab(page, 0).dblclick();
-    await expect(page.locator("#editorStatus")).toHaveText("A document needs a name, so it wasn't renamed.");
+    const again = page.getByRole("textbox", { name: "Rename Totals" });
+    await again.fill("   ");
+    await again.press("Enter");
+    await expect(again).toBeVisible();
+    await expect(again).toHaveAttribute("aria-invalid", "true");
+    await expect(page.locator("#editorStatus")).toHaveText("A tab needs a name. Type one, or press Escape to keep the old name.");
+    await again.press("Escape");
+    await expect(names(page)).toHaveText(["Totals"]);
+    await expect(tab(page, 0)).toBeFocused();
+    // Escape after typing keeps the old name too.
+    await tab(page, 0).dblclick();
+    await page.getByRole("textbox", { name: "Rename Totals" }).fill("Something else");
+    await page.getByRole("textbox", { name: "Rename Totals" }).press("Escape");
     await expect(names(page)).toHaveText(["Totals"]);
     // Save suggests the document's own name, and the document takes the saved name.
     await page.locator("#saveBtn").click();
@@ -100,10 +123,150 @@ test.describe("R4 workspace documents", () => {
     expect((await stored(page)).documents[0].name).toBe("Totals v2");
     // Double-clicking another tab opens and renames that one.
     await page.locator("#newDocBtn").click();
-    page.once("dialog", (d) => d.accept("Second look"));
     await tab(page, 0).dblclick();
+    await page.getByRole("textbox", { name: "Rename Totals v2" }).fill("Second look");
+    await page.getByRole("textbox", { name: "Rename Totals v2" }).press("Enter");
     await expect(names(page)).toHaveText(["Second look", "Untitled 1"]);
     await expect(tab(page, 0)).toHaveAttribute("aria-current", "true");
+    // No browser prompt is used.
+    expect(dialogs).toEqual([]);
+  });
+
+  test("tab menu: right-click, Shift+F10 and the ⋯ button; arrow keys, Escape and outside clicks; focus returns", async ({ page }) => {
+    await freshPage(page);
+    await typeCode(page, "int a = 1;");
+    await page.locator("#newDocBtn").click();
+    await typeCode(page, "int b = 2;");
+    const menu = page.getByRole("menu", { name: "Tab actions" });
+    const items = menu.getByRole("menuitem");
+    // Right-click: opens at the pointer with the three actions, the first focused.
+    await tab(page, 0).click({ button: "right" });
+    await expect(menu).toBeVisible();
+    await expect(items).toHaveText(["Rename", "Pin tab", "Close tab"]);
+    await expect(items.first()).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    await expect(items.nth(1)).toBeFocused();
+    await page.keyboard.press("End");
+    await expect(items.nth(2)).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    await expect(items.first()).toBeFocused();
+    await page.keyboard.press("ArrowUp");
+    await expect(items.nth(2)).toBeFocused();
+    // Escape closes it and returns focus to the tab it was opened for.
+    await page.keyboard.press("Escape");
+    await expect(menu).toBeHidden();
+    await expect(tab(page, 0)).toBeFocused();
+    // Right-clicking a tab doesn't switch to it.
+    await expect(tab(page, 1)).toHaveAttribute("aria-current", "true");
+    await expect(page.locator("#codeInput")).toHaveValue("int b = 2;");
+    // Shift+F10 on a tab opens the menu under it.
+    await tab(page, 1).focus();
+    await page.keyboard.press("Shift+F10");
+    await expect(menu).toBeVisible();
+    const tabBox = await tab(page, 1).boundingBox();
+    const menuBox = await menu.boundingBox();
+    expect(menuBox.y).toBeGreaterThanOrEqual(tabBox.y + tabBox.height - 1);
+    // A click outside closes it.
+    await page.locator("#learningPanel").click({ position: { x: 20, y: 200 } });
+    await expect(menu).toBeHidden();
+    // The active tab's ⋯ button opens it too, and Escape returns there.
+    const actions = page.getByRole("button", { name: "Actions for Untitled 2" });
+    await expect(actions).toHaveAttribute("aria-haspopup", "menu");
+    await actions.click();
+    await expect(menu).toBeVisible();
+    await expect(actions).toHaveAttribute("aria-expanded", "true");
+    await page.keyboard.press("Escape");
+    await expect(actions).toBeFocused();
+    await expect(actions).toHaveAttribute("aria-expanded", "false");
+    // Close tab from the menu keeps the usual question.
+    page.once("dialog", (d) => d.dismiss());
+    await tab(page, 0).click({ button: "right" });
+    await items.filter({ hasText: "Close tab" }).click();
+    await expect(names(page)).toHaveText(["Untitled 1", "Untitled 2"]);
+    await expect(tab(page, 0)).toBeFocused();
+  });
+
+  test("renaming another tab keeps the active document's code, language, input, cursor and scroll", async ({ page }) => {
+    await freshPage(page);
+    await selectLanguage(page, "Python");
+    await typeCode(page, "a = 1");
+    await page.locator("#newDocBtn").click();
+    const long = Array.from({ length: 80 }, (_, i) => `name_${i} = input()`).join("\n");
+    await page.locator("#codeInput").fill(long);
+    await fillProgramInput(page, "Ana\n12");
+    await page.locator("#codeInput").evaluate((el) => {
+      el.focus();
+      el.setSelectionRange(200, 205);
+      el.scrollTop = 600;
+    });
+    const before = await page.locator("#codeInput").evaluate((el) => [el.selectionStart, el.selectionEnd, Math.round(el.scrollTop)]);
+    await renameTab(page, 0, "First");
+    await expect(names(page)).toHaveText(["First", "Untitled 2"]);
+    await expect(tab(page, 1)).toHaveAttribute("aria-current", "true");
+    await expect(page.locator("#codeInput")).toHaveValue(long);
+    await expect(page.locator("#currentLanguage")).toHaveText("Python");
+    await expect(page.locator("#programInput")).toHaveValue("Ana\n12");
+    expect(await page.locator("#codeInput").evaluate((el) => [el.selectionStart, el.selectionEnd, Math.round(el.scrollTop)])).toEqual(before);
+    // Renaming the active tab keeps them too.
+    await renameTab(page, 1, "Second");
+    await expect(page.locator("#codeInput")).toHaveValue(long);
+    await expect(page.locator("#programInput")).toHaveValue("Ana\n12");
+    expect(await page.locator("#codeInput").evaluate((el) => [el.selectionStart, el.selectionEnd, Math.round(el.scrollTop)])).toEqual(before);
+  });
+
+  test("pinning: pinned tabs come first with a pin, survive a reload and still ask before closing", async ({ page }) => {
+    await freshPage(page);
+    await typeCode(page, "int a = 1;");
+    await page.locator("#newDocBtn").click();
+    await typeCode(page, "int b = 2;");
+    await page.locator("#newDocBtn").click();
+    await typeCode(page, "int c = 3;");
+    await expect(names(page)).toHaveText(["Untitled 1", "Untitled 2", "Untitled 3"]);
+    // Pin the third: it moves first, marked by a pin and in its name.
+    await tab(page, 2).click({ button: "right" });
+    await page.getByRole("menuitem", { name: "Pin tab" }).click();
+    await expect(names(page)).toHaveText(["Untitled 3", "Untitled 1", "Untitled 2"]);
+    await expect(tab(page, 0).locator(".doc-pin")).toBeVisible();
+    await expect(tab(page, 0)).toHaveAccessibleName(/^Untitled 3 C\+\+ ?, pinned$/);
+    await expect(tab(page, 0)).toBeFocused();
+    // A pinned tab has no × (closing is in its menu).
+    await expect(page.getByRole("button", { name: "Close Untitled 3" })).toHaveCount(0);
+    // Pin another: after the first pinned one.
+    await tab(page, 2).click({ button: "right" });
+    await page.getByRole("menuitem", { name: "Pin tab" }).click();
+    await expect(names(page)).toHaveText(["Untitled 3", "Untitled 2", "Untitled 1"]);
+    // A new document goes after the pinned ones.
+    await tab(page, 0).click();
+    await page.locator("#newDocBtn").click();
+    await expect(names(page)).toHaveText(["Untitled 3", "Untitled 2", "Untitled 4", "Untitled 1"]);
+    // Stored with the documents (only when pinned), and restored in order.
+    const saved = await stored(page);
+    expect(saved.documents.map((d) => [d.name, d.pinned])).toEqual([["Untitled 3", true], ["Untitled 2", true], ["Untitled 4", undefined], ["Untitled 1", undefined]]);
+    await page.reload();
+    await expect(names(page)).toHaveText(["Untitled 3", "Untitled 2", "Untitled 4", "Untitled 1"]);
+    await expect(page.locator(".doc-item.is-pinned")).toHaveCount(2);
+    // Unpin: back to the start of the unpinned tabs.
+    await tab(page, 0).click({ button: "right" });
+    await page.getByRole("menuitem", { name: "Unpin tab" }).click();
+    await expect(names(page)).toHaveText(["Untitled 2", "Untitled 3", "Untitled 4", "Untitled 1"]);
+    // Closing a pinned tab with unsaved code still asks first.
+    const dialogs = [];
+    page.once("dialog", (d) => {
+      dialogs.push(d.message());
+      d.dismiss();
+    });
+    await tab(page, 0).click({ button: "right" });
+    await page.getByRole("menuitem", { name: "Close tab" }).click();
+    expect(dialogs[0]).toContain("Close “Untitled 2”? Its code isn't in saved work");
+    await expect(names(page)).toHaveText(["Untitled 2", "Untitled 3", "Untitled 4", "Untitled 1"]);
+  });
+
+  test("documents stored before pinning existed load unpinned and in their order", async ({ page }) => {
+    const legacy = { activeId: "b", documents: [{ id: "a", name: "One", languageId: "cpp", source: "int a = 1;", caret: { start: 0, end: 0 } }, { id: "b", name: "Two", languageId: "python", source: "b = 2", caret: { start: 0, end: 0 } }] };
+    await seededPage(page, { [DOCUMENTS]: JSON.stringify(legacy), "iseecode.tour.v1": JSON.stringify({ offer: "dismissed" }) });
+    await expect(names(page)).toHaveText(["One", "Two"]);
+    await expect(page.locator(".doc-item.is-pinned")).toHaveCount(0);
+    await expect(tab(page, 1)).toHaveAttribute("aria-current", "true");
   });
 
   test("closing asks only when the code isn't in saved work; cancelling keeps it; the last close leaves an empty document", async ({ page }) => {

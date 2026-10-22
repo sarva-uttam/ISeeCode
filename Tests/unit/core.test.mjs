@@ -189,11 +189,12 @@ for (const [theme, { root, lang }] of Object.entries(THEMES)) {
     }
   });
 
-  // LESSON-VISUAL-DECOMPOSITION: lesson syntax roles and annotation colours
-  // are text (terms take their token's colour), so 4.5:1 wherever they
-  // appear: the page, code chips, the explanation panel, hover, selection.
+  // LESSON-VISUAL-DECOMPOSITION: lesson syntax roles, the neutral
+  // annotation text and the annotation colours are text or thin marks, so
+  // 4.5:1 wherever they appear: the page, code chips, the explanation
+  // panel, hover, selection.
   test(`lesson figure colours (${theme}) meet 4.5:1 on every surface they use`, () => {
-    for (const name of ["lesson-type", "lesson-identifier", "lesson-literal", "lesson-operator", "lesson-delimiter", "ann-gold", "ann-teal", "ann-purple"]) {
+    for (const name of ["lesson-type", "lesson-keyword", "lesson-identifier", "lesson-literal", "lesson-operator", "lesson-delimiter", "ann-text", "ann-gold", "ann-teal", "ann-purple"]) {
       for (const bg of ["bg", "code-bg", "surface", "surface-2", "linked-bg", "primary-soft"]) atLeast(root[name], root[bg], 4.5, `${name} on ${bg}`);
     }
     // Annotation colours are not red (red is for errors), and the three
@@ -204,6 +205,15 @@ for (const [theme, { root, lang }] of Object.entries(THEMES)) {
     }
     const hues = ["ann-gold", "ann-teal", "ann-purple", "lesson-identifier"].map((n) => hue(root[n]));
     for (let i = 0; i < hues.length; i += 1) for (let j = i + 1; j < hues.length; j += 1) assert.ok(Math.abs(hues[i] - hues[j]) >= 15, `hues ${i} and ${j} differ`);
+    // Solid, distinct syntax colours (refinement checkpoint): types,
+    // keywords, names and values each have their own hue, and keywords are
+    // not mistaken for the selected-operator purple. The annotation text is
+    // neutral (barely any colour), so it is never a syntax colour.
+    const syntax = ["lesson-type", "lesson-keyword", "lesson-literal"].map((n) => hue(root[n]));
+    for (let i = 0; i < syntax.length; i += 1) for (let j = i + 1; j < syntax.length; j += 1) assert.ok(Math.abs(syntax[i] - syntax[j]) >= 40, `syntax hues ${i} and ${j} differ`);
+    assert.ok(Math.abs(hue(root["lesson-keyword"]) - hue(root["ann-purple"])) >= 20, "keyword and selection purple differ");
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(root["ann-text"].slice(i, i + 2), 16));
+    assert.ok(Math.max(r, g, b) - Math.min(r, g, b) <= 16, "annotation text is neutral");
   });
 
   test(`TERM-09 (${theme}): text, state badges and actions meet contrast minimums`, () => {

@@ -49,7 +49,7 @@ async function saveCurrent(page, name) {
 }
 
 test.describe("every way code enters the editor", () => {
-  test("typing, paste, upload, example, lesson, saved work and draft restore update the same state", async ({ page, context, browserName }) => {
+  test("typing, paste, upload, lesson, saved work and draft restore update the same state", async ({ page, context, browserName }) => {
     const errors = trackErrors(page);
     await allowClipboard(context, browserName);
     await freshPage(page);
@@ -73,10 +73,9 @@ test.describe("every way code enters the editor", () => {
     await page.getByRole("button", { name: "Switch to Python" }).click();
     await expectWorkspace(page, { source: 'name = "Ada"\nprint(name)', language: "Python" });
 
-    await page.locator("#examplesBtn").click();
-    await page.locator("#examplesMenu button").first().click();
-    const example = await page.locator("#codeInput").inputValue();
-    await expectWorkspace(page, { source: example, language: "Python" });
+    // (The workspace has no example menu since the refinement checkpoint:
+    // examples come from lessons, below.)
+    const example = 'name = "Ada"\nprint(name)';
     await saveCurrent(page, "Example");
 
     await page.getByRole("button", { name: "Lessons", exact: true }).click();
@@ -361,9 +360,9 @@ test.describe("legacy History migration", () => {
 });
 
 test.describe("replacing unsaved work", () => {
-  // R4: uploads and saved work open in their own document, so only examples
-  // (and lessons) replace the active document's code, after asking.
-  test("examples ask before replacing code; uploads and saved work open their own document and replace nothing", async ({ page }) => {
+  // R4: uploads and saved work open in their own document, so only lessons
+  // (Try it) replace the active document's code, after asking.
+  test("lessons ask before replacing code; uploads and saved work open their own document and replace nothing", async ({ page }) => {
     await freshPage(page);
     await typeCode(page, "int mine = 1;");
     await saveCurrent(page, "Other");
@@ -377,8 +376,9 @@ test.describe("replacing unsaved work", () => {
       dialogs.push(d.message());
       d.dismiss();
     });
-    await page.locator("#examplesBtn").click();
-    await page.locator("#examplesMenu button").first().click();
+    await page.getByRole("button", { name: "Lessons", exact: true }).click();
+    await page.getByRole("button", { name: "Try it in the editor" }).click();
+    await page.getByRole("button", { name: "Workspace", exact: true }).click();
     await expect(page.locator("#codeInput")).toHaveValue("int unsaved = 2;");
     await page.locator("#fileInput").setInputFiles({ name: "x.cpp", mimeType: "text/plain", buffer: Buffer.from("int other;") });
     await expect(page.locator("#codeInput")).toHaveValue("int other;");

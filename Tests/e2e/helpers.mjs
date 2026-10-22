@@ -1,6 +1,6 @@
 import { expect } from "@playwright/test";
 
-// R5.4: the workspace offers a quick tour on a first visit. Specs that
+// R5.4: the workspace offers the tutorial (was "quick tour") on a first visit. Specs that
 // aren't about the tour start as a learner who answered it ("Not now"), so
 // the offer doesn't change their layout; tour.spec.mjs passes
 // { tour: null } to start from a true first visit.
@@ -34,6 +34,16 @@ export const storedDocument = (page) =>
     const stored = JSON.parse(localStorage.getItem("iseecode.documents.v1") || "null");
     return stored ? stored.documents.find((d) => d.id === stored.activeId) || null : null;
   });
+
+// Renames a document tab in place (its menu's Rename), pressing Enter.
+export async function renameTab(page, index, name) {
+  await page.locator(".doc-tab").nth(index).click({ button: "right" });
+  await page.getByRole("menu", { name: "Tab actions" }).getByRole("menuitem", { name: "Rename" }).click();
+  const field = page.locator(".doc-rename");
+  await expect(field).toBeFocused();
+  await field.fill(name);
+  await field.press("Enter");
+}
 
 export async function typeCode(page, text) {
   await page.locator("#codeInput").click();

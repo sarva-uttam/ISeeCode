@@ -1,7 +1,9 @@
-// Quick tour of the workspace (R5.4). A short, replayable walk through the
-// real controls: one note at a time beside its control, with Back, Next,
-// Close, a step count, keyboard operation and Escape. Nothing is dimmed or
-// blocked, so the page stays usable.
+// Tutorial of the workspace (R5.4 "Quick tour", renamed). A short,
+// replayable walk through the real controls: one note at a time beside its
+// control, with Back, Next, Close, a step count, keyboard operation and
+// Escape. A spotlight dims the rest of the page and leaves the control
+// clear; while the tutorial is open, the rest of the page is inert (no step
+// asks for anything to be used), so only the note's buttons respond.
 //
 // The tour only points: it never changes code, inserts an example, runs a
 // program, downloads a runtime, clears input, changes the language or
@@ -9,8 +11,7 @@
 // that execution isn't available (no Run or Program input steps), and a
 // control that isn't shown is skipped.
 //
-// First visit to the workspace: a small offer ("Take a quick tour",
-// Start tour / Not now) that never takes focus and never starts by itself.
+// First visit to the workspace: a small offer (Start tutorial / Not now) that never takes focus and never starts by itself.
 // Answering it is the only thing stored (storage.saveTourOffer); if storage
 // is blocked the offer is simply answered for this page only.
 
@@ -27,7 +28,7 @@ function stepsFor(languageId) {
   return [
     { target: "#languagesBtn", title: "Language", text: `The language explains the active document. It is ${label} now.` },
     { target: ".doc-strip", title: "Documents", text: "Each tab is a separate example with its own code and language, not one linked project." },
-    { target: "#editorRoot", title: "Editor", text: "Write code here, or load one from Examples." },
+    { target: "#editorRoot", title: "Editor", text: "Write your code here. For an example to start from, choose a lesson and press Try it." },
     { target: "#liveTab", title: "Live meaning", text: "Explains the line your cursor is on, as you type." },
     { target: "#explainBtn", title: "Explain", text: "Builds a detailed walkthrough of all the code. It reads the code; it doesn't run it." },
     run.available
@@ -35,7 +36,7 @@ function stepsFor(languageId) {
       : { target: "#runUnavailable", title: "Running code", text: `${label} can't be run yet. Explain and Live meaning work as usual.` },
     input ? { target: ["#programInputToggle", "#programInput"], title: "Program input", text: "Python and C# programs read input you type before pressing Run." } : null,
     { target: "#saveBtn", title: "Save and Download", text: "Save keeps a named copy in this browser (Profile). File → Download code saves an independent file." },
-    { target: ".primary-nav", title: "Lessons and Help", text: "Learn one idea at a time in Lessons; find answers in Help. Quick tour replays this." },
+    { target: ".primary-nav", title: "Lessons and Help", text: "Learn one idea at a time in Lessons; find answers in Help. The Tutorial button shows this again." },
   ].filter(Boolean);
 }
 
@@ -50,7 +51,7 @@ export function createTour({ root, storage, getLanguageId, isWorkspace }) {
 
   const pop = h(
     "div",
-    { class: "tour-pop", role: "dialog", "aria-modal": "false", "aria-labelledby": "tourTitle", "aria-describedby": "tourText", hidden: true },
+    { class: "tour-pop", role: "dialog", "aria-modal": "true", "aria-labelledby": "tourTitle", "aria-describedby": "tourText", hidden: true },
     h("p", { class: "tour-count", id: "tourCount" }),
     h("h2", { class: "tour-title", id: "tourTitle", tabindex: "-1" }),
     h("p", { class: "tour-text", id: "tourText" }),
@@ -59,10 +60,27 @@ export function createTour({ root, storage, getLanguageId, isWorkspace }) {
       { class: "tour-actions" },
       h("button", { type: "button", class: "secondary-btn", id: "tourBack", onclick: () => go(-1), text: "Back" }),
       h("button", { type: "button", class: "primary-btn", id: "tourNext", onclick: () => go(1), text: "Next" }),
-      h("button", { type: "button", class: "link-btn tour-close", id: "tourClose", onclick: () => close(), text: "Close tour" })
+      h("button", { type: "button", class: "link-btn tour-close", id: "tourClose", onclick: () => close(), text: "Close tutorial" })
     )
   );
-  root.append(pop);
+  // The spotlight: a clear frame round the control, the rest dimmed by its
+  // shadow. A transparent layer under the note takes stray clicks, so
+  // nothing under the dimming is used by accident.
+  const shade = h("div", { class: "tour-shade", "aria-hidden": "true", hidden: true }, h("div", { class: "tour-spot" }));
+  const spot = shade.firstChild;
+  root.append(shade, pop);
+  // Everything else on the page, made inert while the tutorial is open.
+  let inerted = [];
+
+  function setPageInert(on) {
+    if (on) {
+      inerted = [...root.children].filter((el) => el !== pop && el !== shade && !el.inert && el.tagName !== "SCRIPT");
+      for (const el of inerted) el.inert = true;
+    } else {
+      for (const el of inerted) el.inert = false;
+      inerted = [];
+    }
+  }
 
   function answer(value) {
     answered = value;
@@ -84,6 +102,11 @@ export function createTour({ root, storage, getLanguageId, isWorkspace }) {
   function place() {
     if (!target) return;
     const r = target.getBoundingClientRect();
+    const pad = 6;
+    spot.style.left = `${Math.round(r.left - pad)}px`;
+    spot.style.top = `${Math.round(r.top - pad)}px`;
+    spot.style.width = `${Math.round(r.width + pad * 2)}px`;
+    spot.style.height = `${Math.round(r.height + pad * 2)}px`;
     const p = pop.getBoundingClientRect();
     const margin = 12;
     const fitsBelow = r.bottom + margin + p.height <= innerHeight - margin;
@@ -93,9 +116,14 @@ export function createTour({ root, storage, getLanguageId, isWorkspace }) {
     if (fitsBelow) top = r.bottom + margin;
     else if (fitsAbove) top = r.top - margin - p.height;
     else {
-      // A tall target (the editor): beside it, or inside its lower edge.
+      // A tall target (the editor): beside it; with no room beside it (a
+      // narrow window), over its lower edge, where it covers the least.
       top = Math.min(Math.max(margin, r.top + margin), innerHeight - p.height - margin);
-      left = r.right + margin + p.width <= innerWidth - margin ? r.right + margin : r.left - margin - p.width >= margin ? r.left - margin - p.width : left;
+      const right = r.right + margin + p.width <= innerWidth - margin;
+      const leftSide = r.left - margin - p.width >= margin;
+      if (right) left = r.right + margin;
+      else if (leftSide) left = r.left - margin - p.width;
+      else top = innerHeight - p.height - margin;
     }
     pop.style.top = `${Math.round(top)}px`;
     pop.style.left = `${Math.round(left)}px`;
@@ -119,6 +147,10 @@ export function createTour({ root, storage, getLanguageId, isWorkspace }) {
     pop.querySelector("#tourBack").disabled = i === 0;
     pop.querySelector("#tourNext").textContent = i === steps.length - 1 ? "Done" : "Next";
     pop.hidden = false;
+    if (shade.hidden) {
+      shade.hidden = false;
+      setPageInert(true);
+    }
     place();
     if (focusTitle) pop.querySelector("#tourTitle").focus({ preventScroll: true });
     else if (document.activeElement?.disabled || !pop.contains(document.activeElement)) pop.querySelector("#tourNext").focus({ preventScroll: true });
@@ -138,12 +170,14 @@ export function createTour({ root, storage, getLanguageId, isWorkspace }) {
     show(0, 1, { focusTitle: true });
   }
 
-  // Closing returns focus to what started the tour (the Quick tour button
+  // Closing returns focus to what started the tutorial (the Tutorial button
   // when the offer started it, since the offer has gone). quiet: leaving the
   // workspace, where focus belongs to the next view.
   function close({ quiet = false } = {}) {
     if (pop.hidden) return;
     pop.hidden = true;
+    shade.hidden = true;
+    setPageInert(false);
     target?.classList.remove("tour-target");
     target = null;
     at = -1;
@@ -157,6 +191,16 @@ export function createTour({ root, storage, getLanguageId, isWorkspace }) {
     button.focus();
   });
   pop.addEventListener("keydown", (event) => {
+    // Tab and Shift+Tab go round the note's buttons (the page is inert).
+    if (event.key === "Tab") {
+      const stops = [...pop.querySelectorAll("button:not([disabled])")];
+      const at = stops.indexOf(document.activeElement);
+      if (event.shiftKey ? at <= 0 : at === stops.length - 1) {
+        event.preventDefault();
+        stops.at(event.shiftKey ? -1 : 0).focus();
+      }
+      return;
+    }
     if (event.key === "Escape") {
       event.preventDefault();
       close();

@@ -1,7 +1,9 @@
 // Workspace documents (R4): independent pieces of code open side by side as
 // tabs. Each has a stable id, a name, its own language, its code and its
 // caret; nothing links one document to another. Exactly one is active, and
-// there is always at least one. This module holds only what is stored; what
+// there is always at least one. A document can be pinned: pinned documents
+// always come first, in the order they were pinned (pinning changes only
+// the order, never what closing a document asks first). This module holds only what is stored; what
 // lives only while the page is open (scroll position, walkthrough, output,
 // program input) is kept by the app beside it.
 
@@ -40,6 +42,18 @@ export function createDocuments({ documents = [], activeId = null, languageId, m
     };
   }
 
+  // Pinned documents first, each group keeping its order.
+  const ordered = () => {
+    list = [...list.filter((d) => d.pinned), ...list.filter((d) => !d.pinned)];
+  };
+
+  // pinned is present only when true, so an unpinned document is exactly
+  // what it was before pinning existed.
+  list.forEach((d) => {
+    if (d.pinned !== true) delete d.pinned;
+  });
+  ordered();
+
   if (!list.length) {
     list = [blank()];
     active = list[0].id;
@@ -60,14 +74,27 @@ export function createDocuments({ documents = [], activeId = null, languageId, m
       return list.length >= MAX_DOCUMENTS;
     },
 
-    // A new document after the active one. Returns null when the limit is
-    // reached (force: a recovered draft is never refused).
+    // A new document after the active one (after the pinned ones, since a
+    // new document isn't pinned). Returns null when the limit is reached
+    // (force: a recovered draft is never refused).
     add(fields = {}, { force = false } = {}) {
       if (list.length >= MAX_DOCUMENTS && !force) return null;
       const doc = blank(fields);
-      const at = list.findIndex((d) => d.id === active);
+      const at = Math.max(list.findIndex((d) => d.id === active), list.filter((d) => d.pinned).length - 1);
       list.splice(at + 1, 0, doc);
       return doc;
+    },
+
+    // Pinning moves a document to the end of the pinned ones; unpinning, to
+    // the start of the others. Nothing else about it changes.
+    setPinned(id, pinned) {
+      const doc = get(id);
+      if (!doc || Boolean(doc.pinned) === pinned) return false;
+      list = list.filter((d) => d !== doc);
+      if (pinned) doc.pinned = true;
+      else delete doc.pinned;
+      list.splice(list.filter((d) => d.pinned).length, 0, doc);
+      return true;
     },
 
     activate(id) {
@@ -105,7 +132,7 @@ export function createDocuments({ documents = [], activeId = null, languageId, m
     },
 
     serialize() {
-      return { activeId: active, documents: list.map(({ id, name, languageId, source, caret }) => ({ id, name, languageId, source, caret })) };
+      return { activeId: active, documents: list.map(({ id, name, languageId, source, caret, pinned }) => ({ id, name, languageId, source, caret, ...(pinned ? { pinned: true } : {}) })) };
     },
   };
 }

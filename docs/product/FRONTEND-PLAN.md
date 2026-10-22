@@ -743,6 +743,92 @@ Kept: tips on hover and focus, click/tap selection, the explanation under
 the figure with Part of, Escape, exact copying, theory and parts lists,
 lesson links and complete Try it programs. Execution is unchanged.
 
+## WORKSPACE-HELP-REFINEMENT — Workspace, tutorial, lesson figures and Help (implemented, awaiting review)
+
+From the owner's refinement brief (clearer interface for pupils: readable
+explanations, accurate diagrams, simple instructions, fewer competing
+controls). Not authorised and not started here: R6 inline execution,
+accounts, C++ execution, merging or deployment.
+
+**Document tabs.** The browser's rename prompt is gone. A tab menu (Rename,
+Pin tab / Unpin tab, Close tab) opens from a right-click (at the pointer),
+Shift+F10 or the context-menu key on a tab, or the active tab's **⋯**
+button; arrow keys, Home, End, Escape (focus back to the tab or button),
+Tab and outside clicks work as in the other menus. Rename is in place in
+the tab (Enter keeps, Escape cancels, a blank name is refused with a note;
+moving away keeps a usable name). Renaming or pinning another tab doesn't
+switch to it, and the active document's code, language, input, cursor and
+scroll are untouched. Pinned tabs come first, show a quiet pin (and
+"pinned" in their name), have no × (Close tab in their menu asks the same
+question as any close) and are stored as `pinned: true` only when pinned,
+so older stored documents read unchanged
+([LOCAL-DATA.md](LOCAL-DATA.md#documents-r4)). No item without behaviour.
+
+**Examples.** The workspace's Examples menu, the empty editor's **Load an
+example** and Live meaning's **Load starter example** are removed (lesson
+**Try it in the editor** is unchanged). The empty editor shows the
+placeholder "Write your code here." (the textarea's own placeholder; nothing
+is inserted), and under the editor, while it is empty, "Need an example?
+Choose one in Lessons." with a working Lessons link.
+
+**Tutorial** (was "Quick tour") in the top bar, the first-visit offer and
+Help. A spotlight dims the page round a clear frame on the control
+described; the rest of the page is inert (no step asks for anything to be
+used), Tab goes round the note's buttons, Escape exits and returns focus,
+the frame follows scrolling and resizing, and its movement is off with
+reduced motion. Steps are unchanged in kind (still never editing, running,
+downloading or changing the language; C++ still told it can't run); the
+editor step now points to Lessons for examples. The offer is still never
+started automatically.
+
+**Program input**: unchanged, pending the owner's decision on keeping it
+visible or making it an "Add input" section.
+
+**Lesson figures.** All 123 figures, with essential and all terms, were
+checked by a sweep (geometry tests in `Tests/e2e/lesson-helpers.mjs`):
+- Ovals are stadiums fitted to each character's measured ink: they hold it
+  and stay at least 1px from the ink of a neighbouring character (the `0`
+  in `10;`, the `a` in `(a`), moving into a space or growing to the line's
+  height when they must; where that can't be done the figure takes the
+  smaller layout or the list.
+- Terms and arrows are neutral annotation text (dark charcoal on light,
+  light grey on dark), separate from the syntax colours; structures are
+  told apart by shape (underline, oval, bracket, brace).
+- Solid IDE-style lesson syntax colours with keywords now distinct from
+  types (magenta, blue); all at least 4.5:1 in both themes (unit-tested).
+- Faded lesson prose (introductions, briefs, captions, terms in the parts
+  list, Try it introduction) now uses the full text colour.
+- Each marked-up figure is centred in the lesson's width, with the code
+  left-aligned and room above and below for terms.
+- Fix: with all terms shown, a figure that becomes a list keeps **Show
+  fewer terms** (before, the toggle disappeared and the figure stayed a
+  list).
+Ranges, ids, terminology and the list fallback are unchanged.
+
+**Help** is one page of tasks (Start writing code, Understand a line, Run a
+program, Give a program input, Find an example in Lessons, Save and reopen
+work, Understand an error, Stop a program, Check which languages can run,
+Keyboard shortcuts), then **Technical details** (engines and limits, as
+independent disclosures) and **Common questions** at the bottom (one answer
+open at a time). Short bullet lists, one instruction per bullet, bold only
+for names of things and actions, thin rules between sections, no em dashes.
+One font family for headings, text and controls (Inter) and monospace only
+for code and keys. Three small illustrations (Your code → Run → Output; A
+lesson → Try it → Workspace; Save → Profile → Open) repeat their text and
+are hidden from screen readers. The topics beside the page jump to each
+section and mark the one being read; search covers sections, questions,
+technical details and coverage lists. Help's own Back to workspace button
+is gone (Workspace stays in the main navigation). Facts kept: JavaScript,
+Python and C# run in the browser; C++ doesn't run; Program input is for
+Python and C#; saved work is local and lost with site data; no account or
+cloud backup; explanations don't find every error and a finished run
+doesn't prove a program correct.
+
+**Shortcuts**, written key first, then the action ("Ctrl+Enter: Explain
+your code.", "Esc, then Tab: Move out of the editor."), in Help, the
+editor's on-screen hint and its screen-reader description. Only shortcuts
+that work are listed (checked against the code); Run has none.
+
 ## R6 — Inline lesson practice (not started)
 
 Only after R2 is approved. Identify complete runnable programs; give each

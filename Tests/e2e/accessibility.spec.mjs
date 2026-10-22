@@ -45,12 +45,22 @@ test.describe("automated checks (axe-core, WCAG 2.2 A and AA)", () => {
         await page.locator("#newDocBtn").click();
         await selectLanguage(page, label);
       }
-      page.once("dialog", (d) => d.accept("A document with a rather long name that will not fit on its tab"));
       await page.locator(".doc-tab").nth(2).dblclick();
+      await expect(page.locator(".doc-rename")).toBeFocused();
+      expect(await violations(page), "renaming a tab in place").toEqual([]);
+      await page.locator(".doc-rename").fill("A document with a rather long name that will not fit on its tab");
+      await page.locator(".doc-rename").press("Enter");
       await expect(page.locator(".doc-tab")).toHaveCount(3);
       expect(await violations(page), "three documents").toEqual([]);
       await page.locator(".doc-tab").first().focus();
       expect(await violations(page), "a tab focused").toEqual([]);
+      // The tab menu, open (checked on its own, like the other menus), and a
+      // pinned tab.
+      await page.keyboard.press("Shift+F10");
+      await expect(page.locator("#tabMenu")).toBeVisible();
+      expect(await violations(page, { include: "#tabMenu" }), "tab menu").toEqual([]);
+      await page.getByRole("menuitem", { name: "Pin tab" }).click();
+      expect(await violations(page), "a pinned tab").toEqual([]);
     });
 
     test(`${theme}: workspace in every language, live and detailed explanations, stale state`, async ({ page }) => {
@@ -81,9 +91,6 @@ test.describe("automated checks (axe-core, WCAG 2.2 A and AA)", () => {
       // it is checked on its own, and the page again once it is closed.
       await page.getByRole("button", { name: /^Language / }).click();
       expect(await violations(page, { include: "#languagesMenu" }), "Languages menu").toEqual([]);
-      await page.keyboard.press("Escape");
-      await page.getByRole("button", { name: "Examples" }).click();
-      expect(await violations(page, { include: "#examplesMenu" }), "Examples menu").toEqual([]);
       await page.keyboard.press("Escape");
       expect(await violations(page), "C++: Run unavailable").toEqual([]);
       await selectLanguage(page, "Python");
@@ -123,13 +130,13 @@ test.describe("automated checks (axe-core, WCAG 2.2 A and AA)", () => {
         await expect(page.locator(`[data-view="${view.toLowerCase()}"] h1`)).toBeVisible();
         expect(await violations(page), view).toEqual([]);
       }
-      // R3: every Help topic with its questions open, and search results.
+      // Help (one page since the refinement checkpoint): with every
+      // question and detail open, and search results.
       const help = page.locator('[data-view="help"]');
-      for (const topic of await help.locator("[data-help-topic]").all()) {
-        await topic.click();
-        await help.locator(".help-topic:not([hidden]) details").evaluateAll((all) => all.forEach((d) => (d.open = true)));
-        expect(await violations(page), `Help: ${await topic.textContent()}`).toEqual([]);
-      }
+      await help.locator("details").evaluateAll((all) => all.forEach((d) => (d.open = true)));
+      expect(await violations(page), "Help, everything open").toEqual([]);
+      await help.getByRole("button", { name: "Common questions" }).click();
+      expect(await violations(page), "Help at Common questions").toEqual([]);
       await help.locator("#helpSearch").fill("input");
       await expect(help.locator(".help-result").first()).toBeVisible();
       expect(await violations(page), "Help search results").toEqual([]);
@@ -137,7 +144,7 @@ test.describe("automated checks (axe-core, WCAG 2.2 A and AA)", () => {
       await expect(help.locator("#helpSearchStatus")).toContainText("No results");
       expect(await violations(page), "Help search, no results").toEqual([]);
       // FRONTEND-FINAL-A: the Save dialog (open) and Profile's saved-work cards.
-      await page.getByRole("button", { name: "Back to workspace" }).click();
+      await page.getByRole("button", { name: "Workspace", exact: true }).click();
       await page.locator("#saveBtn").click();
       await expect(page.locator("#saveDialog")).toBeVisible();
       expect(await violations(page), "Save dialog").toEqual([]);
@@ -200,7 +207,7 @@ test.describe("keyboard and focus", () => {
       if (stop.text === "Skip to the code editor") break;
     }
     const names = stops.map((s) => s.id || s.text);
-    const order = ["ISeeCode home", "Workspace", "Lessons", "Help", "languagesBtn", "Settings", "Profile", "fileBtn", "saveBtn", "examplesBtn", "explainBtn", "newDocBtn", "codeInput", "liveTab"];
+    const order = ["ISeeCode home", "Workspace", "Lessons", "Help", "languagesBtn", "Settings", "Profile", "fileBtn", "saveBtn", "explainBtn", "newDocBtn", "codeInput", "liveTab"];
     for (const expected of order) expect(names, expected).toContain(expected);
     for (let i = 1; i < order.length; i += 1) expect(names.indexOf(order[i]), `${order[i]} after ${order[i - 1]}`).toBeGreaterThan(names.indexOf(order[i - 1]));
     // C++: no Run button to reach.
@@ -215,7 +222,7 @@ test.describe("keyboard and focus", () => {
     await expect(help).toBeHidden();
     await page.locator("#codeInput").focus();
     await expect(help).toBeVisible();
-    await expect(help).toHaveText("Tab indents · Esc then Tab leaves the editor · Ctrl+Enter explains");
+    await expect(help).toHaveText("Ctrl+Enter: Explain your code · Esc, then Tab: Move out of the editor · Tab: Indent");
     await expect(help).toHaveAttribute("aria-hidden", "true");
     await expect(page.locator("#codeInput")).toHaveAttribute("aria-describedby", "editorHelp");
     await page.keyboard.press("Tab");
@@ -241,26 +248,34 @@ test.describe("keyboard and focus", () => {
     await expect(page.locator("#codeInput")).toBeFocused();
   });
 
-  test("the Examples menu opens, moves and closes by keyboard and gives focus back", async ({ page }) => {
+  test("the tab menu works by keyboard: the context-menu key, arrows, Rename, and focus back to the tab", async ({ page }) => {
     await freshPage(page);
-    const button = page.getByRole("button", { name: "Examples" });
-    await button.focus();
-    await page.keyboard.press("Enter");
-    const items = page.locator("#examplesMenu [role=menuitem]");
+    await page.locator("#codeInput").fill("int a = 1;");
+    const tab = page.locator(".doc-tab").first();
+    await tab.focus();
+    await page.keyboard.press("ContextMenu");
+    const items = page.locator("#tabMenu [role=menuitem]");
     await expect(items.first()).toBeFocused();
     await page.keyboard.press("ArrowDown");
     await expect(items.nth(1)).toBeFocused();
     await page.keyboard.press("ArrowUp");
     await page.keyboard.press("ArrowUp");
     await expect(items.last()).toBeFocused();
-    await page.keyboard.press("Escape");
-    await expect(page.locator("#examplesMenu")).toBeHidden();
-    await expect(button).toBeFocused();
-    // Choosing an example by keyboard loads it and puts focus in the editor.
+    // Tab leaves the menu, back to the tab.
+    await page.keyboard.press("Tab");
+    await expect(page.locator("#tabMenu")).toBeHidden();
+    await expect(tab).toBeFocused();
+    // Rename by keyboard: the field takes focus; Enter keeps the name and
+    // focus returns to the tab.
+    await page.keyboard.press("Shift+F10");
     await page.keyboard.press("Enter");
+    await expect(page.locator(".doc-rename")).toBeFocused();
+    await page.keyboard.press("Control+A");
+    await page.keyboard.type("Sums");
     await page.keyboard.press("Enter");
-    await expect(page.locator("#codeInput")).toBeFocused();
-    await expect(page.locator("#codeInput")).not.toHaveValue("");
+    await expect(page.locator(".doc-tab")).toHaveText(/Sums/);
+    await expect(page.locator(".doc-tab").first()).toBeFocused();
+    await expect(page.locator("#codeInput")).toHaveValue("int a = 1;");
   });
 
   test("a scrolling panel with only text becomes a named tab stop and scrolls by keyboard; otherwise it adds no stop", async ({ page }) => {

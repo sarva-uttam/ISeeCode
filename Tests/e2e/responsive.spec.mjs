@@ -182,10 +182,15 @@ test.describe("layout", () => {
     await page.getByRole("button", { name: /^Language / }).click();
     await expect(page.locator("#languagesMenu")).toBeInViewport({ ratio: 1 });
     await page.keyboard.press("Escape");
-    await page.locator("#examplesBtn").click();
-    const menu = await box(page, "#examplesMenu");
+    await page.locator("#fileBtn").click();
+    const menu = await box(page, "#fileMenu");
     expect(menu.left).toBeGreaterThanOrEqual(0);
     expect(menu.right).toBeLessThanOrEqual(390);
+    await page.keyboard.press("Escape");
+    // The tab menu stays inside too.
+    await page.locator(".doc-tab").first().focus();
+    await page.keyboard.press("Shift+F10");
+    await expect(page.locator("#tabMenu")).toBeInViewport({ ratio: 1 });
   });
 
   test("phone: detailed explanation becomes a reading view with a way back", async ({ page }) => {
@@ -206,7 +211,7 @@ test.describe("layout", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await freshPage(page);
     await selectLanguage(page, "JavaScript");
-    for (const name of ["Workspace", "Lessons", "Help", "Profile", "Settings", "Explain", "Run", "File", "Save", "Examples"]) {
+    for (const name of ["Workspace", "Lessons", "Help", "Profile", "Settings", "Explain", "Run", "File", "Save", "Tutorial"]) {
       const box = await page.getByRole("button", { name, exact: true }).boundingBox();
       expect(box.height, name).toBeGreaterThanOrEqual(40);
     }

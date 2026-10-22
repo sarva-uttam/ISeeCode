@@ -90,6 +90,7 @@
 }
 
 .doc-close,
+.doc-actions,
 .doc-new {
   flex: none;
   display: inline-grid;
@@ -109,9 +110,52 @@
 }
 
 .doc-close:hover,
+.doc-actions:hover,
+.doc-actions[aria-expanded="true"],
 .doc-new:hover {
   background: var(--surface-2);
   color: var(--text);
+}
+
+/* Tab actions (⋯): on the active tab, before its ×. */
+.doc-actions {
+  width: 1.75rem;
+  height: 1.75rem;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.doc-item.is-pinned .doc-actions {
+  margin-right: 0.3rem;
+}
+
+/* A pinned tab: a quiet pin before its name (and "pinned" in its name for
+   screen readers); pinned tabs come first. */
+.doc-pin {
+  flex: none;
+  align-self: center;
+  width: 0.85rem;
+  height: 0.85rem;
+  color: var(--muted);
+}
+
+/* Renaming in place: a field the size of the tab. */
+.doc-rename {
+  width: 11rem;
+  min-height: 2.5rem;
+  margin: 0;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  background: var(--code-bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+.doc-rename[aria-invalid="true"] {
+  border-color: var(--state-incomplete-fg);
+  box-shadow: inset 0 -2px 0 var(--state-incomplete-fg);
 }
 
 .doc-new {
@@ -481,32 +525,29 @@
   }
 }
 
-/* Empty editor prompt (FRONTEND-FINAL-A). It is not part of the code:
-   clicks pass through to the editor, except on its button. It sits below the
-   first line so the caret and line 1 stay clear. */
-.empty-prompt {
-  position: absolute;
-  z-index: 2;
-  top: calc(0.75rem + var(--code-line) * 1.5);
-  left: 0.75rem;
-  right: 0.75rem;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 0.75rem;
-  pointer-events: none;
-  font-family: var(--sans);
-}
-
-.empty-prompt-text {
-  margin: 0;
+/* The empty editor's placeholder ("Write your code here."): the
+   textarea's own, since its text is otherwise transparent under the
+   coloured overlay. */
+.code-input::placeholder {
   color: var(--muted);
-  font-size: 0.95rem;
+  opacity: 1;
 }
 
-.empty-prompt-btn {
-  pointer-events: auto;
-  min-height: 2.25rem;
-  padding: 0.3rem 0.75rem;
-  font-size: 0.875rem;
+/* While the editor is empty: where examples are. */
+.empty-note {
+  flex: none;
+  margin: 0;
+  padding: 0.4rem 0.75rem 0;
+  font-size: var(--fs-small);
+  color: var(--text-soft);
+}
+
+.empty-note[hidden] {
+  display: none;
+}
+
+.empty-note a {
+  color: var(--link);
+  font-weight: 600;
+  text-underline-offset: 3px;
 }

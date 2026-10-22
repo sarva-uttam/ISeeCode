@@ -9,7 +9,7 @@ test.describe("navigation and language", () => {
     const labels = await page.locator('nav[aria-label="Main"] .nav-btn').allTextContents();
     expect(labels.map((l) => l.trim())).toEqual(["Workspace", "Lessons", "Help"]);
     const utilities = await page.locator(".topbar-utilities button").evaluateAll((els) => els.map((el) => el.id || el.getAttribute("aria-label")));
-    // R5.4: Quick tour comes first in the workspace.
+    // R5.4: Tutorial (was Quick tour) comes first in the workspace.
     expect(utilities).toEqual(["tourBtn", "languagesBtn", "Settings", "Profile"]);
     await expect(page.getByRole("button", { name: /History/i })).toHaveCount(0);
   });
@@ -181,12 +181,11 @@ test.describe("navigation and language", () => {
   test("Help explains Run, storage and generated coverage", async ({ page }) => {
     await freshPage(page);
     await page.getByRole("button", { name: "Help" }).click();
-    await expect(page.locator('[data-view="help"]')).toContainText("Explain and Run do different things");
-    await page.getByRole("button", { name: "Explain and Run", exact: true }).click();
-    await expect(page.locator('[data-topic="explain-run"]')).toContainText("Explain and Run are different");
-    await page.getByRole("button", { name: "Saving your work", exact: true }).click();
+    await page.getByRole("button", { name: "Run a program", exact: true }).click();
+    await expect(page.locator('[data-topic="run"]')).toContainText("Explain: Learn what your code means.");
+    await page.getByRole("button", { name: "Save and reopen work", exact: true }).click();
     await expect(page.locator('[data-topic="saving"]')).toContainText("only in this browser");
-    await page.getByRole("button", { name: "Language support", exact: true }).click();
+    await page.getByRole("button", { name: "Check which languages can run", exact: true }).click();
     await expect(page.locator(".coverage-language")).toHaveCount(4);
     await page.locator('.coverage-language[data-language="python"] summary').click();
     await expect(page.locator('.coverage-language[data-language="python"] .coverage-table')).toContainText("for i in range(3):");

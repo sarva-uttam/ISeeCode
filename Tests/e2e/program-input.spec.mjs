@@ -149,22 +149,24 @@ test.describe("Program input", () => {
     const box = page.locator(INPUT);
     await page.locator("#codeInput").fill('print("mine")');
     await fillProgramInput(page, "kept");
-    // Cancelled replacement (an example over existing code): kept.
-    await page.locator("#examplesBtn").click();
+    // Cancelled replacement (a lesson's Try it over existing code): kept.
+    await page.getByRole("button", { name: "Lessons", exact: true }).click();
     page.once("dialog", (d) => d.dismiss());
-    await page.getByRole("menuitem", { name: /Input: read a name and an age/ }).click();
+    await page.getByRole("button", { name: "Try it in the editor" }).click();
+    await page.getByRole("button", { name: "Workspace", exact: true }).click();
     await expect(page.locator("#codeInput")).toHaveValue('print("mine")');
     await expect(box).toHaveValue("kept");
     // Cancelled Clear: kept.
     page.once("dialog", (d) => d.dismiss());
     await fileAction(page, "clearBtn");
     await expect(box).toHaveValue("kept");
-    // Accepted replacement: cleared. The example's first line says what to type.
-    await page.locator("#examplesBtn").click();
+    // Accepted replacement: cleared.
+    await page.getByRole("button", { name: "Lessons", exact: true }).click();
     page.once("dialog", (d) => d.accept());
-    await page.getByRole("menuitem", { name: /Input: read a name and an age/ }).click();
-    await expect(page.locator("#codeInput")).toHaveValue(/^# Type a name and an age into Program input/);
+    await page.getByRole("button", { name: "Try it in the editor" }).click();
+    await expect(page.locator("#codeInput")).not.toHaveValue('print("mine")');
     await expect(box).toHaveValue("");
+    await page.locator("#codeInput").fill('name = input("Name? ")\nage = int(input("Age? "))\nprint("Hello,", name)\nprint("Next year you will be", age + 1)\n');
     await fillProgramInput(page, "Ana\n12\n");
     const r = await run(page);
     expect(r.output).toBe("Name? Age? Hello, Ana\nNext year you will be 13\n");

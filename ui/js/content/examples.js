@@ -1,5 +1,7 @@
-// Examples offered from the editor. Most reuse lesson code so terminology
-// matches; each states what ISeeCode can do with it.
+// Example programs, most reusing lesson code so terminology matches; each
+// states what ISeeCode can do with it. The workspace no longer offers them
+// (WORKSPACE-HELP-REFINEMENT: examples come from Lessons' Try it); the tests'
+// program-input cases still read them.
 
 import { getLesson, listLessons } from "./lessons/index.js";
 import { runAvailability } from "../catalogues/index.js";

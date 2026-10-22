@@ -316,7 +316,7 @@
 
 .lesson-brief dd {
   margin: 0;
-  color: var(--text-soft);
+  color: var(--text);
 }
 
 @media (max-width: 599px) {
@@ -343,7 +343,7 @@
 }
 
 .lesson-intro {
-  color: var(--text-soft);
+  color: var(--text);
 }
 
 /* Each example: its heading, the figure, its meaning and its parts. */
@@ -363,11 +363,12 @@
    selecting and copying it gives the exact source.
 
    Inside lessons, code takes the lesson syntax colours (tokens.css):
-   types and keywords blue, names light blue, numbers green, operators and
-   punctuation neutral; structures are teal and local emphasis gold. */
+   types blue, keywords magenta, names light blue, values green, operators
+   and punctuation neutral. Terms are neutral annotation text; structures'
+   marks are teal and local emphasis gold. */
 .lesson-body {
   --role-type: var(--lesson-type);
-  --role-keyword: var(--lesson-type);
+  --role-keyword: var(--lesson-keyword);
   --role-identifier: var(--lesson-identifier);
   --role-literal: var(--lesson-literal);
   --role-operator: var(--lesson-operator);
@@ -375,9 +376,12 @@
   --role-range: var(--ann-teal);
 }
 
+/* lessonFigure.js centres the marked-up figure by narrowing the stage to
+   what it uses; the code inside stays left-aligned. */
 .lesson-stage {
   position: relative;
   max-width: 100%;
+  margin-block: 0.75rem 0.5rem;
 }
 
 .lesson-code {
@@ -489,13 +493,15 @@
   white-space: nowrap;
 }
 
-/* Structures' terms are teal, like their brackets and braces. */
+/* Terms are neutral annotation text, separate from the syntax colours (a
+   structure's term is told apart by its bracket or brace, not its
+   colour). The token is right above a token's term, so the code copy
+   inside the button is for screen readers only. */
+.lesson-stage.is-annotated .lesson-label,
 .lesson-stage.is-annotated .lesson-label.is-group {
-  color: var(--ann-teal);
+  color: var(--ann-text);
 }
 
-/* The term takes its token's colour; the token is right above it, so the
-   code copy inside the button is for screen readers only. */
 .lesson-stage.is-annotated .lesson-label .label-text {
   color: inherit;
   font-weight: 600;
@@ -556,6 +562,11 @@
 .figure-shade,
 .figure-arrow {
   position: absolute;
+}
+
+/* Arrows are neutral, like the terms they come from. */
+.figure-arrow {
+  color: var(--muted);
 }
 
 .figure-underline {
@@ -694,7 +705,7 @@
 }
 
 .lesson-stage.is-list .lesson-label.is-group {
-  color: var(--ann-teal);
+  border-left-color: var(--ann-teal);
 }
 
 .lesson-stage.is-list .lesson-label code {
@@ -743,7 +754,7 @@
 }
 
 .figure-detail-term {
-  color: var(--text-soft);
+  color: var(--text);
 }
 
 .figure-parent {
@@ -780,7 +791,7 @@
 
 .lesson-figure figcaption {
   margin: 0.75rem 0 0;
-  color: var(--text-soft);
+  color: var(--text);
 }
 
 .theory-details {
@@ -856,7 +867,7 @@
 }
 
 .theory-term {
-  color: var(--text-soft);
+  color: var(--text);
   font-size: 0.92rem;
 }
 
@@ -915,7 +926,7 @@
 
 .lesson-try-intro {
   margin-bottom: 0.4rem;
-  color: var(--text-soft);
+  color: var(--text);
   font-size: 0.925rem;
 }
 

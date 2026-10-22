@@ -173,13 +173,14 @@ test.describe("freshness", () => {
     expect(errors).toEqual([]);
   });
 
-  test("examples, uploads and saved work follow the same rules while a walkthrough is open", async ({ page }) => {
+  test("lessons, uploads and saved work follow the same rules while a walkthrough is open", async ({ page }) => {
     await freshPage(page);
     page.on("dialog", (d) => d.accept());
     await load(page, "int a = 1;");
     await explainBtn(page).click();
-    await page.locator("#examplesBtn").click();
-    await page.locator("#examplesMenu button").first().click();
+    await page.getByRole("button", { name: "Lessons", exact: true }).click();
+    await page.getByRole("button", { name: "Try it in the editor" }).click();
+    await expect(page.locator(".workspace")).toBeVisible();
     await expect(page.locator("#staleBanner")).toBeVisible();
 
     await explainBtn(page).click();

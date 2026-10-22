@@ -177,7 +177,7 @@ test.describe("toolbar", () => {
     page.once("dialog", (d) => d.accept());
     await fileAction(page, "clearBtn");
     await expect(page.locator("#codeInput")).toHaveValue("");
-    await expect(page.locator("#emptyPrompt")).toBeVisible();
+    await expect(page.locator("#emptyNote")).toBeVisible();
   });
 
   test("Run is primary and Explain secondary for JavaScript, Python and C#; C++ has Explain primary and an honest note", async ({ page }) => {
@@ -378,41 +378,49 @@ test.describe("Profile", () => {
 });
 
 test.describe("empty states", () => {
-  test("the empty editor prompts without touching the code; Load an example loads a complete program", async ({ page }) => {
+  // Refinement checkpoint: no example buttons in the workspace. The empty
+  // editor has a placeholder (never code), and a note under it points to
+  // Lessons.
+  test("the empty editor shows a placeholder, not code, and points to Lessons for examples", async ({ page }) => {
     const requests = trackRuntimeRequests(page);
     await freshPage(page);
     await selectLanguage(page, "JavaScript");
-    const prompt = page.locator("#emptyPrompt");
-    await expect(prompt).toBeVisible();
-    await expect(page.locator("#liveView")).toHaveText("Meaning follows the line your cursor is on: as you type, it explains that line.Load starter example");
-    await expect(prompt).toContainText("Start typing JavaScript");
-    await expect(page.locator("#codeInput")).toHaveValue("");
-    // Clicking the prompt's text reaches the editor (the prompt takes no
-    // pointer events), and line 1 and the line numbers stay clear of it.
-    const text = await page.locator(".empty-prompt-text").boundingBox();
-    const gutter = await page.locator(".gutter-wrap").boundingBox();
-    expect(text.x).toBeGreaterThanOrEqual(gutter.x + gutter.width);
-    await page.mouse.click(text.x + 10, text.y + text.height / 2);
-    await expect(page.locator("#codeInput")).toBeFocused();
+    const editor = page.locator("#codeInput");
+    await expect(editor).toHaveAttribute("placeholder", "Write your code here.");
+    await expect(editor).toHaveValue("");
+    // The workspace offers no example controls.
+    for (const name of ["Examples", "Load an example", "Load starter example"]) await expect(page.getByRole("button", { name })).toHaveCount(0);
+    await expect(page.locator("#liveView")).toHaveText("Meaning follows the line your cursor is on: as you type, it explains that line.");
+    const note = page.locator("#emptyNote");
+    await expect(note).toHaveText("Need an example? Choose one in Lessons.");
+    // The note is outside the editor.
+    const noteBox = await note.boundingBox();
+    const editorBox = await page.locator("#editorRoot").boundingBox();
+    expect(noteBox.y).toBeGreaterThanOrEqual(editorBox.y + editorBox.height - 1);
+    // Typing works normally and hides the note; emptying the editor shows it.
+    await editor.click();
     await page.keyboard.insertText("let a");
-    await expect(prompt).toBeHidden();
-    await page.locator("#codeInput").fill("");
-    await expect(prompt).toBeVisible();
-    await page.getByRole("button", { name: "Load an example" }).click();
-    await expect(page.locator("#codeInput")).toHaveValue(/console\.log\("Big"\);/);
-    await expect(page.locator("#codeInput")).toBeFocused();
-    await expect(prompt).toBeHidden();
-    // Nothing ran and no runtime was downloaded.
-    await expect(page.locator("#runOutput")).toHaveCount(0);
+    await expect(editor).toHaveValue("let a");
+    await expect(note).toBeHidden();
+    await editor.fill("");
+    await expect(note).toBeVisible();
+    // Lessons is a working link.
+    await note.getByRole("link", { name: "Lessons" }).click();
+    await expect(page.locator('[data-view="lessons"]')).toBeVisible();
+    await expect(page).toHaveURL(/#\/lessons/);
+    // Nothing ran, was inserted or downloaded.
+    await page.getByRole("button", { name: "Workspace", exact: true }).click();
+    await expect(editor).toHaveValue("");
     expect(requests).toEqual([]);
   });
 
-  test("the empty Meaning panel offers the starter example; for C++ it is for exploring with Explain", async ({ page }) => {
+  test("lesson Try it still puts a lesson's program in the editor", async ({ page }) => {
     await freshPage(page);
-    await expect(page.locator("#liveView")).toContainText("Meaning follows the line your cursor is on");
-    await expect(page.locator("#liveView")).toContainText("for exploring with Explain");
-    await page.getByRole("button", { name: "Load starter example" }).click();
-    await expect(page.locator("#codeInput")).toHaveValue(/std::cout << "Big\\n";/);
+    await page.getByRole("button", { name: "Lessons", exact: true }).click();
+    await page.getByRole("button", { name: "Try it in the editor" }).click();
+    await expect(page.locator(".workspace")).toBeVisible();
+    await expect(page.locator("#codeInput")).not.toHaveValue("");
+    await expect(page.locator("#emptyNote")).toBeHidden();
   });
 
   test("a restored draft is never replaced, and switching language inserts nothing", async ({ page }) => {
@@ -420,14 +428,15 @@ test.describe("empty states", () => {
     await page.evaluate(() => localStorage.setItem("iseecode.draft.v2", JSON.stringify({ source: "int mine = 3;", languageId: "cpp", caret: { start: 0, end: 0 }, savedAt: new Date().toISOString() })));
     await page.reload();
     await expect(page.locator("#codeInput")).toHaveValue("int mine = 3;");
-    await expect(page.locator("#emptyPrompt")).toBeHidden();
+    await expect(page.locator("#emptyNote")).toBeHidden();
     await selectLanguage(page, "Python");
     await expect(page.locator("#codeInput")).toHaveValue("int mine = 3;");
     page.once("dialog", (d) => d.accept());
     await fileAction(page, "clearBtn");
     await selectLanguage(page, "C#");
     await expect(page.locator("#codeInput")).toHaveValue("");
-    await expect(page.locator("#emptyPrompt")).toContainText("Start typing C#");
+    await expect(page.locator("#codeInput")).toHaveAttribute("placeholder", "Write your code here.");
+    await expect(page.locator("#emptyNote")).toBeVisible();
   });
 });
 

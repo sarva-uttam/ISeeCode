@@ -119,3 +119,44 @@ test("storage: a refused save is reported, not claimed", () => {
   const storage = createStorage(b, { isLanguageId });
   assert.deepEqual(storage.saveDocuments({ documents: [], activeId: null }), { ok: false, error: "quota" });
 });
+
+// Refinement checkpoint: pinned tabs. Pinned documents come first in pin
+// order; pinning changes nothing else; unpinned documents have no pinned
+// field (stored or in memory), so older data and older versions agree.
+test("pinning moves a document to the end of the pinned ones; unpinning to the start of the others", () => {
+  let n = 0;
+  const docs = createDocuments({ languageId: "cpp", makeId: () => `d${++n}` });
+  docs.add();
+  docs.add();
+  docs.add();
+  const order = () => docs.list.map((d) => d.id);
+  assert.deepEqual(order(), ["d1", "d4", "d3", "d2"]);
+  assert.equal(docs.setPinned("d2", true), true);
+  assert.deepEqual(order(), ["d2", "d1", "d4", "d3"]);
+  assert.equal(docs.setPinned("d2", true), false);
+  docs.setPinned("d3", true);
+  assert.deepEqual(order(), ["d2", "d3", "d1", "d4"]);
+  // A new document goes after the pinned ones even when a pinned one is active.
+  docs.activate("d2");
+  const added = docs.add();
+  assert.deepEqual(order(), ["d2", "d3", added.id, "d1", "d4"]);
+  docs.setPinned("d2", false);
+  assert.deepEqual(order(), ["d3", "d2", added.id, "d1", "d4"]);
+  assert.equal("pinned" in docs.get("d2"), false);
+  assert.deepEqual(docs.serialize().documents.map((d) => d.pinned), [true, undefined, undefined, undefined, undefined]);
+  assert.equal(docs.activeId, "d2");
+});
+
+test("pinned documents load first, in their stored order; a non-true pinned value is ignored", () => {
+  const docs = createDocuments({
+    documents: [
+      { id: "a", name: "A", languageId: "cpp", source: "", caret: { start: 0, end: 0 } },
+      { id: "b", name: "B", languageId: "cpp", source: "", caret: { start: 0, end: 0 }, pinned: true },
+      { id: "c", name: "C", languageId: "cpp", source: "", caret: { start: 0, end: 0 }, pinned: "yes" },
+    ],
+    activeId: "a",
+    languageId: "cpp",
+  });
+  assert.deepEqual(docs.list.map((d) => d.id), ["b", "a", "c"]);
+  assert.equal("pinned" in docs.get("c"), false);
+});

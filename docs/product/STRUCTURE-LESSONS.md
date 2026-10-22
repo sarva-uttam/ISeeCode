@@ -443,8 +443,14 @@ tokens; that is gone).
 **Marks**, placed from the measured positions of the tokens in each range:
 
 - **A. One token:** an underline in the token's colour (an oval in muted
-  gold for an operator or punctuation), and its term in the token's
-  colour, right under the token. When terms would collide, a term goes to a
+  gold for an operator or punctuation), and its term in neutral annotation
+  text, right under the token. An oval is a stadium (half-circle ends:
+  upright for tall characters, flat for wide ones) fitted to the
+  character's measured ink: it holds the ink with clearance and keeps at
+  least 1px from the ink of a character beside it (the `0` in `10;`),
+  reaching into a space beside the token or growing taller up to the line's
+  height when it must. Where no oval can do both (very small text), the
+  figure uses the smaller layout or the list instead. When terms would collide, a term goes to a
   further row below (at most three) or above (at most two) the line,
   joined to its token by a short vertical arrow; a term always spans its
   token's centre, so no arrow crosses code, another term or another arrow.
@@ -465,18 +471,30 @@ essential; the others (`level: "more"`) appear with **Show all terms
 the figure out again. Every part is always in the parts list ("What each
 part is"), in the list arrangement and reachable by tapping its code.
 
+**Placement.** The marked-up figure (code, marks and terms) is centred in
+the lesson's width; the code inside it stays left-aligned with its
+indentation, with room above and below for rows of terms. Figures are
+never scrolled sideways or shrunk below the smaller code size to fit.
+
 **Fallback.** When the marked-up code doesn't fit at the normal size, the
 same layout is tried with smaller code (1.05rem); if it still doesn't fit
-(narrow windows, enlarged text), the figure is a **list**: the code exactly
+(narrow windows, enlarged text, ovals that can't keep clear), the figure is
+a **list**: the code exactly
 as written and every part as its source text and its term, in reading
 order. The old distant label-and-arrow layout is not a fallback. Layout is
-redone after a resize, font loading, text-size changes and the toggle.
+redone after a resize, font loading, text-size changes and the toggle. With
+all terms shown, the list keeps **Show fewer terms**, so the essential
+figure can come back.
 
 **Colour** (theme-specific, `tokens.css`, each at least 4.5:1 on every
-surface it is used on, unit-tested): inside lessons, types and keywords
-blue, names light blue, numbers a restrained green, operators and
-punctuation neutral; structures teal; local emphasis muted gold; a selected
-operator's oval a restrained purple, drawn heavier. Red is not used.
+surface it is used on, unit-tested): inside lessons, solid IDE-style syntax
+colours: types blue, keywords magenta, names light blue (dark navy in the
+light theme), values green, operators and punctuation neutral. Terms and
+arrows are neutral annotation text (light grey on dark, dark charcoal on
+light), never a syntax colour; structures' brackets and braces are teal;
+local emphasis is muted gold; a selected operator's oval a restrained
+purple, drawn heavier. Marks differ by shape (underline, oval, bracket,
+brace), not by colour alone. Red is not used.
 Selection always has a non-colour cue too (outline, underline or heavier
 mark). The workspace editor keeps its own code colours.
 

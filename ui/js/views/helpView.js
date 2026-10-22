@@ -1,9 +1,10 @@
-// Help view (R3): topics in a sidebar, one topic shown at a time, and a
-// local search over the help text itself. The text lives in index.html; this
-// module switches topics, copies the common questions into Getting started
-// (so each answer is written once), searches, and generates the per-language
-// coverage lists from the catalogues so they can't drift from what is
-// implemented. Searching reads only this page; nothing is sent anywhere.
+// Help view (R3; rewritten for pupils): one page of task sections, with
+// the topics beside it as links to each section, and a local search over
+// the help text itself. The text lives in index.html; this module moves to
+// sections, marks the one being read, searches, keeps one common question
+// open at a time, and generates the per-language coverage lists from the
+// catalogues so they can't drift from what is implemented. Searching reads
+// only this page; nothing is sent anywhere.
 
 import { LANGUAGES } from "../catalogues/index.js";
 import { clear, h } from "./render.js";
@@ -17,7 +18,7 @@ export function renderCoverage(container) {
         {},
         h("th", { scope: "row", text: entry.title }),
         h("td", {}, h("ul", {}, entry.coverage.supported.map((form) => h("li", {}, h("code", { text: form }))))),
-        h("td", {}, entry.coverage.limitations.length ? h("ul", {}, entry.coverage.limitations.map((l) => h("li", { text: l }))) : h("span", { class: "muted", text: "—" }))
+        h("td", {}, entry.coverage.limitations.length ? h("ul", {}, entry.coverage.limitations.map((l) => h("li", { text: l }))) : h("span", { class: "muted", text: "None listed" }))
       )
     );
     container.append(
@@ -65,32 +66,20 @@ function snippet(text, terms) {
 
 export function createHelpView({ root }) {
   const topicLinks = [...root.querySelectorAll("[data-help-topic]")];
-  const topics = [...root.querySelectorAll(".help-topic")];
+  const sections = [...root.querySelectorAll(".help-section[data-topic]")];
   const input = root.querySelector("#helpSearch");
   const clearButton = root.querySelector("#helpSearchClear");
   const status = root.querySelector("#helpSearchStatus");
   const results = root.querySelector("#helpResults");
   const coverage = root.querySelector("#coverage");
   const topicName = Object.fromEntries(topicLinks.map((b) => [b.dataset.helpTopic, b.textContent.trim()]));
-  let current = "start";
   let index = null;
   let timer = 0;
 
-  // Getting started's common questions are copies of the topics' questions,
-  // without ids or the search marker (search finds the originals).
-  const common = root.querySelector("[data-help-common]");
-  for (const id of common.dataset.helpCommon.split(" ")) {
-    const copy = root.querySelector(`#${id}`).cloneNode(true);
-    copy.removeAttribute("id");
-    copy.classList.remove("help-item");
-    copy.open = false;
-    common.append(copy);
-  }
-
   // In each group of questions, at most one answer is open: opening one
   // closes the one open before (closing it leaves all closed). Focus stays on
-  // the question being used. Other disclosures, such as the coverage lists,
-  // are independent.
+  // the question being used. Other disclosures, such as the coverage lists
+  // and technical details, are independent.
   for (const group of root.querySelectorAll(".help-questions")) {
     group.addEventListener(
       "toggle",
@@ -103,34 +92,49 @@ export function createHelpView({ root }) {
     );
   }
 
-  function showTopic(id, { focus = false } = {}) {
-    current = id;
-    for (const topic of topics) topic.hidden = topic.dataset.topic !== id;
+  function markCurrent(id) {
     for (const link of topicLinks) {
-      if (link.dataset.helpTopic === id) link.setAttribute("aria-current", "page");
+      if (link.dataset.helpTopic === id) link.setAttribute("aria-current", "location");
       else link.removeAttribute("aria-current");
-    }
-    if (focus) {
-      const heading = root.querySelector(`.help-topic[data-topic="${id}"] h2`);
-      heading.focus({ preventScroll: true });
-      root.scrollIntoView?.({ block: "start" });
-      window.scrollTo(0, 0);
     }
   }
 
-  // Each searchable item: a titled section, a question or a coverage list.
-  // A section's text leaves out the items nested in it.
+  // Moves to a section: its heading takes focus (from a topic link or
+  // another page), and it is marked current.
+  function showTopic(id, { focus = false } = {}) {
+    const section = sections.find((el) => el.dataset.topic === id);
+    if (!section) return;
+    markCurrent(id);
+    const heading = section.querySelector("h2");
+    if (focus) heading.focus({ preventScroll: true });
+    section.scrollIntoView({ block: "start" });
+  }
+
+  // While reading, the topic of the section at the top of the window is
+  // marked current.
+  function followScroll() {
+    if (root.hidden) return;
+    let current = sections[0];
+    for (const section of sections) if (section.getBoundingClientRect().top <= 120) current = section;
+    // At the end of the page the last sections can't reach the top.
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) current = sections.at(-1);
+    markCurrent(current.dataset.topic);
+  }
+  addEventListener("scroll", followScroll, { passive: true });
+
+  // Each searchable item: a section, a question, a technical detail or a
+  // coverage list. A section's text leaves out the items nested in it.
   function buildIndex() {
-    return [...root.querySelectorAll(".help-topic .help-item")].map((el) => {
-      const titleEl = el.matches("details") ? el.querySelector(":scope > summary") : el.querySelector("h3, h4");
+    return [...root.querySelectorAll(".help-main .help-item")].map((el) => {
+      const titleEl = el.matches("details") ? el.querySelector(":scope > summary") : el.querySelector("h2");
       const title = (el.dataset.helpTitle || titleEl.textContent).replace(/\s+/g, " ").trim();
       const copy = el.cloneNode(true);
       copy.querySelectorAll(".help-item").forEach((n) => n.remove());
       // The title is matched on its own; a coverage list keeps its summary
       // (the language and construct count) in its text.
-      if (!el.dataset.helpTitle) copy.querySelector(el.matches("details") ? ":scope > summary" : "h3, h4").remove();
+      if (!el.dataset.helpTitle) copy.querySelector(el.matches("details") ? ":scope > summary" : "h2").remove();
       const text = copy.textContent.replace(/\s+/g, " ").trim();
-      const topic = el.closest(".help-topic").dataset.topic;
+      const topic = el.closest("[data-topic]").dataset.topic;
       return { el, topic, title, text, haystack: normalize(`${title} ${text} ${topicName[topic]}`), titleKey: normalize(title) };
     });
   }
@@ -184,21 +188,21 @@ export function createHelpView({ root }) {
     results.hidden = false;
   }
 
-  // Opens the topic, expands a question, scrolls to the answer and puts
-  // focus on its question or heading. The results stay, with this one marked.
+  // Expands a question or detail, scrolls to it and puts focus on its
+  // question or heading. The results stay, with this one marked.
   function openItem(el) {
-    showTopic(el.closest(".help-topic").dataset.topic);
     for (const button of results.querySelectorAll(".help-result")) {
       if (button.dataset.target === el.id) button.setAttribute("aria-current", "true");
       else button.removeAttribute("aria-current");
     }
     if (el.matches("details")) el.open = true;
-    const target = el.matches("details") ? el.querySelector(":scope > summary") : el.querySelector("h3, h4");
+    const target = el.matches("details") ? el.querySelector(":scope > summary") : el.querySelector("h2");
     el.classList.remove("is-found");
     void el.offsetWidth;
     el.classList.add("is-found");
     target.focus({ preventScroll: true });
     el.scrollIntoView({ block: "start" });
+    markCurrent(el.closest("[data-topic]").dataset.topic);
   }
 
   function resetSearch() {
@@ -207,7 +211,6 @@ export function createHelpView({ root }) {
   }
 
   for (const link of topicLinks) link.addEventListener("click", () => showTopic(link.dataset.helpTopic, { focus: true }));
-  for (const button of root.querySelectorAll("[data-help-open]")) button.addEventListener("click", () => showTopic(button.dataset.helpOpen, { focus: true }));
 
   root.querySelector("#helpSearchForm").addEventListener("submit", (event) => {
     event.preventDefault();
@@ -256,13 +259,14 @@ export function createHelpView({ root }) {
   });
 
   renderCoverage(coverage);
-  showTopic(current);
+  markCurrent(sections[0].dataset.topic);
 
   return {
-    // Entering Help: the page heading takes focus; the topic and any search
-    // are kept from the last visit.
+    // Entering Help: the page heading takes focus; any search is kept from
+    // the last visit.
     show() {
       root.querySelector("h1").focus();
+      requestAnimationFrame(followScroll);
     },
     showTopic,
   };

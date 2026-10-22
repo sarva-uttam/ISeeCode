@@ -4,7 +4,8 @@
 // where it is:
 //
 // A. One token: a short underline (or, for an operator or punctuation, an
-//    oval) on the token, with its term right under it in the token's colour.
+//    oval round the character's ink, clear of its neighbours) on the token,
+//    with its term right under it in neutral annotation text.
 //    Terms that would collide drop to a lower row, joined to their token by a
 //    short arrow that crosses no code, term or other arrow.
 // B. An expression or statement on one line: a bracket under exactly its
@@ -19,7 +20,8 @@
 //
 // Marks are placed from the code's measured position (its source offsets,
 // via the tokens), never from fixed coordinates, so they follow the font
-// size, zoom and window. The source's spacing is never changed to make room:
+// size, zoom and window. The marked-up figure is centred in the lesson's
+// width; the code inside it stays left-aligned. The source's spacing is never changed to make room:
 // terms go into rows under the line instead. When the marked-up code doesn't
 // fit (a narrow window, enlarged text), the figure becomes a list: the code
 // exactly as written, then each part as its source text and its term, in
@@ -52,6 +54,85 @@ const MAX_ROWS = 3;
 const MAX_ABOVE = 2;
 const SVG = "http://www.w3.org/2000/svg";
 let figureCount = 0;
+
+// The ink of some text in an element's font (canvas metrics), relative to
+// the text's box: { left, right, top, bottom } in px. The box of an inline
+// span is the font's content area, so its baseline is the font's ascent
+// below the box's top.
+let measureContext = null;
+export function inkOf(text, el) {
+  measureContext ||= document.createElement("canvas").getContext("2d");
+  const style = getComputedStyle(el);
+  measureContext.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+  const m = measureContext.measureText(text);
+  const ascent = m.fontBoundingBoxAscent ?? m.actualBoundingBoxAscent;
+  return { left: -m.actualBoundingBoxLeft, right: m.actualBoundingBoxRight, top: ascent - m.actualBoundingBoxAscent, bottom: ascent + m.actualBoundingBoxDescent };
+}
+
+// An oval round a token: a stadium (a box whose ends are half-circles, so
+// tall characters get an upright oval and wide ones a flat one) holding the
+// token's ink with OVAL_CLEAR px to spare inside its line (TIGHT_CLEAR across
+// it when a character is close). It keeps NEIGHBOUR_GAP px from the ink of a
+// character beside it (the 0 in "10;"), moving towards a space on its other
+// side if it must.
+// The shortest oval is a little under the text's height, so ovals look alike
+// along a line; it grows taller (up to limits.maxHeight) or wider only as the
+// ink needs. limits: { left, right } (how far it may reach, from the
+// neighbours' ink), maxHeight; all in the token's coordinates.
+export const OVAL_BORDER = 1.5;
+const OVAL_CLEAR = 1.5;
+const TIGHT_CLEAR = 0.5;
+export const NEIGHBOUR_GAP = 1;
+
+// Whether a point (from the centre) is inside a stadium of width w, height
+// h (radius: half the shorter side).
+export function inStadium(x, y, w, h) {
+  const r = Math.min(w, h) / 2;
+  const dx = Math.max(0, Math.abs(x) - (w / 2 - r));
+  const dy = Math.max(0, Math.abs(y) - (h / 2 - r));
+  return Math.abs(x) <= w / 2 && Math.abs(y) <= h / 2 && dx * dx + dy * dy <= r * r;
+}
+
+export function ovalBox(token, ink, limits) {
+  const inkLeft = token.left + ink.left;
+  const inkRight = token.left + ink.right;
+  const cy = token.top + (ink.top + ink.bottom) / 2;
+  const hh = (ink.bottom - ink.top) / 2;
+  // Where the oval's inside may reach on each side (its line is outside).
+  const reachLeft = limits.left + OVAL_BORDER;
+  const reachRight = limits.right - OVAL_BORDER;
+  const lowest = Math.max(2 * (hh + OVAL_CLEAR), token.height - 2 - 2 * OVAL_BORDER);
+  const highest = Math.max(lowest, limits.maxHeight - 2 * OVAL_BORDER);
+  // The ink's corners are inside the stadium from left to right, of height h,
+  // shrunk by TIGHT_CLEAR across and OVAL_CLEAR up and down.
+  const holds = (left, right, h) => [inkLeft, inkRight].every((x) => inStadium(x - (left + right) / 2, hh, right - left - 2 * TIGHT_CLEAR, h - 2 * OVAL_CLEAR));
+  // Edges `clear` px from the ink where the limits allow (never closer than
+  // TIGHT_CLEAR), and the least height that holds the ink.
+  function fit(clear) {
+    const left = Math.min(inkLeft - TIGHT_CLEAR, Math.max(inkLeft - clear, reachLeft));
+    const right = Math.max(inkRight + TIGHT_CLEAR, Math.min(inkRight + clear, reachRight));
+    let h = lowest;
+    while (!holds(left, right, h) && h + 0.5 <= highest) h += 0.5;
+    return { left, right, h };
+  }
+  let best = [OVAL_CLEAR, 1, TIGHT_CLEAR].map(fit).find((f) => holds(f.left, f.right, f.h));
+  if (!best) {
+    // Wider, towards whichever side has room, at the greatest height.
+    best = { ...fit(OVAL_CLEAR), h: highest };
+    while (!holds(best.left, best.right, best.h)) {
+      if (best.left - 0.5 >= reachLeft) best.left -= 0.5;
+      else if (best.right + 0.5 <= reachRight) best.right += 0.5;
+      else break;
+      if (holds(best.left, best.right, best.h)) break;
+      if (best.right + 0.5 <= reachRight) best.right += 0.5;
+    }
+  }
+  const width = best.right - best.left + 2 * OVAL_BORDER;
+  const height = best.h + 2 * OVAL_BORDER;
+  // clean: it holds the ink and keeps clear of the characters beside it.
+  const clean = holds(best.left, best.right, best.h) && best.left >= reachLeft - 0.01 && best.right <= reachRight + 0.01;
+  return { left: best.left - OVAL_BORDER, top: cy - height / 2, width, height, radius: Math.min(width, height) / 2, clean };
+}
 
 // One block per source line; each keeps its newline, so the code's text is
 // exactly the example's source.
@@ -381,7 +462,9 @@ export function createLessonFigure({ languageId, example, onSelect }) {
       labelItems[index].hidden = !on;
       markOf[index].hidden = !on;
     });
-    if (moreButton) moreButton.parentElement.hidden = stage.classList.contains("is-list");
+    // The list always shows every part, so the toggle is hidden there,
+    // except to go back to the essential terms (which may fit as a figure).
+    if (moreButton) moreButton.parentElement.hidden = stage.classList.contains("is-list") && !showAll;
   }
 
   // --- Layout -----------------------------------------------------------
@@ -391,6 +474,7 @@ export function createLessonFigure({ languageId, example, onSelect }) {
 
   function reset() {
     stage.classList.remove("is-annotated", "is-list", "is-compact");
+    stage.style.width = stage.style.marginInline = "";
     for (const line of lines) line.style.paddingBottom = line.style.paddingTop = "";
     for (const li of labelItems) li.style.left = li.style.top = "";
     for (const mark of marks.querySelectorAll("[data-index]")) {
@@ -444,7 +528,29 @@ export function createLessonFigure({ languageId, example, onSelect }) {
       for (const index of lineTokens) {
         const token = rel(tokenSpans(notes[index])[0].getBoundingClientRect());
         const mark = markOf[index];
-        if (mark.classList.contains("figure-oval")) place(mark, { left: token.left - 1, top: token.top + 1, width: token.width + 2, height: token.height - 2 });
+        if (mark.classList.contains("figure-oval")) {
+          // How far the oval may reach: into a space beside the token (not
+          // past half of it), or to just short of the ink of a character.
+          const { text, start, end } = notes[index];
+          const span = tokenSpans(notes[index])[0];
+          const cell = token.width / text.length;
+          const before = example.code[start - 1];
+          const after = example.code[end];
+          const clear = (c) => c === undefined || /\s/.test(c);
+          const limits = {
+            left: clear(before) ? token.left - cell * 0.45 : token.left - cell + inkOf(before, span).right + NEIGHBOUR_GAP,
+            right: clear(after) ? token.right + cell * 0.45 : token.right + inkOf(after, span).left - NEIGHBOUR_GAP,
+            // Up to the line's own height (its leading), so it never reaches
+            // the next line or a row of terms.
+            maxHeight: Math.max(token.height, parseFloat(getComputedStyle(span).lineHeight) || token.height + 4),
+          };
+          const oval = ovalBox(token, inkOf(text, span), limits);
+          // Characters too close for an oval that touches neither them nor
+          // the token (small text): the smaller layout, or the list.
+          if (!oval.clean) return false;
+          place(mark, oval);
+          mark.style.borderRadius = `${oval.radius}px`;
+        }
         else place(mark, { left: token.left, top: token.bottom - 1, width: token.width, height: 2 });
         const { side, row, left } = plan.get(index);
         const li = labelItems[index];
@@ -456,7 +562,7 @@ export function createLessonFigure({ languageId, example, onSelect }) {
         // A term under its token on the first row touches it; any other has
         // a short arrow to it.
         if (side === "above" || row > 0) {
-          const arrow = h("span", { class: `figure-arrow role-${notes[index].role}${side === "above" ? " is-down" : ""}`, dataset: { for: String(index) } });
+          const arrow = h("span", { class: `figure-arrow${side === "above" ? " is-down" : ""}`, dataset: { for: String(index) } });
           if (side === "below") place(arrow, { left: centre - 4, top: token.bottom + 2, width: 8, height: top - token.bottom - 3 });
           else place(arrow, { left: centre - 4, top: top + height + 1, width: 8, height: token.top - (top + height) - 2 });
           extras.append(arrow);
@@ -540,7 +646,13 @@ export function createLessonFigure({ languageId, example, onSelect }) {
       }
       x += BRACE_WIDTH + 6 + labelWidth + LANE_GAP;
     }
-    return x - LANE_GAP <= width;
+    const used = Math.max(rightmost, x - LANE_GAP);
+    if (used > width) return false;
+    // Centred: the stage shrinks to what the figure uses (marks and terms
+    // are placed from its left edge, so they move with it).
+    stage.style.width = `${Math.ceil(used) + 2}px`;
+    stage.style.marginInline = "auto";
+    return true;
   }
 
   // Every pass starts from a clean state, so the result depends only on the

@@ -60,7 +60,7 @@ function stateGuidance(state, result) {
   return result.quick;
 }
 
-export function createLearningPanel({ root, onExplain, onBackToLive, onOpenLesson, onShowConstruct, onLinkTokens, onLoadStarter }) {
+export function createLearningPanel({ root, onExplain, onBackToLive, onOpenLesson, onShowConstruct, onLinkTokens }) {
   const live = root.querySelector("#liveView");
   const detail = root.querySelector("#detailView");
   const detailBody = root.querySelector("#detailBody");
@@ -93,16 +93,7 @@ export function createLearningPanel({ root, onExplain, onBackToLive, onOpenLesso
     clear(live);
 
     if (analysis.isEmpty) {
-      const studyOnly = analysis.languageId === "cpp";
-      live.append(
-        h("p", { class: "live-empty", text: "Meaning follows the line your cursor is on: as you type, it explains that line." }),
-        h(
-          "div",
-          { class: "live-actions" },
-          h("button", { type: "button", class: "secondary-btn", id: "starterExampleBtn", onclick: () => onLoadStarter?.(), text: "Load starter example" })
-        ),
-        ...(studyOnly ? [h("p", { class: "muted small", text: "The C++ example is for exploring with Explain: running C++ isn't available yet." })] : [])
-      );
+      live.append(h("p", { class: "live-empty", text: "Meaning follows the line your cursor is on: as you type, it explains that line." }));
       return;
     }
 
@@ -150,7 +141,7 @@ export function createLearningPanel({ root, onExplain, onBackToLive, onOpenLesso
       live.append(h("p", { class: "muted small", text: "Coverage grows over time. Help lists what each language's lessons cover today." }));
     }
     if (result.coverageNote) live.append(h("p", { class: "muted small", text: "This form is only briefly covered so far." }));
-    live.append(h("p", { class: "live-hint muted small", text: "Press Explain (Ctrl+Enter) for a detailed walkthrough." }));
+    live.append(h("p", { class: "live-hint muted small", text: "For a walkthrough of all your code, press Explain (Ctrl+Enter)." }));
   }
 
   // --- Detailed --------------------------------------------------------------

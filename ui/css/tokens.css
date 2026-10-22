@@ -95,17 +95,21 @@
   --linked-bg: #3d3412;
   --linked-ring: #b8961f;
 
-  /* Lesson figures (LESSON-VISUAL-DECOMPOSITION): syntax roles after the
-     common IDE convention (types and keywords blue, names light blue,
-     numbers a restrained green, operators and punctuation neutral), and
-     annotation colours: muted gold for local emphasis (ovals), teal for
-     structures (brackets, braces, shades) and a restrained purple for a
-     selected operator. Red stays reserved for errors. */
-  --lesson-type: #7db5ee;
+  /* Lesson figures (LESSON-VISUAL-DECOMPOSITION; solid IDE-style colours
+     in the refinement checkpoint): syntax roles after the common IDE
+     convention (types blue, keywords magenta, names light blue, values
+     green, operators and punctuation neutral); annotation text in a
+     neutral colour of its own, never a syntax colour; and annotation
+     marks: muted gold for local emphasis (ovals), teal for structures
+     (brackets, braces, shades) and a restrained purple for a selected
+     operator. Red stays reserved for errors. */
+  --lesson-type: #7dbcf2;
+  --lesson-keyword: #eca3d5;
   --lesson-identifier: #9cdcfe;
   --lesson-literal: #b5cea8;
   --lesson-operator: #d4d7da;
-  --lesson-delimiter: #b8c0c6;
+  --lesson-delimiter: #b3bcc2;
+  --ann-text: #e4e8ea;
   --ann-gold: #d8b660;
   --ann-teal: #62c6b9;
   --ann-purple: #c9a2e8;
@@ -188,11 +192,13 @@
   /* 4.1:1 on --code-bg and 3.7:1 on --linked-bg (was #c9a400, 2.3:1). */
   --linked-ring: #957800;
 
-  --lesson-type: #1f5fa8;
-  --lesson-identifier: #11507a;
-  --lesson-literal: #2f6b2a;
-  --lesson-operator: #3b4248;
-  --lesson-delimiter: #4f585f;
+  --lesson-type: #0b56b3;
+  --lesson-keyword: #9a1a6e;
+  --lesson-identifier: #0d3d63;
+  --lesson-literal: #1d6b2c;
+  --lesson-operator: #30373c;
+  --lesson-delimiter: #4b545b;
+  --ann-text: #262c30;
   --ann-gold: #7f5d0e;
   --ann-teal: #13665f;
   --ann-purple: #7a3f98;

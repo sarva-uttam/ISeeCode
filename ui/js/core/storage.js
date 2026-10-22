@@ -120,6 +120,9 @@ export function createStorage(backend = globalThis.localStorage, { isLanguageId 
       languageId: isLanguageId(doc.languageId) ? doc.languageId : null,
       source: doc.source,
       caret: isCaret(doc.caret) ? doc.caret : { start: 0, end: 0 },
+      // Since the tab menu: stored only when true, so documents stored
+      // before it (and by it, unpinned) read the same.
+      ...(doc.pinned === true ? { pinned: true } : {}),
     }));
     const skipped = parsed.documents.length - documents.length;
     if (skipped) setAside(DOCUMENTS_KEY, raw);

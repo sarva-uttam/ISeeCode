@@ -1,7 +1,7 @@
 // Stage 7D: running Python with the real vendored Pyodide runtime in its
 // sandbox. No mocked runtime: every test loads ui/vendor/pyodide.
 import { test, expect } from "@playwright/test";
-import { freshPage, selectLanguage, fileAction } from "./helpers.mjs";
+import { freshPage, selectLanguage, fileAction, fillProgramInput } from "./helpers.mjs";
 import { getLesson, listLessons } from "../../ui/js/content/lessons/index.js";
 
 // Exact output of each Python lesson's Try it program under CPython 3.14
@@ -121,9 +121,12 @@ test.describe("Run Python", () => {
     expect((await run(page, 'print("bye")\nimport sys\nsys.exit()\nprint("not reached")')).output).toBe("bye\n");
   });
 
-  test("with no Program input, input() reaches end of input (EOFError), as in Python; nothing is invented", async ({ page }) => {
+  test("with an empty Program input given before running, input() reaches end of input (EOFError), as in Python; nothing is invented", async ({ page }) => {
     // Stage 8C: the program's standard input is the Program input box, which
     // is empty here. Python raises EOFError, which a program may catch.
+    // (INTERACTIVE-INPUT: the box is used when "Provide input before
+    // running" is open; otherwise Python asks in Output.)
+    await fillProgramInput(page, "");
     const asked = await run(page, 'print("Hi")\nname = input("Your name? ")\nprint("Hello", name)');
     expect(asked.state).toBe("runtime");
     expect(asked.status).toBe("EOFError on line 2: EOF when reading a line");

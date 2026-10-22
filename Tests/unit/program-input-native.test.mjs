@@ -11,7 +11,7 @@ import { spawnSync } from "node:child_process";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { CSHARP_INPUT_CASES, PYTHON_INPUT_CASES } from "../fixtures/program-input-cases.mjs";
+import { CSHARP_INPUT_CASES, PYTHON_INPUT_CASES, PYTHON_INTERACTIVE_CASES } from "../fixtures/program-input-cases.mjs";
 import { findDotnet } from "./dotnet-sdk.mjs";
 
 const dir = mkdtempSync(join(tmpdir(), "iseecode-input-"));
@@ -24,6 +24,23 @@ PYTHON_INPUT_CASES.forEach((c, i) => {
     const file = join(dir, `case-${i}.py`);
     writeFileSync(file, `${c.source}\n`);
     const ran = spawnSync("python3", ["-I", file], { encoding: "utf8", input: c.input, env, timeout: 30000 });
+    assert.equal(ran.stdout, c.stdout);
+    if (c.error) {
+      assert.notEqual(ran.status, 0);
+      const last = ran.stderr.trim().split("\n").pop();
+      assert.equal(/^(\w+)/.exec(last)[1], c.error, ran.stderr);
+    } else assert.equal(ran.status, 0, ran.stderr);
+  });
+});
+
+// INTERACTIVE-INPUT: answers typed while the program runs are the same
+// standard input as those lines piped in (each answer and its "\n"; End
+// input is the end of the pipe).
+PYTHON_INTERACTIVE_CASES.forEach((c, i) => {
+  test(`python interactive input (${pythonVersion || "no python3"}): ${c.id}`, { skip: pythonVersion && /^Python 3\.1[4-9]/.test(pythonVersion) ? false : "no python3 3.14 or later found" }, () => {
+    const file = join(dir, `interactive-${i}.py`);
+    writeFileSync(file, `${c.source}\n`);
+    const ran = spawnSync("python3", ["-I", file], { encoding: "utf8", input: c.answers.map((a) => `${a}\n`).join(""), env, timeout: 30000 });
     assert.equal(ran.stdout, c.stdout);
     if (c.error) {
       assert.notEqual(ran.status, 0);

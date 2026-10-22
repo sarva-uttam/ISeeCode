@@ -29,6 +29,7 @@ function describePythonResult(result) {
     case "cancelled": return "Stopped by you.";
     case "sandbox-violation": return "Stopped: the program tried to get around Run's sandbox, so it was stopped.";
     case "input-refused": return `Not run: ${f.message}.`;
+    case "input-timeout": return `Stopped: the program waited ${Math.round(result.limits.inputIdleMs / 60000)} minutes for an answer, so it was stopped.`;
     case "load-failure": return `Couldn't start the Python runtime: ${f.message}. Nothing was run. Press Run to try again.`;
     default: return "The runner stopped unexpectedly. Press Run to try again.";
   }
@@ -43,7 +44,9 @@ function pythonHints(result, source) {
   // input() found end of input: the program asked for more lines than the
   // program input has (Python raises EOFError; ISeeCode doesn't invent one).
   if (result.status === "runtime" && f.name === "EOFError") {
-    hints.push("The program asked for more input than the Program input box holds. input() reads one line each time; when the text has ended, it raises EOFError. Add a line for each input() call, then run again.");
+    hints.push(result.interactive
+      ? "The program asked for more input after you pressed End input. input() reads one line each time; once the input has ended, it raises EOFError."
+      : "The program asked for more input than the Program input box holds. input() reads one line each time; when the text has ended, it raises EOFError. Add a line for each input() call, then run again.");
   }
   if (result.status === "runtime" && f.name === "OSError" && /\b(socket|urllib|http|requests)\b/.test(source)) {
     hints.push("Run has no network access.");
@@ -178,6 +181,20 @@ export function describeInput(input) {
   return `Program input: ${count} (${bytes} ${bytes === 1 ? "byte" : "bytes"})${unterminated ? ", with no line break at the end" : ""}, given before the run. The output shows only what the program printed, not the input.`;
 }
 
+// Interactive input (INTERACTIVE-INPUT): what was answered while it ran.
+function describeAnswers(answers) {
+  if (!answers || (!answers.count && !answers.ended)) return null;
+  const count = `${answers.count} ${answers.count === 1 ? "answer" : "answers"}`;
+  return `You gave ${count} while the program ran${answers.ended ? ", then ended the input" : ""}. Your answers are shown in bold in the output; they are not part of what the program printed.`;
+}
+
+const ANSWER_REFUSALS = {
+  "too-large": (limit) => `This answer would take the run over its input limit (${limit / 1024} KiB for all answers together). Shorten it, or press End input.`,
+  "not-text": () => "This answer contains a broken character that can't be given to a program as text. Retype it.",
+  "not-a-line": () => "Send one line at a time.",
+  stale: () => "This question has ended, so the answer wasn't sent.",
+};
+
 export function describeResult(result) {
   if (isPython(result)) return describePythonResult(result);
   if (isCSharp(result)) return describeCSharpResult(result);
@@ -221,6 +238,10 @@ export function createOutputView({ root, onSummary = () => {} }) {
   let status = null;
   let current = "quickjs"; // runtime of the run on screen
   let lifecycleNote = null;
+  // Interactive input: the answer form (one per run, reused for each
+  // question), the open question, and what was answered.
+  let console_ = null;
+  let answers = { count: 0, ended: false };
 
   function summarize(text = status ? status.textContent : "", problem = Boolean(status && status.classList.contains("is-problem"))) {
     onSummary(text, { problem, stale: Boolean(stale && !stale.hidden) });
@@ -232,7 +253,81 @@ export function createOutputView({ root, onSummary = () => {} }) {
     stale = null;
     status = null;
     lifecycleNote = null;
+    console_ = null;
+    answers = { count: 0, ended: false };
     root.append(...children);
+  }
+
+  // An answer the program received, shown after the output so far: bold and
+  // in the link colour (not colour alone), never mistaken for output.
+  function echo(text, ended) {
+    if (!pre) return;
+    pre.hidden = false;
+    pre.append(ended ? h("span", { class: "run-answer-end", dataset: { stream: "stdin" }, text: "(end of input)\n" }) : h("span", { class: "run-answer-echo", dataset: { stream: "stdin" }, text: `${text}\n` }));
+  }
+
+  // The answer form: a labelled one-line field, Send (or Enter) and End
+  // input, under the output. Read-only between questions, so focus stays put.
+  function buildConsole() {
+    const field = h("input", { type: "text", id: "runAnswer", class: "run-answer-input", autocomplete: "off", autocapitalize: "off", spellcheck: "false", enterkeyhint: "send", "aria-describedby": "runAnswerHelp runAnswerProblem" });
+    const send = h("button", { type: "submit", class: "primary-btn run-answer-send", text: "Send" });
+    const end = h("button", { type: "button", class: "secondary-btn run-answer-end-btn", text: "End input" });
+    const problem = h("p", { class: "run-answer-problem", id: "runAnswerProblem", role: "status" });
+    const form = h(
+      "form",
+      { class: "run-answer", "aria-label": "Answer the program" },
+      h("label", { class: "run-answer-label", for: "runAnswer", text: "Your answer" }),
+      h("div", { class: "run-answer-row" }, field, send, end),
+      h("p", { class: "muted small run-answer-help", id: "runAnswerHelp", text: "Enter sends the line (empty is a blank line). End input: no more input." }),
+      problem
+    );
+    const box = { form, field, send, end, problem, question: null, busy: false };
+    const deliver = async (ended) => {
+      const question = box.question;
+      if (!question || box.busy) return;
+      box.busy = true;
+      field.readOnly = true;
+      form.setAttribute("aria-busy", "true");
+      const text = field.value;
+      const outcome = await (ended ? question.end() : question.answer(text));
+      box.busy = false;
+      form.removeAttribute("aria-busy");
+      if (box !== console_) return;
+      if (!outcome.ok) {
+        field.readOnly = false;
+        problem.textContent = (ANSWER_REFUSALS[outcome.reason] || ANSWER_REFUSALS.stale)(question.limitBytes);
+        if (outcome.reason === "stale") close();
+        return;
+      }
+      problem.textContent = "";
+      box.question = null;
+      field.value = "";
+      send.disabled = true;
+      end.disabled = true;
+      if (ended) answers.ended = true;
+      else answers.count += 1;
+      echo(text, ended);
+      if (status) {
+        status.dataset.state = "running";
+        status.textContent = "Running…";
+        summarize();
+      }
+    };
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      deliver(false);
+    });
+    end.addEventListener("click", () => deliver(true));
+    return box;
+  }
+
+  // The run ended: the form goes (an answer can't reach a finished run).
+  function close() {
+    if (!console_) return;
+    const hadFocus = console_.form.contains(document.activeElement);
+    console_.form.remove();
+    console_ = null;
+    if (hadFocus) pre?.focus({ preventScroll: true });
   }
 
   return {
@@ -256,18 +351,20 @@ export function createOutputView({ root, onSummary = () => {} }) {
     // working (its freshness note, status and Python's lifecycle note);
     // attach() puts it back.
     detach() {
-      const saved = { nodes: [...root.childNodes], pre, stale, status, lifecycleNote, current };
+      const saved = { nodes: [...root.childNodes], pre, stale, status, lifecycleNote, current, answers };
       clear(root);
       pre = null;
       stale = null;
       status = null;
       lifecycleNote = null;
+      console_ = null;
+      answers = { count: 0, ended: false };
       return saved;
     },
 
     attach(saved) {
       reset(...saved.nodes);
-      ({ pre, stale, status, lifecycleNote, current } = saved);
+      ({ pre, stale, status, lifecycleNote, current, answers } = saved);
       summarize();
     },
 
@@ -355,6 +452,33 @@ export function createOutputView({ root, onSummary = () => {} }) {
       lifecycleNote.textContent = message;
     },
 
+    // The program asks for a line (INTERACTIVE-INPUT). question: { answer(text),
+    // end(), limitBytes }. focus: move focus to the field (only when the
+    // learner is already working with the run, never otherwise).
+    ask(question, { focus = false } = {}) {
+      if (!pre || !status) return;
+      if (!console_) {
+        console_ = buildConsole();
+        pre.after(console_.form);
+      }
+      const box = console_;
+      box.question = question;
+      box.field.readOnly = false;
+      box.send.disabled = false;
+      box.end.disabled = false;
+      box.problem.textContent = "";
+      status.dataset.state = "waiting";
+      status.textContent = "Waiting for your answer";
+      summarize("Waiting for your answer");
+      // The question (the end of the output) and the field, together.
+      root.scrollTop = root.scrollHeight;
+      if (focus) box.field.focus({ preventScroll: true });
+    },
+
+    get waiting() {
+      return Boolean(console_ && console_.question);
+    },
+
     append(stream, text) {
       if (!pre) return;
       const last = pre.lastElementChild;
@@ -364,6 +488,7 @@ export function createOutputView({ root, onSummary = () => {} }) {
 
     finish(result, { stale: isStale = false, source = "", input = null } = {}) {
       if (!status) return;
+      close();
       status.dataset.state = result.status;
       status.textContent = describeResult(result);
       status.classList.toggle("is-problem", result.status !== "succeeded");
@@ -387,7 +512,7 @@ export function createOutputView({ root, onSummary = () => {} }) {
           : h("p", { class: "muted small run-legend" }, "Lines from ", h("code", { text: "console.error" }), " and ", h("code", { text: "console.warn" }), " are shown in italics."));
       }
       for (const hint of resultHints(result, source)) root.append(h("p", { class: "run-hint", text: hint }));
-      const given = result.status === "input-refused" ? null : describeInput(input);
+      const given = result.status === "input-refused" ? null : result.interactive ? describeAnswers(answers) : describeInput(input);
       if (given) root.append(h("p", { class: "muted small run-input", text: given }));
       const timing = [result.loadMs != null ? `runtime loaded in ${result.loadMs} ms` : null, result.compileMs != null ? `compiled in ${result.compileMs} ms` : null, result.durationMs != null ? `ran for ${result.durationMs} ms` : null].filter(Boolean).join(" · ");
       if (isCSharp(result)) {
@@ -400,7 +525,8 @@ export function createOutputView({ root, onSummary = () => {} }) {
       const ranWith = isPython(result)
         ? `Ran on this device with ${result.runtime.version} (${result.runtime.python} compiled to WebAssembly), in a fresh interpreter used only for this run.`
         : `Ran on this device with ${result.runtime.label} (${result.runtime.version}, ${result.runtime.build} build), not your browser's own JavaScript engine.`;
-      root.append(h("p", { class: "muted small run-meta", text: `${ranWith}${timing ? ` ${timing[0].toUpperCase()}${timing.slice(1)}.` : ""} Limits: ${result.limits.deadlineMs / 1000} s, ${mb} MB engine memory, ${result.limits.outputBytes / 1024} KB output.` }));
+      const waiting = result.interactive ? " Time spent waiting for your answers isn't counted." : "";
+      root.append(h("p", { class: "muted small run-meta", text: `${ranWith}${timing ? ` ${timing[0].toUpperCase()}${timing.slice(1)}.` : ""} Limits: ${result.limits.deadlineMs / 1000} s, ${mb} MB engine memory, ${result.limits.outputBytes / 1024} KB output.${waiting}` }));
       if (isPython(result) && result.preparing) this.lifecycle("preparing");
       this.markStale(isStale);
     },

@@ -66,21 +66,37 @@ test.describe("Program input", () => {
     }
   });
 
-  test("the box is shown for Python and C# only; JavaScript is unchanged and C++ doesn't run", async ({ page }) => {
+  test("the box is shown for C# and optional for Python; JavaScript is unchanged and C++ doesn't run", async ({ page }) => {
     await freshPage(page);
     // FRONTEND-FINAL-A: the Output drawer starts collapsed, and its header then
-    // offers a Program input button for Python and C# (and nothing for
-    // JavaScript or C++), so the box is reachable before Run.
-    for (const [label, shown] of [["Python", true], ["C#", true], ["JavaScript", false], ["C++", false]]) {
+    // offers a Program input button for C# (and nothing for JavaScript or
+    // C++), so the box is reachable before Run. INTERACTIVE-INPUT: Python
+    // asks in Output while it runs; the box is behind "Provide input before
+    // running" in the open drawer's header.
+    for (const [label, header, box, optional] of [["Python", false, false, true], ["C#", true, true, false], ["JavaScript", false, false, false], ["C++", false, false, false]]) {
       await selectLanguage(page, label);
-      await expect(page.locator("#programInputToggle"), label).toBeVisible({ visible: shown });
+      await expect(page.locator("#programInputToggle"), label).toBeVisible({ visible: header });
       if (label !== "C++") {
         await openOutput(page);
-        await expect(page.locator("#programInputArea"), label).toBeVisible({ visible: shown });
+        await expect(page.locator("#programInputArea"), label).toBeVisible({ visible: box });
+        await expect(page.getByRole("button", { name: "Provide input before running" }), label).toBeVisible({ visible: optional });
         await page.locator("#outputToggle").click();
       }
     }
     await selectLanguage(page, "Python");
+    await openOutput(page);
+    const advance = page.getByRole("button", { name: "Provide input before running" });
+    await expect(advance).toHaveAttribute("aria-expanded", "false");
+    await expect(advance).toHaveAttribute("aria-controls", "programInputArea");
+    await advance.click();
+    await expect(page.getByRole("button", { name: "Answer while it runs instead" })).toHaveAttribute("aria-expanded", "true");
+    await expect(page.getByRole("textbox", { name: "Program input" })).toBeVisible();
+    await expect(page.getByRole("textbox", { name: "Program input" })).toBeFocused();
+    await expect(page.locator("#programInputHelp")).toHaveText("Used instead of answering while the program runs: one line for each answer. When this text ends, the program reaches end of input.");
+    await page.getByRole("button", { name: "Answer while it runs instead" }).click();
+    await expect(page.locator("#programInputArea")).toBeHidden();
+    await page.locator("#outputToggle").click();
+    await selectLanguage(page, "C#");
     await page.locator("#programInputToggle").click();
     await expect(page.getByRole("textbox", { name: "Program input" })).toBeVisible();
     await expect(page.getByRole("textbox", { name: "Program input" })).toBeFocused();

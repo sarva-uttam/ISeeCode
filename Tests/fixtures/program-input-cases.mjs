@@ -42,3 +42,22 @@ export const CSHARP_INPUT_CASES = [
   { id: "the Examples menu's input program", source: example("csharp"), input: "Ana\n12\n", stdout: "Name? Age? Hello, Ana\nNext year you will be 13\n", error: null },
   { id: "conversion", source: 'using System;\n\nConsole.Write("Age? ");\nint age = int.Parse(Console.ReadLine());\nConsole.WriteLine(age + 1);', input: "12\n", stdout: "Age? 13\n", error: null },
 ];
+
+// INTERACTIVE-INPUT: Python programs answered while they run. answers: each
+// line typed (Enter sends it with "\n"); end: End input is pressed after the
+// last answer. The same text piped to native CPython (the answers, each with
+// "\n") must print exactly stdout and end with error, so an answered run
+// behaves as the program would with that input (checked natively by
+// Tests/unit/program-input-native.test.mjs, in the browser by
+// Tests/e2e/python-interactive.spec.mjs).
+export const PYTHON_INTERACTIVE_CASES = [
+  { id: "two questions, prompts without a line break", source: 'name = input("Name? ")\nprint("Hello,", name)\nage = int(input("Age? "))\nprint("Next year you will be", age + 1)', answers: ["Ana", "12"], end: false, stdout: "Name? Hello, Ana\nAge? Next year you will be 13\n", error: null },
+  { id: "a blank line, then end of input", source: "print(repr(input()))\nprint(repr(input()))", answers: [""], end: true, stdout: "''\n", error: "EOFError" },
+  { id: "end of input at the first question", source: 'print("before")\nname = input("Name? ")\nprint("after")', answers: [], end: true, stdout: "before\nName? ", error: "EOFError" },
+  { id: "Unicode", source: "s = input()\nprint(len(s), s.upper())", answers: ["héllo 😀 ok"], end: false, stdout: "10 HÉLLO 😀 OK\n", error: null },
+  { id: "characters, a line and the rest", source: "import sys\nprint(repr(sys.stdin.read(1)))\nprint(repr(sys.stdin.read(2)))\nprint(repr(sys.stdin.readline()))\nprint(repr(sys.stdin.read()))", answers: ["abcdef", "x", "y"], end: true, stdout: "'a'\n'bc'\n'def\\n'\n'x\\ny\\n'\n", error: null },
+  { id: "invalid numeric conversion is the program's error", source: 'age = int(input("Age? "))\nprint(age + 1)', answers: ["twelve"], end: false, stdout: "Age? ", error: "ValueError" },
+  { id: "iterating over sys.stdin until end of input", source: "import sys\nfor line in sys.stdin:\n    print(line.rstrip(\"\\n\").upper())", answers: ["a", "b"], end: true, stdout: "A\nB\n", error: null },
+  { id: "repeated reads until end of input", source: "n = 0\nwhile True:\n    try:\n        input()\n    except EOFError:\n        break\n    n += 1\nprint(n)", answers: ["1", "2", "3"], end: true, stdout: "3\n", error: null },
+  { id: "readline keeps the line break, '' at end", source: "import sys\nprint(repr(sys.stdin.readline()))\nprint(repr(sys.stdin.readline()))\nprint(repr(sys.stdin.readline()))", answers: ["a", ""], end: true, stdout: "'a\\n'\n'\\n'\n''\n", error: null },
+];

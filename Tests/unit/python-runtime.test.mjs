@@ -121,6 +121,14 @@ test("the Python driver handles input, exit and errors without inventing values"
   assert.match(worker, /setStdin\(\{\s*isatty: false,/);
   assert.match(worker, /typeof m\.input !== "string"/);
   assert.doesNotMatch(worker, /stdin: \(\) =>/);
+  // INTERACTIVE-INPUT: an answered read suspends through run_sync (JSPI) on
+  // an answer for this run and request only; no input() replacement, no
+  // replay, and end of input is None (EOF), not a made-up line.
+  assert.match(PYTHON_DRIVER, /self\._run_sync\(self\._ask\(\)\)/);
+  assert.match(PYTHON_DRIVER, /if can_run_sync\(\):/);
+  assert.match(worker, /runPython\.callPromising\(source, ask\)/);
+  assert.match(worker, /m\.runId !== out\.runId \|\| m\.requestId !== waiting\.requestId/);
+  assert.match(worker, /waiting\.resolve\(m\.end === true \? undefined : `\$\{m\.text\}\\n`\)/);
 });
 
 test("Stage 7D.1: independence comes from a fresh interpreter per run, not from undoing changes", () => {

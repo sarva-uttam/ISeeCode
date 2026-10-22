@@ -16,6 +16,7 @@
 // is blocked the offer is simply answered for this page only.
 
 import { getLanguage, runAvailability } from "../catalogues/index.js";
+import { interactiveInputSupported } from "../run/runtimeManifest.js";
 import { h } from "./render.js";
 
 const visible = (el) => Boolean(el && !el.closest("[hidden]") && el.getClientRects().length);
@@ -25,6 +26,7 @@ function stepsFor(languageId) {
   const run = runAvailability(languageId);
   const label = getLanguage(languageId).label;
   const input = run.available && run.runtime.stdin;
+  const interactive = Boolean(input && run.runtime.id === "pyodide" && interactiveInputSupported());
   return [
     { target: "#languagesBtn", title: "Language", text: `The language explains the active document. It is ${label} now.` },
     { target: ".doc-strip", title: "Documents", text: "Each tab is a separate example with its own code and language, not one linked project." },
@@ -34,7 +36,13 @@ function stepsFor(languageId) {
     run.available
       ? { target: "#runBtn", title: "Run and Output", text: "Runs the program here and shows what it printed in Output, below the editor." }
       : { target: "#runUnavailable", title: "Running code", text: `${label} can't be run yet. Explain and Live meaning work as usual.` },
-    input ? { target: ["#programInputToggle", "#programInput"], title: "Program input", text: "Python and C# programs read input you type before pressing Run." } : null,
+    // INTERACTIVE-INPUT: Python asks in Output while it runs (with JSPI);
+    // C# reads input typed before Run.
+    input && interactive
+      ? { target: [".drawer-head", "#outputDrawer"], title: "Answering questions", text: "When a Python program asks a question, type your answer in Output and press Enter. To give all the input at once instead, use Provide input before running." }
+      : input
+        ? { target: ["#programInputToggle", "#programInput"], title: "Program input", text: `${label} programs read input you type here before pressing Run.` }
+        : null,
     { target: "#saveBtn", title: "Save and Download", text: "Save keeps a named copy in this browser (Profile). File → Download code saves an independent file." },
     { target: ".primary-nav", title: "Lessons and Help", text: "Learn one idea at a time in Lessons; find answers in Help. The Tutorial button shows this again." },
   ].filter(Boolean);

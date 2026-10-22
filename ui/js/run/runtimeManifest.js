@@ -92,7 +92,13 @@ export const PYODIDE_RUNTIME = {
 // - chunkChars: largest output message; flushMs: how often output is sent
 //   while a program runs.
 // - inputBytes: largest program input (standard input given before the run),
-//   in UTF-8 bytes; checked by the application and again by the frame.
+//   in UTF-8 bytes; checked by the application and again by the frame. In an
+//   interactive run (INTERACTIVE-INPUT) it is the budget for all the answers
+//   together (each answer's UTF-8 bytes plus its line break).
+// - inputIdleMs: in an interactive run, how long a question may wait for an
+//   answer before the run is stopped (status "input-timeout"). Waiting
+//   doesn't count towards deadlineMs; the execution time used before and
+//   between questions does, in total.
 export const PYTHON_RUN_LIMITS = {
   deadlineMs: 2000,
   parentGraceMs: 3000,
@@ -104,9 +110,15 @@ export const PYTHON_RUN_LIMITS = {
   chunkChars: 16384,
   flushMs: 50,
   inputBytes: 64 * 1024,
+  inputIdleMs: 10 * 60 * 1000,
 };
 
-export const PYTHON_RUN_STATUSES = ["succeeded", "syntax", "runtime", "timeout", "memory", "stack", "output-limit", "cancelled", "sandbox-violation", "input-refused", "load-failure", "internal-error"];
+export const PYTHON_RUN_STATUSES = ["succeeded", "syntax", "runtime", "timeout", "memory", "stack", "output-limit", "cancelled", "sandbox-violation", "input-refused", "input-timeout", "load-failure", "internal-error"];
+
+// Whether this browser can pause a running Python program for an answer:
+// WebAssembly JavaScript Promise Integration (JSPI). Without it, Python reads
+// only input given before the run (INTERACTIVE-INPUT).
+export const interactiveInputSupported = () => typeof WebAssembly === "object" && typeof WebAssembly.Suspending === "function" && typeof WebAssembly.promising === "function";
 
 // --- C# (Stage 8B) -------------------------------------------------------------
 // The vendored C# runtime: the .NET 10.0.13 browser runtime (Mono compiled to

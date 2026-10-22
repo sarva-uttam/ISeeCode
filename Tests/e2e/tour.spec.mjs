@@ -6,7 +6,7 @@
 // Chromium and Firefox.
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { freshPage, selectLanguage, TOUR_KEY } from "./helpers.mjs";
+import { fillProgramInput, freshPage, selectLanguage, TOUR_KEY } from "./helpers.mjs";
 
 const offer = (page) => page.getByRole("region", { name: "Tutorial offer" });
 const pop = (page) => page.getByRole("dialog", { name: /./ }).filter({ has: page.locator("#tourTitle") });
@@ -86,8 +86,7 @@ test.describe("tutorial", () => {
     await freshPage(page, { tour: null });
     await selectLanguage(page, "Python");
     await page.locator("#codeInput").fill("name = input()\nprint(name)");
-    await page.locator("#programInputToggle").click();
-    await page.locator("#programInput").fill("Ana");
+    await fillProgramInput(page, "Ana");
     await page.locator("#outputToggle").click();
     // Let the typing's autosave land first, so only the tour could change it.
     await expect.poll(() => page.evaluate(() => localStorage.getItem("iseecode.documents.v1"))).not.toBeNull();
@@ -116,7 +115,8 @@ test.describe("tutorial", () => {
     // The whole tour for Python, then nothing changed.
     await page.getByRole("button", { name: "Tutorial", exact: true }).click();
     const titles = await walk(page);
-    expect(titles).toEqual(["Language", "Documents", "Editor", "Live meaning", "Explain", "Run and Output", "Program input", "Save and Download", "Lessons and Help"]);
+    // INTERACTIVE-INPUT: Python asks in Output while it runs.
+    expect(titles).toEqual(["Language", "Documents", "Editor", "Live meaning", "Explain", "Run and Output", "Answering questions", "Save and Download", "Lessons and Help"]);
     await expect(page.locator(".tour-pop")).toBeHidden();
     await expect(page.locator(".tour-target")).toHaveCount(0);
     const after = await page.evaluate(() => ({ code: document.querySelector("#codeInput").value, input: document.querySelector("#programInput").value, language: document.querySelector("#currentLanguage").textContent, output: document.querySelector("#outputContent").textContent, docs: localStorage.getItem("iseecode.documents.v1") }));

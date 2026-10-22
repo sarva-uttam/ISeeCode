@@ -282,11 +282,16 @@
             <span class="drawer-summary" id="outputSummary" aria-hidden="true"></span>
             <span class="input-indicator" id="inputIndicator" hidden>Input provided</span>
             <button type="button" class="tool-btn" id="programInputToggle" hidden>Program input</button>
+            <button type="button" class="link-btn advance-input-toggle" id="advanceInputToggle" aria-expanded="false" aria-controls="programInputArea" hidden>Provide input before running</button>
           </div>
           <div class="output-body" id="outputBody" hidden>
             <!-- Program input (Stage 8C): standard input, typed before Run. Only
-                 shown for languages whose Run reads it; kept in memory only. -->
+                 shown for languages whose Run reads it; kept in memory only.
+                 INTERACTIVE-INPUT: where the program can be answered while it
+                 runs (Python with JSPI), the box is optional, behind
+                 "Provide input before running"; otherwise it is shown. -->
             <div class="program-input" id="programInputArea" hidden>
+              <div class="program-input-fields" id="advanceInputFields">
               <div class="program-input-head">
                 <label class="program-input-label" for="programInput">Program input</label>
                 <button type="button" class="tool-btn" id="clearInputBtn">Clear input</button>
@@ -294,6 +299,7 @@
               <textarea id="programInput" class="program-input-text" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-describedby="programInputHelp programInputStatus"></textarea>
               <p class="muted small program-input-help" id="programInputHelp">Enter input before running. When this text ends, the program reaches end of input.</p>
               <p class="small program-input-status" id="programInputStatus" aria-live="polite"></p>
+              </div>
             </div>
             <div class="output-content" id="outputContent">
               <p class="muted" id="runNote">Program output will appear here, separate from explanations.</p>
@@ -446,12 +452,23 @@
 
           <section class="help-section help-item" data-topic="input" id="help-input" aria-labelledby="ht-input">
             <h2 id="ht-input" tabindex="-1">Give a program input</h2>
+            <h3>Python: answer while it runs</h3>
             <ul class="help-list">
-              <li>Program input works for <strong>Python</strong> and <strong>C#</strong> programs.</li>
-              <li>Press <strong>Program input</strong> under the editor to open the input box.</li>
-              <li>Type the input <strong>before</strong> you press Run.</li>
+              <li>Press <strong>Run</strong>. When the program asks a question, an answer box appears in <strong>Output</strong>.</li>
+              <li>Type your answer and press <strong>Enter</strong>. The program carries on with it.</li>
+              <li>Press Enter on an empty box to send a blank line.</li>
+              <li>Press <strong>End input</strong> to tell the program there is no more input.</li>
+              <li>Your answers are shown in bold, so you can tell them from the program's output.</li>
+              <li>Press <strong>Stop</strong> to end a program that is waiting.</li>
+              <li>To give all the input at once instead, press <strong>Provide input before running</strong>.</li>
+            </ul>
+            <h3>C#: give input before running</h3>
+            <ul class="help-list">
+              <li>Press <strong>Program input</strong> under the editor and type the input <strong>before</strong> you press Run.</li>
               <li>Put each value on its own line, in the order the program reads it.</li>
-              <li>If the program reads more lines than you typed, it reaches the end of input and usually stops with an error.</li>
+              <li>If the program reads more lines than you typed, it reaches the end of input.</li>
+            </ul>
+            <ul class="help-list">
               <li>Input is not saved. Changing the language, replacing the code or reloading the page clears it.</li>
               <li>JavaScript programs cannot read input here.</li>
             </ul>
@@ -521,7 +538,7 @@
             <ul class="help-list">
               <li>While a program runs, <strong>Run</strong> changes to <strong>Stop</strong>.</li>
               <li>Press <strong>Stop</strong> to end the program. Output says <q>Stopped by you.</q></li>
-              <li>A program that runs for more than 2 seconds is stopped for you.</li>
+              <li>A program that runs for more than 2 seconds is stopped for you. Time spent waiting for your answers doesn't count.</li>
               <li>Only one program runs at a time. Switching to another document stops it.</li>
             </ul>
           </section>
@@ -609,10 +626,14 @@
               <details class="help-item" id="tech-input">
                 <summary>Program input</summary>
                 <ul class="help-list">
+                  <li>Python answers while it runs need a browser with WebAssembly JavaScript Promise Integration (such as recent Chrome and Firefox). Without it, Python reads only input given before running.</li>
+                  <li>While a Python program waits for an answer, the waiting time doesn't count towards its 2 seconds. The time it spends running does, in total across all its questions.</li>
+                  <li>A question with no answer for 10 minutes stops the program.</li>
+                  <li>C# can't pause for an answer in this version of ISeeCode, so it reads only input given before running.</li>
                   <li>The input is given to the program as standard input: Python's <code>input()</code> and <code>sys.stdin</code>, and C#'s <code>Console.ReadLine()</code>, <code>Console.Read()</code> and <code>Console.In</code>.</li>
                   <li>At the end of input, Python's <code>input()</code> raises <code>EOFError</code>, and C#'s <code>Console.ReadLine()</code> returns <code>null</code>.</li>
                   <li>An empty line is a line with no text. It is not the end of input.</li>
-                  <li>Up to 64 KiB (65,536 bytes) is accepted. Longer input is not cut off: the program does not run until it is shorter.</li>
+                  <li>Up to 64 KiB (65,536 bytes) is accepted for a run: given before running, or for all of a run's answers together. Longer input is not cut off: it is refused.</li>
                 </ul>
               </details>
             </div>
@@ -655,7 +676,8 @@
                 <div class="help-answer">
                   <ul class="help-list">
                     <li>The program reaches the end of input and usually stops with an error.</li>
-                    <li>Add one line to Program input for each value the program reads.</li>
+                    <li>Python: this happens after you press End input.</li>
+                    <li>C#: add one line to Program input for each value the program reads.</li>
                   </ul>
                 </div>
               </details>

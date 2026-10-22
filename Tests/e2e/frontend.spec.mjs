@@ -444,7 +444,12 @@ test.describe("Output drawer (layout only)", () => {
   test("collapsed on a fresh visit; Program input is reachable from its header; toggling downloads nothing", async ({ page }) => {
     const requests = trackRuntimeRequests(page);
     await freshPage(page);
+    // INTERACTIVE-INPUT: Python asks in Output while it runs, so its header
+    // has no Program input button; the open drawer offers "Provide input
+    // before running" instead (program-input.spec.mjs).
     await selectLanguage(page, "Python");
+    await expect(page.getByRole("button", { name: "Program input" })).toHaveCount(0);
+    await selectLanguage(page, "C#");
     const toggle = page.getByRole("button", { name: /^Output/ });
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
     await expect(page.locator("#outputBody")).toBeHidden();

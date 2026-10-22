@@ -900,6 +900,18 @@ character.
 Kept: Home's heading, copy, navigation and actions. Privacy's list of files
 names the still picture and three.js.
 
+## INTERACTIVE-INPUT — Answering a running program in Output (implemented for Python, awaiting review)
+
+A Python program now asks for input in the Output drawer while it runs: a
+labelled **Your answer** field, Send (Enter) and **End input** under the
+output, "Waiting for your answer", answers shown in bold. The permanently
+visible Program input column is gone for Python: **Provide input before
+running** in the open drawer's header shows it when wanted. C# keeps the
+Program input box as before: making C# interactive needs cross-origin
+isolation headers (not possible on GitHub Pages) and a rebuilt runner.
+Mechanism, safety rules, probes and the C# recommendation:
+[RUN-INPUT.md](RUN-INPUT.md#7-interactive-input-interactive-input).
+
 ## R6 — Inline lesson practice (not started)
 
 Only after R2 is approved. Identify complete runnable programs; give each

@@ -13,7 +13,15 @@
 //     violation and replaces the worker,
 //   - gives every run a new worker: after each run (finished, failed, timed
 //     out or stopped) the worker is terminated and a fresh interpreter is
-//     prepared from the same verified bytes. One worker exists at a time.
+//     prepared from the same verified bytes. One worker exists at a time,
+//   - owns interactive input (INTERACTIVE-INPUT): it accepts one request at a
+//     time from the worker, numbered in order, passes it to the application,
+//     and passes on only an answer for that run and that request, within the
+//     run's input budget. Waiting for an answer doesn't count towards the
+//     execution deadline (the time already used does, across every read); a
+//     separate inactivity limit ends a run whose question goes unanswered.
+//     While a request is open the worker can't be checked to be idle: Stop
+//     and the inactivity limit still end it by terminating the worker.
 // Runtime files are not fetched by the frame: the application fetches and
 // checksums them and transfers the bytes over the application's private port.
 
@@ -72,6 +80,7 @@ export function pythonFrameMain(config, readWasmMemoryLimits) {
     if (data.type === "load") return load(data);
     if (data.type === "run") return run(data);
     if (data.type === "cancel") return cancel(data);
+    if (data.type === "answer") return answer(data);
     if (data.type === "stats") return reply({ type: "stats", ...counters, running: Boolean(current), ready: Boolean(worker && workerReady && workerReady.settled) });
   }
 
@@ -232,24 +241,67 @@ export function pythonFrameMain(config, readWasmMemoryLimits) {
 
   function run({ runId, source, input }) {
     if (!files || current || typeof runId !== "string" || !RUN_ID.test(runId) || typeof source !== "string" || source.length > LIMITS.sourceChars) return;
-    const refused = inputProblem(input);
+    // input null: interactive; a string: given before the run.
+    const refused = input === null ? null : inputProblem(input);
     if (refused) return reply({ type: "result", runId, status: "input-refused", failure: { category: "input", message: refused }, durationMs: null, preparing: false });
-    current = { runId, sent: false, outputBytes: 0, startedAt: 0 };
+    // activeMs: execution time used before the last wait; resumedAt: when
+    // execution last (re)started; waiting: the open input request.
+    current = { runId, sent: false, outputBytes: 0, startedAt: 0, interactive: input === null, activeMs: 0, resumedAt: 0, requests: 0, waiting: null, inputBytes: 0, idle: 0 };
     const preparing = !(workerReady && workerReady.settled);
     if (preparing) reply({ type: "waiting", runId });
     startWorker().then(
       () => {
         if (!current || current.runId !== runId) return;
         current.sent = true;
-        current.startedAt = performance.now();
+        current.startedAt = current.resumedAt = performance.now();
         workerPort.postMessage({ type: "run", runId, source, input });
         reply({ type: "started", runId });
-        watchdog = setTimeout(() => finish({ status: "timeout", failure: { category: "limit", message: "stopped by the watchdog" } }, true), LIMITS.deadlineMs);
+        armDeadline();
       },
       (error) => {
         if (current && current.runId === runId) finish({ status: "load-failure", failure: { category: "host", message: errorText(error) } }, false);
       }
     );
+  }
+
+  // The execution deadline: what is left of deadlineMs after the time
+  // already used, so repeated reads can't reset it.
+  function armDeadline() {
+    clearTimeout(watchdog);
+    const left = Math.max(0, LIMITS.deadlineMs - current.activeMs);
+    watchdog = setTimeout(() => finish({ status: "timeout", failure: { category: "limit", message: "stopped by the watchdog" } }, true), left);
+  }
+
+  // The worker asks for a line. Only in an interactive run, one at a time,
+  // numbered 1, 2, 3… The clock stops; the inactivity limit starts.
+  function inputRequest(source, m) {
+    if (!current.interactive || current.waiting || m.requestId !== current.requests + 1) return violation(source, "an unexpected input request arrived");
+    clearTimeout(watchdog);
+    current.activeMs += performance.now() - current.resumedAt;
+    current.requests = m.requestId;
+    current.waiting = m.requestId;
+    current.idle = setTimeout(() => finish({ status: "input-timeout", failure: { category: "limit", message: "no answer was given in time" } }, true), LIMITS.inputIdleMs);
+    reply({ type: "input-request", runId: current.runId, requestId: m.requestId, remainingBytes: LIMITS.inputBytes - current.inputBytes });
+  }
+
+  // An answer from the application: for this run's open request only, one
+  // line of well-formed text (or end of input) within the run's budget.
+  function answer({ runId, requestId, text, end }) {
+    const refuse = (reason) => reply({ type: "answer-refused", runId, requestId, reason });
+    if (!current || current.runId !== runId || !current.waiting || current.waiting !== requestId) return refuse("stale");
+    if (end !== true) {
+      if (typeof text !== "string" || /[\r\n]/.test(text)) return refuse("not-a-line");
+      if (typeof text.isWellFormed === "function" && !text.isWellFormed()) return refuse("not-text");
+      const bytes = text.length > LIMITS.inputBytes ? Infinity : encoder.encode(text).length + 1;
+      if (current.inputBytes + bytes > LIMITS.inputBytes) return refuse("too-large");
+      current.inputBytes += bytes;
+    }
+    clearTimeout(current.idle);
+    current.waiting = null;
+    current.resumedAt = performance.now();
+    workerPort.postMessage(end === true ? { type: "answer", runId, requestId, end: true } : { type: "answer", runId, requestId, text });
+    reply({ type: "answer-accepted", runId, requestId, usedBytes: current.inputBytes });
+    armDeadline();
   }
 
   function cancel({ runId }) {
@@ -277,6 +329,7 @@ export function pythonFrameMain(config, readWasmMemoryLimits) {
       current.outputBytes += bytes.length;
       return reply({ type: "output", runId: m.runId, stream: m.stream, text: m.text });
     }
+    if (m.type === "input-request") return inputRequest(source, m);
     if (m.type === "result") {
       if (!WORKER_STATUSES.has(m.status)) return violation(source, "a result with an unknown status arrived");
       const f = m.failure && typeof m.failure === "object" ? m.failure : null;
@@ -293,8 +346,11 @@ export function pythonFrameMain(config, readWasmMemoryLimits) {
   function finish(result, replace) {
     clearTimeout(watchdog);
     const done = current;
+    clearTimeout(done.idle);
     current = null;
-    reply({ type: "result", runId: done.runId, durationMs: done.startedAt ? Math.round(performance.now() - done.startedAt) : null, preparing: Boolean(replace), ...result });
+    // Execution time only: waiting for answers is left out.
+    const active = done.startedAt ? done.activeMs + (done.waiting ? 0 : performance.now() - done.resumedAt) : null;
+    reply({ type: "result", runId: done.runId, durationMs: active == null ? null : Math.round(active), preparing: Boolean(replace), ...result });
     if (replace) replaceWorker();
   }
 }

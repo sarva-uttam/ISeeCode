@@ -2,7 +2,10 @@
 
 Status: **implemented in Stage 8C (19 October 2026) for Python and C#**,
 verified in Chromium 153 and Firefox 157 on Linux. JavaScript has no input
-by design, C++ doesn't run, and there is no interactive input (section 7).
+by design and C++ doesn't run. **Since INTERACTIVE-INPUT (23 October 2026)
+Python is answered while it runs** (section 7); the box below is then
+optional for Python ("Provide input before running") and still the way C#
+reads input.
 This page started as the Stage 8A proposal; section 8 lists where the
 implementation differs from it.
 
@@ -175,13 +178,126 @@ C++ Run stays unavailable (on hold for the owner's distribution decisions);
 if adopted, it would read the same box through WASI `fd_read` on descriptor
 0 (measured in Stage 7E).
 
-## 7. Interactive input (deferred)
+## 7. Interactive input (INTERACTIVE-INPUT)
 
-Typing while the program waits is a different feature and stays deferred.
-A worker can only pause a synchronous read with `SharedArrayBuffer` and
-`Atomics.wait`, which need cross-origin isolation headers (COOP/COEP) that
-GitHub Pages can't set; the alternatives (for example re-entering an
-interpreter asynchronously) were not demonstrated for any runtime.
+### What the learner does (Python)
+
+Press **Run**. When the program reads input, everything it printed so far
+is on screen (the prompt included), then a labelled **Your answer** field
+appears in Output under the output, with **Send** and **End input**, and
+the status says "Waiting for your answer". Enter sends the line (an empty
+answer is a blank line, `""` from `input()`); **End input** is end of input
+(distinct from a blank line). The answer appears in the output in bold and
+the link colour (not colour alone; a note after the run says so); End input
+shows "(end of input)" in italics. The output stays read-only and
+selectable. Stop stays available. The field takes focus only when the
+learner is already working with the run (Run, the drawer or the field);
+otherwise the page announces "The program is waiting for your answer in
+Output." and focus stays where it was. A collapsed drawer opens for a
+question, and while a run asks, the drawer takes 45% of the editor column
+instead of 30%. **Provide input before running** (in the open drawer's
+header) shows the Program input box; while it is open, Run gives the box's
+text as before (section 1) and nothing is asked. JavaScript has no input
+and C# reads only input given before running (below).
+
+### How it works
+
+- **Mechanism: WebAssembly JavaScript Promise Integration (JSPI)**, through
+  Pyodide 314.0.7's `pyodide.ffi.run_sync`. An interactive run is entered
+  with `callPromising`; `sys.stdin` is a `TextIOWrapper` (UTF-8, strict,
+  `newline="\n"`, not a terminal, as CPython opens it on Linux) over a raw
+  reader that, when nothing is buffered, asks for one line and suspends the
+  WebAssembly stack until the answer arrives. The same execution then
+  continues: nothing is replayed, the learner's source is never changed,
+  and no shared memory is used. `input()`, `sys.stdin.readline()`,
+  `read(n)`, `read()` and iteration all go through Python's own I/O
+  layers. (`os.read(0, …)` reads the empty pre-supplied input: end of
+  input.)
+- **Messages** (all on the existing private ports, shapes checked):
+  worker → frame `input-request {runId, requestId}` (after flushing output);
+  frame → app `input-request {runId, requestId, remainingBytes}`; app →
+  frame `answer {runId, requestId, text | end}`; frame → app
+  `answer-accepted | answer-refused {reason}`; frame → worker `answer`.
+- **The frame (trusted side) decides**: one request at a time, numbered
+  1, 2, 3… (anything else is a sandbox violation); an answer is passed on
+  only for the current run's open request, once (`stale` otherwise:
+  duplicates, late answers after Stop, answers from a run replaced by a
+  document switch), only as one line of well-formed text (`not-a-line`,
+  `not-text`), and only within the run's **64 KiB budget for all answers
+  together** (each answer's UTF-8 bytes plus its line break; `too-large`,
+  never cut). The worker checks the run and request ids again.
+- **Time.** Waiting for an answer doesn't count towards the 2-second
+  execution deadline; the execution time already used does, in total
+  across all questions (a program can't reset the allowance by reading
+  again). A question unanswered for **10 minutes** (`inputIdleMs`) ends the
+  run (status `input-timeout`: "Stopped: the program waited 10 minutes for
+  an answer, so it was stopped."). Stop, the deadline and the inactivity
+  limit all terminate the worker; every run still gets a fresh interpreter.
+  The application's own watchdog follows the same rule.
+- **Known limitation of the time rule:** while a request is open the frame
+  can't verify that the untrusted worker is really idle. A program that
+  deliberately forged a request from the worker's JavaScript realm could
+  keep computing until the learner answers, presses Stop or the inactivity
+  limit ends it; the memory and output limits still hold. (Without JSPI
+  the same is true of any design that stops the clock while waiting.)
+- **Without JSPI** (`WebAssembly.Suspending` and `WebAssembly.promising`;
+  present in Chromium 153 and Firefox 157; not checked in Safari or older
+  browsers) Python reads only input given before running: the box is shown
+  as before.
+
+### Probes (23 October 2026, Chromium 153.0.8010.12 and Firefox 157.0)
+
+Run with the shipped files (Pyodide 314.0.7 capped binary, the vendored
+loader and standard library), in an `<iframe sandbox="allow-scripts">`
+(opaque origin) owning a Blob worker, as the app does; then through the
+real runner, frame and worker:
+
+| Check | Chromium | Firefox |
+|---|---|---|
+| `WebAssembly.Suspending`/`promising` in the sandboxed worker | present | present |
+| `SharedArrayBuffer` in the sandboxed worker (this hosting) | absent | absent |
+| Prompt flushed before the program waits | yes | yes |
+| Answer given after execution started; same run continues | yes | yes |
+| Second question | yes | yes |
+| Stop while waiting; late answer refused (`stale`) | yes | yes |
+| A working, fresh run after cancellation or failure | yes | yes |
+| 2.5 s of waiting between answers; run reported 5 ms of execution | yes | yes |
+| Endless loop after an answer stopped at 2 s | yes | yes |
+| `read(1)`, `read(2)`, `readline()`, `read()`, Unicode | as CPython | as CPython |
+| Recursion after an answer: `RecursionError` | yes | yes |
+| Under `/ISeeCode-VI/` (test) | yes | yes |
+
+### C#: not interactive in this checkpoint (hosting and runtime change needed)
+
+The .NET 10 browser runtime is single-threaded, and `Console.ReadLine` is
+synchronous, so a read must block the thread until the answer arrives.
+
+- **JSPI doesn't reach it.** Every `[JSImport]` call goes through the
+  runtime's JavaScript dispatch (`mono_wasm_invoke_jsimport_ST`, which looks
+  up the bound function and marshals arguments in JavaScript), and a
+  `[JSExport]` call enters through JavaScript too; JSPI can't suspend across
+  JavaScript frames. Using it would mean changing the vendored .NET runtime
+  JavaScript (a substantially different runtime build).
+- **Shared memory works, but needs a hosting change.** Probed with a local
+  server sending `Cross-Origin-Opener-Policy: same-origin` and
+  `Cross-Origin-Embedder-Policy: require-corp`: the page is cross-origin
+  isolated, and with `allow="cross-origin-isolated"` on the sandbox iframe
+  (still `sandbox="allow-scripts"`, opaque origin) the frame and its worker
+  get `SharedArrayBuffer` and `Atomics.wait` works, in Chromium 153 and
+  Firefox 157 (Firefox didn't need the `allow` attribute; Chromium did).
+  GitHub Pages can't send these headers.
+- **Required change, recommended:** (1) host the site where it can send
+  COOP `same-origin` and COEP `require-corp` (and serve every own file
+  accordingly; there are no third-party resources); (2) add
+  `allow="cross-origin-isolated"` to the C# sandbox iframe only; (3)
+  rebuild the C# runner (`tools/csharp-runner/Runner.cs`, needs the pinned
+  .NET 10 SDK, not available here) with a console reader whose `ReadLine`,
+  `Read` and `ReadToEnd` call one synchronous `[JSImport]` that waits with
+  `Atomics.wait` on a shared buffer the frame fills with the answer (same
+  run/request ids, budget and time rules as Python). Python could then use
+  the same shared-memory path (Pyodide's interrupt buffer and a blocking
+  stdin) in browsers without JSPI. Until then C# reads only input given
+  before running, unchanged.
 
 ## 8. Differences from the Stage 8A proposal
 

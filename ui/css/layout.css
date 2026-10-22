@@ -623,6 +623,102 @@ body[data-current-view="workspace"] main {
   background: var(--surface-2);
 }
 
+/* INTERACTIVE-INPUT: where the program can be answered while it runs, the
+   box is optional: "Provide input before running" in the drawer's header
+   opens it. */
+.advance-input-toggle {
+  margin-left: auto;
+  min-height: 2.25rem;
+  font-family: var(--sans);
+  font-size: 0.875rem;
+}
+
+.program-input-fields {
+  display: contents;
+}
+
+/* The answer form under the output: a labelled one-line field, Send and End
+   input. Answers in the output are bold and in the link colour, so they
+   aren't mistaken for what the program printed. */
+.run-answer {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.25rem 0.6rem;
+  margin: 0.3rem 0;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--border-strong);
+  border-left: 3px solid var(--link);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-family: var(--sans);
+}
+
+.run-answer-label {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.run-answer-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.run-answer-input {
+  flex: 1 1 10rem;
+  min-width: 0;
+  min-height: 2.5rem;
+  padding: 0.35rem 0.55rem;
+  font-family: var(--mono);
+  font-size: 0.95rem;
+  color: var(--text);
+  background: var(--code-bg);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+}
+
+.run-answer-input[readonly] {
+  color: var(--text-soft);
+}
+
+.run-answer .primary-btn,
+.run-answer .secondary-btn {
+  min-height: 2.5rem;
+}
+
+.run-answer-help,
+.run-answer-problem {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+@media (max-width: 599px) {
+  .run-answer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.run-answer-problem:empty {
+  display: none;
+}
+
+.run-answer-problem {
+  padding: 0.25rem 0.5rem;
+  border-left: 3px solid var(--danger);
+  background: var(--surface-2);
+}
+
+.run-output .run-answer-echo {
+  color: var(--link);
+  font-weight: 700;
+}
+
+.run-output .run-answer-end {
+  color: var(--muted);
+  font-style: italic;
+}
+
 /* The sandbox that runs programs: present (so its scripts run) but never
    visible, focusable or announced. */
 .run-sandbox {
@@ -684,6 +780,12 @@ body[data-current-view="workspace"] main {
     border-bottom: 0;
     border-right: 1px solid var(--border);
     overflow: auto;
+  }
+
+  /* While a program asks for answers, the drawer takes more of the column,
+     so the question and the answer field are on screen together. */
+  .workspace.is-answering .output-drawer[data-open="true"] {
+    flex-basis: 45%;
   }
 
   .program-input-text {

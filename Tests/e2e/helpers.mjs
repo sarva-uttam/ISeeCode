@@ -89,9 +89,17 @@ export async function openOutput(page) {
 }
 
 // Fills Program input, opening the drawer through its header button.
+// Types input given before the run. Python asks while it runs
+// (INTERACTIVE-INPUT), so its box is opened with "Provide input before
+// running" first; C# shows the box (or its header button) as before.
 export async function fillProgramInput(page, text) {
   const button = page.locator("#programInputToggle");
   if (await button.isVisible()) await button.click();
+  if (!(await page.locator("#programInput").isVisible())) {
+    if ((await page.locator("#outputDrawer").getAttribute("data-open")) !== "true") await page.locator("#outputToggle").click();
+    const advance = page.locator("#advanceInputToggle");
+    if ((await advance.isVisible()) && (await advance.getAttribute("aria-expanded")) === "false") await advance.click();
+  }
   await page.locator("#programInput").fill(text);
 }
 

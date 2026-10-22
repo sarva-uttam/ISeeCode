@@ -36,6 +36,7 @@ import { createJavaScriptRunner } from "./run/javascriptRunner.js";
 import { createPythonRunner } from "./run/pythonRunner.js";
 import { createCSharpRunner } from "./run/csharpRunner.js";
 import { checkProgramInput, PROGRAM_INPUT_MAX_BYTES } from "./run/programInput.js";
+import { interactiveInputSupported } from "./run/runtimeManifest.js";
 
 const MAX_UPLOAD_BYTES = 256 * 1024;
 // Below this width the workspace stacks and the detailed walkthrough becomes
@@ -1047,9 +1048,13 @@ function initApp() {
   }
 
   function updateDrawerHead() {
-    const input = takesInput(store.getState().languageId);
-    inputToggle.hidden = drawerOpen || !input;
-    inputIndicator.hidden = drawerOpen || !input || !inputBox.value;
+    const languageId = store.getState().languageId;
+    const input = takesInput(languageId);
+    const advance = usesAdvanceInput(languageId);
+    // With interactive input, the program asks in Output: no box to open.
+    inputToggle.hidden = drawerOpen || !input || !advance;
+    advanceToggle.hidden = !drawerOpen || !input || !interactiveFor(languageId);
+    inputIndicator.hidden = drawerOpen || !advance || !inputBox.value;
     drawerSummary.hidden = drawerOpen || !drawerSummary.textContent;
   }
 
@@ -1074,10 +1079,41 @@ function initApp() {
     return Boolean(run.available && run.runtime.stdin);
   }
 
-  function showProgramInput(shown) {
-    inputArea.hidden = !shown;
-    workspace.classList.toggle("has-program-input", shown);
+  // INTERACTIVE-INPUT: Python (where the browser supports JSPI) asks for
+  // input in Output while it runs; the box is then optional, behind "Provide
+  // input before running", and used only when that is open. C# (and Python
+  // without JSPI) reads only input given before the run: the box is shown.
+  const advanceToggle = document.getElementById("advanceInputToggle");
+  const inputHelp = document.getElementById("programInputHelp");
+  let advanceOpen = false;
+  function interactiveFor(languageId) {
+    const run = runAvailability(languageId);
+    return Boolean(run.available && run.runtime.id === "pyodide" && interactiveInputSupported());
   }
+  // Whether the next run of this language uses the box (else it asks).
+  const usesAdvanceInput = (languageId) => takesInput(languageId) && (!interactiveFor(languageId) || advanceOpen);
+
+  function showProgramInput(shown) {
+    const optional = shown && interactiveFor(store.getState().languageId);
+    // Optional and closed: no box at all (the header's toggle opens it).
+    inputArea.hidden = !shown || (optional && !advanceOpen);
+    inputArea.classList.toggle("is-optional", optional);
+    advanceToggle.hidden = !optional || !drawerOpen;
+    advanceToggle.setAttribute("aria-expanded", String(advanceOpen));
+    advanceToggle.textContent = advanceOpen ? "Answer while it runs instead" : "Provide input before running";
+    inputHelp.textContent = optional
+      ? "Used instead of answering while the program runs: one line for each answer. When this text ends, the program reaches end of input."
+      : "Enter input before running. When this text ends, the program reaches end of input.";
+    workspace.classList.toggle("has-program-input", shown && (!optional || advanceOpen));
+  }
+
+  advanceToggle.addEventListener("click", () => {
+    advanceOpen = !advanceOpen;
+    showProgramInput(takesInput(store.getState().languageId));
+    updateDrawerHead();
+    if (shownRun) output.markStale(staleness());
+    if (advanceOpen) inputBox.focus();
+  });
 
   function inputProblem(check = checkProgramInput(inputBox.value)) {
     if (check.ok) return "";
@@ -1189,23 +1225,41 @@ function initApp() {
     const snapshot = store.getState();
     const runner = runnerFor(snapshot.languageId);
     const runtimeId = runAvailability(snapshot.languageId).runtime.id;
-    const input = takesInput(snapshot.languageId) ? inputBox.value : null;
+    // Interactive (INTERACTIVE-INPUT): the program asks in Output while it
+    // runs, and input stays null here (nothing given before the run).
+    const interactive = takesInput(snapshot.languageId) && !usesAdvanceInput(snapshot.languageId);
+    const input = usesAdvanceInput(snapshot.languageId) ? inputBox.value : null;
     const current = { revision: snapshot.revision, source: snapshot.source, languageId: snapshot.languageId, runtimeId, input, finished: false };
     shownRun = current;
     output.start({ runtimeId });
     const running = runner.run(snapshot.source, {
-      ...(input !== null ? { input } : {}),
+      ...(input !== null ? { input } : interactive ? { input: null } : {}),
       onState: (state, info) => shownRun === current && output.state(state, info),
       onOutput: (stream, text) => shownRun === current && output.append(stream, text),
+      onInputRequest: (question) => {
+        if (shownRun !== current) return;
+        // The field takes focus only when the learner is already working
+        // with the run (Run, the drawer or the field); otherwise the status
+        // says so and focus stays where it is.
+        const active = document.activeElement;
+        const focus = !active || active === document.body || runBtn.contains(active) || drawer.contains(active);
+        if (!drawerOpen) setDrawer(true);
+        // More room for the question and the answer while the run asks.
+        workspace.classList.add("is-answering");
+        output.ask({ ...question, limitBytes: PROGRAM_INPUT_MAX_BYTES }, { focus });
+        if (!focus) announce("The program is waiting for your answer in Output.");
+      },
     });
     updateRunButton();
     const result = await running;
     // A newer run or a language change has replaced this output.
     if (shownRun !== current) {
+      if (!shownRun || shownRun.finished) workspace.classList.remove("is-answering");
       updateRunButton();
       return;
     }
     current.finished = true;
+    workspace.classList.remove("is-answering");
     output.finish(result, { stale: staleness(), source: snapshot.source, input });
     // The fresh interpreter may already be ready while the result was on its way.
     if (result.preparing && pythonRunner.lifecycle !== "preparing") output.lifecycle(pythonRunner.lifecycle);
@@ -1229,7 +1283,7 @@ function initApp() {
     }
     // Input that can't be given to the program in full isn't cut down: the
     // program isn't run.
-    const problem = takesInput(store.getState().languageId) ? inputProblem() : "";
+    const problem = usesAdvanceInput(store.getState().languageId) ? inputProblem() : "";
     if (problem) {
       shownRun = null;
       output.notRun(problem);

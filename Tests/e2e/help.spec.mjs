@@ -114,7 +114,10 @@ test.describe("R3 Help centre", () => {
     }
     await expect(run).toContainText("C++ cannot run yet.");
     await expect(run).toContainText("A finished run does not prove the program is correct.");
-    await expect(help.locator('.help-section[data-topic="input"]')).toContainText("Program input works for Python and C# programs.");
+    // INTERACTIVE-INPUT: Python is answered while it runs; C# before.
+    await expect(help.locator('.help-section[data-topic="input"]')).toContainText("When the program asks a question, an answer box appears in Output.");
+    await expect(help.locator('.help-section[data-topic="input"]')).toContainText("Press End input to tell the program there is no more input.");
+    await expect(help.locator('.help-section[data-topic="input"]')).toContainText("C#: give input before running");
     const saving = help.locator('.help-section[data-topic="saving"]');
     await expect(saving).toContainText("only in this browser");
     await expect(saving).toContainText("There is no account and no cloud backup.");
@@ -180,7 +183,7 @@ test.describe("R3 Help centre", () => {
     await expect(results).toHaveCount(count);
     // Technical details and coverage lists are searchable too.
     await search.fill("Pyodide");
-    await help.locator(".help-result", { hasText: "Python" }).first().click();
+    await help.locator(".help-result").filter({ has: page.locator(".help-result-title", { hasText: /^Python$/ }) }).click();
     await expect(help.locator("#tech-python")).toHaveAttribute("open", "");
     await search.fill("range(3)");
     await help.locator(".help-result", { hasText: "What Python covers" }).click();

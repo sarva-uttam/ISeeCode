@@ -287,13 +287,18 @@ export function createPythonRunner({
     else setLifecycle("unloaded");
   }
 
-  // input: the program's standard input, given before it runs (Stage 8C).
-  function run(source, { input = "", onState = () => {}, onOutput = () => {} } = {}) {
+  // input: the program's standard input, given before it runs (Stage 8C), or
+  // null for interactive input (INTERACTIVE-INPUT): the program asks while it
+  // runs. onInputRequest({ requestId, remainingBytes, answer(text), end() })
+  // is called for each question; answer() and end() return a promise of
+  // { ok, reason } and work only for that question of that run.
+  function run(source, { input = "", onState = () => {}, onOutput = () => {}, onInputRequest = () => {} } = {}) {
     if (active) return Promise.reject(new Error("a program is already running"));
     if (typeof source !== "string" || source.length > limits.sourceChars) {
       return Promise.resolve({ status: "load-failure", failure: { category: "host", message: "the program is too long to run here" }, output: [], runtime, limits });
     }
-    const inputCheck = checkProgramInput(input, limits.inputBytes);
+    const interactive = input === null;
+    const inputCheck = interactive ? { ok: true } : checkProgramInput(input, limits.inputBytes);
     if (!inputCheck.ok) return Promise.resolve({ ...refusedInput(inputCheck, limits.inputBytes), output: [], runtime, limits });
     const runId = randomToken();
     const output = [];
@@ -307,18 +312,25 @@ export function createPythonRunner({
       let cancelFallback = 0;
       let listener = null;
       let sent = false;
+      // Answers on their way to the frame: { listener, resolve }.
+      const answering = new Set();
       const finish = (raw, { killSandbox = false } = {}) => {
         if (settled) return;
         settled = true;
         clearTimeout(watchdog);
         clearTimeout(cancelFallback);
         if (sandbox && listener) sandbox.listeners.delete(listener);
+        for (const pending of answering) {
+          if (sandbox) sandbox.listeners.delete(pending.listener);
+          pending.resolve({ ok: false, reason: "stale" });
+        }
+        answering.clear();
         active = null;
         if (killSandbox) restartSandbox();
         else if (sandbox && sandbox.loaded && lifecycle === "running") setLifecycle(raw && raw.preparing ? "preparing" : "ready");
         const result = sanitizePythonResult(raw) || { status: "internal-error", failure: { category: "host", message: "the runner sent an unexpected reply" } };
         if (killSandbox) result.preparing = Boolean(files);
-        resolve({ ...result, runId, output, loadMs: firstLoadMs, runtime, limits });
+        resolve({ ...result, runId, output, loadMs: firstLoadMs, runtime, limits, interactive });
       };
       const runSignal = new AbortController();
       active = {
@@ -374,6 +386,39 @@ export function createPythonRunner({
               if (last && last.stream === data.stream) last.text += data.text;
               else output.push({ stream: data.stream, text: data.text });
               onOutput(data.stream, data.text);
+            } else if (data.type === "input-request" && interactive && Number.isInteger(data.requestId) && data.requestId > 0) {
+              // The frame stopped the clock; this controller's own stop
+              // follows the inactivity limit while the question is open.
+              clearTimeout(watchdog);
+              watchdog = setTimeout(() => finish({ status: "timeout", failure: { category: "limit", message: "the sandbox stopped responding" } }, { killSandbox: true }), limits.inputIdleMs + limits.parentGraceMs);
+              const requestId = data.requestId;
+              const send = (message) => {
+                if (settled || !sandbox || sandbox !== box) return Promise.resolve({ ok: false, reason: "stale" });
+                return new Promise((resolveAnswer) => {
+                  const pending = { resolve: resolveAnswer };
+                  const reply = (m) => {
+                    if (!m || m.runId !== runId || m.requestId !== requestId || (m.type !== "answer-accepted" && m.type !== "answer-refused")) return;
+                    box.listeners.delete(reply);
+                    answering.delete(pending);
+                    if (m.type === "answer-refused") return resolveAnswer({ ok: false, reason: text(m.reason, 40) });
+                    if (!settled) {
+                      clearTimeout(watchdog);
+                      watchdog = setTimeout(() => finish({ status: "timeout", failure: { category: "limit", message: "the sandbox stopped responding" } }, { killSandbox: true }), limits.deadlineMs + limits.parentGraceMs);
+                    }
+                    resolveAnswer({ ok: true, usedBytes: Number(m.usedBytes) || 0 });
+                  };
+                  pending.listener = reply;
+                  answering.add(pending);
+                  box.listeners.add(reply);
+                  box.port.postMessage({ ...message, runId, requestId });
+                });
+              };
+              onInputRequest({
+                requestId,
+                remainingBytes: Number.isFinite(data.remainingBytes) ? data.remainingBytes : 0,
+                answer: (line) => send({ type: "answer", text: String(line) }),
+                end: () => send({ type: "answer", end: true }),
+              });
             } else if (data.type === "result") {
               finish(data);
             }

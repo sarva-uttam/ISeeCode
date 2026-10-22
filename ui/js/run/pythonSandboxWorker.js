@@ -14,10 +14,17 @@
 // correct behaviour: exact output, structured errors, the program input as
 // standard input and output batching. Each worker runs one program only: the frame
 // replaces it after every run, so no run sees another's interpreter.
+//
+// Interactive input (INTERACTIVE-INPUT): when the run has no input given
+// beforehand, sys.stdin asks for each line while the program runs. The read
+// suspends the interpreter with Pyodide's run_sync (WebAssembly JavaScript
+// Promise Integration, JSPI: no shared memory, no replay, no change to the
+// learner's source) until the answer arrives over the private port; the same
+// execution then continues with it.
 
 // The Python side of the run. It runs once, at load, in a private namespace.
 export const PYTHON_DRIVER = String.raw`
-import builtins, json, linecache, sys, traceback
+import builtins, io, json, linecache, sys, traceback
 
 _FILE = "main.py"
 
@@ -30,10 +37,43 @@ _streams = (sys.stdout, sys.stderr, sys.stdin)
 # still gets its own result reported.
 _dumps = json.dumps
 
-def _prepare():
+class _Answers(io.RawIOBase):
+    # Interactive standard input: each read that finds nothing buffered asks
+    # for one line (_ask, from the worker) and suspends until it arrives; an
+    # answer is a line of UTF-8 ending in "\n", and None is end of input.
+    def __init__(self, ask, run_sync):
+        self._ask = ask
+        self._run_sync = run_sync
+        self._pending = b""
+        self._ended = False
+
+    def readable(self):
+        return True
+
+    def readinto(self, buffer):
+        if not self._pending and not self._ended:
+            line = self._run_sync(self._ask())
+            if line is None:
+                self._ended = True
+            else:
+                self._pending = str(line).encode("utf-8")
+        n = min(len(buffer), len(self._pending))
+        buffer[:n] = self._pending[:n]
+        self._pending = self._pending[n:]
+        return n
+
+def _prepare(ask=None):
     # Each interpreter runs exactly one program (the frame then replaces the
     # worker), so nothing is undone here: there is no earlier run to undo.
     sys.stdout, sys.stderr, sys.stdin = _streams
+    if ask is not None:
+        from pyodide.ffi import can_run_sync, run_sync
+        # Interactive only where the read can suspend (entered through JSPI);
+        # otherwise standard input stays the (empty) given input. As CPython
+        # opens sys.stdin on Linux: UTF-8, strict, "\n" line endings (no
+        # newline translation), not a terminal.
+        if can_run_sync():
+            sys.stdin = io.TextIOWrapper(io.BufferedReader(_Answers(ask, run_sync)), encoding="utf-8", errors="strict", newline="\n")
     sys.argv[:] = [_FILE]
 
 def _learner_line(tb):
@@ -83,8 +123,8 @@ def _report(status, error=None, line=None, column=None):
         failure = {"name": type(error).__name__, "message": message[:500], "line": line, "column": column}
     return _dumps({"status": status, "failure": failure})
 
-def _run(source):
-    _prepare()
+def _run(source, ask=None):
+    _prepare(ask)
     linecache.cache[_FILE] = (len(source), None, source.splitlines(True), _FILE)
     try:
         code = compile(source, _FILE, "exec", dont_inherit=True)
@@ -262,14 +302,47 @@ export function pythonWorkerMain(LIMITS, lockContents, PythonDriver) {
 
       port.onmessage = (event) => {
         const m = event.data;
-        if (!m || m.type !== "run" || typeof m.runId !== "string" || typeof m.source !== "string" || typeof m.input !== "string" || out || used) return;
+        if (m && m.type === "answer") return answer(m);
+        if (!m || m.type !== "run" || typeof m.runId !== "string" || typeof m.source !== "string" || (typeof m.input !== "string" && m.input !== null) || out || used) return;
         used = true;
-        stdin = new TextEncoder().encode(m.input);
+        // input null: interactive (asked for while the program runs); a
+        // string: given before the run, read as from a file.
+        // (Without JSPI there is no way to wait: a read is at end of input.)
+        const interactive = m.input === null && typeof WebAssembly.Suspending === "function";
+        stdin = new TextEncoder().encode(interactive ? "" : m.input);
         stdinRead = 0;
-        out = { runId: m.runId, used: 0, exceeded: false, pending: [], pendingChars: 0, lastFlush: now(), decoders: { stdout: new Decoder(), stderr: new Decoder() } };
+        out = { runId: m.runId, used: 0, exceeded: false, pending: [], pendingChars: 0, lastFlush: now(), decoders: { stdout: new Decoder(), stderr: new Decoder() }, requests: 0, waiting: null };
+        execute(m.source, interactive);
+      };
+
+      // Asks for one line of interactive input: the output so far goes first
+      // (so a prompt is on screen before the program waits), then a request
+      // bound to this run and a new request number. The answer resolves it;
+      // nothing else does.
+      function ask() {
+        if (!out || out.waiting) return Promise.resolve(undefined);
+        flush();
+        const requestId = ++out.requests;
+        return new Promise((resolve) => {
+          out.waiting = { requestId, resolve };
+          post({ type: "input-request", runId: out.runId, requestId });
+        });
+      }
+
+      function answer(m) {
+        const waiting = out && out.waiting;
+        if (!waiting || m.runId !== out.runId || m.requestId !== waiting.requestId) return;
+        if (m.end !== true && (typeof m.text !== "string" || /[\r\n]/.test(m.text))) return;
+        out.waiting = null;
+        waiting.resolve(m.end === true ? undefined : `${m.text}\n`);
+      }
+
+      async function execute(source, interactive) {
         let result;
         try {
-          result = JSON.parse(runPython(m.source));
+          // Interactive runs are entered through JSPI (callPromising), so a
+          // read can suspend the interpreter until its answer arrives.
+          result = JSON.parse(interactive ? await runPython.callPromising(source, ask) : runPython(source));
         } catch (error) {
           // Not a Python exception: the engine itself failed (the browser's
           // stack overflowed, memory ran out inside the runtime, or Pyodide
@@ -292,7 +365,7 @@ export function pythonWorkerMain(LIMITS, lockContents, PythonDriver) {
         const runId = out.runId;
         out = null;
         post({ type: "result", runId, status: result.status, failure, engineMemoryBytes: memoryBytes() });
-      };
+      }
       post({ type: "ready" });
     } catch (error) {
       post({ type: "load-failed", message: String(error && error.message ? error.message : error).slice(0, 500) });

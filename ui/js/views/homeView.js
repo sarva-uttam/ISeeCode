@@ -1,8 +1,6 @@
 // Home (R5; R5.2 "Minimalist Notebook"): the site's root URL. The static
 // text is in index.html; this module adds the parts that must stay true to
 // the app:
-// - the example is one line explained by the same analyzer and catalogue the
-//   workspace uses (not a hand-written imitation);
 // - the language row and the sentence under it come from the language
 //   registry;
 // - Kid and Pro Mode open a short note on their status (they aren't
@@ -12,41 +10,7 @@
 // Opening the workspace from here changes nothing in it.
 
 import { LANGUAGES } from "../catalogues/index.js";
-import { analyzeSource } from "../analysis/analyze.js";
-import { clear, h, renderSegments } from "./render.js";
-
-const EXAMPLE = { languageId: "python", source: "age = 45" };
-
-// The source stays one piece of text (selectable and copied as typed); its
-// parts are coloured by role, and named in the list under it.
-function renderDemo(figure) {
-  const language = LANGUAGES.find((l) => l.id === EXAMPLE.languageId);
-  const result = analyzeSource(EXAMPLE).results[0];
-  const code = h("code");
-  let at = 0;
-  for (const part of result.parts) {
-    if (part.start > at) code.append(EXAMPLE.source.slice(at, part.start));
-    code.append(h("span", { class: `role-${part.role}`, text: EXAMPLE.source.slice(part.start, part.end) }));
-    at = part.end;
-  }
-  if (at < EXAMPLE.source.length) code.append(EXAMPLE.source.slice(at));
-  clear(figure);
-  figure.dataset.language = language.id;
-  figure.append(
-    h("figcaption", { id: "homeDemoCaption", class: "home-demo-caption", text: `${language.label} example` }),
-    h("pre", { class: "home-demo-code" }, code),
-    h("p", { class: "home-demo-meaning" }, renderSegments(result.quick)),
-    // The same token → name pairs as the walkthrough's parts table.
-    h(
-      "dl",
-      { class: "home-demo-parts" },
-      result.parts.map((part) =>
-        h("div", { class: "home-demo-part" }, h("dt", {}, h("code", { class: `role-${part.role}`, text: part.text })), h("dd", { text: part.label }))
-      )
-    ),
-    result.parts.some((part) => part.role === "literal") ? h("p", { class: "home-demo-note", text: "Literal: a value written directly in code." }) : null
-  );
-}
+import { clear, h } from "./render.js";
 
 const listOf = (names) => (names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`);
 
@@ -107,10 +71,8 @@ function setUpModes(root) {
 const plainClick = (event) => !(event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0);
 
 export function createHomeView({ root, getDocuments, getActiveId, isRunning, savedCount, languageLabel, onOpenDocument, onOpenProfile, onHelpTopic }) {
-  const demo = root.querySelector("#homeDemo");
   const continueBox = root.querySelector("#homeContinue");
 
-  renderDemo(demo);
   renderLanguages(root.querySelector("#homeLanguages"), root.querySelector("#homeLanguageNote"));
   for (const button of root.querySelectorAll("[data-home-help]")) button.addEventListener("click", () => onHelpTopic(button.dataset.homeHelp));
   setUpModes(root);

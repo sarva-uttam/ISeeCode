@@ -160,7 +160,9 @@
   font-weight: 500;
 }
 
+/* Every toolbar control has the same height as Explain and Run. */
 .editor-toolbar .tool-btn {
+  min-height: var(--control-h);
   background: none;
   border-color: var(--border-strong);
 }

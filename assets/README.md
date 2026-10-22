@@ -18,6 +18,18 @@ The derived PNGs are adequate at header size but are not a substitute for
 vector originals: a vector logo (SVG, with the dark and light colourways) and
 a matching vector icon would give sharp results at every size.
 
+## Home illustration (R5.6)
+
+| File | Size | What it is | Used for |
+| --- | --- | --- | --- |
+| `source/home-understanding-original.png` | 1536 × 1024, 1.3 MB | The owner's supplied artwork (code → values → logic → understanding), unchanged. Opaque dark background (#181C21), no transparency. | Source only; not loaded by the app |
+| `home-understanding.webp` | 1232 × 592, about 27 KB | The same artwork cropped to x 280–1512, y 190–782 of the original (only empty background removed; nothing visible is cut) and encoded once as WebP at quality 0.86. Not scaled, filtered or recoloured. | Home hero, both themes |
+
+The background is opaque, so the light theme shows the artwork as a dark
+rectangle. A light-background or transparent version from the artist is
+needed for the light theme to match; none has been manufactured from this
+file.
+
 ## Contact symbols (R5.3)
 
 The GitHub, LinkedIn, Facebook, Pinterest and WhatsApp symbols on Home's

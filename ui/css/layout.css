@@ -122,7 +122,7 @@
   align-items: center;
   gap: 0.5rem;
   min-width: 7.25rem;
-  min-height: 2.5rem;
+  min-height: var(--topbar-control-h);
   padding: 0.3rem 0.6rem 0.3rem 0.75rem;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
@@ -147,8 +147,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2.625rem;
-  height: 2.625rem;
+  width: var(--topbar-control-h);
+  height: var(--topbar-control-h);
   padding: 0;
   border-radius: var(--radius-sm);
   border: 1px solid transparent;
@@ -729,7 +729,8 @@ body[data-current-view="workspace"] main {
 
 .page-header h1 {
   margin: 0;
-  font-size: 1.4rem;
+  font-size: var(--fs-page);
+  line-height: 1.2;
 }
 
 .page-header-actions {
@@ -818,8 +819,8 @@ body[data-current-view="workspace"] main {
 }
 
 .saved-section h2 {
-  font-size: 1.05rem;
-  margin-top: 1rem;
+  font-size: var(--fs-section);
+  margin: var(--space-5) 0 var(--space-3);
 }
 
 .saved-notes {
@@ -901,21 +902,37 @@ body[data-current-view="workspace"] main {
   margin-bottom: 0.6rem;
 }
 
-/* Settings */
+/* Settings (R5.6): one reading-width column of short sections, each under
+   a serif heading and a thin rule; no cards. Labels are sans-serif, help
+   text muted and under its control. */
 .settings-page {
-  max-width: 52rem;
+  max-width: 42rem;
 }
 
 .settings-intro {
-  margin-top: -0.4rem;
+  margin-top: calc(-1 * var(--space-1));
 }
 
 .settings-form {
   display: contents;
 }
 
+.settings-section {
+  padding: var(--space-5) 0;
+  border-top: 1px solid var(--border);
+}
+
+.settings-section:first-child {
+  margin-top: var(--space-4);
+}
+
+.settings-section h2 {
+  margin: 0 0 var(--space-4);
+  font-size: var(--fs-section);
+}
+
 .setting {
-  margin: 0 0 1rem;
+  margin: 0 0 var(--space-5);
   padding: 0;
   border: 0;
   min-width: 0;
@@ -929,13 +946,14 @@ body[data-current-view="workspace"] main {
 .setting-label {
   display: block;
   padding: 0;
-  margin-bottom: 0.35rem;
+  margin-bottom: var(--space-2);
   font-weight: 600;
 }
 
 .setting-help {
-  margin: 0.35rem 0 0;
-  font-size: 0.85rem;
+  margin: var(--space-2) 0 0;
+  max-width: 36rem;
+  font-size: var(--fs-small);
   color: var(--muted);
 }
 
@@ -1001,6 +1019,10 @@ body[data-current-view="workspace"] main {
   column-gap: 0.6rem;
 }
 
+.setting.setting-check {
+  margin-bottom: var(--space-3);
+}
+
 .setting-check input {
   width: 1.25rem;
   height: 1.25rem;
@@ -1015,7 +1037,7 @@ body[data-current-view="workspace"] main {
 }
 
 #resetSettingsBtn {
-  margin-top: 0.75rem;
+  margin-top: var(--space-3);
 }
 
 .setting-check .setting-help {
@@ -1209,7 +1231,7 @@ body[data-current-view="workspace"] main {
 /* Quick tour (R5.4). The button is in the top bar in the workspace only. */
 .topbar .tour-btn {
   display: none;
-  min-height: 2.5rem;
+  min-height: var(--topbar-control-h);
 }
 
 body[data-current-view="workspace"] .topbar .tour-btn {

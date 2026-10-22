@@ -1,8 +1,9 @@
-/* Home (R5; R5.2 layout; R5.4 "Sage & Forest"): a calm page in the shared
-   theme. Since R5.4 Home follows the saved Light/Dark/System theme like
-   every other view (it no longer has a palette of its own). Serif headings
-   over sans-serif prose, one dark code illustration, and spacing instead of
-   boxes: no cards, no shadows, no gradients. */
+/* Home (R5; R5.2 layout; R5.4 "Sage & Forest"; R5.6 illustration): a calm
+   page in the shared theme. Since R5.4 Home follows the saved
+   Light/Dark/System theme like every other view (it no longer has a palette
+   of its own). Serif headings over sans-serif prose, the owner's
+   illustration, and spacing instead of boxes: no cards, no shadows, no
+   gradients. */
 
 /* The header on Home has no rule under it, and no language control (it
    belongs to the workspace and the lessons). */
@@ -50,7 +51,8 @@ body[data-current-view="home"] .nav-languages {
   stroke-linejoin: round;
 }
 
-/* Hero: the words at the left, the example a little wider at the right. */
+/* Hero: the words at the left, the illustration a little wider at the
+   right. */
 .home-hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -216,91 +218,21 @@ a.primary-btn.home-cta {
   margin: 0.25rem 0 0;
 }
 
-/* The example: one dark neutral surface in both themes, lighter than the
-   dark theme's page and edged, so it stands apart in either theme; its own
-   syntax colours (each at least 6.4:1 on it), the line, what it does, and
-   its named parts. */
-.home-demo {
-  --demo-bg: #2a323a;
-  --demo-text: #e8ece9;
-  --demo-soft: #bcc5cb;
-  --role-identifier: #e5c07b;
-  --role-operator: #f4aa86;
-  --role-literal: #98c379;
-  margin: 0;
-  padding: clamp(1.5rem, 3vw, 2.25rem);
-  background: var(--demo-bg);
-  color: var(--demo-text);
-  /* An edge, so it stands off the dark theme's page. */
-  border: 1px solid var(--border);
+/* The illustration (R5.6): the owner's artwork, placed directly in the hero
+   with no card, border or shadow, at its own aspect ratio (width and height
+   attributes reserve its space before it loads). Its background is opaque
+   charcoal (#181C21), within a shade of the dark theme's page, so in the
+   dark theme it sits on the page without a visible edge. In the light theme
+   it shows as a dark rectangle: a light or transparent version of the
+   artwork is needed to change that (assets/README.md); no filter or blend
+   mode imitates one. The rounded corners only clip empty background. */
+.home-art {
+  display: block;
+  width: 100%;
+  max-width: 44rem;
+  height: auto;
+  justify-self: center;
   border-radius: 12px;
-  line-height: 1.55;
-}
-
-.home-demo ::selection {
-  background: rgba(229, 192, 123, 0.3);
-}
-
-.home-demo :focus-visible {
-  outline-color: #e5c07b;
-}
-
-.home-demo-caption {
-  font-size: 0.85rem;
-  color: var(--demo-soft);
-}
-
-.home-demo-code {
-  margin: 0.9rem 0 0;
-  font-size: clamp(1.6rem, 1.2rem + 1vw, 2.1rem);
-  line-height: 1.3;
-  font-weight: 500;
-  color: var(--demo-text);
-  white-space: pre-wrap;
-}
-
-.home-demo-meaning {
-  margin: 1.1rem 0 0;
-  font-size: 1.02rem;
-}
-
-/* Inline code in the sentence: coloured, without the page's chip. */
-.home-demo-meaning code.ref {
-  padding: 0;
-  background: none;
-  border: 0;
-  font-size: 0.95em;
-}
-
-.home-demo-parts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem 2.25rem;
-  margin: 1.25rem 0 0;
-}
-
-.home-demo-part {
-  display: flex;
-  flex-direction: column;
-}
-
-.home-demo-part dt {
-  margin: 0;
-  font-family: var(--mono);
-  font-size: 1.05rem;
-  font-weight: 500;
-}
-
-.home-demo-part dd {
-  margin: 0;
-  font-size: 0.88rem;
-  color: var(--demo-soft);
-}
-
-.home-demo-note {
-  margin: 1.1rem 0 0;
-  font-size: 0.88rem;
-  color: var(--demo-soft);
 }
 
 /* Sections */
@@ -488,9 +420,10 @@ a.primary-btn.home-cta {
   }
 }
 
+/* The same size as the other Home section headings. */
 .home-pair h2 {
   margin: 0 0 0.6rem;
-  font-size: clamp(1.45rem, 1.25rem + 0.6vw, 1.75rem);
+  font-size: clamp(1.6rem, 1.3rem + 0.8vw, 2rem);
   line-height: 1.2;
 }
 
@@ -500,8 +433,12 @@ a.primary-btn.home-cta {
   color: var(--text-soft);
 }
 
+/* Links that lead somewhere are set like Browse lessons (sans-serif), not
+   in the surrounding prose's serif. */
 .home-pair .home-more {
   margin-top: 0.5rem;
+  font-family: var(--sans);
+  font-size: 1rem;
 }
 
 .home-pair .home-note {

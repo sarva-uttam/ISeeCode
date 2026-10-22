@@ -9,6 +9,13 @@ stops for owner review of the real interface before the next one starts.
 Implementation completing a checkpoint is not owner visual approval, and
 nothing here is owner-approved yet.
 
+**Later work recorded elsewhere.** The owner's settings, learning-control
+and localisation inventory (SET-01–SET-30, human-language catalogues,
+catalogue completion, suggested order) is in
+[CLAUDE-FUTURE-SETTINGS-AND-LOCALISATION.md](CLAUDE-FUTURE-SETTINGS-AND-LOCALISATION.md).
+It is a planning package, not an approval: read it before any settings or
+localisation checkpoint, and implement only the checkpoint authorised.
+
 ## Owner references
 
 | Image | What it shows | How it is used |
@@ -632,6 +639,60 @@ same theme family, the example on a neutral slate card (`#2A323A`, edged)
 distinct from either page, blue links, green Start coding, and thin neutral
 rules between sections. The tour offer is a quiet neutral panel; only Start
 tour is green. The logo is unchanged.
+
+## R5.6 — Hero illustration and interface refinement (implemented, awaiting review)
+
+**Home illustration.** The owner's code → values → logic → understanding
+artwork replaces the whole Python example card (panel, caption, code,
+explanation and term rows). It sits directly in the hero beside "Make sense
+of the code you write." with no card, border, shadow, filter or blend mode,
+at its own aspect ratio. The original is kept unchanged at
+`assets/source/home-understanding-original.png` (1536 × 1024, 1.3 MB); the
+page uses `assets/home-understanding.webp` (1232 × 592, about 27 KB), cropped
+only of empty background around the artwork and encoded once (WebP, quality
+0.86). `width`/`height` attributes reserve its space (no layout shift), it is
+not lazy-loaded (`fetchpriority="high"`), and it is decorative (`alt=""`)
+because the headline and lead already say what it shows. The artwork's
+background is opaque charcoal (#181C21): in the dark theme it is within two
+levels of the page colour, so it sits on the page without a visible edge; in
+the light theme it is an honest dark rectangle with rounded corners. **Asset
+need:** a light-background or transparent version of the artwork is required
+for the light theme to match; no cut-out was manufactured.
+
+**Shared scale** (`tokens.css`): spacing steps `--space-1`…`--space-7`, page
+title `--fs-page` (about 30px), section heading `--fs-section` (21.6px),
+small text `--fs-small`, toolbar control height `--control-h` (40px) and
+top-bar control height `--topbar-control-h` (42px).
+
+**Defects fixed (measured at 1366 × 768 before the change):**
+
+| Defect | Before | After |
+| --- | --- | --- |
+| Page titles disagreed | Profile and Settings 22.4px, Lessons 30px, Help 35.2px | All `--fs-page` (30px at desktop widths) |
+| Section headings weaker than the labels under them | Settings sections and Profile's "Saved work": 16.8px regular serif, under-weighted beside 16px semibold field labels | `--fs-section` (21.6px) serif, with spacing above and below |
+| Toolbar controls of three heights | File/Save/Examples 36px, Explain and Run 40px | All 40px |
+| Top-bar controls of two heights | Quick tour and language 40px, Settings and Profile 42px | All 42px |
+| Secondary button labels of two weights | Explain, Back to editor and other secondary buttons 400, toolbar buttons 500 | 500 |
+| Home section headings of two sizes | "How it works", "Languages", "Choose your experience" 31.7px; "Learn one idea…", "Pick up…" 28px | One size |
+| Home's "Explore lessons" and "View saved work" links set in bold serif | Inherited the prose serif | Sans-serif like "Browse lessons" |
+
+**Settings presentation.** One reading-width column (42rem) of short
+sections under plain serif headings divided by thin rules, no cards:
+**Text size** first (Code text size, now with help text saying what it
+changes, its range and default; Line spacing), then Appearance (Theme),
+Editor (Indentation, wrap, line numbers, current line), Accessibility
+(Motion) and Reset. Every control, name, stored value, the reset
+confirmation and the storage-refusal message are unchanged. Reset is an
+ordinary secondary button (it changes only settings, so it is no longer
+coloured as an error). No future control was added; the later settings
+inventory is recorded in
+[CLAUDE-FUTURE-SETTINGS-AND-LOCALISATION.md](CLAUDE-FUTURE-SETTINGS-AND-LOCALISATION.md)
+(planning only; each part needs its own checkpoint).
+
+Kept: neutral surfaces, green for primary actions and selection, blue
+links and focus, code and state colours, Times New Roman prose, sans-serif
+controls, monospace code, and every R5.3–R5.5 behaviour. Privacy's list of
+files the browser downloads now names the illustration.
 
 ## R6 — Inline lesson practice (not started)
 

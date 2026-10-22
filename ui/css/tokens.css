@@ -52,6 +52,26 @@
 
   --radius: 8px;
   --radius-sm: 6px;
+
+  /* Shared scale (R5.6). Page titles, section headings and controls use
+     these sizes so the views agree; Home's display headline and lesson
+     figures keep their own. */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  /* Page title (Lessons, Help, Profile, Settings) and section heading,
+     both in the serif; field labels are sans-serif at 1rem, 600. */
+  --fs-page: clamp(1.6rem, 1.3rem + 0.8vw, 1.875rem);
+  --fs-section: 1.35rem;
+  --fs-small: 0.875rem;
+  /* Control heights: the editor toolbar's controls share one height, and
+     the top bar's (Quick tour, language, Settings, Profile) another. */
+  --control-h: 2.5rem;
+  --topbar-control-h: 2.625rem;
   /* Inter and JetBrains Mono are self-hosted (ui/css/fonts.css); the system
      fonts after them cover scripts the bundled subsets don't. */
   --sans: "Inter Variable", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;

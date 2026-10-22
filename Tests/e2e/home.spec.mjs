@@ -1,7 +1,7 @@
 // R5: Home at the root URL, the workspace at #/workspace, and what Home
-// shows (only what is true: the example is the app's own explanation, and
-// Continue coding appears only when there is work to go back to). R5.2:
-// brief copy. R5.4: Home shares the saved theme.
+// shows (only what is true: Continue coding appears only when there is
+// work to go back to). R5.2: brief copy. R5.4: Home shares the saved theme.
+// R5.6: the owner's illustration in place of the example card.
 import { test, expect } from "@playwright/test";
 import { freshPage, typeCode, selectLanguage, setCaret, saveCode, fillProgramInput } from "./helpers.mjs";
 
@@ -184,28 +184,40 @@ test.describe("what Home shows", () => {
     await expect(page).toHaveURL(/#\/profile$/);
   });
 
-  // Each part shows the name the walkthrough gives it; both come from the
-  // same analysis. The source stays one piece of text.
-  test("the example is the workspace's own explanation of the same line", async ({ page }) => {
+  // R5.6: the owner's illustration replaces the example card. It is
+  // decorative (the headline says what it shows), sized by its intrinsic
+  // dimensions so nothing moves when it arrives, loaded eagerly, shown at its
+  // own aspect ratio, without a card, border, shadow, filter or animation.
+  test("the hero illustration: decorative, eager, no layout shift, its own proportions", async ({ page }) => {
+    const requests = [];
+    page.on("request", (r) => requests.push(r.url()));
+    await page.addInitScript(() => {
+      window.__shifts = [];
+      new PerformanceObserver((list) => window.__shifts.push(...list.getEntries().map((e) => e.value))).observe({ type: "layout-shift", buffered: true });
+    });
     await openRoot(page);
-    const demo = page.locator("#homeDemo");
-    await expect(demo.locator("figcaption")).toHaveText("Python example");
-    await expect(demo.locator("pre")).toHaveText("age = 45");
-    const meaning = await demo.locator(".home-demo-meaning").textContent();
-    const parts = await demo.locator(".home-demo-part").evaluateAll((items) => items.map((el) => [el.querySelector("dt").textContent, el.querySelector("dd").textContent]));
-    await expect(demo.locator(".home-demo-note")).toHaveText("Literal: a value written directly in code.");
-    // Static: nothing in the example animates.
-    expect(await demo.evaluate((el) => [el, ...el.querySelectorAll("*")].every((n) => getComputedStyle(n).animationName === "none"))).toBe(true);
-    await home(page).getByRole("link", { name: "Start coding" }).click();
-    await selectLanguage(page, "Python");
-    await typeCode(page, "age = 45");
-    await expect(page.locator("#liveMeaning")).toHaveText(meaning);
-    const live = await page.locator("#liveView .component").evaluateAll((items) => items.map((b) => [b.querySelector("code").textContent, b.querySelector(".component-label").textContent]));
-    expect(parts).toEqual(live);
-    await page.getByRole("button", { name: "Explain", exact: true }).click();
-    const table = await page.locator("#detailView .components-table tbody tr").evaluateAll((rows) => rows.map((r) => [r.cells[0].textContent, r.cells[1].textContent]));
-    expect(parts).toEqual(table);
-    expect(parts.length).toBeGreaterThan(1);
+    const art = home(page).locator("img.home-art");
+    await expect(art).toHaveCount(1);
+    await expect(art).toHaveAttribute("alt", "");
+    await expect(art).toHaveAttribute("width", "1232");
+    await expect(art).toHaveAttribute("height", "592");
+    expect(await art.getAttribute("loading")).not.toBe("lazy");
+    await expect.poll(() => art.evaluate((img) => img.complete && img.naturalWidth)).toBe(1232);
+    const look = await art.evaluate((img) => {
+      const s = getComputedStyle(img);
+      const r = img.getBoundingClientRect();
+      return { ratio: r.width / r.height, border: s.borderStyle, shadow: s.boxShadow, filter: s.filter, blend: s.mixBlendMode, animation: s.animationName, fit: s.objectFit, top: r.top, bottom: r.bottom };
+    });
+    expect(Math.abs(look.ratio - 1232 / 592)).toBeLessThan(0.01);
+    expect(look).toMatchObject({ border: "none", shadow: "none", filter: "none", blend: "normal", animation: "none", fit: "fill" });
+    // The illustration is beside the headline, on the first screen.
+    expect(look.bottom).toBeLessThanOrEqual(page.viewportSize().height);
+    // Nothing moved while the page loaded.
+    expect(await page.evaluate(() => window.__shifts.reduce((a, b) => a + b, 0))).toBeLessThan(0.01);
+    // The old example is gone, and Home loads no runtime.
+    await expect(page.locator("#homeDemo")).toHaveCount(0);
+    expect(requests.filter((u) => u.includes("/ui/vendor/"))).toEqual([]);
+    await expect(home(page).getByRole("link", { name: "Start coding" })).toBeInViewport();
   });
 
   test("languages, lessons and saved work are stated as they are, briefly", async ({ page }) => {

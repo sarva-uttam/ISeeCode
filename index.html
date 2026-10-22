@@ -53,12 +53,11 @@
 
   <main id="main">
     <!-- Home (R5; R5.2 layout): the site's root URL, in the shared theme
-         (R5.4). In
-         order: the hero (with Continue coding when there is work here) and
-         the example, how it works, languages, lessons and your work, and a
-         grouped footer. The example and the language row are generated from
-         the app's own rules (ui/js/views/homeView.js); nothing on this page
-         is a mock-up. Details live on Help and Privacy. -->
+         (R5.4). In order: the hero (with Continue coding when there is work
+         here) and the owner's illustration (R5.6), how it works, languages,
+         lessons and your work, and a grouped footer. The language row is
+         generated from the app's own rules (ui/js/views/homeView.js).
+         Details live on Help and Privacy. -->
     <div class="page home-page" data-view="home" hidden>
       <section class="home-hero" aria-labelledby="homeTitle">
         <div class="home-hero-text">
@@ -74,7 +73,11 @@
           </p>
           <section class="home-continue" id="homeContinue" aria-labelledby="homeContinueTitle" hidden></section>
         </div>
-        <figure class="home-demo" id="homeDemo" aria-labelledby="homeDemoCaption"></figure>
+        <!-- The owner's illustration (code, values, logic, understanding). The
+             headline and lead already say what it shows, so it is decorative.
+             Intrinsic size reserves its space; it is not lazy-loaded. Its
+             background is opaque (assets/README.md). -->
+        <img class="home-art" src="assets/home-understanding.webp" width="1232" height="592" alt="" decoding="async" fetchpriority="high" />
       </section>
 
       <section class="home-section" aria-labelledby="homeStepsTitle">
@@ -715,7 +718,9 @@
       <p class="muted small">Display options such as code text size: <button type="button" class="link-btn" data-nav-view="settings">Settings</button></p>
     </div>
 
-    <!-- Settings -->
+    <!-- Settings (R5.6 layout): short sections under plain headings, text
+         size first, in a reading-width column; no cards. The controls,
+         their names and what they store are unchanged (settingsView.js). -->
     <div class="page settings-page" data-view="settings" hidden>
       <div class="page-header">
         <h1>Settings</h1>
@@ -724,7 +729,25 @@
       <p class="muted small settings-intro">Settings are saved in this browser only and apply straight away.</p>
 
       <form class="settings-form" id="settingsForm" novalidate>
-        <section aria-labelledby="appearanceTitle" class="profile-section settings-section">
+        <section aria-labelledby="textSettingsTitle" class="settings-section">
+          <h2 id="textSettingsTitle">Text size</h2>
+          <div class="setting">
+            <label for="prefFontSize" class="setting-label">Code text size</label>
+            <input type="number" id="prefFontSize" name="fontSize" min="12" max="28" step="1" inputmode="numeric" aria-describedby="prefFontSizeHelp" />
+            <p class="setting-help" id="prefFontSizeHelp">The size of code in the editor, from 12 to 28 pixels. The default is 16.</p>
+          </div>
+          <fieldset class="setting">
+            <legend>Line spacing</legend>
+            <div class="segmented">
+              <label><input type="radio" name="lineHeight" value="1.4" /><span>Compact</span></label>
+              <label><input type="radio" name="lineHeight" value="1.6" /><span>Standard</span></label>
+              <label><input type="radio" name="lineHeight" value="1.9" /><span>Relaxed</span></label>
+            </div>
+            <p class="setting-help">The space between lines of code in the editor.</p>
+          </fieldset>
+        </section>
+
+        <section aria-labelledby="appearanceTitle" class="settings-section">
           <h2 id="appearanceTitle">Appearance</h2>
           <fieldset class="setting">
             <legend>Theme</legend>
@@ -737,20 +760,8 @@
           </fieldset>
         </section>
 
-        <section aria-labelledby="editorSettingsTitle" class="profile-section settings-section">
+        <section aria-labelledby="editorSettingsTitle" class="settings-section">
           <h2 id="editorSettingsTitle">Editor</h2>
-          <div class="setting">
-            <label for="prefFontSize" class="setting-label">Code text size <span class="muted small">(12–28 px)</span></label>
-            <input type="number" id="prefFontSize" name="fontSize" min="12" max="28" step="1" inputmode="numeric" />
-          </div>
-          <fieldset class="setting">
-            <legend>Line spacing</legend>
-            <div class="segmented">
-              <label><input type="radio" name="lineHeight" value="1.4" /><span>Compact</span></label>
-              <label><input type="radio" name="lineHeight" value="1.6" /><span>Standard</span></label>
-              <label><input type="radio" name="lineHeight" value="1.9" /><span>Relaxed</span></label>
-            </div>
-          </fieldset>
           <fieldset class="setting">
             <legend>Indentation</legend>
             <div class="segmented">
@@ -776,7 +787,7 @@
           </div>
         </section>
 
-        <section aria-labelledby="accessibilityTitle" class="profile-section settings-section">
+        <section aria-labelledby="accessibilityTitle" class="settings-section">
           <h2 id="accessibilityTitle">Accessibility</h2>
           <fieldset class="setting">
             <legend>Motion</legend>
@@ -790,10 +801,10 @@
         </section>
       </form>
 
-      <section aria-labelledby="resetTitle" class="profile-section settings-section">
+      <section aria-labelledby="resetTitle" class="settings-section settings-reset">
         <h2 id="resetTitle">Reset</h2>
         <p class="setting-help">Puts every setting back to its default. Your documents and saved work are not changed. Saved work is managed in Profile.</p>
-        <button type="button" class="danger-btn" id="resetSettingsBtn">Reset settings</button>
+        <button type="button" class="secondary-btn" id="resetSettingsBtn">Reset settings</button>
       </section>
       <p class="profile-status" id="settingsStatus" role="status"></p>
     </div>
@@ -871,7 +882,7 @@
         <p><strong>File → Upload file</strong> opens a file from your device inside your browser. It is not uploaded to a server. Files larger than 256 KB are refused. The file's text opens in a new document, named after the file, and is stored like anything you type: the file name is stored as that document's name (rename the document to change it). Nothing else about the file is stored. <strong>Download</strong> creates its file in your browser too; nothing is uploaded.</p>
 
         <h2>Hosting and network requests</h2>
-        <p>When you open ISeeCode, your browser downloads its files (the page, styles, scripts, fonts and icon) from the website that hosts it. ISeeCode loads no third-party fonts, scripts, analytics or embedded content. When you type code or program input, explain, run, open files, save or change settings, nothing you enter is sent anywhere. The only requests are your browser fetching the site's own files, such as its icon. The first time you press Run for JavaScript, your browser also downloads the JavaScript engine (about 0.6 MB) from the same website; the first time you press Run for Python, the Python runtime (about 14 MB); and the first time you press Run for C#, the C# compiler and .NET runtime (about 40 MB, less if the site compresses it). None of them is loaded from anywhere else, and the Python and C# runtimes are not downloaded unless you run a program in that language. They are kept only in your browser's ordinary cache, if at all; ISeeCode doesn't store them. The program runs in an isolated part of the page that has no network access and can't read this site's stored data.</p>
+        <p>When you open ISeeCode, your browser downloads its files (the page, styles, scripts, fonts, icon and the illustration on Home) from the website that hosts it. ISeeCode loads no third-party fonts, scripts, analytics or embedded content. When you type code or program input, explain, run, open files, save or change settings, nothing you enter is sent anywhere. The only requests are your browser fetching the site's own files, such as its icon. The first time you press Run for JavaScript, your browser also downloads the JavaScript engine (about 0.6 MB) from the same website; the first time you press Run for Python, the Python runtime (about 14 MB); and the first time you press Run for C#, the C# compiler and .NET runtime (about 40 MB, less if the site compresses it). None of them is loaded from anywhere else, and the Python and C# runtimes are not downloaded unless you run a program in that language. They are kept only in your browser's ordinary cache, if at all; ISeeCode doesn't store them. The program runs in an isolated part of the page that has no network access and can't read this site's stored data.</p>
         <p>The host receives the information every web request carries, such as your IP address, browser details, the address requested and the time. The project's repository is set up to publish with GitHub Pages. GitHub states that when a GitHub Pages site is visited, the visitor's IP address is logged and stored for security purposes. Which host serves this copy of ISeeCode has not yet been confirmed in this notice.</p>
 
         <h2>How long information is kept</h2>

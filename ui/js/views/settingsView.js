@@ -43,7 +43,7 @@ export function createSettingsView({ root, preferences, confirmReset = (m) => wi
   });
 
   root.querySelector("#resetSettingsBtn").addEventListener("click", () => {
-    if (!confirmReset("Reset all settings to their defaults? Your code, draft and saved work will not change.")) return;
+    if (!confirmReset("Reset all settings to their defaults? Your documents and saved work will not change.")) return;
     const result = preferences.reset();
     render();
     say(result.ok ? "Settings reset to their defaults." : SAVE_FAILED);

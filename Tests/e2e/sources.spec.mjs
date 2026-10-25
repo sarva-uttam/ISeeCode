@@ -59,6 +59,7 @@ test.describe("source pipeline", () => {
   test("lesson Try it loads code into the editor", async ({ page }) => {
     await freshPage(page);
     await page.getByRole("button", { name: "Lessons" }).click();
+    await page.locator("#lessonList").getByRole("button", { name: /^Variables/ }).click();
     await page.getByRole("button", { name: "Try it in the editor" }).click();
     await expect(page.locator("#codeInput")).toBeVisible();
     await expect(page.locator("#codeInput")).toHaveValue("int main() {\n    int age = 45;\n    age = 46;\n    double height = 1.75;\n    return 0;\n}");

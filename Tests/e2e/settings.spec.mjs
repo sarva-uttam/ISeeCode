@@ -478,7 +478,7 @@ test.describe("settings: storage", () => {
       dialog.accept();
     });
     await page.getByRole("button", { name: "Reset settings" }).click();
-    expect(message).toContain("code, draft and saved work will not change");
+    expect(message).toContain("Your documents and saved work will not change");
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
     await expect(radio(page, "Dark")).toBeChecked();
     await expect(radio(page, "4 spaces")).toBeChecked();

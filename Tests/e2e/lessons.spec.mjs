@@ -82,11 +82,11 @@ test.describe("structure lessons", () => {
 
   test("Stage 7D.1: each lesson says its figures are not recorded executions, and whether Run is available", async ({ page }) => {
     await freshPage(page);
-    const RUN = "The figures explain what the code would do; they are not recorded executions. Use Try it, then Run in the editor, to execute supported code.";
+    const RUN = "The figures explain what the code would do. They are not recordings of a real run. To run the code, press Try it in the editor, then Run.";
     for (const [label, note] of [
       ["JavaScript", RUN],
       ["Python", RUN],
-      ["C++", "The figures explain what the code would do; they are not recorded executions. Running C++ code is not available in ISeeCode yet."],
+      ["C++", "The figures explain what the code would do. They are not recordings of a real run. Running C++ code is not available in ISeeCode yet."],
       ["C#", RUN],
     ]) {
       await selectLanguage(page, label);
@@ -771,7 +771,8 @@ test.describe("R2 lesson shell", () => {
     await expect(links.nth(0)).toHaveAccessibleName("Code structure: Lines, expressions, statements and blocks");
     await expect(links.nth(2)).toHaveAccessibleName("Variables: declaration and initialization");
     await expect(links.nth(6)).toHaveAccessibleName("Methods: parameters, arguments and return");
-    await expect(links.nth(2)).toHaveAttribute("aria-current", "page");
+    // Lessons opens at the first lesson (refinement checkpoint).
+    await expect(links.nth(0)).toHaveAttribute("aria-current", "page");
     // About 240px wide, beside the reading area.
     const nav = await page.locator(".lesson-nav").boundingBox();
     const body = await page.locator("#lessonBody").boundingBox();
@@ -781,15 +782,19 @@ test.describe("R2 lesson shell", () => {
   });
 
   // Owner's correction: the current lesson's topics, as an expandable list
-  // under it in the sidebar. Choosing one scrolls to its heading; leaving
-  // Lessons closes the list, forgets the topic and starts the lesson from
-  // the top next time, keeping the language and lesson.
+  // under it in the sidebar. Choosing one scrolls to its heading. Since the
+  // refinement checkpoint, leaving Lessons and coming back starts at the
+  // first lesson, from the top, with the list closed; Resume returns to the
+  // lesson, topic and reading position.
   test("topics: an expandable list under the current lesson that scrolls to each heading, reset on leaving", async ({ page }) => {
     await page.setViewportSize({ width: 1366, height: 768 });
     await freshPage(page);
     await selectLanguage(page, "Python");
     await page.locator("#codeInput").fill("x = 1");
     await page.getByRole("button", { name: "Lessons", exact: true }).click();
+    // A first visit has nowhere to resume.
+    await expect(page.locator("#lessonResume")).toBeHidden();
+    await page.locator("#lessonList").getByRole("button", { name: /^Variables/ }).click();
     const toggle = page.getByRole("button", { name: "Topics in Variables" });
     // Only the current lesson has topics; closed at first.
     await expect(page.locator(".lesson-topics-toggle")).toHaveCount(1);
@@ -824,17 +829,32 @@ test.describe("R2 lesson shell", () => {
     await toggle.focus();
     await page.keyboard.press("Tab");
     await expect(topics.first()).toBeFocused();
-    // Leaving Lessons and coming back: closed, nothing marked, at the top,
-    // the same language and lesson; the workspace is untouched.
+    const readingAt = await page.evaluate(() => scrollY);
+    // Leaving Lessons and coming back: the first lesson in the same
+    // language, at the top, its topics closed and nothing marked; the
+    // workspace is untouched.
     await page.getByRole("button", { name: "Workspace", exact: true }).click();
     await expect(page.locator("#codeInput")).toHaveValue("x = 1");
     await page.getByRole("button", { name: "Lessons", exact: true }).click();
     await expect(page.locator("#lessonsHeading")).toHaveText("Python lessons");
-    await expect(page.locator('.lesson-link[aria-current="page"]')).toContainText("Variables");
-    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await expect(page.locator('.lesson-link[aria-current="page"]')).toContainText("Code structure");
+    await expect(page.getByRole("button", { name: "Topics in Code structure" })).toHaveAttribute("aria-expanded", "false");
     await expect(page.locator("#lessonTopics")).toBeHidden();
     await expect(page.locator('.lesson-topic[aria-current]')).toHaveCount(0);
     expect(await page.evaluate(() => scrollY)).toBe(0);
+    expect(await page.locator(".lesson-nav").evaluate((n) => n.scrollTop)).toBe(0);
+    // Resume: a small text button, described by the lesson it returns to.
+    const resume = page.getByRole("button", { name: "Resume", exact: true });
+    await expect(resume).toBeVisible();
+    await expect(resume).toHaveAccessibleDescription("Go back to Variables (Python), where you were reading.");
+    await resume.click();
+    await expect(page.locator('.lesson-link[aria-current="page"]')).toContainText("Variables");
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    await expect(page.locator(`.lesson-topic[data-topic="${id}"]`)).toHaveAttribute("aria-current", "true");
+    // (Firefox may settle a pixel away from a fractional position.)
+    await expect.poll(async () => Math.abs((await page.evaluate(() => scrollY)) - readingAt)).toBeLessThanOrEqual(1);
+    await expect(page.locator("#lessonResume")).toBeHidden();
+    await expect(page.locator("#codeInput")).toHaveValue("x = 1");
     // Another lesson has its own topics.
     await page.locator("#lessonList").getByRole("button", { name: /^Loops/ }).click();
     await expect(page.getByRole("button", { name: "Topics in Loops" })).toHaveAttribute("aria-expanded", "false");
@@ -843,6 +863,49 @@ test.describe("R2 lesson shell", () => {
     await page.evaluate(() => (document.documentElement.style.fontSize = "32px"));
     await page.setViewportSize({ width: 1280, height: 800 });
     await expect.poll(() => page.locator(".lesson-nav").evaluate((n) => n.scrollWidth - n.clientWidth)).toBeLessThanOrEqual(0);
+  });
+
+  // Refinement checkpoint: Resume restores the language too, Back and
+  // Forward behave like the navigation buttons, and a reload starts afresh
+  // (the place is remembered for this page load only).
+  test("Resume: restores language, lesson and reading position; Back/Forward and reload start at the first lesson", async ({ page }) => {
+    await page.setViewportSize({ width: 1366, height: 768 });
+    await freshPage(page);
+    await page.locator("#codeInput").click();
+    await page.keyboard.insertText("int kept = 1;");
+    await page.getByRole("button", { name: "Lessons", exact: true }).click();
+    await page.locator("#lessonList").getByRole("button", { name: /^Loops/ }).click();
+    await page.evaluate(() => window.scrollTo(0, 400));
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(400);
+    // The place being read is where the page rests (2 s); scrolling up to
+    // reach the header's links doesn't replace it.
+    await page.waitForTimeout(2200);
+    await page.getByRole("button", { name: "Help", exact: true }).click();
+    await selectLanguage(page, "Python");
+    await page.getByRole("button", { name: "Lessons", exact: true }).click();
+    await expect(page.locator("#lessonsHeading")).toHaveText("Python lessons");
+    await expect(page.locator('.lesson-link[aria-current="page"]')).toContainText("Code structure");
+    const resume = page.getByRole("button", { name: "Resume", exact: true });
+    await expect(resume).toHaveAccessibleDescription("Go back to Loops (C++), where you were reading.");
+    await resume.click();
+    await expect(page.locator("#lessonsHeading")).toHaveText("C++ lessons");
+    await expect(page.locator('.lesson-link[aria-current="page"]')).toContainText("Loops");
+    await expect.poll(async () => Math.abs((await page.evaluate(() => scrollY)) - 400)).toBeLessThanOrEqual(1);
+    // Nothing ran and the code is as it was.
+    await page.getByRole("button", { name: "Workspace", exact: true }).click();
+    await expect(page.locator("#codeInput")).toHaveValue("int kept = 1;");
+    // Back returns to Lessons, at the first lesson, with Resume offered.
+    await page.goBack();
+    await expect(page).toHaveURL(/#\/lessons$/);
+    await expect(page.locator('.lesson-link[aria-current="page"]')).toContainText("Code structure");
+    await expect(resume).toBeVisible();
+    await page.goForward();
+    await expect(page.locator(".workspace")).toBeVisible();
+    // A reload forgets the place.
+    await page.goBack();
+    await page.reload();
+    await expect(page.locator('.lesson-link[aria-current="page"]')).toContainText("Code structure");
+    await expect(page.locator("#lessonResume")).toBeHidden();
   });
 
   test("breadcrumb, position, title, goal brief, previous/next and Back to workspace", async ({ page }) => {

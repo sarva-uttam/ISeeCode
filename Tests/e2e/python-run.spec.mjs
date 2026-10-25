@@ -287,7 +287,7 @@ test.describe("Run Python", () => {
     await expect(page.locator("#runBtn")).toHaveText("Stop");
     await selectLanguage(page, "C++");
     await expect(page.locator("#runOutput")).toHaveCount(0);
-    await expect(page.locator("#runNote")).toHaveText("Running C++ code is not available yet. Program output will appear here, separate from explanations.");
+    await expect(page.locator("#runNote")).toHaveText("Running C++ code is not available yet. Explain and Lessons still work.");
     await expect(page.locator("#runBtn")).toHaveText("Run");
     await selectLanguage(page, "Python");
     await setCode(page, "while True:\n    pass");
@@ -296,7 +296,7 @@ test.describe("Run Python", () => {
     page.once("dialog", (d) => d.accept());
     await fileAction(page, "clearBtn");
     await expect(page.locator("#runBtn")).toHaveText("Run");
-    await expect(page.locator("#runNote")).toContainText("Press Run to run this Python on your device");
+    await expect(page.locator("#runNote")).toContainText("Press Run to run this Python program on your device");
     expect((await run(page, 'print("fine")')).output).toBe("fine\n");
   });
 
@@ -318,7 +318,7 @@ test.describe("Run Python: loading", () => {
     await page.locator("#runBtn").click();
     await page.locator(FINAL).waitFor({ timeout: 30000 });
     await selectLanguage(page, "Python");
-    await expect(page.locator("#runNote")).toHaveText("Press Run to run this Python on your device. Its output will appear here, separate from explanations. The first Python run downloads the Python runtime (about 14 MB) from this site.");
+    await expect(page.locator("#runNote")).toHaveText("Press Run to run this Python program on your device. What it prints appears here. The first Python run downloads the Python runtime (about 14 MB) from this site.");
     expect(seen).toEqual([]);
     const result = await run(page, 'print("now")');
     expect(result.output).toBe("now\n");

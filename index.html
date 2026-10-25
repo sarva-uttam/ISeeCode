@@ -63,14 +63,14 @@
       <section class="home-hero" aria-labelledby="homeTitle">
         <div class="home-hero-text">
           <h1 id="homeTitle" tabindex="-1">Make sense of the code you write.</h1>
-          <p class="home-lead">Explore code with plain-English explanations, practical lessons, and browser-based execution for supported languages.</p>
+          <p class="home-lead">See what each line of code means. Run JavaScript, Python and C# in your browser.</p>
           <div class="home-actions">
             <a class="primary-btn home-cta" href="#/workspace" data-nav-view="workspace">Start coding</a>
             <a class="home-text-link" href="#/lessons" data-nav-view="lessons">Browse lessons</a>
           </div>
           <p class="home-local">
             <svg class="home-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg>
-            <a href="#/privacy" data-route-link="privacy">Code and input are processed locally.</a>
+            <a href="#/privacy" data-route-link="privacy">Your code and input stay in your browser.</a>
           </p>
           <section class="home-continue" id="homeContinue" aria-labelledby="homeContinueTitle" hidden></section>
         </div>
@@ -98,12 +98,12 @@
           <li>
             <span class="home-step-icon" aria-hidden="true"><svg class="home-icon" viewBox="0 0 24 24" focusable="false"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.45 1 1.15 1 1.9V16h5v-.2c0-.75.4-1.45 1-1.9A6 6 0 0 0 12 3z"/></svg></span>
             <h3>Understand</h3>
-            <p>Explore plain-English explanations as you type.</p>
+            <p>Read what each line means as you type.</p>
           </li>
           <li>
             <span class="home-step-icon" aria-hidden="true"><svg class="home-icon" viewBox="0 0 24 24" focusable="false"><path d="M8 5.5v13l10.5-6.5z"/></svg></span>
             <h3>Run</h3>
-            <p>Execute supported programs and inspect their output.</p>
+            <p>Run JavaScript, Python or C# and see what the program prints.</p>
           </li>
         </ol>
       </section>
@@ -198,13 +198,13 @@
             <div class="toolbar-group">
               <div class="menu-wrap">
                 <button type="button" class="tool-btn" id="fileBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="fileMenu"><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 1.75h5l3.25 3.25v9.25H4z M9 1.75V5h3.25" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><span>File</span><svg class="chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-                <div class="menu menu--wide" id="fileMenu" role="menu" aria-label="File" hidden>
-                  <button type="button" role="menuitem" class="menu-item" id="newDocMenuBtn"><span class="menu-item-title">New document</span><span class="menu-item-status">Open an empty document in a new tab</span></button>
-                  <button type="button" role="menuitem" class="menu-item" id="uploadBtn"><span class="menu-item-title">Upload file…</span><span class="menu-item-status">Open a code file from this device in a new tab (up to 256 KB)</span></button>
-                  <button type="button" role="menuitem" class="menu-item" id="renameDocBtn"><span class="menu-item-title">Rename document…</span><span class="menu-item-status">Change the name on this document's tab</span></button>
-                  <button type="button" role="menuitem" class="menu-item" id="downloadBtn"><span class="menu-item-title">Download code</span><span class="menu-item-status">Save the code in the editor as a file on this device</span></button>
-                  <button type="button" role="menuitem" class="menu-item" id="clearBtn"><span class="menu-item-title">Clear code</span><span class="menu-item-status">Empty this document. Saved work in Profile is kept</span></button>
-                  <button type="button" role="menuitem" class="menu-item" id="closeDocBtn"><span class="menu-item-title">Close document</span><span class="menu-item-status">Close this tab. Saved work in Profile is kept</span></button>
+                <div class="menu menu--file" id="fileMenu" role="menu" aria-label="File" hidden>
+                  <button type="button" role="menuitem" class="menu-item" id="newDocMenuBtn">New document</button>
+                  <button type="button" role="menuitem" class="menu-item" id="uploadBtn">Upload file…</button>
+                  <button type="button" role="menuitem" class="menu-item" id="renameDocBtn">Rename document…</button>
+                  <button type="button" role="menuitem" class="menu-item" id="downloadBtn">Download code</button>
+                  <button type="button" role="menuitem" class="menu-item" id="clearBtn">Clear code</button>
+                  <button type="button" role="menuitem" class="menu-item" id="closeDocBtn">Close document</button>
                 </div>
               </div>
               <input type="file" id="fileInput" class="visually-hidden-input" tabindex="-1" aria-hidden="true"
@@ -302,7 +302,7 @@
               </div>
             </div>
             <div class="output-content" id="outputContent">
-              <p class="muted" id="runNote">Program output will appear here, separate from explanations.</p>
+              <p class="muted" id="runNote">What your program prints appears here.</p>
             </div>
           </div>
         </section>
@@ -323,7 +323,7 @@
         <div class="live-view" id="liveView" role="tabpanel" aria-labelledby="liveTab"></div>
         <div class="detail-view" id="detailView" role="tabpanel" aria-labelledby="walkTab" hidden>
           <div class="stale-banner" id="staleBanner" role="status" hidden>
-            <span><strong>Code changed</strong> — this walkthrough describes the earlier code.</span>
+            <span><strong>Code changed.</strong> This walkthrough describes the earlier code.</span>
             <button type="button" class="primary-btn" id="explainAgainBtn">Explain again</button>
           </div>
           <p class="detail-meta muted small" id="detailMeta"></p>
@@ -338,6 +338,7 @@
         <nav class="lesson-nav" aria-labelledby="lessonsHeading">
           <h2 class="course-title" id="lessonsHeading">Lessons</h2>
           <p class="course-meta" id="lessonsMeta"></p>
+          <p class="lesson-resume" id="lessonResume" hidden><button type="button" class="link-btn" id="lessonResumeBtn" aria-describedby="lessonResumeNote">Resume</button><span class="sr-only" id="lessonResumeNote"></span></p>
           <ol class="lesson-list" id="lessonList"></ol>
           <button type="button" class="back-link" data-back-to-editor><svg class="btn-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M10 3.5 5.5 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Back to workspace</button>
         </nav>
@@ -860,7 +861,7 @@
       </div>
       <article class="prose" aria-labelledby="aboutWhat">
         <h2 id="aboutWhat">What ISeeCode is</h2>
-        <p>ISeeCode is a free browser tool for people learning to code from zero, including pupils and students. As you write, it explains what your code means, how its parts fit together and what each part is called.</p>
+        <p>ISeeCode is a free browser tool for beginners learning to code, including pupils and students. As you write, it explains what your code means, how its parts fit together and what each part is called.</p>
 
         <h2>Four languages, each with its own rules</h2>
         <p>You choose <strong>C++</strong>, <strong>Python</strong>, <strong>JavaScript</strong> or <strong>C#</strong> with the language menu at the top right. ISeeCode explains your code only with the rules of the language you chose. If your code looks like another language, it suggests switching but never switches by itself.</p>

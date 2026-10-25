@@ -254,7 +254,7 @@ test.describe("what Home shows", () => {
     await expect(footer.locator("h2")).toHaveText(["Learn", "Information", "Contact"]);
     await expect(footer.locator("nav:not(.home-contact) a")).toHaveText(["Workspace", "Lessons", "Help", "About ISeeCode", "Privacy", "Terms of use"]);
     // The privacy note links to Privacy.
-    await home(page).locator(".home-local").getByRole("link", { name: "Code and input are processed locally." }).click();
+    await home(page).locator(".home-local").getByRole("link", { name: "Your code and input stay in your browser." }).click();
     await expect(page.locator('[data-view="privacy"]')).toBeVisible();
     await page.goBack();
     // Language support opens Help at its section.

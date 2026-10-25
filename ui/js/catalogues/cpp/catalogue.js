@@ -1034,7 +1034,7 @@ const variableDeclaration = {
   ],
   example: { code: "int age = 45;\nage = 46;", note: "Line 1 declares and initializes age; line 2 assigns a new value to the same variable." },
   commonMistakes: [
-    { mistake: say`${code('int age = "45";', "type")} — quotes make text, not a number.`, hint: say`Write the number without quotes: ${code("int age = 45;", "type")}.` },
+    { mistake: say`${code('int age = "45";', "type")}: the quotes make text, not a number.`, hint: say`Write the number without quotes: ${code("int age = 45;", "type")}.` },
     { mistake: say`Declaring the same name twice in one block.`, hint: say`Declare once, then assign: ${code("age = 46;", "identifier")}.` },
     { mistake: say`Forgetting the semicolon.`, hint: say`Every C++ declaration statement ends with ${code(";", "delimiter")}.` },
   ],
@@ -1770,7 +1770,7 @@ const forLoop = {
       state: "recognized",
       parts,
       quick,
-      whole: say`A ${term("for loop")}: ${term("initialization")}; ${term("condition")}; ${term("update")} — then the body.`,
+      whole: say`A ${term("for loop")}: the ${term("initialization")}, ${term("condition")} and ${term("update")}, then the body.`,
       details: [
         say`Order: the initialization runs once; then the condition is checked; if true, the body runs, then the update; then the condition is checked again.`,
         say`The two semicolons inside the parentheses are separators between the three parts; they do not end statements.`,

@@ -49,7 +49,7 @@ function partDetail(p) {
     "p",
     { class: "component-detail" },
     h("code", { class: `ref role-${p.role}`, text: p.text }),
-    " — ",
+    " ",
     h("strong", { text: p.label }),
     `: ${p.term}`
   );
@@ -138,7 +138,7 @@ export function createLearningPanel({ root, onExplain, onBackToLive, onOpenLesso
       if (detailNode) live.append(detailNode);
     }
     if (state === "unsupported") {
-      live.append(h("p", { class: "muted small", text: "Coverage grows over time. Help lists what each language's lessons cover today." }));
+      live.append(h("p", { class: "muted small", text: "Help lists what ISeeCode explains in each language." }));
     }
     if (result.coverageNote) live.append(h("p", { class: "muted small", text: "This form is only briefly covered so far." }));
     live.append(h("p", { class: "live-hint muted small", text: "For a walkthrough of all your code, press Explain (Ctrl+Enter)." }));
@@ -166,7 +166,7 @@ export function createLearningPanel({ root, onExplain, onBackToLive, onOpenLesso
     if (counts.incomplete) notes.push(`${counts.incomplete} still being written`);
     if (counts.malformed) notes.push(`${counts.malformed} to check`);
     if (counts.unsupported) notes.push(`${counts.unsupported} not covered yet`);
-    if (notes.length) section.append(h("p", { class: "muted", text: `Needs attention: ${notes.join(", ")} — listed at the end.` }));
+    if (notes.length) section.append(h("p", { class: "muted", text: `Needs attention: ${notes.join(", ")}. They are listed at the end.` }));
     section.append(h("p", { class: "muted small", text: "Nothing has been run: Explain reads the code without running it, so this walkthrough shows no printed output and no values from a run." }));
     return section;
   }
@@ -298,7 +298,7 @@ export function createLearningPanel({ root, onExplain, onBackToLive, onOpenLesso
         "ul",
         {},
         flagged.map(({ r, i, state }) =>
-          h("li", {}, h("a", { href: `#walk-${i}`, text: linesLabel(r.item) }), " — ", stateBadge(state), " ", renderSegments(state === "incomplete" && r.pending ? r.pending : r.quick))
+          h("li", {}, h("a", { href: `#walk-${i}`, text: linesLabel(r.item) }), ": ", stateBadge(state), " ", renderSegments(state === "incomplete" && r.pending ? r.pending : r.quick))
         )
       ),
       h("p", { class: "muted small", text: "“Not covered yet” means ISeeCode can't explain that form in detail; it is not a verdict that the code is wrong." })

@@ -142,8 +142,8 @@ function initApp() {
     // shown (saved after hiding, the scroll position read as 0).
     onLeave: (from, to) => {
       if (from === "workspace" && to !== "workspace" && (!savedEditorView || document.activeElement === editor.textarea)) savedEditorView = editor.getView();
-      // Lessons: its topic list closes and the chosen topic is forgotten
-      // (the language and lesson are kept).
+      // Lessons: remember the place for Resume; coming back starts at the
+      // first lesson (lessons.enter).
       if (from === "lessons" && to !== "lessons") lessons.leave();
       if (from === "workspace" && to !== "workspace") tour.leave();
       if (from === "home" && to !== "home") home.hide();
@@ -155,7 +155,7 @@ function initApp() {
         return;
       }
       if (view === "home") home.show();
-      if (view === "lessons") lessons.open(null, { focus: true });
+      if (view === "lessons") lessons.enter();
       if (view === "help") help.show();
       if (view === "profile") profile.render();
       if (view === "settings") settings.render();
@@ -192,6 +192,7 @@ function initApp() {
   const lessons = createLessonsView({
     root: document.querySelector('[data-view="lessons"]'),
     getLanguageId: () => store.getState().languageId,
+    setLanguageId: (id) => store.setLanguage(id),
     onTry: (code, languageId) => {
       if (!confirmReplace(code)) return;
       store.load({ source: code, languageId, origin: "lesson" });
@@ -513,8 +514,8 @@ function initApp() {
       draftProblem = true;
       setEditorStatus(
         result.error === "quota"
-          ? "Your draft isn't being saved: this browser's storage is full. Your code stays here while this page is open. Use Download to keep a copy."
-          : "Your draft isn't being saved: storage is blocked in this browser. Your code stays here while this page is open. Use Download to keep a copy.",
+          ? "Your code isn't being saved: this browser's storage is full. It stays here while this page is open. To keep a copy, use File, then Download code."
+          : "Your code isn't being saved: storage is blocked in this browser. It stays here while this page is open. To keep a copy, use File, then Download code.",
         { warning: true }
       );
     } else if (result.ok) {
@@ -1434,7 +1435,7 @@ function initApp() {
     if (file.size > MAX_UPLOAD_BYTES) {
       renderSuggestion(null);
       announce("That file is too large to open here.");
-      window.alert(`That file is larger than ${MAX_UPLOAD_BYTES / 1024} KB. Please open a smaller code file.`);
+      window.alert(`That file is larger than ${MAX_UPLOAD_BYTES / 1024} KB. Choose a smaller code file.`);
       return;
     }
     const text = await file.text();

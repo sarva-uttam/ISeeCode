@@ -141,8 +141,8 @@ test.describe("drafts", () => {
     });
     await freshPage(page);
     await typeCode(page, "int a = 1;");
-    await expect(page.locator("#editorStatus")).toContainText("Your draft isn't being saved: this browser's storage is full");
-    await expect(page.locator("#editorStatus")).toContainText("Use Download to keep a copy");
+    await expect(page.locator("#editorStatus")).toContainText("Your code isn't being saved: this browser's storage is full");
+    await expect(page.locator("#editorStatus")).toContainText("To keep a copy, use File, then Download code.");
     await expect(page.locator("#codeInput")).toHaveValue("int a = 1;");
     await expect(liveMeaning(page)).toContainText("variable called a");
     expect(errors).toEqual([]);

@@ -28,13 +28,13 @@ function stepsFor(languageId) {
   const input = run.available && run.runtime.stdin;
   const interactive = Boolean(input && run.runtime.id === "pyodide" && interactiveInputSupported());
   return [
-    { target: "#languagesBtn", title: "Language", text: `The language explains the active document. It is ${label} now.` },
-    { target: ".doc-strip", title: "Documents", text: "Each tab is a separate example with its own code and language, not one linked project." },
+    { target: "#languagesBtn", title: "Language", text: `The language this document is explained in. It is ${label} now.` },
+    { target: ".doc-strip", title: "Documents", text: "Each tab is a separate document with its own code and language. The tabs are not linked to each other." },
     { target: "#editorRoot", title: "Editor", text: "Write your code here. For an example to start from, choose a lesson and press Try it." },
     { target: "#liveTab", title: "Live meaning", text: "Explains the line your cursor is on, as you type." },
-    { target: "#explainBtn", title: "Explain", text: "Builds a detailed walkthrough of all the code. It reads the code; it doesn't run it." },
+    { target: "#explainBtn", title: "Explain", text: "Writes a walkthrough of all your code. It reads the code but doesn't run it." },
     run.available
-      ? { target: "#runBtn", title: "Run and Output", text: "Runs the program here and shows what it printed in Output, below the editor." }
+      ? { target: "#runBtn", title: "Run and Output", text: "Runs the program and shows what it prints in Output, below the editor." }
       : { target: "#runUnavailable", title: "Running code", text: `${label} can't be run yet. Explain and Live meaning work as usual.` },
     // INTERACTIVE-INPUT: Python asks in Output while it runs (with JSPI);
     // C# reads input typed before Run.
@@ -43,8 +43,8 @@ function stepsFor(languageId) {
       : input
         ? { target: ["#programInputToggle", "#programInput"], title: "Program input", text: `${label} programs read input you type here before pressing Run.` }
         : null,
-    { target: "#saveBtn", title: "Save and Download", text: "Save keeps a named copy in this browser (Profile). File → Download code saves an independent file." },
-    { target: ".primary-nav", title: "Lessons and Help", text: "Learn one idea at a time in Lessons; find answers in Help. The Tutorial button shows this again." },
+    { target: "#saveBtn", title: "Save and Download", text: "Save keeps a named copy in this browser, listed in Profile. File, then Download code, saves the code as a file on your device." },
+    { target: ".primary-nav", title: "Lessons and Help", text: "Lessons teach one idea at a time. Help answers common questions. The Tutorial button starts this tour again." },
   ].filter(Boolean);
 }
 

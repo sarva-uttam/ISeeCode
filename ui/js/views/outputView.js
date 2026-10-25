@@ -333,8 +333,8 @@ export function createOutputView({ root, onSummary = () => {} }) {
   return {
     idle({ runnable, label, note = "" }) {
       reset(h("p", { class: "muted", id: "runNote", text: runnable
-        ? `Press Run to run this ${label} on your device. Its output will appear here, separate from explanations.${note ? ` ${note}` : ""}`
-        : `Running ${label} code is not available yet. Program output will appear here, separate from explanations.` }));
+        ? `Press Run to run this ${label} program on your device. What it prints appears here.${note ? ` ${note}` : ""}`
+        : `Running ${label} code is not available yet. Explain and Lessons still work.` }));
       summarize("");
     },
 

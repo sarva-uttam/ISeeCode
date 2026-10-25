@@ -307,7 +307,7 @@
 .gutter-line {
   height: var(--code-line);
   line-height: var(--code-line);
-  font-family: var(--mono);
+  font-family: var(--editor-mono);
   font-size: calc(var(--code-font-size) * 0.8);
   color: var(--muted);
   text-align: right;
@@ -340,7 +340,7 @@
   margin: 0;
   border: 0;
   padding: 0.75rem;
-  font-family: var(--mono);
+  font-family: var(--editor-mono);
   font-size: var(--code-font-size);
   line-height: var(--code-line);
   letter-spacing: 0;

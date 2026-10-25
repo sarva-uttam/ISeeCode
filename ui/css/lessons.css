@@ -46,6 +46,13 @@
   color: var(--muted);
 }
 
+/* Resume: a quiet text button under the lesson count, only when there is
+   an earlier place to go back to. */
+.lesson-resume {
+  margin: -0.4rem 0.5rem 0.75rem;
+  font-size: 0.875rem;
+}
+
 .lesson-list {
   margin: 0;
   padding: 0;
@@ -302,11 +309,9 @@
   grid-template-columns: max-content minmax(0, 1fr);
   gap: 0.4rem 1rem;
   max-width: 46rem;
-  margin: 0 0 1.25rem;
-  padding: 0.75rem 1rem;
+  margin: 0 0 var(--space-5);
+  padding: 0.25rem 0 0.25rem 1rem;
   border-left: 3px solid var(--link);
-  background: var(--surface);
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
 }
 
 .lesson-brief dt {
@@ -346,10 +351,13 @@
   color: var(--text);
 }
 
-/* Each example: its heading, the figure, its meaning and its parts. */
+/* Each example: its heading and what to look for (explanation), the
+   figure (example), then what it shows (interpretation) and its parts.
+   Measured space around the figure keeps the three apart; a hairline
+   separates one example from the next. */
 .lesson-figure {
-  margin: 1.75rem 0;
-  padding-top: 1.25rem;
+  margin: var(--space-7) 0;
+  padding-top: var(--space-5);
   border-top: 1px solid var(--border);
 }
 
@@ -357,7 +365,7 @@
    An open textbook figure: the code sits on the lesson's reading surface (no
    box, shadow or outline), with a faint gutter of line numbers when it has
    several lines. lessonFigure.js measures the code and places each mark:
-   an underline or oval on a token with its term under it (short arrows to
+   an underline or circle on a token with its term under it (short arrows to
    lower rows), a bracket under a one-line range, a brace beside a range
    over several lines. The code's text and spacing are unchanged, so
    selecting and copying it gives the exact source.
@@ -381,7 +389,7 @@
 .lesson-stage {
   position: relative;
   max-width: 100%;
-  margin-block: 0.75rem 0.5rem;
+  margin-block: var(--space-5);
 }
 
 .lesson-code {
@@ -396,20 +404,41 @@
   overflow-x: auto;
 }
 
-/* Line numbers in a faint gutter (generated content: never copied). */
+/* Line numbers in a fixed gutter (generated content, so never copied, with
+   empty alternative text so screen readers don't announce it). Each line
+   leaves the gutter's width at its left; its number hangs in that space,
+   right-aligned, on the code's baseline, and a wrapped line continues
+   after the gutter. A faint rule runs down the gutter's right edge, through
+   any rows of terms, which lessonFigure.js keeps right of it. */
+.lesson-code.has-gutter .code-line {
+  position: relative;
+  padding-left: 2.6em;
+}
+
 .lesson-code.has-gutter .code-line::before {
   content: attr(data-line);
+  content: attr(data-line) / "";
   display: inline-block;
-  width: 1.6em;
-  margin-right: 0.9em;
-  padding-right: 0.5em;
-  border-right: 1px solid var(--border);
+  box-sizing: border-box;
+  /* 2.6em and 0.8em of the code's size, at 0.7 of it. */
+  width: 3.714em;
+  margin-left: -3.714em;
+  padding-right: 1.143em;
   color: var(--muted);
   font-size: 0.7em;
   text-align: right;
-  vertical-align: 0.15em;
+  vertical-align: baseline;
   user-select: none;
   -webkit-user-select: none;
+}
+
+.lesson-code.has-gutter .code-line::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 2.05em;
+  border-left: 1px solid var(--border);
 }
 
 /* Too little room at the full size: the same layout with smaller code. */
@@ -504,7 +533,7 @@
 
 .lesson-stage.is-annotated .lesson-label .label-text {
   color: inherit;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .lesson-stage.is-annotated .lesson-label code {
@@ -536,7 +565,7 @@
   outline-offset: 2px;
 }
 
-/* Marks (decorative), behind the code: an underline or oval on a token, a
+/* Marks (decorative), behind the code: an underline or circle on a token, a
    bracket under a range, a brace beside lines, a shade on a range's text
    within its lines, and short arrows from lower rows of terms. */
 .figure-marks {
@@ -556,7 +585,7 @@
 }
 
 .figure-underline,
-.figure-oval,
+.figure-circle,
 .figure-bracket,
 .figure-brace,
 .figure-shade,
@@ -574,8 +603,11 @@
   border-radius: 1px;
 }
 
-.figure-oval {
-  border: 1.5px solid var(--ann-gold);
+/* A thin, restrained ring; lessonFigure.js gives it equal width and
+   height, so it is a true circle. */
+.figure-circle {
+  box-sizing: border-box;
+  border: 1.25px solid var(--ann-gold);
   border-radius: 50%;
 }
 
@@ -648,9 +680,9 @@
   outline-offset: 1px;
 }
 
-/* A selected operator: a restrained purple oval, drawn heavier. */
-.figure-oval.is-selected {
-  border-width: 3px;
+/* A selected operator: a restrained purple circle, drawn heavier. */
+.figure-circle.is-selected {
+  border-width: 2px;
   border-color: var(--ann-purple);
 }
 
@@ -790,8 +822,9 @@
 }
 
 .lesson-figure figcaption {
-  margin: 0.75rem 0 0;
+  margin: var(--space-4) 0 0;
   color: var(--text);
+  line-height: 1.65;
 }
 
 .theory-details {
@@ -850,9 +883,8 @@
 }
 
 .theory-item {
-  padding: 0.6rem 0.8rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  padding: 0.35rem 0 0.35rem 0.9rem;
+  border-left: 3px solid var(--border);
 }
 
 .theory-item p {
@@ -872,33 +904,35 @@
 }
 
 .theory-item.is-selected {
-  border-color: var(--primary);
-  border-left-width: 5px;
+  border-left-color: var(--primary);
   background: var(--primary-soft);
 }
 
-.figure-heading {
-  margin: 0 0 0.75rem;
-  font-size: 1.2rem;
+/* One scale for the lesson: the title (h1, --fs-page), then every
+   section, example and Try it heading (h2, --fs-section), then a section
+   inside an example (h3). Body text, captions and notes share the body
+   size; only labels on figures are smaller. */
+.figure-heading,
+.lesson-section > h2,
+.lesson-try > h2 {
+  margin: 0 0 var(--space-3);
+  font-size: var(--fs-section);
+  line-height: 1.3;
 }
 
-.lesson-section > h2 {
-  font-size: 1.2rem;
-  margin-bottom: 0.5rem;
+.lesson-section > h3,
+.lesson-try > h3 {
+  margin: 0 0 var(--space-2);
+  font-family: var(--serif);
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.35;
 }
 
-.lesson-section > h3 {
-  font-size: 1.05rem;
-  margin-bottom: 0.4rem;
-}
-
-/* Common mistakes: a callout with a warning edge and a heading icon. */
+/* Common mistakes: a warning edge and a heading icon, no box. */
 .lesson-mistakes {
-  padding: 0.85rem 1.1rem;
-  border: 1px solid var(--border);
+  padding: 0.25rem 0 0.25rem 1rem;
   border-left: 3px solid var(--state-incomplete-fg);
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-  background: var(--surface);
 }
 
 .lesson-mistakes > h2::before {
@@ -908,16 +942,9 @@
 
 /* Try it: the complete program and the button that opens it. */
 .lesson-try {
-  margin-top: 2rem;
-  padding: 1.1rem 1.25rem;
-  border: 1px solid var(--border);
-  border-top: 3px solid var(--lang);
-  border-radius: var(--radius);
-  background: var(--surface);
-}
-
-.lesson-try > h2 {
-  font-size: 1.2rem;
+  margin-top: var(--space-7);
+  padding-top: var(--space-5);
+  border-top: 2px solid var(--lang);
 }
 
 .lesson-try p {
@@ -988,7 +1015,7 @@
 }
 
 .lesson-section {
-  margin-top: 1.5rem;
+  margin-top: var(--space-6);
 }
 
 .lesson-table-wrap {
@@ -1003,7 +1030,7 @@
 
 .lesson-table caption {
   text-align: left;
-  color: var(--text-soft);
+  color: var(--text);
   padding-bottom: 0.35rem;
 }
 
@@ -1037,3 +1064,11 @@
   margin: 0.85rem 0 0.5rem;
 }
 
+/* Notes at the end of a lesson: secondary, but still clearly readable
+   (the soft text colour, not the muted one). */
+.lesson-body .lesson-execution-note,
+.lesson-body .lesson-language-note,
+.lesson-body .lesson-position,
+.lesson-body .breadcrumb ol {
+  color: var(--text-soft);
+}

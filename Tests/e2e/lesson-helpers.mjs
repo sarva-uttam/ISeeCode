@@ -6,8 +6,10 @@
 // - in the annotated arrangement, the figure is centred in the lesson's
 //   width; terms are neutral annotation text (not a syntax colour); and for
 //   every term shown: a token's term spans its token's centre, either right
-//   under it or joined to it by a short arrow at the token; an oval holds
-//   its token's ink and stays clear of the ink of the characters beside it;
+//   under it or joined to it by a short arrow at the token; a circle is
+//   round (equal width and height), holds its token's ink and stays clear of
+//   the ink of the characters beside it; no term reaches into the
+//   line-number gutter;
 //   a range's bracket spans exactly its text,
 //   below it, with the term under the bracket; a structure over several
 //   lines has a brace right of the code beside exactly its lines, with its
@@ -62,6 +64,13 @@ export async function figureProblems(page) {
       rects.forEach((r, i) => {
         if (codeRects.some((c) => overlap(r, c))) problems.push(`figure ${f}: term ${i + 1} covers code`);
       });
+      if (pre.classList.contains("has-gutter")) {
+        const firstLine = pre.querySelector(".code-line");
+        const gutterRight = firstLine.getBoundingClientRect().left + parseFloat(getComputedStyle(firstLine).paddingLeft);
+        rects.forEach((r, i) => {
+          if (r.left < gutterRight - 1) problems.push(`figure ${f}: term ${i + 1} reaches into the line-number gutter`);
+        });
+      }
       // Arrows: short, and crossing no term, no code and no other arrow
       // (each touches only its own term and token, at its ends).
       const arrows = [...figure.querySelectorAll(".figure-arrow")].filter(shown);
@@ -101,8 +110,8 @@ export async function figureProblems(page) {
           } else if (r.top < bottom - 1 || r.top > bottom + 12) problems.push(`figure ${f}: term ${i + 1} is neither just below its token nor joined by an arrow`);
           if (/^#[0-9a-f]{6}$/i.test(annText) && getComputedStyle(button).color !== toRgb(annText)) problems.push(`figure ${f}: term ${i + 1} isn't in the annotation text colour`);
           if (!mark) problems.push(`figure ${f}: token ${i + 1} has no mark`);
-          const oval = figure.querySelector(`.figure-marks .figure-oval[data-index="${button.dataset.index}"]`);
-          if (oval) {
+          const circle = figure.querySelector(`.figure-marks .figure-circle[data-index="${button.dataset.index}"]`);
+          if (circle) {
             // Ink of a character run at a position, from canvas metrics.
             const ctx = (window.__inkCanvas ||= document.createElement("canvas").getContext("2d"));
             const st = getComputedStyle(spans[0]);
@@ -112,11 +121,12 @@ export async function figureProblems(page) {
               const base = y + m.fontBoundingBoxAscent;
               return { left: x - m.actualBoundingBoxLeft, right: x + m.actualBoundingBoxRight, top: base - m.actualBoundingBoxAscent, bottom: base + m.actualBoundingBoxDescent };
             };
-            const o = oval.getBoundingClientRect();
-            const bw = parseFloat(getComputedStyle(oval).borderTopWidth);
+            const o = circle.getBoundingClientRect();
+            const bw = parseFloat(getComputedStyle(circle).borderTopWidth);
+            if (Math.abs(o.width - o.height) > 0.5) problems.push(`figure ${f}: circle ${i + 1} is not round`);
             const cx = (o.left + o.right) / 2;
             const cy = (o.top + o.bottom) / 2;
-            // The oval is a stadium: a box with half-circle ends.
+            // Inside the ring (a stadium, which for equal sides is a circle).
             const inside = (x, y, w, hgt) => {
               const r = Math.min(w, hgt) / 2;
               const dx = Math.max(0, Math.abs(x - cx) - (w / 2 - r));
@@ -125,7 +135,7 @@ export async function figureProblems(page) {
             };
             const own = ink(spans[0].textContent, boxes[0].left, boxes[0].top);
             const corners = [[own.left, own.top], [own.right, own.top], [own.left, own.bottom], [own.right, own.bottom]];
-            if (!corners.every(([x, y]) => inside(x, y, o.width - 2 * bw + 1, o.height - 2 * bw + 1))) problems.push(`figure ${f}: oval ${i + 1} doesn't surround its token`);
+            if (!corners.every(([x, y]) => inside(x, y, o.width - 2 * bw + 1, o.height - 2 * bw + 1))) problems.push(`figure ${f}: circle ${i + 1} doesn't surround its token`);
             // The characters beside it: the source text next to the token.
             const cell = boxes[0].width / spans[0].textContent.length;
             const line = spans[0].closest(".code-line").textContent;
@@ -140,7 +150,7 @@ export async function figureProblems(page) {
               const edge = k < at ? near.right : near.left;
               for (let y = near.top; y <= near.bottom; y += (near.bottom - near.top) / 8) {
                 if (inside(edge, y, o.width + 1.5, o.height + 1.5)) {
-                  problems.push(`figure ${f}: oval ${i + 1} touches “${c}” beside it`);
+                  problems.push(`figure ${f}: circle ${i + 1} touches “${c}” beside it`);
                   break;
                 }
               }

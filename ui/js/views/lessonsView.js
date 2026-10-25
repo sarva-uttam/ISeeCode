@@ -13,6 +13,7 @@ import { toPlainText } from "../catalogues/shared/text.js";
 import { getLesson, listLessons } from "../content/lessons/index.js";
 import { createLessonFigure } from "./lessonFigure.js";
 import { clear, h, paragraph, renderCode, renderSegments } from "./render.js";
+import { hideTip } from "./termTip.js";
 
 
 // Intro paragraphs that state the goal or what to know first become a short
@@ -66,12 +67,33 @@ function topicsOf(lesson) {
   return topics;
 }
 
-export function createLessonsView({ root, getLanguageId, onTry, onBack }) {
+export function createLessonsView({ root, getLanguageId, setLanguageId = () => {}, onTry, onBack }) {
   const list = root.querySelector("#lessonList");
   const body = root.querySelector("#lessonBody");
   const heading = root.querySelector("#lessonsHeading");
   const meta = root.querySelector("#lessonsMeta");
-  let currentId = "variables";
+  const nav = root.querySelector(".lesson-nav");
+  const resumeLine = root.querySelector("#lessonResume");
+  const resumeButton = root.querySelector("#lessonResumeBtn");
+  const resumeNote = root.querySelector("#lessonResumeNote");
+  const firstLesson = () => listLessons(getLanguageId())[0]?.id || "code-structure";
+  let currentId = firstLesson();
+  // Where the learner was when they last left Lessons (this page load
+  // only): { languageId, lessonId, topic, topicsOpen, scrollY }.
+  let resumePoint = null;
+  // The reading position: where the lesson last rested for REST_MS. The
+  // header isn't sticky, so reaching its links means scrolling back to the
+  // top first; that quick trip doesn't replace the place being read.
+  const REST_MS = 2000;
+  let resting = 0;
+  let restTimer = 0;
+  addEventListener("scroll", () => {
+    if (root.hidden) return;
+    clearTimeout(restTimer);
+    restTimer = setTimeout(() => {
+      if (!root.hidden) resting = window.scrollY;
+    }, REST_MS);
+  }, { passive: true });
   let figures = [];
   // The current lesson's topic list in the sidebar: whether it is expanded,
   // and the topic last chosen from it (cleared when leaving Lessons).
@@ -157,6 +179,7 @@ export function createLessonsView({ root, getLanguageId, onTry, onBack }) {
     }
     heading.scrollIntoView({ block: "start" });
     heading.focus({ preventScroll: true });
+    resting = window.scrollY;
   }
 
   // A small table: a caption, column headings, and rows whose first cell
@@ -283,8 +306,8 @@ export function createLessonsView({ root, getLanguageId, onTry, onBack }) {
         ),
         // Figures are explanations, never recordings of a run; say what Run can do here.
         h("p", { class: "muted small lesson-execution-note" }, renderSegments([runAvailability(languageId).available
-          ? "The figures explain what the code would do; they are not recorded executions. Use Try it, then Run in the editor, to execute supported code."
-          : `The figures explain what the code would do; they are not recorded executions. Running ${label} code is not available in ISeeCode yet.`]))
+          ? "The figures explain what the code would do. They are not recordings of a real run. To run the code, press Try it in the editor, then Run."
+          : `The figures explain what the code would do. They are not recordings of a real run. Running ${label} code is not available in ISeeCode yet.`]))
       )
     );
 
@@ -302,7 +325,7 @@ export function createLessonsView({ root, getLanguageId, onTry, onBack }) {
           ? h("button", { type: "button", class: "secondary-btn pager-next", onclick: () => open(next.id, { focus: true }) }, h("span", { class: "pager-dir", text: "Next" }), h("span", { class: "pager-name", text: next.short }))
           : h("button", { type: "button", class: "secondary-btn pager-next", onclick: onBack }, h("span", { class: "pager-dir", text: "Done" }), h("span", { class: "pager-name", text: "Back to workspace" }))
       ),
-      h("p", { class: "muted small lesson-language-note" }, renderSegments([`Lesson content is written for ${label}. Choose another language with the language menu at the top right to see the same lesson in that language.`]))
+      h("p", { class: "muted small lesson-language-note" }, renderSegments([`This lesson is written for ${label}. To read it in another language, choose one from the language menu at the top right.`]))
     );
     requestAnimationFrame(() => figures.forEach((f) => f.layout()));
     if (focus) {
@@ -313,6 +336,7 @@ export function createLessonsView({ root, getLanguageId, onTry, onBack }) {
   }
 
   function open(id, options = {}) {
+    resting = 0;
     // Another lesson starts with its topics closed and none chosen.
     if (id && id !== currentId) {
       topicsOpen = false;
@@ -323,15 +347,67 @@ export function createLessonsView({ root, getLanguageId, onTry, onBack }) {
     renderLesson(options);
   }
 
+  // Resume: shown only when the learner left somewhere other than the very
+  // start of the first lesson.
+  function renderResume() {
+    if (!resumePoint) {
+      resumeLine.hidden = true;
+      return;
+    }
+    const { languageId, lessonId } = resumePoint;
+    const name = listLessons(languageId).find((l) => l.id === lessonId)?.short || lessonId;
+    resumeNote.textContent = `Go back to ${name} (${getLanguage(languageId).label}), where you were reading.`;
+    resumeLine.hidden = false;
+  }
+
+  // Back to the place remembered by leave(): language, lesson, topic list
+  // and reading position. It changes nothing in the workspace except the
+  // selected language, as the language menu would.
+  resumeButton.addEventListener("click", () => {
+    const point = resumePoint;
+    if (!point) return;
+    resumePoint = null;
+    currentId = point.lessonId;
+    if (point.languageId !== getLanguageId()) setLanguageId(point.languageId);
+    topicsOpen = point.topicsOpen;
+    currentTopic = point.topic;
+    renderList();
+    renderLesson();
+    renderResume();
+    const title = body.querySelector("#lessonTitle");
+    title?.focus({ preventScroll: true });
+    // After the figures' layout (which sets their heights).
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      window.scrollTo(0, point.scrollY);
+      resting = point.scrollY;
+    }));
+  });
+
   return {
     open,
-    // Leaving Lessons: the topic list closes and the chosen topic is
-    // forgotten; the language and lesson are kept, and the lesson opens at
-    // its start next time (open() scrolls to the top).
-    leave() {
+    // Coming back to Lessons from another page: the start of the first
+    // lesson in the selected language, with the sidebar at the top and
+    // nothing selected or expanded (Resume returns to the earlier place).
+    enter() {
+      currentId = firstLesson();
       topicsOpen = false;
       currentTopic = null;
       renderList();
+      renderLesson({ focus: true });
+      resting = 0;
+      if (nav) nav.scrollTop = 0;
+      renderResume();
+    },
+    // Leaving Lessons: remember the place (while it is still shown, so the
+    // scroll position is real) unless it is just the untouched start.
+    leave() {
+      clearTimeout(restTimer);
+      const point = { languageId: getLanguageId(), lessonId: currentId, topic: currentTopic, topicsOpen, scrollY: window.scrollY > 0 ? window.scrollY : resting };
+      const atStart = point.lessonId === firstLesson() && point.scrollY < 120 && !point.topic;
+      if (!atStart) resumePoint = point;
+      hideTip();
+      topicsOpen = false;
+      currentTopic = null;
     },
     refresh: () => open(currentId),
     get figures() {

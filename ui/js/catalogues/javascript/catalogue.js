@@ -1095,7 +1095,7 @@ const forLoop = {
       state: "recognized",
       parts,
       quick,
-      whole: say`A ${term("for loop")}: initialization; condition; update — then the body.`,
+      whole: say`A ${term("for loop")}: the initialization, condition and update, then the body.`,
       details: [
         cond.length
           ? say`The initialization runs once. Before each repetition the condition is checked; after each repetition the update runs.`

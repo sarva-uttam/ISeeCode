@@ -196,10 +196,6 @@
   box-shadow: var(--shadow);
 }
 
-.menu--wide {
-  min-width: min(22rem, calc(100vw - 1.5rem));
-}
-
 /* A context menu (the document tabs'): placed by script, beside the pointer
    or under its tab. */
 .context-menu {
@@ -261,19 +257,16 @@
   background: var(--lang);
 }
 
-.menu-item {
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.1rem;
+/* File: one short title per action, so the menu is only as wide as the
+   longest title. Items keep a 2.25rem target and the shared focus ring. */
+.menu--file {
+  min-width: 11rem;
 }
 
-.menu-item-title {
-  font-weight: 600;
-}
-
-.menu-item-status {
-  font-size: 0.8rem;
-  color: var(--muted);
+.menu--file .menu-item {
+  min-height: 2.25rem;
+  padding-block: 0.35rem;
+  white-space: nowrap;
 }
 
 /* Workspace: stacked by default; a viewport-height shell on wide screens. */

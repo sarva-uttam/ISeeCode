@@ -263,7 +263,7 @@ test.describe("Run JavaScript", () => {
     await expect(page.locator("#runBtn")).toHaveText("Stop");
     await selectLanguage(page, "C++");
     await expect(page.locator("#runOutput")).toHaveCount(0);
-    await expect(page.locator("#runNote")).toHaveText("Running C++ code is not available yet. Program output will appear here, separate from explanations.");
+    await expect(page.locator("#runNote")).toHaveText("Running C++ code is not available yet. Explain and Lessons still work.");
     await expect(page.locator("#runBtn")).toHaveText("Run");
     await expect(page.locator("#runBtn")).toBeHidden();
     await expect(page.locator("#outputDrawer")).toBeHidden();
@@ -276,7 +276,7 @@ test.describe("Run JavaScript", () => {
     page.once("dialog", (d) => d.accept());
     await fileAction(page, "clearBtn");
     await expect(page.locator("#runBtn")).toHaveText("Run");
-    await expect(page.locator("#runNote")).toContainText("Press Run to run this JavaScript on your device");
+    await expect(page.locator("#runNote")).toContainText("Press Run to run this JavaScript program on your device");
   });
 
   test("Explain still works and stays separate from output", async ({ page }) => {

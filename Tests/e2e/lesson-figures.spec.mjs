@@ -1,9 +1,9 @@
 // Lesson figures and terminology tips, in Chromium and Firefox.
 // LESSON-VISUAL-DECOMPOSITION (revising R5.4's arrow-free figures): open
 // figures with no box; terms under (or above) their tokens with underlines
-// and ovals, short local arrows only where terms would collide, brackets
-// under one-line ranges, braces beside ranges over several lines, exact
-// source when copied. Tokens show their name on hover and keyboard focus;
+// and circles, short local arrows only where terms would collide, brackets
+// under parts of a line, braces beside statements and ranges over several
+// lines, exact source when copied. Tokens show their name on hover and keyboard focus;
 // a tap or click shows the part's explanation under the figure, with
 // buttons for the larger parts it belongs to.
 import { test, expect } from "@playwright/test";
@@ -64,27 +64,35 @@ test.describe("annotated lesson figures", () => {
       ["total", "Identifier", "token"],
       [";", "Statement terminator", "token"],
       ["price * 3", "Expression", "range"],
-      ["int total = … ;", "Declaration statement", "range"],
+      ["int total = … ;", "Declaration statement", "block"],
     ]);
     // "=" alone is not labelled as the initializer.
     expect(terms.some(([code]) => code === "=")).toBe(false);
-    // The expression's bracket spans exactly price * 3, the statement's the
-    // whole second line.
+    // The expression's bracket spans exactly price * 3. The declaration
+    // statement, though on one line, takes a right-side brace (refinement
+    // checkpoint: one convention for declaration statements) beside exactly
+    // the second line, with its term to the right of the brace.
     const spans = await figure.evaluate((f) => {
       const box = (sel) => f.querySelector(sel).getBoundingClientRect();
       const toks = [...f.querySelectorAll(".code-line[data-line='2'] .tok")];
       const at = (text) => toks.find((t) => t.textContent === text).getBoundingClientRect();
-      const lineLeft = toks[0].getBoundingClientRect().left;
       const lineRight = toks.at(-1).getBoundingClientRect().right;
+      const brace = box(".figure-brace[data-index='1']");
+      const term = f.querySelector(".lesson-label[data-index='1']").getBoundingClientRect();
       return {
         expression: [Math.round(box(".figure-bracket[data-index='2']").left - at("price").left) + 0, Math.round(box(".figure-bracket[data-index='2']").right - at("3").right)],
-        statement: [Math.round(box(".figure-bracket[data-index='1']").left - lineLeft), Math.round(box(".figure-bracket[data-index='1']").right - lineRight)],
+        braceRightOfCode: brace.left > lineRight,
+        braceLines: [Math.round(Math.abs(brace.top - toks[0].getBoundingClientRect().top)), Math.round(Math.abs(brace.bottom - toks[0].getBoundingClientRect().bottom))],
+        termRightOfBrace: term.left >= brace.right && term.left - brace.right < 12,
+        statementBracket: Boolean(f.querySelector(".figure-bracket[data-index='1']")),
       };
     });
-    for (const offset of [...spans.expression, ...spans.statement]) expect(Math.abs(offset)).toBe(0);
+    for (const offset of spans.expression) expect(Math.abs(offset)).toBe(0);
+    expect(spans).toMatchObject({ braceRightOfCode: true, termRightOfBrace: true, statementBracket: false });
+    for (const offset of spans.braceLines) expect(offset).toBeLessThanOrEqual(1);
     // Hovering total names it as the variable's name.
     await figure.locator(".lesson-code .tok", { hasText: "total" }).hover();
-    await expect(page.getByRole("tooltip")).toHaveText("Identifier — Variable name: the name introduced here");
+    await expect(page.getByRole("tooltip")).toHaveText("Identifier. Variable name: the name introduced here");
   });
 
   test("terminology: hover, keyboard focus and tap show the same names; Escape dismisses; the page doesn't move", async ({ page }) => {
@@ -201,8 +209,8 @@ test.describe("annotated lesson figures", () => {
         ["price", "Identifier"],
         ["=", "Introduces initializer"],
         ["total", "Identifier"],
-        ["*", "Multiplication"],
-        ["+", "Addition"],
+        ["*", "Operator"],
+        ["+", "Operator"],
         [";", "Terminator"],
         ["int price = 4;", "Declaration statement"],
         ["price * 3 + 10", "Initializer expression"],
@@ -229,8 +237,11 @@ test.describe("annotated lesson figures", () => {
           ints: same("int", 0, 1, "int") && same("int", 1, 2, "int"),
           equals: same("=", 0, 1, "=") && same("=", 1, 2, "="),
           semicolons: same(";", 0, 1, ";") && same(";", 1, 3, ";"),
-          ovals: [";", "=", "*", "+"].every((code) => markFor(code).mark.classList.contains("figure-oval")),
-          ovalOnSecondSemicolon: centreIn(markFor(";", 1).mark, tokenAt(3, ";")),
+          // One-character operators: a circle. A ; right after a digit has
+          // no room for one, so it keeps an underline.
+          circles: ["=", "*", "+"].every((code) => markFor(code).mark.classList.contains("figure-circle")),
+          semicolonUnderlines: [0, 1].every((nth) => markFor(";", nth).mark.classList.contains("figure-underline")),
+          markOnSecondSemicolon: centreIn(markFor(";", 1).mark, tokenAt(3, ";")),
           underlines: ["int", "price", "total", "4", "3", "10"].every((code) => markFor(code).mark.classList.contains("figure-underline")),
           shades: [...f.querySelectorAll(".figure-shade")].map((s) => {
             const r = s.getBoundingClientRect();
@@ -239,14 +250,18 @@ test.describe("annotated lesson figures", () => {
           braces: [...f.querySelectorAll(".figure-brace")].filter((b) => b.getClientRects().length).length,
         };
       });
-      expect(at).toEqual({ ints: true, equals: true, semicolons: true, ovals: true, ovalOnSecondSemicolon: true, underlines: true, shades: ["price * 3", "+ 10"], braces: 2 });
-      // Selecting an operator: a purple oval, drawn heavier (not colour
-      // alone), and nothing red.
+      expect(at).toEqual({ ints: true, equals: true, semicolons: true, circles: true, semicolonUnderlines: true, markOnSecondSemicolon: true, underlines: true, shades: ["price * 3", "+ 10"], braces: 3 });
+      // Selecting an operator: a purple circle, drawn heavier (not colour
+      // alone), and nothing red. Its category is Operator; the explanation
+      // says what this one does.
       await figure.locator(".lesson-code .tok", { hasText: "*" }).click();
-      await expect(figure.locator(".lesson-label.is-selected")).toContainText("Multiplication");
-      const oval = await figure.locator(".figure-oval.is-selected").evaluate((o) => ({ width: parseFloat(getComputedStyle(o).borderTopWidth), colour: getComputedStyle(o).borderTopColor }));
+      await expect(figure.locator(".lesson-label.is-selected")).toContainText("Operator");
+      await expect(figure.locator(".figure-detail-term")).toHaveText("Multiplies the values on either side.");
+      const oval = await figure.locator(".figure-circle.is-selected").evaluate((o) => ({ width: parseFloat(getComputedStyle(o).borderTopWidth), colour: getComputedStyle(o).borderTopColor }));
       const purple = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--ann-purple").trim());
-      expect(oval.width).toBeGreaterThan(2);
+      const plain = await figure.locator(".figure-circle:not(.is-selected)").first().evaluate((o) => parseFloat(getComputedStyle(o).borderTopWidth));
+      expect(oval.width).toBeGreaterThanOrEqual(2);
+      expect(oval.width).toBeGreaterThan(plain);
       expect(oval.colour).toBe(`rgb(${[1, 3, 5].map((i) => parseInt(purple.slice(i, i + 2), 16)).join(", ")})`);
       await expect(figure.locator(".figure-detail .figure-parent")).toHaveText(["Initializer expression", "Declaration statement"]);
       // The source copies exactly, without line numbers.

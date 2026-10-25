@@ -912,6 +912,131 @@ isolation headers (not possible on GitHub Pages) and a rebuilt runner.
 Mechanism, safety rules, probes and the C# recommendation:
 [RUN-INPUT.md](RUN-INPUT.md#7-interactive-input-interactive-input).
 
+## WORDING-AND-DIAGRAMS — Natural wording and consistent lesson diagrams (implemented, awaiting review)
+
+From the owner's refinement brief. Awaiting owner visual review; the
+appearance is not owner-approved. Execution behaviour is unchanged.
+
+**File menu.** The six actions keep their titles only (New document,
+Upload file…, Rename document…, Download code, Clear code, Close
+document); the sentences under them are gone and the menu is as wide as its
+longest title (11rem minimum, single-line 2.25rem items, the shared focus
+ring and arrow-key/Home/End/Escape navigation). The safeguards are where
+they were: the upload size and text checks, Clear code's confirmation when
+the editor has code, and Close document's confirmation for code that isn't
+in saved work.
+
+**Lesson figures: one placement rule per kind of annotation**
+(`lessonFigure.js`):
+
+| What is marked | Mark | Term |
+| --- | --- | --- |
+| One word or literal | underline | under the token (lower rows join it by a short arrow) |
+| One-character operator or punctuation | thin circle, equal width and height, centred on the character's ink, only where it stays clear of the characters beside it; otherwise the underline | as above |
+| Longer operator (`::`, `<<`, `==`, `**`, `//`) | underline (never a stretched circle) | as above |
+| Part of a statement on one line (expression, condition, call, header) | bracket under exactly its text | under the bracket |
+| A complete statement, one line or several (declaration statements included), and any range over several lines (block, body, expression) | right-facing curly brace beside exactly those lines | right of the brace's point |
+| Two statements sharing one line | bracket under each (readable fallback: two braces beside one line can't show which is which) | under the bracket |
+
+"A complete statement" means a range the analysis itself recognises as one
+statement (`cpp.variable-declaration`, `javascript.declaration`,
+`python.assignment`, `…output`, `…return` and so on), never a guess from the
+label, so a Python assignment gets a brace as an *assignment statement* and
+is never called a declaration. Nested structures keep separate lanes, the
+innermost nearest the code; the gap between code, brace and term is fixed
+(18 px lane gap, 10 px brace, 6 px to the term). When marks don't fit, the
+figure falls back to the smaller code size, then to the list, as before.
+
+**Operators.** Arithmetic operators (`+ - * / %`, unary minus, and
+Python's `**` and `//`) show **Operator** as their term on figures and in
+tips; the explanation says what this one does in this language (C++ and C#
+integer division, Python's float `/`, JavaScript's and C#'s `+` with
+strings, unary minus told apart from subtraction via the catalogue). The
+initializer's `=`, assignment, `;`, `::`, `<<` and comparisons keep their
+own names. The workspace's live explanations still use the catalogue's
+operator names (Addition, Multiplication): this checkpoint changes lesson
+figures only.
+
+**Line numbers.** A fixed gutter on multi-line figures: numbers
+right-aligned on each line's baseline in a 2.6em hanging indent, a faint
+rule down the gutter's edge, wrapped lines continuing after the gutter,
+generated content with empty alternative text (`content: attr(data-line) /
+""`) so it is neither copied nor announced. Terms are kept right of the
+gutter (and checked in `lesson-helpers.mjs`).
+
+**Spacing and hierarchy.** One heading scale (title `--fs-page`; every
+section, example and Try it heading `--fs-section`; sub-sections 1.15rem
+serif), measured space around each figure (`--space-5` above and below the
+code, `--space-7` between examples, a hairline between them), captions in
+the prose face, and no cards: the goal brief, Common mistakes, Try it and
+the part-by-part theory use a single rule instead of boxes. End notes,
+breadcrumb and position use the soft text colour instead of the muted one.
+Figure terms are 500 weight instead of 600.
+
+**Editor font.** The editor's textarea, its syntax overlay and its line
+numbers use `--editor-mono: Consolas, "Cascadia Code", "Liberation Mono",
+monospace` (local fonts only; nothing downloaded). Prose and lesson code
+keep their fonts.
+
+**Lessons reset and Resume.** Coming back to Lessons from another page
+shows the first lesson of the selected language at the top, with the
+sidebar scrolled up and topics, selections and tips closed. Leaving
+remembers the language, lesson, topic list and reading position for this
+page load only (no storage). The reading position is where the lesson last
+rested for 2 seconds, because the header isn't sticky and reaching its
+links means scrolling back up. A small text button, **Resume**, under the
+lesson count appears only when there is somewhere to go back to; its
+description names the lesson and language. It restores them without
+running code or touching documents, except that restoring the language
+changes the selected language just as the language menu does. Explicit
+destinations (a lesson link from an explanation) still open their lesson.
+Back and Forward show Lessons the same way as the navigation buttons, and a
+reload starts afresh.
+
+**Firefox layout fix.** Figure marks are now placed from the stage's
+position read at each measurement. Firefox's scroll anchoring moved the page
+while a figure above the window changed height, so a position read once at
+the start could misplace a brace by the height change.
+
+### Wording record
+
+Interface wording changed (lesson teaching text left as reviewed, apart
+from the end notes):
+
+| Where | Before | After |
+| --- | --- | --- |
+| Home lead | Explore code with plain-English explanations, practical lessons, and browser-based execution for supported languages. | See what each line of code means. Run JavaScript, Python and C# in your browser. (Home keeps its 15-word sentence limit) |
+| Home privacy line | Code and input are processed locally. | Your code and input stay in your browser. |
+| Home steps | Explore plain-English explanations as you type. / Execute supported programs and inspect their output. | Read what each line means as you type. / Run JavaScript, Python or C# and see what the program prints. |
+| Output, before a run | Program output will appear here, separate from explanations. / Press Run to run this Python on your device. Its output will appear here, separate from explanations. | What your program prints appears here. / Press Run to run this Python program on your device. What it prints appears here. |
+| Output, C++ | … Program output will appear here, separate from explanations. | … Explain and Lessons still work. |
+| Storage problem | Your draft isn't being saved … Use Download to keep a copy. | Your code isn't being saved … To keep a copy, use File, then Download code. (the control's real name; "draft" is the pre-document term) |
+| Settings reset | Your code, draft and saved work will not change. | Your documents and saved work will not change. |
+| Live meaning note | Coverage grows over time. Help lists what each language's lessons cover today. | Help lists what ISeeCode explains in each language. (Help's list comes from the catalogues, not the lessons; the promise is gone) |
+| Tutorial | The language explains the active document … / Each tab is a separate example … not one linked project. / Builds a detailed walkthrough … / File → Download code saves an independent file. / Learn one idea at a time in Lessons; find answers in Help. The Tutorial button shows this again. | The language this document is explained in … / Each tab is a separate document … The tabs are not linked to each other. / Writes a walkthrough of all your code … / File, then Download code, saves the code as a file on your device. / Lessons teach one idea at a time. Help answers common questions. The Tutorial button starts this tour again. |
+| Lesson end notes | … they are not recorded executions. Use Try it, then Run in the editor, to execute supported code. / Lesson content is written for C++. Choose another language … | … They are not recordings of a real run. To run the code, press Try it in the editor, then Run. / This lesson is written for C++. To read it in another language, choose one from the language menu at the top right. |
+| Upload too large | … Please open a smaller code file. | … Choose a smaller code file. |
+| About | … people learning to code from zero … | … beginners learning to code … |
+| Em dashes | Walkthrough stale banner, attention list, part detail, figure tips, three for-loop summaries and one C++ mistake | Full stops, colons or commas |
+
+Help, Settings, Profile, the dialogs and the error messages were reviewed
+and kept: they were rewritten for pupils in R3 and later stages, and they
+already give the cause and the next step. Privacy and Terms were reviewed
+conservatively and not changed: nothing in them became inaccurate (Resume
+stores nothing), and no legal detail was added.
+
+Questionable technical statements found (not changed in this checkpoint):
+
+- The C++ catalogue calls `+` "Arithmetic operator: adds the two
+  operands" even between `std::string` values, where it joins text. The
+  lesson figures' new Operator explanation mentions `std::string`; the
+  workspace explanation does not.
+- Help says Python's answer-while-running needs JSPI "such as recent Chrome
+  and Firefox". That held for the engines tested (Chromium 153, Firefox
+  157); it is not checked for other versions.
+- Help's download sizes (about 14 MB for Python, about 40 MB for C#) are
+  the figures recorded at INTERACTIVE-INPUT and were not re-measured here.
+
 ## R6 — Inline lesson practice (not started)
 
 Only after R2 is approved. Identify complete runnable programs; give each

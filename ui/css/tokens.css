@@ -79,6 +79,10 @@
      Serif and Tinos have Times New Roman's metrics. */
   --serif: "Times New Roman", Times, "Liberation Serif", Tinos, serif;
   --mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, "Cascadia Mono", "SF Mono", "SFMono-Regular", Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace;
+  /* Workspace source text (the editor's textarea, its syntax overlay and
+     its line numbers): the local VS Code-style stack, so a Windows desktop
+     shows Consolas. Nothing is downloaded for it. */
+  --editor-mono: Consolas, "Cascadia Code", "Liberation Mono", monospace;
   --code-font-size: 16px;
   --code-line-height: 1.6;
 
@@ -100,7 +104,7 @@
      convention (types blue, keywords magenta, names light blue, values
      green, operators and punctuation neutral); annotation text in a
      neutral colour of its own, never a syntax colour; and annotation
-     marks: muted gold for local emphasis (ovals), teal for structures
+     marks: muted gold for local emphasis (circles), teal for structures
      (brackets, braces, shades) and a restrained purple for a selected
      operator. Red stays reserved for errors. */
   --lesson-type: #7dbcf2;

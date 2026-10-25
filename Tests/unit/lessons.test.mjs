@@ -196,8 +196,11 @@ test("the two-line declaration example names each part by its own occurrence", (
     assert.deepEqual(notes.filter((n) => n.text === ";").map((n) => [n.start, n.label]), [[13, "Terminator"], [45, "Terminator"]], id);
     assert.equal(at("price").label, "Identifier");
     assert.equal(at("total").label, "Identifier");
-    assert.equal(at("*").label, "Multiplication");
-    assert.equal(at("+").label, "Addition");
+    // Arithmetic operators: the category is Operator; the term says what
+    // each one does (refinement checkpoint).
+    assert.deepEqual([at("*").label, at("*").term], ["Operator", "Multiplies the values on either side."]);
+    assert.equal(at("+").label, "Operator");
+    assert.match(at("+").term, /^Adds the values on either side/);
     for (const literal of ["4", "3", "10"]) assert.equal(at(literal).label, "Integer literal", `${id}: ${literal}`);
     // The initializer expression spans two physical lines and excludes = and ;.
     const expression = notes.find((n) => n.label === "Initializer expression");
@@ -1019,4 +1022,34 @@ test("LESSON-PROGRAM-LAYOUT: explanations of includes, imports, using, classes a
       assert.ok(refs.includes("program-structure"), `${id}: ${source}`);
     }
   }
+});
+
+// Refinement checkpoint: arithmetic operators are labelled "Operator" and
+// explained by what they do in that language; other symbols keep their
+// accurate names.
+test("arithmetic operators are labelled Operator with a language-accurate explanation; other symbols are not", async () => {
+  const { analyzeSource } = await import("../../ui/js/analysis/analyze.js");
+  const { arithmeticOperator } = await import("../../ui/js/content/lessons/resolve.js");
+  const describe = (languageId, source, text, nth = 0) => {
+    const analysis = analyzeSource({ languageId, source });
+    const token = analysis.tokens.filter((t) => t.text === text)[nth];
+    return arithmeticOperator(analysis, token.index);
+  };
+  assert.match(describe("cpp", "int a = 7 / 2;", "/").term, /whole number \(7 \/ 2 is 3\)/);
+  assert.match(describe("csharp", "int a = 7 / 2;", "/").term, /whole number/);
+  assert.match(describe("python", "a = 7 / 2", "/").term, /always a float/);
+  assert.match(describe("javascript", "let a = 7 / 2;", "/").term, /3\.5/);
+  assert.match(describe("javascript", "let s = t + u;", "+").term, /joins them as text/);
+  assert.match(describe("python", "a = b // 2", "//").term, /rounds down/);
+  assert.equal(describe("cpp", "int a = 7 % 2;", "%").label, "Operator");
+  // Unary minus is told apart from subtraction.
+  assert.match(describe("cpp", "int a = b - -c;", "-", 0).term, /^Subtracts/);
+  assert.match(describe("cpp", "int a = b - -c;", "-", 1).term, /^Reverses the sign/);
+  // Not arithmetic: the initializer's =, assignment, ;, ::, << and comparison.
+  assert.equal(describe("cpp", "int a = 1;", "="), null);
+  assert.equal(describe("python", "a = 1", "="), null);
+  assert.equal(describe("cpp", "int a = 1;", ";"), null);
+  assert.equal(describe("cpp", "std::cout << a;", "::"), null);
+  assert.equal(describe("cpp", "std::cout << a;", "<<"), null);
+  assert.equal(describe("javascript", "let ok = a < b;", "<"), null);
 });

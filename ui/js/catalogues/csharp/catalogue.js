@@ -1813,7 +1813,7 @@ const forLoop = {
       state: "recognized",
       parts,
       quick,
-      whole: say`A ${term("for loop")}: initialization; condition; update — then the body.`,
+      whole: say`A ${term("for loop")}: the initialization, condition and update, then the body.`,
       details: [
         cond.length ? say`The initialization runs once. Before each repetition the condition is checked; after each repetition the update runs.` : say`The condition part is empty, so nothing in the header can stop the loop.`,
         say`The two semicolons inside the parentheses separate the three parts; they do not end statements.`,

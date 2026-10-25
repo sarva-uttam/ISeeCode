@@ -3,20 +3,30 @@
 // lesson's reading surface, with no box, and each labelled part is marked
 // where it is:
 //
-// A. One token: a short underline (or, for an operator or punctuation, an
-//    oval round the character's ink, clear of its neighbours) on the token,
-//    with its term right under it in neutral annotation text.
+// A. One token: a short underline on the token, with its term right under
+//    it in neutral annotation text. A one-character operator or punctuation
+//    mark gets a thin circle instead (equal width and height, centred on the
+//    character's ink), but only where the circle stays clear of the
+//    characters beside it; otherwise it keeps the underline. Longer
+//    operators (::, <<, ==, **) are always underlined.
 //    Terms that would collide drop to a lower row, joined to their token by a
 //    short arrow that crosses no code, term or other arrow.
-// B. An expression or statement on one line: a bracket under exactly its
-//    text, with its term under the bracket. Nested ones step down, the
-//    smallest nearest the code.
-// C. Anything over several lines (a block, a statement, an expression): a
-//    brace right of the code beside exactly those lines, its term beside the
-//    brace's point. Nested structures get separate lanes, the innermost
-//    nearest the code. A range that starts or ends inside a line (such as an
-//    expression continued on the next line) also shades its exact text on
-//    each line.
+// B. Part of a statement on one line (an expression, a condition, a call, a
+//    header): a bracket under exactly its text, with its term under the
+//    bracket. Nested ones step down, the smallest nearest the code.
+// C. A complete statement (as the analysis recognises it: a declaration
+//    statement, an assignment, an output statement, a return) on one line
+//    or several, and anything over several lines (a block, a body, an
+//    expression): a right-facing brace beside exactly those lines, its term
+//    to the right of the brace's point. Nested structures get separate
+//    lanes, the innermost nearest the code. A range that starts or ends
+//    inside a line (two statements on one line, an expression continued on
+//    the next line) also shades its exact text on each line. Two statements
+//    sharing one line each take a bracket instead (B), since two braces
+//    beside one line can't show which is which.
+//
+// Line numbers sit in a gutter at the left (lessons.css); terms are kept
+// right of it.
 //
 // Marks are placed from the code's measured position (its source offsets,
 // via the tokens), never from fixed coordinates, so they follow the font
@@ -36,7 +46,7 @@
 // focus (termTip.js); Escape hides the tip, then the explanation.
 
 import { analyzeSource } from "../analysis/analyze.js";
-import { resolveAnnotations } from "../content/lessons/resolve.js";
+import { arithmeticOperator, resolveAnnotations } from "../content/lessons/resolve.js";
 import { h, renderCode, renderSegments } from "./render.js";
 import { attachTermTips, hideTip } from "./termTip.js";
 
@@ -69,71 +79,27 @@ export function inkOf(text, el) {
   return { left: -m.actualBoundingBoxLeft, right: m.actualBoundingBoxRight, top: ascent - m.actualBoundingBoxAscent, bottom: ascent + m.actualBoundingBoxDescent };
 }
 
-// An oval round a token: a stadium (a box whose ends are half-circles, so
-// tall characters get an upright oval and wide ones a flat one) holding the
-// token's ink with OVAL_CLEAR px to spare inside its line (TIGHT_CLEAR across
-// it when a character is close). It keeps NEIGHBOUR_GAP px from the ink of a
-// character beside it (the 0 in "10;"), moving towards a space on its other
-// side if it must.
-// The shortest oval is a little under the text's height, so ovals look alike
-// along a line; it grows taller (up to limits.maxHeight) or wider only as the
-// ink needs. limits: { left, right } (how far it may reach, from the
-// neighbours' ink), maxHeight; all in the token's coordinates.
-export const OVAL_BORDER = 1.5;
-const OVAL_CLEAR = 1.5;
-const TIGHT_CLEAR = 0.5;
+// A circle round a one-character token: centred on the character's ink,
+// holding it with CIRCLE_CLEAR px to spare, its ring CIRCLE_BORDER px wide.
+// It is clean when it keeps NEIGHBOUR_GAP px from the ink of the characters
+// beside it (the 0 in "10;") and fits in its line's height. limits:
+// { left, right } (how far it may reach, from the neighbours' ink) and
+// maxHeight; all in the token's coordinates.
+export const CIRCLE_BORDER = 1.25;
+const CIRCLE_CLEAR = 1.5;
 export const NEIGHBOUR_GAP = 1;
 
-// Whether a point (from the centre) is inside a stadium of width w, height
-// h (radius: half the shorter side).
-export function inStadium(x, y, w, h) {
-  const r = Math.min(w, h) / 2;
-  const dx = Math.max(0, Math.abs(x) - (w / 2 - r));
-  const dy = Math.max(0, Math.abs(y) - (h / 2 - r));
-  return Math.abs(x) <= w / 2 && Math.abs(y) <= h / 2 && dx * dx + dy * dy <= r * r;
-}
-
-export function ovalBox(token, ink, limits) {
-  const inkLeft = token.left + ink.left;
-  const inkRight = token.left + ink.right;
+export function circleBox(token, ink, limits) {
+  const cx = token.left + (ink.left + ink.right) / 2;
   const cy = token.top + (ink.top + ink.bottom) / 2;
-  const hh = (ink.bottom - ink.top) / 2;
-  // Where the oval's inside may reach on each side (its line is outside).
-  const reachLeft = limits.left + OVAL_BORDER;
-  const reachRight = limits.right - OVAL_BORDER;
-  const lowest = Math.max(2 * (hh + OVAL_CLEAR), token.height - 2 - 2 * OVAL_BORDER);
-  const highest = Math.max(lowest, limits.maxHeight - 2 * OVAL_BORDER);
-  // The ink's corners are inside the stadium from left to right, of height h,
-  // shrunk by TIGHT_CLEAR across and OVAL_CLEAR up and down.
-  const holds = (left, right, h) => [inkLeft, inkRight].every((x) => inStadium(x - (left + right) / 2, hh, right - left - 2 * TIGHT_CLEAR, h - 2 * OVAL_CLEAR));
-  // Edges `clear` px from the ink where the limits allow (never closer than
-  // TIGHT_CLEAR), and the least height that holds the ink.
-  function fit(clear) {
-    const left = Math.min(inkLeft - TIGHT_CLEAR, Math.max(inkLeft - clear, reachLeft));
-    const right = Math.max(inkRight + TIGHT_CLEAR, Math.min(inkRight + clear, reachRight));
-    let h = lowest;
-    while (!holds(left, right, h) && h + 0.5 <= highest) h += 0.5;
-    return { left, right, h };
-  }
-  let best = [OVAL_CLEAR, 1, TIGHT_CLEAR].map(fit).find((f) => holds(f.left, f.right, f.h));
-  if (!best) {
-    // Wider, towards whichever side has room, at the greatest height.
-    best = { ...fit(OVAL_CLEAR), h: highest };
-    while (!holds(best.left, best.right, best.h)) {
-      if (best.left - 0.5 >= reachLeft) best.left -= 0.5;
-      else if (best.right + 0.5 <= reachRight) best.right += 0.5;
-      else break;
-      if (holds(best.left, best.right, best.h)) break;
-      if (best.right + 0.5 <= reachRight) best.right += 0.5;
-    }
-  }
-  const width = best.right - best.left + 2 * OVAL_BORDER;
-  const height = best.h + 2 * OVAL_BORDER;
-  // clean: it holds the ink and keeps clear of the characters beside it
-  // (NEIGHBOUR_GAP, less up to a quarter pixel for sub-pixel cell widths:
-  // Firefox's cells are 13.92px where Chromium's are 14).
-  const clean = holds(best.left, best.right, best.h) && best.left >= reachLeft - 0.25 && best.right <= reachRight + 0.25;
-  return { left: best.left - OVAL_BORDER, top: cy - height / 2, width, height, radius: Math.min(width, height) / 2, clean };
+  // The ink's corners on the inside of the ring.
+  const inner = Math.hypot((ink.right - ink.left) / 2, (ink.bottom - ink.top) / 2) + CIRCLE_CLEAR;
+  const size = Math.ceil(2 * (inner + CIRCLE_BORDER) * 2) / 2;
+  const left = cx - size / 2;
+  // Less up to a quarter pixel for sub-pixel cell widths (Firefox's cells
+  // are 13.92px where Chromium's are 14).
+  const clean = left >= limits.left - 0.25 && left + size <= limits.right + 0.25 && size <= limits.maxHeight;
+  return { left, top: cy - size / 2, width: size, height: size, clean };
 }
 
 // One block per source line; each keeps its newline, so the code's text is
@@ -174,7 +140,7 @@ function braceSvg(height) {
 // row, its arrow passes no term on the rows between it and the code, and no
 // arrow already drawn passes through it. Returns index → { side, row, left },
 // or null when some term has no place.
-function arrangeTerms(order, centreOf, widthOf, width) {
+function arrangeTerms(order, centreOf, widthOf, width, minLeft = 0) {
   const placed = [];
   const plan = new Map();
   const slots = [];
@@ -191,7 +157,7 @@ function arrangeTerms(order, centreOf, widthOf, width) {
     let found = null;
     for (const [side, row] of slots) {
       for (const raw of lefts) {
-        const left = Math.max(0, Math.min(raw, width - w));
+        const left = Math.max(minLeft, Math.min(raw, width - w));
         const right = left + w;
         if (c < left + 4 || c > right - 4) continue;
         const same = placed.filter((p) => p.side === side);
@@ -213,6 +179,7 @@ function arrangeTerms(order, centreOf, widthOf, width) {
 
 const contains = (a, b) => a !== b && a.start <= b.start && a.end >= b.end && a.end - a.start > b.end - b.start;
 const SMALL_PUNCTUATION = new Set(["operator", "delimiter"]);
+const MARK_CLASS = { underline: "figure-underline", oval: "figure-circle", circle: "figure-circle" };
 
 export function createLessonFigure({ languageId, example, onSelect }) {
   const analysis = analyzeSource({ languageId, source: example.code });
@@ -223,15 +190,26 @@ export function createLessonFigure({ languageId, example, onSelect }) {
 
   // What kind of mark each note gets.
   const lineOf = (offset) => example.code.slice(0, offset).split("\n").length;
+  const statements = new Set(analysis.results.map((r) => `${r.item.start}:${r.item.end}`));
   const kindOf = (note) => {
     if (note.mark === "brace") return "block";
+    if (note.mark === "bracket") return "range";
     if (note.tokens.length === 1 && !note.span) return "token";
+    if (statements.has(`${note.start}:${note.end}`)) return "block";
     return lineOf(note.start) === lineOf(note.end - 1) ? "range" : "block";
   };
   const kinds = notes.map(kindOf);
-  // Operators and punctuation get an oval (they are too small to underline
-  // visibly); other tokens an underline.
-  const tokenMark = (i) => notes[i].mark || (SMALL_PUNCTUATION.has(analysis.tokenRoles[notes[i].tokens[0]]) && notes[i].text.length <= 3 ? "oval" : "underline");
+  // Two statements on one line would get two braces beside the same line,
+  // which can't show which is which: there each takes a bracket under its
+  // own text instead (the readable fallback).
+  notes.forEach((note, i) => {
+    if (kinds[i] !== "block" || note.mark === "brace" || lineOf(note.start) !== lineOf(note.end - 1)) return;
+    const sharing = notes.some((other, j) => j !== i && kinds[j] === "block" && !contains(other, note) && !contains(note, other) && lineOf(other.start) <= lineOf(note.start) && lineOf(other.end - 1) >= lineOf(note.start));
+    if (sharing) kinds[i] = "range";
+  });
+  // One-character operators and punctuation get a circle where it fits
+  // (they are small to underline); other tokens an underline.
+  const tokenMark = (i) => notes[i].mark || (SMALL_PUNCTUATION.has(analysis.tokenRoles[notes[i].tokens[0]]) && notes[i].text.length === 1 ? "circle" : "underline");
   const byKind = (kind) => notes.map((_, i) => i).filter((i) => kinds[i] === kind);
   const size = (i) => notes[i].end - notes[i].start;
   const tokenNotes = byKind("token").sort((a, b) => notes[a].start - notes[b].start || a - b);
@@ -240,7 +218,9 @@ export function createLessonFigure({ languageId, example, onSelect }) {
   const sourceOrder = (a, b) => notes[a].end - notes[b].end || notes[b].start - notes[a].start || a - b;
   const rangeNotes = byKind("range").sort(sourceOrder);
   const blockNotes = byKind("block").sort(sourceOrder);
-  const labelOrder = [...tokenNotes, ...rangeNotes, ...blockNotes];
+  // Reading order: the tokens, then the larger parts in source order
+  // (whether they take a bracket or a brace).
+  const labelOrder = [...tokenNotes, ...[...rangeNotes, ...blockNotes].sort(sourceOrder)];
   // The larger parts each note belongs to, smallest first.
   const parentsOf = (i) => notes.map((_, j) => j).filter((j) => contains(notes[j], notes[i])).sort((a, b) => size(a) - size(b));
   const hasMore = notes.some((n) => n.level === "more");
@@ -261,10 +241,13 @@ export function createLessonFigure({ languageId, example, onSelect }) {
   function tokenInfo(t) {
     const note = notes.find((n, i) => kinds[i] === "token" && n.tokens[0] === t);
     if (note) return { label: note.label, term: note.term };
+    const operator = arithmeticOperator(analysis, t);
+    if (operator) return operator;
     const part = parts.find((p) => p.tokens.length === 1 && p.tokens[0] === t);
     return part ? { label: part.label, term: part.term || "" } : null;
   }
-  const tipText = (info) => (info.term && info.term !== info.label ? `${info.label} — ${info.term}` : info.label);
+  // "Operator. Multiplies the values on either side."
+  const tipText = (info) => (info.term && info.term !== info.label ? `${info.label}. ${info.term}` : info.label);
 
   const tipTokens = [];
   for (const span of codeEl.querySelectorAll("[data-token]")) {
@@ -310,11 +293,11 @@ export function createLessonFigure({ languageId, example, onSelect }) {
         note.theory ? h("p", {}, renderSegments(note.theory)) : null
       )
     );
-    // The mark itself: an underline or oval on a token, a bracket under a
+    // The mark itself: an underline or circle on a token, a bracket under a
     // range, a brace beside a block (and a shade on a partial-line range).
     const mark =
       kind === "token"
-        ? h("span", { class: `figure-${tokenMark(index)} role-${note.role}` })
+        ? h("span", { class: `${MARK_CLASS[tokenMark(index)]} role-${note.role}` })
         : kind === "range"
           ? h("span", { class: "figure-bracket" })
           : h("span", { class: "figure-brace" });
@@ -492,14 +475,27 @@ export function createLessonFigure({ languageId, example, onSelect }) {
   function annotate() {
     stage.classList.add("is-annotated");
     applyLevels();
-    const box = stage.getBoundingClientRect();
-    const width = box.width;
+    // The stage's position, read afresh each time: while a figure above the
+    // window changes height, the browser's scroll anchoring can move the
+    // page between two measurements.
+    const box = {
+      get left() {
+        return stage.getBoundingClientRect().left;
+      },
+      get top() {
+        return stage.getBoundingClientRect().top;
+      },
+    };
+    const width = stage.getBoundingClientRect().width;
     const rel = (r) => ({ left: r.left - box.left, right: r.right - box.left, top: r.top - box.top, bottom: r.bottom - box.top, width: r.width, height: r.height });
     const visible = [...codeEl.querySelectorAll("[data-token]")].filter((s) => s.textContent.trim());
     if (!visible.length) return true;
     if (pre.scrollWidth > pre.clientWidth + 1) return false;
     const codeRight = Math.max(...visible.map((s) => s.getBoundingClientRect().right)) - box.left;
     if (codeRight > width) return false;
+    // Terms stay right of the line-number gutter.
+    const first = lines[0];
+    const codeLeft = first.getBoundingClientRect().left - box.left + (parseFloat(getComputedStyle(first).paddingLeft) || 0);
     let rightmost = codeRight;
 
     // A and B, one line at a time from the top (each line's terms push the
@@ -518,7 +514,7 @@ export function createLessonFigure({ languageId, example, onSelect }) {
         return r.left - box.left + r.width / 2;
       };
       const termWidth = (i) => labelItems[i].getBoundingClientRect().width;
-      const plan = arrangeTerms(lineTokens, centreOf, termWidth, width) || arrangeTerms([...lineTokens].reverse(), centreOf, termWidth, width);
+      const plan = arrangeTerms(lineTokens, centreOf, termWidth, width, codeLeft) || arrangeTerms([...lineTokens].reverse(), centreOf, termWidth, width, codeLeft);
       if (!plan) return false;
       const rowHeight = Math.max(0, ...lineTokens.map((i) => labelItems[i].getBoundingClientRect().height));
       const aboveRows = Math.max(0, ...[...plan.values()].filter((p) => p.side === "above").map((p) => p.row + 1));
@@ -530,8 +526,9 @@ export function createLessonFigure({ languageId, example, onSelect }) {
       for (const index of lineTokens) {
         const token = rel(tokenSpans(notes[index])[0].getBoundingClientRect());
         const mark = markOf[index];
-        if (mark.classList.contains("figure-oval")) {
-          // How far the oval may reach: into a space beside the token (not
+        let circle = null;
+        if (tokenMark(index) === "circle") {
+          // How far the circle may reach: into a space beside the token (not
           // past half of it), or to just short of the ink of a character.
           const { text, start, end } = notes[index];
           const span = tokenSpans(notes[index])[0];
@@ -546,13 +543,13 @@ export function createLessonFigure({ languageId, example, onSelect }) {
             // the next line or a row of terms.
             maxHeight: Math.max(token.height, parseFloat(getComputedStyle(span).lineHeight) || token.height + 4),
           };
-          const oval = ovalBox(token, inkOf(text, span), limits);
-          // Characters too close for an oval that touches neither them nor
-          // the token (small text): the smaller layout, or the list.
-          if (!oval.clean) return false;
-          place(mark, oval);
-          mark.style.borderRadius = `${oval.radius}px`;
+          circle = circleBox(token, inkOf(text, span), limits);
+          // Too close to a neighbour: an underline, never an overlap.
+          if (!circle.clean) circle = null;
         }
+        mark.classList.toggle("figure-circle", Boolean(circle));
+        mark.classList.toggle("figure-underline", !circle);
+        if (circle) place(mark, circle);
         else place(mark, { left: token.left, top: token.bottom - 1, width: token.width, height: 2 });
         const { side, row, left } = plan.get(index);
         const li = labelItems[index];
@@ -582,7 +579,7 @@ export function createLessonFigure({ languageId, example, onSelect }) {
         const li = labelItems[index];
         const w = li.getBoundingClientRect().width;
         const height = li.getBoundingClientRect().height;
-        const labelLeft = Math.max(0, Math.min((left + right) / 2 - w / 2, width - w));
+        const labelLeft = Math.max(codeLeft, Math.min((left + right) / 2 - w / 2, width - w));
         const extent = { left: Math.min(left, labelLeft), right: Math.max(right, labelLeft + w) };
         const y = Math.max(bottom + 6, ...placed.filter((p) => overlaps(p, extent)).map((p) => p.bottom + 6));
         place(markOf[index], { left, top: y, width: right - left, height: 7 });

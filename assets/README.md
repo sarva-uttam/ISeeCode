@@ -18,19 +18,42 @@ The derived PNGs are adequate at header size but are not a substitute for
 vector originals: a vector logo (SVG, with the dark and light colourways) and
 a matching vector icon would give sharp results at every size.
 
-## Home character (HOME-CHARACTER)
+## Home companion (HOME-COMPANION)
 
 | File | Size | What it is | Used for |
 | --- | --- | --- | --- |
-| `home-character.webp` | 1200 × 600, about 48 KB | A still of the 3D character (`ui/js/views/homeCharacter.js`), rendered from the model itself in headless Chromium (front pose, eyes towards the headline, dark-theme graphite) on a transparent background, scaled once from 1238 × 618 and encoded as WebP at quality 0.9 with alpha. | Home hero: shown in the reserved box until the 3D character is ready, and for good without WebGL |
+| `companion/companion-fallback.webp` | 1002 × 760, 61 KB | The owner's concept picture (`companion-concept.png` from ISeeCode-Companion-Handoff-v1, 1402 × 1122 RGBA) trimmed to its visible area plus 6 px, scaled once and encoded as WebP (quality 0.9, alpha kept) in headless Chromium. Not recoloured or retouched. | Home's companion: the static fallback until a 3D model is delivered |
 
-The owner's reference image for the character was a design reference only;
-it is not in the repository and is not shown. three.js, which draws the
-character, is vendored in `ui/vendor/three/`.
+The picture's chest mark is generated artwork, not the official symbol
+(`iseecode-icon.png`); a delivered model must use the official mark (see
+docs/product/HOME-COMPANION.md, section 6). HOME-CHARACTER's
+`home-character.webp` was removed with that character (in git at `54de311`).
+
+## Workspace captures on Home (HOME-COMPANION)
+
+`home/write-*.webp`, `home/understand-*.webp` and `home/run-*.webp`, one
+per theme: screenshots of the real workspace (Python, `age = 5` then
+`print(age)`; the editor, the Live meaning panel, and Output after an
+actual run), taken with Playwright at 1280 × 760 and 2×, cropped, scaled to
+75% and encoded as WebP (quality 0.86). 11–22 KB each. Retake them if the
+workspace's look changes.
+
+## Language logos on Home (HOME-COMPANION)
+
+Inline SVG in `ui/js/views/languageLogos.js`, in each language's own
+colours. The marks are their owners' trademarks, used only to name the
+languages.
+
+| Language | Source | Terms | Changes |
+| --- | --- | --- | --- |
+| Python | Simple Icons 13.21.0 path (from python.org/community/logos) | Simple Icons CC0 1.0; PSF trademark policy | Split into its two snakes, filled #3776AB and #FFD43B |
+| JavaScript | Simple Icons 13.21.0 (from logo.js, MIT) | CC0 1.0 / MIT | Black square behind, so the letters are black on #F7DF1E |
+| C# | github.com/dotnet/brand `logo/language-icons/csharp-72.svg` | CC0 1.0; "do not alter" | Unaltered except the gradient's id |
+| C++ | github.com/isocpp/logos `cpp_logo.svg` | Standard C++ Foundation terms | Unaltered |
 
 ## Home illustration (R5.6; no longer shown)
 
-Replaced on Home by the character above; kept unchanged.
+Replaced on Home at HOME-CHARACTER; kept unchanged.
 
 | File | Size | What it is | Used for |
 | --- | --- | --- | --- |

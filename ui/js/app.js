@@ -164,25 +164,30 @@ function initApp() {
 
   const help = createHelpView({ root: document.querySelector('[data-view="help"]') });
 
-  // Home (R5) lists the open documents with code and links into them;
-  // opening one is the same as choosing its tab (a running program in
-  // another document is stopped, as for any switch).
+  // Home (HOME-COMPANION). Choosing a language there opens the workspace
+  // with it, without replacing any code: an empty active document takes
+  // the language; one with code in another language is kept and a new,
+  // empty document opens in the chosen language (like New document). At
+  // the document limit nothing changes and the limit is explained.
   const home = createHomeView({
     root: document.querySelector('[data-view="home"]'),
-    getDocuments: () => {
+    onChooseLanguage: (id) => {
       syncActive();
-      return docs.list;
-    },
-    getActiveId: () => docs.activeId,
-    isRunning: () => Boolean(shownRun && !shownRun.finished),
-    savedCount: () => storage.listSaved().length,
-    languageLabel: (id) => getLanguage(id).label,
-    onOpenDocument: (id) => {
-      switchDocument(id);
+      const { source, languageId } = store.getState();
+      let refused = false;
+      if (languageId !== id) {
+        if (!source.trim()) store.setLanguage(id);
+        else if (canOpen()) openDocument({ source: "", languageId: id, origin: "home" });
+        else refused = true;
+      }
       nav.show("workspace");
       editor.textarea.focus({ preventScroll: true });
+      if (refused) {
+        setEditorStatus(LIMIT_MESSAGE);
+        announce(LIMIT_MESSAGE);
+      } else renderDocTabs();
     },
-    onOpenProfile: () => nav.show("profile"),
+    onOpenWorkspace: () => nav.show("workspace"),
     onHelpTopic: (topic) => {
       nav.show("help");
       help.showTopic(topic, { focus: true });

@@ -153,11 +153,15 @@ test.describe("automated checks (axe-core, WCAG 2.2 A and AA)", () => {
       await page.getByRole("button", { name: "Profile", exact: true }).click();
       await expect(page.locator(".saved-card")).toHaveCount(1);
       expect(await violations(page), "Profile").toEqual([]);
-      // R5: Home, with Continue coding (there is code and saved work), and
-      // the policy pages through its links.
+      // Home (HOME-COMPANION: no Continue coding), with a mode's details
+      // open, and the policy pages through its links.
       await page.locator(".brand").click();
-      await expect(page.locator("#homeContinue")).toBeVisible();
+      await expect(page.locator('[data-view="home"]')).toBeVisible();
       expect(await violations(page), "Home").toEqual([]);
+      await page.locator("#modeCentre").click();
+      await page.locator('.mode-option[data-mode="kiddy"]').click();
+      await expect(page.locator("#modeDetails")).toBeVisible();
+      expect(await violations(page), "Home, mode details").toEqual([]);
       for (const [link, route] of [["About ISeeCode", "about"], ["Privacy", "privacy"], ["Terms of use", "terms"]]) {
         await page.locator(".brand").click();
         await page.locator('[data-view="home"] .home-links').getByRole("link", { name: link }).click();

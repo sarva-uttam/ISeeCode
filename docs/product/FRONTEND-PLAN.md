@@ -829,7 +829,7 @@ your code.", "Esc, then Tab: Move out of the editor."), in Help, the
 editor's on-screen hint and its screen-reader description. Only shortcuts
 that work are listed (checked against the code); Run has none.
 
-## HOME-CHARACTER — Interactive code character on Home (implemented, awaiting review)
+## HOME-CHARACTER — Interactive code character on Home (implemented; superseded by HOME-COMPANION)
 
 From the owner's brief and reference image: Home's hero illustration is
 replaced by an interactive 3D character that communicates **code → current
@@ -1036,6 +1036,31 @@ Questionable technical statements found (not changed in this checkpoint):
   157); it is not checked for other versions.
 - Help's download sizes (about 14 MB for Python, about 40 MB for C#) are
   the figures recorded at INTERACTIVE-INPUT and were not re-measured here.
+
+## HOME-COMPANION — Homepage redesign with a travelling companion (implemented, awaiting review)
+
+From the owner's brief and handoff package. Full record:
+[HOME-COMPANION.md](HOME-COMPANION.md).
+
+- **No 3D model was supplied**, so the companion is the owner's concept
+  picture as an honest static fallback: it travels, mirrors, boops and
+  tilts in its own plane, but doesn't turn, move its eyes or gesture. The
+  renderer adapter (`ui/js/views/companion/figure.js`) is where a delivered
+  GLB would plug in; the exact model requirements are in section 6 there.
+- Built as a standalone prototype first (`prototypes/companion/`), then
+  integrated: one state model with a fixed priority (motion.js), measured
+  places beside each section, paths through the empty bands between
+  sections checked against all content (fade otherwise), reversal, fast
+  scrolls and jumps settling directly, resize handling, no render loop at
+  rest, hand messages as HTML text, Pause, reduced motion, peekaboo.
+- Home rebuilt in this order: hero; mode wheel (Normal available, Kiddy in
+  development, Pro concept); How it works with real workspace captures;
+  language slider (logos, Explain and Run / Explain only, choosing one
+  opens the workspace without replacing code); Lessons (`age = 5` through
+  the lesson figure renderer); a full footer. Home has its own Light and
+  Dark palette, scoped to Home.
+- Removed: the HOME-CHARACTER code character, Continue coding, the hero's
+  processing note and the Kid/Pro dialog.
 
 ## R6 — Inline lesson practice (not started)
 

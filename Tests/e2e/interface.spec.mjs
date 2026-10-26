@@ -217,12 +217,11 @@ test.describe("safe rendering", () => {
     await page.getByRole("button", { name: "Explain", exact: true }).click();
     await expect(page.locator(".walk-item .walk-code")).toHaveText(payload);
     await expect(page.locator("#liveView")).toBeHidden();
-    // The only images on the page are the header logo (one per theme) and
-    // the still picture of Home's character (HOME-CHARACTER); no learner
-    // text became one.
-    expect(await page.locator("img:not(.brand-logo):not(.home-character-fallback)").count()).toBe(0);
-    expect(await page.locator("img").count()).toBe(3);
-    await expect(page.locator("img.home-character-fallback")).toHaveAttribute("src", "assets/home-character.webp");
+    // Outside Home (whose fixed pictures are in index.html: the companion,
+    // the workspace captures and the footer logo), the only images are the
+    // header logo, one per theme; no learner text became one.
+    expect(await page.locator('img:not(.brand-logo):not([data-view="home"] img)').count()).toBe(0);
+    expect(await page.locator('img:not([data-view="home"] img)').count()).toBe(2);
     expect(await page.evaluate(() => window.__pwned)).toBeUndefined();
     const overlay = await page.locator("#codeOverlay code").textContent();
     expect(overlay.trimEnd()).toBe(payload);

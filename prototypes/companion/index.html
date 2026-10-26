@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Companion prototype · ISeeCode</title>
+  <!-- HOME-COMPANION interaction prototype. Not linked from the app. It uses
+       the same modules and styles as Home (ui/js/views/companion/,
+       ui/css/companion.css) on placeholder sections, with a state readout.
+       Serve the repository (npm run serve) and open /prototypes/companion/. -->
+  <script src="../../ui/js/boot.js"></script>
+  <link rel="stylesheet" href="../../ui/css/app.css" />
+  <style>
+    body { background: var(--bg); }
+    .proto { position: relative; padding: 2rem 1rem 6rem; }
+    .proto-hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2rem; max-width: 1160px; margin: 0 auto; align-items: center; }
+    .proto-hero h1 { font-family: var(--serif); font-weight: 600; font-size: 2.4rem; margin: 0 0 0.75rem; }
+    .proto-slot { display: flex; flex-direction: column; padding: 0 8.5rem 2.5rem 9rem; }
+    .proto-slot [data-companion-place] { width: calc(var(--companion-h) * 1.318); height: var(--companion-h); }
+    .proto { --companion-h: 260px; }
+    .proto-section { max-width: 52rem; margin: 0 auto; }
+    .proto-section h2 { font-family: var(--serif); font-weight: 600; font-size: 1.6rem; margin: 0 0 0.75rem; }
+    .proto-block { border-radius: 10px; background: var(--surface-2); color: var(--muted); display: grid; place-items: center; }
+    .proto-gap { height: 10rem; }
+    .proto-footer { max-width: 1160px; margin: 0 auto; display: grid; grid-template-columns: auto auto 1fr; gap: 2rem; align-items: start; min-height: 30vh; border-top: 1px solid var(--border); padding-top: 2rem; }
+    .proto-footer [data-companion-place] { width: calc(var(--companion-h) * 0.45 * 1.318); height: calc(var(--companion-h) * 0.45); }
+    .proto-readout { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; margin: 0; padding: 0.35rem 1rem; background: var(--surface); border-top: 1px solid var(--border); font: 0.8rem/1.4 var(--mono); color: var(--text-soft); }
+    .proto-tools { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+    @media (max-width: 900px) { .proto-hero { grid-template-columns: 1fr; } .proto-slot { padding: 0 1rem 2.5rem; align-items: center; } .proto { --companion-h: 200px; } }
+  </style>
+</head>
+<body>
+  <main class="proto" id="proto">
+    <section class="proto-hero" data-companion-section="hero" data-companion-side="slot">
+      <div>
+        <h1>Companion prototype</h1>
+        <p>Placeholder sections stand in for Home. Scroll to watch the companion travel; hover or focus a hand for its message; click to boop.</p>
+        <p><strong>Renderer: static picture.</strong> No 3D model was supplied, so turning, eye tracking and arm gestures are unavailable; dragging tilts the picture a little in its own plane instead.</p>
+        <div class="proto-tools">
+          <button type="button" class="secondary-btn" id="protoMotion">Reduce motion</button>
+          <button type="button" class="secondary-btn" id="protoTheme">Switch theme</button>
+          <a class="secondary-btn" href="#protoLessons">Jump to Lessons</a>
+        </div>
+      </div>
+      <div class="proto-slot" data-companion-slot="hero">
+        <button type="button" class="companion-pause" data-companion-pause aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path class="when-running" d="M4 3h3v10H4zM9 3h3v10H9z"/></svg><span>Pause animation</span></button>
+        <div data-companion-place>
+          <div class="companion" data-companion>
+            <div class="companion-figure"><img src="../../assets/companion/companion-fallback.webp" width="1002" height="760" alt="" decoding="async" /></div>
+            <button type="button" class="companion-body" aria-label="Boop the ISeeCode companion"></button>
+            <button type="button" class="companion-hand" data-hand="left" aria-label="Show left message" aria-expanded="false" aria-controls="protoMsgLeft"></button>
+            <button type="button" class="companion-hand" data-hand="right" aria-label="Show right message" aria-expanded="false" aria-controls="protoMsgRight"></button>
+            <p class="companion-msg companion-msg--left" id="protoMsgLeft" hidden>A variable remembers. So you don’t have to.</p>
+            <p class="companion-msg companion-msg--right" id="protoMsgRight" hidden>Unexpected output? Let’s follow the steps.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <div class="proto-gap" data-companion-gap></div>
+    <section class="proto-section" data-companion-section="modes" data-companion-side="left">
+      <h2>Modes</h2>
+      <div class="proto-block" style="height: 380px">Mode wheel placeholder</div>
+    </section>
+    <div class="proto-gap" data-companion-gap></div>
+    <section class="proto-section" data-companion-section="how" data-companion-side="right">
+      <h2>How it works</h2>
+      <div class="proto-block" style="height: 620px">Steps and workspace captures placeholder</div>
+    </section>
+    <div class="proto-gap" data-companion-gap></div>
+    <section class="proto-section" data-companion-section="languages" data-companion-side="left">
+      <h2>Languages</h2>
+      <div class="proto-block" style="height: 300px">Language slider placeholder</div>
+    </section>
+    <div class="proto-gap" data-companion-gap></div>
+    <section class="proto-section" id="protoLessons" data-companion-section="lessons" data-companion-side="right" data-companion-pose="lean">
+      <h2>Lessons</h2>
+      <div class="proto-block" style="height: 340px">Lesson illustration placeholder</div>
+    </section>
+    <div class="proto-gap" data-companion-gap></div>
+    <footer class="proto-footer" data-companion-section="footer" data-companion-side="slot" data-companion-facing="left">
+      <div><strong>ISeeCode</strong><p>Footer brand area</p></div>
+      <div data-companion-slot="footer"><div data-companion-place></div></div>
+      <div class="proto-block" style="height: 160px">Footer links placeholder</div>
+    </footer>
+  </main>
+  <p class="proto-readout" id="protoReadout" aria-live="off"></p>
+  <script type="module" src="./prototype.js"></script>
+</body>
+</html>

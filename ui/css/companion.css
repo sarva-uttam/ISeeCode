@@ -1,0 +1,180 @@
+/* The travelling companion (HOME-COMPANION; ui/js/views/companion/).
+   In the page flow it fills its reserved place in the hero; when the side
+   lanes have room it floats (absolutely, in the coordinates of its
+   positioned root) and stage.js moves it between reserved places. The
+   messages are ordinary text beside the hands. */
+
+.companion {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.companion.is-floating {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
+.companion-figure {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 100%;
+  pointer-events: none;
+}
+
+.companion-figure img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Dark Home: a soft rim of light keeps the charcoal silhouette apart from
+   the charcoal page (no inversion or recolouring of the picture). */
+:root[data-theme="dark"] .companion-figure img {
+  filter: drop-shadow(0 0 1px rgba(236, 230, 216, 0.55)) drop-shadow(0 0 14px rgba(120, 190, 182, 0.22));
+}
+
+/* The boop button covers the body (not the empty corners of the box);
+   touch keeps vertical scrolling. */
+.companion-body {
+  position: absolute;
+  left: 23%;
+  top: 0;
+  width: 58%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50% / 46%;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.companion-body:focus-visible,
+.companion-hand:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* Hand areas: larger than the hands, so approaching one is deliberate but
+   easy; they stay put while the message opens beside them. */
+.companion-hand {
+  position: absolute;
+  z-index: 1;
+  width: 21%;
+  aspect-ratio: 1;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  transform: translate(-50%, -50%);
+  cursor: help;
+  touch-action: pan-y;
+}
+
+.companion-hand[data-hand="left"] {
+  left: 6.5%;
+  top: 45%;
+}
+
+.companion-hand[data-hand="right"] {
+  left: 92.5%;
+  top: 72%;
+}
+
+.companion-msg {
+  position: absolute;
+  z-index: 1;
+  width: 11.5rem;
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--home-line, var(--border));
+  border-radius: 12px;
+  background: var(--home-raised, var(--surface));
+  color: var(--text);
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+/* Above and to the left of the screen-left hand; below and to the right
+   of the screen-right hand. Both stay inside the hero's reserved place. */
+.companion-msg--left {
+  right: calc(93.5% - 2rem);
+  bottom: calc(55% + 2rem);
+}
+
+.companion-msg--right {
+  left: calc(92.5% - 2rem);
+  top: calc(72% + 2rem);
+}
+
+.companion-msg[hidden] {
+  display: none;
+}
+
+:root[data-motion="allow"] .companion-msg:not([hidden]) {
+  animation: companion-msg-in 160ms ease-out;
+}
+
+@keyframes companion-msg-in {
+  from { opacity: 0; transform: translateY(3px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* The Pause animation toggle: quiet text, above the figure's place. */
+.companion-pause {
+  align-self: flex-end;
+  margin-bottom: 0.25rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2rem;
+  padding: 0.2rem 0.5rem;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.companion-pause:hover {
+  color: var(--text);
+}
+
+.companion-pause:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.companion-pause svg {
+  width: 0.9rem;
+  height: 0.9rem;
+  fill: currentColor;
+}
+
+.companion-pause .when-paused,
+.companion-pause[aria-pressed="true"] .when-running {
+  display: none;
+}
+
+.companion-pause[aria-pressed="true"] .when-paused {
+  display: inline;
+}
+
+/* Reduced motion: the companion stays in the hero with both messages
+   showing; there is nothing to pause. */
+.companion-static .companion-pause {
+  display: none;
+}

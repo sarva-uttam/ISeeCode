@@ -1,8 +1,63 @@
-/* Home (R5; R5.2 layout; R5.4 "Sage & Forest"; HOME-CHARACTER): a calm
-   page in the shared theme. Since R5.4 Home follows the saved
-   Light/Dark/System theme like every other view (it no longer has a palette
-   of its own). Serif headings over sans-serif prose, the code character,
-   and spacing instead of boxes: no cards, no shadows, no gradients. */
+/* Home (HOME-COMPANION; earlier R5–HOME-CHARACTER). Home has its own
+   palette, applied only while Home is shown (body[data-current-view="home"],
+   or the first frame at the root URL), so the workspace, lessons and other
+   views keep theirs. It follows the saved Light, Dark or System theme; no
+   colour filters. Light: warm off-white paper, navy-charcoal text,
+   forest-teal actions, cream and muted blue accents. Dark: neutral charcoal,
+   warm off-white text, muted teal and blue. Few borders, no shadows.
+
+   Layout: the hero (with the companion's first place) is wide; the other
+   sections sit in a narrower centred column, which leaves side lanes for
+   the companion (companion.css, ui/js/views/companion/). The empty bands
+   between sections (.home-gap) are the open space it crosses. */
+
+body[data-current-view="home"],
+:root[data-start-view="home"] body {
+  --bg: #1d1f22;
+  --surface: #26292d;
+  --surface-2: #2f3337;
+  --border: #393d42;
+  --border-strong: #8a9096;
+  --text: #f2ede4;
+  --text-soft: #dcd6cc;
+  --muted: #b8b2a8;
+  --primary: #7cc4b5;
+  --primary-hover: #96d3c6;
+  --primary-ink: #10211d;
+  --primary-text: #8fd0c2;
+  --primary-soft: #23413b;
+  --link: #a3c4e3;
+  --focus: #a3c4e3;
+  --home-raised: #25282c;
+  --home-line: #393d42;
+  --home-cream: #34302a;
+  --home-blue: #233140;
+  --home-warm: #e0b07c;
+}
+
+:root[data-theme="light"] body[data-current-view="home"],
+:root[data-theme="light"][data-start-view="home"] body {
+  --bg: #f8f4ec;
+  --surface: #fffdf8;
+  --surface-2: #efe8db;
+  --border: #e3dbcc;
+  --border-strong: #7b8189;
+  --text: #1f2a37;
+  --text-soft: #354150;
+  --muted: #56606d;
+  --primary: #1f6b5c;
+  --primary-hover: #185749;
+  --primary-ink: #ffffff;
+  --primary-text: #1b6253;
+  --primary-soft: #dcebe5;
+  --link: #2c5a82;
+  --focus: #2c5a82;
+  --home-raised: #fffdf8;
+  --home-line: #e3dbcc;
+  --home-cream: #f2e8d4;
+  --home-blue: #e2eaf2;
+  --home-warm: #9a5a22;
+}
 
 /* The header on Home has no rule under it, and no language control (it
    belongs to the workspace and the lessons). */
@@ -16,14 +71,6 @@ body[data-current-view="home"] .nav-languages {
   display: none;
 }
 
-.home-page {
-  --home-gap: clamp(3.5rem, 2rem + 4vw, 6rem);
-  --home-measure: 34rem;
-  max-width: 1160px;
-  padding: clamp(1.5rem, 5vh, 4rem) clamp(0rem, 1vw, 0.5rem) 0;
-  line-height: 1.6;
-}
-
 /* boot.js marks a page opened at the root URL, so the first frame shows
    Home, not the editor; navigation.js removes the mark. */
 :root[data-start-view="home"] .workspace {
@@ -34,44 +81,83 @@ body[data-current-view="home"] .nav-languages {
   display: block;
 }
 
+.home-page {
+  /* The companion's height in the hero; its places elsewhere are scaled
+     from it. */
+  --companion-h: clamp(200px, 19vw, 260px);
+  --companion-w: calc(var(--companion-h) * 1.3184);
+  position: relative;
+  max-width: none;
+  padding: clamp(1rem, 4vh, 3rem) 0 0;
+  line-height: 1.6;
+}
+
 .home-page h1,
 .home-page h2 {
+  margin: 0;
   color: var(--text);
+  font-family: var(--serif);
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
-.home-icon {
-  flex: none;
-  width: 1.1rem;
-  height: 1.1rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.home-page h2 {
+  font-size: clamp(1.6rem, 1.35rem + 0.6vw, 1.9rem);
+  line-height: 1.2;
 }
 
-/* Hero: the words at the left, the illustration a little wider at the
-   right. */
+.home-page h3 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.home-page a:not(.primary-btn) {
+  color: var(--link);
+}
+
+.home-intro {
+  max-width: 38rem;
+  margin: 0.6rem 0 0;
+  color: var(--text-soft);
+}
+
+.home-note {
+  margin: 0.75rem 0 0;
+  color: var(--muted);
+  font-size: var(--fs-small);
+}
+
+/* --- Hero --------------------------------------------------------------- */
+
 .home-hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 2.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
+  gap: 1.5rem 3rem;
+  max-width: 1160px;
+  margin: 0 auto;
 }
 
-@media (min-width: 960px) {
-  .home-hero {
-    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-    gap: clamp(3rem, 5vw, 5rem);
-  }
+/* The words take the room left beside the companion's place; when there
+   isn't enough (a narrow window, browser zoom, enlarged text), the place
+   wraps below them. */
+.home-hero-text {
+  flex: 1 1 24rem;
+  min-width: 0;
+}
+
+.home-hero-slot {
+  flex: 0 1 auto;
+  min-width: 0;
 }
 
 .home-hero h1 {
-  margin: 0;
-  max-width: 12ch;
-  font-size: clamp(2.4rem, 1.5rem + 2.6vw, 3.6rem);
-  line-height: 1.08;
-  letter-spacing: -0.02em;
+  max-width: 14ch;
+  font-size: clamp(2.1rem, 1.5rem + 1.6vw, 2.9rem);
+  line-height: 1.1;
   text-wrap: balance;
 }
 
@@ -79,513 +165,664 @@ body[data-current-view="home"] .nav-languages {
   outline: none;
 }
 
-.home-hero h1:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 4px;
-}
-
 .home-lead {
-  margin: 1.25rem 0 0;
-  max-width: var(--home-measure);
-  font-family: var(--serif);
-  font-size: 1.3rem;
-  line-height: 1.5;
+  max-width: 32rem;
+  margin: 1rem 0 0;
   color: var(--text-soft);
+  font-size: 1.125rem;
 }
 
 .home-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem 1.75rem;
-  margin-top: 2rem;
+  gap: 0.75rem 1.5rem;
+  margin-top: 1.75rem;
 }
 
-a.home-cta {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.85rem;
-  padding: 0.55rem 1.4rem;
-  font-size: 1rem;
-  text-decoration: none;
-}
-
-a.primary-btn.home-cta {
-  color: var(--primary-ink);
-}
-
-.home-text-link,
-.home-more a {
-  display: inline-flex;
-  align-items: center;
+.home-cta {
   min-height: 2.75rem;
-  font-weight: 600;
-  color: var(--link);
-  text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
-  text-underline-offset: 4px;
+  padding-inline: 1.25rem;
 }
 
-.home-arrow {
-  margin-left: 0.35em;
+.home-text-link {
+  font-weight: 500;
 }
 
-.home-text-link:hover,
-.home-more a:hover {
-  text-decoration-color: currentColor;
+/* The companion's hero place, with room around it for the two messages
+   (left: above-left of the left hand; right: below-right of the right
+   hand) so they never cover the hero text. */
+.home-hero-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 8rem 2.5rem 8.5rem;
 }
 
-.home-local {
+.home-companion-place {
+  width: var(--companion-w);
+  height: var(--companion-h);
+}
+
+/* A soft pool of light behind the figure in the dark theme keeps its
+   silhouette apart from the page. */
+:root[data-theme="dark"] .home-companion-place {
+  background: radial-gradient(closest-side, rgba(124, 196, 181, 0.1), transparent);
+}
+
+@media (max-width: 640px) {
+  .home-page {
+    --companion-h: 170px;
+  }
+
+  /* Messages stack under the figure on a phone. */
+  .home-hero-slot {
+    padding: 0 0 1rem;
+  }
+
+  .home-hero-slot .companion-msg {
+    position: static;
+    width: auto;
+    max-width: 20rem;
+    margin-top: 0.5rem;
+  }
+
+  .home-hero-slot .companion {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: auto;
+    min-height: var(--companion-h);
+    padding-top: var(--companion-h);
+  }
+
+  .home-hero-slot .companion-figure,
+  .home-hero-slot .companion-body {
+    height: var(--companion-h);
+  }
+
+  .home-hero-slot .companion-hand {
+    top: calc(var(--companion-h) * 0.45);
+  }
+
+  .home-hero-slot .companion-hand[data-hand="right"] {
+    top: calc(var(--companion-h) * 0.72);
+  }
+
+  .home-companion-place {
+    height: auto;
+    min-height: var(--companion-h);
+  }
+}
+
+/* --- Sections and the bands between them ----------------------------------- */
+
+.home-section {
+  max-width: 50rem;
+  margin: 0 auto;
+}
+
+/* Tall enough for the companion to cross at its lane size; shorter when
+   it doesn't travel (narrow windows, zoom, reduced motion). */
+.home-gap {
+  height: max(9rem, calc(var(--companion-h) * 0.5 + 1.5rem));
+}
+
+.home-page:not(.companion-lanes) .home-gap {
+  height: clamp(3.5rem, 8vh, 5.5rem);
+}
+
+/* --- Modes: the wheel --------------------------------------------------------- */
+
+.mode-picker {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  margin: 1.25rem 0 0;
-  font-size: 0.93rem;
-  color: var(--muted);
+  justify-content: center;
+  gap: 1.25rem;
+  margin: 1.75rem 0 0;
 }
 
-.home-local a {
-  color: var(--muted);
-  text-underline-offset: 3px;
-}
-
-.home-local a:hover {
+.mode-step,
+.lang-step {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--home-line);
+  border-radius: 50%;
+  background: var(--home-raised);
   color: var(--text);
+  cursor: pointer;
 }
 
-/* Continue coding: compact, under the actions, only when there is work. */
-.home-continue {
-  margin-top: 1.5rem;
-  padding-top: 1rem;
-  max-width: var(--home-measure);
-  border-top: 1px solid var(--border);
+.mode-step:hover,
+.lang-step:hover:not(:disabled) {
+  border-color: var(--border-strong);
 }
 
-.home-continue h2 {
-  margin: 0 0 0.3rem;
-  font-family: var(--sans);
-  font-size: 0.95rem;
-  font-weight: 600;
-  letter-spacing: 0;
+.mode-step svg,
+.lang-step svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-.home-continue-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1.5rem;
+.lang-step:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
 
-.home-continue-list a {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 0.5rem;
-  padding: 0.35rem 0;
-  min-height: 2.25rem;
-  color: var(--text);
-  text-decoration: none;
-}
-
-.home-continue-name {
-  font-weight: 600;
-  text-decoration: underline;
-  text-decoration-color: var(--border-strong);
-  text-underline-offset: 3px;
-  overflow-wrap: anywhere;
-}
-
-.home-continue-list a:hover .home-continue-name {
-  text-decoration-color: currentColor;
-}
-
-.home-continue-lang,
-.home-continue-saved {
-  font-size: 0.88rem;
-  color: var(--muted);
-}
-
-.home-continue-running {
-  font-size: 0.88rem;
-  font-weight: 600;
-  color: var(--link);
-}
-
-.home-continue-saved {
-  margin: 0.25rem 0 0;
-}
-
-/* The code character (HOME-CHARACTER, replacing R5.6's illustration): a
-   transparent 3D canvas placed directly in the hero, no card. The box has
-   its own aspect ratio, so its space is kept before anything loads; the
-   still picture fills it until the canvas is ready (or for good, without
-   WebGL). The button over it is the interaction area: pointer, wheel and
-   keyboard. Vertical touch gestures still scroll the page (pan-y). */
-.home-character {
+.mode-wheel {
   position: relative;
-  width: 100%;
-  max-width: 44rem;
-  aspect-ratio: 2 / 1;
-  justify-self: center;
+  flex: none;
+  width: 19rem;
+  height: 19rem;
 }
 
-.home-character-fallback,
-.home-character-canvas,
-.home-character-control {
+.mode-ring {
+  --turn: 0deg;
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  inset: 1.75rem;
+  border: 1px dashed var(--home-line);
+  border-radius: 50%;
+  transform: rotate(var(--turn));
 }
 
-.home-character-fallback {
-  object-fit: contain;
+/* Each option sits on the ring at its angle and turns back by the same
+   amount, so its name stays upright while the ring turns. */
+.mode-option {
+  --r: 7.75rem;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 7.5rem;
+  padding: 0.45rem 0.9rem;
+  white-space: nowrap;
+  border: 1px solid var(--home-line);
+  border-radius: 999px;
+  background: var(--home-raised);
+  color: var(--text);
+  font: inherit;
+  line-height: 1.25;
+  cursor: pointer;
+  transform: translate(-50%, -50%) rotate(var(--a)) translateY(calc(-1 * var(--r))) rotate(calc(-1 * (var(--a) + var(--turn))));
 }
 
-.home-character-canvas {
-  display: block;
-  opacity: 0;
+:root[data-motion="allow"] .mode-ring,
+:root[data-motion="allow"] .mode-option {
+  transition: transform 480ms cubic-bezier(0.3, 0.7, 0.2, 1);
 }
 
-.home-character.is-live .home-character-canvas {
-  opacity: 1;
+.mode-option-name {
+  font-weight: 600;
 }
 
-.home-character.is-live .home-character-fallback {
-  visibility: hidden;
+.mode-option-status,
+.mode-status {
+  color: var(--muted);
+  font-size: 0.8rem;
 }
 
-:root[data-motion="allow"] .home-character-canvas {
-  transition: opacity 240ms ease-out;
+.mode-option-status.is-available,
+.mode-status.is-available {
+  color: var(--primary-text);
 }
 
-.home-character-control {
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius);
-  background: none;
-  cursor: grab;
-  touch-action: pan-y;
-  -webkit-tap-highlight-color: transparent;
+.mode-option[aria-checked="true"] {
+  border-color: var(--primary);
+  background: var(--primary-soft);
 }
 
-.home-character-control:active {
-  cursor: grabbing;
-}
-
-.home-character-control:focus {
-  outline: none;
-}
-
-.home-character-control:focus-visible {
+.mode-option:focus-visible,
+.mode-centre:focus-visible,
+.mode-step:focus-visible,
+.lang-step:focus-visible,
+.lang-card:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 
-.home-character-control[hidden] {
-  display: none;
-}
-
-/* "Drag to spin · Tap to boop" (touch) or the desktop wording; the keys
-   while the character has keyboard focus. */
-.home-character-hint {
+.mode-centre {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -0.25rem;
-  margin: 0;
-  text-align: center;
-  font-size: var(--fs-small);
-  color: var(--muted);
-  pointer-events: none;
+  left: 50%;
+  top: 50%;
+  width: 6.5rem;
+  height: 6.5rem;
+  border: 1px solid var(--home-line);
+  border-radius: 50%;
+  background: var(--home-cream);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
 }
 
-.home-character-hint[hidden] {
-  display: none;
+.mode-centre[aria-expanded="true"] {
+  border-color: var(--primary);
 }
 
-.home-character-hint .hint-desktop,
-.home-character-hint .hint-keys {
-  display: none;
+.mode-details {
+  max-width: 34rem;
+  margin: 1.25rem auto 0;
+  padding: 1.1rem 1.25rem;
+  border-radius: 12px;
+  background: var(--home-cream);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .home-character-hint .hint-touch {
+.mode-details h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+
+.mode-details h4 {
+  margin: 0.9rem 0 0.25rem;
+  font-size: 0.95rem;
+}
+
+.mode-details p {
+  margin: 0.4rem 0 0;
+}
+
+.mode-details ul {
+  margin: 0.25rem 0 0;
+  padding-left: 1.25rem;
+}
+
+.mode-details .primary-btn {
+  margin-top: 0.4rem;
+}
+
+/* Narrow windows and reduced motion: a plain stacked list. */
+@media (max-width: 40rem) {
+  .mode-picker {
+    display: block;
+  }
+
+  .mode-step {
     display: none;
   }
 
-  .home-character-hint .hint-desktop {
-    display: inline;
+  .mode-wheel {
+    width: auto;
+    height: auto;
+  }
+
+  .mode-ring {
+    position: static;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    border: 0;
+    transform: none;
+  }
+
+  .mode-option {
+    position: static;
+    flex-direction: row;
+    justify-content: space-between;
+    width: 100%;
+    border-radius: 10px;
+    transform: none;
+  }
+
+  .mode-centre {
+    position: static;
+    width: auto;
+    height: auto;
+    margin-top: 0.75rem;
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    transform: none;
   }
 }
 
-.home-character:has(.home-character-control:focus-visible) .home-character-hint > span {
+:root[data-motion="reduce"] .mode-picker {
+  display: block;
+  max-width: 24rem;
+  margin-inline: auto;
+}
+
+:root[data-motion="reduce"] .mode-step {
   display: none;
 }
 
-.home-character:has(.home-character-control:focus-visible) .home-character-hint .hint-keys {
-  display: inline;
+:root[data-motion="reduce"] .mode-wheel {
+  width: auto;
+  height: auto;
 }
 
-/* Sections */
-.home-section {
-  /* A thin neutral rule between sections; the space is unchanged. */
-  margin-top: calc(var(--home-gap) - 2.5rem);
-  padding-top: 2.5rem;
-  border-top: 1px solid var(--border);
+:root[data-motion="reduce"] .mode-ring {
+  position: static;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  border: 0;
+  transform: none;
 }
 
-.home-section > h2 {
-  margin: 0 0 1.5rem;
-  font-size: clamp(1.6rem, 1.3rem + 0.8vw, 2rem);
-  line-height: 1.2;
+:root[data-motion="reduce"] .mode-option {
+  position: static;
+  flex-direction: row;
+  justify-content: space-between;
+  width: 100%;
+  border-radius: 10px;
+  transform: none;
 }
 
-.home-note {
-  margin: 1rem 0 0;
-  max-width: 44rem;
-  font-size: 0.95rem;
+:root[data-motion="reduce"] .mode-centre {
+  position: static;
+  width: auto;
+  height: auto;
+  margin-top: 0.75rem;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  transform: none;
+}
+
+/* --- How it works -------------------------------------------------------------- */
+
+.home-steps {
+  display: grid;
+  gap: 2.25rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-step {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.9rem;
+}
+
+@media (min-width: 720px) {
+  .home-step {
+    grid-template-columns: 12rem minmax(0, 1fr);
+    gap: 1.75rem;
+    align-items: start;
+  }
+}
+
+.home-step h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.home-step p {
+  margin: 0.35rem 0 0;
   color: var(--text-soft);
+}
+
+.home-step-num {
+  display: inline-grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--home-blue);
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.home-capture {
+  margin: 0;
+}
+
+.home-capture-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--home-line);
+  border-radius: 10px;
+}
+
+.home-capture--dark,
+:root[data-theme="dark"] .home-capture--light {
+  display: none;
+}
+
+:root[data-theme="dark"] .home-capture--dark {
+  display: block;
+}
+
+.home-capture figcaption {
+  margin-top: 0.4rem;
+  color: var(--muted);
+  font-size: var(--fs-small);
+}
+
+/* --- Languages: the slider -------------------------------------------------------- */
+
+.lang-slider {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+}
+
+.lang-slider:not(.is-scrollable) .lang-step {
+  visibility: hidden;
+}
+
+.lang-track {
+  display: grid;
+  flex: 1;
+  grid-auto-columns: minmax(10rem, 1fr);
+  grid-auto-flow: column;
+  gap: 1rem;
+  margin: 0;
+  padding: 0.25rem;
+  overflow-x: auto;
+  list-style: none;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 0.25rem;
+  scrollbar-width: none;
+}
+
+.lang-track::-webkit-scrollbar {
+  display: none;
+}
+
+.lang-item {
+  scroll-snap-align: start;
+}
+
+.lang-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+  width: 100%;
+  height: 100%;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--home-line);
+  border-radius: 12px;
+  background: var(--home-raised);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.lang-card:hover {
+  border-color: var(--border-strong);
+}
+
+.lang-logo {
+  display: block;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-bottom: 0.35rem;
+}
+
+.lang-logo svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.lang-name {
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.lang-support {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.lang-support.is-run {
+  color: var(--primary-text);
 }
 
 .home-inline-link {
-  padding: 0;
-  min-height: 0;
   font-size: inherit;
-  vertical-align: baseline;
 }
 
-/* How it works: three steps along one line; the line is drawn between the
-   icons and is decoration only. Stacked on narrow screens. */
-.home-steps {
+/* --- Lessons ------------------------------------------------------------------------ */
+
+.home-lesson {
+  margin-top: 1.25rem;
+}
+
+/* The theory list belongs to a full lesson; Home shows the sentence below
+   instead. */
+.home-lesson .theory-details {
+  display: none;
+}
+
+.home-lesson-code {
   margin: 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  gap: 1.75rem 2.5rem;
-  grid-template-columns: minmax(0, 1fr);
+  font-family: var(--editor-mono);
+  font-size: 1.1rem;
 }
 
-.home-steps li {
-  position: relative;
-  display: grid;
-  grid-template-columns: 2.5rem minmax(0, 1fr);
-  column-gap: 1rem;
-  align-items: start;
-  align-content: start;
-}
-
-.home-step-icon {
-  grid-row: span 2;
-  display: grid;
-  place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  border: 1px solid var(--border-strong);
-  border-radius: 50%;
-  background: var(--bg);
-  color: var(--text-soft);
-}
-
-.home-steps h3 {
-  margin: 0.4rem 0 0.15rem;
+.home-lesson-explain {
+  max-width: 34rem;
+  margin: 1rem 0 0;
   font-size: 1.05rem;
-  font-weight: 600;
-  letter-spacing: 0;
 }
 
-.home-steps p {
-  margin: 0;
-  max-width: 32ch;
-  color: var(--text-soft);
+.home-lesson-explain code {
+  font-family: var(--editor-mono);
 }
 
-@media (min-width: 760px) {
-  .home-steps {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .home-steps li {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .home-step-icon {
-    grid-row: auto;
-    margin-bottom: 0.75rem;
-  }
-
-  .home-steps h3 {
-    margin-top: 0;
-  }
-
-  /* The connector: from each icon towards the next. */
-  .home-steps li:not(:last-child)::after {
-    content: "";
-    position: absolute;
-    top: 1.25rem;
-    left: 3.25rem;
-    right: 0.25rem;
-    height: 1px;
-    background: var(--border);
-  }
+.home-lesson-more {
+  margin: 1.5rem 0 0;
 }
 
-/* Languages: plain labels, not controls. */
-.home-language-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
+/* --- Footer --------------------------------------------------------------------------- */
 
-.home-language-list li {
-  padding: 0.3rem 0.9rem;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  font-size: 0.97rem;
-  color: var(--text);
-}
-
-/* Choose your experience: three compact choices in one row, not cards.
-   Normal opens the workspace; Kid and Pro Mode only open a note on their
-   status. The status is written out, not shown by colour alone. */
-.home-mode-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.home-mode {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.15rem 0.75rem;
-  min-height: 2.75rem;
-  padding: 0.55rem 1rem;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius);
-  background: none;
-  color: var(--text);
-  text-align: left;
-  text-decoration: none;
-  font-size: 1rem;
-}
-
-.home-mode:hover {
-  border-color: var(--text-soft);
-  background: var(--surface-2);
-}
-
-.home-mode-name {
-  font-weight: 600;
-}
-
-.home-mode-status {
-  font-size: 0.85rem;
-  color: var(--muted);
-}
-
-.home-mode-status.is-available {
-  color: var(--primary-text);
-  font-weight: 600;
-}
-
-.mode-dialog-status {
-  font-weight: 600;
-}
-
-/* Lessons and your work: two open areas. */
-.home-pair {
-  display: grid;
-  gap: 2.5rem 4rem;
-  grid-template-columns: minmax(0, 1fr);
-}
-
-@media (min-width: 800px) {
-  .home-pair {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-}
-
-/* The same size as the other Home section headings. */
-.home-pair h2 {
-  margin: 0 0 0.6rem;
-  font-size: clamp(1.6rem, 1.3rem + 0.8vw, 2rem);
-  line-height: 1.2;
-}
-
-.home-pair p {
-  margin: 0;
-  max-width: var(--home-measure);
-  color: var(--text-soft);
-}
-
-/* Links that lead somewhere are set like Browse lessons (sans-serif), not
-   in the surrounding prose's serif. */
-.home-pair .home-more {
-  margin-top: 0.5rem;
-  font-family: var(--sans);
-  font-size: 1rem;
-}
-
-.home-pair .home-note {
-  margin-top: 0.25rem;
-  font-size: 0.9rem;
-  color: var(--muted);
-}
-
-/* Footer: groups of links on the page colour, under a hairline. */
 .home-footer {
   display: flex;
   flex-wrap: wrap;
-  gap: 1.5rem 4.5rem;
-  margin-top: var(--home-gap);
-  padding: 2rem 0 2.5rem;
-  border-top: 1px solid var(--border);
-  font-size: 0.92rem;
+  gap: 2rem 2.5rem;
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 2.5rem 0 1.5rem;
+  border-top: 1px solid var(--home-line);
+}
+
+/* The brand first, then the three link groups; they wrap onto more rows
+   on narrow windows, at zoom or with enlarged text. */
+.home-footer-brand {
+  flex: 2 1 20rem;
+}
+
+.home-footer nav {
+  flex: 1 1 9rem;
+}
+
+/* About a third of a desktop window, never forced on short or zoomed
+   layouts. */
+@media (min-width: 1024px) and (min-height: 700px) {
+  .home-footer {
+    min-height: 33vh;
+    align-content: space-between;
+  }
+}
+
+.home-copyright {
+  flex: 1 0 100%;
 }
 
 .home-footer h2 {
-  margin: 0 0 0.5rem;
+  margin: 0 0 0.6rem;
   font-family: var(--sans);
-  font-size: 0.85rem;
+  font-size: 0.95rem;
   font-weight: 600;
   letter-spacing: 0;
-  color: var(--muted);
 }
 
 .home-footer ul {
+  display: grid;
+  gap: 0.45rem;
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.home-footer-brand {
   display: grid;
-  gap: 0.15rem;
+  grid-template-columns: auto auto;
+  grid-template-areas: "logo rest" "text rest";
+  grid-template-rows: auto 1fr;
+  justify-content: start;
+  column-gap: 1.5rem;
+  align-items: start;
 }
 
-.home-footer a {
+.home-footer-logo {
+  grid-area: logo;
   display: inline-block;
-  padding: 0.15rem 0;
+}
+
+.home-footer-logo-img {
+  display: block;
+  width: 9.5rem;
+  height: auto;
+}
+
+.home-footer-logo--light,
+:root[data-theme="light"] .home-footer-logo--dark {
+  display: none;
+}
+
+:root[data-theme="light"] .home-footer-logo--light {
+  display: block;
+}
+
+.home-footer-brand p {
+  grid-area: text;
+  max-width: 17rem;
+  margin: 0.6rem 0 0;
   color: var(--text-soft);
+  font-size: var(--fs-small);
 }
 
-.home-footer a:hover {
-  color: var(--text);
+.home-footer-rest {
+  grid-area: rest;
 }
 
-/* Contact: each destination by name with its symbol (the symbol alone
-   wouldn't say where the link goes). They open in a new tab, so work in the
-   workspace stays open. */
-.home-contact ul {
-  grid-template-columns: repeat(2, minmax(0, auto));
-  column-gap: 1.75rem;
+.home-footer-place {
+  width: calc(var(--companion-w) * 0.45);
+  height: calc(var(--companion-h) * 0.45);
+}
+
+.home-page:not(.companion-lanes) .home-footer-place {
+  display: none;
 }
 
 .home-contact a {
@@ -596,18 +833,16 @@ a.primary-btn.home-cta {
 
 .contact-icon {
   flex: none;
-  width: 1rem;
-  height: 1rem;
+  width: 1.05rem;
+  height: 1.05rem;
 }
 
-/* Short desktop windows: less space above the hero, so its action stays in
-   view. */
-@media (min-width: 960px) and (max-height: 800px) {
-  .home-page {
-    padding-top: 1.75rem;
-  }
+.home-copyright {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-small);
+}
 
-  .home-hero h1 {
-    font-size: clamp(2.4rem, 1.6rem + 2vw, 3.2rem);
-  }
+.home-page .primary-btn {
+  text-decoration: none;
 }

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scroll journey playback prototype</title>
+  <style>
+    body { margin: 0; font: 15px/1.5 system-ui, sans-serif; background: #ebe7e0; color: #1f2a37; }
+    .bar { position: fixed; inset: 0 0 auto; z-index: 2; display: flex; gap: 1rem; align-items: center; padding: 0.5rem 1rem; background: #fffdf8cc; }
+    .stage { position: sticky; top: 0; height: 100vh; }
+    canvas { display: block; width: 100%; height: 100%; }
+    .track { height: 600vh; margin-top: -100vh; }
+    output { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body>
+  <!-- HOME-SCROLL-JOURNEY prototype: the same footage played two ways,
+       scrubbed by native scrolling, to choose the playback for Home.
+       "frames" decodes numbered WebP frames (assets/home/journey/);
+       "video" seeks a silent VP9 WebM (journey-vp9-g6.webm, keyframe
+       every 6 frames). Open /prototypes/scroll-journey/?mode=video to
+       compare; window.bench() measures both (bench.js). Not linked from
+       the app. -->
+  <div class="bar">
+    <strong>Mode: <span id="mode"></span></strong>
+    <span>Frame <output id="frame">–</output></span>
+    <span>Pending seeks/decodes <output id="pending">0</output></span>
+  </div>
+  <div class="stage"><canvas id="canvas"></canvas></div>
+  <div class="track" aria-hidden="true"></div>
+  <script type="module" src="bench.js"></script>
+</body>
+</html>

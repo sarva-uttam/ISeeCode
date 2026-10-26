@@ -1,15 +1,22 @@
-/* Home (HOME-COMPANION; earlier R5–HOME-CHARACTER). Home has its own
+/* Home (HOME-SCROLL-JOURNEY; earlier R5–HOME-COMPANION). Home has its own
    palette, applied only while Home is shown (body[data-current-view="home"],
    or the first frame at the root URL), so the workspace, lessons and other
    views keep theirs. It follows the saved Light, Dark or System theme; no
-   colour filters. Light: warm off-white paper, navy-charcoal text,
-   forest-teal actions, cream and muted blue accents. Dark: neutral charcoal,
-   warm off-white text, muted teal and blue. Few borders, no shadows.
+   colour filters, and the footage is never inverted.
 
-   Layout: the hero (with the companion's first place) is wide; the other
-   sections sit in a narrower centred column, which leaves side lanes for
-   the companion (companion.css, ui/js/views/companion/). The empty bands
-   between sections (.home-gap) are the open space it crosses. */
+   Light: the warm off-white of the footage's own studio (sampled from its
+   frames), navy-charcoal text, teal kept for the main actions. Dark:
+   neutral charcoal with the footage as a framed light panel beside the
+   text (only light footage exists).
+
+   Two layouts, chosen by <html data-home-mode> (boot.js before the first
+   paint, then ui/js/views/journey/journey.js):
+   - "journey": the footage on a sticky stage behind the sections, played
+     by scrolling. Sections hold a frame while they are read; the
+     .journey-travel stretches between them are where it plays.
+   - "still" (reduced motion, Skip animation, small or zoomed windows,
+     footage that fails): ordinary stacked sections, each with its still
+     picture (.scene-still). */
 
 body[data-current-view="home"],
 :root[data-start-view="home"] body {
@@ -32,38 +39,49 @@ body[data-current-view="home"],
   --home-line: #393d42;
   --home-cream: #34302a;
   --home-blue: #233140;
-  --home-warm: #e0b07c;
+  /* The panel's colour under the footage: the footage's own background. */
+  --stage-bg: #e4ded5;
+  --stage-dim: #1d1f22;
 }
 
 :root[data-theme="light"] body[data-current-view="home"],
 :root[data-theme="light"][data-start-view="home"] body {
-  --bg: #f8f4ec;
-  --surface: #fffdf8;
-  --surface-2: #efe8db;
-  --border: #e3dbcc;
-  --border-strong: #7b8189;
+  --bg: #e7e1d7;
+  --surface: #f3efe8;
+  --surface-2: #ddd6ca;
+  --border: #d3cbbd;
+  --border-strong: #6f7680;
   --text: #1f2a37;
-  --text-soft: #354150;
-  --muted: #56606d;
+  --text-soft: #313d4b;
+  --muted: #4e5763;
   --primary: #1f6b5c;
   --primary-hover: #185749;
   --primary-ink: #ffffff;
   --primary-text: #1b6253;
-  --primary-soft: #dcebe5;
+  --primary-soft: #d3e3dc;
   --link: #2c5a82;
   --focus: #2c5a82;
-  --home-raised: #fffdf8;
-  --home-line: #e3dbcc;
-  --home-cream: #f2e8d4;
-  --home-blue: #e2eaf2;
-  --home-warm: #9a5a22;
+  --home-raised: #f3efe8;
+  --home-line: #d3cbbd;
+  --home-cream: #efe8db;
+  --home-blue: #dbe3ea;
+  --stage-bg: #e7e1d7;
+  --stage-dim: #e7e1d7;
 }
 
 /* The header on Home has no rule under it, and no language control (it
-   belongs to the workspace and the lessons). */
+   belongs to the workspace and the lessons). In the journey it lies over
+   the stage, without a background of its own. */
 :root[data-start-view="home"] .topbar,
 body[data-current-view="home"] .topbar {
   border-bottom-color: transparent;
+}
+
+:root[data-start-view="home"][data-home-mode="journey"] .topbar,
+:root[data-home-mode="journey"] body[data-current-view="home"] .topbar {
+  position: relative;
+  z-index: 3;
+  background: transparent;
 }
 
 :root[data-start-view="home"] .nav-languages,
@@ -81,14 +99,19 @@ body[data-current-view="home"] .nav-languages {
   display: block;
 }
 
+/* Home sets its own gutters, so the footage can reach the window's edges. */
+:root[data-start-view="home"] main,
+body[data-current-view="home"] main {
+  padding: 0;
+}
+
 .home-page {
-  /* The companion's height in the hero; its places elsewhere are scaled
-     from it. */
-  --companion-h: clamp(200px, 19vw, 260px);
-  --companion-w: calc(var(--companion-h) * 1.3184);
+  --gutter: clamp(1.25rem, 5vw, 5rem);
+  /* The text column beside the footage (the dark panel starts at 45%). */
+  --column: min(34rem, 37vw);
   position: relative;
   max-width: none;
-  padding: clamp(1rem, 4vh, 3rem) 0 0;
+  padding: 0;
   line-height: 1.6;
 }
 
@@ -99,6 +122,11 @@ body[data-current-view="home"] .nav-languages {
   font-family: var(--serif);
   font-weight: 600;
   letter-spacing: -0.01em;
+}
+
+.home-page h1:focus,
+.home-page h2:focus {
+  outline: none;
 }
 
 .home-page h2 {
@@ -117,8 +145,12 @@ body[data-current-view="home"] .nav-languages {
   color: var(--link);
 }
 
+.home-page .primary-btn {
+  text-decoration: none;
+}
+
 .home-intro {
-  max-width: 38rem;
+  max-width: 36rem;
   margin: 0.6rem 0 0;
   color: var(--text-soft);
 }
@@ -129,30 +161,7 @@ body[data-current-view="home"] .nav-languages {
   font-size: var(--fs-small);
 }
 
-/* --- Hero --------------------------------------------------------------- */
-
-.home-hero {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: 1.5rem 3rem;
-  max-width: 1160px;
-  margin: 0 auto;
-}
-
-/* The words take the room left beside the companion's place; when there
-   isn't enough (a narrow window, browser zoom, enlarged text), the place
-   wraps below them. */
-.home-hero-text {
-  flex: 1 1 24rem;
-  min-width: 0;
-}
-
-.home-hero-slot {
-  flex: 0 1 auto;
-  min-width: 0;
-}
+/* --- Hero ---------------------------------------------------------------- */
 
 .home-hero h1 {
   max-width: 14ch;
@@ -161,12 +170,8 @@ body[data-current-view="home"] .nav-languages {
   text-wrap: balance;
 }
 
-.home-hero h1:focus {
-  outline: none;
-}
-
 .home-lead {
-  max-width: 32rem;
+  max-width: 30rem;
   margin: 1rem 0 0;
   color: var(--text-soft);
   font-size: 1.125rem;
@@ -189,158 +194,216 @@ body[data-current-view="home"] .nav-languages {
   font-weight: 500;
 }
 
-/* The companion's hero place, with room around it for the two messages
-   (left: above-left of the left hand; right: below-right of the right
-   hand) so they never cover the hero text. */
-.home-hero-slot {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 0 8rem 2.5rem 8.5rem;
+.journey-skip-line {
+  margin: 1.25rem 0 0;
 }
 
-.home-companion-place {
-  width: var(--companion-w);
-  height: var(--companion-h);
+.journey-skip {
+  color: var(--muted);
+  font-size: var(--fs-small);
 }
 
-/* A soft pool of light behind the figure in the dark theme keeps its
-   silhouette apart from the page. */
-:root[data-theme="dark"] .home-companion-place {
-  background: radial-gradient(closest-side, rgba(124, 196, 181, 0.1), transparent);
-}
+/* --- The stage (journey only) ------------------------------------------------ */
 
-@media (max-width: 640px) {
-  .home-page {
-    --companion-h: 170px;
-  }
-
-  /* Messages stack under the figure on a phone. */
-  .home-hero-slot {
-    padding: 0 0 1rem;
-  }
-
-  .home-hero-slot .companion-msg {
-    position: static;
-    width: auto;
-    max-width: 20rem;
-    margin-top: 0.5rem;
-  }
-
-  .home-hero-slot .companion {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    height: auto;
-    min-height: var(--companion-h);
-    padding-top: var(--companion-h);
-  }
-
-  .home-hero-slot .companion-figure,
-  .home-hero-slot .companion-body {
-    height: var(--companion-h);
-  }
-
-  .home-hero-slot .companion-hand {
-    top: calc(var(--companion-h) * 0.45);
-  }
-
-  .home-hero-slot .companion-hand[data-hand="right"] {
-    top: calc(var(--companion-h) * 0.72);
-  }
-
-  .home-companion-place {
-    height: auto;
-    min-height: var(--companion-h);
-  }
-}
-
-/* --- Sections and the bands between them ----------------------------------- */
-
-.home-section {
-  max-width: 50rem;
-  margin: 0 auto;
-}
-
-/* Tall enough for the companion to cross at its lane size; shorter when
-   it doesn't travel (narrow windows, zoom, reduced motion). */
-.home-gap {
-  height: max(9rem, calc(var(--companion-h) * 0.5 + 1.5rem));
-}
-
-.home-page:not(.companion-lanes) .home-gap {
-  height: clamp(3.5rem, 8vh, 5.5rem);
-}
-
-/* --- Modes: the wheel --------------------------------------------------------- */
-
-.mode-picker {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 1.25rem;
-  margin: 1.75rem 0 0;
-}
-
-.mode-step,
-.lang-step {
-  display: inline-grid;
-  place-items: center;
-  flex: none;
-  width: 2.5rem;
-  height: 2.5rem;
-  border: 1px solid var(--home-line);
-  border-radius: 50%;
-  background: var(--home-raised);
-  color: var(--text);
-  cursor: pointer;
-}
-
-.mode-step:hover,
-.lang-step:hover:not(:disabled) {
-  border-color: var(--border-strong);
-}
-
-.mode-step svg,
-.lang-step svg {
-  width: 1rem;
-  height: 1rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.lang-step:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-
-.mode-wheel {
+.journey {
   position: relative;
-  flex: none;
-  width: 19rem;
-  height: 19rem;
 }
 
-.mode-ring {
-  --turn: 0deg;
-  position: absolute;
-  inset: 1.75rem;
-  border: 1px dashed var(--home-line);
-  border-radius: 50%;
-  transform: rotate(var(--turn));
+.journey-stage,
+.journey-travel {
+  display: none;
 }
 
-/* Each option sits on the ring at its angle and turns back by the same
-   amount, so its name stays upright while the ring turns. */
-.mode-option {
-  --r: 7.75rem;
-  position: absolute;
-  left: 50%;
-  top: 50%;
+.scene-still {
+  display: none;
+}
+
+:root[data-home-mode="journey"] .home-page {
+  margin-top: calc(-1 * var(--journey-top, 3.5rem));
+}
+
+/* The canvas stays in the window while the journey scrolls by, behind
+   everything, and never takes a click. The hero is drawn up over it, so
+   the stage leaves with the end of the journey, before the footer. */
+:root[data-home-mode="journey"] .journey-stage {
+  display: block;
+  position: sticky;
+  top: 0;
+  z-index: 0;
+  height: 100vh;
+  pointer-events: none;
+}
+
+:root[data-home-mode="journey"] .journey-stage + .home-hero {
+  margin-top: -100vh;
+}
+
+.journey-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+:root[data-home-mode="journey"] .journey-scene,
+:root[data-home-mode="journey"] .home-how,
+:root[data-home-mode="journey"] .journey-travel {
+  position: relative;
+  z-index: 1;
+}
+
+:root[data-home-mode="journey"] .journey-travel {
+  display: block;
+}
+
+/* Lengths of the open stretches where the footage plays (frames in
+   timeline.js). Reading time comes from the sections' own heights. */
+:root[data-home-mode="journey"] .journey-travel--lens {
+  height: 60vh; /* the lens to the eye (20 → 96), after the hero's own height */
+}
+
+:root[data-home-mode="journey"] .journey-travel--turn {
+  height: 35vh; /* the eye turns; the strands begin (96 → 124) */
+}
+
+:root[data-home-mode="journey"] .journey-travel--step {
+  height: 35vh; /* along the strands (160 → 166) */
+}
+
+:root[data-home-mode="journey"] .journey-travel--brain {
+  height: 110vh; /* to the brain (166 → 239) */
+}
+
+:root[data-home-mode="journey"] .scene-text {
+  width: var(--column);
+  margin-left: var(--gutter);
+}
+
+/* Hero: the first screen, under the header, the settled spectacles at
+   the right. */
+:root[data-home-mode="journey"] .home-hero {
   display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: calc(var(--journey-top, 3.5rem) + 1rem) 0 3rem;
+}
+
+/* Modes: pinned to the window while the eye is held, so the choices stay
+   on it. */
+:root[data-home-mode="journey"] .home-modes {
+  height: 170vh;
+}
+
+:root[data-home-mode="journey"] .modes-pin {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 100vh;
+  padding: 2rem 0;
+}
+
+/* How it works: each step holds its frame while it passes the middle of
+   the window; the steps are far enough apart for the footage to play
+   between them. */
+:root[data-home-mode="journey"] .how-title {
+  width: var(--column);
+  margin-left: var(--gutter);
+}
+
+:root[data-home-mode="journey"] .home-step {
+  display: flex;
+  align-items: center;
+  min-height: 70vh;
+}
+
+:root[data-home-mode="journey"] .home-step + .home-step {
+  margin-top: 45vh;
+}
+
+/* Languages: a quiet interval with its own background, passing over the
+   footage. */
+:root[data-home-mode="journey"] .home-languages {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 6rem var(--gutter);
+  background: var(--bg);
+}
+
+/* Lessons, beside the subdued brain. */
+:root[data-home-mode="journey"] .home-lessons {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 4rem 0;
+}
+
+/* --- Still page ------------------------------------------------------------ */
+
+:root:not([data-home-mode="journey"]) .home-page {
+  padding-top: clamp(1rem, 4vh, 2.5rem);
+}
+
+:root:not([data-home-mode="journey"]) .scene-still {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+}
+
+:root:not([data-home-mode="journey"]) .home-hero,
+:root:not([data-home-mode="journey"]) .modes-pin,
+:root:not([data-home-mode="journey"]) .home-lessons {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 2rem 3rem;
+  align-items: center;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+:root:not([data-home-mode="journey"]) .home-modes,
+:root:not([data-home-mode="journey"]) .home-how,
+:root:not([data-home-mode="journey"]) .home-languages,
+:root:not([data-home-mode="journey"]) .home-lessons {
+  margin-top: clamp(3.5rem, 9vh, 6rem);
+}
+
+:root:not([data-home-mode="journey"]) .home-how,
+:root:not([data-home-mode="journey"]) .home-languages {
+  max-width: 72rem;
+  margin-inline: auto;
+  padding: 0 var(--gutter);
+}
+
+/* The strands picture closes How it works, under the steps. */
+:root:not([data-home-mode="journey"]) .home-how .scene-still {
+  max-width: 40rem;
+  margin-top: 2rem;
+}
+
+@media (max-width: 52rem) {
+  :root:not([data-home-mode="journey"]) .home-hero,
+  :root:not([data-home-mode="journey"]) .modes-pin,
+  :root:not([data-home-mode="journey"]) .home-lessons {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* A picture that fails to load leaves no broken frame (homeView.js). */
+.scene-still[hidden] {
+  display: none !important;
+}
+
+/* --- Modes ------------------------------------------------------------------ */
+
+.mode-option {
+  display: inline-flex;
   flex-direction: column;
   align-items: center;
   min-width: 7.5rem;
@@ -353,12 +416,6 @@ body[data-current-view="home"] .nav-languages {
   font: inherit;
   line-height: 1.25;
   cursor: pointer;
-  transform: translate(-50%, -50%) rotate(var(--a)) translateY(calc(-1 * var(--r))) rotate(calc(-1 * (var(--a) + var(--turn))));
-}
-
-:root[data-motion="allow"] .mode-ring,
-:root[data-motion="allow"] .mode-option {
-  transition: transform 480ms cubic-bezier(0.3, 0.7, 0.2, 1);
 }
 
 .mode-option-name {
@@ -369,6 +426,7 @@ body[data-current-view="home"] .nav-languages {
 .mode-status {
   color: var(--muted);
   font-size: 0.8rem;
+  font-weight: 500;
 }
 
 .mode-option-status.is-available,
@@ -383,7 +441,6 @@ body[data-current-view="home"] .nav-languages {
 
 .mode-option:focus-visible,
 .mode-centre:focus-visible,
-.mode-step:focus-visible,
 .lang-step:focus-visible,
 .lang-card:focus-visible {
   outline: 2px solid var(--focus);
@@ -391,31 +448,28 @@ body[data-current-view="home"] .nav-languages {
 }
 
 .mode-centre {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 6.5rem;
-  height: 6.5rem;
+  padding: 0.35rem 0.9rem;
   border: 1px solid var(--home-line);
-  border-radius: 50%;
-  background: var(--home-cream);
+  border-radius: 999px;
+  background: var(--home-raised);
   color: var(--text);
   font: inherit;
+  font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;
-  transform: translate(-50%, -50%);
-}
-
-.mode-centre[aria-expanded="true"] {
-  border-color: var(--primary);
 }
 
 .mode-details {
-  max-width: 34rem;
-  margin: 1.25rem auto 0;
-  padding: 1.1rem 1.25rem;
+  max-width: 30rem;
+  margin: 1.5rem 0 0;
+  padding: 1rem 1.25rem;
   border-radius: 12px;
   background: var(--home-cream);
+}
+
+.mode-details:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
 }
 
 .mode-details h3 {
@@ -424,133 +478,106 @@ body[data-current-view="home"] .nav-languages {
   gap: 0.6rem;
 }
 
-.mode-details h4 {
-  margin: 0.9rem 0 0.25rem;
-  font-size: 0.95rem;
-}
-
-.mode-details p {
-  margin: 0.4rem 0 0;
-}
-
 .mode-details ul {
-  margin: 0.25rem 0 0;
+  margin: 0.4rem 0 0;
   padding-left: 1.25rem;
 }
 
-.mode-details .primary-btn {
-  margin-top: 0.4rem;
+.mode-action {
+  margin: 0.75rem 0 0;
 }
 
-/* Narrow windows and reduced motion: a plain stacked list. */
-@media (max-width: 40rem) {
-  .mode-picker {
-    display: block;
-  }
-
-  .mode-step {
-    display: none;
-  }
-
-  .mode-wheel {
-    width: auto;
-    height: auto;
-  }
-
-  .mode-ring {
-    position: static;
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    border: 0;
-    transform: none;
-  }
-
-  .mode-option {
-    position: static;
-    flex-direction: row;
-    justify-content: space-between;
-    width: 100%;
-    border-radius: 10px;
-    transform: none;
-  }
-
-  .mode-centre {
-    position: static;
-    width: auto;
-    height: auto;
-    margin-top: 0.75rem;
-    padding: 0.5rem 1rem;
-    border-radius: 8px;
-    transform: none;
-  }
+/* Still page: the choices are a plain list with Details after them. */
+:root:not([data-home-mode="journey"]) .mode-eye {
+  margin-top: 1.25rem;
 }
 
-:root[data-motion="reduce"] .mode-picker {
-  display: block;
-  max-width: 24rem;
-  margin-inline: auto;
-}
-
-:root[data-motion="reduce"] .mode-step {
-  display: none;
-}
-
-:root[data-motion="reduce"] .mode-wheel {
-  width: auto;
-  height: auto;
-}
-
-:root[data-motion="reduce"] .mode-ring {
-  position: static;
-  display: flex;
-  flex-direction: column;
+:root:not([data-home-mode="journey"]) .mode-ring {
+  display: grid;
   gap: 0.5rem;
-  border: 0;
-  transform: none;
+  max-width: 22rem;
 }
 
-:root[data-motion="reduce"] .mode-option {
-  position: static;
+:root:not([data-home-mode="journey"]) .mode-option {
   flex-direction: row;
   justify-content: space-between;
-  width: 100%;
+  gap: 1rem;
   border-radius: 10px;
-  transform: none;
 }
 
-:root[data-motion="reduce"] .mode-centre {
-  position: static;
-  width: auto;
-  height: auto;
+:root:not([data-home-mode="journey"]) .mode-centre {
   margin-top: 0.75rem;
-  padding: 0.5rem 1rem;
-  border-radius: 8px;
-  transform: none;
 }
 
-/* --- How it works -------------------------------------------------------------- */
+/* Journey: around the eye of the held frame (journey.js measures it into
+   --eye-x/-y, half-width --eye-w, half-height --eye-h and pupil
+   --eye-pupil): Normal above it, Kiddy and Pro under its two corners,
+   Details in the pupil. Shown while the eye is held (or while one of them
+   has focus); they never turn. */
+:root[data-home-mode="journey"] .mode-eye {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: opacity 240ms ease;
+}
+
+:root[data-home-mode="journey"] .journey:not([data-held="modes"]) .mode-eye:not(:focus-within) {
+  opacity: 0;
+}
+
+:root[data-home-mode="journey"] .journey[data-held="modes"] .mode-eye .mode-option,
+:root[data-home-mode="journey"] .journey[data-held="modes"] .mode-eye .mode-centre,
+:root[data-home-mode="journey"] .mode-eye:focus-within .mode-option,
+:root[data-home-mode="journey"] .mode-eye:focus-within .mode-centre {
+  pointer-events: auto;
+}
+
+:root[data-home-mode="journey"] .mode-ring {
+  position: static;
+}
+
+:root[data-home-mode="journey"] .mode-option,
+:root[data-home-mode="journey"] .mode-centre {
+  position: absolute;
+  box-shadow: 0 1px 2px rgba(31, 42, 55, 0.12);
+}
+
+:root[data-home-mode="journey"] .mode-option[data-mode="normal"] {
+  left: var(--eye-x, 66%);
+  top: calc(var(--eye-y, 50%) - var(--eye-h, 9rem) - 0.75rem);
+  transform: translate(-50%, -100%);
+}
+
+:root[data-home-mode="journey"] .mode-option[data-mode="kiddy"] {
+  left: calc(var(--eye-x, 66%) - var(--eye-w, 15rem) * 0.55);
+  top: calc(var(--eye-y, 50%) + var(--eye-h, 9rem) + 0.75rem);
+  transform: translateX(-50%);
+}
+
+:root[data-home-mode="journey"] .mode-option[data-mode="pro"] {
+  left: calc(var(--eye-x, 66%) + var(--eye-w, 15rem) * 0.55);
+  top: calc(var(--eye-y, 50%) + var(--eye-h, 9rem) + 0.75rem);
+  transform: translateX(-50%);
+}
+
+:root[data-home-mode="journey"] .mode-centre {
+  left: var(--eye-x, 66%);
+  top: var(--eye-y, 50%);
+  transform: translate(-50%, -50%);
+}
+
+/* --- How it works --------------------------------------------------------------- */
 
 .home-steps {
-  display: grid;
-  gap: 2.25rem;
-  margin: 1.5rem 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.home-step {
+:root:not([data-home-mode="journey"]) .home-steps {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0.9rem;
-}
-
-@media (min-width: 720px) {
-  .home-step {
-    grid-template-columns: 12rem minmax(0, 1fr);
-    gap: 1.75rem;
-    align-items: start;
-  }
+  gap: 2.5rem;
+  margin-top: 1.5rem;
 }
 
 .home-step h3 {
@@ -577,7 +604,8 @@ body[data-current-view="home"] .nav-languages {
 }
 
 .home-capture {
-  margin: 0;
+  max-width: 36rem;
+  margin: 1rem 0 0;
 }
 
 .home-capture-img {
@@ -603,7 +631,13 @@ body[data-current-view="home"] .nav-languages {
   font-size: var(--fs-small);
 }
 
-/* --- Languages: the slider -------------------------------------------------------- */
+/* --- Languages: four framed choices --------------------------------------------- */
+
+.languages-inner {
+  width: 100%;
+  max-width: 62rem;
+  margin: 0 auto;
+}
 
 .lang-slider {
   display: flex;
@@ -616,6 +650,38 @@ body[data-current-view="home"] .nav-languages {
   visibility: hidden;
 }
 
+.lang-step {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--home-line);
+  border-radius: 50%;
+  background: var(--home-raised);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.lang-step:hover:not(:disabled) {
+  border-color: var(--border-strong);
+}
+
+.lang-step svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.lang-step:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
 .lang-track {
   display: grid;
   flex: 1;
@@ -626,7 +692,7 @@ body[data-current-view="home"] .nav-languages {
   padding: 0.25rem;
   overflow-x: auto;
   list-style: none;
-  scroll-snap-type: x mandatory;
+  scroll-snap-type: x proximity;
   scroll-padding-inline: 0.25rem;
   scrollbar-width: none;
 }
@@ -697,6 +763,14 @@ body[data-current-view="home"] .nav-languages {
   margin-top: 1.25rem;
 }
 
+/* The figure as in a lesson, without the rule and space that separate
+   figures there. */
+.home-lesson .lesson-figure {
+  margin: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
 /* The theory list belongs to a full lesson; Home shows the sentence below
    instead. */
 .home-lesson .theory-details {
@@ -723,15 +797,17 @@ body[data-current-view="home"] .nav-languages {
   margin: 1.5rem 0 0;
 }
 
-/* --- Footer --------------------------------------------------------------------------- */
+/* --- Footer: back in the ordinary page flow ------------------------------------------- */
 
 .home-footer {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-wrap: wrap;
   gap: 2rem 2.5rem;
-  max-width: 1160px;
-  margin: 0 auto;
-  padding: 2.5rem 0 1.5rem;
+  max-width: 72rem;
+  margin: clamp(3.5rem, 9vh, 6rem) auto 0;
+  padding: 2.5rem var(--gutter) 1.5rem;
   border-top: 1px solid var(--home-line);
 }
 
@@ -754,10 +830,6 @@ body[data-current-view="home"] .nav-languages {
   }
 }
 
-.home-copyright {
-  flex: 1 0 100%;
-}
-
 .home-footer h2 {
   margin: 0 0 0.6rem;
   font-family: var(--sans);
@@ -774,18 +846,7 @@ body[data-current-view="home"] .nav-languages {
   list-style: none;
 }
 
-.home-footer-brand {
-  display: grid;
-  grid-template-columns: auto auto;
-  grid-template-areas: "logo rest" "text rest";
-  grid-template-rows: auto 1fr;
-  justify-content: start;
-  column-gap: 1.5rem;
-  align-items: start;
-}
-
 .home-footer-logo {
-  grid-area: logo;
   display: inline-block;
 }
 
@@ -805,24 +866,10 @@ body[data-current-view="home"] .nav-languages {
 }
 
 .home-footer-brand p {
-  grid-area: text;
   max-width: 17rem;
   margin: 0.6rem 0 0;
   color: var(--text-soft);
   font-size: var(--fs-small);
-}
-
-.home-footer-rest {
-  grid-area: rest;
-}
-
-.home-footer-place {
-  width: calc(var(--companion-w) * 0.45);
-  height: calc(var(--companion-h) * 0.45);
-}
-
-.home-page:not(.companion-lanes) .home-footer-place {
-  display: none;
 }
 
 .home-contact a {
@@ -838,11 +885,8 @@ body[data-current-view="home"] .nav-languages {
 }
 
 .home-copyright {
+  flex: 1 0 100%;
   margin: 0;
   color: var(--muted);
   font-size: var(--fs-small);
-}
-
-.home-page .primary-btn {
-  text-decoration: none;
 }

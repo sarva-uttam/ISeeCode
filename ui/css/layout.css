@@ -1155,7 +1155,8 @@ body[data-current-view="workspace"] main {
 }
 
 /* Narrow header: the logo and the utilities share the first row, and the
-   three navigation buttons fill the row below with 44px targets. With large
+   four navigation buttons (Modes since HOME-SCROLL-JOURNEY) fill the row
+   below with 44px targets. With large
    text the rows wrap instead of overlapping or clipping their labels. */
 @media (max-width: 719px) {
   .topbar {
@@ -1181,6 +1182,7 @@ body[data-current-view="workspace"] main {
     width: 100%;
     justify-content: center;
     min-height: 2.75rem;
+    padding-inline: 0.5rem;
     border-radius: var(--radius-sm);
   }
 

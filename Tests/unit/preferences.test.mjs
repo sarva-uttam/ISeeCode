@@ -162,7 +162,8 @@ test("boot script applies theme and motion before the app loads, matching the pr
     const parsed = (() => { try { return JSON.parse(stored); } catch { return {}; } })();
     const s = normalize(parsed);
     const win = { matchMedia: (q) => ({ matches: !!matches[q] }) };
-    assert.deepEqual(runBoot(stored, matches), { "data-theme": resolveTheme(s.theme, win), "data-motion": resolveMotion(s.motion, win) }, String(stored));
+    const { "data-theme": theme, "data-motion": motion } = runBoot(stored, matches);
+    assert.deepEqual({ "data-theme": theme, "data-motion": motion }, { "data-theme": resolveTheme(s.theme, win), "data-motion": resolveMotion(s.motion, win) }, String(stored));
   }
   // Blocked storage: getItem throws.
   const attrs = {};
@@ -172,7 +173,35 @@ test("boot script applies theme and motion before the app loads, matching the pr
     window: {},
     JSON,
   });
-  assert.deepEqual(attrs, { "data-theme": "dark", "data-motion": "allow" });
+  assert.deepEqual(attrs, { "data-theme": "dark", "data-motion": "allow", "data-home-mode": "still" });
+});
+
+// HOME-SCROLL-JOURNEY: Home's layout is chosen before the first paint, as
+// ui/js/views/journey/journey.js would choose it: the scroll journey only
+// with motion allowed, no Skip animation this session, and a window of at
+// least 64 × 36 rem.
+test("boot script chooses Home's journey or still page before the first paint", () => {
+  const boot = readFileSync(new URL("../../ui/js/boot.js", import.meta.url), "utf8");
+  const homeMode = ({ prefs = null, width = 1400, height = 900, still = null, reduce = false, sessionThrows = false } = {}) => {
+    const attrs = {};
+    vm.runInNewContext(boot, {
+      document: { documentElement: { setAttribute: (k, v) => (attrs[k] = v) } },
+      localStorage: { getItem: () => prefs },
+      sessionStorage: { getItem: (k) => { if (sessionThrows) throw new Error("blocked"); return k === "iseecode.home.still" ? still : null; } },
+      window: { matchMedia: (q) => ({ matches: reduce && q === "(prefers-reduced-motion: reduce)" }), innerWidth: width, innerHeight: height, location: { hash: "" } },
+      JSON,
+    });
+    return attrs["data-home-mode"];
+  };
+  assert.equal(homeMode(), "journey");
+  assert.equal(homeMode({ width: 1024, height: 576 }), "journey");
+  assert.equal(homeMode({ width: 1023 }), "still");
+  assert.equal(homeMode({ height: 575 }), "still");
+  assert.equal(homeMode({ reduce: true }), "still");
+  assert.equal(homeMode({ prefs: '{"motion":"reduce"}' }), "still");
+  assert.equal(homeMode({ prefs: '{"motion":"allow"}', reduce: true }), "journey");
+  assert.equal(homeMode({ still: "1" }), "still");
+  assert.equal(homeMode({ sessionThrows: true }), "journey");
 });
 
 // R5: a page opened at the root URL is marked so its first frame shows Home.

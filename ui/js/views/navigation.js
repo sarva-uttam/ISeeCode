@@ -92,7 +92,8 @@ export function createNavigation({ onLanguage, onView, onLeave = () => {}, getLa
   function markCurrent(view) {
     for (const nav of [...navButtons, ...routeLinks]) {
       const target = nav.dataset.navView || nav.dataset.routeLink;
-      if (target === view) nav.setAttribute("aria-current", "page");
+      // A link to a part of Home (Modes) isn't the page itself.
+      if (target === view && !nav.dataset.navAnchor) nav.setAttribute("aria-current", "page");
       else nav.removeAttribute("aria-current");
     }
   }
@@ -118,11 +119,13 @@ export function createNavigation({ onLanguage, onView, onLeave = () => {}, getLa
       if (mode === "replace") history.replaceState(null, "", urlFor(view));
       else history.pushState(null, "", urlFor(view));
     }
-    onView(view, { initial });
+    onView(view, { initial, history: mode });
     // Pages without their own focus handling start reading at the heading.
+    // Back or Forward to Home returns to its place (homeView restores it).
     if (["about", "privacy", "terms"].includes(view) || (view === "home" && !initial)) {
-      window.scrollTo(0, 0);
-      document.querySelector(`[data-view="${view}"] h1`)?.focus();
+      const returning = view === "home" && mode === "none";
+      if (!returning) window.scrollTo(0, 0);
+      document.querySelector(`[data-view="${view}"] h1`)?.focus({ preventScroll: returning });
     }
   }
 

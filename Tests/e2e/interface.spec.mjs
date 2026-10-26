@@ -3,11 +3,12 @@ import { freshPage, typeCode, selectLanguage, liveMeaning } from "./helpers.mjs"
 
 test.describe("navigation and language", () => {
   // R1: Workspace, Lessons and Help in the main navigation; the language,
-  // Settings and Profile at the right of the header.
-  test("UX-01: primary navigation is exactly Workspace, Lessons, Help; then language, Settings and Profile", async ({ page }) => {
+  // Settings and Profile at the right of the header. HOME-SCROLL-JOURNEY
+  // adds Modes (Home's Modes section) before Help.
+  test("UX-01: primary navigation is exactly Workspace, Lessons, Modes, Help; then language, Settings and Profile", async ({ page }) => {
     await freshPage(page);
     const labels = await page.locator('nav[aria-label="Main"] .nav-btn').allTextContents();
-    expect(labels.map((l) => l.trim())).toEqual(["Workspace", "Lessons", "Help"]);
+    expect(labels.map((l) => l.trim())).toEqual(["Workspace", "Lessons", "Modes", "Help"]);
     const utilities = await page.locator(".topbar-utilities button").evaluateAll((els) => els.map((el) => el.id || el.getAttribute("aria-label")));
     // R5.4: Tutorial (was Quick tour) comes first in the workspace.
     expect(utilities).toEqual(["tourBtn", "languagesBtn", "Settings", "Profile"]);

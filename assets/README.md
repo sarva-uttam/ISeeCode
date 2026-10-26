@@ -18,11 +18,24 @@ The derived PNGs are adequate at header size but are not a substitute for
 vector originals: a vector logo (SVG, with the dark and light colourways) and
 a matching vector icon would give sharp results at every size.
 
-## Home companion (HOME-COMPANION)
+## Home's footage (HOME-SCROLL-JOURNEY)
 
 | File | Size | What it is | Used for |
 | --- | --- | --- | --- |
-| `companion/companion-fallback.webp` | 1002 × 760, 61 KB | The owner's concept picture (`companion-concept.png` from ISeeCode-Companion-Handoff-v1, 1402 × 1122 RGBA) trimmed to its visible area plus 6 px, scaled once and encoded as WebP (quality 0.9, alpha kept) in headless Chromium. Not recoloured or retouched. | Home's companion: the static fallback until a 3D model is delivered |
+| `source/home-journey-original.mp4` | 1280 × 720, 24 fps, 240 frames, 10 s, H.264 + AAC; 2,328,400 bytes | The owner's supplied video (`gemini_generated_video_aa28d5dc.mp4`), unchanged (SHA-256 `e700192a…1ede10`). | Source only; not loaded by the app |
+| `home/journey/000.webp` … `239.webp` | 1280 × 720 each; 2,055,430 bytes in all (largest 11,236) | Every frame of the source, without audio, encoded as WebP quality 72 (SSIM Y 0.992 against lossless frames). Not retouched, masked or interpolated. | Home's scroll journey; frames 020, 096, 142 and 239 are also the still pictures |
+
+Made by `scripts/home-journey-frames.sh`, which also makes
+`prototypes/scroll-journey/journey-vp9-g6.webm` (842,714 bytes, VP9, no
+audio) for the playback prototype only. The footage was made with an AI
+video generator (as its file name says); its eye appears early and its
+brain is anatomical, accepted for now (docs/product/HOME-SCROLL-JOURNEY.md).
+
+## Home companion (HOME-COMPANION; no longer shown on Home)
+
+| File | Size | What it is | Used for |
+| --- | --- | --- | --- |
+| `companion/companion-fallback.webp` | 1002 × 760, 61 KB | The owner's concept picture (`companion-concept.png` from ISeeCode-Companion-Handoff-v1, 1402 × 1122 RGBA) trimmed to its visible area plus 6 px, scaled once and encoded as WebP (quality 0.9, alpha kept) in headless Chromium. Not recoloured or retouched. | The companion prototype (`prototypes/companion/`); Home stopped using it at HOME-SCROLL-JOURNEY |
 
 The picture's chest mark is generated artwork, not the official symbol
 (`iseecode-icon.png`); a delivered model must use the official mark (see

@@ -23,6 +23,8 @@ const TYPES = {
   ".svg": "image/svg+xml",
   ".png": "image/png",
   ".webp": "image/webp",
+  ".webm": "video/webm",
+  ".mp4": "video/mp4",
   ".woff2": "font/woff2",
   ".wasm": "application/wasm",
   ".md": "text/plain; charset=utf-8",

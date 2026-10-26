@@ -1,9 +1,10 @@
 // R5: Home at the root URL, the workspace at #/workspace, and what Home
 // shows (only what is true: Continue coding appears only when there is
 // work to go back to). R5.2: brief copy. R5.4: Home shares the saved theme.
-// HOME-COMPANION: the redesigned Home (own palette, mode wheel, language
-// slider, lesson example, footer); the companion's travel and interactions
-// are in companion.spec.mjs.
+// HOME-COMPANION: the redesigned Home (own palette, language slider, lesson
+// example, footer). HOME-SCROLL-JOURNEY: the footage played by scrolling,
+// the mode choices at the eye and the new copy; the journey itself is in
+// home-journey.spec.mjs.
 import { test, expect } from "@playwright/test";
 import { freshPage, typeCode, selectLanguage, setCaret, saveCode, fillProgramInput } from "./helpers.mjs";
 
@@ -50,16 +51,13 @@ test.describe("Home and routing", () => {
     await expect(home(page).locator("h1")).toBeFocused();
     await expect(page).toHaveURL(/^[^#]*\/$/);
     await expect(page.locator(".brand")).toHaveAttribute("aria-current", "page");
-    // From the heading, Tab reaches the actions, then the companion's
-    // Pause toggle, the companion and its two message buttons.
+    // From the heading, Tab reaches the actions, then Skip animation.
     await page.keyboard.press("Tab");
     await expect(home(page).getByRole("link", { name: "Start coding" })).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(home(page).locator(".home-actions").getByRole("link", { name: "Browse lessons" })).toBeFocused();
-    for (const name of ["Pause animation", "Boop the ISeeCode companion", "Show left message", "Show right message"]) {
-      await page.keyboard.press("Tab");
-      await expect(home(page).getByRole("button", { name, exact: true })).toBeFocused();
-    }
+    await page.keyboard.press("Tab");
+    await expect(home(page).getByRole("button", { name: "Skip animation", exact: true })).toBeFocused();
 
     await home(page).getByRole("link", { name: "Start coding" }).click();
     await expect(page.locator(".workspace")).toBeVisible();
@@ -178,10 +176,10 @@ test.describe("what Home shows", () => {
     expect(now.documents.map((d) => [d.languageId, d.source])).toEqual(documents.map((d) => [d.languageId, d.source]));
   });
 
-  // HOME-COMPANION: the companion's place keeps its size before anything
-  // loads (the concept picture, decorative, eager), so nothing moves when
-  // the companion starts; Home loads no runtime.
-  test("the hero companion: reserved place, decorative picture, no layout shift, no runtime", async ({ page }) => {
+  // HOME-SCROLL-JOURNEY: the hero is text over the footage's stage, which
+  // is decoration (hidden from assistive technology); nothing shifts while
+  // the footage loads; Home loads no runtime and none of the companion.
+  test("the hero: words and actions over the footage's stage, no layout shift, no runtime", async ({ page }) => {
     const requests = [];
     page.on("request", (r) => requests.push(r.url()));
     await page.addInitScript(() => {
@@ -189,23 +187,17 @@ test.describe("what Home shows", () => {
       new PerformanceObserver((list) => window.__shifts.push(...list.getEntries().filter((e) => !e.hadRecentInput).map((e) => e.value))).observe({ type: "layout-shift", buffered: true });
     });
     await openRoot(page);
-    const place = home(page).locator(".home-companion-place");
-    const picture = place.locator(".companion-figure img");
-    await expect(picture).toHaveAttribute("alt", "");
-    await expect(picture).toHaveAttribute("src", "assets/companion/companion-fallback.webp");
-    expect(await picture.getAttribute("loading")).not.toBe("lazy");
-    await expect.poll(() => picture.evaluate((img) => img.complete && img.naturalWidth)).toBe(1002);
-    const box = await place.boundingBox();
-    expect(Math.abs(box.width / box.height - 1002 / 760)).toBeLessThan(0.01);
-    await expect(home(page).locator("[data-companion]")).toHaveAttribute("data-renderer", "fallback");
-    // Beside the headline, on the first screen.
-    expect(box.y + box.height).toBeLessThanOrEqual(page.viewportSize().height);
-    // The hero keeps still while the page loads; the bands between
-    // sections are sized once the companion knows it can travel, below the
-    // first screen.
+    await expect(home(page).locator(".home-lead")).toHaveText("See what each line means, then try it yourself.");
+    await expect(home(page).locator(".home-actions a")).toHaveText(["Start coding", "Browse lessons"]);
     await expect(home(page).getByRole("link", { name: "Start coding" })).toBeInViewport();
-    expect(requests.filter((u) => u.includes("/ui/vendor/"))).toEqual([]);
-    await expect(page.locator("#homeDemo, #homeCharacter, #homeContinue")).toHaveCount(0);
+    await expect(page.locator(".journey-stage")).toHaveAttribute("aria-hidden", "true");
+    await expect(page.locator(".journey-canvas")).toBeVisible();
+    await expect(page.locator("[data-journey]")).toHaveAttribute("data-held", "hero", { timeout: 5000 });
+    await page.waitForTimeout(300);
+    expect((await page.evaluate(() => window.__shifts)).reduce((a, b) => a + b, 0)).toBeLessThan(0.01);
+    expect(requests.filter((u) => u.includes("/ui/vendor/") || /companion/.test(u))).toEqual([]);
+    await expect(page.locator("#homeDemo, #homeCharacter, #homeContinue, [data-companion], .home-processing")).toHaveCount(0);
+    await expect(home(page)).not.toContainText(/continue coding/i);
   });
 
   test("modes, languages, lessons and footer are stated as they are", async ({ page }) => {
@@ -215,15 +207,18 @@ test.describe("what Home shows", () => {
     await expect(page.locator("#currentLanguage")).toHaveText("C++");
     await expect(page.locator("#languagesBtn")).toBeHidden();
     // The section order of the design.
-    await expect(home(page).locator("h2:not(.home-footer h2)")).toHaveText(["Choose how you learn", "How it works", "Languages", "Lessons"]);
-    // How it works: three short steps with real captures, captions saying so.
+    await expect(home(page).locator("h2:not(.home-footer h2)")).toHaveText(["Choose how you learn", "How it works", "Languages", "Start with one idea."]);
+    // How it works: three short steps with real captures; the captions keep
+    // an explanation of the source apart from the output of an actual run.
     await expect(home(page).locator(".home-step h3")).toHaveText(["1Write", "2Understand", "3Run"]);
-    await expect(home(page).locator(".home-step-text p")).toHaveText(["Start small or try a lesson example.", "Read what each part means.", "Run supported code and inspect its output."]);
-    await expect(home(page).locator(".home-capture figcaption")).toHaveText([/Captured from the workspace/, /Captured from the workspace/, /Captured from an actual run/]);
+    await expect(home(page).locator(".home-step .scene-text > p")).toHaveText(["Start small, or try an example from Lessons.", "Read what the parts mean and how they fit together.", "Run supported code, inspect the output and try a change."]);
+    await expect(home(page).locator(".home-capture figcaption")).toHaveText(["The workspace editor.", "An explanation of the source code, read before anything runs.", "The output of an actual run of this program."]);
     for (const img of await home(page).locator(".home-capture-img").all()) expect((await img.getAttribute("alt")).length).toBeGreaterThan(20);
+    // Nothing suggests runtime values are traced as they change.
+    await expect(home(page)).not.toContainText(/trace|step through|watch (the )?variables|debugger/i);
     // Languages: the introduction, four choices with what each supports.
-    await expect(home(page).getByRole("region", { name: "Languages" }).locator(".home-intro")).toHaveText("These languages appear in different kinds of software: Python in data tools, JavaScript on the web, C# in .NET apps and Unity games, and C++ in performance-focused software.");
-    await expect(home(page).locator("#homeLanguages .lang-card")).toHaveText(["PythonExplain and Run", "JavaScriptExplain and Run", "C#Explain and Run", "C++Explain only"]);
+    await expect(home(page).getByRole("region", { name: "Languages" }).locator(".home-intro")).toHaveText("Python appears in data tools, JavaScript on the web, C# in .NET apps and Unity games, and C++ in performance-focused software.");
+    await expect(home(page).locator("#homeLanguages .lang-card")).toHaveText(["PythonExplain + Run", "JavaScriptExplain + Run", "C#Explain + Run", "C++Explain only"]);
     await expect(home(page).locator("#homeLanguages svg")).toHaveCount(4);
     await expect(home(page).locator("#homeLanguageNote")).toHaveText("Python, JavaScript and C# can be explained and run here. C++ can be explained; running it isn't available yet.");
     // At 1400px all four are visible and the slider doesn't need its buttons.
@@ -234,7 +229,9 @@ test.describe("what Home shows", () => {
     // Both step buttons are then disabled and hidden (nothing to step to).
     await expect(home(page).locator('[data-lang-step="1"]')).toBeDisabled();
     await expect(home(page).locator('[data-lang-step="1"]')).toBeHidden();
-    // Lessons: the example drawn by the lessons' figure, and the sentence.
+    // Lessons: the introduction, the example drawn by the lessons' figure,
+    // and the sentence.
+    await expect(home(page).getByRole("region", { name: "Start with one idea." }).locator(".home-intro")).toHaveText("Learn the basics through short lessons and labelled examples. Try each idea in the workspace.");
     await expect(home(page).locator("#homeLesson .lesson-figure, #homeLesson figure").first()).toBeVisible();
     await expect(home(page).locator("#homeLesson")).toContainText("age");
     await expect(home(page).locator(".home-lesson-explain")).toHaveText("age is a name. This line makes it refer to the number 5.");
@@ -246,7 +243,7 @@ test.describe("what Home shows", () => {
     const footer = home(page).locator(".home-footer");
     await expect(footer.locator(".home-footer-logo")).toHaveAccessibleName("ISeeCode home");
     await expect(footer.locator("h2")).toHaveText(["Product", "Information", "Contact"]);
-    await expect(footer.locator("nav:not(.home-contact) a")).toHaveText(["Workspace", "Lessons", "Help", "Settings", "About ISeeCode", "Privacy", "Terms of use"]);
+    await expect(footer.locator("nav:not(.home-contact) a")).toHaveText(["Workspace", "Lessons", "Modes", "Help", "Settings", "About ISeeCode", "Privacy", "Terms of use"]);
     await expect(footer.locator(".home-copyright")).toHaveText("© 2026 ISeeCode");
     // Language support opens Help at its section.
     await home(page).getByRole("button", { name: "Language support", exact: true }).click();
@@ -287,8 +284,9 @@ test.describe("what Home shows", () => {
 
   // HOME-COMPANION: Home has its own palette in each theme (home.css),
   // applied only while Home is shown; the workspace keeps the shared one.
-  // Both follow the saved theme from the first frame.
-  const HOME = { dark: "rgb(29, 31, 34)", light: "rgb(248, 244, 236)" };
+  // Both follow the saved theme from the first frame. HOME-SCROLL-JOURNEY:
+  // the light page is the footage's own warm off-white.
+  const HOME = { dark: "rgb(29, 31, 34)", light: "rgb(231, 225, 215)" };
   const PAGE = { dark: "rgb(25, 29, 33)", light: "rgb(244, 243, 239)" };
   for (const theme of ["dark", "light"]) {
     test(`Home and the workspace follow the saved ${theme} theme, each in its own palette`, async ({ page }) => {
@@ -370,71 +368,42 @@ test.describe("what Home shows", () => {
 // (HOME-COMPANION's wheel replaces R5.3's dialogs); the owner's contact
 // destinations are labelled links with no embedded widgets.
 test.describe("modes and contact", () => {
-  test("the mode wheel: Normal first; chosen modes turn to the top; details below, statuses honest", async ({ page }) => {
-    await openRoot(page);
+  // HOME-SCROLL-JOURNEY: the choices sit around the eye in the journey
+  // (home-journey.spec.mjs); here, on the still page, what they say.
+  test("the mode choices: Normal available and selected; Kiddy and Pro only planned or proposed", async ({ page }) => {
+    await openRoot(page, { "iseecode.prefs.v1": JSON.stringify({ motion: "reduce" }) });
     const section = home(page).getByRole("region", { name: "Choose how you learn" });
     const group = section.getByRole("radiogroup");
-    const radios = group.getByRole("radio");
-    await expect(radios).toHaveText(["NormalAvailable", "KiddyIn development", "ProConcept"]);
+    await expect(group.getByRole("radio")).toHaveText(["NormalAvailable", "KiddyIn development", "ProConcept"]);
     await expect(group.getByRole("radio", { name: /^Normal/ })).toHaveAttribute("aria-checked", "true");
+    // The selected mode's description is shown at once.
     const details = section.locator("#modeDetails");
-    await expect(details).toBeHidden();
-    // It doesn't turn by itself.
-    const ring = section.locator("#modeRing");
-    const turn = () => ring.evaluate((el) => el.style.getPropertyValue("--turn"));
-    await page.waitForTimeout(1200);
-    expect(await turn()).toBe("0deg");
-    // The centre button shows Normal's details, in the page flow.
-    const centre = section.locator("#modeCentre");
-    await expect(centre).toHaveAccessibleName("Details for Normal");
-    await centre.click();
-    await expect(centre).toHaveAttribute("aria-expanded", "true");
     await expect(details).toBeVisible();
     await expect(details.locator("h3")).toHaveText("Normal Available");
-    const below = await details.boundingBox();
-    expect(below.y).toBeGreaterThan((await section.locator(".mode-wheel").boundingBox()).y + 100);
-    // Next: Kiddy turns to the top, upright, with its status and plans.
-    await section.getByRole("button", { name: "Next mode" }).click();
-    await expect(group.getByRole("radio", { name: /^Kiddy/ })).toHaveAttribute("aria-checked", "true");
-    expect(await turn()).toBe("-120deg");
-    await page.waitForTimeout(700);
-    const kiddy = await group.getByRole("radio", { name: /^Kiddy/ }).boundingBox();
-    const wheel = await section.locator(".mode-wheel").boundingBox();
-    expect(kiddy.y).toBeLessThan(wheel.y + 40);
-    expect(Math.abs(kiddy.x + kiddy.width / 2 - (wheel.x + wheel.width / 2))).toBeLessThan(2);
-    // Upright: its text box is wider than tall.
-    expect(kiddy.width).toBeGreaterThan(kiddy.height);
+    await expect(details.getByRole("link", { name: "Open workspace" })).toBeVisible();
+    await group.getByRole("radio", { name: /^Kiddy/ }).click();
     await expect(details.locator("h3")).toHaveText("Kiddy In development");
-    await expect(details).toContainText("Planned features");
-    await expect(details).toContainText("It isn't available yet.");
+    await expect(details.locator("li")).toHaveText([/^Planned /, /^Planned /, /^Planned /]);
     await expect(details.locator("a, button")).toHaveCount(0);
-    // Arrow keys move along the radios; Pro is a concept with nothing decided.
-    await group.getByRole("radio", { name: /^Kiddy/ }).focus();
-    await page.keyboard.press("ArrowRight");
-    await expect(group.getByRole("radio", { name: /^Pro/ })).toBeFocused();
+    await group.getByRole("radio", { name: /^Pro/ }).click();
     await expect(details.locator("h3")).toHaveText("Pro Concept");
-    await expect(details).toContainText("Proposed features");
-    await expect(details).toContainText("None have been decided yet.");
+    await expect(details.locator("li")).toHaveText([/^Proposed /, /^Proposed /]);
     await expect(details.locator("a, button")).toHaveCount(0);
     await expect(section).not.toContainText(/£|\$|€|price|buy|purchase|20\d\d|launch|waitlist|sign up|subscribe/i);
     // Selecting a planned mode never leaves Home.
     await expect(page).toHaveURL(/\/$/);
-    // Back to Normal (the short way: one step) and open the workspace.
-    await page.keyboard.press("ArrowRight");
-    await expect(group.getByRole("radio", { name: /^Normal/ })).toHaveAttribute("aria-checked", "true");
-    expect(await turn()).toBe("-360deg");
+    await group.getByRole("radio", { name: /^Normal/ }).click();
     await details.getByRole("link", { name: "Open workspace" }).click();
     await expect(page.locator(".workspace")).toBeVisible();
     await expect(page).toHaveURL(/#\/workspace$/);
   });
 
-  test("the mode wheel becomes a stacked list on a narrow window and with reduced motion", async ({ page }) => {
+  test("the mode choices are a stacked list with reduced motion and on a narrow window", async ({ page }) => {
     await openRoot(page, { "iseecode.prefs.v1": JSON.stringify({ motion: "reduce" }) });
     const radios = home(page).locator(".mode-option");
     const boxes = await radios.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()));
     expect(boxes[1].y).toBeGreaterThan(boxes[0].y + boxes[0].height - 1);
     expect(Math.abs(boxes[1].x - boxes[0].x)).toBeLessThan(1);
-    await expect(home(page).getByRole("button", { name: "Next mode" })).toBeHidden();
     await page.setViewportSize({ width: 390, height: 844 });
     await page.evaluate(() => (document.documentElement.dataset.motion = "allow"));
     const narrow = await radios.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()));

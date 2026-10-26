@@ -1037,10 +1037,12 @@ Questionable technical statements found (not changed in this checkpoint):
 - Help's download sizes (about 14 MB for Python, about 40 MB for C#) are
   the figures recorded at INTERACTIVE-INPUT and were not re-measured here.
 
-## HOME-COMPANION — Homepage redesign with a travelling companion (implemented, awaiting review)
+## HOME-COMPANION — Homepage redesign with a travelling companion (implemented; replaced on Home by HOME-SCROLL-JOURNEY)
 
 From the owner's brief and handoff package. Full record:
-[HOME-COMPANION.md](HOME-COMPANION.md).
+[HOME-COMPANION.md](HOME-COMPANION.md). HOME-SCROLL-JOURNEY replaced the
+companion on Home; its modules, styles and prototype stay in the
+repository (not loaded by the app) for a future model.
 
 - **No 3D model was supplied**, so the companion is the owner's concept
   picture as an honest static fallback: it travels, mirrors, boops and
@@ -1061,6 +1063,30 @@ From the owner's brief and handoff package. Full record:
   Dark palette, scoped to Home.
 - Removed: the HOME-CHARACTER code character, Continue coding, the hero's
   processing note and the Kid/Pro dialog.
+
+## HOME-SCROLL-JOURNEY — Home played by scrolling through the owner's footage (implemented, awaiting review)
+
+From the owner's brief and supplied video. Full record:
+[HOME-SCROLL-JOURNEY.md](HOME-SCROLL-JOURNEY.md).
+
+- The footage (1280 × 720, 24 fps, 240 frames, 10 s; verified with
+  ffprobe) is kept unchanged as the source; Home plays its own 240 frames
+  as WebP (2.06 MB, no audio). Chosen over video seeking after a prototype
+  measured both in Chromium and Firefox (`prototypes/scroll-journey/`).
+- Arrival: the fall plays once (frames 0–20), then the first settled frame
+  (20, found by inspection) holds until the visitor scrolls. Scrolling,
+  native and uncaptured, plays the rest forwards or backwards; each section
+  holds a frame while it is read (timeline.js holds every boundary).
+- Hero; Modes at the eye (Normal, Kiddy, Pro placed around it; Details in
+  its centre; honest statuses); How it works along the strands with real
+  workspace captures; Languages as a quiet interval with four framed
+  choices; Lessons beside a subdued brain; the footer in normal flow.
+  Modes is in the header and footer.
+- Light matches the footage's studio; Dark shows it as a framed light
+  panel (never inverted), offered for the owner's judgement. Still pages
+  for reduced motion, Skip animation, small/zoomed windows and failed
+  footage. Runs only on Home; released on leaving; Back/Forward return to
+  where Home was left.
 
 ## R6 — Inline lesson practice (not started)
 

@@ -148,13 +148,15 @@ function initApp() {
       if (from === "workspace" && to !== "workspace") tour.leave();
       if (from === "home" && to !== "home") home.hide();
     },
-    onView: (view) => {
+    onView: (view, { initial, history: how } = {}) => {
       if (view === "workspace") {
         requestAnimationFrame(() => editor.restoreView(savedEditorView, { focus: false }));
         tour.showOffer();
         return;
       }
-      if (view === "home") home.show();
+      // Back or Forward to Home: back to the place it was left
+      // (HOME-SCROLL-JOURNEY); otherwise its top.
+      if (view === "home") home.show({ restoreY: !initial && how === "none" ? (history.state?.homeY ?? null) : null });
       if (view === "lessons") lessons.enter();
       if (view === "help") help.show();
       if (view === "profile") profile.render();
@@ -193,6 +195,15 @@ function initApp() {
       help.showTopic(topic, { focus: true });
     },
   });
+
+  // Modes (header and footer): Home, at its Modes section. The navigation
+  // has shown Home by now (its click handler runs first).
+  for (const link of document.querySelectorAll("[data-nav-anchor]")) {
+    link.addEventListener("click", (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
+      home.goTo(link.dataset.navAnchor);
+    });
+  }
 
   const lessons = createLessonsView({
     root: document.querySelector('[data-view="lessons"]'),

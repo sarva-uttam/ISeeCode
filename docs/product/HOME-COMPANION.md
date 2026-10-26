@@ -1,7 +1,12 @@
 # HOME-COMPANION — Homepage redesign with a travelling companion
 
-Status: **implemented as a bounded checkpoint, awaiting owner review; not
-owner-approved.** Source: the owner's brief ("Homepage redesign: a
+Status: **implemented as a bounded checkpoint; replaced on Home by
+[HOME-SCROLL-JOURNEY](HOME-SCROLL-JOURNEY.md) (the owner's footage played
+by scrolling).** The companion's modules (`ui/js/views/companion/`),
+styles (`ui/css/companion.css`, now loaded only by the prototype) and
+prototype (`prototypes/companion/`) stay for a future model; the app no
+longer loads them. The record below describes the companion as it was on
+Home. Not owner-approved. Source: the owner's brief ("Homepage redesign: a
 travelling ISeeCode companion") and handoff package
 `ISeeCode-Companion-Handoff-v1.zip` (README, START-HERE, specs, concept
 PNG, proposed views sheet). Not merged or deployed.

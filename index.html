@@ -14,8 +14,9 @@
 <body data-language="cpp" data-current-view="workspace">
   <a class="skip-link" href="#codeInput">Skip to the code editor</a>
 
-  <!-- Header (R1): logo, Workspace · Lessons · Help, then the language,
-       Settings and Profile at the right. The logo goes Home (R5); About,
+  <!-- Header (R1): logo, Workspace · Lessons · Modes · Help, then the
+       language, Settings and Profile at the right. Modes (HOME-SCROLL-JOURNEY)
+       shows Home at its Modes section. The logo goes Home (R5); About,
        Privacy and Terms are linked from Home only (R5.3). On Home the language
        control is not shown. -->
   <header class="topbar">
@@ -28,6 +29,7 @@
       <ul class="nav-list">
         <li><button type="button" class="nav-btn" data-nav-view="workspace">Workspace</button></li>
         <li><button type="button" class="nav-btn" data-nav-view="lessons">Lessons</button></li>
+        <li><button type="button" class="nav-btn" data-nav-view="home" data-nav-anchor="modes">Modes</button></li>
         <li><button type="button" class="nav-btn" data-nav-view="help">Help</button></li>
       </ul>
     </nav>
@@ -53,156 +55,161 @@
   </header>
 
   <main id="main">
-    <!-- Home (HOME-COMPANION; replaces R5.2–HOME-CHARACTER's layout): the
+    <!-- Home (HOME-SCROLL-JOURNEY; replaces HOME-COMPANION's layout): the
          site's root URL, with its own Light and Dark palette (home.css) that
-         doesn't touch other views. In order: the hero with the companion,
-         the mode wheel, how it works, the language slider, lessons and a
-         footer. The companion (ui/js/views/companion/) rests in reserved
-         places: the hero's place below, beside each section in the side
-         lanes (data-companion-section/side), and the footer's place; the
-         empty bands between sections (data-companion-gap) are the open
-         space it crosses. Dynamic parts (wheel details, languages, lesson
-         figure) are filled by ui/js/views/homeView.js. -->
+         doesn't touch other views. The owner's footage plays behind the
+         sections as the page scrolls (ui/js/views/journey/): the spectacles
+         land, the camera passes through a lens to an eye (Modes), travels
+         along strands (How it works), pauses under Languages and arrives at
+         a brain (Lessons). The footage is decoration on one canvas
+         (.journey-stage, hidden from assistive technology, never taking a
+         click); every heading, explanation, control and link is HTML in
+         reading order. Each data-scene holds a frame while it is read
+         (timeline.js); .journey-travel is the open stretch where the
+         footage plays between them. Still pages (reduced motion, Skip
+         animation, small or zoomed windows, footage that doesn't load)
+         drop the stretches and show each scene's still picture
+         (.scene-still) instead. Dynamic parts (mode details, languages,
+         lesson figure) are filled by ui/js/views/homeView.js. -->
     <div class="page home-page" data-view="home" hidden>
-      <section class="home-hero" data-companion-section="hero" data-companion-side="slot" aria-labelledby="homeTitle">
-        <div class="home-hero-text">
-          <h1 id="homeTitle" tabindex="-1">Make sense of the code you write.</h1>
-          <p class="home-lead">See what each line of code means. Run JavaScript, Python and C# in your browser.</p>
-          <div class="home-actions">
-            <a class="primary-btn home-cta" href="#/workspace" data-nav-view="workspace">Start coding</a>
-            <a class="home-text-link" href="#/lessons" data-nav-view="lessons">Browse lessons</a>
+      <div class="journey" data-journey>
+        <div class="journey-stage" aria-hidden="true"><canvas class="journey-canvas"></canvas></div>
+
+        <section class="home-hero journey-scene" data-scene="hero" aria-labelledby="homeTitle">
+          <div class="scene-text">
+            <h1 id="homeTitle" tabindex="-1">Make sense of the code you write.</h1>
+            <p class="home-lead">See what each line means, then try it yourself.</p>
+            <div class="home-actions">
+              <a class="primary-btn home-cta" href="#/workspace" data-nav-view="workspace">Start coding</a>
+              <a class="home-text-link" href="#/lessons" data-nav-view="lessons">Browse lessons</a>
+            </div>
+            <p class="journey-skip-line"><button type="button" class="link-btn journey-skip" data-journey-skip hidden>Skip animation</button></p>
           </div>
-        </div>
-        <!-- The companion's first place. Until a 3D model is delivered it is
-             the owner's concept picture (static fallback: it can't turn or
-             move its eyes). Its messages are text here, beside its hands. -->
-        <div class="home-hero-slot" data-companion-slot="hero">
-          <button type="button" class="companion-pause" data-companion-pause aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 3h3v10H4zM9 3h3v10H9z"/></svg><span>Pause animation</span></button>
-          <div class="home-companion-place" data-companion-place>
-            <div class="companion" data-companion>
-              <div class="companion-figure"><img src="assets/companion/companion-fallback.webp" width="1002" height="760" alt="" decoding="async" fetchpriority="high" /></div>
-              <button type="button" class="companion-body" aria-label="Boop the ISeeCode companion"></button>
-              <button type="button" class="companion-hand" data-hand="left" aria-label="Show left message" aria-expanded="false" aria-controls="companionMsgLeft"></button>
-              <button type="button" class="companion-hand" data-hand="right" aria-label="Show right message" aria-expanded="false" aria-controls="companionMsgRight"></button>
-              <p class="companion-msg companion-msg--left" id="companionMsgLeft" hidden>A variable remembers. So you don’t have to.</p>
-              <p class="companion-msg companion-msg--right" id="companionMsgRight" hidden>Unexpected output? Let’s follow the steps.</p>
+          <img class="scene-still" src="assets/home/journey/020.webp" width="1280" height="720" alt="" loading="lazy" decoding="async" />
+        </section>
+        <div class="journey-travel journey-travel--lens" aria-hidden="true"></div>
+
+        <!-- Modes, at the eye: Normal, Kiddy and Pro as radio buttons placed
+             around the eye of the held frame (above it, and below its two
+             corners), with Details at its centre. They don't turn or move
+             by themselves. The selected mode's description is beside the
+             eye, in the page text. Only Normal is available; the others
+             say what they are and their status, with no buttons that
+             suggest otherwise. -->
+        <section class="home-modes journey-scene" id="modes" data-scene="modes" aria-labelledby="homeModesTitle">
+          <div class="modes-pin" data-eye-anchor>
+            <div class="scene-text modes-text">
+              <h2 id="homeModesTitle" tabindex="-1">Choose how you learn</h2>
+              <p class="home-intro">Normal is ready today. Kiddy and Pro are still being planned.</p>
+              <div class="mode-eye" data-eye-control>
+                <div class="mode-ring" id="modeRing" role="radiogroup" aria-labelledby="homeModesTitle">
+                  <button type="button" role="radio" class="mode-option" data-mode="normal" aria-checked="true"><span class="mode-option-name">Normal</span><span class="mode-option-status is-available">Available</span></button>
+                  <button type="button" role="radio" class="mode-option" data-mode="kiddy" aria-checked="false" tabindex="-1"><span class="mode-option-name">Kiddy</span><span class="mode-option-status">In development</span></button>
+                  <button type="button" role="radio" class="mode-option" data-mode="pro" aria-checked="false" tabindex="-1"><span class="mode-option-name">Pro</span><span class="mode-option-status">Concept</span></button>
+                </div>
+                <button type="button" class="mode-centre" id="modeCentre" aria-controls="modeDetails">Details<span class="sr-only" id="modeCentreName"> for Normal</span></button>
+              </div>
+              <div class="mode-details" id="modeDetails" role="region" aria-labelledby="modeDetailsTitle" tabindex="-1"></div>
             </div>
+            <img class="scene-still" src="assets/home/journey/096.webp" width="1280" height="720" alt="" loading="lazy" decoding="async" />
           </div>
-        </div>
-      </section>
-      <div class="home-gap" data-companion-gap aria-hidden="true"></div>
+        </section>
+        <div class="journey-travel journey-travel--turn" aria-hidden="true"></div>
 
-      <!-- Modes: a wheel of Normal, Kiddy and Pro (radio buttons). The chosen
-           mode turns to the top; the centre button shows its details below,
-           in the page flow. Only Normal is available; the others say what
-           they are and their status, with no buttons that suggest otherwise.
-           Narrow windows and reduced motion get a plain stacked list. -->
-      <section class="home-section home-modes" data-companion-section="modes" data-companion-side="left" aria-labelledby="homeModesTitle">
-        <h2 id="homeModesTitle">Choose how you learn</h2>
-        <p class="home-intro">Normal is ready today. Kiddy and Pro are still being planned.</p>
-        <div class="mode-picker">
-          <button type="button" class="mode-step" data-mode-step="-1" aria-label="Previous mode" aria-controls="modeRing"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg></button>
-          <div class="mode-wheel" id="modeWheel">
-            <div class="mode-ring" id="modeRing" role="radiogroup" aria-labelledby="homeModesTitle">
-              <button type="button" role="radio" class="mode-option" data-mode="normal" aria-checked="true"><span class="mode-option-name">Normal</span><span class="mode-option-status is-available">Available</span></button>
-              <button type="button" role="radio" class="mode-option" data-mode="kiddy" aria-checked="false" tabindex="-1"><span class="mode-option-name">Kiddy</span><span class="mode-option-status">In development</span></button>
-              <button type="button" role="radio" class="mode-option" data-mode="pro" aria-checked="false" tabindex="-1"><span class="mode-option-name">Pro</span><span class="mode-option-status">Concept</span></button>
+        <!-- How it works: three steps along the strands, each with a capture
+             of the real workspace (assets/home/; how they were made is in
+             assets/README.md). The captions say which is an explanation of
+             the source and which is the output of an actual run. -->
+        <section class="home-how" aria-labelledby="homeStepsTitle">
+          <h2 id="homeStepsTitle" class="how-title">How it works</h2>
+          <ol class="home-steps">
+            <li class="home-step journey-scene" data-scene="write">
+              <div class="scene-text">
+                <h3><span class="home-step-num" aria-hidden="true">1</span>Write</h3>
+                <p>Start small, or try an example from Lessons.</p>
+                <figure class="home-capture">
+                  <img class="home-capture-img home-capture--light" src="assets/home/write-light.webp" width="1187" height="360" alt="The workspace editor with two lines of Python: age = 5, then print(age)." loading="lazy" decoding="async" />
+                  <img class="home-capture-img home-capture--dark" src="assets/home/write-dark.webp" width="1187" height="360" alt="The workspace editor with two lines of Python: age = 5, then print(age)." loading="lazy" decoding="async" />
+                  <figcaption>The workspace editor.</figcaption>
+                </figure>
+              </div>
+            </li>
+            <li class="home-step journey-scene" data-scene="understand">
+              <div class="scene-text">
+                <h3><span class="home-step-num" aria-hidden="true">2</span>Understand</h3>
+                <p>Read what the parts mean and how they fit together.</p>
+                <figure class="home-capture">
+                  <img class="home-capture-img home-capture--light" src="assets/home/understand-light.webp" width="639" height="408" alt="The workspace explaining line 1, age = 5: Creates a variable called age and gives it 5. Its parts: age, Name; =, Assignment; 5, Literal." loading="lazy" decoding="async" />
+                  <img class="home-capture-img home-capture--dark" src="assets/home/understand-dark.webp" width="639" height="408" alt="The workspace explaining line 1, age = 5: Creates a variable called age and gives it 5. Its parts: age, Name; =, Assignment; 5, Literal." loading="lazy" decoding="async" />
+                  <figcaption>An explanation of the source code, read before anything runs.</figcaption>
+                </figure>
+              </div>
+            </li>
+            <li class="home-step journey-scene" data-scene="run">
+              <div class="scene-text">
+                <h3><span class="home-step-num" aria-hidden="true">3</span>Run</h3>
+                <p>Run supported code, inspect the output and try a change.</p>
+                <figure class="home-capture">
+                  <img class="home-capture-img home-capture--light" src="assets/home/run-light.webp" width="1187" height="305" alt="The workspace Output after Run: Finished, and the printed value 5." loading="lazy" decoding="async" />
+                  <img class="home-capture-img home-capture--dark" src="assets/home/run-dark.webp" width="1187" height="305" alt="The workspace Output after Run: Finished, and the printed value 5." loading="lazy" decoding="async" />
+                  <figcaption>The output of an actual run of this program.</figcaption>
+                </figure>
+              </div>
+            </li>
+          </ol>
+          <img class="scene-still" src="assets/home/journey/142.webp" width="1280" height="720" alt="" loading="lazy" decoding="async" />
+        </section>
+        <div class="journey-travel journey-travel--step" aria-hidden="true"></div>
+
+        <!-- Languages: a quiet reading interval with its own background,
+             passing over the footage. Four framed choices with their logos
+             (see assets/README.md for their sources); a slider with
+             previous/next buttons only when they don't all fit; it never
+             moves by itself. Choosing one opens the workspace with it
+             selected (homeView.js and app.js: an empty document takes the
+             language; one with code is kept and a new document opens). -->
+        <section class="home-languages journey-scene" data-scene="languages" aria-labelledby="homeLanguagesTitle">
+          <div class="languages-inner">
+            <h2 id="homeLanguagesTitle">Languages</h2>
+            <p class="home-intro">Python appears in data tools, JavaScript on the web, C# in .NET apps and Unity games, and C++ in performance-focused software.</p>
+            <div class="lang-slider">
+              <button type="button" class="lang-step" data-lang-step="-1" aria-label="Previous languages" aria-controls="homeLanguages"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg></button>
+              <ul class="lang-track" id="homeLanguages" aria-label="Choose a language to open the workspace"></ul>
+              <button type="button" class="lang-step" data-lang-step="1" aria-label="Next languages" aria-controls="homeLanguages"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button>
             </div>
-            <button type="button" class="mode-centre" id="modeCentre" aria-expanded="false" aria-controls="modeDetails">Details<span class="sr-only" id="modeCentreName"> for Normal</span></button>
+            <p class="home-note"><span id="homeLanguageNote"></span> <button type="button" class="link-btn home-inline-link" data-home-help="languages">Language support</button></p>
           </div>
-          <button type="button" class="mode-step" data-mode-step="1" aria-label="Next mode" aria-controls="modeRing"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button>
-        </div>
-        <div class="mode-details" id="modeDetails" role="region" aria-labelledby="modeDetailsTitle" hidden></div>
-      </section>
-      <div class="home-gap" data-companion-gap aria-hidden="true"></div>
+        </section>
+        <div class="journey-travel journey-travel--brain" aria-hidden="true"></div>
 
-      <!-- How it works: three steps, each beside a capture of the real
-           workspace (assets/home/; how they were made is in
-           assets/README.md). The step text is the content; the captures
-           illustrate it. -->
-      <section class="home-section home-how" data-companion-section="how" data-companion-side="right" aria-labelledby="homeStepsTitle">
-        <h2 id="homeStepsTitle">How it works</h2>
-        <ol class="home-steps">
-          <li class="home-step">
-            <div class="home-step-text">
-              <h3><span class="home-step-num" aria-hidden="true">1</span>Write</h3>
-              <p>Start small or try a lesson example.</p>
-            </div>
-            <figure class="home-capture">
-              <img class="home-capture-img home-capture--light" src="assets/home/write-light.webp" width="1187" height="360" alt="The workspace editor with two lines of Python: age = 5, then print(age)." loading="lazy" decoding="async" />
-              <img class="home-capture-img home-capture--dark" src="assets/home/write-dark.webp" width="1187" height="360" alt="The workspace editor with two lines of Python: age = 5, then print(age)." loading="lazy" decoding="async" />
-              <figcaption>Captured from the workspace: the editor.</figcaption>
-            </figure>
-          </li>
-          <li class="home-step">
-            <div class="home-step-text">
-              <h3><span class="home-step-num" aria-hidden="true">2</span>Understand</h3>
-              <p>Read what each part means.</p>
-            </div>
-            <figure class="home-capture">
-              <img class="home-capture-img home-capture--light" src="assets/home/understand-light.webp" width="639" height="408" alt="The workspace explaining line 1, age = 5: Creates a variable called age and gives it 5. Its parts: age, Name; =, Assignment; 5, Literal." loading="lazy" decoding="async" />
-              <img class="home-capture-img home-capture--dark" src="assets/home/understand-dark.webp" width="639" height="408" alt="The workspace explaining line 1, age = 5: Creates a variable called age and gives it 5. Its parts: age, Name; =, Assignment; 5, Literal." loading="lazy" decoding="async" />
-              <figcaption>Captured from the workspace: its explanation of line 1.</figcaption>
-            </figure>
-          </li>
-          <li class="home-step">
-            <div class="home-step-text">
-              <h3><span class="home-step-num" aria-hidden="true">3</span>Run</h3>
-              <p>Run supported code and inspect its output.</p>
-            </div>
-            <figure class="home-capture">
-              <img class="home-capture-img home-capture--light" src="assets/home/run-light.webp" width="1187" height="305" alt="The workspace Output after Run: Finished, and the printed value 5." loading="lazy" decoding="async" />
-              <img class="home-capture-img home-capture--dark" src="assets/home/run-dark.webp" width="1187" height="305" alt="The workspace Output after Run: Finished, and the printed value 5." loading="lazy" decoding="async" />
-              <figcaption>Captured from an actual run of this program in the workspace.</figcaption>
-            </figure>
-          </li>
-        </ol>
-      </section>
-      <div class="home-gap" data-companion-gap aria-hidden="true"></div>
-
-      <!-- Languages: a slider of the four languages with their logos (see
-           assets/README.md for their sources); never moves by itself.
-           Choosing one opens the workspace with it selected (homeView.js and
-           app.js: an empty document takes the language; one with code is
-           kept and a new document opens). -->
-      <section class="home-section home-languages" data-companion-section="languages" data-companion-side="left" aria-labelledby="homeLanguagesTitle">
-        <h2 id="homeLanguagesTitle">Languages</h2>
-        <p class="home-intro">These languages appear in different kinds of software: Python in data tools, JavaScript on the web, C# in .NET apps and Unity games, and C++ in performance-focused software.</p>
-        <div class="lang-slider">
-          <button type="button" class="lang-step" data-lang-step="-1" aria-label="Previous languages" aria-controls="homeLanguages"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg></button>
-          <ul class="lang-track" id="homeLanguages" aria-label="Choose a language to open the workspace"></ul>
-          <button type="button" class="lang-step" data-lang-step="1" aria-label="Next languages" aria-controls="homeLanguages"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button>
-        </div>
-        <p class="home-note"><span id="homeLanguageNote"></span> <button type="button" class="link-btn home-inline-link" data-home-help="languages">Language support</button></p>
-      </section>
-      <div class="home-gap" data-companion-gap aria-hidden="true"></div>
-
-      <!-- Lessons: one example drawn by the lessons' own figure renderer
-           (lessonFigure.js), with the catalogue's terms. -->
-      <section class="home-section home-lessons" data-companion-section="lessons" data-companion-side="right" data-companion-pose="lean" aria-labelledby="homeLessonsTitle">
-        <h2 id="homeLessonsTitle">Lessons</h2>
-        <p class="home-intro">Each lesson takes one small idea and shows it in real code, with its parts labelled. Most programs start with this one:</p>
-        <div class="home-lesson" id="homeLesson"></div>
-        <p class="home-lesson-explain"><code>age</code> is a name. This line makes it refer to the number <code>5</code>.</p>
-        <p class="home-lesson-more"><a class="primary-btn" href="#/lessons" data-nav-view="lessons">Browse lessons</a></p>
-      </section>
-      <div class="home-gap" data-companion-gap aria-hidden="true"></div>
-
-      <footer class="home-footer" data-companion-section="footer" data-companion-side="slot" data-companion-facing="left">
+        <!-- Lessons, beside the brain (kept small and subdued): one example
+             drawn by the lessons' own figure renderer (lessonFigure.js),
+             with the catalogue's terms. -->
+        <section class="home-lessons journey-scene" data-scene="lessons" aria-labelledby="homeLessonsTitle">
+          <div class="scene-text">
+            <h2 id="homeLessonsTitle">Start with one idea.</h2>
+            <p class="home-intro">Learn the basics through short lessons and labelled examples. Try each idea in the workspace.</p>
+            <div class="home-lesson" id="homeLesson"></div>
+            <p class="home-lesson-explain"><code>age</code> is a name. This line makes it refer to the number <code>5</code>.</p>
+            <p class="home-lesson-more"><a class="primary-btn" href="#/lessons" data-nav-view="lessons">Browse lessons</a></p>
+          </div>
+          <img class="scene-still" src="assets/home/journey/239.webp" width="1280" height="720" alt="" loading="lazy" decoding="async" />
+        </section>
+      </div>
+      <footer class="home-footer">
         <div class="home-footer-brand">
           <a class="home-footer-logo" href="./" data-nav-view="home" aria-label="ISeeCode home">
             <img class="home-footer-logo-img home-footer-logo--dark" src="assets/iseecode-logo-dark.png" alt="" width="640" height="109" loading="lazy" />
             <img class="home-footer-logo-img home-footer-logo--light" src="assets/iseecode-logo-light.png" alt="" width="640" height="109" loading="lazy" />
           </a>
           <p>Learn to program by seeing what each part of your code means.</p>
-          <!-- The companion's quiet resting place, beside the brand. -->
-          <div class="home-footer-rest" data-companion-slot="footer"><div class="home-footer-place" data-companion-place></div></div>
         </div>
         <nav aria-labelledby="homeFooterProduct">
           <h2 id="homeFooterProduct">Product</h2>
           <ul>
             <li><a href="#/workspace" data-nav-view="workspace">Workspace</a></li>
             <li><a href="#/lessons" data-nav-view="lessons">Lessons</a></li>
+            <li><a href="./" data-nav-view="home" data-nav-anchor="modes">Modes</a></li>
             <li><a href="#/help" data-nav-view="help">Help</a></li>
             <li><a href="#/settings" data-nav-view="settings">Settings</a></li>
           </ul>

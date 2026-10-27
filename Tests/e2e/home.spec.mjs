@@ -190,7 +190,7 @@ test.describe("what Home shows", () => {
     await expect(home(page).locator(".home-lead")).toHaveText("See what each line means, then try it yourself.");
     await expect(home(page).locator(".home-actions a")).toHaveText(["Start coding", "Browse lessons"]);
     await expect(home(page).getByRole("link", { name: "Start coding" })).toBeInViewport();
-    await expect(page.locator(".journey-stage")).toHaveAttribute("aria-hidden", "true");
+    await expect(page.locator(".journey-canvas")).toHaveAttribute("aria-hidden", "true");
     await expect(page.locator(".journey-canvas")).toBeVisible();
     await expect(page.locator("[data-journey]")).toHaveAttribute("data-held", "hero", { timeout: 5000 });
     await page.waitForTimeout(300);
@@ -206,12 +206,13 @@ test.describe("what Home shows", () => {
     // and its control isn't shown here.
     await expect(page.locator("#currentLanguage")).toHaveText("C++");
     await expect(page.locator("#languagesBtn")).toBeHidden();
-    // The section order of the design.
-    await expect(home(page).locator("h2:not(.home-footer h2)")).toHaveText(["Choose how you learn", "How it works", "Languages", "Start with one idea."]);
+    // The section order of the design (the journey's stops, then
+    // Languages in the page after it).
+    await expect(home(page).locator("h2:not(.home-footer h2)")).toHaveText(["Choose how you learn", "How it works", "Start with one idea.", "Languages"]);
     // How it works: three short steps with real captures; the captions keep
     // an explanation of the source apart from the output of an actual run.
     await expect(home(page).locator(".home-step h3")).toHaveText(["1Write", "2Understand", "3Run"]);
-    await expect(home(page).locator(".home-step .scene-text > p")).toHaveText(["Start small, or try an example from Lessons.", "Read what the parts mean and how they fit together.", "Run supported code, inspect the output and try a change."]);
+    await expect(home(page).locator(".home-step .step-text > p")).toHaveText(["Start small, or try an example from Lessons.", "Read what the parts mean and how they fit together.", "Run supported code, inspect the output and try a change."]);
     await expect(home(page).locator(".home-capture figcaption")).toHaveText(["The workspace editor.", "An explanation of the source code, read before anything runs.", "The output of an actual run of this program."]);
     for (const img of await home(page).locator(".home-capture-img").all()) expect((await img.getAttribute("alt")).length).toBeGreaterThan(20);
     // Nothing suggests runtime values are traced as they change.
@@ -230,9 +231,10 @@ test.describe("what Home shows", () => {
     await expect(home(page).locator('[data-lang-step="1"]')).toBeDisabled();
     await expect(home(page).locator('[data-lang-step="1"]')).toBeHidden();
     // Lessons: the introduction, the example drawn by the lessons' figure,
-    // and the sentence.
-    await expect(home(page).getByRole("region", { name: "Start with one idea." }).locator(".home-intro")).toHaveText("Learn the basics through short lessons and labelled examples. Try each idea in the workspace.");
-    await expect(home(page).locator("#homeLesson .lesson-figure, #homeLesson figure").first()).toBeVisible();
+    // and the sentence (in the journey they are on its last stop, not
+    // shown yet).
+    await expect(home(page).locator("#lessons .home-intro")).toHaveText("Learn the basics through short lessons and labelled examples. Try each idea in the workspace.");
+    await expect(home(page).locator("#homeLesson .lesson-figure, #homeLesson figure")).not.toHaveCount(0);
     await expect(home(page).locator("#homeLesson")).toContainText("age");
     await expect(home(page).locator(".home-lesson-explain")).toHaveText("age is a name. This line makes it refer to the number 5.");
     // No prices, dates (other than the copyright year), claims, accounts,
@@ -250,6 +252,8 @@ test.describe("what Home shows", () => {
     await expect(page.locator("#ht-languages")).toBeFocused();
     await page.goBack();
     await expect(home(page)).toBeVisible();
+    // Browse lessons at the journey's Lessons stop.
+    await page.locator('[data-journey-go="lessons"]').click();
     await home(page).locator(".home-lesson-more").getByRole("link", { name: "Browse lessons" }).click();
     await expect(page.locator('[data-view="lessons"]')).toBeVisible();
   });

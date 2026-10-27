@@ -1,17 +1,19 @@
-// Home (HOME-SCROLL-JOURNEY; earlier layouts R5–HOME-COMPANION): the site's
-// root URL. The static text is in index.html; this module adds the parts
-// that must stay true to the app or respond to the visitor:
-// - the mode choices at the eye (Normal available; Kiddy and Pro only
+// Home (HOME-SCROLL-JOURNEY, revised; earlier layouts R5–HOME-COMPANION):
+// the site's root URL. The static text is in index.html; this module adds
+// the parts that must stay true to the app or respond to the visitor:
+// - the mode choices on the eye (Normal available; Kiddy and Pro only
 //   described, with their status);
+// - the lesson topics around the brain, one explained at a time, with
+//   Variables drawn by the lessons' own figure renderer;
 // - the language slider and the sentence under it, from the language
 //   registry; choosing a language opens the workspace with it (app.js
 //   decides how, without replacing any code);
-// - the lesson example, drawn by the lessons' own figure renderer;
-// - the scroll journey (journey/journey.js), started while Home is shown
-//   and released when it is left.
+// - the journey (journey/journey.js), started while Home is shown and
+//   released when it is left.
 // Nothing here loads a runtime.
 
 import { LANGUAGES } from "../catalogues/index.js";
+import { lessonShortTitle } from "../content/lessons/index.js";
 import { createJourney } from "./journey/journey.js";
 import { LANGUAGE_LOGOS } from "./languageLogos.js";
 import { createLessonFigure } from "./lessonFigure.js";
@@ -171,7 +173,7 @@ function setUpLanguages(root, { onChooseLanguage }) {
   return { sync: syncSteps };
 }
 
-// --- Lesson example --------------------------------------------------------------
+// --- Lessons at the brain ------------------------------------------------------
 
 // The lessons' first idea, drawn as a lesson figure would be: the
 // catalogue's names for each part, with short theory.
@@ -185,80 +187,144 @@ const LESSON_EXAMPLE = {
   ],
 };
 
+// Five of the real lessons (content/lessons; titles from the lesson
+// list), each with a sentence saying what it covers and an example taken
+// from its Python version. Variables is selected first, with the figure.
+const LESSON_PREVIEWS = [
+  { id: "code-structure", summary: "How lines, expressions, statements and blocks fit together.", code: "if score > 10:\n    level = 2\n    score = 0\nprint(level)" },
+  { id: "variables", summary: "A variable is a name that refers to a value.", figure: true },
+  { id: "conditions", summary: "A comparison works out to True or False, and if chooses what runs.", code: "age = 20\nadult = age >= 18" },
+  { id: "loops", summary: "A loop writes an action once and repeats it.", code: "for n in range(1, 4):\n    print(n)" },
+  { id: "functions", summary: "A function is a named piece of work: define it once, then call it.", code: "def add(a, b):\n    result = a + b\n    return result" },
+];
+
+function setUpLessons(root) {
+  const list = root.querySelector("#lessonChips");
+  const preview = root.querySelector("#lessonPreview");
+  let selected = LESSON_PREVIEWS.findIndex((l) => l.figure);
+  let figure = null;
+  let figureContent = null;
+
+  // The figure is made on the first visit and is in the page only while
+  // Home is shown, so the Lessons view's figures are the only ones in the
+  // page there.
+  function figureElement() {
+    if (!figureContent) {
+      try {
+        figure = createLessonFigure({ languageId: "python", example: LESSON_EXAMPLE });
+        figureContent = figure.element;
+      } catch {
+        // The analysis didn't recognise the example: show the code as text.
+        figureContent = h("pre", { class: "home-lesson-code" }, h("code", { text: LESSON_EXAMPLE.code }));
+      }
+    }
+    return figureContent;
+  }
+
+  const chips = LESSON_PREVIEWS.map((lesson, i) => {
+    const button = h("button", { type: "button", class: "lesson-chip", "aria-controls": "lessonPreview", onclick: () => select(i) }, lessonShortTitle(lesson.id));
+    list.append(h("li", { class: "lesson-chip-item", dataset: { lesson: lesson.id } }, button));
+    return button;
+  });
+
+  function render() {
+    const lesson = LESSON_PREVIEWS[selected];
+    chips.forEach((chip, i) => chip.setAttribute("aria-pressed", String(i === selected)));
+    figureContent?.remove();
+    clear(preview);
+    preview.append(h("h3", { id: "lessonPreviewTitle", text: lessonShortTitle(lesson.id) }), h("p", { class: "lesson-preview-summary", text: lesson.summary }));
+    if (lesson.figure) {
+      preview.append(
+        h("div", { class: "home-lesson", id: "homeLesson" }, figureElement()),
+        h("p", { class: "home-lesson-explain" }, h("code", { text: "age" }), " is a name. This line makes it refer to the number ", h("code", { text: "5" }), ".")
+      );
+      figure?.layout();
+    } else {
+      preview.append(h("pre", { class: "home-lesson-code" }, h("code", { text: lesson.code })));
+    }
+  }
+
+  function select(i) {
+    selected = i;
+    render();
+  }
+
+  return {
+    // The figure needs to be visible to measure.
+    show() {
+      render();
+    },
+    hide() {
+      figureContent?.remove();
+    },
+  };
+}
+
 export function createHomeView({ root, onChooseLanguage, onOpenWorkspace, onHelpTopic }) {
   for (const button of root.querySelectorAll("[data-home-help]")) button.addEventListener("click", () => onHelpTopic(button.dataset.homeHelp));
   setUpModes(root, { onOpenWorkspace });
+  const lessons = setUpLessons(root);
   const languages = setUpLanguages(root, { onChooseLanguage });
-
-  // The example figure is made on the first visit and is in the page only
-  // while Home is shown, so the Lessons view's figures are the only ones
-  // in the page there.
-  const lessonBox = root.querySelector("#homeLesson");
-  let figure = null;
-  let lessonContent = null;
-  function attachLesson() {
-    if (!lessonContent) {
-      try {
-        figure = createLessonFigure({ languageId: "python", example: LESSON_EXAMPLE });
-        lessonContent = figure.element;
-      } catch {
-        // The analysis didn't recognise the example: show the code as text.
-        lessonContent = h("pre", { class: "home-lesson-code" }, h("code", { text: LESSON_EXAMPLE.code }));
-      }
-    }
-    if (!lessonContent.isConnected) lessonBox.append(lessonContent);
-  }
 
   // A still picture that can't be loaded is hidden rather than shown
   // broken.
   for (const img of root.querySelectorAll(".scene-still")) img.addEventListener("error", () => (img.hidden = true), { once: true });
 
-  const journey = createJourney({ root });
-  let shown = false;
-
-  // Home's place is kept on its history entry, so Back and Forward return
-  // to it. Written once scrolling has settled, and only while the address
-  // is still Home's (leaving by Back has already changed it).
-  let placeTimer = 0;
+  // Home's place (the journey's stop and the scroll position) is kept on
+  // its history entry, so Back and Forward return to it. Written when the
+  // journey settles and once scrolling has settled, and only while the
+  // address is still Home's (leaving by Back has already changed it).
   const atHome = () => location.hash === "" || location.hash === "#";
   function keepPlace() {
     clearTimeout(placeTimer);
     placeTimer = 0;
-    if (atHome() && history.state?.homeY !== Math.round(scrollY)) history.replaceState({ ...(history.state || {}), homeY: Math.round(scrollY) }, "");
+    if (!atHome() || !shown) return;
+    const place = { homeY: Math.round(scrollY), homePlace: journey.place };
+    if (history.state?.homeY !== place.homeY || history.state?.homePlace !== place.homePlace) history.replaceState({ ...(history.state || {}), ...place }, "");
   }
+  let placeTimer = 0;
   const onScroll = () => {
     clearTimeout(placeTimer);
     placeTimer = setTimeout(keepPlace, 300);
   };
 
+  const journey = createJourney({ root, onSettle: () => keepPlace() });
+  let shown = false;
+  // True in the frame Home is shown in: a link to one of its sections
+  // then goes straight there (the visitor came from another view).
+  let entering = false;
+
   return {
-    // Shown: the figure is laid out (it needs to be visible to measure) and
-    // the journey starts (once: showing Home again doesn't add another).
-    // restoreY: Back or Forward to Home returns to where it was left.
-    show({ restoreY = null } = {}) {
+    // Shown: the lesson figure is laid out (it needs to be visible to
+    // measure) and the journey starts (once: showing Home again doesn't
+    // add another). restore: Back or Forward to Home returns to where it
+    // was left ({ homeY, homePlace } from its history entry).
+    show({ restore = null } = {}) {
       shown = true;
-      attachLesson();
+      entering = true;
+      lessons.show();
       requestAnimationFrame(() => {
         if (!shown) return;
-        figure?.layout();
         languages.sync();
-        journey.mount({ restoreY });
+        journey.mount({ restoreY: restore?.homeY ?? null, restorePlace: restore?.homePlace ?? null });
+        journey.relayout();
+        requestAnimationFrame(() => (entering = false));
       });
       addEventListener("scroll", onScroll, { passive: true });
     },
     // Left: the journey's listeners, observers, downloads and frames are
     // released.
     hide() {
+      if (placeTimer) keepPlace();
       shown = false;
       removeEventListener("scroll", onScroll);
-      if (placeTimer) keepPlace();
-      lessonContent?.remove();
+      lessons.hide();
       journey.unmount();
     },
-    // The Modes link: Home's Modes section.
+    // The Modes link: Home's Modes stop.
     goTo(id) {
       if (!shown) return;
-      requestAnimationFrame(() => journey.goTo(id));
+      requestAnimationFrame(() => journey.goTo(id, { cut: entering }));
     },
   };
 }

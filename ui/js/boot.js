@@ -24,7 +24,7 @@
   root.setAttribute("data-theme", theme);
   root.setAttribute("data-motion", motion);
   // HOME-SCROLL-JOURNEY: Home's layout, chosen now so the first frame
-  // doesn't switch between the scroll journey and the still page. Mirrors
+  // doesn't switch between the journey and the still page. Mirrors
   // wantedMode() in ui/js/views/journey/journey.js, which takes over (and
   // also falls back to the still page if the footage fails to load).
   var still = false;
@@ -34,7 +34,7 @@
     still = false;
   }
   var rem = parseFloat(window.getComputedStyle ? getComputedStyle(root).fontSize : "") || 16;
-  var roomy = window.innerWidth >= 64 * rem && window.innerHeight >= 36 * rem;
+  var roomy = window.innerWidth >= 64 * rem && window.innerHeight >= 40 * rem;
   root.setAttribute("data-home-mode", motion === "allow" && !still && roomy ? "journey" : "still");
   // R5: the root URL opens Home. Marked now so the first frame shows Home
   // rather than the editor; ui/js/views/navigation.js removes the mark once

@@ -23,7 +23,7 @@ a matching vector icon would give sharp results at every size.
 | File | Size | What it is | Used for |
 | --- | --- | --- | --- |
 | `source/home-journey-original.mp4` | 1280 × 720, 24 fps, 240 frames, 10 s, H.264 + AAC; 2,328,400 bytes | The owner's supplied video (`gemini_generated_video_aa28d5dc.mp4`), unchanged (SHA-256 `e700192a…1ede10`). | Source only; not loaded by the app |
-| `home/journey/000.webp` … `239.webp` | 1280 × 720 each; 2,055,430 bytes in all (largest 11,236) | Every frame of the source, without audio, encoded as WebP quality 72 (SSIM Y 0.992 against lossless frames). Not retouched, masked or interpolated. | Home's scroll journey; frames 020, 096, 142 and 239 are also the still pictures |
+| `home/journey/000.webp` … `239.webp` | 1280 × 720 each; 2,055,430 bytes in all (largest 11,236) | Every frame of the source, without audio, encoded as WebP quality 72 (SSIM Y 0.992 against lossless frames). Not retouched, masked or interpolated. | Home's journey; frames 020, 096, 146 and 239 are also the still pictures |
 
 Made by `scripts/home-journey-frames.sh`, which also makes
 `prototypes/scroll-journey/journey-vp9-g6.webm` (842,714 bytes, VP9, no

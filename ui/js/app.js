@@ -154,9 +154,9 @@ function initApp() {
         tour.showOffer();
         return;
       }
-      // Back or Forward to Home: back to the place it was left
-      // (HOME-SCROLL-JOURNEY); otherwise its top.
-      if (view === "home") home.show({ restoreY: !initial && how === "none" ? (history.state?.homeY ?? null) : null });
+      // Back or Forward to Home: back to the place it was left (its stop
+      // and scroll position, HOME-SCROLL-JOURNEY); otherwise its top.
+      if (view === "home") home.show({ restore: !initial && how === "none" ? history.state : null });
       if (view === "lessons") lessons.enter();
       if (view === "help") help.show();
       if (view === "profile") profile.render();

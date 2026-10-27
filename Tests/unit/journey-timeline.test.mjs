@@ -1,9 +1,38 @@
-// HOME-SCROLL-JOURNEY: the scene timeline (ui/js/views/journey/timeline.js),
-// without a browser: the inspected frames, the holds, the scroll mapping,
-// the arrival and where a frame is drawn.
+// HOME-SCROLL-JOURNEY (revised): the scene configuration (ui/js/views/
+// journey/timeline.js), without a browser: the inspected frames, the
+// stops and the moves between them, transition times, gestures and where
+// a frame is drawn.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ARRIVAL, ARRIVAL_MS, HOLDS, SCENES, SETTLED_FRAME, SOURCE, buildTrack, frameUrl, holdRange, placeFrame, positionAt, sample, scrollForHold } from "../../ui/js/views/journey/timeline.js";
+import {
+  ANCHORS,
+  ARRIVAL,
+  ARRIVAL_MS,
+  PACE,
+  PLACES,
+  SCENES,
+  SETTLED_FRAME,
+  SOURCE,
+  STEPS,
+  STOPS,
+  anchorOnStage,
+  createGestureReader,
+  easeInOut,
+  easeOut,
+  frameUrl,
+  isSwiftGesture,
+  nextPlace,
+  placeFrame,
+  placeIndex,
+  previousPlace,
+  stepPlace,
+  transitionMs,
+  viewAt,
+  wheelPixels,
+} from "../../ui/js/views/journey/timeline.js";
+
+const id = (i) => (i === null ? null : PLACES[i].id);
+const at = (name) => placeIndex(name);
 
 test("the source and its scenes: 240 frames, contiguous, the arrival ending on the first settled frame", () => {
   assert.deepEqual(SOURCE, { frames: 240, fps: 24, width: 1280, height: 720 });
@@ -19,93 +48,161 @@ test("the source and its scenes: 240 frames, contiguous, the arrival ending on t
   assert.equal(frameUrl(239), "assets/home/journey/239.webp");
 });
 
-test("the holds: in reading order, each on a frame of its own scene, moving forward through the footage", () => {
-  assert.deepEqual(HOLDS.map((h) => h.id), ["hero", "modes", "write", "understand", "run", "languages", "lessons"]);
+test("the stops: four, in order, each place on a frame of its own scene, moving forward through the footage", () => {
+  assert.deepEqual(STOPS, ["hero", "modes", "how", "lessons"]);
+  assert.deepEqual(PLACES.map((p) => p.id), ["hero", "modes", "write", "understand", "run", "lessons"]);
+  assert.deepEqual(STEPS, ["write", "understand", "run"]);
   const inScene = (frame, [a, b]) => frame >= a && frame <= b;
-  assert.ok(inScene(HOLDS[0].frame, SCENES.settled));
-  assert.ok(inScene(HOLDS[1].frame, SCENES.eye));
-  for (const id of ["write", "understand", "run"]) assert.ok(inScene(HOLDS.find((h) => h.id === id).frame, [SCENES.turn[0], SCENES.strands[1]]), id);
-  assert.ok(inScene(HOLDS.at(-1).frame, SCENES.brain));
-  for (let i = 1; i < HOLDS.length; i++) assert.ok(HOLDS[i].frame > HOLDS[i - 1].frame, `${HOLDS[i].id} after ${HOLDS[i - 1].id}`);
-  for (const hold of HOLDS) for (const theme of ["light", "dark"]) assert.ok(hold[theme]?.focus && hold[theme].zoom > 0, `${hold.id} ${theme}`);
-  // Only the eye places controls on the footage; only Languages covers it.
-  assert.deepEqual(HOLDS.filter((h) => h.reveal).map((h) => h.id), ["modes"]);
-  assert.deepEqual(HOLDS.filter((h) => h.covered).map((h) => h.id), ["languages"]);
+  assert.equal(PLACES[0].frame, SETTLED_FRAME);
+  assert.ok(inScene(PLACES[1].frame, SCENES.eye));
+  for (const step of STEPS) assert.ok(inScene(PLACES[at(step)].frame, [SCENES.turn[0], SCENES.strands[1]]), step);
+  assert.ok(inScene(PLACES.at(-1).frame, SCENES.brain));
+  assert.equal(PLACES.at(-1).frame, 239);
+  for (let i = 1; i < PLACES.length; i++) assert.ok(PLACES[i].frame > PLACES[i - 1].frame, `${PLACES[i].id} after ${PLACES[i - 1].id}`);
+  // A stop's id finds its first place.
+  assert.equal(id(at("how")), "write");
+  assert.equal(at("nowhere"), -1);
+  // Each anchor is measured on a held frame.
+  for (const anchor of Object.values(ANCHORS)) assert.ok(PLACES.some((p) => p.frame === anchor.frame));
 });
 
-test("holdRange: from the content's edges and the window's lines; longer content holds longer", () => {
-  const hold = { range: ["top", 0.55, "bottom", 0.45] };
-  assert.deepEqual(holdRange(hold, { top: 1000, bottom: 1700 }, 1000), [450, 1250]);
-  assert.deepEqual(holdRange(hold, { top: 1000, bottom: 2100 }, 1000), [450, 1650]);
-  // Content shorter than the lines: an instant hold, never a negative one.
-  assert.deepEqual(holdRange(hold, { top: 1000, bottom: 1050 }, 1000), [450, 600]);
-  assert.deepEqual(holdRange({ range: ["top", 0, "top", 0] }, { top: 0, bottom: 900 }, 900), [0, 0]);
+test("scrolling down and up: one stop at a time; from a step straight on to Lessons; from Lessons back to Run", () => {
+  assert.equal(id(nextPlace(at("hero"))), "modes");
+  assert.equal(id(nextPlace(at("modes"))), "write");
+  for (const step of STEPS) assert.equal(id(nextPlace(at(step))), "lessons", step);
+  // From Lessons the page scrolls on: nothing for the journey.
+  assert.equal(nextPlace(at("lessons")), null);
+
+  assert.equal(previousPlace(at("hero")), null);
+  assert.equal(id(previousPlace(at("modes"))), "hero");
+  for (const step of STEPS) assert.equal(id(previousPlace(at(step))), "modes", step);
+  assert.equal(id(previousPlace(at("lessons"))), "run");
+
+  // Only a scroll from How it works is swift (it passes the other steps).
+  assert.deepEqual(PLACES.map((_, i) => isSwiftGesture(i)), [false, false, true, true, true, false]);
 });
 
-test("buildTrack keeps holds in order, never overlapping", () => {
-  assert.deepEqual(buildTrack([[0, 0], [1000, 1600], [1400, 1900], [2500, 2400]]), [[0, 0], [1000, 1600], [1600, 1900], [2500, 2500]]);
+test("the step arrows: between the three steps; Previous does nothing at Write; Next from Run continues to Lessons", () => {
+  assert.equal(stepPlace(at("write"), -1), null);
+  assert.equal(id(stepPlace(at("write"), 1)), "understand");
+  assert.equal(id(stepPlace(at("understand"), -1)), "write");
+  assert.equal(id(stepPlace(at("understand"), 1)), "run");
+  assert.equal(id(stepPlace(at("run"), -1)), "understand");
+  assert.equal(id(stepPlace(at("run"), 1)), "lessons");
+  // Not on How it works: no steps.
+  assert.equal(stepPlace(at("modes"), 1), null);
+  assert.equal(stepPlace(at("lessons"), -1), null);
 });
 
-const TRACK = buildTrack([[0, 0], [1000, 1600], [2000, 2500], [3000, 3300]]);
-
-test("positionAt: holds are whole numbers; between holds the position moves evenly; it never goes back on its own", () => {
-  assert.equal(positionAt(TRACK, -50), 0);
-  assert.equal(positionAt(TRACK, 0), 0);
-  assert.equal(positionAt(TRACK, 500), 0.5);
-  assert.equal(positionAt(TRACK, 1000), 1);
-  assert.equal(positionAt(TRACK, 1300), 1);
-  assert.equal(positionAt(TRACK, 1800), 1.5);
-  assert.equal(positionAt(TRACK, 2750), 2.5);
-  assert.equal(positionAt(TRACK, 9999), 3);
-  let previous = -1;
-  for (let y = -100; y <= 3500; y += 7) {
-    const p = positionAt(TRACK, y);
-    assert.ok(p >= previous, `monotonic at ${y}`);
-    previous = p;
+test("transition times: set by the distance, within limits; swift is quicker; easing starts and ends where it should", () => {
+  const hero = PLACES[0].frame;
+  const modes = PLACES[1].frame;
+  const lessons = PLACES.at(-1).frame;
+  // Hero to Modes: 76 frames at 60 a second.
+  assert.equal(transitionMs(hero, modes), Math.round((76 / 60) * 1000));
+  // Never abrupt, never slow.
+  assert.equal(transitionMs(130, 146), PACE.minMs);
+  assert.equal(transitionMs(0, 239), PACE.maxMs);
+  // The same both ways.
+  assert.equal(transitionMs(modes, hero), transitionMs(hero, modes));
+  // Swift: from Write to the brain.
+  const swift = transitionMs(PLACES[at("write")].frame, lessons, { swift: true });
+  assert.ok(swift < transitionMs(PLACES[at("write")].frame, lessons));
+  assert.ok(swift <= PACE.swiftMaxMs && swift >= PACE.minMs);
+  for (const ease of [easeInOut, easeOut]) {
+    assert.equal(ease(0), 0);
+    assert.equal(ease(1), 1);
+    assert.equal(ease(-1), 0);
+    assert.equal(ease(2), 1);
+    for (let t = 0.1; t < 1; t += 0.1) assert.ok(ease(t) > ease(t - 0.1), "always forwards");
   }
-  assert.equal(scrollForHold(TRACK, 2), 2000);
+  // A replacement transition starts at speed.
+  assert.ok(easeOut(0.1) > easeInOut(0.1));
 });
 
-test("sample: held frames while held, the footage in between (forwards and backwards alike), the arrival below 0", () => {
-  for (const [i, hold] of HOLDS.entries()) {
-    const s = sample(i, "light");
-    assert.equal(s.frame, hold.frame);
-    assert.equal(s.held, i);
+test("gestures: one move per flick (momentum included); a pause or a change of direction starts another; a page gesture moves nothing", () => {
+  const reader = createGestureReader({ gap: 180, threshold: 40 });
+  let moves = [];
+  const wheel = (delta, time) => {
+    const r = reader.read(delta, time);
+    if (r.fresh && reader.own("journey")) moves.push(r.direction);
+    else if (r.trigger) moves.push(r.direction);
+  };
+  // A touchpad flick: small then large then decaying deltas, every 16 ms.
+  let t = 0;
+  for (const d of [4, 12, 30, 60, 55, 40, 30, 20, 12, 8, 5, 3, 2, 1, 1]) wheel(d, (t += 16));
+  assert.deepEqual(moves, [1], "one flick, one move");
+  // A long momentum tail still counts as the same gesture.
+  for (let i = 0; i < 60; i++) wheel(1, (t += 16));
+  assert.deepEqual(moves, [1]);
+  // After a pause, another flick.
+  t += 400;
+  for (const d of [20, 40, 20]) wheel(d, (t += 16));
+  assert.deepEqual(moves, [1, 1]);
+  // A reversal at once is a new gesture.
+  for (const d of [-30, -30]) wheel(d, (t += 16));
+  assert.deepEqual(moves, [1, 1, -1]);
+  // A single mouse-wheel notch (100 px) counts on its own.
+  t += 400;
+  wheel(100, (t += 16));
+  assert.deepEqual(moves, [1, 1, -1, 1]);
+  // Too small to count.
+  t += 400;
+  wheel(10, (t += 16));
+  assert.deepEqual(moves, [1, 1, -1, 1]);
+
+  // A gesture the page owns never moves the journey.
+  moves = [];
+  t += 400;
+  for (const d of [30, 60, 60]) {
+    const r = reader.read(d, (t += 16));
+    if (r.fresh) reader.own("page");
+    if (r.trigger) moves.push(1);
   }
-  // Halfway between the hero and Modes: halfway between their frames.
-  const half = sample(0.5, "light");
-  assert.equal(half.frame, (HOLDS[0].frame + HOLDS[1].frame) / 2);
-  assert.equal(half.held, -1);
-  // Going up gives the same picture as coming down.
-  assert.deepEqual(sample(2.25, "dark"), sample(2.25, "dark"));
-  // The arrival: from the first frame to the settled one.
-  assert.equal(sample(-1, "light").frame, ARRIVAL.from);
-  assert.equal(sample(-0.5, "light").frame, (ARRIVAL.from + ARRIVAL.to) / 2);
-  assert.equal(sample(0, "light").frame, SETTLED_FRAME);
-  // The camera's framing moves smoothly: the midpoint lies between.
-  const a = HOLDS[0].light.zoom;
-  const b = HOLDS[1].light.zoom;
-  assert.ok(half.view.zoom <= Math.max(a, b) && half.view.zoom >= Math.min(a, b));
-  // Subdued only towards the brain.
-  assert.equal(sample(0, "light").dim, 0);
-  assert.equal(sample(HOLDS.length - 1, "light").dim, HOLDS.at(-1).dim);
+  assert.deepEqual(moves, []);
+  assert.equal(reader.owner, "page");
+  // spend(): the rest of a journey gesture moves nothing.
+  t += 400;
+  let r = reader.read(10, (t += 16));
+  reader.own("journey");
+  reader.spend();
+  r = reader.read(60, (t += 16));
+  assert.equal(r.trigger, false);
+  reader.reset();
+  assert.equal(reader.owner, null);
 });
 
-test("placeFrame: never stretched; covering frames keep covering; smaller frames sit where asked", () => {
-  for (const [w, h] of [[1440, 900], [1280, 720], [1920, 1080], [1024, 768], [2560, 1080]]) {
-    for (const hold of HOLDS) {
-      for (const theme of ["light", "dark"]) {
-        const at = placeFrame(hold[theme], w, h);
-        assert.ok(Math.abs(at.w / at.h - SOURCE.width / SOURCE.height) < 1e-9, "aspect kept");
-        if (hold[theme].zoom >= 1) {
-          assert.ok(at.x <= 1e-9 && at.x + at.w >= w - 1e-9, `${hold.id} ${theme} covers across at ${w}×${h}`);
-          assert.ok(at.y <= 1e-9 && at.y + at.h >= h - 1e-9, `${hold.id} ${theme} covers down at ${w}×${h}`);
-        }
-      }
+test("wheel deltas in pixels: lines and pages scaled", () => {
+  assert.equal(wheelPixels({ deltaMode: 0, deltaY: 53 }), 53);
+  assert.equal(wheelPixels({ deltaMode: 1, deltaY: 3 }), 48);
+  assert.equal(wheelPixels({ deltaMode: 2, deltaY: 1 }, 900), 900);
+});
+
+test("drawing: the frame always covers the stage at its own aspect ratio, never stretched or with an open edge", () => {
+  for (const [w, h] of [[1440, 900], [1280, 720], [1920, 1080], [1024, 640], [2560, 1080], [1400, 1050]]) {
+    for (const place of PLACES) {
+      const at = placeFrame(viewAt(place.frame), w, h);
+      assert.ok(Math.abs(at.w / at.h - 16 / 9) < 1e-9, "aspect kept");
+      assert.ok(at.x <= 0.001 && at.y <= 0.001, `${place.id} ${w}×${h}: no open edge at the top left`);
+      assert.ok(at.x + at.w >= w - 0.001 && at.y + at.h >= h - 0.001, `${place.id} ${w}×${h}: none at the bottom right`);
     }
   }
-  const view = { focus: [0.5, 0.5], at: [0.7, 0.5], zoom: 0.5 };
-  const at = placeFrame(view, 1000, 1000);
-  assert.equal(at.x + at.w / 2, 700);
-  assert.equal(at.y + at.h / 2, 500);
+  // Views follow the footage between held frames.
+  const a = viewAt(96);
+  const b = viewAt(130);
+  const mid = viewAt(113);
+  assert.ok(mid.at[1] > a.at[1] && mid.at[1] < b.at[1]);
+  assert.deepEqual(viewAt(-5), viewAt(0));
+  assert.deepEqual(viewAt(500), viewAt(239));
+});
+
+test("anchors on the stage: the eye centred, the brain to the right; they scale with the stage", () => {
+  const eye = anchorOnStage(ANCHORS.eye, 1440, 900);
+  assert.ok(Math.abs(eye.x - 720) < 4, `eye centred (${eye.x})`);
+  assert.ok(eye.y > 300 && eye.y < 450);
+  const small = anchorOnStage(ANCHORS.eye, 1024, 640);
+  assert.ok(small.w < eye.w && small.h < eye.h);
+  const brain = anchorOnStage(ANCHORS.brain, 1440, 900);
+  assert.ok(brain.x > 900 && brain.x + brain.w < 1440, "the brain is in the right half, inside the stage");
+  assert.ok(brain.y - brain.h > 100 && brain.y + brain.h < 900);
 });

@@ -1,4 +1,4 @@
-// Home's scroll journey: the footage's frames (HOME-SCROLL-JOURNEY).
+// Home's journey: the footage's frames (HOME-SCROLL-JOURNEY).
 //
 // Downloading: the opening frames come first (the arrival and the settled
 // frame, then the held frames), then the rest, nearest to where the
@@ -7,7 +7,8 @@
 //
 // Decoding: only a few frames are kept decoded (`maxDecoded` bitmaps of
 // 1280 × 720, about 3.7 MB each, plus the one on screen): the one wanted
-// and the next few in the direction of travel. When more are decoded,
+// and the next few in the direction of travel (at the transition's own
+// stride when it moves faster than one frame per draw). When more are decoded,
 // those furthest from the wanted frame are released. At most
 // `decodeConcurrency` decodes run at once; a frame skipped while they are
 // busy is asked for again on the next draw (onReady). So at most
@@ -122,11 +123,14 @@ export function createFrameStore({ count, url, first = [], concurrency = 4, maxD
       pump();
     },
     // Says which frame is wanted and which way the visitor is going: that
-    // frame and the next three are decoded, one behind kept ready.
-    want(i, dir = direction) {
+    // frame and the next three are decoded, one behind kept ready. stride:
+    // how many frames the footage moves per drawn frame (a fast transition
+    // skips frames, so those decoded ahead are the ones it will draw).
+    want(i, dir = direction, stride = 1) {
       focus = i;
       direction = dir < 0 ? -1 : 1;
-      for (const k of [i, i + direction, i + 2 * direction, i + 3 * direction, i - direction]) ensureDecoded(k);
+      const step = Math.max(1, Math.round(stride)) * direction;
+      for (const k of [i, i + step, i + 2 * step, i + 3 * step, i - direction]) ensureDecoded(k);
       pump();
     },
     get: (i) => decoded.get(i) || null,

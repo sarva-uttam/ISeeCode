@@ -1064,29 +1064,32 @@ repository (not loaded by the app) for a future model.
 - Removed: the HOME-CHARACTER code character, Continue coding, the hero's
   processing note and the Kid/Pro dialog.
 
-## HOME-SCROLL-JOURNEY — Home played by scrolling through the owner's footage (implemented, awaiting review)
+## HOME-SCROLL-JOURNEY — Home as a journey through the owner's footage (revised; implemented, awaiting review)
 
-From the owner's brief and supplied video. Full record:
+From the owner's briefs and supplied video. Full record:
 [HOME-SCROLL-JOURNEY.md](HOME-SCROLL-JOURNEY.md).
 
 - The footage (1280 × 720, 24 fps, 240 frames, 10 s; verified with
   ffprobe) is kept unchanged as the source; Home plays its own 240 frames
-  as WebP (2.06 MB, no audio). Chosen over video seeking after a prototype
-  measured both in Chromium and Firefox (`prototypes/scroll-journey/`).
-- Arrival: the fall plays once (frames 0–20), then the first settled frame
-  (20, found by inspection) holds until the visitor scrolls. Scrolling,
-  native and uncaptured, plays the rest forwards or backwards; each section
-  holds a frame while it is read (timeline.js holds every boundary).
-- Hero; Modes at the eye (Normal, Kiddy, Pro placed around it; Details in
-  its centre; honest statuses); How it works along the strands with real
-  workspace captures; Languages as a quiet interval with four framed
-  choices; Lessons beside a subdued brain; the footer in normal flow.
-  Modes is in the header and footer.
-- Light matches the footage's studio; Dark shows it as a framed light
-  panel (never inverted), offered for the owner's judgement. Still pages
-  for reduced motion, Skip animation, small/zoomed windows and failed
+  as WebP (2.06 MB, no audio), chosen over video seeking after a prototype
+  measured both (`prototypes/scroll-journey/`).
+- First version (`8790339`): the footage scrubbed by native scrolling.
+  Revision: four stops (spectacles 20, eye 96, strands 130/146/160, brain
+  239). A small scroll, key, swipe or button plays the footage to the next
+  stop, which holds; one stop per gesture; reversal and further gestures
+  retarget from the frame on show (no queue). From a step, a scroll goes
+  swiftly to Lessons; up from Lessons returns to Run. After Lessons the
+  page scrolls normally to Languages and the footer. All frame numbers
+  and rules are in `timeline.js`.
+- Modes on the centred eye (Normal above, Kiddy and Pro at its corners,
+  Details in the pupil, the description beneath); How it works as three
+  steps with arrows under the strands; five real lesson topics around the
+  brain with a preview beside it; honest statuses throughout.
+- Light matches the footage; Dark is a framed light stage with the light
+  palette on it (never inverted), for the owner's judgement. Still pages
+  for reduced motion, Skip animation, windows under 64 × 40 rem and failed
   footage. Runs only on Home; released on leaving; Back/Forward return to
-  where Home was left.
+  the stop and place.
 
 ## R6 — Inline lesson practice (not started)
 

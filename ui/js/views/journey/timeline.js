@@ -36,9 +36,9 @@ export const SCENES = {
 // frame numbers: frame 1 is assets/home/journey/000.webp. Converted to
 // zero-based indices once, here; nothing else uses one-based numbers.
 //   1–22 the fall and landing; 23 Hero; 24–95 to Modes; 96 Modes;
-//   97–140 to How it works; 141 Write; 151 Understand; 161 Run;
+//   97–140 to How it works; 141 Write; 151 Run; 161 Understand;
 //   162–239 to Lessons; 240 Lessons.
-export const STOP_FRAMES = { hero: 23, modes: 96, write: 141, understand: 151, run: 161, lessons: 240 };
+export const STOP_FRAMES = { hero: 23, modes: 96, write: 141, run: 151, understand: 161, lessons: 240 };
 export const toIndex = (frameNumber) => frameNumber - 1;
 
 // Played once per visit (this tab's session) on entering Home at the top:
@@ -59,16 +59,16 @@ export const ARRIVAL_MS = ((ARRIVAL.to - ARRIVAL.from) / SOURCE.fps) * 1000;
 // - 95: the eye, centred: outline x 0.27–0.73, y 0.26–0.69.
 // - 140: the eye edge-on at the left edge, the strands across the frame,
 //   y 0.2–0.62 (Write).
-// - 150: the eye leaving the left edge (Understand).
-// - 160: strands only (Run).
+// - 150: the eye leaving the left edge (Run).
+// - 160: strands only (Understand).
 // - 239: the brain at x 0.55–0.88, y 0.33–0.80, strands entering it from
 //   the left (Lessons).
 export const PLACES = [
   { id: "hero", stop: "hero", frame: toIndex(STOP_FRAMES.hero) },
   { id: "modes", stop: "modes", frame: toIndex(STOP_FRAMES.modes) },
   { id: "write", stop: "how", step: 0, frame: toIndex(STOP_FRAMES.write) },
-  { id: "understand", stop: "how", step: 1, frame: toIndex(STOP_FRAMES.understand) },
-  { id: "run", stop: "how", step: 2, frame: toIndex(STOP_FRAMES.run) },
+  { id: "run", stop: "how", step: 1, frame: toIndex(STOP_FRAMES.run) },
+  { id: "understand", stop: "how", step: 2, frame: toIndex(STOP_FRAMES.understand) },
   { id: "lessons", stop: "lessons", frame: toIndex(STOP_FRAMES.lessons) },
 ];
 
@@ -144,9 +144,9 @@ export const BUBBLES = {
 // Down: hero → modes → write; from any step of How it works straight on
 // to Lessons (a swift pass along the rest of the strands); from Lessons
 // nothing here: the page scrolls on to the footer.
-// Up: Lessons → Run (the nearest step, reached by the same strands in
+// Up: Lessons → Understand (the nearest step, reached by the same strands in
 // reverse); from any step → Modes; Modes → hero; from the hero nothing.
-// The step arrows move between the steps (and from Run, Continue to
+// The step arrows move between the steps (and from Understand, Continue to
 // Lessons), so every step is reachable both ways.
 export function nextPlace(i) {
   const place = PLACES[i];
@@ -158,7 +158,7 @@ export function nextPlace(i) {
 export function previousPlace(i) {
   const place = PLACES[i];
   if (!place || i === 0) return null;
-  if (place.stop === "lessons") return placeIndex("run");
+  if (place.stop === "lessons") return placeIndex("understand");
   if (place.stop === "how") return placeIndex("modes");
   return i - 1;
 }
@@ -324,3 +324,4 @@ export function wheelPixels(event, pageHeight = 800) {
   if (event.deltaMode === 2) return event.deltaY * pageHeight;
   return event.deltaY;
 }
+

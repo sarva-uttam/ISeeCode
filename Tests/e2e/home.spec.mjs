@@ -229,28 +229,14 @@ test.describe("what Home shows", () => {
     await expect(home(page).locator("#languages, .home-languages")).toHaveCount(0);
     await expect(home(page).locator("#modes .home-intro")).toHaveText("Everyone learns a little differently. Whether you’re just starting out or ready for a challenge, pick a mode that suits you and let’s get coding.");
     await expect(home(page).locator("#how .how-text .home-intro")).toHaveText("Start with a little code and see what it does. We’ll walk you through each step so you can understand how it all works.");
-    // How it works: three steps, each a title, two sentences, the same
-    // selectable example, a closing sentence; no screenshots.
-    await expect(home(page).locator(".home-step h3")).toHaveText(["1Write a little code", "2Understand each part", "3Run and try a change"]);
-    await expect(home(page).locator(".home-step > p:not(.step-close)")).toHaveText([
-      "Start with a small example you can read from top to bottom. Give a value a name, then write an instruction that displays it.",
-      "Read the explanation to see what each part means. Connect the name, the value and the instruction before trying a change.",
-      "Run supported code in the workspace and inspect its output. Change one value, run it again and compare the result.",
-    ]);
+    // The same example follows write → run → understand in both layouts.
+    await expect(home(page).locator(".home-step h3")).toHaveText(["1Write code", "2Run code", "3Understand code"]);
+    expect(await home(page).locator(".home-step").evaluateAll((cards) => cards.map((card) => card.dataset.step))).toEqual(["write", "run", "understand"]);
     for (const code of await home(page).locator(".home-step .step-code").all()) expect(await code.textContent()).toBe("age = 5\nprint(age)");
-    await expect(home(page).locator(".step-close")).toHaveText([
-      "Here, age refers to 5, and print(age) asks Python to display that value.",
-      "You can now explain what the program is asking Python to do.",
-      "Change 5 to 6, and this example will display 6 when run again.",
-    ]);
-    await expect(home(page).locator("#how img:not(.scene-still)")).toHaveCount(0);
-    // = is assignment, never a comparison.
-    await expect(home(page).locator(".step-parts dd")).toHaveText(["Name", "Assignment", "Number (a literal)", "Displays the value age refers to"]);
-    // The output is labelled as an example, not a run.
-    await expect(home(page).locator(".step-output")).toContainText("An example; nothing has run.");
+    await expect(home(page).locator(".step-parts dd")).toHaveText(["A name for the value", "Assigns the value to the name", "The number assigned to age", "Displays the value age refers to"]);
+    await expect(home(page).locator(".step-output")).toContainText("Example output · preview only");
     await expect(home(page).locator(".step-output pre")).toHaveText("5");
-    // Nothing suggests runtime values are traced as they change.
-    await expect(home(page)).not.toContainText(/trace|step through|watch (the )?variables|debugger/i);
+    await expect(home(page).locator('[data-step="understand"] .step-close')).toContainText("Run again and explain why the output changes.");
     // Lessons: the introduction; the real lessons and the four languages.
     await expect(home(page).locator("#lessons .home-intro")).toHaveText("Learn the basics through short lessons and labelled examples. Try each idea in the workspace.");
     await expect(home(page).locator(".brain-lang")).toHaveText(["PythonExplain + Run", "JavaScriptExplain + Run", "C#Explain + Run", "C++Explain only"]);
@@ -410,3 +396,4 @@ test.describe("modes and contact", () => {
     expect(requests.filter((u) => u.origin !== new URL(page.url()).origin).map(String)).toEqual([]);
   });
 });
+

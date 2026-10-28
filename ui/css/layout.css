@@ -102,6 +102,118 @@
   position: relative;
 }
 
+/* Modes and Languages (HOME-JOURNEY): a label with a small chevron that
+   turns while its list is open; the list drops below the button, above
+   everything on the page (Home's stage included), within the window
+   (headerMenus.js shifts it left if it would run past the right edge). */
+.nav-menu {
+  position: relative;
+}
+
+.nav-menu-btn {
+  gap: 0.3rem;
+}
+
+.nav-menu-btn .chevron {
+  width: 0.8rem;
+  height: 0.8rem;
+  color: var(--muted);
+  transition: transform 150ms ease;
+}
+
+.nav-menu-btn[aria-expanded="true"] {
+  color: var(--text);
+  background: var(--surface);
+}
+
+.nav-menu-btn[aria-expanded="true"] .chevron {
+  transform: rotate(180deg);
+}
+
+.nav-dropdown {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 0.4rem);
+  left: 0;
+  translate: var(--shift, 0) 0;
+  min-width: 15rem;
+  max-width: calc(100vw - 1rem);
+  padding: 0.35rem;
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow);
+}
+
+.nav-dropdown-list {
+  display: grid;
+  gap: 0.1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nav-dropdown-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 0.65rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.65rem;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* A mode has no logo: its name and note in one column. */
+.nav-dropdown-item:not(:has(.nav-dropdown-logo)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.nav-dropdown-item:hover,
+.nav-dropdown-item:focus-visible {
+  background: var(--surface);
+}
+
+.nav-dropdown-item:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.nav-dropdown-logo {
+  grid-row: span 2;
+  display: block;
+  width: 1.6rem;
+  height: 1.6rem;
+}
+
+.nav-dropdown-logo svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.nav-dropdown-name {
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.nav-dropdown-note {
+  color: var(--muted);
+  font-size: var(--fs-small, 0.85rem);
+  line-height: 1.25;
+}
+
+.nav-dropdown-note.is-run {
+  color: var(--primary-text);
+}
+
 .chevron {
   width: 0.9rem;
   height: 0.9rem;
@@ -1176,6 +1288,24 @@ body[data-current-view="workspace"] main {
   .nav-list > li {
     flex: 1 1 0;
     min-width: max-content;
+  }
+
+  /* Modes and Languages: their lists open as a sheet across the header's
+     width, below the navigation row. */
+  .nav-menu {
+    position: static;
+  }
+
+  .nav-list {
+    position: relative;
+  }
+
+  .nav-dropdown {
+    left: 0;
+    right: 0;
+    translate: none;
+    min-width: 0;
+    max-width: none;
   }
 
   .nav-btn {

@@ -22,6 +22,7 @@ import { createPreferences } from "./core/preferences.js";
 import { downloadSource } from "./core/download.js";
 import { createEditorView } from "./views/editorView.js";
 import { createLearningPanel } from "./views/learningPanel.js";
+import { createHeaderMenus } from "./views/headerMenus.js";
 import { createNavigation } from "./views/navigation.js";
 import { createHomeView } from "./views/homeView.js";
 import { createLessonsView } from "./views/lessonsView.js";
@@ -135,12 +136,15 @@ function initApp() {
     onLinkTokens: (tokens) => editor.setLinked(tokens),
   });
 
+  // The header's Modes and Languages lists (created below, once Home is).
+  let headerMenus = null;
   const nav = createNavigation({
     getLanguageId: () => store.getState().languageId,
     onLanguage: (id) => store.setLanguage(id),
     // Leaving the workspace: remember the editor's place while it is still
     // shown (saved after hiding, the scroll position read as 0).
     onLeave: (from, to) => {
+      headerMenus?.close();
       if (from === "workspace" && to !== "workspace" && (!savedEditorView || document.activeElement === editor.textarea)) savedEditorView = editor.getView();
       // Lessons: remember the place for Resume; coming back starts at the
       // first lesson (lessons.enter).
@@ -166,30 +170,34 @@ function initApp() {
 
   const help = createHelpView({ root: document.querySelector('[data-view="help"]') });
 
-  // Home (HOME-JOURNEY). Choosing a language there opens the workspace
-  // with it, without replacing any code: an empty active document takes
-  // the language; one with code in another language is kept and a new,
-  // empty document opens in the chosen language (like New document). At
-  // the document limit nothing changes and the limit is explained.
+  // A language chosen at Home's brain or in the header's Languages list
+  // opens the workspace with it, without replacing any code: an empty
+  // active document takes the language; one with code in another language
+  // is kept and a new, empty document opens in the chosen language (like
+  // New document). At the document limit nothing changes and the limit is
+  // explained.
+  function openWithLanguage(id) {
+    syncActive();
+    const { source, languageId } = store.getState();
+    let refused = false;
+    if (languageId !== id) {
+      if (!source.trim()) store.setLanguage(id);
+      else if (canOpen()) openDocument({ source: "", languageId: id, origin: "home" });
+      else refused = true;
+    }
+    nav.show("workspace");
+    editor.textarea.focus({ preventScroll: true });
+    if (refused) {
+      setEditorStatus(LIMIT_MESSAGE);
+      announce(LIMIT_MESSAGE);
+    } else renderDocTabs();
+  }
+
+  // Home (HOME-JOURNEY).
   const home = createHomeView({
     root: document.querySelector('[data-view="home"]'),
     getLanguageId: () => store.getState().languageId,
-    onChooseLanguage: (id) => {
-      syncActive();
-      const { source, languageId } = store.getState();
-      let refused = false;
-      if (languageId !== id) {
-        if (!source.trim()) store.setLanguage(id);
-        else if (canOpen()) openDocument({ source: "", languageId: id, origin: "home" });
-        else refused = true;
-      }
-      nav.show("workspace");
-      editor.textarea.focus({ preventScroll: true });
-      if (refused) {
-        setEditorStatus(LIMIT_MESSAGE);
-        announce(LIMIT_MESSAGE);
-      } else renderDocTabs();
-    },
+    onChooseLanguage: openWithLanguage,
     onOpenWorkspace: () => nav.show("workspace"),
     // A lesson at the brain: that lesson, as the learning panel opens one.
     onOpenLesson: (id) => {
@@ -198,8 +206,19 @@ function initApp() {
     },
   });
 
-  // Modes (header and footer): Home, at its Modes section. The navigation
-  // has shown Home by now (its click handler runs first).
+  // The header's Modes and Languages lists. A mode: Home (shown from any
+  // other view, the workspace and its documents kept as they are), at its
+  // Modes section with that mode open.
+  headerMenus = createHeaderMenus({
+    onMode: (id) => {
+      if (nav.current !== "home") nav.show("home");
+      home.openMode(id);
+    },
+    onLanguage: openWithLanguage,
+  });
+
+  // Modes (footer): Home, at its Modes section. The navigation has shown
+  // Home by now (its click handler runs first).
   for (const link of document.querySelectorAll("[data-nav-anchor]")) {
     link.addEventListener("click", (event) => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;

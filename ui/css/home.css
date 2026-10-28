@@ -846,29 +846,33 @@ body[data-current-view="home"] main {
   display: none;
 }
 
-/* Journey: the heading in the upper right; the step card in the corridor
-   the strands leave free in the middle (left of the heading's column),
-   one step at a time, its buttons at the bottom.
+/* Journey: the heading and its caption at the left (as on the other
+   stops); the step card at the right, clear of the section dots, one step
+   at a time, its buttons at the bottom.
    The card arrives through a narrow opening at its right: .how-slit is the
-   presentation area, clipped at its right edge only (the slit, between the
-   card and the heading); homeView.js moves .how-panel through it with a
-   small turn in perspective, and sends it out to the left for Lessons.
+   presentation area, clipped at its right edge only (the slit, a little
+   to the right of the card); homeView.js moves .how-panel through it with
+   a small turn in perspective, and sends it out to the left for Lessons.
+   Until the footage has stopped at a step and drawn its frame, nothing of
+   the card shows (data-card="hidden": the card, its shadow, the slit and
+   the controls; homeView.js also makes it inert).
    The steps share one cell, so the card keeps its size from step to step;
    the step that is not shown is hidden (visibility), and while the
    footage moves between steps ([data-stepping], homeView.js) the step
    fades. Arriving and leaving, the step stays in the card. */
 :root[data-home-mode="journey"] .home-how {
-  --how-col: min(30rem, 27vw);
-  --panel-left: max(var(--gutter), 20%);
-  --slit-gap: clamp(1rem, 2.2vw, 2.5rem);
-  --panel-w: min(45rem, calc(100% - var(--panel-left) - var(--gutter) - 2.5rem - var(--how-col) - 2 * var(--slit-gap)));
-  --panel-top: calc(var(--top) + clamp(1rem, 7vh, 4.5rem));
+  --how-col: min(30rem, 30vw);
+  --rail-room: 2.5rem;
+  --how-gap: clamp(1.5rem, 3.5vw, 4rem);
+  --slit-gap: clamp(1rem, 2vw, 2rem);
+  --panel-w: min(40rem, calc(100% - 2 * var(--gutter) - var(--rail-room) - var(--how-col) - var(--how-gap)));
+  --panel-top: calc(var(--top) + clamp(1.5rem, 9vh, 5.5rem));
 }
 
 :root[data-home-mode="journey"] .how-text {
   position: absolute;
-  right: calc(var(--gutter) + 2.5rem);
-  top: calc(var(--top) + clamp(1.5rem, 6vh, 4rem));
+  left: var(--gutter);
+  top: var(--panel-top);
   width: var(--how-col);
 }
 
@@ -878,19 +882,23 @@ body[data-current-view="home"] main {
 }
 
 :root[data-home-mode="journey"] .how-text .home-intro {
-  font-size: 1rem;
+  font-size: 1.075rem;
 }
 
 :root[data-home-mode="journey"] .how-slit {
   position: absolute;
-  left: var(--panel-left);
+  right: calc(var(--gutter) + var(--rail-room) - var(--slit-gap));
   top: var(--panel-top);
   width: calc(var(--panel-w) + var(--slit-gap));
-  height: min(calc(100% - var(--panel-top) - 1.25rem), 38rem);
+  height: min(calc(100% - var(--panel-top) - 1.25rem), 36rem);
   perspective: 1600px;
   /* Only the right edge clips; the card may lean past the others. */
   clip-path: inset(-6rem 0 -6rem -100vw);
   pointer-events: none;
+}
+
+:root[data-home-mode="journey"] .how-slit[data-card="hidden"] {
+  visibility: hidden;
 }
 
 /* The opening itself: a faint fold of shadow, seen only while the card
@@ -900,7 +908,7 @@ body[data-current-view="home"] main {
   position: absolute;
   right: 0;
   top: 0;
-  bottom: 0;
+  height: var(--card-h, 100%);
   width: 2px;
   background: linear-gradient(rgba(31, 42, 55, 0), rgba(31, 42, 55, 0.22) 20%, rgba(31, 42, 55, 0.22) 80%, rgba(31, 42, 55, 0));
   opacity: 0;
@@ -952,11 +960,37 @@ body[data-current-view="home"] main {
   transition: opacity 300ms ease, transform 300ms ease;
 }
 
+/* Step 2 on the card: the code and its parts side by side, so the three
+   steps (and the card, sized by the tallest) are about the same height. */
+:root[data-home-mode="journey"] .home-step[data-step="understand"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  column-gap: 1rem;
+  align-content: start;
+}
+
+:root[data-home-mode="journey"] .home-step[data-step="understand"] > :not(.step-code, .step-parts) {
+  grid-column: 1 / -1;
+}
+
+:root[data-home-mode="journey"] .home-step[data-step="understand"] :is(.step-code, .step-parts) {
+  align-self: center;
+}
+
+:root[data-home-mode="journey"] .home-step[data-step="understand"] .step-parts {
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: 0.8rem;
+}
+
 :root[data-home-mode="journey"] .home-step[hidden] {
   display: block !important;
   visibility: hidden;
   opacity: 0;
   transition: none;
+}
+
+:root[data-home-mode="journey"] .home-step[data-step="understand"][hidden] {
+  display: grid !important;
 }
 
 :root[data-home-mode="journey"] .journey[data-moving] .home-how[data-stepping] .home-step {
@@ -968,8 +1002,7 @@ body[data-current-view="home"] main {
 /* The scene itself doesn't fade (the card's own movement shows it
    arriving and leaving); its heading does, as on the other stops. While
    the card is leaving (.is-leaving) the scene stays visible for it, but
-   nothing in it takes the pointer. Leaving any other way (a section dot
-   far away), the card fades with the heading. */
+   nothing in it takes the pointer. */
 :root[data-home-mode="journey"] .journey-scene.home-how {
   opacity: 1;
   transform: none;
@@ -981,8 +1014,7 @@ body[data-current-view="home"] main {
   transition: opacity 160ms ease;
 }
 
-:root[data-home-mode="journey"] .home-how.is-active .how-text,
-:root[data-home-mode="journey"] .home-how.is-active .how-slit {
+:root[data-home-mode="journey"] .home-how.is-active .how-text {
   opacity: 1;
   transition: opacity 300ms ease var(--reveal-delay, 0ms);
 }
@@ -1126,7 +1158,7 @@ body[data-current-view="home"] main {
 :root[data-home-mode="journey"] .brain-ideas {
   position: absolute;
   inset: 0;
-  font-size: var(--bubble-font, 15px);
+  font-size: calc(var(--bubble-font, 15px) * var(--bubble-scale, 1));
 }
 
 :root[data-home-mode="journey"] .brain-list-title {
@@ -1176,7 +1208,9 @@ body[data-current-view="home"] main {
   stroke-width: 1.25;
 }
 
-/* The symbols: small, plain, never controls, never in front of one. */
+/* The symbols: each in a round bubble like a language's, a little
+   quieter; decoration only (no pointer, no focus, hidden from assistive
+   technology), placed like the bubbles (homeView.js). */
 :root[data-home-mode="journey"] .brain-decor {
   display: block;
   position: absolute;
@@ -1191,20 +1225,28 @@ body[data-current-view="home"] main {
 }
 
 .brain-symbol {
-  position: absolute;
-  font-size: 1.45em;
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  /* The languages' size (3em of the bubbles' text). */
+  width: 2.4em;
+  height: 2.4em;
+  border: 1px solid var(--home-line);
+  border-radius: 50%;
+  background: rgb(var(--stage-rgb) / 0.9);
+  box-shadow: 0 2px 8px rgba(31, 42, 55, 0.08);
+  font-size: 1.25em;
   line-height: 1;
-  opacity: 0;
-  transform: translate(-50%, -50%);
-  transition: opacity 380ms ease;
   user-select: none;
+  transform: scale(0.86);
+  transition: transform 380ms ease;
 }
 
-.brain-symbol.is-shown {
-  opacity: 0.85;
+.brain-decor-item.is-shown .brain-symbol {
+  transform: none;
 }
 
-:root[data-home-mode="journey"] .brain-item {
+:root[data-home-mode="journey"] :is(.brain-item, .brain-decor-item) {
   position: absolute;
   left: var(--slot-x, 70%);
   top: var(--slot-y, 50%);
@@ -1214,7 +1256,7 @@ body[data-current-view="home"] main {
   transition: opacity 380ms ease, visibility 0s linear 380ms;
 }
 
-:root[data-home-mode="journey"] .brain-item.is-shown {
+:root[data-home-mode="journey"] :is(.brain-item, .brain-decor-item).is-shown {
   opacity: 1;
   visibility: visible;
   transition: opacity 380ms ease, visibility 0s;
@@ -1264,6 +1306,11 @@ body[data-current-view="home"] main {
   transform: translateY(-50%);
   transition: opacity 150ms ease;
   pointer-events: none;
+}
+
+:root[data-home-mode="journey"] .brain-item.is-right .brain-lang-text {
+  left: auto;
+  right: calc(100% + 0.4em);
 }
 
 :root[data-home-mode="journey"] .brain-lang:hover .brain-lang-text,

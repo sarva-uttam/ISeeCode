@@ -1,8 +1,8 @@
 # HOME-SCROLL-JOURNEY — Home as a journey through the owner's footage
 
-Status: **HOME-JOURNEY composition corrections implemented as a bounded
-checkpoint, awaiting owner review; not owner-approved, not merged or
-deployed.**
+Status: **HOME-JOURNEY card timing, layout, bubble boundaries and header
+lists implemented as a bounded checkpoint, awaiting owner review; not
+owner-approved, not merged or deployed.**
 
 History: the first version (commit `8790339`) scrubbed the footage with
 ordinary scrolling; the revision (`c789ad9`) introduced stops (the eye
@@ -23,7 +23,14 @@ How it works card in through a slit, and restore grey connectors between
 the brain and its bubbles, with more real topics and a few decorative
 symbols. The frame schedule is unchanged. That brief's hero screenshot
 was not attached (the brain screenshot arrived twice), so the hero
-follows its text.
+follows its text. **The third revision** (HOME-JOURNEY: "card timing,
+layout correction, bubble boundaries and header dropdowns", from three
+more annotated screenshots; section 5b) brings the How it works card in
+only once the footage has stopped and drawn the step's frame, swaps the
+heading to the left and the card to the right, confines every bubble at
+the brain to the owner's marked region (symbols now in bubbles), and
+turns the header's Modes into a list of the three modes and adds a
+Languages list.
 
 Sources: the owner's briefs, the annotated screenshots (red: remove;
 blue: placement; green: the corridor for the step; yellow: the Lessons
@@ -461,6 +468,138 @@ animate only while Lessons is held. Leaving, a hidden tab and the still
 page stop them, cancel stale transitions and remove their listeners as
 before.
 
+## 5b. Card timing, layout, bubble region and header lists (HOME-JOURNEY, third revision)
+
+The frame schedule (23 / 96 / 141 / 151 / 161 / 240, one-based), scroll
+travel between stops, Next and Back, the swift pass from any step to
+Lessons, reverse navigation, the footer, reduced motion and the still
+page are unchanged. Where earlier sections say otherwise, this section
+replaces them.
+
+**The card waits for the footage.** The owner's first screenshot showed
+the card and its slit edge appearing while the background was still
+moving from Modes. Now:
+
+1. Leaving Modes, the footage plays to Write.
+2. The journey draws frame 141 (index 140) and holds it.
+3. The journey reports that the place's own frame has been **drawn**
+   (`onHeld`, `journey.js`): fired when `data-held` becomes a place, which
+   happens only in the renderer after that frame's bitmap is on the
+   canvas (a frame still decoding keeps the one before it, and nothing is
+   reported). Not a timer, and not "the place was requested".
+4. Only then does the card start its slit entrance (`homeView.js`,
+   `how.held`).
+5. It settles front-facing; only at rest does it take focus and clicks.
+
+Until step 4 the whole card presentation is hidden: `.how-slit` carries
+`data-card="hidden"` (`visibility: hidden` for the card, its content,
+shadow, code, buttons, step count and the slit edge) and is `inert`.
+`data-card` is then `entering`, `shown` (the only state that is not
+inert) or `leaving`. The `CARD.leadMs` head start is gone.
+
+Interruptions: turning back, or going anywhere else (a scroll, a section
+dot, the header), before the step's frame is drawn cancels the waiting
+entrance; it never runs later over Modes or Lessons. A card that is still
+on its way out when the visitor turns back reverses from where it is
+(it never left). The same rule applies on every arrival: scrolling from
+Modes, a section dot (a cut to Write), returning from Lessons to Run
+(the card comes back from the left once frame 161 is drawn), and opening
+Home at a step. Next and Back between steps keep the card in place, as
+before; the exit towards Lessons is unchanged (now a shorter distance,
+40% of the card's width, as it starts at the right).
+
+**Layout.** The heading and caption are at the left (`left: gutter`,
+column `min(30rem, 30vw)`, the shared large heading, caption 1.075rem),
+the card at the right (`right: gutter + 2.5rem`, clear of the section
+dots; up to 40rem wide, its top level with the heading's). The slit, the
+only clipped edge, is now just past the card's right edge (`--slit-gap`),
+not in the middle of the page; the slit's shadow line is as tall as the
+card. On the card, step 2 puts the code beside its four parts, so the
+three steps are about the same height and the card (sized by the tallest
+step, the same size at every step) has no large empty space under the
+shorter ones. Windows below 64 × 40 rem get the still page, where the
+heading comes first and the steps follow, stacked, as before.
+
+**The brain's bubbles stay in the marked region.** The owner's third
+screenshot outlines, in blue, the area round the brain's upper, main
+mass. `BRAIN_REGION` (`timeline.js`) is that outline, traced from the
+screenshot at 1845 × 877 and converted to the brain's own units (its
+half-width and half-height from its centre, `ANCHORS.brain`), so it
+follows the footage's scale and placement at every window size. It
+leaves out the stem and the strands at the left. It is never drawn
+(the review package draws it on one screenshot per size, for checking
+only).
+
+- Bubbles no longer use fixed slots. When one appears, it takes a free
+  place from a grid inside the region (`BRAIN_GRID`) where **its whole
+  box**, measured, plus `margin` (floating and the pointer's start and
+  lean, 11 px, plus 5 px for the focus ring) lies inside the region,
+  below the header and left of the section dots, and clear of the other
+  bubbles (allowing for their movement). Each frame, a float that would
+  take an edge out is shortened. Hover changes only the border (no
+  scale); the appearance animation only shrinks.
+- If no place is free the bubble waits for a later turn, so fewer show
+  at once; the cycle tries again every 3 s. Arriving, the first
+  arrangement is tried up to six times and the fullest kept: in testing,
+  8 bubbles and 2 symbols from 1280 px up, 7–8 and 0–2 at 1024 × 700.
+- On resize the region and the bubbles are measured again; bubbles that
+  still fit keep their places, the others find new ones or wait.
+- Hovered or focused bubbles hold still and are never retired. Keyboard
+  use among them still makes every lesson and language still and in
+  place, inside the region, shrinking the bubbles a little (down to 72%)
+  only if that is what it takes.
+- Connectors: a short grey stem from a small circle at the bubble's edge
+  towards the brain's centre, following and fading with its bubble. It is
+  `stem` (0.18 of the brain's half-height) long, or longer, up to
+  `stemMax` (0.28), only as far as it takes to end on the brain; a bubble
+  above the brain's top ends its stem at the brain's outline rather than
+  stretching deep inside (the region reaches higher than the old slots). A language's name now shows on the side
+  towards the brain's middle.
+- **Symbols in bubbles.** 📚 🐛 💻 💡 each sit in a round bubble the size
+  of a language's (same border and surface, a little quieter), placed and
+  floating like the others, two at a time. They are decoration only: in
+  an `aria-hidden` layer, no role, not focusable, no pointer events, no
+  hover, and no connector.
+
+**Header: Modes and Languages.** The header reads Workspace · Lessons ·
+Modes · Languages · Help on every page (`index.html`, one shared header;
+`headerMenus.js`). Modes and Languages are navigation disclosures (a
+button with `aria-expanded` and `aria-controls`, a restrained chevron that
+turns when open, and a list of links or buttons below; not an
+application menu).
+
+- **Modes**: Normal, Kid, Pro (internal ids `normal`, `kiddy`, `pro`),
+  each with a short note (Kid and Pro say "Not built yet"). Choosing one
+  shows Home's Modes stop with that mode open in the pupil
+  (`homeView.openMode`). On Home it uses the running journey (playing to
+  the eye if it is next door, cutting there if further); from another
+  page Home is shown, its journey mounts, and the mode opens once Modes
+  has arrived. Focus goes to the chosen mode's circle. Documents and
+  saved state are untouched. No Kid or Pro workspace is implied.
+- **Languages**: Python, JavaScript, C#, C++, with their logos and
+  support from the registry (Explain + Run, or Explain only for C++).
+  Choosing one goes through the same safe path as the language bubbles
+  at the brain (`openWithLanguage` in `app.js`): an empty active document
+  takes the language; one with code is kept and a new, empty document
+  opens in the chosen language; at the document limit nothing changes
+  and the limit is explained. Nothing is loaded by opening the list.
+  (The workspace's own language control at the right is unchanged and
+  still switches the current document's language.)
+- Behaviour: click, tap, Enter or Space toggle; Down Arrow opens at the
+  first item; Up, Down, Home and End move; Tab moves through the items
+  as links; Escape closes and returns focus to the button; a click or
+  tap outside, focus leaving, choosing an item or a page change closes
+  it; one list open at a time. Closed lists are `hidden` (nothing in
+  them can be focused). They sit above the stage (`z-index` within the
+  header) and are shifted left if they would leave the window.
+- The journey ignores them: a scroll over a list, or anywhere while one
+  is open (`<html data-nav-open>`), is spent without moving the
+  footage or scrolling the page (that scroll closes the list); keys and
+  touches are left alone while a list is open.
+- Narrow windows: the five destinations wrap onto two rows of 44 px
+  targets (no sideways scrolling); a list opens as a sheet across the
+  header's width under the navigation row.
+
 ## 6. Visual treatment and themes
 
 Light: the footage's own warm off-white (`#E7E1D7`), navy-charcoal text
@@ -630,6 +769,54 @@ the tighter cap.
 Review package for the corrections:
 `C:\Users\uttam\Downloads\ISeeCode-HOME-JOURNEY-corrections-review\`.
 
+**Card timing, layout, bubble region and header lists** (section 5b)
+add: `journey-timeline.test.mjs` (15: the card has no head start; the
+region contains the upper brain and leaves out the stem, the strands and
+the space above; every grid place is inside; a box fits only as a whole
+and within the header and dots limits) and a new group in
+`home-journey.spec.mjs`, sampling the card every animation frame: hidden,
+still and inert throughout Modes → Write, entering only on the held,
+drawn frame 140; reversing or jumping to Lessons before arrival never
+starts it; a section dot and the return from Lessons wait for the
+step's frame; at four window sizes, the heading left, the card right,
+the slit at the card's right edge before the dots, no scrolling inside
+the card and every step filling most of it; at 1440 × 900, 1845 × 877 and
+1024 × 700, every shown bubble and symbol wholly inside the region over 18
+samples across three cycles with the pointer in six places; symbols in
+round bubbles like the languages', decoration only; a hovered bubble
+stays put and visible across a cycle; the Modes list from Home and from
+the workspace (code kept, one journey); the Languages list's safe path
+(code kept, a new document) and no requests on opening; keyboard,
+Escape, outside clicks, one list at a time; scrolling over or while a
+list is open never moves the footage; and a 390 px touch layout. The
+header's Modes tests, the reduced-motion Modes test, the card and
+connector tests, the navigation label tests and the 360 px header test
+(now up to two rows for five destinations) were updated.
+
+Review package for this revision:
+`C:\Users\uttam\Downloads\ISeeCode-HOME-JOURNEY-card-menus-review\`
+(66 files: screenshots in Light at 1024, 1440, 1845 and 1920 and Dark at
+1440 — the Modes → How it works transit with no card, the card entering
+and settled, each step, the brain over three cycles and with the region
+outline drawn for review only, both header lists on Home and in the
+workspace, a mode chosen from the workspace, 390 px and 600 px phone
+layouts — and a 40-second recording, webm and mp4).
+
+Full suite (29 Oct 2026): unit 658 (637 passed, 0 failed, 21 skipped: no
+.NET 10 SDK); native passed; end-to-end 1027 passed, 4 failed, 1 skipped
+(touch swipe, Firefox). The failures: the 390 px settings touch test in
+both engines (it assumed the navigation was one row; updated to check
+separate 44 px targets), and in Firefox the connector test (stems
+stretched to about 70 px for bubbles above the brain; fixed with
+`stemMax`, and the test now measures a language's circle as a circle)
+and one run of the header Modes test (a section dot drew a single frame
+where the footage should play; it passed 3 of 3 alone and in both later
+runs of the whole spec, so it is recorded as load-dependent, not fixed).
+After the fixes: unit 658 (637 passed, 21 skipped); the Home journey,
+Home, settings, responsive, interface and pages specs in Chromium and
+Firefox, 309 passed, 0 failed, 1 skipped; the connector test 16 of 16
+repeated. The runtime specs were not rerun (no change touches them).
+
 **Not done:** a real touchpad and a real touch screen (events are
 synthesised), real browser zoom (window size and root text size stand
 in), a screen reader, WebKit/Safari, a real slow network, timing on the
@@ -656,3 +843,13 @@ owner's desktop or a GPU.
   scene.
 - Windows shorter than 640 px get the still page.
 - The copyright line "© 2026 ISeeCode" still needs your wording.
+- The bubble region is traced by hand from your screenshot
+  (`BRAIN_REGION`, 29 points); adjust a point there if an edge should
+  move. At 1024 × 700 the region holds 7–8 bubbles and not always both
+  symbols.
+- The header now has two language controls in the workspace: the
+  Languages list (opens a language without replacing code) and the
+  existing control at the right (switches the current document). Say if
+  one should go.
+- Kid and Pro in the Modes list say "Not built yet"; choose the wording.
+- On phones the five header destinations take two rows.

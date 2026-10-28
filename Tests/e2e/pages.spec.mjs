@@ -45,7 +45,7 @@ test.describe("about and policy pages", () => {
     // The primary navigation is Workspace, Lessons and Help (R1), with
     // Modes before Help (HOME-SCROLL-JOURNEY).
     const labels = await page.locator('nav[aria-label="Main"] .nav-btn').allTextContents();
-    expect(labels.map((l) => l.trim())).toEqual(["Workspace", "Lessons", "Modes", "Help"]);
+    expect(labels.map((l) => l.trim())).toEqual(["Workspace", "Lessons", "Modes", "Languages", "Help"]);
     // No site-wide footer repeats the links (Home has its own, R5.1), and
     // Settings no longer does (R5).
     await expect(page.locator("footer:not(.home-footer)")).toHaveCount(0);

@@ -7,11 +7,11 @@ import assert from "node:assert/strict";
 import {
   ANCHORS,
   ARRIVAL,
-  BRAIN_SLOTS,
+  BRAIN_GRID,
+  BRAIN_REGION,
   BUBBLES,
   CARD,
   COMPOSITION,
-  DECOR_SLOTS,
   CONTENT,
   ORBIT,
   STOP_FRAMES,
@@ -24,10 +24,13 @@ import {
   STEPS,
   STOPS,
   anchorOnStage,
+  boxInRegion,
   createGestureReader,
   easeInOut,
   easeOut,
   eyeShift,
+  insidePolygon,
+  regionOnStage,
   frameUrl,
   isSwiftGesture,
   nextPlace,
@@ -262,13 +265,12 @@ test("Modes' composition: the eye moved right, clear of the dots, blended in and
   assert.ok(i0 > 78 && o1 < SCENES.strands[0]);
 });
 
-test("the How it works card: comes in as the footage settles, leaves as it sets off", () => {
+test("the How it works card: comes in after the footage has stopped, leaves as it sets off", () => {
   assert.ok(CARD.enterMs >= 600 && CARD.enterMs <= 1000);
   assert.ok(CARD.leaveMs >= 350 && CARD.leaveMs <= 650);
-  // A step change never replays it; arriving from Modes it starts before the
-  // footage settles (Modes → Write takes this long).
-  const arrival = transitionMs(PLACES[1].frame, PLACES[2].frame);
-  assert.ok(CARD.leadMs < arrival && CARD.leadMs < CARD.enterMs);
+  // No head start: the card waits for the step's frame to be drawn (the
+  // controller's signal), never for a time.
+  assert.equal(CARD.leadMs, undefined);
   // Leaving for Lessons is over before the swift pass is.
   assert.ok(CARD.leaveMs <= transitionMs(PLACES[4].frame, PLACES[5].frame, { swift: true }));
 });
@@ -293,29 +295,41 @@ test("the mode orbit and the brain's bubbles: bounded, slow, and never crowding"
   // Neighbouring circles never touch (chord between them against their
   // size, both in the eye's half-height).
   assert.ok(2 * ORBIT.radius * Math.sin(Math.PI / 3) > ORBIT.size * 1.5);
-  // The bubbles: a 3 s cycle; fewer shown than there are slots. A bubble is
-  // at most 0.6 of the brain's half-width wide and 0.25 of its half-height
-  // tall, so no two slots may be closer than that both ways.
+  // The bubbles: a 3 s cycle; a few languages among them; movement capped
+  // at a few pixels, and the room kept round each bubble covers it.
   assert.equal(BUBBLES.cycleMs, 3000);
-  assert.ok(BUBBLES.visible < BRAIN_SLOTS.length);
-  assert.equal(BRAIN_SLOTS.length, 12);
-  for (let i = 0; i < BRAIN_SLOTS.length; i++) {
-    for (let j = i + 1; j < BRAIN_SLOTS.length; j++) {
-      const [ax, ay] = BRAIN_SLOTS[i];
-      const [bx, by] = BRAIN_SLOTS[j];
-      assert.ok(Math.abs(ax - bx) >= 0.6 || Math.abs(ay - by) >= 0.25, `slots ${i} and ${j}`);
-    }
-  }
-  // Every slot on or immediately round the brain, and the decorations'
-  // slots clear of the bubbles'.
-  for (const [x, y] of BRAIN_SLOTS) assert.ok(Math.hypot(x, y) <= 1.2, `slot ${x}, ${y} near the brain`);
-  for (const [x, y] of DECOR_SLOTS) {
-    assert.ok(Math.hypot(x, y) <= 1.4);
-    for (const [bx, by] of BRAIN_SLOTS) assert.ok(Math.abs(x - bx) >= 0.35 || Math.abs(y - by) >= 0.3, `symbol ${x}, ${y} clear of slot ${bx}, ${by}`);
-  }
-  assert.ok(BUBBLES.decor < DECOR_SLOTS.length && BUBBLES.languages < BUBBLES.visible);
-  // Movement is capped at a few pixels and stays in the brain's region.
-  assert.ok(BUBBLES.floatPx + BUBBLES.startlePx + BUBBLES.followPx <= 20);
-  assert.ok(BUBBLES.bound >= 1.2 && BUBBLES.bound <= 1.3);
-  assert.ok(BUBBLES.inside < 1 && BUBBLES.stem <= 0.3);
+  assert.ok(BUBBLES.languages < BUBBLES.visible);
+  assert.ok(BUBBLES.floatPx <= BUBBLES.startlePx + BUBBLES.followPx && BUBBLES.startlePx + BUBBLES.followPx <= 14);
+  assert.equal(BUBBLES.margin, BUBBLES.startlePx + BUBBLES.followPx + BUBBLES.edgePx);
+  assert.ok(BUBBLES.inside < 1 && BUBBLES.stem <= BUBBLES.stemMax && BUBBLES.stemMax <= 0.3);
+});
+
+test("the brain's bubble region: the owner's marked area, round the upper brain and not its stem", () => {
+  // A closed outline, no wider than the brain plus a bubble's reach.
+  assert.ok(BRAIN_REGION.length >= 12);
+  for (const [u, v] of BRAIN_REGION) assert.ok(Math.abs(u) <= 1.4 && v >= -1.45 && v <= 0.65, `${u}, ${v}`);
+  // The upper brain is in; the stem (below the centre) and the strands at
+  // the left are out, as is everything far above.
+  assert.ok(insidePolygon(0, -0.5, BRAIN_REGION));
+  assert.ok(insidePolygon(0.9, -0.2, BRAIN_REGION));
+  assert.ok(!insidePolygon(0.2, 0.9, BRAIN_REGION), "the stem");
+  assert.ok(!insidePolygon(-1.1, 0.2, BRAIN_REGION), "the strands at the left");
+  assert.ok(!insidePolygon(0, -1.6, BRAIN_REGION));
+  // Every place a bubble may be centred at is inside.
+  assert.ok(BRAIN_GRID.length > 100);
+  for (const [u, v] of BRAIN_GRID) assert.ok(insidePolygon(u, v, BRAIN_REGION));
+});
+
+test("a bubble fits the region only as a whole, below the header and clear of the section dots", () => {
+  const brain = anchorOnStage(ANCHORS.brain, 1440, 900);
+  const polygon = regionOnStage(brain);
+  // A small box at the centre fits; one as wide as the brain doesn't.
+  assert.ok(boxInRegion(brain.x, brain.y - 0.4 * brain.h, 40, 15, polygon));
+  assert.ok(!boxInRegion(brain.x, brain.y - 0.4 * brain.h, brain.w * 1.5, 15, polygon));
+  // A centre inside but an edge out: no.
+  const [lx, ly] = polygon[Math.floor(polygon.length * 0.7)];
+  assert.ok(!boxInRegion(lx + 2, ly, 40, 15, polygon));
+  // The limits.
+  assert.ok(!boxInRegion(brain.x, brain.y - 0.4 * brain.h, 40, 15, polygon, { top: brain.y }));
+  assert.ok(!boxInRegion(brain.x, brain.y - 0.4 * brain.h, 40, 15, polygon, { right: brain.x }));
 });

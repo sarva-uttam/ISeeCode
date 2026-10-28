@@ -110,6 +110,12 @@ const eyeOf = (page) =>
   });
 const centre = (box) => ({ x: box.x + box.width / 2, y: box.y + box.height / 2 });
 
+// The header's Modes list: open it and choose a mode.
+async function chooseMode(page, name) {
+  await page.locator("#navModesBtn").click();
+  await page.locator("#navModesMenu").getByRole("link", { name: new RegExp(`^${name}`) }).click();
+}
+
 const monotonic = (seen, sign) => seen.every((f, i) => i === 0 || Math.sign(f - seen[i - 1]) === sign);
 
 test.describe("arrival", () => {
@@ -434,20 +440,20 @@ test.describe("keyboard, touch and links", () => {
     expect(texts.some((t) => t.startsWith("GitHub"))).toBe(true);
   });
 
-  test("the header's Modes link goes straight to the eye from anywhere, without playing every transition", async ({ page }) => {
+  test("the header's Modes list goes straight to the eye from anywhere, without playing every transition", async ({ page }) => {
     await settledHome(page);
     await home(page).getByRole("link", { name: "Start coding" }).click();
     await expect(page.locator(".workspace")).toBeVisible();
     await clearFrames(page);
-    await page.locator(".topbar").getByRole("button", { name: "Modes", exact: true }).click();
+    await chooseMode(page, "Normal");
     await held(page, "modes");
-    await expect(page.locator("#homeModesTitle")).toBeFocused();
+    await expect(page.locator('.mode-circle[data-mode="normal"]')).toBeFocused();
     expect(await frames(page)).toEqual([FRAME.modes]);
     // From Lessons too.
     await page.locator('[data-journey-go="lessons"]').click();
     await held(page, "lessons");
     await clearFrames(page);
-    await page.locator(".topbar").getByRole("button", { name: "Modes", exact: true }).click();
+    await chooseMode(page, "Normal");
     await held(page, "modes");
     expect(await frames(page)).toEqual([FRAME.modes]);
     // The section buttons: next door plays the footage; further jumps.
@@ -798,8 +804,9 @@ test.describe("composition corrections", () => {
     const slit = page.locator(".how-slit");
     const s = await slit.boundingBox();
     await notch(page, 100);
-    // On its way in: beyond the slit at first (only the right edge is
-    // clipped), turned, and the opening shows.
+    // On its way in, once the footage has stopped: beyond the slit at
+    // first (only the right edge is clipped), turned, and the opening
+    // shows.
     await expect.poll(() => card.evaluate((el) => el.getAnimations().length)).toBe(1);
     await expect(slit).toHaveAttribute("data-slit", "open");
     const first = await card.evaluate((el) => el.getAnimations()[0].effect.getKeyframes()[0].transform);
@@ -813,9 +820,11 @@ test.describe("composition corrections", () => {
     await expect(slit).not.toHaveAttribute("data-slit", "open");
     const settled = await card.boundingBox();
     const heading = await page.locator(".how-text").boundingBox();
+    // The card at the right of the heading, the slit just past its right
+    // edge.
     expect(Math.abs(settled.x - s.x)).toBeLessThan(1);
     expect(settled.x + settled.width).toBeLessThan(s.x + s.width);
-    expect(s.x + s.width).toBeLessThanOrEqual(heading.x);
+    expect(s.x).toBeGreaterThanOrEqual(heading.x + heading.width);
     // Between the steps the card stays where it is, the same size.
     const next = how.locator(".step-next");
     await next.click();
@@ -904,15 +913,18 @@ test.describe("composition corrections", () => {
           const n = (el, a) => Number(el.getAttribute(a));
           const cx = n(dot, "cx");
           const cy = n(dot, "cy");
-          // From the dot to the bubble's box (0 on or inside it).
+          // From the dot to the bubble's edge: a language is a circle, a
+          // topic a box (0 on or inside it).
           const dx = Math.max(box.x - cx, 0, cx - (box.x + box.w));
           const dy = Math.max(box.y - cy, 0, cy - (box.y + box.h));
-          const inner = Math.min(cx - box.x, box.x + box.w - cx, cy - box.y, box.y + box.h - cy);
+          const circle = !!li.querySelector(".brain-lang");
+          const off = Math.hypot(cx - (box.x + box.w / 2), cy - (box.y + box.h / 2)) - box.w / 2;
+          const inner = circle ? Math.max(0, -off) : Math.min(cx - box.x, box.x + box.w - cx, cy - box.y, box.y + box.h - cy);
           const end = Math.hypot((n(line, "x2") - brain.x) / brain.w, (n(line, "y2") - brain.y) / brain.h);
           const centreR = Math.hypot((box.x + box.w / 2 - brain.x) / brain.w, (box.y + box.h / 2 - brain.y) / brain.h);
           report.push({
             shown: link.classList.contains("is-shown"),
-            gap: Math.hypot(dx, dy),
+            gap: circle ? Math.max(0, off) : Math.hypot(dx, dy),
             inner,
             tolerance: 0.08 * Math.max(box.w, box.h) + 2,
             length: Math.hypot(n(line, "x2") - n(line, "x1"), n(line, "y2") - n(line, "y1")),
@@ -933,11 +945,13 @@ test.describe("composition corrections", () => {
         // The circle at the bubble's edge (not inside it, not away from it).
         expect(r.gap).toBeLessThanOrEqual(r.tolerance);
         expect(r.inner).toBeLessThanOrEqual(r.tolerance);
-        // A short stem ending inside the brain.
+        // A short stem ending on the brain (at most at its outline, about 1
+        // in its own units, for a bubble above its top).
         expect(r.length).toBeLessThanOrEqual(0.3 * r.brainH);
-        expect(r.end).toBeLessThanOrEqual(0.86);
-        // The bubble close to the brain.
-        expect(r.centreR).toBeLessThanOrEqual(1.3);
+        expect(r.end).toBeLessThanOrEqual(1.05);
+        // The bubble close to the brain (within the marked region, whose
+        // furthest corner is 1.61 out; tested in full below).
+        expect(r.centreR).toBeLessThanOrEqual(1.61);
         // Grey, not a colour.
         const [red, green, blue] = r.stroke.match(/\d+/g).map(Number);
         expect(Math.max(red, green, blue) - Math.min(red, green, blue)).toBeLessThan(16);
@@ -960,9 +974,9 @@ test.describe("composition corrections", () => {
     await expect(decor).toHaveAttribute("aria-hidden", "true");
     expect(await decor.evaluate((el) => getComputedStyle(el).pointerEvents)).toBe("none");
     expect(await page.locator(".brain-links").evaluate((el) => [el.getAttribute("aria-hidden"), getComputedStyle(el).pointerEvents])).toEqual(["true", "none"]);
-    await expect(page.locator(".brain-symbol.is-shown")).toHaveCount(2);
+    await expect(page.locator(".brain-decor-item.is-shown")).toHaveCount(2);
     expect(await page.locator(".brain-symbol").evaluateAll((els) => els.every((el) => el.tabIndex < 0 && !el.closest("a, button")))).toBe(true);
-    const symbols = await page.locator(".brain-symbol.is-shown").evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()));
+    const symbols = await page.locator(".brain-decor-item.is-shown .brain-symbol").evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()));
     const bubbles = await page.locator(".brain-item.is-shown .brain-bubble").evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()));
     const overlap = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
     for (const sym of symbols) for (const b of bubbles) expect(overlap(sym, b)).toBe(false);
@@ -982,6 +996,425 @@ test.describe("composition corrections", () => {
     await press(term);
     await expect(page.locator('[data-view="lessons"]')).toBeVisible();
     await expect(page.locator("#lessonTitle")).toHaveText("Conditions and comparisons");
+  });
+});
+
+// HOME-JOURNEY card timing, layout, bubble region and header menus: the
+// card comes in only after the footage has stopped at a step; the heading
+// at the left and the card at the right; every bubble wholly inside the
+// owner's marked region; the header's Modes and Languages lists.
+test.describe("card timing, layout, bubble region and header menus", () => {
+  // Records, every animation frame, the frame drawn, the place held, the
+  // card's state, whether anything of it shows, and whether it moves.
+  async function recordCard(page) {
+    await page.evaluate(() => {
+      window.__card = [];
+      const el = document.querySelector("[data-journey]");
+      const slit = document.querySelector(".how-slit");
+      const panel = document.querySelector(".how-panel");
+      const scene = document.querySelector(".home-how");
+      const tick = () => {
+        window.__card.push({
+          frame: Number(el.dataset.frame),
+          held: el.dataset.held || "",
+          card: slit.dataset.card || "",
+          visible: getComputedStyle(scene).visibility === "visible" && getComputedStyle(slit).visibility === "visible" && getComputedStyle(slit).opacity !== "0",
+          moving: panel.getAnimations().length,
+          inert: slit.inert,
+        });
+        window.__cardRaf = requestAnimationFrame(tick);
+      };
+      tick();
+    });
+  }
+  const cardLog = (page) => page.evaluate(() => (cancelAnimationFrame(window.__cardRaf), window.__card));
+
+  test("Modes → Write: nothing of the card shows while the footage moves; it comes in only once frame 141 is drawn", async ({ page }) => {
+    const errors = trackErrors(page);
+    await settledHome(page);
+    await goDown(page, "modes");
+    await recordCard(page);
+    await notch(page, 100);
+    await held(page, "write");
+    await expect.poll(() => page.locator(".how-slit").getAttribute("data-card")).toBe("shown");
+    const log = await cardLog(page);
+    const firstIn = log.findIndex((r) => r.card === "entering");
+    expect(firstIn).toBeGreaterThan(0);
+    // Before it: the footage on its way (frames short of 140 among them),
+    // and the card hidden, still and unfocusable.
+    const before = log.slice(0, firstIn);
+    expect(before.some((r) => r.frame < FRAME.write)).toBe(true);
+    for (const r of before) {
+      if (r.held !== "modes") expect(r.card === "hidden" || r.card === "shown").toBe(true);
+      if (r.held !== "modes") expect(r.visible && r.card !== "shown").toBe(false);
+      expect(r.moving).toBe(0);
+    }
+    for (const r of before.filter((r) => r.frame !== FRAME.write || r.held !== "write")) {
+      if (r.card === "hidden") expect(r.inert).toBe(true);
+    }
+    // The entrance starts on the drawn, held frame 141 (index 140).
+    for (const r of log.slice(firstIn)) {
+      expect(r.frame).toBe(FRAME.write);
+      expect(r.held).toBe("write");
+    }
+    // Only a card at rest takes focus and clicks.
+    expect(log.filter((r) => r.card === "entering").every((r) => r.inert)).toBe(true);
+    expect(await page.locator(".how-slit").evaluate((el) => el.inert)).toBe(false);
+    await expect(page.locator(".step-next")).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test("turning back or leaving before the step arrives cancels the entrance; no stale card over Modes or Lessons", async ({ page }) => {
+    const errors = trackErrors(page);
+    await settledHome(page);
+    await goDown(page, "modes");
+    await recordCard(page);
+    // Down and straight back up.
+    await notch(page, 100);
+    await page.waitForTimeout(220);
+    await notch(page, -100);
+    await held(page, "modes");
+    await page.waitForTimeout(1200);
+    // Down, and on to Lessons by the section dots before Write arrives.
+    await page.waitForTimeout(250);
+    await notch(page, 100);
+    await page.waitForTimeout(200);
+    await page.locator('[data-journey-go="lessons"]').click();
+    await held(page, "lessons");
+    await page.waitForTimeout(1200);
+    const log = await cardLog(page);
+    expect(log.every((r) => r.card !== "entering" && r.moving === 0)).toBe(true);
+    expect(log.some((r) => r.card === "hidden")).toBe(true);
+    await expect(page.locator(".how-slit")).toHaveAttribute("data-card", "hidden");
+    await expect(scene(page, "how")).toBeHidden();
+    // Nothing of the card can be reached.
+    expect(await page.locator(".how-panel button").evaluateAll((els) => els.every((el) => el.closest("[inert]")))).toBe(true);
+    expect(errors).toEqual([]);
+  });
+
+  test("direct navigation and the return from Lessons also wait for the step's frame", async ({ page }) => {
+    await settledHome(page);
+    // The section dot jumps from the hero straight to Write.
+    await recordCard(page);
+    await page.locator('[data-journey-go="how"]').click();
+    await held(page, "write");
+    await expect.poll(() => page.locator(".how-slit").getAttribute("data-card")).toBe("shown");
+    let log = await cardLog(page);
+    let firstIn = log.findIndex((r) => r.card === "entering");
+    expect(firstIn).toBeGreaterThanOrEqual(0);
+    expect(log.slice(firstIn).every((r) => r.frame === FRAME.write && r.held === "write")).toBe(true);
+    // Lessons, then back up to Run: it comes back from the left only once
+    // frame 161 is drawn.
+    await page.locator('[data-journey-go="lessons"]').click();
+    await held(page, "lessons");
+    await page.waitForTimeout(300);
+    await recordCard(page);
+    await notch(page, -100);
+    await held(page, "run");
+    await expect.poll(() => page.locator(".how-slit").getAttribute("data-card")).toBe("shown");
+    log = await cardLog(page);
+    firstIn = log.findIndex((r) => r.card === "entering");
+    expect(firstIn).toBeGreaterThan(0);
+    expect(log.slice(0, firstIn).some((r) => r.frame > FRAME.run)).toBe(true);
+    expect(log.slice(0, firstIn).every((r) => !r.moving)).toBe(true);
+    expect(log.slice(firstIn).every((r) => r.frame === FRAME.run && r.held === "run")).toBe(true);
+  });
+
+  for (const [width, height] of [[1440, 900], [1024, 700], [1920, 1080], [1280, 720]]) {
+    test(`at ${width}×${height} How it works has its heading at the left and the card at the right, clear of each other, the header and the dots, sized to its content`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await settledHome(page);
+      await page.locator('[data-journey-go="how"]').click();
+      await held(page, "write");
+      await expect.poll(() => page.locator(".how-slit").getAttribute("data-card")).toBe("shown");
+      const heading = await page.locator(".how-text").boundingBox();
+      const title = await page.locator("#homeStepsTitle").boundingBox();
+      const card = await page.locator(".how-panel").boundingBox();
+      const slit = await page.locator(".how-slit").boundingBox();
+      const header = await page.locator(".topbar").boundingBox();
+      const dots = Math.min(...(await page.locator(".rail-dot").evaluateAll((els) => els.map((el) => el.getBoundingClientRect().left))));
+      expect(heading.x).toBeLessThan(width * 0.1);
+      expect(card.x).toBeGreaterThan(heading.x + heading.width);
+      expect(card.x + card.width / 2).toBeGreaterThan(width / 2);
+      // The slit (the clipping edge) at the card's right, not mid-page.
+      expect(slit.x + slit.width).toBeGreaterThan(card.x + card.width);
+      expect(slit.x + slit.width - (card.x + card.width)).toBeLessThan(48);
+      expect(slit.x + slit.width).toBeLessThan(dots);
+      expect(title.y).toBeGreaterThan(header.y + header.height);
+      expect(card.y).toBeGreaterThan(header.y + header.height);
+      expect(card.y + card.height).toBeLessThan(height);
+      // "How it works" on one line.
+      expect(title.height).toBeLessThan(parseFloat(await page.locator("#homeStepsTitle").evaluate((el) => getComputedStyle(el).fontSize)) * 1.4);
+      // Sized round its content: no scrolling inside, and every step fills
+      // most of the shared cell (no large empty space under the shortest).
+      const fit = await page.locator(".how-panel").evaluate((el) => {
+        const cell = el.querySelector(".home-steps").getBoundingClientRect().height;
+        const steps = [...el.querySelectorAll(".home-step")].map((li) => [...li.children].reduce((end, c) => Math.max(end, c.getBoundingClientRect().bottom), 0) - li.getBoundingClientRect().top);
+        return { scroll: el.scrollHeight - el.clientHeight, cell, steps };
+      });
+      expect(fit.scroll).toBeLessThanOrEqual(1);
+      for (const h of fit.steps) expect(h).toBeGreaterThan(fit.cell * 0.72);
+      // The card's size is the same at each step.
+      await page.locator(".step-next").click();
+      await held(page, "understand");
+      expect(await page.locator(".how-panel").boundingBox()).toEqual(card);
+    });
+  }
+
+  // Every visible bubble (topics, languages, symbols), as a box in stage
+  // pixels, against the region in stage pixels.
+  const bubbleBoxes = (page) =>
+    page.evaluate(async () => {
+      const { regionOnStage, insidePolygon } = await import("./ui/js/views/journey/timeline.js");
+      const stage = document.querySelector(".journey-frame");
+      const s = getComputedStyle(stage);
+      const v = (k) => parseFloat(s.getPropertyValue(k));
+      const polygon = regionOnStage({ x: v("--brain-x"), y: v("--brain-y"), w: v("--brain-w"), h: v("--brain-h") });
+      const origin = stage.getBoundingClientRect();
+      const out = [];
+      for (const li of document.querySelectorAll(".home-lessons :is(.brain-item, .brain-decor-item).is-shown")) {
+        const r = li.firstChild.getBoundingClientRect();
+        const box = { x: r.left - origin.left, y: r.top - origin.top, w: r.width, h: r.height };
+        const corners = [[box.x, box.y], [box.x + box.w, box.y], [box.x, box.y + box.h], [box.x + box.w, box.y + box.h], [box.x + box.w / 2, box.y], [box.x + box.w / 2, box.y + box.h]];
+        out.push({ name: li.textContent.trim(), inside: corners.every(([x, y]) => insidePolygon(x, y, polygon)), decor: li.classList.contains("brain-decor-item") });
+      }
+      return out;
+    });
+
+  for (const [width, height] of [[1440, 900], [1845, 877], [1024, 700]]) {
+    test(`at ${width}×${height} every bubble stays wholly inside the marked region through several cycles and pointer positions`, async ({ page }) => {
+      test.setTimeout(45000);
+      await page.setViewportSize({ width, height });
+      await settledHome(page);
+      await page.locator('[data-journey-go="lessons"]').click();
+      await held(page, "lessons");
+      await page.waitForTimeout(500);
+      const brain = await page.locator(".journey-frame").evaluate((el) => {
+        const s = getComputedStyle(el);
+        const v = (k) => parseFloat(s.getPropertyValue(k));
+        return { x: v("--brain-x"), y: v("--brain-y"), w: v("--brain-w"), h: v("--brain-h") };
+      });
+      const points = [[0, 0], [-0.8, -0.6], [0.9, -0.8], [0.6, 0.4], [-1.4, 0.3], [0.2, -1.2]];
+      let samples = 0;
+      const names = new Set();
+      for (let round = 0; round < 3; round++) {
+        for (const [u, v] of points) {
+          await page.mouse.move(brain.x + u * brain.w, brain.y + v * brain.h, { steps: 4 });
+          await page.waitForTimeout(260);
+          const boxes = await bubbleBoxes(page);
+          for (const b of boxes) {
+            expect(b.inside, `${b.name} inside the region`).toBe(true);
+            names.add(b.name);
+          }
+          expect(boxes.filter((b) => !b.decor).length).toBeGreaterThanOrEqual(width < 1100 ? 4 : 6);
+          samples++;
+        }
+      }
+      expect(samples).toBe(18);
+      // The cycling showed more than one set.
+      expect(names.size).toBeGreaterThan(width < 1100 ? 6 : 9);
+    });
+  }
+
+  test("the symbols are in bubbles like the languages', decoration only; the topics and languages stay real controls", async ({ page }) => {
+    await settledHome(page);
+    await page.locator('[data-journey-go="lessons"]').click();
+    await held(page, "lessons");
+    // Two where there is room (a symbol without a place waits for a later
+    // turn).
+    await expect.poll(() => page.locator(".brain-decor-item.is-shown").count(), { timeout: 8000 }).toBe(2);
+    const looks = await page.locator(".brain-decor-item.is-shown .brain-symbol").evaluateAll((els) =>
+      els.map((el) => {
+        const s = getComputedStyle(el);
+        const r = el.getBoundingClientRect();
+        return { round: parseFloat(s.borderTopLeftRadius) >= r.width / 2 - 1, square: Math.abs(r.width - r.height) < 1, filled: s.backgroundColor !== "rgba(0, 0, 0, 0)", border: parseFloat(s.borderTopWidth) > 0, width: r.width };
+      })
+    );
+    const language = await page.locator(".brain-item.is-shown .brain-lang").first().boundingBox();
+    for (const l of looks) {
+      expect(l).toMatchObject({ round: true, square: true, filled: true, border: true });
+      expect(Math.abs(l.width - language.width)).toBeLessThan(4);
+    }
+    // Hidden from assistive technology, no role, no focus, no pointer.
+    await expect(page.locator(".brain-decor")).toHaveAttribute("aria-hidden", "true");
+    expect(await page.locator(".brain-decor-item").evaluateAll((els) => els.every((el) => !el.querySelector("a, button, [tabindex]") && !el.getAttribute("role")))).toBe(true);
+    expect(await page.locator(".brain-decor").evaluate((el) => getComputedStyle(el).pointerEvents)).toBe("none");
+    // Hovered, a bubble holds still and stays; it still works.
+    const topic = scene(page, "lessons").locator(".brain-item.is-shown .brain-topic").first();
+    await topic.hover({ force: true });
+    // (Once its appearance, a short change of scale, is over.)
+    await page.waitForTimeout(500);
+    const at = await topic.boundingBox();
+    await page.waitForTimeout(3600);
+    await expect(topic).toBeVisible();
+    const later = await topic.boundingBox();
+    for (const k of ["x", "y", "width", "height"]) expect(Math.abs(later[k] - at[k])).toBeLessThan(0.6);
+  });
+
+  test("the header's Modes list opens the chosen mode at the eye, from Home and from the workspace, keeping the code", async ({ page }) => {
+    const errors = trackErrors(page);
+    await settledHome(page);
+    const trigger = page.locator("#navModesBtn");
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await expect(trigger.locator("svg.chevron")).toHaveCount(1);
+    await trigger.click();
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    await expect(page.locator("#navModesMenu").getByRole("link")).toHaveText([/^Normal/, /^Kid/, /^Pro/]);
+    await page.locator("#navModesMenu").getByRole("link", { name: /^Kid/ }).click();
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await expect(page.locator("#navModesMenu")).toBeHidden();
+    await held(page, "modes");
+    await expect(page.locator("#modePupil")).toHaveAttribute("data-mode", "kiddy");
+    await expect(page.locator("#modePupil")).toContainText("Kid mode isn't built yet");
+    await expect(page.locator('.mode-circle[data-mode="kiddy"]')).toHaveAttribute("aria-expanded", "true");
+    // From the workspace, with code in it.
+    await page.locator('.nav-btn[data-nav-view="workspace"]').click();
+    await page.locator("#codeInput").fill("x = 41");
+    await chooseMode(page, "Pro");
+    await expect(home(page)).toBeVisible();
+    await held(page, "modes");
+    await expect(page.locator("#modePupil")).toHaveAttribute("data-mode", "pro");
+    // One journey: the stage has one canvas, and its frames come once.
+    await expect(page.locator(".journey-canvas")).toHaveCount(1);
+    await page.locator('.nav-btn[data-nav-view="workspace"]').click();
+    await expect(page.locator("#codeInput")).toHaveValue("x = 41");
+    expect(errors).toEqual([]);
+  });
+
+  test("the header's Languages list opens the workspace through the safe path: code is never replaced; nothing loads on opening it", async ({ page }) => {
+    await settledHome(page);
+    await page.waitForLoadState("networkidle");
+    // Opening the list requests nothing at all (no runtime, no logo file).
+    const requests = [];
+    page.on("request", (r) => requests.push(r.url()));
+    const trigger = page.locator("#navLanguagesBtn");
+    await trigger.click();
+    const items = page.locator("#navLanguagesMenu").getByRole("button");
+    await expect(items).toHaveText([/Python\s*Explain \+ Run/, /JavaScript\s*Explain \+ Run/, /C#\s*Explain \+ Run/, /C\+\+\s*Explain only/]);
+    await expect(page.locator("#navLanguagesMenu .nav-dropdown-logo svg")).toHaveCount(4);
+    await page.waitForTimeout(300);
+    expect(requests).toEqual([]);
+    // From Home with an empty document: it takes the language.
+    await items.filter({ hasText: "Python" }).click();
+    await expect(page.locator(".workspace")).toBeVisible();
+    await expect(page.locator("#currentLanguage")).toHaveText("Python");
+    await expect(page.locator(".doc-tab")).toHaveCount(1);
+    // With code: kept, and a new document opens in the chosen language.
+    await page.locator("#codeInput").fill('print("kept")');
+    await page.locator("#navLanguagesBtn").click();
+    await page.locator("#navLanguagesMenu").getByRole("button", { name: /JavaScript/ }).click();
+    await expect(page.locator("#currentLanguage")).toHaveText("JavaScript");
+    await expect(page.locator(".doc-tab")).toHaveCount(2);
+    await expect(page.locator("#codeInput")).toHaveValue("");
+    await page.locator(".doc-tab").first().click();
+    await expect(page.locator("#codeInput")).toHaveValue('print("kept")');
+    await expect(page.locator("#navLanguagesMenu")).toBeHidden();
+  });
+
+  test("keyboard, Escape, outside clicks and one list at a time; closed lists can't be reached", async ({ page }) => {
+    await settledHome(page);
+    const modes = page.locator("#navModesBtn");
+    const languages = page.locator("#navLanguagesBtn");
+    // Closed: Tab goes from one button to the next, not into a list.
+    await modes.focus();
+    await page.keyboard.press("Tab");
+    await expect(languages).toBeFocused();
+    // Down Arrow opens at the first item; the arrows move; Escape closes
+    // and returns to the button.
+    await page.keyboard.press("ArrowDown");
+    await expect(page.locator("#navLanguagesMenu").getByRole("button").first()).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    await expect(page.locator("#navLanguagesMenu").getByRole("button").nth(1)).toBeFocused();
+    await page.keyboard.press("End");
+    await expect(page.locator("#navLanguagesMenu").getByRole("button").last()).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#navLanguagesMenu")).toBeHidden();
+    await expect(languages).toBeFocused();
+    await expect(languages).toHaveAttribute("aria-expanded", "false");
+    // Enter opens; Tab moves through the list like links.
+    await modes.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#navModesMenu")).toBeVisible();
+    await page.keyboard.press("Tab");
+    await expect(page.locator("#navModesMenu").getByRole("link").first()).toBeFocused();
+    // Opening the other closes this one.
+    await languages.click();
+    await expect(page.locator("#navModesMenu")).toBeHidden();
+    await expect(page.locator("#navLanguagesMenu")).toBeVisible();
+    await expect(page.locator(".nav-dropdown:not([hidden])")).toHaveCount(1);
+    // A click outside closes it, and doesn't move the journey.
+    await page.mouse.click(300, 600);
+    await expect(page.locator("#navLanguagesMenu")).toBeHidden();
+    await held(page, "hero");
+    // Above the stage, inside the window.
+    await modes.click();
+    const box = await page.locator("#navModesMenu").boundingBox();
+    const top = await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.closest(".nav-dropdown")?.id, { x: box.x + box.width / 2, y: box.y + box.height - 8 });
+    expect(top).toBe("navModesMenu");
+    expect(box.x + box.width).toBeLessThanOrEqual(1400);
+  });
+
+  test("scrolling over an open list, or while one is open, never moves the background", async ({ page }) => {
+    await settledHome(page);
+    await page.locator("#navModesBtn").click();
+    const box = await page.locator("#navModesMenu").boundingBox();
+    await page.mouse.move(box.x + 40, box.y + 30);
+    await page.mouse.wheel(0, 120);
+    await page.waitForTimeout(500);
+    await expect(journey(page)).toHaveAttribute("data-held", "hero");
+    expect(await frame(page)).toBe(FRAME.hero);
+    await expect(page.locator("#navModesMenu")).toBeVisible();
+    // Outside it: the list closes; that scroll is spent, not passed on.
+    await page.mouse.move(700, 600);
+    await page.mouse.wheel(0, 120);
+    await expect(page.locator("#navModesMenu")).toBeHidden();
+    await page.waitForTimeout(500);
+    await expect(journey(page)).toHaveAttribute("data-held", "hero");
+    expect(await scrollY(page)).toBe(0);
+    // Keys in an open list stay in it.
+    await page.locator("#navLanguagesBtn").click();
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("PageDown");
+    await page.waitForTimeout(400);
+    await expect(journey(page)).toHaveAttribute("data-held", "hero");
+    await page.keyboard.press("Escape");
+    // Afterwards a new scroll moves on as ever.
+    await page.waitForTimeout(300);
+    await notch(page, 100);
+    await held(page, "modes");
+  });
+});
+
+test.describe("header menus on touch and narrow windows", () => {
+  test.use({ viewport: { width: 390, height: 800 }, hasTouch: true });
+
+  test("the navigation wraps without overflowing; the lists open across the header and work by touch", async ({ page }) => {
+    await openHome(page, { landed: true });
+    const nav = page.locator('nav[aria-label="Main"]');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    for (const name of ["Workspace", "Lessons", "Modes", "Languages", "Help"]) {
+      const b = await nav.getByRole("button", { name, exact: true }).boundingBox();
+      expect(b.x).toBeGreaterThanOrEqual(0);
+      expect(b.x + b.width).toBeLessThanOrEqual(390);
+      expect(b.height).toBeGreaterThanOrEqual(43);
+    }
+    await nav.getByRole("button", { name: "Languages", exact: true }).tap();
+    const list = page.locator("#navLanguagesMenu");
+    await expect(list).toBeVisible();
+    const box = await list.boundingBox();
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(390);
+    // Tapping outside closes it.
+    await page.touchscreen.tap(200, 700);
+    await expect(list).toBeHidden();
+    await nav.getByRole("button", { name: "Modes", exact: true }).tap();
+    await page.locator("#navModesMenu").getByRole("link", { name: /^Normal/ }).tap();
+    await expect(page.locator("#modePupil")).toHaveAttribute("data-mode", "normal");
+    await expect(page.locator("#homeModesTitle")).toBeInViewport();
+    await nav.getByRole("button", { name: "Languages", exact: true }).tap();
+    await page.locator("#navLanguagesMenu").getByRole("button", { name: /C#/ }).tap();
+    await expect(page.locator(".workspace")).toBeVisible();
+    await expect(page.locator("#currentLanguage")).toHaveText("C#");
   });
 });
 
@@ -1023,9 +1456,10 @@ test.describe("still pages and fallbacks", () => {
       await expect.poll(() => img.evaluate((el) => el.complete && el.naturalWidth)).toBe(1280);
     }
     await page.evaluate(() => scrollTo(0, 0));
-    await page.locator(".topbar").getByRole("button", { name: "Modes", exact: true }).click();
-    await expect(page.locator("#homeModesTitle")).toBeFocused();
+    await chooseMode(page, "Normal");
+    await expect(page.locator('.mode-circle[data-mode="normal"]')).toBeFocused();
     await expect(page.locator("#homeModesTitle")).toBeInViewport();
+    await expect(page.locator("#modePupil")).toContainText("Normal");
     // Changing the setting on Home applies at once.
     await page.evaluate(() => (document.documentElement.dataset.motion = "allow"));
     await expect.poll(() => homeMode(page)).toBe("journey");

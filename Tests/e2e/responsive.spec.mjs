@@ -279,7 +279,9 @@ test.describe("settings", () => {
       await page.getByRole("button", { name: /^Language / }).click();
       await expect(page.getByRole("menuitemradio", { name: /^Python/ })).toBeVisible();
       await page.keyboard.press("Escape");
-      if (font === "16px") expect(await page.locator(".nav-btn").evaluateAll((b) => new Set(b.map((x) => Math.round(x.getBoundingClientRect().top))).size)).toBe(1);
+      // At 16px the five destinations (Modes and Languages since
+      // HOME-JOURNEY's header lists) take two tidy rows, never more.
+      if (font === "16px") expect(await page.locator(".nav-btn").evaluateAll((b) => new Set(b.map((x) => Math.round(x.getBoundingClientRect().top))).size)).toBeLessThanOrEqual(2);
     });
   }
 });

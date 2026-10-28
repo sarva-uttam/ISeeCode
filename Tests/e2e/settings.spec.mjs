@@ -391,13 +391,15 @@ test.describe("settings: touch", () => {
       const box = await page.locator(".setting-check", { hasText: label }).boundingBox();
       expect(box.height, label).toBeGreaterThanOrEqual(40);
     }
-    // Primary navigation: three separate targets of at least 44px.
+    // Primary navigation: separate targets of at least 44px.
     const boxes = [];
     // R1: on a phone the language, Settings and Profile share the logo's row
-    // and the navigation fills the row below.
-    for (const name of ["Workspace", "Lessons", "Help"]) boxes.push(await page.getByRole("button", { name, exact: true }).boundingBox());
+    // and the navigation fills the rows below (two, with Modes and Languages
+    // since HOME-JOURNEY's header lists).
+    for (const name of ["Workspace", "Lessons", "Modes", "Languages", "Help"]) boxes.push(await page.getByRole("button", { name, exact: true }).boundingBox());
     for (const b of boxes) expect(b.height).toBeGreaterThanOrEqual(44);
-    for (let i = 1; i < boxes.length; i += 1) expect(boxes[i].x).toBeGreaterThanOrEqual(boxes[i - 1].x + boxes[i - 1].width + 2);
+    const apart = (a, c) => a.x + a.width + 2 <= c.x || c.x + c.width + 2 <= a.x || a.y + a.height + 2 <= c.y || c.y + c.height + 2 <= a.y;
+    for (let i = 0; i < boxes.length; i += 1) for (let j = i + 1; j < boxes.length; j += 1) expect(apart(boxes[i], boxes[j])).toBe(true);
     for (const name of ["Settings", "Profile"]) {
       const b = await page.getByRole("button", { name, exact: true }).boundingBox();
       expect(b.height, name).toBeGreaterThanOrEqual(44);

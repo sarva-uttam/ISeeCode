@@ -94,13 +94,12 @@ export const ANCHORS = {
 
 // The How it works card (homeView.js): how long it takes to come in
 // through the slit at its right (enterMs) and to leave to the left
-// (leaveMs), and how long before the footage settles at a step it starts
-// to come in (leadMs), so the two arrive together. Leaving starts with the
-// footage.
+// (leaveMs). It comes in only once the footage has stopped at a step and
+// that step's frame has been drawn (journey.js's onHeld), never while the
+// footage is still moving; leaving starts with the footage.
 export const CARD = {
   enterMs: 860,
   leaveMs: 520,
-  leadMs: 480,
   enterEasing: "cubic-bezier(0.22, 0.61, 0.36, 1)",
   leaveEasing: "cubic-bezier(0.55, 0, 0.75, 0.45)",
 };
@@ -126,54 +125,95 @@ export const ORBIT = {
   openMs: 420,
 };
 
-// Where the topic and language bubbles float at the brain (Lessons):
-// fixed slots on and immediately round the brain's silhouette, in the
-// brain's half-width and half-height from its centre (none further than
-// about 1.16 of them), spaced so that no two bubbles can touch (bubbles
-// are at most about 0.6 of a half-width wide; neighbouring slots are 0.75
-// or more apart across, or 0.45 or more down). A bubble takes a free slot
-// when it appears; some are shown at a time, and every cycleMs one is
-// retired and another appears (staggered). Each floats a few pixels round
-// its slot; near the pointer it starts away a little, then leans towards
-// it softly; all movement is capped, and no bubble's centre leaves the
-// ellipse `bound` (in the same units) round the brain.
-export const BRAIN_SLOTS = [
-  [-0.38, -1.08], [0.5, -1.05],
-  [-0.9, -0.6], [0.02, -0.62], [0.88, -0.58],
-  [-1.1, -0.1], [-0.3, -0.12], [0.55, -0.1],
-  [-0.78, 0.4], [0.12, 0.38], [0.88, 0.4],
-  [-0.3, 0.86],
+// Where the bubbles float at the brain (Lessons). BRAIN_REGION is the
+// owner's marked area round the brain's upper, main mass (not its stem,
+// and not the strands at its left): a polygon in the brain's half-width
+// and half-height from its centre (ANCHORS.brain), so it follows the
+// footage's scale and place. It is never drawn. Every bubble (topics,
+// languages and the symbols' bubbles) is placed so that the whole of it,
+// plus everything that can move it (`margin`: floating, the pointer and
+// its focus ring), lies inside, below the header and clear of the section
+// dots; a bubble that doesn't fit anywhere free waits for a later turn.
+// Traced from the owner's annotated screenshot (1845 × 877).
+export const BRAIN_REGION = [
+  [-0.03, -1.39], [0.43, -1.35], [0.86, -1.23], [1.15, -1.13], [1.27, -0.96], [1.31, -0.74],
+  [1.33, -0.33], [1.3, -0.08], [1.22, 0.12], [1.09, 0.37], [0.97, 0.55], [0.89, 0.59],
+  [0.69, 0.56], [0.4, 0.49], [0.1, 0.42], [-0.1, 0.37], [-0.31, 0.36], [-0.42, 0.29],
+  [-0.51, 0.18], [-0.67, 0.04], [-0.85, -0.12], [-1.02, -0.33], [-1.08, -0.53], [-1.07, -0.74],
+  [-0.95, -0.94], [-0.79, -1.07], [-0.59, -1.17], [-0.39, -1.27], [-0.18, -1.35],
 ];
 
-// Slots for the small decorative symbols (books, a bug, a computer, a
-// bulb), clear of the bubbles' slots, at the brain's edge.
-export const DECOR_SLOTS = [
-  [-0.95, -1.0], [1.02, -0.9], [-1.15, 0.72], [0.6, 0.9],
-];
+// Whether a point is inside a polygon (even-odd rule).
+export function insidePolygon(x, y, polygon) {
+  let inside = false;
+  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+    const [xi, yi] = polygon[i];
+    const [xj, yj] = polygon[j];
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
 
+// The region in stage pixels, for a brain measured there ({ x, y, w, h }).
+export const regionOnStage = (brain, region = BRAIN_REGION) => region.map(([u, v]) => [brain.x + u * brain.w, brain.y + v * brain.h]);
+
+// Whether a box (centre cx, cy; half-size hw, hh; stage pixels) lies
+// wholly inside the region: its corners and points along its edges (the
+// region is nearly convex, so these settle it), and within `limits`
+// ({ top, right }: the header's foot and the section dots' edge).
+export function boxInRegion(cx, cy, hw, hh, polygon, limits = {}) {
+  if (limits.top !== undefined && cy - hh < limits.top) return false;
+  if (limits.right !== undefined && cx + hw > limits.right) return false;
+  for (const fx of [-1, -0.5, 0, 0.5, 1]) {
+    for (const fy of [-1, 0, 1]) {
+      if ((fx === -1 || fx === 1 || fy !== 0) && !insidePolygon(cx + fx * hw, cy + fy * hh, polygon)) return false;
+    }
+  }
+  return true;
+}
+
+// Places a bubble may be centred at, in the same units: a grid over the
+// region, read in an order that spreads the first bubbles out.
+export const BRAIN_GRID = (() => {
+  const points = [];
+  for (let v = -1.36; v <= 0.58; v += 0.08) for (let u = -1.06; u <= 1.32; u += 0.08) if (insidePolygon(u, v, BRAIN_REGION)) points.push([+u.toFixed(2), +v.toFixed(2)]);
+  return points;
+})();
+
+// How the bubbles behave: how many are shown at a time (some languages,
+// the rest topics, and a couple of decorative symbols, each in a bubble of
+// its own), how they cycle (one goes every cycleMs and another appears
+// staggerMs later), and how they float: a few pixels round their place;
+// near the pointer a small start away, then a soft lean towards it. All
+// movement is capped at startlePx + followPx, and `margin` keeps that
+// movement and the focus ring (edgePx) inside the region; bubbles keep
+// `gapPx` apart.
 export const BUBBLES = {
   visible: 8,
-  // Of them, languages (the rest are topics).
   languages: 2,
   decor: 2,
   cycleMs: 3000,
   staggerMs: 450,
-  floatPx: 4,
+  floatPx: 3,
   floatMs: 7000,
-  startlePx: 8,
-  followPx: 6,
+  startlePx: 6,
+  followPx: 5,
+  edgePx: 5,
+  gapPx: 10,
   // How near (in brain half-heights) the pointer must be to stir a bubble.
   reach: 1.1,
-  bound: 1.25,
   // The grey connectors: each from a small circle at the bubble's edge,
   // `stem` of the brain's half-height further towards the brain's centre,
-  // ending inside the silhouette (no further out than `inside`).
-  stem: 0.2,
-  inside: 0.85,
-  // Below this brain half-width (CSS pixels) the decorations are left out:
-  // the real controls have the room.
+  // or up to `stemMax` if that is what it takes to end on the brain (no
+  // further out than `inside` from its centre); never longer.
+  stem: 0.18,
+  stemMax: 0.28,
+  inside: 0.95,
+  // Below this brain half-width (CSS pixels) the symbols are left out: the
+  // real controls have the room.
   decorMinPx: 200,
 };
+BUBBLES.margin = BUBBLES.startlePx + BUBBLES.followPx + BUBBLES.edgePx;
 
 // A scroll or key down from a place, and up from it.
 //

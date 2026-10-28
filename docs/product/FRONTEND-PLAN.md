@@ -1149,6 +1149,26 @@ The frame schedule and navigation rules are unchanged.
   cycling pool (each opens its lesson); four decorative symbols, two at a
   time, decoration only.
 
+## HOME-JOURNEY — card timing, layout, bubble boundaries and header lists (implemented, awaiting review)
+
+From the owner's three annotated screenshots. Full record:
+[HOME-SCROLL-JOURNEY.md, section 5b](HOME-SCROLL-JOURNEY.md#5b-card-timing-layout-bubble-region-and-header-lists-home-journey-third-revision).
+The frame schedule and navigation rules are unchanged.
+
+- How it works: the card is hidden (and inert) until the footage has
+  stopped at the step and the journey reports its frame drawn
+  (`onHeld`); then it comes in. Reversing or leaving first cancels it.
+- How it works: heading and caption at the left, the card at the right
+  with its slit at its own right edge, clear of the section dots; step 2
+  laid out so the steps are of similar height.
+- Lessons: every bubble, and the symbols now in bubbles of their own,
+  placed and kept wholly inside the owner's marked region
+  (`BRAIN_REGION`), fewer at once when there is no room.
+- Header: Modes is a list of Normal, Kid and Pro (opening that mode at
+  Home's eye); a new Languages list opens the workspace in a language
+  through the existing safe path. Navigation disclosures, usable by
+  mouse, touch and keyboard; the journey ignores gestures over them.
+
 ## R6 — Inline lesson practice (not started)
 
 Only after R2 is approved. Identify complete runnable programs; give each

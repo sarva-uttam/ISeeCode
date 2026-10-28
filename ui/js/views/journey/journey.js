@@ -100,9 +100,11 @@ function writeSession(key, on) {
 // onPlace(id, { moving, ms }): the place being shown or travelled to has
 // changed (homeView resets and starts the scenes' own animation from it;
 // ms: how long the footage takes to get there);
-// onSettle(id): the footage has arrived; onLayout(anchors): the eye, the
-// strands and the brain have been measured (stage pixels).
-export function createJourney({ root, onSettle = () => {}, onPlace = () => {}, onLayout = () => {} }) {
+// onSettle(id): the footage has arrived; onHeld(id): and the place's own
+// frame has been drawn on the stage (not just requested: a frame still
+// decoding keeps the one before it on show); onLayout(anchors): the eye,
+// the strands and the brain have been measured (stage pixels).
+export function createJourney({ root, onSettle = () => {}, onHeld = () => {}, onPlace = () => {}, onLayout = () => {} }) {
   const journey = root.querySelector("[data-journey]");
   const frameEl = journey.querySelector(".journey-frame");
   const canvas = frameEl.querySelector("canvas");
@@ -269,10 +271,12 @@ export function createJourney({ root, onSettle = () => {}, onPlace = () => {}, o
   }
 
   // data-held: the place whose frame is on show and still (for tests and
-  // the page's own styles).
+  // the page's own styles); each time it becomes one, onHeld.
   function markHeld() {
     const held = !anim && shown === PLACES[at].frame ? PLACES[at].id : "";
-    if (journey.dataset.held !== held) journey.dataset.held = held;
+    if (journey.dataset.held === held) return;
+    journey.dataset.held = held;
+    if (held) onHeld(held);
   }
 
   // --- The loop ---------------------------------------------------------------
@@ -422,6 +426,9 @@ export function createJourney({ root, onSettle = () => {}, onPlace = () => {}, o
       anim = null;
       delete journey.dataset.moving;
       delete journey.dataset.held;
+      // Back on the stage later, nothing counts as drawn until it is.
+      shown = -1;
+      drawnKey = "";
       for (const scene of scenes) {
         scene.inert = false;
         scene.classList.remove("is-active");
@@ -469,8 +476,20 @@ export function createJourney({ root, onSettle = () => {}, onPlace = () => {}, o
     return true;
   }
 
+  // A header menu (headerMenus.js) is the visitor's: a scroll over it, or
+  // while one is open, never moves the journey.
+  const inMenu = (event) => event.target instanceof Element && !!event.target.closest("[data-gesture-ignore]");
+
   function onWheel(event) {
     if (mode !== "journey" || event.ctrlKey) return;
+    // The whole gesture is spent (its momentum too), and the page doesn't
+    // scroll under the menu.
+    if (event.defaultPrevented || inMenu(event) || document.documentElement.dataset.navOpen) {
+      if (reader.read(wheelPixels(event, innerHeight), event.timeStamp).fresh) reader.own("journey");
+      reader.spend();
+      if (event.cancelable) event.preventDefault();
+      return;
+    }
     const read = reader.read(wheelPixels(event, innerHeight), event.timeStamp);
     if (read.fresh) {
       if (reader.own(journeyTakes(read.direction) ? "journey" : "page")) move(read.direction);
@@ -479,7 +498,7 @@ export function createJourney({ root, onSettle = () => {}, onPlace = () => {}, o
   }
 
   function onTouchStart(event) {
-    touch = mode === "journey" && event.touches.length === 1 ? { y: event.touches[0].clientY, owner: null, used: false } : null;
+    touch = mode === "journey" && event.touches.length === 1 && !document.documentElement.dataset.navOpen ? { y: event.touches[0].clientY, owner: null, used: false } : null;
   }
 
   function onTouchMove(event) {
@@ -499,6 +518,7 @@ export function createJourney({ root, onSettle = () => {}, onPlace = () => {}, o
 
   function onKeyDown(event) {
     if (mode !== "journey" || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (inMenu(event) || document.documentElement.dataset.navOpen) return;
     const target = event.target instanceof Element ? event.target : null;
     // Keys keep their own meaning in fields and in groups that use them.
     if (target?.closest("input, textarea, select, [contenteditable], dialog")) return;

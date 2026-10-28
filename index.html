@@ -86,7 +86,7 @@
 
           <section class="home-hero journey-scene" id="intro" data-stop="hero" aria-labelledby="homeTitle">
             <div class="scene-text hero-text">
-              <h1 id="homeTitle" class="home-title" tabindex="-1">Make sense of the code you write.</h1>
+              <h1 id="homeTitle" class="home-title" tabindex="-1"><span class="title-line">Make sense of</span> <span class="title-line">the code you write.</span></h1>
               <p class="home-lead">See what each line means, then try it yourself.</p>
               <div class="home-actions">
                 <a class="primary-btn home-cta" href="#/workspace" data-nav-view="workspace">Start coding</a>
@@ -125,6 +125,10 @@
               <h2 id="homeStepsTitle" class="home-title" tabindex="-1">How it works</h2>
               <p class="home-intro">Start with a little code and see what it does. We’ll walk you through each step so you can understand how it all works.</p>
             </div>
+            <!-- The card arrives through a narrow opening at its right
+                 (.how-slit clips there; homeView.js moves .how-panel) and
+                 leaves towards the left for Lessons. -->
+            <div class="how-slit">
             <div class="how-panel">
               <ol class="home-steps" id="homeSteps">
                 <li class="home-step" data-step="write">
@@ -166,6 +170,7 @@
                 <p class="step-count" id="stepCount">Step 1 of 3</p>
                 <button type="button" class="step-btn step-next" data-step-move="1"><span class="step-next-label">Next</span><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button>
               </div>
+            </div>
             </div>
             <img class="scene-still" src="assets/home/journey/150.webp" width="1280" height="720" alt="" loading="lazy" decoding="async" />
           </section>

@@ -348,9 +348,10 @@ test.describe("how it works", () => {
     expect(Number(await page.locator('[data-step="understand"]').evaluate((el) => getComputedStyle(el).opacity))).toBeLessThan(1);
     await held(page, "understand");
     await expect.poll(() => page.locator('[data-step="understand"]').evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
-    // Leaving for Lessons: How it works fades at once (not the footage).
+    // Leaving for Lessons: the heading fades at once (not the footage) and
+    // the card sets off to the left.
     await notch(page, 100);
-    await expect.poll(() => scene(page, "how").evaluate((el) => Number(getComputedStyle(el).opacity))).toBeLessThan(0.5);
+    await expect.poll(() => page.locator(".how-text").evaluate((el) => Number(getComputedStyle(el).opacity))).toBeLessThan(0.5);
     await held(page, "lessons");
     await expect.poll(() => scene(page, "lessons").evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
   });
@@ -479,15 +480,22 @@ test.describe("keyboard, touch and links", () => {
 
 test.describe("modes on the eye", () => {
   for (const [width, height] of [[1400, 900], [1280, 720], [1920, 1080], [1024, 700]]) {
-    test(`at ${width}×${height} three circles orbit the centred eye, upright, readable and clear of the heading`, async ({ page }) => {
+    test(`at ${width}×${height} three circles orbit the eye, moved right with the footage, upright, readable and clear of the heading`, async ({ page }) => {
       await page.setViewportSize({ width, height });
       await settledHome(page);
       await page.locator('[data-journey-go="modes"]').click();
       await held(page, "modes");
       await page.waitForTimeout(450);
       const eye = await eyeOf(page);
-      // The eye is in the middle of the stage.
-      expect(Math.abs(eye.x - (eye.stage.left + eye.stage.width / 2))).toBeLessThan(eye.stage.width * 0.02);
+      // The eye (the footage and every control on it) right of the
+      // stage's centre, at about 0.63 of its width as the owner's layout
+      // marks, its tip clear of the section dots.
+      const at = (eye.x - eye.stage.left) / eye.stage.width;
+      expect(at).toBeGreaterThan(0.58);
+      expect(at).toBeLessThan(0.64);
+      const eyeHalfWidth = await page.locator(".journey-frame").evaluate((el) => parseFloat(getComputedStyle(el).getPropertyValue("--eye-w")));
+      const dots = Math.min(...(await page.locator(".rail-dot").evaluateAll((els) => els.map((el) => el.getBoundingClientRect().left))));
+      expect(eye.x + eyeHalfWidth).toBeLessThan(dots);
       const circles = scene(page, "modes").locator(".mode-circle");
       await expect(circles).toHaveText(["Normal", "Kid", "Pro"]);
       const heading = await page.locator(".modes-text").boundingBox();
@@ -600,7 +608,19 @@ test.describe("lessons and languages at the brain", () => {
     await page.locator('[data-journey-go="lessons"]').click();
     await held(page, "lessons");
     await page.waitForTimeout(500);
-    await expect(scene(page, "lessons").locator(".brain-topic")).toHaveText(["Code structure", "Tokens and syntax", "Variables", "Assignment", "Conditions", "Loops", "Functions", "Program layout"]);
+    // Every lesson, and ideas their titles name (each opening its lesson).
+    await expect(scene(page, "lessons").locator(".brain-topic:not(.brain-term)")).toHaveText(["Code structure", "Tokens and syntax", "Variables", "Assignment", "Conditions", "Loops", "Functions", "Program layout"]);
+    await expect(scene(page, "lessons").locator(".brain-term")).toHaveText([
+      /^Expressions \(lesson: Code structure\)$/,
+      /^Statements/,
+      /^Blocks/,
+      /^Keywords \(lesson: Tokens and syntax\)$/,
+      /^Literals/,
+      /^Operators/,
+      /^Comparisons \(lesson: Conditions\)$/,
+      /^Parameters \(lesson: Functions\)$/,
+      /^Arguments/,
+    ]);
     await expect(scene(page, "lessons").locator(".brain-lang")).toHaveCount(4);
     // No old preview at the left.
     await expect(page.locator("#lessonPreview, #lessonChips, .lesson-lines")).toHaveCount(0);
@@ -631,7 +651,7 @@ test.describe("lessons and languages at the brain", () => {
     await target.hover({ force: true });
     const box = await target.boundingBox();
     await page.waitForTimeout(7000);
-    await expect(scene(page, "lessons").locator(".brain-item.is-shown").filter({ hasText: name })).toHaveCount(1);
+    await expect(scene(page, "lessons").locator(".brain-item.is-shown").filter({ hasText: new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`) })).toHaveCount(1);
     const after = await target.boundingBox();
     expect(Math.abs(after.x - box.x) + Math.abs(after.y - box.y)).toBeLessThan(1);
     // The pointer over the brain: displacement stays within the cap.
@@ -650,7 +670,7 @@ test.describe("lessons and languages at the brain", () => {
       })
     );
     expect(Math.max(...offsets)).toBeGreaterThan(0);
-    expect(Math.max(...offsets)).toBeLessThanOrEqual(24.5);
+    expect(Math.max(...offsets)).toBeLessThanOrEqual(14.5);
   });
 
   test("a lesson bubble opens that lesson; a language opens the workspace in it; the keyboard gets them all, still", async ({ page }) => {
@@ -680,6 +700,291 @@ test.describe("lessons and languages at the brain", () => {
   });
 });
 
+// HOME-JOURNEY composition corrections: the hero's text, the eye moved
+// right with its controls, the card through the slit, and the brain's
+// connectors, ideas and symbols.
+test.describe("composition corrections", () => {
+  for (const [width, height] of [[1400, 900], [1280, 720], [1920, 1080], [1024, 700]]) {
+    test(`at ${width}×${height} the hero's headline is high, wide and large in two lines; Start coding at its left edge; clear of the header, the spectacles and the dots`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await settledHome(page);
+      const title = home(page).locator("#homeTitle");
+      const t = await title.boundingBox();
+      const lead = await home(page).locator(".home-lead").boundingBox();
+      const cta = await home(page).locator(".home-cta").boundingBox();
+      const header = await page.locator(".topbar").boundingBox();
+      const dots = Math.min(...(await page.locator(".rail-dot").evaluateAll((els) => els.map((el) => el.getBoundingClientRect().left))));
+      const size = await title.evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+      const shared = await page.locator("#homeModesTitle").evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+      expect(size).toBeGreaterThan(shared);
+      // Two deliberate lines, each on one line.
+      const lines = await title.locator(".title-line").evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()));
+      expect(lines).toHaveLength(2);
+      expect(lines[1].y).toBeGreaterThan(lines[0].y);
+      for (const line of lines) expect(line.height).toBeLessThan(size * 1.3);
+      // High (in the upper part, below the header), wide, and the caption
+      // and the button at the headline's left edge.
+      expect(t.y).toBeGreaterThan(header.y + header.height + 12);
+      expect(t.y).toBeLessThan(height * 0.25);
+      expect(t.width).toBeGreaterThan(width * 0.36);
+      expect(Math.abs(lead.x - t.x)).toBeLessThan(2);
+      expect(Math.abs(cta.x - t.x)).toBeLessThan(2);
+      expect(cta.y).toBeGreaterThan(lead.y + lead.height);
+      // Clear of the settled spectacles (frame 23: x 0.46–0.88, y 0.58–0.82
+      // of the footage, which covers the stage) and of the dots.
+      const stage = await page.locator(".journey-frame").boundingBox();
+      const scale = Math.max(stage.width / 1280, stage.height / 720);
+      const fx = stage.x + (stage.width - 1280 * scale) / 2;
+      const fy = stage.y + (stage.height - 720 * scale) / 2;
+      const glasses = { x: fx + 0.46 * 1280 * scale, y: fy + 0.58 * 720 * scale, width: 0.42 * 1280 * scale, height: 0.24 * 720 * scale };
+      const overlap = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+      for (const box of [t, lead, cta]) {
+        expect(overlap(box, glasses)).toBe(false);
+        expect(box.x + box.width).toBeLessThan(dots);
+      }
+    });
+  }
+
+  test("the eye's offset leaves no seam: the band it opens continues the studio background", async ({ page }) => {
+    await settledHome(page);
+    await page.locator('[data-journey-go="modes"]').click();
+    await held(page, "modes");
+    // A new size clears the canvas: only the frame on show is drawn again.
+    await page.setViewportSize({ width: 1300, height: 860 });
+    await page.waitForTimeout(400);
+    const { jumps, band, rows } = await page.evaluate(async () => {
+      const { eyeShift } = await import("./ui/js/views/journey/timeline.js");
+      const canvas = document.querySelector(".journey-canvas");
+      const ratio = canvas.width / canvas.clientWidth;
+      const band = Math.floor(eyeShift(canvas.clientWidth, canvas.clientHeight) * ratio);
+      const w = Math.floor(canvas.width * 0.3);
+      const data = canvas.getContext("2d").getImageData(0, 0, w, canvas.height).data;
+      const px = (x, y) => [0, 1, 2].map((k) => data[(y * w + x) * 4 + k]);
+      // Column to column, the left third of the canvas changes no more
+      // than the footage's own background does.
+      const jumps = [];
+      for (let x = 0; x < w - 1; x++) {
+        let sum = 0;
+        for (let y = 0; y < canvas.height; y += 2) {
+          const a = px(x, y);
+          const b = px(x + 1, y);
+          sum += Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]);
+        }
+        jumps.push(sum / (canvas.height / 2) / 3);
+      }
+      // Each row of the band is the frame's own edge drawn out: its colour
+      // at the stage's edge is the frame's just past the band.
+      const rows = [];
+      for (let y = 8; y < canvas.height - 8; y += 8) {
+        const a = px(1, y);
+        const b = px(band + 3, y);
+        rows.push((Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2])) / 3);
+      }
+      return { jumps, band, rows };
+    });
+    expect(band).toBeGreaterThan(40);
+    expect(Math.max(...jumps)).toBeLessThan(2.5);
+    // (Within the footage's own compression noise.)
+    expect(rows.reduce((a, b) => a + b, 0) / rows.length).toBeLessThan(2);
+    expect(Math.max(...rows)).toBeLessThan(6);
+  });
+
+  test("the card comes in through the slit at its right and settles front-facing; the steps change inside it; it leaves to the left for Lessons", async ({ page }) => {
+    const errors = trackErrors(page);
+    await settledHome(page);
+    await goDown(page, "modes");
+    const how = scene(page, "how");
+    const card = page.locator(".how-panel");
+    const slit = page.locator(".how-slit");
+    const s = await slit.boundingBox();
+    await notch(page, 100);
+    // On its way in: beyond the slit at first (only the right edge is
+    // clipped), turned, and the opening shows.
+    await expect.poll(() => card.evaluate((el) => el.getAnimations().length)).toBe(1);
+    await expect(slit).toHaveAttribute("data-slit", "open");
+    const first = await card.evaluate((el) => el.getAnimations()[0].effect.getKeyframes()[0].transform);
+    expect(first).toMatch(/^translate3d\((\d+(\.\d+)?)px, [^)]*\) rotateY\(-\d+deg\)$/);
+    expect(parseFloat(/translate3d\(([\d.]+)px/.exec(first)[1])).toBeGreaterThanOrEqual(s.width - 1);
+    expect(await slit.evaluate((el) => getComputedStyle(el).clipPath)).toMatch(/^inset\(-\S+ 0px -\S+ -\S+\)$/);
+    await held(page, "write");
+    // At rest: no movement, no transform (sharp text), usable.
+    await expect.poll(() => card.evaluate((el) => el.getAnimations().length)).toBe(0);
+    expect(await card.evaluate((el) => getComputedStyle(el).transform)).toBe("none");
+    await expect(slit).not.toHaveAttribute("data-slit", "open");
+    const settled = await card.boundingBox();
+    const heading = await page.locator(".how-text").boundingBox();
+    expect(Math.abs(settled.x - s.x)).toBeLessThan(1);
+    expect(settled.x + settled.width).toBeLessThan(s.x + s.width);
+    expect(s.x + s.width).toBeLessThanOrEqual(heading.x);
+    // Between the steps the card stays where it is, the same size.
+    const next = how.locator(".step-next");
+    await next.click();
+    await held(page, "understand");
+    expect(await card.boundingBox()).toEqual(settled);
+    expect(await card.evaluate((el) => el.getAnimations().length)).toBe(0);
+    await next.click();
+    await held(page, "run");
+    expect(await card.boundingBox()).toEqual(settled);
+    // Continue to Lessons: out to the left, fading, as the footage sets off.
+    await next.click();
+    await expect(how).toHaveClass(/is-leaving/);
+    await expect.poll(() => card.evaluate((el) => el.getBoundingClientRect().left)).toBeLessThan(settled.x - 20);
+    await held(page, "lessons");
+    await expect(how).not.toHaveClass(/is-leaving/);
+    await expect(how).toBeHidden();
+    // Nothing invisible left in the way.
+    const c = centre(settled);
+    expect(await page.evaluate(({ x, y }) => !!document.elementFromPoint(x, y)?.closest(".how-panel"), c)).toBe(false);
+    await expect(page.locator("#homeLessonsTitle")).toBeFocused();
+    expect(errors).toEqual([]);
+  });
+
+  test("interrupted entrances and exits, and rapid steps, leave one step, a card at rest and nothing stuck", async ({ page }) => {
+    const errors = trackErrors(page);
+    await settledHome(page);
+    await goDown(page, "modes");
+    const how = scene(page, "how");
+    const card = page.locator(".how-panel");
+    // Back up while the card is coming in: it goes back the way it came.
+    await notch(page, 100);
+    await page.waitForTimeout(200);
+    await notch(page, -100);
+    await held(page, "modes");
+    await expect(how).toBeHidden();
+    await expect(how).not.toHaveClass(/is-leaving/);
+    await page.waitForTimeout(300);
+    await goDown(page, "write");
+    await expect.poll(() => card.evaluate((el) => el.getAnimations().length)).toBe(0);
+    const settled = await card.boundingBox();
+    // Rapid Next and Back: the last one wins, with one step shown.
+    const next = how.locator(".step-next");
+    const back = how.locator(".step-back");
+    await next.click();
+    await next.click();
+    await back.click();
+    await next.click();
+    await back.click();
+    await held(page, "understand");
+    await expect(how.locator(".home-step:not([hidden])")).toHaveCount(1);
+    await expect(how.locator('.home-step:not([hidden])')).toHaveAttribute("data-step", "understand");
+    await expect(page.locator("#stepCount")).toHaveText("Step 2 of 3");
+    expect(await card.evaluate((el) => el.getAnimations().length)).toBe(0);
+    await expect.poll(() => page.locator('[data-step="understand"]').evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
+    // Leaving for Lessons, then back at once: the card returns from the
+    // left and rests in place.
+    await notch(page, 100);
+    await page.waitForTimeout(150);
+    await notch(page, -100);
+    await held(page, "run");
+    await expect.poll(() => card.evaluate((el) => el.getAnimations().length)).toBe(0);
+    expect(await card.evaluate((el) => getComputedStyle(el).transform)).toBe("none");
+    expect(await card.boundingBox()).toEqual(settled);
+    await expect(how).not.toHaveClass(/is-leaving/);
+    await expect(how.locator(".step-next")).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test("grey connectors tie each bubble to the brain and follow it; bubbles stay close; symbols are decoration only", async ({ page }) => {
+    await settledHome(page);
+    await page.locator('[data-journey-go="lessons"]').click();
+    await held(page, "lessons");
+    await page.waitForTimeout(600);
+    const check = () =>
+      page.evaluate(() => {
+        const s = getComputedStyle(document.querySelector(".journey-frame"));
+        const v = (k) => parseFloat(s.getPropertyValue(k));
+        const brain = { x: v("--brain-x"), y: v("--brain-y"), w: v("--brain-w"), h: v("--brain-h") };
+        const origin = document.querySelector("#brainIdeas").getBoundingClientRect();
+        const report = [];
+        for (const li of document.querySelectorAll(".brain-item.is-shown")) {
+          const link = document.querySelector(`.brain-link[data-link="${li.dataset.link}"]`);
+          const r = li.firstChild.getBoundingClientRect();
+          const box = { x: r.left - origin.left, y: r.top - origin.top, w: r.width, h: r.height };
+          const [line, dot] = link.children;
+          const n = (el, a) => Number(el.getAttribute(a));
+          const cx = n(dot, "cx");
+          const cy = n(dot, "cy");
+          // From the dot to the bubble's box (0 on or inside it).
+          const dx = Math.max(box.x - cx, 0, cx - (box.x + box.w));
+          const dy = Math.max(box.y - cy, 0, cy - (box.y + box.h));
+          const inner = Math.min(cx - box.x, box.x + box.w - cx, cy - box.y, box.y + box.h - cy);
+          const end = Math.hypot((n(line, "x2") - brain.x) / brain.w, (n(line, "y2") - brain.y) / brain.h);
+          const centreR = Math.hypot((box.x + box.w / 2 - brain.x) / brain.w, (box.y + box.h / 2 - brain.y) / brain.h);
+          report.push({
+            shown: link.classList.contains("is-shown"),
+            gap: Math.hypot(dx, dy),
+            inner,
+            tolerance: 0.08 * Math.max(box.w, box.h) + 2,
+            length: Math.hypot(n(line, "x2") - n(line, "x1"), n(line, "y2") - n(line, "y1")),
+            end,
+            centreR,
+            stroke: getComputedStyle(line).stroke,
+            brainH: brain.h,
+          });
+        }
+        const shownLinks = document.querySelectorAll(".brain-link.is-shown").length;
+        return { report, shownLinks };
+      });
+    const verify = ({ report, shownLinks }) => {
+      expect(report.length).toBe(8);
+      expect(shownLinks).toBe(report.length);
+      for (const r of report) {
+        expect(r.shown).toBe(true);
+        // The circle at the bubble's edge (not inside it, not away from it).
+        expect(r.gap).toBeLessThanOrEqual(r.tolerance);
+        expect(r.inner).toBeLessThanOrEqual(r.tolerance);
+        // A short stem ending inside the brain.
+        expect(r.length).toBeLessThanOrEqual(0.3 * r.brainH);
+        expect(r.end).toBeLessThanOrEqual(0.86);
+        // The bubble close to the brain.
+        expect(r.centreR).toBeLessThanOrEqual(1.3);
+        // Grey, not a colour.
+        const [red, green, blue] = r.stroke.match(/\d+/g).map(Number);
+        expect(Math.max(red, green, blue) - Math.min(red, green, blue)).toBeLessThan(16);
+      }
+    };
+    verify(await check());
+    // The pointer over the brain: they move, and the connectors with them.
+    const brainBox = await page.locator(".journey-frame").evaluate((el) => {
+      const s = getComputedStyle(el);
+      return { x: parseFloat(s.getPropertyValue("--brain-x")), y: parseFloat(s.getPropertyValue("--brain-y")) };
+    });
+    for (let i = 0; i < 10; i++) {
+      await page.mouse.move(brainBox.x + Math.cos(i) * 140, brainBox.y + Math.sin(i) * 100);
+      await page.waitForTimeout(70);
+    }
+    verify(await check());
+    // The symbols: decoration (hidden from assistive technology, never
+    // focusable, never taking the pointer), and never on a bubble.
+    const decor = page.locator(".brain-decor");
+    await expect(decor).toHaveAttribute("aria-hidden", "true");
+    expect(await decor.evaluate((el) => getComputedStyle(el).pointerEvents)).toBe("none");
+    expect(await page.locator(".brain-links").evaluate((el) => [el.getAttribute("aria-hidden"), getComputedStyle(el).pointerEvents])).toEqual(["true", "none"]);
+    await expect(page.locator(".brain-symbol.is-shown")).toHaveCount(2);
+    expect(await page.locator(".brain-symbol").evaluateAll((els) => els.every((el) => el.tabIndex < 0 && !el.closest("a, button")))).toBe(true);
+    const symbols = await page.locator(".brain-symbol.is-shown").evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()));
+    const bubbles = await page.locator(".brain-item.is-shown .brain-bubble").evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()));
+    const overlap = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+    for (const sym of symbols) for (const b of bubbles) expect(overlap(sym, b)).toBe(false);
+  });
+
+  test("an idea bubble opens its own lesson; the pool is larger than what is shown, and cycles through it", async ({ page }) => {
+    await settledHome(page);
+    await page.locator('[data-journey-go="lessons"]').click();
+    await held(page, "lessons");
+    await page.waitForTimeout(400);
+    // More topics than are ever shown at once, ideas among them from the
+    // start.
+    expect(await scene(page, "lessons").locator(".brain-topic").count()).toBe(17);
+    await expect(scene(page, "lessons").locator(".brain-item.is-shown .brain-term")).not.toHaveCount(0);
+    const term = scene(page, "lessons").locator('.brain-item.is-shown .brain-term[data-lesson="conditions"]');
+    await expect(term).toHaveAccessibleName("Comparisons (lesson: Conditions)");
+    await press(term);
+    await expect(page.locator('[data-view="lessons"]')).toBeVisible();
+    await expect(page.locator("#lessonTitle")).toHaveText("Conditions and comparisons");
+  });
+});
+
 test.describe("still pages and fallbacks", () => {
   test("Settings > Motion (reduce) gives the still page: every stop's content, nothing inert, all lessons and languages", async ({ page }) => {
     await openHome(page, { prefs: { motion: "reduce" } });
@@ -692,6 +997,9 @@ test.describe("still pages and fallbacks", () => {
     for (const img of await home(page).locator(".scene-still").all()) expect(await img.getAttribute("alt")).toBe("");
     await expect(home(page).locator(".brain-topic:visible")).toHaveCount(8);
     await expect(home(page).locator(".brain-lang:visible")).toHaveCount(4);
+    // The ideas, connectors and symbols belong to the stage.
+    await expect(home(page).locator(".brain-links")).toBeHidden();
+    await expect(home(page).locator(".brain-symbol:visible")).toHaveCount(0);
     // The circles stand still; a choice shows its description at once.
     const kid = home(page).locator('.mode-circle[data-mode="kiddy"]');
     const where = () => kid.evaluate((el) => [el.offsetLeft, el.offsetTop, getComputedStyle(el).transform]);

@@ -92,6 +92,19 @@ export const ANCHORS = {
   brain: { frame: toIndex(STOP_FRAMES.lessons), x: 0.715, y: 0.565, w: 0.165, h: 0.235 },
 };
 
+// The How it works card (homeView.js): how long it takes to come in
+// through the slit at its right (enterMs) and to leave to the left
+// (leaveMs), and how long before the footage settles at a step it starts
+// to come in (leadMs), so the two arrive together. Leaving starts with the
+// footage.
+export const CARD = {
+  enterMs: 860,
+  leaveMs: 520,
+  leadMs: 480,
+  enterEasing: "cubic-bezier(0.22, 0.61, 0.36, 1)",
+  leaveEasing: "cubic-bezier(0.55, 0, 0.75, 0.45)",
+};
+
 // The mode circles around the eye (Modes). Sizes are in the eye's
 // half-height (--eye-h), so they follow the footage at any window size.
 // At rest the circles sit 120° apart on a circle round the pupil (Normal
@@ -114,29 +127,52 @@ export const ORBIT = {
 };
 
 // Where the topic and language bubbles float at the brain (Lessons):
-// fixed slots, in the brain's half-width and half-height from its centre,
-// spaced so that no two bubbles can touch (bubbles are at most about 0.6
-// of a half-width wide; neighbouring slots are 0.75 or more apart). Some
-// are shown at a time; every cycleMs one is retired and another appears
-// (staggered). Each floats a few pixels round its slot; near the pointer
-// it starts away a little, then follows it softly; all movement is capped.
+// fixed slots on and immediately round the brain's silhouette, in the
+// brain's half-width and half-height from its centre (none further than
+// about 1.16 of them), spaced so that no two bubbles can touch (bubbles
+// are at most about 0.6 of a half-width wide; neighbouring slots are 0.75
+// or more apart across, or 0.45 or more down). A bubble takes a free slot
+// when it appears; some are shown at a time, and every cycleMs one is
+// retired and another appears (staggered). Each floats a few pixels round
+// its slot; near the pointer it starts away a little, then leans towards
+// it softly; all movement is capped, and no bubble's centre leaves the
+// ellipse `bound` (in the same units) round the brain.
 export const BRAIN_SLOTS = [
-  [-0.62, -1.18], [0.18, -1.2], [0.95, -0.92],
-  [-1.3, -0.45], [-0.32, -0.42], [0.5, -0.36],
-  [-1.42, 0.3], [-0.5, 0.3], [0.38, 0.32],
-  [-1.0, 1.02], [-0.1, 1.08], [0.8, 0.92],
+  [-0.38, -1.08], [0.5, -1.05],
+  [-0.9, -0.6], [0.02, -0.62], [0.88, -0.58],
+  [-1.1, -0.1], [-0.3, -0.12], [0.55, -0.1],
+  [-0.78, 0.4], [0.12, 0.38], [0.88, 0.4],
+  [-0.3, 0.86],
+];
+
+// Slots for the small decorative symbols (books, a bug, a computer, a
+// bulb), clear of the bubbles' slots, at the brain's edge.
+export const DECOR_SLOTS = [
+  [-0.95, -1.0], [1.02, -0.9], [-1.15, 0.72], [0.6, 0.9],
 ];
 
 export const BUBBLES = {
   visible: 8,
+  // Of them, languages (the rest are topics).
+  languages: 2,
+  decor: 2,
   cycleMs: 3000,
   staggerMs: 450,
-  floatPx: 5,
+  floatPx: 4,
   floatMs: 7000,
-  startlePx: 14,
-  followPx: 10,
+  startlePx: 8,
+  followPx: 6,
   // How near (in brain half-heights) the pointer must be to stir a bubble.
   reach: 1.1,
+  bound: 1.25,
+  // The grey connectors: each from a small circle at the bubble's edge,
+  // `stem` of the brain's half-height further towards the brain's centre,
+  // ending inside the silhouette (no further out than `inside`).
+  stem: 0.2,
+  inside: 0.85,
+  // Below this brain half-width (CSS pixels) the decorations are left out:
+  // the real controls have the room.
+  decorMinPx: 200,
 };
 
 // A scroll or key down from a place, and up from it.
@@ -198,16 +234,41 @@ export const easeOut = (t) => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
 // never stretched, never with an open edge) and the point `focus` of the
 // frame (0–1) is placed at the point `at` of the stage as nearly as the
 // covering allows. Views are set per held frame; between them they follow
-// the footage.
-const CENTRE = { focus: [0.5, 0.5], at: [0.5, 0.5], zoom: 1 };
+// the footage. `shift` (0–1) applies the Modes composition offset
+// (COMPOSITION below) in that proportion.
+const CENTRE = { focus: [0.5, 0.5], at: [0.5, 0.5], zoom: 1, shift: 0 };
+const EYE = { focus: [0.5, 0.475], at: [0.5, 0.5], zoom: 1, shift: 0 };
+
+// Modes (HOME-JOURNEY composition corrections): the eye, and every control
+// placed on it, sit to the right of the stage's centre, clear of the
+// heading at the left, as the owner's layout marks. The whole frame is
+// moved (never a cut-out or a second eye): its centre at `x` of the
+// stage's width, but never so far that the eye's right tip comes within
+// `clearRight` (of the width) of the stage's right edge, where the section
+// dots are. The band this opens at the left is filled by the renderer
+// with the frame's own edge, drawn out (journey.js), which matches the
+// studio background row by row. The offset blends in as the footage
+// approaches the eye (`blendIn`, zero-based frames: from 83, once the
+// spectacles' arm has left the picture, to the held frame 95), holds
+// while the eye faces the camera, and blends out as the eye turns and the
+// strands grow (`blendOut`), so the edge band only ever shows the plain
+// studio background. Being a function of the frame, it is the same
+// played backwards.
+export const COMPOSITION = {
+  eye: { x: 0.63, clearRight: 0.045, blendIn: [83, toIndex(STOP_FRAMES.modes)], blendOut: [101, 117] },
+};
+
 export const VIEWS = [
   [0, CENTRE],
   [SETTLED_FRAME, CENTRE],
-  // The eye at the middle: its mode circles orbit it and its pupil opens.
-  [PLACES[1].frame, { focus: [0.5, 0.475], at: [0.5, 0.5], zoom: 1 }],
+  [COMPOSITION.eye.blendIn[0], EYE],
+  // The eye: its mode circles orbit it and its pupil opens.
+  [COMPOSITION.eye.blendIn[1], { ...EYE, shift: 1 }],
+  [COMPOSITION.eye.blendOut[0], { ...EYE, shift: 1 }],
+  [COMPOSITION.eye.blendOut[1], EYE],
   [PLACES[2].frame, CENTRE],
   [PLACES[4].frame, CENTRE],
-  [PLACES[5].frame, { focus: [0.6, 0.55], at: [0.6, 0.53], zoom: 1 }],
+  [PLACES[5].frame, { focus: [0.6, 0.55], at: [0.6, 0.53], zoom: 1, shift: 0 }],
 ];
 
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -224,13 +285,16 @@ export function viewAt(frame, views = VIEWS) {
         focus: [lerp(a.focus[0], b.focus[0], t), lerp(a.focus[1], b.focus[1], t)],
         at: [lerp(a.at[0], b.at[0], t), lerp(a.at[1], b.at[1], t)],
         zoom: lerp(a.zoom, b.zoom, t),
+        shift: lerp(a.shift || 0, b.shift || 0, t),
       };
     }
   }
   return views.at(-1)[1];
 }
 
-// Where to draw the frame (CSS pixels) in a stage of width × height.
+// Where to draw the frame (CSS pixels) in a stage of width × height. With
+// a composition offset the frame may leave a band open at one side (the
+// renderer fills it from the frame's edge); otherwise it covers the stage.
 export function placeFrame(view, width, height, source = SOURCE) {
   const cover = Math.max(width / source.width, height / source.height);
   const scale = cover * view.zoom;
@@ -239,10 +303,24 @@ export function placeFrame(view, width, height, source = SOURCE) {
   const at = view.at || [0.5, 0.5];
   let x = at[0] * width - view.focus[0] * w;
   let y = at[1] * height - view.focus[1] * h;
-  // Keep the frame covering the stage (no open edge).
-  if (w >= width) x = Math.min(0, Math.max(width - w, x));
-  if (h >= height) y = Math.min(0, Math.max(height - h, y));
+  // Keep the frame covering the stage (no open edge; a frame exactly the
+  // stage's size can come out a hair smaller in floating point).
+  if (w >= width - 0.01) x = Math.min(0, Math.max(width - w, x));
+  if (h >= height - 0.01) y = Math.min(0, Math.max(height - h, y));
+  if (view.shift) x += view.shift * eyeShift(width, height, source);
   return { x, y, w, h, scale };
+}
+
+// The Modes composition offset, in CSS pixels, for a stage of width ×
+// height (COMPOSITION.eye): how far right the eye moves from where the
+// covering frame alone would put it.
+export function eyeShift(width, height, source = SOURCE) {
+  const base = placeFrame({ ...EYE, shift: 0 }, width, height, source);
+  const eyeX = base.x + ANCHORS.eye.x * base.w;
+  const half = ANCHORS.eye.w * base.w;
+  const wanted = COMPOSITION.eye.x * width - eyeX;
+  const room = width * (1 - COMPOSITION.eye.clearRight) - (eyeX + half);
+  return Math.max(0, Math.min(wanted, room));
 }
 
 // An object's place on the stage (CSS pixels) while its frame is held.

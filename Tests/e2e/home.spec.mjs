@@ -192,14 +192,14 @@ test.describe("what Home shows", () => {
     });
     await openRoot(page);
     await expect(home(page).locator(".home-lead")).toHaveText("See what each line means, then try it yourself.");
-    // One action, its label centred, the button centred under the text.
+    // One action, its label centred, the button at the text's left edge.
     await expect(home(page).locator("#intro a, #intro button")).toHaveText(["Start coding"]);
     const cta = home(page).getByRole("link", { name: "Start coding" });
     await expect(cta).toBeInViewport();
     expect(await cta.evaluate((el) => getComputedStyle(el).justifyContent)).toBe("center");
     const button = await cta.boundingBox();
     const text = await home(page).locator(".hero-text").boundingBox();
-    expect(Math.abs(button.x + button.width / 2 - (text.x + text.width / 2))).toBeLessThan(2);
+    expect(Math.abs(button.x - text.x)).toBeLessThan(2);
     expect(button.height).toBeGreaterThanOrEqual(44);
     // The large heading: no overflow, inside its column.
     const h1 = home(page).locator("#homeTitle");

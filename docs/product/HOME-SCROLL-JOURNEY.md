@@ -1,7 +1,8 @@
 # HOME-SCROLL-JOURNEY — Home as a journey through the owner's footage
 
-Status: **HOME-JOURNEY revision implemented as a bounded checkpoint,
-awaiting owner review; not owner-approved, not merged or deployed.**
+Status: **HOME-JOURNEY composition corrections implemented as a bounded
+checkpoint, awaiting owner review; not owner-approved, not merged or
+deployed.**
 
 History: the first version (commit `8790339`) scrubbed the footage with
 ordinary scrolling; the revision (`c789ad9`) introduced stops (the eye
@@ -14,6 +15,15 @@ into the pupil; How it works as one step at a time with a real code
 example; lessons and languages floating round the brain; no standalone
 Languages section, Skip animation link or scroll captions; the footer
 directly after Lessons. It replaces HOME-COMPANION's travelling mascot.
+**The composition corrections that follow it** (HOME-JOURNEY:
+"composition corrections and animation polish", from four more annotated
+screenshots; section 5a) move and enlarge the hero's text and align its
+button left, move the eye and its whole interface to the right, bring the
+How it works card in through a slit, and restore grey connectors between
+the brain and its bubbles, with more real topics and a few decorative
+symbols. The frame schedule is unchanged. That brief's hero screenshot
+was not attached (the brain screenshot arrived twice), so the hero
+follows its text.
 
 Sources: the owner's briefs, the annotated screenshots (red: remove;
 blue: placement; green: the corridor for the step; yellow: the Lessons
@@ -300,6 +310,157 @@ artwork; Lessons uses the same style at 0.85. Real font sizes, never
   (wording pending the owner). Scrolling up from it re-enters the journey
   at Lessons; a new gesture up goes on to Run.
 
+## 5a. Composition corrections (HOME-JOURNEY, second revision)
+
+The frame schedule (23 / 96 / 141 / 151 / 161 / 240, one-based), the
+arrival, scroll travel between stops, Next and Back, a scroll from any
+step straight to Lessons, reverse navigation, the footer, reduced motion
+and the still page are unchanged. Where the earlier sections say
+otherwise, this section replaces them.
+
+**Hero.** The headline moves up and widens: its block starts
+`clamp(1.75rem, 9vh, 6.5rem)` below the header (not centred vertically),
+its column is `min(58rem, 56vw)`, and the heading has its own, larger size
+(`--hero-title-size: clamp(2.9rem, 0.9rem + 4.7vw, 6rem)`, held to
+`10.5cqi` of its column; 82 px at 1440 × 900, against 68 px for the
+shared heading) in two deliberate
+lines, "Make sense of" / "the code you write." (two `.title-line` spans;
+the accessible name is unchanged), line height 1.02. The caption is
+larger (`clamp(1.2rem, 0.85rem + 0.75vw, 1.6rem)`). **Start coding** now
+sits at the left edge of the headline and caption (label centred inside;
+same workspace action). Tested at four window sizes: below the header, in
+the upper quarter, clear of the settled spectacles' measured rectangle
+and of the section dots. Real font sizes only.
+
+**Modes: the eye and everything on it, to the right.** The footage itself
+moves; nothing is cut out, duplicated or masked, and the source MP4 and
+frames are untouched.
+- `COMPOSITION.eye` in `timeline.js`: the eye's centre goes to `x` = 0.63
+  of the stage's width (the owner's red ellipse is at 0.632), but never so
+  far that its right tip comes within `clearRight` = 4.5 % of the width
+  of the right edge (the section dots). `eyeShift(width, height)` turns
+  that into pixels from the eye's measured anchor, so it holds at any
+  window size (tested at seven shapes; the eye's tip ends at 0.86–0.94 of
+  the width, so the room rule is a guard none of them needs).
+- Each view in `VIEWS` has a `shift` weight (0–1); `placeFrame` adds
+  `shift × eyeShift` to the frame's x after covering. Keyframes: 0 at
+  frame 83 (zero-based; the spectacles' arm has left the picture by 79),
+  1 at 95 (Modes) and still at 101, 0 again at 117 (the eye has turned
+  and the strands are growing; the eye is still clear of the left edge).
+  Between them it eases with the footage, and being a function of the
+  frame it is identical played backwards.
+- **The band this opens at the left** is filled in the renderer
+  (`journey.js`): the frame's own outermost two columns are drawn out
+  across it, row by row. The studio background there is a smooth
+  vertical gradient with a horizon, so the band continues it without a
+  seam (measured: at the seam neighbouring pixels differ by about 1
+  level in 255; across the band each row matches the frame's edge within
+  its compression noise, 2–4 levels), and nothing in
+  the picture is copied. No scaling was needed, so the eye keeps its size
+  and aspect ratio. The test resizes the window at Modes (which clears
+  the canvas) and checks the band; with the fill disabled it fails.
+- Every overlay uses the same transformed coordinates, because they all
+  come from `anchorOnStage(ANCHORS.eye)`, which uses the same view: the
+  pupil, the orbit's centre and radius, the circles, the top-centre
+  position a chosen circle turns to, the surface opening into the pupil
+  and the description. Recalculated on every resize. The heading and
+  paragraph stay at the left; their column now ends further right.
+
+**How it works: the card through a slit.** The card (`.how-panel`) sits
+inside a presentation area (`.how-slit`) that is clipped at its right
+edge only (`clip-path: inset(-6rem 0 -6rem -100vw)`): the slit, between
+the card and the heading, `--slit-gap` (`clamp(1rem, 2.2vw, 2.5rem)`)
+right of the card. The card is up to 45 rem wide, starting at 20 % of the
+stage. A faint 2 px fold of shadow marks the slit only while the card
+passes through it. All text, code and controls stay real HTML.
+- **Entering** (from Modes, or from anywhere other than a step): the card
+  starts beyond the slit, turned away (`rotateY(-42deg)` about its right
+  edge in a 1600 px perspective), so a narrow edge appears first; it
+  moves left along a slight curve (down 14 px, up 9 px), turning to face
+  the front, overshoots by 5 px and 2.5° and settles (`CARD.enterMs`
+  860 ms). It starts `CARD.leadMs` (480 ms) before the footage settles at
+  Write, so the two arrive together. At rest the animation is removed:
+  no transform, sharp text.
+- **Between the steps** the card stays where it is, at one size (the
+  three steps share one grid cell; the step not shown is hidden with
+  `visibility`, so its height still counts). Only the step inside it
+  fades while the footage moves ([data-stepping]); nothing replays.
+  Rapid clicks replace the transition; one step is ever shown.
+- **Leaving for Lessons** (Continue to Lessons, or a scroll down from any
+  step): the card goes left, turning the other way about its left edge
+  (up to 30°) along a small arc and fading out (`CARD.leaveMs` 520 ms,
+  starting with the footage). The heading fades as before. While it
+  leaves, the scene stays visible for it (`.is-leaving`) but nothing in
+  it takes the pointer or focus (the scene is inert; focus moves to the
+  Lessons heading), and once it has gone it is hidden with its scene.
+- **Back up to Modes** plays the entrance backwards (back through the
+  slit); **returning from Lessons** to Run plays the exit backwards (in
+  from the left). A movement interrupted by the opposite one reverses
+  from where it is; any other change cancels it. A section dot far away
+  (a cut) shows or hides the card at once.
+- The heading's column is `min(30rem, 27vw)` and "How it works" keeps to
+  one line wherever it fits. In a narrow card (under 34 rem) the step
+  buttons sit closer, so Back, the count and Continue to Lessons stay on
+  one line inside the card (at 1024 px Continue to Lessons had been cut
+  off by the slit).
+- Reduced motion and small windows use the still page, where the card is
+  an ordinary list of the three steps.
+
+**A fix found on the way.** A frame exactly as tall as the stage (Dark's
+framed stage at 1440 × 900 is 1416 × 832) came out 831.999… px tall, so
+the covering rule skipped it and the eye's view left a 21 px band at the
+top showing an earlier frame (a thin dark line in the Dark review
+screenshot). The rule now allows for floating point; a unit test covers
+it.
+
+**Lessons: connectors, more topics, symbols.**
+- **Slots** (`BRAIN_SLOTS`, 12) now lie on and immediately round the
+  brain's silhouette (none further than 1.16 of its half-sizes from its
+  centre); floating is 4 px, the start away from the pointer 8 px and the
+  lean 6 px (cap 14 px), and no bubble's centre may leave the ellipse
+  `bound` = 1.25 round the brain. The pointer reaction stays; hovered or
+  focused bubbles hold still and are never retired.
+- **Connectors** (`.brain-links`, one SVG behind the bubbles,
+  `aria-hidden`, no pointer events): for each shown bubble a thin grey
+  stem (`#8d9298`, 1.25 px) from a small circle at the bubble's edge
+  (radius 3.5 px; on the pill's edge for a topic, on the circle for a
+  language) towards the brain's centre, `stem` = 0.2 of its half-height
+  long and never ending further out than `inside` = 0.85 of it. The brain
+  end is fixed by the slot; the bubble end is recomputed every frame from
+  the same offset that moves the bubble, so it stays attached while
+  floating and reacting. Each fades with its bubble. Bubble sizes are
+  read when the layout or names change, never on pointer movement.
+- **More real topics.** The catalogue has eight lessons; all are in the
+  pool, plus nine ideas named in those lessons' own titles, each opening
+  its own lesson in the selected language: Expressions, Statements,
+  Blocks (Code structure); Keywords, Literals, Operators (Tokens and
+  syntax); Comparisons (Conditions); Parameters, Arguments (Functions).
+  Their accessible names say which lesson they open ("Comparisons
+  (lesson: Conditions)"). No lesson was invented. With the four languages
+  that is a pool of 21; eight are shown (two languages, six topics),
+  lessons and ideas alternating from the start. Every 3 s the bubble
+  shown longest goes and, 450 ms later, the one of its kind hidden
+  longest appears at the slot that has been free longest.
+- **Symbols**: 📚 🐛 💻 💡, two at a time, in four slots of their own
+  (`DECOR_SLOTS`) clear of the bubbles' slots, swapping every other cycle
+  and floating gently. They are decoration only (`aria-hidden`, not
+  focusable, no pointer events, not styled as buttons, never over a
+  bubble) and are left out when the brain is under 200 px half-width.
+- Keyboard use among the bubbles still makes them all still and in
+  place: the eight lessons and four languages fill the twelve slots (the
+  ideas rest hidden; their lessons are all there) and the symbols go.
+  The still page lists the eight lessons and four languages only, with
+  no connectors or symbols.
+
+**Scene control.** One controller still decides what moves: the hero's
+change is layout only; the Modes offset is part of the frame's
+placement; the orbit and pupil run only while Modes is held; the card
+moves only on arriving at or leaving How it works (`onPlace` now also
+passes the transition's duration); the bubbles, connectors and symbols
+animate only while Lessons is held. Leaving, a hidden tab and the still
+page stop them, cancel stale transitions and remove their listeners as
+before.
+
 ## 6. Visual treatment and themes
 
 Light: the footage's own warm off-white (`#E7E1D7`), navy-charcoal text
@@ -448,6 +609,27 @@ a lesson opening, Lessons → footer, and the reverse journey to the hero;
 in `C:\Users\uttam\Downloads\ISeeCode-HOME-JOURNEY-review\` (webm and
 mp4).
 
+**Composition corrections** add to these: `journey-timeline.test.mjs`
+(13: the Modes offset at seven window shapes — moved right, clear of the
+dots, never stretched, at the owner's 0.632 at the screenshot's
+proportions, blended in and out with the frame and only where the band
+shows plain background; the card's timings against the transitions; the
+slots near the brain and the symbols' slots clear of them; the tighter
+movement caps) and a new "composition corrections" group in
+`home-journey.spec.mjs`: the hero at four sizes; no seam in the band
+after a resize; the card's entrance through the slit, rest without a
+transform, the steps inside it at one size, its exit to the left, nothing
+left in the pointer's way and focus on the Lessons heading; interrupted
+entrance and exit, and rapid Next/Back; connectors attached to every
+shown bubble before and during pointer movement, short, grey, ending
+inside the brain, bubbles within the brain's region; symbols as
+decoration only; an idea opening its own lesson. Existing tests were
+updated for the moved eye, the left-aligned button, the larger pool and
+the tighter cap.
+
+Review package for the corrections:
+`C:\Users\uttam\Downloads\ISeeCode-HOME-JOURNEY-corrections-review\`.
+
 **Not done:** a real touchpad and a real touch screen (events are
 synthesised), real browser zoom (window size and root text size stand
 in), a screen reader, WebKit/Safari, a real slow network, timing on the
@@ -464,9 +646,12 @@ owner's desktop or a GPU.
 - Removing the Languages section also removed its "Language support"
   link to Help; support is now on each language bubble.
 - Feel: the orbit period (2 min a turn), bubble cycle (3 s), floating
-  and pointer reaction (5 / 14 / 10 px), and the gesture and pace
-  settings are single numbers in `timeline.js`; please try them on your
-  own touchpad and mouse.
+  and pointer reaction (4 / 8 / 6 px), the eye's place (`COMPOSITION`),
+  the card's timings (`CARD`) and the gesture and pace settings are
+  single numbers in `timeline.js`; please try them on your own touchpad
+  and mouse.
+- The extra topics are ideas named in the lessons' titles, each opening
+  its whole lesson (the app has no links to a section within a lesson).
 - Dark mode: keep the framed light stage, or supply footage for a dark
   scene.
 - Windows shorter than 640 px get the still page.

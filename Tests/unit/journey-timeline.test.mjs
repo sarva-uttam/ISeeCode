@@ -9,6 +9,9 @@ import {
   ARRIVAL,
   BRAIN_SLOTS,
   BUBBLES,
+  CARD,
+  COMPOSITION,
+  DECOR_SLOTS,
   CONTENT,
   ORBIT,
   STOP_FRAMES,
@@ -24,6 +27,7 @@ import {
   createGestureReader,
   easeInOut,
   easeOut,
+  eyeShift,
   frameUrl,
   isSwiftGesture,
   nextPlace,
@@ -196,15 +200,21 @@ test("wheel deltas in pixels: lines and pages scaled", () => {
   assert.equal(wheelPixels({ deltaMode: 2, deltaY: 1 }, 900), 900);
 });
 
-test("drawing: the frame always covers the stage at its own aspect ratio, never stretched or with an open edge", () => {
+test("drawing: the frame always covers the stage at its own aspect ratio, never stretched or with an open edge (but Modes' band at the left)", () => {
   for (const [w, h] of [[1440, 900], [1280, 720], [1920, 1080], [1024, 640], [2560, 1080], [1400, 1050]]) {
     for (const place of PLACES) {
       const at = placeFrame(viewAt(place.frame), w, h);
       assert.ok(Math.abs(at.w / at.h - 16 / 9) < 1e-9, "aspect kept");
-      assert.ok(at.x <= 0.001 && at.y <= 0.001, `${place.id} ${w}×${h}: no open edge at the top left`);
+      // Modes moves the frame right: the band it opens at the left is
+      // filled from the frame's edge by the renderer; nothing else opens.
+      const band = place.id === "modes" ? eyeShift(w, h) : 0;
+      assert.ok(at.x <= band + 0.001 && at.y <= 0.001, `${place.id} ${w}×${h}: no open edge at the top left`);
       assert.ok(at.x + at.w >= w - 0.001 && at.y + at.h >= h - 0.001, `${place.id} ${w}×${h}: none at the bottom right`);
     }
   }
+  // A frame exactly as tall as the stage (Dark's framed stage at 1440 ×
+  // 900 is 1416 × 832) is held to its top, despite floating point.
+  for (const place of PLACES) assert.ok(Math.abs(placeFrame(viewAt(place.frame), 1416, 832).y) < 0.01, `${place.id}: no band at the top`);
   // Views follow the footage between held frames.
   const a = viewAt(PLACES[1].frame);
   const b = viewAt(PLACES[2].frame);
@@ -214,9 +224,58 @@ test("drawing: the frame always covers the stage at its own aspect ratio, never 
   assert.deepEqual(viewAt(500), viewAt(239));
 });
 
-test("anchors on the stage: the eye centred, the brain to the right; they scale with the stage", () => {
+test("Modes' composition: the eye moved right, clear of the dots, blended in and out with the footage", () => {
+  for (const [w, h] of [[1440, 900], [1280, 720], [1920, 1080], [1024, 640], [1024, 768], [2560, 1080], [1400, 1050]]) {
+    const eye = anchorOnStage(ANCHORS.eye, w, h);
+    const shift = eyeShift(w, h);
+    assert.ok(shift > 0.08 * w, `${w}×${h}: the eye moves right (${shift.toFixed(0)} px)`);
+    assert.ok(eye.x <= COMPOSITION.eye.x * w + 0.5, `${w}×${h}: no further than the composition's place`);
+    assert.ok(eye.x + eye.w <= w * (1 - COMPOSITION.eye.clearRight) + 0.5, `${w}×${h}: the eye's tip clear of the dots`);
+    // Not stretched: the same size as without the offset.
+    const plain = placeFrame({ ...viewAt(ANCHORS.eye.frame), shift: 0 }, w, h);
+    assert.ok(Math.abs(plain.w - placeFrame(viewAt(ANCHORS.eye.frame), w, h).w) < 1e-9);
+  }
+  // At the owner's screenshot's proportions, about where the red ellipse is.
+  const eye = anchorOnStage(ANCHORS.eye, 1852, 890);
+  assert.ok(Math.abs(eye.x / 1852 - 0.632) < 0.01, `eye at ${(eye.x / 1852).toFixed(3)} of the width`);
+  // Blending: none until the spectacles have gone, all of it at the eye,
+  // none once the eye has turned; smooth in between, and a function of the
+  // frame only (so the same played backwards).
+  const [i0, i1] = COMPOSITION.eye.blendIn;
+  const [o0, o1] = COMPOSITION.eye.blendOut;
+  assert.equal(i1, PLACES[1].frame);
+  assert.equal(viewAt(SETTLED_FRAME).shift, 0);
+  assert.equal(viewAt(i0).shift, 0);
+  assert.equal(viewAt(i1).shift, 1);
+  assert.equal(viewAt(o0).shift, 1);
+  assert.equal(viewAt(o1).shift, 0);
+  assert.equal(viewAt(PLACES[2].frame).shift, 0);
+  let last = 0;
+  for (let f = i0; f <= i1; f += 0.5) {
+    const s = viewAt(f).shift;
+    assert.ok(s >= last - 1e-9 && s - last < 0.1, `smooth at ${f}`);
+    last = s;
+  }
+  // The band it opens only ever shows plain background: the arm of the
+  // spectacles has left (zero-based 78 is its last frame at the left edge)
+  // and the eye hasn't yet reached the left edge.
+  assert.ok(i0 > 78 && o1 < SCENES.strands[0]);
+});
+
+test("the How it works card: comes in as the footage settles, leaves as it sets off", () => {
+  assert.ok(CARD.enterMs >= 600 && CARD.enterMs <= 1000);
+  assert.ok(CARD.leaveMs >= 350 && CARD.leaveMs <= 650);
+  // A step change never replays it; arriving from Modes it starts before the
+  // footage settles (Modes → Write takes this long).
+  const arrival = transitionMs(PLACES[1].frame, PLACES[2].frame);
+  assert.ok(CARD.leadMs < arrival && CARD.leadMs < CARD.enterMs);
+  // Leaving for Lessons is over before the swift pass is.
+  assert.ok(CARD.leaveMs <= transitionMs(PLACES[4].frame, PLACES[5].frame, { swift: true }));
+});
+
+test("anchors on the stage: the eye right of centre, the brain to the right; they scale with the stage", () => {
   const eye = anchorOnStage(ANCHORS.eye, 1440, 900);
-  assert.ok(Math.abs(eye.x - 720) < 4, `eye centred (${eye.x})`);
+  assert.ok(eye.x > 820 && eye.x < 960, `eye right of centre (${eye.x})`);
   assert.ok(eye.y > 300 && eye.y < 450);
   const small = anchorOnStage(ANCHORS.eye, 1024, 640);
   assert.ok(small.w < eye.w && small.h < eye.h);
@@ -247,6 +306,16 @@ test("the mode orbit and the brain's bubbles: bounded, slow, and never crowding"
       assert.ok(Math.abs(ax - bx) >= 0.6 || Math.abs(ay - by) >= 0.25, `slots ${i} and ${j}`);
     }
   }
-  // Movement is capped at a few pixels.
-  assert.ok(BUBBLES.floatPx + BUBBLES.startlePx + BUBBLES.followPx <= 30);
+  // Every slot on or immediately round the brain, and the decorations'
+  // slots clear of the bubbles'.
+  for (const [x, y] of BRAIN_SLOTS) assert.ok(Math.hypot(x, y) <= 1.2, `slot ${x}, ${y} near the brain`);
+  for (const [x, y] of DECOR_SLOTS) {
+    assert.ok(Math.hypot(x, y) <= 1.4);
+    for (const [bx, by] of BRAIN_SLOTS) assert.ok(Math.abs(x - bx) >= 0.35 || Math.abs(y - by) >= 0.3, `symbol ${x}, ${y} clear of slot ${bx}, ${by}`);
+  }
+  assert.ok(BUBBLES.decor < DECOR_SLOTS.length && BUBBLES.languages < BUBBLES.visible);
+  // Movement is capped at a few pixels and stays in the brain's region.
+  assert.ok(BUBBLES.floatPx + BUBBLES.startlePx + BUBBLES.followPx <= 20);
+  assert.ok(BUBBLES.bound >= 1.2 && BUBBLES.bound <= 1.3);
+  assert.ok(BUBBLES.inside < 1 && BUBBLES.stem <= 0.3);
 });

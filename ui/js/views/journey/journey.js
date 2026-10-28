@@ -74,6 +74,8 @@ const ARRIVAL_WAIT_MS = 1200;
 export const MIN_REM = { width: 64, height: 40 };
 // How far a swipe moves before it counts.
 const SWIPE_PX = 40;
+// The frame's columns drawn out over a band its composition offset opens.
+const EDGE_PX = 2;
 
 const LABELS = { hero: "Introduction", modes: "Modes", how: "How it works", lessons: "Lessons" };
 const STEP_NAMES = { write: "Write", understand: "Understand", run: "Run" };
@@ -95,8 +97,9 @@ function writeSession(key, on) {
   } catch {}
 }
 
-// onPlace(id, { moving }): the place being shown or travelled to has
-// changed (homeView resets and starts the scenes' own animation from it);
+// onPlace(id, { moving, ms }): the place being shown or travelled to has
+// changed (homeView resets and starts the scenes' own animation from it;
+// ms: how long the footage takes to get there);
 // onSettle(id): the footage has arrived; onLayout(anchors): the eye, the
 // strands and the brain have been measured (stage pixels).
 export function createJourney({ root, onSettle = () => {}, onPlace = () => {}, onLayout = () => {} }) {
@@ -252,6 +255,12 @@ export function createJourney({ root, onSettle = () => {}, onPlace = () => {}, o
     const place = placeFrame(viewAt(drawIndex), w, h);
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     ctx.drawImage(bitmap, place.x, place.y, place.w, place.h);
+    // The Modes composition offset (COMPOSITION in timeline.js) opens a
+    // band at a side: fill it with the frame's own outermost columns drawn
+    // out, which carry the studio background row by row (no seam, no
+    // second copy of anything).
+    if (place.x > 0) ctx.drawImage(bitmap, 0, 0, EDGE_PX, SOURCE.height, 0, place.y, Math.ceil(place.x) + 1, place.h);
+    if (place.x + place.w < w) ctx.drawImage(bitmap, SOURCE.width - EDGE_PX, 0, EDGE_PX, SOURCE.height, Math.floor(place.x + place.w) - 1, place.y, w - place.x - place.w + 2, place.h);
     drawnKey = key;
     shown = drawIndex;
     store.pin(shown);
@@ -372,7 +381,7 @@ export function createJourney({ root, onSettle = () => {}, onPlace = () => {}, o
       else button.removeAttribute("aria-current");
     }
     if (lostFocus) sceneOf(place.stop)?.querySelector("h1, h2")?.focus({ preventScroll: true });
-    onPlace(place.id, { moving: !!anim });
+    onPlace(place.id, { moving: !!anim, ms: anim ? revealMs : 0 });
   }
 
   function showStep(index) {

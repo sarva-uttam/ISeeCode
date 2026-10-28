@@ -5,18 +5,24 @@
 //   turns it to the top of the eye and opens it into the pupil with its
 //   description and a real action (only Normal exists today; Kid and Pro
 //   say so and open the current workspace, named as such);
-// - the lessons and languages floating round the brain: real lessons, each
-//   opening that lesson; the four languages, each opening the workspace
-//   with it (app.js decides how, without replacing any code);
+// - the How it works card: it comes in through a slit at its right as the
+//   footage arrives at the steps, stays put between them, and leaves to
+//   the left for Lessons;
+// - the lessons and languages floating round the brain, each tied to it by
+//   a grey connector: real lessons and ideas their titles name, each
+//   opening its lesson; the four languages, each opening the workspace
+//   with it (app.js decides how, without replacing any code); and a few
+//   decorative symbols;
 // - the journey (journey/journey.js), started while Home is shown and
 //   released when it is left. The orbit and the bubbles move only while
-//   their scene is held, the page is the journey and the tab is visible.
+//   their scene is held, the card only as its scene arrives or leaves, and
+//   only while the page is the journey and the tab is visible.
 // Nothing here loads a runtime.
 
 import { LANGUAGES } from "../catalogues/index.js";
 import { LESSON_SEQUENCE, listLessons } from "../content/lessons/index.js";
 import { createJourney } from "./journey/journey.js";
-import { BRAIN_SLOTS, BUBBLES, ORBIT, easeInOut } from "./journey/timeline.js";
+import { BRAIN_SLOTS, BUBBLES, CARD, DECOR_SLOTS, ORBIT, easeInOut } from "./journey/timeline.js";
 import { LANGUAGE_LOGOS } from "./languageLogos.js";
 import { clear, h } from "./render.js";
 
@@ -260,42 +266,164 @@ function setUpModes(root, { onOpenWorkspace }) {
   };
 }
 
+// --- How it works: the card through the slit ------------------------------------------
+
+// The card's movements (CARD in timeline.js has the timings). Each is a
+// list of keyframes for .how-panel; dx is the distance from the card's
+// place to beyond the slit (the presentation area's width).
+// - enter: from beyond the slit at the right, leading edge first, turned
+//   away (a narrow edge shows), along a slight curve, turning to face the
+//   front and settling with the smallest overshoot. Played backwards, it
+//   goes back through the slit (up to Modes).
+// - exit: out to the left, turning the other way and fading as the
+//   footage sets off for Lessons. Played backwards, it comes back (from
+//   Lessons to Run).
+const CARD_FRAMES = {
+  enter: (dx) => [
+    { transform: `translate3d(${dx}px, 14px, 0) rotateY(-42deg)`, transformOrigin: "100% 50%", offset: 0 },
+    { transform: `translate3d(${(dx * 0.58).toFixed(1)}px, -9px, 0) rotateY(-30deg)`, transformOrigin: "100% 50%", offset: 0.38 },
+    { transform: "translate3d(-5px, -2px, 0) rotateY(2.5deg)", transformOrigin: "100% 50%", offset: 0.8 },
+    { transform: "translate3d(0, 0, 0) rotateY(0deg)", transformOrigin: "100% 50%", offset: 1 },
+  ],
+  exit: (dx) => [
+    { transform: "translate3d(0, 0, 0) rotateY(0deg)", transformOrigin: "0% 50%", opacity: 1, offset: 0 },
+    { transform: `translate3d(${(-dx * 0.22).toFixed(1)}px, -8px, 0) rotateY(12deg)`, transformOrigin: "0% 50%", opacity: 0.85, offset: 0.45 },
+    { transform: `translate3d(${(-dx * 0.55).toFixed(1)}px, 6px, 0) rotateY(30deg)`, transformOrigin: "0% 50%", opacity: 0, offset: 1 },
+  ],
+};
+
+function setUpHow(root) {
+  const scene = root.querySelector(".home-how");
+  const slit = root.querySelector(".how-slit");
+  const card = root.querySelector(".how-panel");
+  // The movement under way: { name, backwards, leaving, animation }.
+  let current = null;
+
+  // Back at rest: no movement, no transform at all (sharp text).
+  function finish() {
+    current?.animation.cancel();
+    current = null;
+    scene.classList.remove("is-leaving");
+    delete slit.dataset.slit;
+  }
+
+  // Plays a movement; the same movement already under way the other way
+  // round is reversed from where it is (an interrupted entrance goes back
+  // the way it came), anything else is replaced. leaving: it ends out of
+  // view, and is held there until the card is shown again.
+  function play(name, { backwards = false, delay = 0, leaving = false }) {
+    scene.classList.toggle("is-leaving", leaving);
+    if (current && current.name === name && current.backwards !== backwards && current.animation.playState === "running") {
+      Object.assign(current, { backwards, leaving });
+      current.animation.reverse();
+      return;
+    }
+    current?.animation.cancel();
+    const forwards = name === "enter" ? !backwards : backwards;
+    const animation = card.animate(CARD_FRAMES[name](slit.clientWidth), {
+      duration: forwards ? CARD.enterMs : CARD.leaveMs,
+      delay,
+      easing: forwards ? CARD.enterEasing : CARD.leaveEasing,
+      direction: backwards ? "reverse" : "normal",
+      // Out of view until it starts, and where it went once it ends.
+      fill: "both",
+    });
+    const mine = { name, backwards, leaving, animation };
+    current = mine;
+    if (name === "enter") slit.dataset.slit = "open";
+    animation.finished
+      .then(() => {
+        if (current !== mine) return;
+        if (!mine.leaving) return finish();
+        scene.classList.remove("is-leaving");
+        delete slit.dataset.slit;
+      })
+      .catch(() => {});
+  }
+
+  return {
+    // The footage is setting off for a step from another stop (ms: how
+    // long it takes): the card comes in, timed to settle with it. From
+    // Lessons it comes back from the left.
+    arrive(from, ms) {
+      if (!isJourney() || reduced() || !ms) return finish();
+      const delay = Math.max(0, ms - CARD.leadMs);
+      if (from === "lessons") play("exit", { backwards: true, delay });
+      else play("enter", { delay });
+    },
+    // Leaving How it works for another stop: out to the left for Lessons,
+    // back through the slit for Modes; at once otherwise.
+    leave(to, moving) {
+      if (!isJourney() || reduced() || !moving) return finish();
+      if (to === "lessons") play("exit", { leaving: true });
+      else play("enter", { backwards: true, leaving: true });
+    },
+    finish,
+    // Moving between the steps: the card stays; its step fades meanwhile.
+    stepping(on) {
+      if (on) scene.dataset.stepping = "";
+      else delete scene.dataset.stepping;
+    },
+  };
+}
+
 // --- Lessons and languages at the brain ------------------------------------------------
 
-// Which item floats at which slot (BRAIN_SLOTS, timeline.js): lessons and
-// languages mixed, the languages spread round the brain.
-const BRAIN_ITEMS = [
-  { lesson: "code-structure" },
-  { language: "python" },
-  { lesson: "variables" },
-  { lesson: "parts-of-code" },
-  { lesson: "assignment" },
-  { lesson: "conditions" },
-  { language: "javascript" },
-  { lesson: "loops" },
-  { language: "csharp" },
-  { lesson: "functions" },
-  { language: "cpp" },
-  { lesson: "program-structure" },
+// What floats at the brain: every lesson, some of the ideas their titles
+// name (each opening its own lesson, in the language selected), and the
+// four languages. The lessons come first (the still page lists them and
+// the languages only); the ideas join them in the cycling pool.
+const BRAIN_TERMS = [
+  { term: "Expressions", lesson: "code-structure" },
+  { term: "Statements", lesson: "code-structure" },
+  { term: "Blocks", lesson: "code-structure" },
+  { term: "Keywords", lesson: "parts-of-code" },
+  { term: "Literals", lesson: "parts-of-code" },
+  { term: "Operators", lesson: "parts-of-code" },
+  { term: "Comparisons", lesson: "conditions" },
+  { term: "Parameters", lesson: "functions" },
+  { term: "Arguments", lesson: "functions" },
 ];
+const BRAIN_LANGUAGES = ["python", "javascript", "csharp", "cpp"];
+// Small symbols for learning, decoration only (never a control).
+const BRAIN_DECOR = ["📚", "🐛", "💻", "💡"];
+
+const SVG = "http://www.w3.org/2000/svg";
 
 function setUpBrain(root, { getLanguageId, onOpenLesson, onChooseLanguage }) {
   const wrap = root.querySelector("#brainIdeas");
   const topicList = root.querySelector("#brainTopics");
   const languageList = root.querySelector("#brainLanguages");
   const scene = root.querySelector(".home-lessons");
+  // Behind the bubbles: the connectors (decoration, no pointer), and the
+  // symbols.
+  const links = document.createElementNS(SVG, "svg");
+  links.setAttribute("class", "brain-links");
+  links.setAttribute("aria-hidden", "true");
+  links.setAttribute("focusable", "false");
+  const decorLayer = h("div", { class: "brain-decor", "aria-hidden": "true" });
+  wrap.prepend(links, decorLayer);
 
-  const items = BRAIN_ITEMS.map((item, slot) => ({ ...item, slot, li: null, el: null, shown: false, since: 0, ox: 0, oy: 0, kick: null, seed: slot * 1.7 }));
+  const items = [];
+  const add = (item, li) => {
+    const link = document.createElementNS(SVG, "g");
+    link.setAttribute("class", "brain-link");
+    link.append(document.createElementNS(SVG, "line"), document.createElementNS(SVG, "circle"));
+    links.append(link);
+    // Each bubble and its connector share a number.
+    li.dataset.link = link.dataset.link = String(items.length);
+    items.push({ ...item, li, el: li.firstChild, link, slot: -1, shown: false, since: items.length, ox: 0, oy: 0, kick: null, seed: items.length * 1.7, hw: 0, hh: 0 });
+  };
 
   // The languages: logo, name and what they support (in the button's
   // text; beside the logo on hover and focus).
-  for (const item of items.filter((i) => i.language)) {
-    const language = LANGUAGES.find((l) => l.id === item.language);
+  for (const id of BRAIN_LANGUAGES) {
+    const language = LANGUAGES.find((l) => l.id === id);
     if (!language) continue;
     const logo = h("span", { class: "brain-lang-logo", "aria-hidden": "true" });
     // A fixed, trusted SVG string (languageLogos.js), never data.
     logo.innerHTML = LANGUAGE_LOGOS[language.id] || "";
-    item.el = h(
+    const button = h(
       "button",
       { type: "button", class: "brain-bubble brain-lang", dataset: { language: language.id }, onclick: () => onChooseLanguage(language.id) },
       logo,
@@ -306,36 +434,60 @@ function setUpBrain(root, { getLanguageId, onOpenLesson, onChooseLanguage }) {
         h("span", { class: `brain-lang-support${language.capabilities.run ? " is-run" : ""}`, text: language.capabilities.run ? "Explain + Run" : "Explain only" })
       )
     );
-    item.li = h("li", { class: "brain-item", dataset: { slot: String(item.slot) } }, item.el);
-    languageList.append(item.li);
+    const li = h("li", { class: "brain-item" }, button);
+    languageList.append(li);
+    add({ kind: "language", language: language.id }, li);
   }
-  // Lessons in the course's order (the still page's list reads in it).
-  const order = LESSON_SEQUENCE.map((l) => l.id);
-  for (const item of items.filter((i) => i.lesson).sort((a, b) => order.indexOf(a.lesson) - order.indexOf(b.lesson))) {
-    item.el = h("a", {
-      class: "brain-bubble brain-topic",
+  // Lessons in the course's order (the still page's list reads in it),
+  // then the ideas.
+  const topic = (lesson, term = null) => {
+    const link = h("a", {
+      class: `brain-bubble brain-topic${term ? " brain-term" : ""}`,
       href: "#/lessons",
-      dataset: { lesson: item.lesson },
+      dataset: { lesson },
       onclick: (event) => {
         if (!plainClick(event)) return;
         event.preventDefault();
-        onOpenLesson(item.lesson);
+        onOpenLesson(lesson);
       },
     });
-    item.li = h("li", { class: "brain-item", dataset: { slot: String(item.slot) } }, item.el);
-    topicList.append(item.li);
-  }
-  const live = items.filter((i) => i.el);
+    const li = h("li", { class: `brain-item${term ? " is-term" : ""}` }, link);
+    topicList.append(li);
+    add({ kind: "topic", lesson, term }, li);
+  };
+  for (const lesson of LESSON_SEQUENCE) topic(lesson.id);
+  for (const { term, lesson } of BRAIN_TERMS) topic(lesson, term);
+  // The order they first appear in: lessons and ideas alternating, each
+  // idea away from its own lesson.
+  const topics = items.filter((i) => i.kind === "topic");
+  const lessonsFirst = topics.filter((i) => !i.term);
+  const ideas = topics.filter((i) => i.term);
+  const ideaOrder = [6, 7, 0, 3, 8, 5, 1, 4, 2].map((k) => ideas[k]).filter(Boolean);
+  const pool = [...items.filter((i) => i.kind === "language")];
+  for (let k = 0; k < Math.max(lessonsFirst.length, ideaOrder.length); k++) pool.push(...[lessonsFirst[k], ideaOrder[k]].filter(Boolean));
 
-  // The lessons' names in the selected language (C# calls functions
-  // methods); an item whose lesson isn't in it is left out.
+  const decor = BRAIN_DECOR.map((symbol, i) => {
+    const el = h("span", { class: "brain-symbol", text: symbol });
+    decorLayer.append(el);
+    return { el, slot: -1, shown: false, since: i, seed: i * 2.3 + 0.5 };
+  });
+
+  // The names in the selected language (C# calls functions methods); a
+  // lesson it lacks is left out, with the ideas that open it. An idea's
+  // link also names its lesson.
   function renderTitles() {
     const lessons = listLessons(getLanguageId());
-    for (const item of live.filter((i) => i.lesson)) {
+    for (const item of items.filter((i) => i.kind === "topic")) {
       const lesson = lessons.find((l) => l.id === item.lesson);
       item.li.hidden = !lesson;
-      if (lesson) item.el.textContent = lesson.short;
+      if (!lesson) continue;
+      if (!item.term) item.el.textContent = lesson.short;
+      else {
+        clear(item.el);
+        item.el.append(item.term, h("span", { class: "sr-only", text: ` (lesson: ${lesson.short})` }));
+      }
     }
+    measure();
   }
 
   let brain = null;
@@ -344,17 +496,89 @@ function setUpBrain(root, { getLanguageId, onOpenLesson, onChooseLanguage }) {
   let raf = 0;
   let timer = 0;
   let staggerTimer = 0;
+  let ticks = 0;
   let pointer = null;
   let near = false;
   let box = null;
-  const available = () => live.filter((i) => !i.li.hidden);
+  const slotsFreeSince = BRAIN_SLOTS.map((_, i) => -i);
+  const available = () => items.filter((i) => !i.li.hidden);
   const busy = (item) => item.el.matches(":hover") || item.el === document.activeElement;
+  const useDecor = () => !!brain && brain.w >= BUBBLES.decorMinPx;
+
+  const slotPoint = (slots, slot) => ({ x: brain.x + slots[slot][0] * brain.w, y: brain.y + slots[slot][1] * brain.h });
+
+  // Each bubble's half-size, read when the layout or the names change
+  // (never on pointer movement), for its connector.
+  function measure() {
+    for (const item of items) {
+      item.hw = item.el.offsetWidth / 2;
+      item.hh = item.el.offsetHeight / 2;
+    }
+  }
+
+  function place(item) {
+    if (!brain || item.slot < 0) return;
+    const p = slotPoint(BRAIN_SLOTS, item.slot);
+    item.li.style.setProperty("--slot-x", `${Math.round(p.x)}px`);
+    item.li.style.setProperty("--slot-y", `${Math.round(p.y)}px`);
+  }
+
+  function placeDecor(d) {
+    if (!brain || d.slot < 0) return;
+    const p = slotPoint(DECOR_SLOTS, d.slot);
+    d.el.style.left = `${Math.round(p.x)}px`;
+    d.el.style.top = `${Math.round(p.y)}px`;
+  }
+
+  // The connector: a short grey stem from a small circle at the bubble's
+  // edge, towards the brain's centre, ending inside the silhouette. Its
+  // brain end is fixed by the slot; its bubble end follows the bubble.
+  function drawLink(item) {
+    if (!brain || item.slot < 0) return;
+    const [sx, sy] = BRAIN_SLOTS[item.slot];
+    // Towards the centre (down, for a slot at the middle), in the brain's
+    // own units.
+    let ux = -sx;
+    let uy = -sy;
+    let n = Math.hypot(ux, uy);
+    if (n < 0.3) [ux, uy, n] = [0, 1, 1];
+    ux /= n;
+    uy /= n;
+    const cx = brain.x + sx * brain.w + item.ox;
+    const cy = brain.y + sy * brain.h + item.oy;
+    // Where the stem leaves the bubble: its edge in that direction (a
+    // circle for a language, a pill for a topic).
+    const dx = ux * brain.w;
+    const dy = uy * brain.h;
+    const len = Math.hypot(dx, dy);
+    const ex = dx / len;
+    const ey = dy / len;
+    const t = item.kind === "language" ? item.hw : Math.min(item.hw / Math.abs(ex || 1e-6), item.hh / Math.abs(ey || 1e-6));
+    const x1 = cx + ex * t;
+    const y1 = cy + ey * t;
+    let ax = x1 + ex * BUBBLES.stem * brain.h;
+    let ay = y1 + ey * BUBBLES.stem * brain.h;
+    // Never out past the silhouette's inner part.
+    const r = Math.hypot((ax - brain.x) / brain.w, (ay - brain.y) / brain.h);
+    if (r > BUBBLES.inside) {
+      ax = brain.x + ((ax - brain.x) / r) * BUBBLES.inside;
+      ay = brain.y + ((ay - brain.y) / r) * BUBBLES.inside;
+    }
+    const [line, dot] = item.link.children;
+    line.setAttribute("x1", x1.toFixed(1));
+    line.setAttribute("y1", y1.toFixed(1));
+    line.setAttribute("x2", ax.toFixed(1));
+    line.setAttribute("y2", ay.toFixed(1));
+    dot.setAttribute("cx", x1.toFixed(1));
+    dot.setAttribute("cy", y1.toFixed(1));
+    dot.setAttribute("r", "3.5");
+  }
 
   function layout(next) {
     brain = next;
     box = null;
     if (!brain) {
-      for (const item of live) {
+      for (const item of items) {
         item.li.style.removeProperty("--slot-x");
         item.li.style.removeProperty("--slot-y");
       }
@@ -362,17 +586,37 @@ function setUpBrain(root, { getLanguageId, onOpenLesson, onChooseLanguage }) {
     }
     // Bubbles are sized from the brain, so the slots never crowd them.
     wrap.style.setProperty("--bubble-font", `${clamp(brain.w * 0.062, 12, 16).toFixed(1)}px`);
-    for (const item of live) {
-      const [dx, dy] = BRAIN_SLOTS[item.slot];
-      item.li.style.setProperty("--slot-x", `${Math.round(brain.x + dx * brain.w)}px`);
-      item.li.style.setProperty("--slot-y", `${Math.round(brain.y + dy * brain.h)}px`);
+    measure();
+    for (const item of items) {
+      place(item);
+      drawLink(item);
     }
+    for (const d of decor) placeDecor(d);
+    wrap.classList.toggle("no-decor", !useDecor());
   }
 
-  function show(item, on) {
+  function show(item, on, slot = item.slot) {
     item.shown = on;
     item.since = performance.now();
+    if (on) {
+      item.slot = slot;
+      place(item);
+      drawLink(item);
+    } else if (item.slot >= 0) {
+      slotsFreeSince[item.slot] = performance.now();
+    }
     item.li.classList.toggle("is-shown", on);
+    item.link.classList.toggle("is-shown", on);
+  }
+
+  function showDecor(d, on, slot = d.slot) {
+    d.shown = on;
+    d.since = performance.now();
+    if (on) {
+      d.slot = slot;
+      placeDecor(d);
+    }
+    d.el.classList.toggle("is-shown", on);
   }
 
   function rest(item) {
@@ -381,36 +625,60 @@ function setUpBrain(root, { getLanguageId, onOpenLesson, onChooseLanguage }) {
     item.li.style.removeProperty("--float");
   }
 
+  // The free slot that has been free longest (so a newcomer appears
+  // somewhere new).
+  function freeSlot() {
+    const taken = new Set(items.filter((i) => i.shown).map((i) => i.slot));
+    let best = -1;
+    for (let s = 0; s < BRAIN_SLOTS.length; s++) if (!taken.has(s) && (best < 0 || slotsFreeSince[s] < slotsFreeSince[best])) best = s;
+    return best;
+  }
+
   // Every cycleMs one bubble goes (the one shown longest, never one under
-  // the pointer or focused) and, a moment later, the one hidden longest
-  // comes back: in turn every lesson and language appears.
+  // the pointer or focused) and, a moment later, the one of its kind
+  // hidden longest comes, at the slot free longest: in turn every topic
+  // and language appears. Every other time a symbol changes too.
   function cycle() {
     timer = setTimeout(cycle, BUBBLES.cycleMs);
     if (!active || still || document.hidden) return;
+    ticks++;
     const list = available();
     const going = list.filter((i) => i.shown && !busy(i)).sort((a, b) => a.since - b.since)[0];
-    const coming = list.filter((i) => !i.shown).sort((a, b) => a.since - b.since)[0];
-    if (!going || !coming) return;
-    show(going, false);
-    clearTimeout(staggerTimer);
-    staggerTimer = setTimeout(() => {
-      if (active && !still) {
+    const coming = going && list.filter((i) => !i.shown && i.kind === going.kind).sort((a, b) => a.since - b.since)[0];
+    if (going && coming) {
+      show(going, false);
+      clearTimeout(staggerTimer);
+      staggerTimer = setTimeout(() => {
+        if (!active || still) return;
+        const slot = freeSlot();
+        if (slot < 0) return;
         rest(coming);
-        show(coming, true);
+        show(coming, true, slot);
+      }, BUBBLES.staggerMs);
+    }
+    if (ticks % 2 === 0 && useDecor()) {
+      const out = decor.filter((d) => d.shown).sort((a, b) => a.since - b.since)[0];
+      const into = decor.filter((d) => !d.shown).sort((a, b) => a.since - b.since)[0];
+      if (out && into) {
+        const taken = new Set(decor.filter((d) => d.shown).map((d) => d.slot));
+        const slot = DECOR_SLOTS.findIndex((_, s) => !taken.has(s) && s !== out.slot);
+        showDecor(out, false);
+        if (slot >= 0) setTimeout(() => active && !still && showDecor(into, true, slot), BUBBLES.staggerMs);
       }
-    }, BUBBLES.staggerMs);
+    }
   }
 
   // Floating: a few pixels round the slot; near the pointer a small start
   // away from it (once, as the pointer arrives), then a soft lean towards
   // it. A bubble under the pointer or focused holds where it is. Movement
-  // is capped (startlePx + followPx).
+  // is capped (startlePx + followPx), and kept inside the brain's region
+  // (bound). The connectors follow.
   function frame(now) {
     raf = 0;
     if (!active || still || document.hidden || !brain) return;
     const reach = BUBBLES.reach * brain.h;
     const cap = BUBBLES.startlePx + BUBBLES.followPx;
-    for (const item of live) {
+    for (const item of items) {
       if (!item.shown || busy(item)) continue;
       const [dx, dy] = BRAIN_SLOTS[item.slot];
       const sx = brain.x + dx * brain.w;
@@ -443,7 +711,20 @@ function setUpBrain(root, { getLanguageId, onOpenLesson, onChooseLanguage }) {
       }
       item.ox += (tx - item.ox) * 0.12;
       item.oy += (ty - item.oy) * 0.12;
+      // Inside the region round the brain.
+      const r = Math.hypot((sx + item.ox - brain.x) / brain.w, (sy + item.oy - brain.y) / brain.h);
+      if (r > BUBBLES.bound) {
+        const k = BUBBLES.bound / r;
+        item.ox = brain.x + (sx + item.ox - brain.x) * k - sx;
+        item.oy = brain.y + (sy + item.oy - brain.y) * k - sy;
+      }
       item.li.style.setProperty("--float", `translate(${item.ox.toFixed(1)}px, ${item.oy.toFixed(1)}px)`);
+      drawLink(item);
+    }
+    for (const d of decor) {
+      if (!d.shown) continue;
+      const phase = (now / BUBBLES.floatMs) * Math.PI * 2 + d.seed;
+      d.el.style.transform = `translate(-50%, -50%) translate(${(Math.sin(phase) * BUBBLES.floatPx).toFixed(1)}px, ${(Math.cos(phase * 0.7) * BUBBLES.floatPx * 1.5).toFixed(1)}px)`;
     }
     run();
   }
@@ -463,11 +744,11 @@ function setUpBrain(root, { getLanguageId, onOpenLesson, onChooseLanguage }) {
       // Arriving: the nearby bubbles start away a little.
       const now = performance.now();
       const reach = BUBBLES.reach * brain.h;
-      for (const item of live) {
+      for (const item of items) {
         if (!item.shown || busy(item)) continue;
-        const [dx, dy] = BRAIN_SLOTS[item.slot];
-        const vx = brain.x + dx * brain.w - p.x;
-        const vy = brain.y + dy * brain.h - p.y;
+        const s = slotPoint(BRAIN_SLOTS, item.slot);
+        const vx = s.x - p.x;
+        const vy = s.y - p.y;
         const d = Math.hypot(vx, vy) || 1;
         if (d < reach) item.kick = { at: now, x: (vx / d) * BUBBLES.startlePx, y: (vy / d) * BUBBLES.startlePx };
       }
@@ -481,15 +762,20 @@ function setUpBrain(root, { getLanguageId, onOpenLesson, onChooseLanguage }) {
     near = false;
   }
 
-  // Everything shown, in place, still: the still page, and once the
-  // keyboard is used among the bubbles.
+  // In place and still: once the keyboard is used among the bubbles, every
+  // lesson and language at a slot of its own (the ideas and symbols rest
+  // hidden; the ideas' lessons are all there), and on the still page,
+  // every lesson and language in its list.
   function becomeStill() {
     still = true;
     wrap.dataset.still = "true";
-    for (const item of available()) {
-      show(item, true);
+    const steady = available().filter((i) => !i.term);
+    for (const item of items) {
       rest(item);
+      if (!steady.includes(item)) show(item, false);
     }
+    steady.forEach((item, i) => show(item, true, i < BRAIN_SLOTS.length ? i : -1));
+    for (const d of decor) showDecor(d, false);
   }
 
   wrap.addEventListener("focusin", (event) => {
@@ -513,7 +799,8 @@ function setUpBrain(root, { getLanguageId, onOpenLesson, onChooseLanguage }) {
     layout,
     render: renderTitles,
     // Arriving at Lessons: a fresh set at rest in its slots (the first
-    // `visible` in order, so two languages are among them).
+    // languages and topics of the pool, mixed over the slots), and the
+    // first symbols.
     prepare() {
       stop();
       if (reduced() || !isJourney()) {
@@ -521,11 +808,21 @@ function setUpBrain(root, { getLanguageId, onOpenLesson, onChooseLanguage }) {
         return;
       }
       still = false;
+      ticks = 0;
       delete wrap.dataset.still;
-      available().forEach((item, i) => {
+      for (const item of items) {
         rest(item);
-        show(item, i < BUBBLES.visible);
-      });
+        show(item, false);
+        item.slot = -1;
+      }
+      const list = pool.filter((i) => !i.li.hidden);
+      const first = [...list.filter((i) => i.kind === "language").slice(0, BUBBLES.languages), ...list.filter((i) => i.kind === "topic").slice(0, BUBBLES.visible - BUBBLES.languages)];
+      // Spread over the slots: the languages at opposite sides.
+      const order = [0, 10, 3, 6, 8, 1, 5, 11, 2, 4, 7, 9];
+      first.forEach((item, i) => show(item, true, order[i]));
+      // The ones not shown come back in the pool's order.
+      list.filter((i) => !i.shown).forEach((item, i) => (item.since = -1000 + i));
+      decor.forEach((d, i) => showDecor(d, i < BUBBLES.decor, i < BUBBLES.decor ? i * 2 : -1));
     },
     start() {
       if (active) return;
@@ -552,6 +849,7 @@ function setUpBrain(root, { getLanguageId, onOpenLesson, onChooseLanguage }) {
 
 export function createHomeView({ root, getLanguageId = () => "python", onChooseLanguage, onOpenWorkspace, onOpenLesson }) {
   const modes = setUpModes(root, { onOpenWorkspace });
+  const how = setUpHow(root);
   const brain = setUpBrain(root, { getLanguageId, onOpenLesson, onChooseLanguage });
 
   // A still picture that can't be loaded is hidden rather than shown
@@ -582,9 +880,17 @@ export function createHomeView({ root, getLanguageId = () => "python", onChooseL
   // closing) as soon as the footage leaves it. On the still page (place
   // null) nothing moves and every bubble is shown.
   let placeId;
-  function onPlace(id) {
+  const STEP_IDS = ["write", "understand", "run"];
+  const isStep = (id) => STEP_IDS.includes(id);
+  function onPlace(id, { moving = false, ms = 0 } = {}) {
     const was = placeId;
     placeId = id;
+    // The card comes in on arriving at How it works and leaves with it; it
+    // stays put between the steps.
+    if (isStep(id) && !isStep(was)) how.arrive(was, moving ? ms : 0);
+    else if (isStep(was) && !isStep(id)) how.leave(id, moving);
+    else if (!isStep(id)) how.finish();
+    how.stepping(isStep(id) && isStep(was) && moving);
     if (id !== "modes") {
       modes.stop();
       if (was === "modes" || id === null) modes.reset();
@@ -598,6 +904,7 @@ export function createHomeView({ root, getLanguageId = () => "python", onChooseL
     }
   }
   function onSettle(id) {
+    how.stepping(false);
     if (id === "modes") modes.start();
     if (id === "lessons") brain.start();
     keepPlace();

@@ -1122,6 +1122,33 @@ record: [HOME-SCROLL-JOURNEY.md](HOME-SCROLL-JOURNEY.md).
   Motion; still page for reduced motion, small windows and failed
   footage.
 
+## HOME-JOURNEY — composition corrections and animation polish (implemented, awaiting review)
+
+From the owner's four annotated screenshots (the hero's was not
+attached; it follows the brief's text). Full record:
+[HOME-SCROLL-JOURNEY.md, section 5a](HOME-SCROLL-JOURNEY.md#5a-composition-corrections-home-journey-second-revision).
+The frame schedule and navigation rules are unchanged.
+
+- Hero: the headline higher, wider and larger, in two deliberate lines;
+  a larger caption; Start coding at the text's left edge.
+- Modes: the footage and every control on the eye move right
+  (`COMPOSITION.eye`: the eye's centre at 0.63 of the stage, its tip
+  clear of the section dots), blended in from frame 83 to 95 and out from
+  101 to 117 (zero-based) through each view's `shift`; the band this
+  opens at the left is filled from the frame's own edge in the renderer.
+  The pupil, orbit, circles, selection and pupil details use the same
+  coordinates.
+- How it works: the card comes in through a slit at its right (a clipped
+  presentation area; perspective, a slight curve and a small settle),
+  stays put between the steps, and leaves to the left, fading, for
+  Lessons; reversals play these backwards; nothing invisible blocks the
+  pointer.
+- Lessons: grey connectors from each bubble into the brain, following
+  it; slots and movement held close to the brain; nine ideas from the
+  lessons' own titles join the eight lessons and four languages in the
+  cycling pool (each opens its lesson); four decorative symbols, two at a
+  time, decoration only.
+
 ## R6 — Inline lesson practice (not started)
 
 Only after R2 is approved. Identify complete runnable programs; give each

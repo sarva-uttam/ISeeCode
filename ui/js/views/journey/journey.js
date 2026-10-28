@@ -1,32 +1,34 @@
-// Home's journey (HOME-SCROLL-JOURNEY, revised): the owner's footage on one
-// stage, moving between stops.
+// Home's journey (HOME-JOURNEY; earlier HOME-SCROLL-JOURNEY): the owner's
+// footage on one stage, moving between stops.
 //
 // - Stops: the spectacles (hero), the eye (Modes), the strands (How it
 //   works: Write, Understand and Run) and the brain (Lessons); frames and
 //   rules are in timeline.js. A stop holds its frame until the visitor
 //   acts. Only the stop being shown is visible and focusable (the others
-//   are inert); its content fades in as the footage arrives.
+//   are inert). Its content fades out as travel begins and the
+//   destination's fades in as the footage settles (CONTENT in
+//   timeline.js); the artwork itself never fades.
 // - Moving: a small deliberate scroll (wheel or touchpad), a swipe, Page
-//   Down/Up, the arrow keys or Space, the section buttons, the cue at the
-//   bottom and the step arrows. Once started, a transition plays to its
+//   Down/Up, the arrow keys or Space, the section dots and the step
+//   buttons. Once started, a transition plays to its
 //   stop by itself. Each gesture moves at most one stop; a further gesture
 //   while moving goes on from where the transition is heading (no queue),
 //   and one in the opposite direction reverses at once from the frame on
 //   show. Buttons and links are never blocked.
 // - The page: the stage is the first screen of Home. While it fills the
 //   window the journey takes the scroll; from Lessons a scroll down is
-//   ordinary scrolling, on to Languages and the footer, and back at the
+//   ordinary scrolling, on to the footer, and back at the
 //   top a new gesture up hands over again. No scroll lock: a scroll is
 //   only held back while the journey is using that gesture.
 // - Arrival: once per visit (this tab's session), entering Home at the top
-//   plays the fall and the landing (frames 0–20); the settled frame then
+//   plays the fall and the landing (frames 1–22); frame 23 then
 //   holds. A gesture during it moves on from the frame on show, never
 //   back.
 // - Drawing: one canvas, redrawn only when the frame or its placement
 //   changes, at most at the footage's own resolution. While a frame is
 //   still loading the last one drawn stays (never a blank stage).
-// - Still page: reduced motion (the system or Settings), Skip animation
-//   (for this session), windows too small for the composition (narrow,
+// - Still page: reduced motion (the system, or Settings > Motion, reached
+//   from the header), windows too small for the composition (narrow,
 //   short, zoomed or with enlarged text) and footage that fails to load
 //   all get the ordinary stacked page with still pictures (<html
 //   data-home-mode="still">; "journey" otherwise).
@@ -39,6 +41,7 @@ import {
   ANCHORS,
   ARRIVAL,
   ARRIVAL_MS,
+  CONTENT,
   PLACES,
   SETTLED_FRAME,
   SOURCE,
@@ -60,7 +63,6 @@ import {
 } from "./timeline.js";
 import { createFrameStore } from "./frames.js";
 
-const STILL_KEY = "iseecode.home.still";
 const LANDED_KEY = "iseecode.home.landed";
 // Frames the arrival needs, then the held ones; the rest follow.
 const FIRST = [...Array.from({ length: ARRIVAL.to - ARRIVAL.from + 1 }, (_, i) => ARRIVAL.from + i), ...PLACES.map((p) => p.frame)];
@@ -74,7 +76,6 @@ export const MIN_REM = { width: 64, height: 40 };
 const SWIPE_PX = 40;
 
 const LABELS = { hero: "Introduction", modes: "Modes", how: "How it works", lessons: "Lessons" };
-const CUES = { hero: "Scroll to explore", modes: "Scroll for how it works", how: "Scroll to continue to Lessons", lessons: "Scroll for languages" };
 const STEP_NAMES = { write: "Write", understand: "Understand", run: "Run" };
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -94,7 +95,11 @@ function writeSession(key, on) {
   } catch {}
 }
 
-export function createJourney({ root, onSettle = () => {} }) {
+// onPlace(id, { moving }): the place being shown or travelled to has
+// changed (homeView resets and starts the scenes' own animation from it);
+// onSettle(id): the footage has arrived; onLayout(anchors): the eye, the
+// strands and the brain have been measured (stage pixels).
+export function createJourney({ root, onSettle = () => {}, onPlace = () => {}, onLayout = () => {} }) {
   const journey = root.querySelector("[data-journey]");
   const frameEl = journey.querySelector(".journey-frame");
   const canvas = frameEl.querySelector("canvas");
@@ -106,14 +111,8 @@ export function createJourney({ root, onSettle = () => {} }) {
   const stepCount = journey.querySelector("#stepCount");
   const rail = journey.querySelector(".journey-rail");
   const railButtons = [...journey.querySelectorAll("[data-journey-go]")];
-  const cue = journey.querySelector("[data-journey-next]");
-  const cueText = cue?.querySelector(".journey-cue-text");
-  const skips = [...root.querySelectorAll("[data-journey-skip]")];
-  const heroSkip = skips.find((b) => !b.closest(".journey-rail"));
-  const railSkip = skips.find((b) => b.closest(".journey-rail"));
   const status = journey.querySelector("#journeyStatus");
-  const lessonLines = journey.querySelector(".lesson-lines");
-  const languages = root.querySelector("#languages");
+  const footer = root.querySelector(".home-footer");
   const topbar = document.querySelector(".topbar");
   const supported = typeof createImageBitmap === "function" && !!canvas.getContext;
   const ctx = supported ? canvas.getContext("2d", { alpha: false }) : null;
@@ -138,6 +137,7 @@ export function createJourney({ root, onSettle = () => {} }) {
   // (a resize can clamp the scroll position before the layout changes).
   let reading = null;
   let cleanup = [];
+  let anchors = null;
   const reader = createGestureReader();
 
   const store = createFrameStore({
@@ -162,7 +162,7 @@ export function createJourney({ root, onSettle = () => {} }) {
   }
 
   function wantedMode() {
-    if (mediaFailed || reduced() || readSession(STILL_KEY) || !fits()) return "still";
+    if (mediaFailed || reduced() || !fits()) return "still";
     return "journey";
   }
 
@@ -179,8 +179,8 @@ export function createJourney({ root, onSettle = () => {} }) {
   }
 
   // The eye, the strands and the brain of their held frames, in stage
-  // pixels, as CSS variables: the controls are placed on and around them
-  // (home.css).
+  // pixels, as CSS variables (the controls are placed on and around them,
+  // home.css) and for homeView's orbit and bubbles (onLayout).
   function placeAnchors() {
     const { w, h } = stageSize();
     const set = (k, v) => frameEl.style.setProperty(k, `${Math.round(v)}px`);
@@ -189,7 +189,6 @@ export function createJourney({ root, onSettle = () => {} }) {
     set("--eye-y", eye.y);
     set("--eye-w", eye.w);
     set("--eye-h", eye.h);
-    set("--eye-pupil", eye.pupil);
     const strands = anchorOnStage(ANCHORS.strands, w, h);
     set("--strands-top", strands.y - strands.h);
     set("--strands-bottom", strands.y + strands.h);
@@ -198,41 +197,8 @@ export function createJourney({ root, onSettle = () => {} }) {
     set("--brain-y", brain.y);
     set("--brain-w", brain.w);
     set("--brain-h", brain.h);
-    requestAnimationFrame(drawLessonLines);
-  }
-
-  // Short lines from each lesson topic towards the brain.
-  function drawLessonLines() {
-    if (!lessonLines || mode !== "journey") return;
-    const box = frameEl.getBoundingClientRect();
-    const { w, h } = stageSize();
-    const brain = anchorOnStage(ANCHORS.brain, w, h);
-    const parts = [];
-    for (const chip of journey.querySelectorAll(".lesson-chip")) {
-      const r = chip.getBoundingClientRect();
-      if (!r.width) continue;
-      const cx = r.left - box.left + r.width / 2;
-      const cy = r.top - box.top + r.height / 2;
-      const dx = brain.x - cx;
-      const dy = brain.y - cy;
-      // Where the line leaves the chip, and where it meets the brain's
-      // outline (an ellipse a little inside its measured box).
-      const out = Math.min(r.width / 2 / Math.abs(dx || 1e-6), r.height / 2 / Math.abs(dy || 1e-6));
-      const x1 = cx + dx * out;
-      const y1 = cy + dy * out;
-      const inside = 1 / Math.hypot(dx / (brain.w * 0.88), dy / (brain.h * 0.88));
-      const x2 = brain.x - dx * inside;
-      const y2 = brain.y - dy * inside;
-      const length = Math.hypot(x2 - x1, y2 - y1);
-      if (length < 12) continue;
-      const gap = 6 / length;
-      const a = [x1 + (x2 - x1) * gap, y1 + (y2 - y1) * gap];
-      const b = [x2 - (x2 - x1) * gap, y2 - (y2 - y1) * gap];
-      parts.push(`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}"/><circle cx="${b[0].toFixed(1)}" cy="${b[1].toFixed(1)}" r="2.5"/>`);
-    }
-    lessonLines.setAttribute("viewBox", `0 0 ${Math.round(w)} ${Math.round(h)}`);
-    // Markup made from numbers only.
-    lessonLines.innerHTML = parts.join("");
+    anchors = { eye, strands, brain, stage: { w, h } };
+    onLayout(anchors);
   }
 
   function resizeCanvas() {
@@ -365,7 +331,7 @@ export function createJourney({ root, onSettle = () => {} }) {
     schedule();
   }
 
-  // A scroll, swipe, key or the cue: one place on (or back).
+  // A scroll, swipe, key: one place on (or back).
   function move(step) {
     const to = step > 0 ? nextPlace(at) : previousPlace(at);
     if (to !== null) go(to, { swift: isSwiftGesture(at) });
@@ -373,7 +339,8 @@ export function createJourney({ root, onSettle = () => {} }) {
 
   function stepBy(dir) {
     const to = stepPlace(at, dir);
-    if (to !== null) go(to);
+    // Continue to Lessons passes along the strands as a scroll would.
+    if (to !== null) go(to, { swift: PLACES[to].stop === "lessons" });
   }
 
   function settle() {
@@ -390,7 +357,7 @@ export function createJourney({ root, onSettle = () => {} }) {
   function applyPlace({ revealMs = 0 } = {}) {
     const place = PLACES[at];
     journey.dataset.place = place.id;
-    journey.style.setProperty("--reveal-delay", `${Math.max(0, revealMs - 320)}ms`);
+    journey.style.setProperty("--reveal-delay", `${Math.max(0, revealMs - CONTENT.inMs)}ms`);
     const focused = document.activeElement;
     let lostFocus = false;
     for (const scene of scenes) {
@@ -404,9 +371,8 @@ export function createJourney({ root, onSettle = () => {} }) {
       if (button.dataset.journeyGo === place.stop) button.setAttribute("aria-current", "step");
       else button.removeAttribute("aria-current");
     }
-    if (cueText) cueText.textContent = CUES[place.stop];
-    if (railSkip) railSkip.hidden = place.stop === "hero";
     if (lostFocus) sceneOf(place.stop)?.querySelector("h1, h2")?.focus({ preventScroll: true });
+    onPlace(place.id, { moving: !!anim });
   }
 
   function showStep(index) {
@@ -417,7 +383,7 @@ export function createJourney({ root, onSettle = () => {} }) {
     });
     if (stepCount) stepCount.textContent = `Step ${index + 1} of ${STEPS.length}`;
     if (stepPrevious) stepPrevious.setAttribute("aria-disabled", String(index === 0));
-    if (stepNextLabel) stepNextLabel.textContent = index === STEPS.length - 1 ? "Continue to Lessons" : "Next step";
+    if (stepNextLabel) stepNextLabel.textContent = index === STEPS.length - 1 ? "Continue to Lessons" : "Next";
   }
 
   // --- Modes ------------------------------------------------------------------
@@ -431,11 +397,7 @@ export function createJourney({ root, onSettle = () => {} }) {
     // home.css lays Home out from this (boot.js set it before the first
     // paint).
     document.documentElement.dataset.homeMode = next;
-    const still = readSession(STILL_KEY);
-    for (const skip of skips) skip.textContent = still ? "Play animation" : "Skip animation";
-    if (heroSkip) heroSkip.hidden = reduced() || mediaFailed || (!still && !fits());
     if (rail) rail.hidden = next !== "journey";
-    if (cue) cue.hidden = next !== "journey";
     if (next === "journey") {
       store.start();
       if (kept && kept !== "page") at = placeIndex(kept);
@@ -457,24 +419,25 @@ export function createJourney({ root, onSettle = () => {} }) {
       }
       for (const li of steps) li.hidden = false;
       reading = kept;
+      onPlace(null, { moving: false });
       if (previous === "journey" && kept && kept !== "page" && kept !== "hero") requestAnimationFrame(() => sceneOf(kept)?.scrollIntoView({ block: "start" }));
     }
   }
 
-  // What is being read: a stop's id, "page" (Languages or the footer) or
+  // What is being read: a stop's id, "page" (the footer) or
   // null (the top of the still page).
   function readingStop() {
     if (mode === "journey") return scrollY > frameEl.offsetHeight * 0.5 ? "page" : PLACES[at].stop;
     if (scrollY < innerHeight * 0.5) return null;
     let best = null;
     let most = 0;
-    for (const el of [...scenes, languages]) {
+    for (const el of [...scenes, footer]) {
       if (!el) continue;
       const r = el.getBoundingClientRect();
       const seen = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0);
       if (seen > most) {
         most = seen;
-        best = el === languages ? "page" : el.dataset.stop;
+        best = el === footer ? "page" : el.dataset.stop;
       }
     }
     return best;
@@ -529,7 +492,7 @@ export function createJourney({ root, onSettle = () => {} }) {
     if (mode !== "journey" || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
     const target = event.target instanceof Element ? event.target : null;
     // Keys keep their own meaning in fields and in groups that use them.
-    if (target?.closest("input, textarea, select, [contenteditable], [role='radiogroup'], .lang-track, dialog")) return;
+    if (target?.closest("input, textarea, select, [contenteditable], dialog")) return;
     // Only on the stage, or with focus nowhere in particular.
     if (target && target !== document.body && target !== document.documentElement && !journey.contains(target)) return;
     // Left and Right move between the steps of How it works.
@@ -614,23 +577,8 @@ export function createJourney({ root, onSettle = () => {} }) {
       }
     });
     for (const button of railButtons) listen(button, "click", () => goTo(button.dataset.journeyGo, { focus: false }));
-    if (cue) {
-      listen(cue, "click", () => {
-        if (PLACES[at].stop === "lessons" && !anim) languages?.scrollIntoView({ behavior: reduced() ? "auto" : "smooth", block: "start" });
-        else move(1);
-      });
-    }
     if (stepPrevious) listen(stepPrevious, "click", () => stepBy(-1));
     if (stepNext) listen(stepNext, "click", () => stepBy(1));
-    for (const skip of skips) {
-      listen(skip, "click", () => {
-        writeSession(STILL_KEY, !readSession(STILL_KEY));
-        update();
-        // The rail's button goes with the journey: keep focus on the one
-        // that is shown.
-        if (heroSkip && !heroSkip.hidden && !skip.checkVisibility?.()) heroSkip.focus({ preventScroll: true });
-      });
-    }
     const settings = new MutationObserver(() => {
       update();
       drawnKey = "";
@@ -660,6 +608,7 @@ export function createJourney({ root, onSettle = () => {} }) {
     drawnKey = "";
     mode = "";
     delete journey.dataset.moving;
+    onPlace(null, { moving: false });
   }
 
   // Goes to a stop or step (the Modes link, the section buttons). Next to
@@ -691,7 +640,14 @@ export function createJourney({ root, onSettle = () => {} }) {
     get place() {
       return PLACES[at].id;
     },
-    // After the lesson topics are filled in (their size sets the lines).
-    relayout: () => requestAnimationFrame(drawLessonLines),
+    get anchors() {
+      return anchors;
+    },
+    get moving() {
+      return !!anim;
+    },
+    // Continue to Lessons (the last step's button): the same swift pass
+    // as a scroll down from a step.
+    move,
   };
 }

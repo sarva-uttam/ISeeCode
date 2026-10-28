@@ -178,8 +178,8 @@ test("boot script applies theme and motion before the app loads, matching the pr
 
 // HOME-SCROLL-JOURNEY: Home's layout is chosen before the first paint, as
 // ui/js/views/journey/journey.js would choose it: the scroll journey only
-// with motion allowed, no Skip animation this session, and a window of at
-// least 64 × 40 rem.
+// with motion allowed and a window of at least 64 × 40 rem (HOME-JOURNEY:
+// no Skip animation; Settings > Motion is the preference).
 test("boot script chooses Home's journey or still page before the first paint", () => {
   const boot = readFileSync(new URL("../../ui/js/boot.js", import.meta.url), "utf8");
   const homeMode = ({ prefs = null, width = 1400, height = 900, still = null, reduce = false, sessionThrows = false } = {}) => {
@@ -200,7 +200,8 @@ test("boot script chooses Home's journey or still page before the first paint", 
   assert.equal(homeMode({ reduce: true }), "still");
   assert.equal(homeMode({ prefs: '{"motion":"reduce"}' }), "still");
   assert.equal(homeMode({ prefs: '{"motion":"allow"}', reduce: true }), "journey");
-  assert.equal(homeMode({ still: "1" }), "still");
+  // The old session Skip is gone: it changes nothing.
+  assert.equal(homeMode({ still: "1" }), "journey");
   assert.equal(homeMode({ sessionThrows: true }), "journey");
 });
 

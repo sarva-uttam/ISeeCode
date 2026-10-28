@@ -1,22 +1,23 @@
-// Home (HOME-SCROLL-JOURNEY, revised; earlier layouts R5–HOME-COMPANION):
-// the site's root URL. The static text is in index.html; this module adds
-// the parts that must stay true to the app or respond to the visitor:
-// - the mode choices on the eye (Normal available; Kiddy and Pro only
-//   described, with their status);
-// - the lesson topics around the brain, one explained at a time, with
-//   Variables drawn by the lessons' own figure renderer;
-// - the language slider and the sentence under it, from the language
-//   registry; choosing a language opens the workspace with it (app.js
-//   decides how, without replacing any code);
+// Home (HOME-JOURNEY; earlier HOME-SCROLL-JOURNEY, R5–HOME-COMPANION): the
+// site's root URL. The static text is in index.html; this module adds the
+// parts that respond to the visitor or must stay true to the app:
+// - the mode circles round the eye: they turn slowly at rest; choosing one
+//   turns it to the top of the eye and opens it into the pupil with its
+//   description and a real action (only Normal exists today; Kid and Pro
+//   say so and open the current workspace, named as such);
+// - the lessons and languages floating round the brain: real lessons, each
+//   opening that lesson; the four languages, each opening the workspace
+//   with it (app.js decides how, without replacing any code);
 // - the journey (journey/journey.js), started while Home is shown and
-//   released when it is left.
+//   released when it is left. The orbit and the bubbles move only while
+//   their scene is held, the page is the journey and the tab is visible.
 // Nothing here loads a runtime.
 
 import { LANGUAGES } from "../catalogues/index.js";
-import { lessonShortTitle } from "../content/lessons/index.js";
+import { LESSON_SEQUENCE, listLessons } from "../content/lessons/index.js";
 import { createJourney } from "./journey/journey.js";
+import { BRAIN_SLOTS, BUBBLES, ORBIT, easeInOut } from "./journey/timeline.js";
 import { LANGUAGE_LOGOS } from "./languageLogos.js";
-import { createLessonFigure } from "./lessonFigure.js";
 import { clear, h } from "./render.js";
 
 const listOf = (names) => (names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`);
@@ -25,246 +26,533 @@ const listOf = (names) => (names.length < 2 ? names.join("") : `${names.slice(0,
 // is left to the browser.
 const plainClick = (event) => !(event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0);
 
-const reducedMotion = () => document.documentElement.dataset.motion === "reduce";
+const isJourney = () => document.documentElement.dataset.homeMode === "journey";
+const reduced = () => document.documentElement.dataset.motion === "reduce";
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+const rad = (deg) => (deg * Math.PI) / 180;
 
 // --- Modes ---------------------------------------------------------------------
 
-// What each mode is and its status, in the owner's words. Kiddy's and Pro's
-// points say they are planned or proposed; no dates, prices, or buttons
-// that would suggest a planned mode can be used. Normal's languages come
+// What each mode is. Only Normal exists in the app today: Kid and Pro
+// describe the learning style they are meant for, say plainly that they
+// aren't built yet, and their action opens the current workspace under
+// that name (never presented as the mode itself). Normal's languages come
 // from the registry, so they stay true.
 const runnable = listOf(LANGUAGES.filter((l) => l.capabilities.run).map((l) => l.label));
-const MODES = [
-  { id: "normal", name: "Normal", status: "Available", points: ["Plain-English explanations.", `Run ${runnable}.`, "Lessons and work saved in this browser."], action: "Open workspace" },
-  { id: "kiddy", name: "Kiddy", status: "In development", points: ["Planned guided activities.", "Planned visual learning.", "Planned voice support."] },
-  { id: "pro", name: "Pro", status: "Concept", points: ["Proposed deeper explanations.", "Proposed advanced workflows."] },
-];
-
-function setUpModes(root, { onOpenWorkspace }) {
-  const ring = root.querySelector("#modeRing");
-  const options = [...ring.querySelectorAll(".mode-option")];
-  const centre = root.querySelector("#modeCentre");
-  const centreName = root.querySelector("#modeCentreName");
-  const details = root.querySelector("#modeDetails");
-  let selected = 0;
-
-  // The selected mode's description, always shown beside the eye.
-  function renderDetails() {
-    const mode = MODES[selected];
-    clear(details);
-    details.append(
-      h("h3", { id: "modeDetailsTitle" }, mode.name, " ", h("span", { class: `mode-status${mode.id === "normal" ? " is-available" : ""}`, text: mode.status })),
-      h("ul", {}, mode.points.map((point) => h("li", { text: point })))
-    );
-    if (mode.action) {
-      details.append(
-        h(
-          "p",
-          { class: "mode-action" },
-          h("a", {
-            class: "primary-btn",
-            href: "#/workspace",
-            text: mode.action,
-            onclick: (event) => {
-              if (!plainClick(event)) return;
-              event.preventDefault();
-              onOpenWorkspace();
-            },
-          })
-        )
-      );
-    }
-  }
-
-  function select(index, { focus = false } = {}) {
-    selected = (index + MODES.length) % MODES.length;
-    options.forEach((option, i) => {
-      option.setAttribute("aria-checked", String(i === selected));
-      option.tabIndex = i === selected ? 0 : -1;
-    });
-    centreName.textContent = ` for ${MODES[selected].name}`;
-    if (focus) options[selected].focus();
-    renderDetails();
-  }
-
-  options.forEach((option, i) => option.addEventListener("click", () => select(i)));
-  ring.addEventListener("keydown", (event) => {
-    const moves = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
-    if (event.key in moves) select(selected + moves[event.key], { focus: true });
-    else if (event.key === "Home") select(0, { focus: true });
-    else if (event.key === "End") select(MODES.length - 1, { focus: true });
-    else return;
-    event.preventDefault();
-  });
-  // Details, at the eye's centre, takes the reader to the description.
-  centre.addEventListener("click", () => {
-    details.focus({ preventScroll: true });
-    if (!details.matches(":focus")) return;
-    const box = details.getBoundingClientRect();
-    if (box.top < 0 || box.bottom > innerHeight) details.scrollIntoView({ block: "nearest" });
-  });
-  renderDetails();
-}
-
-// --- Languages -----------------------------------------------------------------
-
-const SLIDER_ORDER = ["python", "javascript", "csharp", "cpp"];
-
-function setUpLanguages(root, { onChooseLanguage }) {
-  const track = root.querySelector("#homeLanguages");
-  const note = root.querySelector("#homeLanguageNote");
-  const [previous, next] = root.querySelectorAll("[data-lang-step]");
-  const languages = SLIDER_ORDER.map((id) => LANGUAGES.find((l) => l.id === id)).filter(Boolean);
-  const runs = languages.filter((l) => l.capabilities.run);
-  const explainedOnly = languages.filter((l) => !l.capabilities.run);
-
-  clear(track);
-  for (const language of languages) {
-    const logo = h("span", { class: "lang-logo" });
-    // A fixed, trusted SVG string (languageLogos.js), never data.
-    logo.innerHTML = LANGUAGE_LOGOS[language.id] || "";
-    track.append(
-      h(
-        "li",
-        { class: "lang-item" },
-        h(
-          "button",
-          { type: "button", class: "lang-card", dataset: { language: language.id }, onclick: () => onChooseLanguage(language.id) },
-          logo,
-          h("span", { class: "lang-name", text: language.label }),
-          h("span", { class: `lang-support${language.capabilities.run ? " is-run" : ""}`, text: language.capabilities.run ? "Explain + Run" : "Explain only" })
-        )
-      )
-    );
-  }
-  const sentences = [];
-  if (runs.length) sentences.push(`${listOf(runs.map((l) => l.label))} can be explained and run here.`);
-  if (explainedOnly.length) sentences.push(`${listOf(explainedOnly.map((l) => l.label))} can be explained; running it isn't available yet.`);
-  note.textContent = sentences.join(" ");
-
-  const cards = () => [...track.querySelectorAll(".lang-card")];
-  function syncSteps() {
-    const max = track.scrollWidth - track.clientWidth;
-    previous.disabled = track.scrollLeft <= 1;
-    next.disabled = track.scrollLeft >= max - 1;
-    track.parentElement.classList.toggle("is-scrollable", max > 1);
-  }
-  function stepBy(direction) {
-    const card = track.querySelector(".lang-item");
-    if (!card) return;
-    const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
-    track.scrollBy({ left: direction * (card.getBoundingClientRect().width + gap), behavior: reducedMotion() ? "auto" : "smooth" });
-  }
-  previous.addEventListener("click", () => stepBy(-1));
-  next.addEventListener("click", () => stepBy(1));
-  track.addEventListener("scroll", syncSteps, { passive: true });
-  // Left and Right move between the languages; the slider follows focus.
-  track.addEventListener("keydown", (event) => {
-    const list = cards();
-    const at = list.indexOf(document.activeElement);
-    if (at < 0) return;
-    const to = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: list.length - 1 }[event.key];
-    if (to === undefined || to < 0 || to >= list.length) return;
-    event.preventDefault();
-    list[to].focus();
-    list[to].scrollIntoView({ block: "nearest", inline: "nearest", behavior: reducedMotion() ? "auto" : "smooth" });
-  });
-  if (typeof ResizeObserver === "function") new ResizeObserver(syncSteps).observe(track);
-  return { sync: syncSteps };
-}
-
-// --- Lessons at the brain ------------------------------------------------------
-
-// The lessons' first idea, drawn as a lesson figure would be: the
-// catalogue's names for each part, with short theory.
-const LESSON_EXAMPLE = {
-  code: "age = 5",
-  theoryTitle: "What each part is",
-  annotate: [
-    { id: "age", at: [0, 3], find: "age", theory: ["The name. Later lines use it to reach the value."] },
-    { id: "equals", at: [4, 5], find: "=", theory: ["Makes the name on the left refer to the value on the right."] },
-    { id: "five", at: [6, 7], find: "5", theory: ["The value, written directly in the code."] },
-  ],
+const MODES = {
+  normal: { name: "Normal", text: `Plain-English explanations of each line, short lessons, and running ${runnable}.`, action: "Open workspace" },
+  kiddy: { name: "Kid", text: "Short, playful steps for younger learners. Kid mode isn't built yet; the current workspace is open to everyone.", action: "Open current workspace" },
+  pro: { name: "Pro", text: "Deeper explanations for confident coders. Pro mode isn't built yet; the current workspace is open to everyone.", action: "Open current workspace" },
 };
 
-// Five of the real lessons (content/lessons; titles from the lesson
-// list), each with a sentence saying what it covers and an example taken
-// from its Python version. Variables is selected first, with the figure.
-const LESSON_PREVIEWS = [
-  { id: "code-structure", summary: "How lines, expressions, statements and blocks fit together.", code: "if score > 10:\n    level = 2\n    score = 0\nprint(level)" },
-  { id: "variables", summary: "A variable is a name that refers to a value.", figure: true },
-  { id: "conditions", summary: "A comparison works out to True or False, and if chooses what runs.", code: "age = 20\nadult = age >= 18" },
-  { id: "loops", summary: "A loop writes an action once and repeats it.", code: "for n in range(1, 4):\n    print(n)" },
-  { id: "functions", summary: "A function is a named piece of work: define it once, then call it.", code: "def add(a, b):\n    result = a + b\n    return result" },
+function setUpModes(root, { onOpenWorkspace }) {
+  const section = root.querySelector(".home-modes");
+  const orbit = root.querySelector("#modeOrbit");
+  const circles = [...orbit.querySelectorAll(".mode-circle")];
+  const surface = root.querySelector(".mode-surface");
+  const pupil = root.querySelector("#modePupil");
+
+  let eye = null;
+  // The set's turn, in degrees, added to each circle's resting angle.
+  let phase = 0;
+  let turn = null;
+  let selected = null;
+  let hovering = false;
+  let focusWithin = false;
+  let active = false;
+  let raf = 0;
+  let last = 0;
+  // Each choice gets a number: a later one cancels what an earlier one
+  // had still to do.
+  let token = 0;
+  let opening = null;
+
+  const ids = circles.map((c) => c.dataset.mode);
+  const size = () => clamp(ORBIT.size * eye.h, 64, 132);
+  const pointAt = (angle) => ({ x: eye.x + Math.cos(rad(angle)) * ORBIT.radius * eye.h, y: eye.y + Math.sin(rad(angle)) * ORBIT.radius * eye.h });
+
+  // Circles are placed with transforms only; labels are never rotated.
+  function place() {
+    if (!eye || !isJourney()) return;
+    const d = size();
+    circles.forEach((circle, i) => {
+      const p = pointAt(ORBIT.angles[ids[i]] + phase);
+      circle.style.transform = `translate(${(p.x - d / 2).toFixed(1)}px, ${(p.y - d / 2).toFixed(1)}px)`;
+    });
+  }
+
+  function layout(next) {
+    eye = next;
+    if (!eye) {
+      for (const c of circles) c.style.transform = "";
+      return;
+    }
+    // The heading's column ends before the circles' widest reach.
+    section.style.setProperty("--mode-size", `${Math.round(size())}px`);
+    section.style.setProperty("--orbit-r", `${Math.round(ORBIT.radius * eye.h)}px`);
+    section.style.setProperty("--pupil-size", `${Math.round(2 * ORBIT.pupil * eye.h)}px`);
+    place();
+  }
+
+  function frame(now) {
+    raf = 0;
+    if (!active || document.hidden || !eye) return;
+    const dt = last ? Math.min(64, now - last) : 0;
+    last = now;
+    if (turn) {
+      const t = (now - turn.start) / ORBIT.turnMs;
+      phase = t >= 1 ? turn.to : turn.from + (turn.to - turn.from) * easeInOut(t);
+      if (t >= 1) {
+        const done = turn.done;
+        turn = null;
+        done();
+      }
+    } else if (!selected && !hovering && !focusWithin && !reduced()) {
+      phase = (phase + (dt / ORBIT.periodMs) * 360) % 360;
+    }
+    place();
+    run();
+  }
+
+  function run() {
+    if (active && !raf && !document.hidden && isJourney()) raf = requestAnimationFrame(frame);
+  }
+
+  function renderPupil(id) {
+    const mode = MODES[id];
+    clear(pupil);
+    pupil.append(
+      h("h3", { class: "mode-pupil-title", text: mode.name }),
+      h("p", { class: "mode-pupil-text", text: mode.text }),
+      h("a", {
+        class: "primary-btn mode-pupil-action",
+        href: "#/workspace",
+        text: mode.action,
+        onclick: (event) => {
+          if (!plainClick(event)) return;
+          event.preventDefault();
+          onOpenWorkspace();
+        },
+      })
+    );
+    pupil.dataset.mode = id;
+    pupil.hidden = false;
+  }
+
+  function markSelected() {
+    for (const c of circles) {
+      c.setAttribute("aria-expanded", String(c.dataset.mode === selected));
+      c.classList.toggle("is-selected", c.dataset.mode === selected);
+    }
+  }
+
+  // Opens the surface from the circle at the top of the eye into the
+  // pupil, then shows the description.
+  function open(id, mine) {
+    if (mine !== token) return;
+    const top = pointAt(-90);
+    const scale = size() / (2 * ORBIT.pupil * eye.h);
+    surface.dataset.mode = id;
+    surface.classList.add("is-on");
+    opening?.cancel();
+    opening = surface.animate(
+      [
+        { transform: `translate(${(top.x - eye.x).toFixed(1)}px, ${(top.y - eye.y).toFixed(1)}px) scale(${scale.toFixed(3)})`, opacity: 0.6 },
+        { transform: "translate(0px, 0px) scale(1)", opacity: 1 },
+      ],
+      { duration: ORBIT.openMs, easing: "cubic-bezier(0.3, 0.7, 0.2, 1)", fill: "both" }
+    );
+    opening.finished
+      .then(() => {
+        if (mine !== token) return;
+        renderPupil(id);
+        requestAnimationFrame(() => mine === token && pupil.classList.add("is-open"));
+      })
+      .catch(() => {});
+  }
+
+  function select(id) {
+    if (!MODES[id]) return;
+    const mine = ++token;
+    selected = id;
+    markSelected();
+    pupil.classList.remove("is-open");
+    // Still page, or no animation: the description at once.
+    if (!isJourney() || reduced() || !eye) {
+      turn = null;
+      opening?.cancel();
+      opening = null;
+      surface.classList.toggle("is-on", isJourney());
+      if (isJourney() && eye) {
+        phase = -90 - ORBIT.angles[id];
+        place();
+      }
+      renderPupil(id);
+      pupil.classList.add("is-open");
+      return;
+    }
+    pupil.hidden = true;
+    opening?.cancel();
+    opening = null;
+    surface.classList.remove("is-on");
+    // Turn the set the short way round until the chosen circle is at the
+    // top of the eye.
+    let to = -90 - ORBIT.angles[id];
+    to += Math.round((phase - to) / 360) * 360;
+    if (Math.abs(to - phase) < 0.5) {
+      phase = to;
+      place();
+      open(id, mine);
+      return;
+    }
+    turn = { from: phase, to, start: performance.now(), done: () => open(id, mine) };
+    last = 0;
+    run();
+  }
+
+  // Back to rest: nothing chosen, the surface and the description closed
+  // (the set stays where it is and turns on from there).
+  function reset() {
+    token++;
+    turn = null;
+    selected = null;
+    opening?.cancel();
+    opening = null;
+    surface.classList.remove("is-on");
+    delete surface.dataset.mode;
+    pupil.classList.remove("is-open");
+    pupil.hidden = true;
+    delete pupil.dataset.mode;
+    clear(pupil);
+    markSelected();
+    place();
+  }
+
+  for (const circle of circles) {
+    circle.addEventListener("click", () => select(circle.dataset.mode));
+    // Under the pointer or keyboard focus the circles hold still.
+    circle.addEventListener("pointerenter", () => (hovering = true));
+    circle.addEventListener("pointerleave", () => (hovering = false));
+  }
+  orbit.addEventListener("focusin", () => (focusWithin = true));
+  orbit.addEventListener("focusout", (event) => (focusWithin = orbit.contains(event.relatedTarget)));
+
+  return {
+    layout,
+    reset,
+    start() {
+      active = true;
+      last = 0;
+      run();
+    },
+    stop() {
+      active = false;
+      hovering = false;
+      cancelAnimationFrame(raf);
+      raf = 0;
+      // A turn that was under way finishes where it was going.
+      if (turn) {
+        phase = turn.to;
+        turn = null;
+      }
+    },
+    resume: () => run(),
+  };
+}
+
+// --- Lessons and languages at the brain ------------------------------------------------
+
+// Which item floats at which slot (BRAIN_SLOTS, timeline.js): lessons and
+// languages mixed, the languages spread round the brain.
+const BRAIN_ITEMS = [
+  { lesson: "code-structure" },
+  { language: "python" },
+  { lesson: "variables" },
+  { lesson: "parts-of-code" },
+  { lesson: "assignment" },
+  { lesson: "conditions" },
+  { language: "javascript" },
+  { lesson: "loops" },
+  { language: "csharp" },
+  { lesson: "functions" },
+  { language: "cpp" },
+  { lesson: "program-structure" },
 ];
 
-function setUpLessons(root) {
-  const list = root.querySelector("#lessonChips");
-  const preview = root.querySelector("#lessonPreview");
-  let selected = LESSON_PREVIEWS.findIndex((l) => l.figure);
-  let figure = null;
-  let figureContent = null;
+function setUpBrain(root, { getLanguageId, onOpenLesson, onChooseLanguage }) {
+  const wrap = root.querySelector("#brainIdeas");
+  const topicList = root.querySelector("#brainTopics");
+  const languageList = root.querySelector("#brainLanguages");
+  const scene = root.querySelector(".home-lessons");
 
-  // The figure is made on the first visit and is in the page only while
-  // Home is shown, so the Lessons view's figures are the only ones in the
-  // page there.
-  function figureElement() {
-    if (!figureContent) {
-      try {
-        figure = createLessonFigure({ languageId: "python", example: LESSON_EXAMPLE });
-        figureContent = figure.element;
-      } catch {
-        // The analysis didn't recognise the example: show the code as text.
-        figureContent = h("pre", { class: "home-lesson-code" }, h("code", { text: LESSON_EXAMPLE.code }));
+  const items = BRAIN_ITEMS.map((item, slot) => ({ ...item, slot, li: null, el: null, shown: false, since: 0, ox: 0, oy: 0, kick: null, seed: slot * 1.7 }));
+
+  // The languages: logo, name and what they support (in the button's
+  // text; beside the logo on hover and focus).
+  for (const item of items.filter((i) => i.language)) {
+    const language = LANGUAGES.find((l) => l.id === item.language);
+    if (!language) continue;
+    const logo = h("span", { class: "brain-lang-logo", "aria-hidden": "true" });
+    // A fixed, trusted SVG string (languageLogos.js), never data.
+    logo.innerHTML = LANGUAGE_LOGOS[language.id] || "";
+    item.el = h(
+      "button",
+      { type: "button", class: "brain-bubble brain-lang", dataset: { language: language.id }, onclick: () => onChooseLanguage(language.id) },
+      logo,
+      h(
+        "span",
+        { class: "brain-lang-text" },
+        h("span", { class: "brain-lang-name", text: language.label }),
+        h("span", { class: `brain-lang-support${language.capabilities.run ? " is-run" : ""}`, text: language.capabilities.run ? "Explain + Run" : "Explain only" })
+      )
+    );
+    item.li = h("li", { class: "brain-item", dataset: { slot: String(item.slot) } }, item.el);
+    languageList.append(item.li);
+  }
+  // Lessons in the course's order (the still page's list reads in it).
+  const order = LESSON_SEQUENCE.map((l) => l.id);
+  for (const item of items.filter((i) => i.lesson).sort((a, b) => order.indexOf(a.lesson) - order.indexOf(b.lesson))) {
+    item.el = h("a", {
+      class: "brain-bubble brain-topic",
+      href: "#/lessons",
+      dataset: { lesson: item.lesson },
+      onclick: (event) => {
+        if (!plainClick(event)) return;
+        event.preventDefault();
+        onOpenLesson(item.lesson);
+      },
+    });
+    item.li = h("li", { class: "brain-item", dataset: { slot: String(item.slot) } }, item.el);
+    topicList.append(item.li);
+  }
+  const live = items.filter((i) => i.el);
+
+  // The lessons' names in the selected language (C# calls functions
+  // methods); an item whose lesson isn't in it is left out.
+  function renderTitles() {
+    const lessons = listLessons(getLanguageId());
+    for (const item of live.filter((i) => i.lesson)) {
+      const lesson = lessons.find((l) => l.id === item.lesson);
+      item.li.hidden = !lesson;
+      if (lesson) item.el.textContent = lesson.short;
+    }
+  }
+
+  let brain = null;
+  let active = false;
+  let still = true;
+  let raf = 0;
+  let timer = 0;
+  let staggerTimer = 0;
+  let pointer = null;
+  let near = false;
+  let box = null;
+  const available = () => live.filter((i) => !i.li.hidden);
+  const busy = (item) => item.el.matches(":hover") || item.el === document.activeElement;
+
+  function layout(next) {
+    brain = next;
+    box = null;
+    if (!brain) {
+      for (const item of live) {
+        item.li.style.removeProperty("--slot-x");
+        item.li.style.removeProperty("--slot-y");
+      }
+      return;
+    }
+    // Bubbles are sized from the brain, so the slots never crowd them.
+    wrap.style.setProperty("--bubble-font", `${clamp(brain.w * 0.062, 12, 16).toFixed(1)}px`);
+    for (const item of live) {
+      const [dx, dy] = BRAIN_SLOTS[item.slot];
+      item.li.style.setProperty("--slot-x", `${Math.round(brain.x + dx * brain.w)}px`);
+      item.li.style.setProperty("--slot-y", `${Math.round(brain.y + dy * brain.h)}px`);
+    }
+  }
+
+  function show(item, on) {
+    item.shown = on;
+    item.since = performance.now();
+    item.li.classList.toggle("is-shown", on);
+  }
+
+  function rest(item) {
+    item.ox = item.oy = 0;
+    item.kick = null;
+    item.li.style.removeProperty("--float");
+  }
+
+  // Every cycleMs one bubble goes (the one shown longest, never one under
+  // the pointer or focused) and, a moment later, the one hidden longest
+  // comes back: in turn every lesson and language appears.
+  function cycle() {
+    timer = setTimeout(cycle, BUBBLES.cycleMs);
+    if (!active || still || document.hidden) return;
+    const list = available();
+    const going = list.filter((i) => i.shown && !busy(i)).sort((a, b) => a.since - b.since)[0];
+    const coming = list.filter((i) => !i.shown).sort((a, b) => a.since - b.since)[0];
+    if (!going || !coming) return;
+    show(going, false);
+    clearTimeout(staggerTimer);
+    staggerTimer = setTimeout(() => {
+      if (active && !still) {
+        rest(coming);
+        show(coming, true);
+      }
+    }, BUBBLES.staggerMs);
+  }
+
+  // Floating: a few pixels round the slot; near the pointer a small start
+  // away from it (once, as the pointer arrives), then a soft lean towards
+  // it. A bubble under the pointer or focused holds where it is. Movement
+  // is capped (startlePx + followPx).
+  function frame(now) {
+    raf = 0;
+    if (!active || still || document.hidden || !brain) return;
+    const reach = BUBBLES.reach * brain.h;
+    const cap = BUBBLES.startlePx + BUBBLES.followPx;
+    for (const item of live) {
+      if (!item.shown || busy(item)) continue;
+      const [dx, dy] = BRAIN_SLOTS[item.slot];
+      const sx = brain.x + dx * brain.w;
+      const sy = brain.y + dy * brain.h;
+      const phase = (now / BUBBLES.floatMs) * Math.PI * 2 + item.seed;
+      let tx = Math.sin(phase) * BUBBLES.floatPx;
+      let ty = Math.cos(phase * 0.8) * BUBBLES.floatPx;
+      if (pointer) {
+        const px = pointer.x - sx;
+        const py = pointer.y - sy;
+        const d = Math.hypot(px, py) || 1;
+        if (d < reach) {
+          const pull = (1 - d / reach) * BUBBLES.followPx;
+          tx += (px / d) * pull;
+          ty += (py / d) * pull;
+        }
+      }
+      if (item.kick) {
+        const k = 1 - (now - item.kick.at) / 700;
+        if (k <= 0) item.kick = null;
+        else {
+          tx += item.kick.x * k;
+          ty += item.kick.y * k;
+        }
+      }
+      const m = Math.hypot(tx, ty);
+      if (m > cap) {
+        tx = (tx / m) * cap;
+        ty = (ty / m) * cap;
+      }
+      item.ox += (tx - item.ox) * 0.12;
+      item.oy += (ty - item.oy) * 0.12;
+      item.li.style.setProperty("--float", `translate(${item.ox.toFixed(1)}px, ${item.oy.toFixed(1)}px)`);
+    }
+    run();
+  }
+
+  function run() {
+    if (active && !still && !raf && !document.hidden) raf = requestAnimationFrame(frame);
+  }
+
+  function onPointerMove(event) {
+    if (!active || still || !brain || event.pointerType === "touch") return;
+    // The stage's place is read once, not on every move (a scroll or a
+    // new layout clears it).
+    if (!box) box = scene.getBoundingClientRect();
+    const p = { x: event.clientX - box.left, y: event.clientY - box.top };
+    const inside = Math.hypot((p.x - brain.x) / (brain.w * 1.6), (p.y - brain.y) / (brain.h * 1.4)) < 1;
+    if (inside && !near) {
+      // Arriving: the nearby bubbles start away a little.
+      const now = performance.now();
+      const reach = BUBBLES.reach * brain.h;
+      for (const item of live) {
+        if (!item.shown || busy(item)) continue;
+        const [dx, dy] = BRAIN_SLOTS[item.slot];
+        const vx = brain.x + dx * brain.w - p.x;
+        const vy = brain.y + dy * brain.h - p.y;
+        const d = Math.hypot(vx, vy) || 1;
+        if (d < reach) item.kick = { at: now, x: (vx / d) * BUBBLES.startlePx, y: (vy / d) * BUBBLES.startlePx };
       }
     }
-    return figureContent;
+    near = inside;
+    pointer = inside ? p : null;
   }
 
-  const chips = LESSON_PREVIEWS.map((lesson, i) => {
-    const button = h("button", { type: "button", class: "lesson-chip", "aria-controls": "lessonPreview", onclick: () => select(i) }, lessonShortTitle(lesson.id));
-    list.append(h("li", { class: "lesson-chip-item", dataset: { lesson: lesson.id } }, button));
-    return button;
-  });
+  function onPointerLeave() {
+    pointer = null;
+    near = false;
+  }
 
-  function render() {
-    const lesson = LESSON_PREVIEWS[selected];
-    chips.forEach((chip, i) => chip.setAttribute("aria-pressed", String(i === selected)));
-    figureContent?.remove();
-    clear(preview);
-    preview.append(h("h3", { id: "lessonPreviewTitle", text: lessonShortTitle(lesson.id) }), h("p", { class: "lesson-preview-summary", text: lesson.summary }));
-    if (lesson.figure) {
-      preview.append(
-        h("div", { class: "home-lesson", id: "homeLesson" }, figureElement()),
-        h("p", { class: "home-lesson-explain" }, h("code", { text: "age" }), " is a name. This line makes it refer to the number ", h("code", { text: "5" }), ".")
-      );
-      figure?.layout();
-    } else {
-      preview.append(h("pre", { class: "home-lesson-code" }, h("code", { text: lesson.code })));
+  // Everything shown, in place, still: the still page, and once the
+  // keyboard is used among the bubbles.
+  function becomeStill() {
+    still = true;
+    wrap.dataset.still = "true";
+    for (const item of available()) {
+      show(item, true);
+      rest(item);
     }
   }
 
-  function select(i) {
-    selected = i;
-    render();
+  wrap.addEventListener("focusin", (event) => {
+    if (!still && event.target.matches?.(":focus-visible")) becomeStill();
+  });
+
+  function stop() {
+    active = false;
+    cancelAnimationFrame(raf);
+    raf = 0;
+    clearTimeout(timer);
+    clearTimeout(staggerTimer);
+    timer = staggerTimer = 0;
+    pointer = null;
+    near = false;
+    removeEventListener("pointermove", onPointerMove);
+    document.documentElement.removeEventListener("pointerleave", onPointerLeave);
   }
 
   return {
-    // The figure needs to be visible to measure.
-    show() {
-      render();
+    layout,
+    render: renderTitles,
+    // Arriving at Lessons: a fresh set at rest in its slots (the first
+    // `visible` in order, so two languages are among them).
+    prepare() {
+      stop();
+      if (reduced() || !isJourney()) {
+        becomeStill();
+        return;
+      }
+      still = false;
+      delete wrap.dataset.still;
+      available().forEach((item, i) => {
+        rest(item);
+        show(item, i < BUBBLES.visible);
+      });
     },
-    hide() {
-      figureContent?.remove();
+    start() {
+      if (active) return;
+      active = true;
+      if (still) return;
+      addEventListener("pointermove", onPointerMove, { passive: true });
+      document.documentElement.addEventListener("pointerleave", onPointerLeave);
+      timer = setTimeout(cycle, BUBBLES.cycleMs);
+      run();
+    },
+    stop,
+    resume: () => run(),
+    // The still page: every lesson and language, in place.
+    showAll() {
+      stop();
+      becomeStill();
+    },
+    // The page scrolled: the stage's place is read again.
+    moved() {
+      box = null;
     },
   };
 }
 
-export function createHomeView({ root, onChooseLanguage, onOpenWorkspace, onHelpTopic }) {
-  for (const button of root.querySelectorAll("[data-home-help]")) button.addEventListener("click", () => onHelpTopic(button.dataset.homeHelp));
-  setUpModes(root, { onOpenWorkspace });
-  const lessons = setUpLessons(root);
-  const languages = setUpLanguages(root, { onChooseLanguage });
+export function createHomeView({ root, getLanguageId = () => "python", onChooseLanguage, onOpenWorkspace, onOpenLesson }) {
+  const modes = setUpModes(root, { onOpenWorkspace });
+  const brain = setUpBrain(root, { getLanguageId, onOpenLesson, onChooseLanguage });
 
   // A still picture that can't be loaded is hidden rather than shown
   // broken.
@@ -284,41 +572,77 @@ export function createHomeView({ root, onChooseLanguage, onOpenWorkspace, onHelp
   }
   let placeTimer = 0;
   const onScroll = () => {
+    brain.moved();
     clearTimeout(placeTimer);
     placeTimer = setTimeout(keepPlace, 300);
   };
 
-  const journey = createJourney({ root, onSettle: () => keepPlace() });
+  // The scenes' own movement follows the journey: the mode circles and the
+  // bubbles start when their scene has arrived, and stop (the pupil
+  // closing) as soon as the footage leaves it. On the still page (place
+  // null) nothing moves and every bubble is shown.
+  let placeId;
+  function onPlace(id) {
+    const was = placeId;
+    placeId = id;
+    if (id !== "modes") {
+      modes.stop();
+      if (was === "modes" || id === null) modes.reset();
+    }
+    if (id !== "lessons") brain.stop();
+    if (id === "lessons" && was !== "lessons") brain.prepare();
+    if (id === null) {
+      modes.layout(null);
+      brain.layout(null);
+      brain.showAll();
+    }
+  }
+  function onSettle(id) {
+    if (id === "modes") modes.start();
+    if (id === "lessons") brain.start();
+    keepPlace();
+  }
+  function onLayout(anchors) {
+    modes.layout(anchors.eye);
+    brain.layout(anchors.brain);
+  }
+
+  const journey = createJourney({ root, onSettle, onPlace, onLayout });
   let shown = false;
   // True in the frame Home is shown in: a link to one of its sections
   // then goes straight there (the visitor came from another view).
   let entering = false;
 
+  // A hidden tab moves nothing; back in view, the scene held picks up.
+  const onVisibility = () => {
+    if (document.hidden) return;
+    modes.resume();
+    brain.resume();
+  };
+
   return {
-    // Shown: the lesson figure is laid out (it needs to be visible to
-    // measure) and the journey starts (once: showing Home again doesn't
-    // add another). restore: Back or Forward to Home returns to where it
-    // was left ({ homeY, homePlace } from its history entry).
+    // Shown: the journey starts (once: showing Home again doesn't add
+    // another). restore: Back or Forward to Home returns to where it was
+    // left ({ homeY, homePlace } from its history entry).
     show({ restore = null } = {}) {
       shown = true;
       entering = true;
-      lessons.show();
+      brain.render();
       requestAnimationFrame(() => {
         if (!shown) return;
-        languages.sync();
         journey.mount({ restoreY: restore?.homeY ?? null, restorePlace: restore?.homePlace ?? null });
-        journey.relayout();
         requestAnimationFrame(() => (entering = false));
       });
       addEventListener("scroll", onScroll, { passive: true });
+      document.addEventListener("visibilitychange", onVisibility);
     },
     // Left: the journey's listeners, observers, downloads and frames are
-    // released.
+    // released, and the orbit and bubbles stop.
     hide() {
       if (placeTimer) keepPlace();
       shown = false;
       removeEventListener("scroll", onScroll);
-      lessons.hide();
+      document.removeEventListener("visibilitychange", onVisibility);
       journey.unmount();
     },
     // The Modes link: Home's Modes stop.

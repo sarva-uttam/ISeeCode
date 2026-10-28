@@ -1,4 +1,4 @@
-// HOME-SCROLL-JOURNEY (revised): the scene configuration (ui/js/views/
+// HOME-JOURNEY (earlier HOME-SCROLL-JOURNEY): the scene configuration (ui/js/views/
 // journey/timeline.js), without a browser: the inspected frames, the
 // stops and the moves between them, transition times, gestures and where
 // a frame is drawn.
@@ -7,6 +7,11 @@ import assert from "node:assert/strict";
 import {
   ANCHORS,
   ARRIVAL,
+  BRAIN_SLOTS,
+  BUBBLES,
+  CONTENT,
+  ORBIT,
+  STOP_FRAMES,
   ARRIVAL_MS,
   PACE,
   PLACES,
@@ -26,6 +31,7 @@ import {
   placeIndex,
   previousPlace,
   stepPlace,
+  toIndex,
   transitionMs,
   viewAt,
   wheelPixels,
@@ -34,16 +40,28 @@ import {
 const id = (i) => (i === null ? null : PLACES[i].id);
 const at = (name) => placeIndex(name);
 
-test("the source and its scenes: 240 frames, contiguous, the arrival ending on the first settled frame", () => {
+test("the owner's frame schedule: one-based frame numbers, converted once to zero-based indices", () => {
+  assert.deepEqual(STOP_FRAMES, { hero: 23, modes: 96, write: 141, understand: 151, run: 161, lessons: 240 });
+  assert.equal(toIndex(1), 0);
+  assert.equal(toIndex(240), 239);
+  assert.deepEqual(Object.fromEntries(PLACES.map((p) => [p.id, p.frame])), { hero: 22, modes: 95, write: 140, understand: 150, run: 160, lessons: 239 });
+  // Frame 23 is 022.webp; frame 240, the last file, 239.webp.
+  assert.equal(frameUrl(PLACES[0].frame), "assets/home/journey/022.webp");
+  assert.equal(frameUrl(PLACES.at(-1).frame), "assets/home/journey/239.webp");
+  // Content fades: short.
+  assert.ok(CONTENT.outMs <= 200 && CONTENT.inMs <= 400);
+});
+
+test("the source and its scenes: 240 frames, the arrival (frames 1–22) ending on the hero's frame 23", () => {
   assert.deepEqual(SOURCE, { frames: 240, fps: 24, width: 1280, height: 720 });
   const ranges = Object.values(SCENES);
   assert.equal(ranges[0][0], 0);
   assert.equal(ranges.at(-1)[1], SOURCE.frames - 1);
-  for (let i = 1; i < ranges.length; i++) assert.equal(ranges[i][0], ranges[i - 1][1] + 1, `scene ${i} follows on`);
-  assert.equal(SETTLED_FRAME, SCENES.settled[0]);
+  for (let i = 1; i < ranges.length; i++) assert.ok(ranges[i][0] > ranges[i - 1][1], `scene ${i} follows on`);
+  assert.equal(SETTLED_FRAME, 22);
   assert.deepEqual(ARRIVAL, { from: 0, to: SETTLED_FRAME });
-  // 20 frames at 24 fps.
-  assert.ok(Math.abs(ARRIVAL_MS - 833.33) < 0.01);
+  // 22 frames at 24 fps.
+  assert.ok(Math.abs(ARRIVAL_MS - 916.67) < 0.01);
   assert.equal(frameUrl(7), "assets/home/journey/007.webp");
   assert.equal(frameUrl(239), "assets/home/journey/239.webp");
 });
@@ -55,7 +73,7 @@ test("the stops: four, in order, each place on a frame of its own scene, moving 
   const inScene = (frame, [a, b]) => frame >= a && frame <= b;
   assert.equal(PLACES[0].frame, SETTLED_FRAME);
   assert.ok(inScene(PLACES[1].frame, SCENES.eye));
-  for (const step of STEPS) assert.ok(inScene(PLACES[at(step)].frame, [SCENES.turn[0], SCENES.strands[1]]), step);
+  for (const step of STEPS) assert.ok(inScene(PLACES[at(step)].frame, SCENES.strands), step);
   assert.ok(inScene(PLACES.at(-1).frame, SCENES.brain));
   assert.equal(PLACES.at(-1).frame, 239);
   for (let i = 1; i < PLACES.length; i++) assert.ok(PLACES[i].frame > PLACES[i - 1].frame, `${PLACES[i].id} after ${PLACES[i - 1].id}`);
@@ -98,10 +116,10 @@ test("transition times: set by the distance, within limits; swift is quicker; ea
   const hero = PLACES[0].frame;
   const modes = PLACES[1].frame;
   const lessons = PLACES.at(-1).frame;
-  // Hero to Modes: 76 frames at 60 a second.
-  assert.equal(transitionMs(hero, modes), Math.round((76 / 60) * 1000));
+  // Hero to Modes: 73 frames at 60 a second.
+  assert.equal(transitionMs(hero, modes), Math.round((73 / 60) * 1000));
   // Never abrupt, never slow.
-  assert.equal(transitionMs(130, 146), PACE.minMs);
+  assert.equal(transitionMs(140, 150), PACE.minMs);
   assert.equal(transitionMs(0, 239), PACE.maxMs);
   // The same both ways.
   assert.equal(transitionMs(modes, hero), transitionMs(hero, modes));
@@ -188,10 +206,10 @@ test("drawing: the frame always covers the stage at its own aspect ratio, never 
     }
   }
   // Views follow the footage between held frames.
-  const a = viewAt(96);
-  const b = viewAt(130);
-  const mid = viewAt(113);
-  assert.ok(mid.at[1] > a.at[1] && mid.at[1] < b.at[1]);
+  const a = viewAt(PLACES[1].frame);
+  const b = viewAt(PLACES[2].frame);
+  const mid = viewAt((PLACES[1].frame + PLACES[2].frame) / 2);
+  assert.ok(mid.focus[1] > a.focus[1] && mid.focus[1] < b.focus[1]);
   assert.deepEqual(viewAt(-5), viewAt(0));
   assert.deepEqual(viewAt(500), viewAt(239));
 });
@@ -205,4 +223,30 @@ test("anchors on the stage: the eye centred, the brain to the right; they scale 
   const brain = anchorOnStage(ANCHORS.brain, 1440, 900);
   assert.ok(brain.x > 900 && brain.x + brain.w < 1440, "the brain is in the right half, inside the stage");
   assert.ok(brain.y - brain.h > 100 && brain.y + brain.h < 900);
+});
+
+test("the mode orbit and the brain's bubbles: bounded, slow, and never crowding", () => {
+  // Three circles 120° apart, Normal at the top.
+  assert.deepEqual(ORBIT.angles, { normal: -90, pro: 30, kiddy: 150 });
+  // Very slow: at least a minute a turn; the opening is short.
+  assert.ok(ORBIT.periodMs >= 60000);
+  assert.ok(ORBIT.turnMs + ORBIT.openMs <= 1200);
+  // Neighbouring circles never touch (chord between them against their
+  // size, both in the eye's half-height).
+  assert.ok(2 * ORBIT.radius * Math.sin(Math.PI / 3) > ORBIT.size * 1.5);
+  // The bubbles: a 3 s cycle; fewer shown than there are slots. A bubble is
+  // at most 0.6 of the brain's half-width wide and 0.25 of its half-height
+  // tall, so no two slots may be closer than that both ways.
+  assert.equal(BUBBLES.cycleMs, 3000);
+  assert.ok(BUBBLES.visible < BRAIN_SLOTS.length);
+  assert.equal(BRAIN_SLOTS.length, 12);
+  for (let i = 0; i < BRAIN_SLOTS.length; i++) {
+    for (let j = i + 1; j < BRAIN_SLOTS.length; j++) {
+      const [ax, ay] = BRAIN_SLOTS[i];
+      const [bx, by] = BRAIN_SLOTS[j];
+      assert.ok(Math.abs(ax - bx) >= 0.6 || Math.abs(ay - by) >= 0.25, `slots ${i} and ${j}`);
+    }
+  }
+  // Movement is capped at a few pixels.
+  assert.ok(BUBBLES.floatPx + BUBBLES.startlePx + BUBBLES.followPx <= 30);
 });

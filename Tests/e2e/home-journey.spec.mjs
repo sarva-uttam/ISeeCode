@@ -1,4 +1,4 @@
-// HOME-SCROLL-JOURNEY (revised): Home's footage moving between stops
+// HOME-JOURNEY (earlier HOME-SCROLL-JOURNEY): Home's footage moving between stops
 // (ui/js/views/journey/). Its configuration without a browser is in
 // Tests/unit/journey-timeline.test.mjs; Home's content and routing are in
 // home.spec.mjs.
@@ -6,7 +6,9 @@ import { test, expect } from "@playwright/test";
 
 const home = (page) => page.locator('[data-view="home"]');
 const journey = (page) => page.locator("[data-journey]");
-const FRAME = { hero: 20, modes: 96, write: 130, understand: 146, run: 160, lessons: 239 };
+// The owner's schedule, one-based frame numbers 23, 96, 141, 151, 161 and
+// 240, as the zero-based indices the journey draws (data-frame).
+const FRAME = { hero: 22, modes: 95, write: 140, understand: 150, run: 160, lessons: 239 };
 
 function trackErrors(page) {
   const errors = [];
@@ -19,14 +21,13 @@ function trackErrors(page) {
 
 // Opens Home with these preferences (once per test, not on reloads), and
 // records every frame the journey draws (window.__frames: [time, frame]).
-async function openHome(page, { prefs = { motion: "allow" }, path = "/", still = false, landed = false } = {}) {
+async function openHome(page, { prefs = { motion: "allow" }, path = "/", landed = false } = {}) {
   await page.addInitScript(
-    ({ entries, still, landed }) => {
+    ({ entries, landed }) => {
       if (window.top !== window) return;
       if (!sessionStorage.getItem("__seeded")) {
         localStorage.clear();
         for (const [k, v] of Object.entries(entries)) localStorage.setItem(k, v);
-        if (still) sessionStorage.setItem("iseecode.home.still", "1");
         if (landed) sessionStorage.setItem("iseecode.home.landed", "1");
         sessionStorage.setItem("__seeded", "1");
       }
@@ -39,7 +40,7 @@ async function openHome(page, { prefs = { motion: "allow" }, path = "/", still =
         }).observe(el, { attributes: true, attributeFilter: ["data-frame"] });
       });
     },
-    { entries: { "iseecode.prefs.v1": JSON.stringify(prefs) }, still, landed }
+    { entries: { "iseecode.prefs.v1": JSON.stringify(prefs) }, landed }
   );
   await page.goto(path);
   if (!path.includes("#/")) await expect(home(page)).toBeVisible();
@@ -92,6 +93,23 @@ async function goDown(page, id) {
   await page.waitForTimeout(250);
 }
 
+// The mode circles turn and the bubbles float: a pointer pauses them (as
+// it does for a visitor), so hover before clicking.
+async function press(locator) {
+  await locator.hover({ force: true });
+  await locator.click();
+}
+
+// The eye's centre and half-height, and the stage, in page pixels.
+const eyeOf = (page) =>
+  page.locator(".journey-frame").evaluate((el) => {
+    const s = getComputedStyle(el);
+    const r = el.getBoundingClientRect();
+    const v = (k) => parseFloat(s.getPropertyValue(k));
+    return { x: r.left + v("--eye-x"), y: r.top + v("--eye-y"), h: v("--eye-h"), stage: r.toJSON() };
+  });
+const centre = (box) => ({ x: box.x + box.width / 2, y: box.y + box.height / 2 });
+
 const monotonic = (seen, sign) => seen.every((f, i) => i === 0 || Math.sign(f - seen[i - 1]) === sign);
 
 test.describe("arrival", () => {
@@ -103,12 +121,13 @@ test.describe("arrival", () => {
     await expect(home(page).getByRole("link", { name: "Start coding" })).toBeEnabled();
     await held(page, "hero");
     const seen = await frames(page);
-    // The fall: from the first frames, forwards only, ending on 20.
+    // The fall (frames 1–22): from the first frames, forwards only, ending
+    // on frame 23 (index 22).
     expect(seen[0]).toBeLessThanOrEqual(2);
     expect(seen.at(-1)).toBe(FRAME.hero);
     expect(monotonic(seen, 1)).toBe(true);
     expect(seen.length).toBeGreaterThan(8);
-    // At about the footage's own speed (20 frames at 24 fps: 0.83 s).
+    // At about the footage's own speed (22 frames at 24 fps: 0.92 s).
     const times = await page.evaluate(() => window.__frames.map(([t]) => t));
     expect(times.at(-1) - times[0]).toBeGreaterThan(500);
     expect(times.at(-1) - times[0]).toBeLessThan(2000);
@@ -157,6 +176,9 @@ test.describe("moving between stops", () => {
     expect(seen.at(-1)).toBe(FRAME.modes);
     // The page itself never scrolled.
     expect(await scrollY(page)).toBe(0);
+    // Every frame on the way was one of the footage's: the stage is never
+    // blank between the held frames.
+    expect(seen.every((f) => f > FRAME.hero && f <= FRAME.modes)).toBe(true);
     await expect(scene(page, "modes")).toHaveClass(/is-active/);
     await expect(scene(page, "hero")).not.toHaveClass(/is-active/);
     expect(await scene(page, "hero").evaluate((el) => el.inert)).toBe(true);
@@ -256,13 +278,13 @@ test.describe("how it works", () => {
     await goDown(page, "modes");
     await goDown(page, "write");
     const panel = scene(page, "how");
-    const previous = panel.getByRole("button", { name: "Previous step" });
+    const previous = panel.getByRole("button", { name: "Back" });
     const next = panel.locator(".step-next");
     await expect(previous).toHaveAttribute("aria-disabled", "true");
     await expect(panel.locator('[data-step="write"]')).toBeVisible();
     await expect(panel.locator('[data-step="understand"]')).toBeHidden();
-    await expect(next).toHaveAccessibleName("Next step");
-    // Previous at Write does nothing (it stays focusable, so focus isn't
+    await expect(next).toHaveAccessibleName("Next");
+    // Back at Write does nothing (it stays focusable, so focus isn't
     // lost when it becomes unavailable).
     await previous.dispatchEvent("click");
     await page.waitForTimeout(300);
@@ -270,21 +292,25 @@ test.describe("how it works", () => {
     await next.click();
     await held(page, "understand");
     await expect(page.locator("#stepCount")).toHaveText("Step 2 of 3");
-    await expect(panel.locator('[data-step="understand"] h3')).toHaveText("2Understand");
+    await expect(panel.locator('[data-step="understand"] h3')).toHaveText("2Understand each part");
+    await expect.poll(() => frame(page)).toBe(FRAME.understand);
     await expect(previous).toHaveAttribute("aria-disabled", "false");
     await next.click();
     await held(page, "run");
     await expect(page.locator("#stepCount")).toHaveText("Step 3 of 3");
+    expect(await frame(page)).toBe(FRAME.run);
     await expect(next).toHaveAccessibleName("Continue to Lessons");
     await expect(next).toBeFocused();
     await previous.click();
     await held(page, "understand");
+    await expect(page.locator("#stepCount")).toHaveText("Step 2 of 3");
     await next.click();
     await held(page, "run");
     await clearFrames(page);
     await next.click();
     await held(page, "lessons");
     expect(monotonic(await frames(page), 1)).toBe(true);
+    expect(await frame(page)).toBe(FRAME.lessons);
     // Focus was in the stop that left: it moves to the new stop's heading.
     await expect(page.locator("#homeLessonsTitle")).toBeFocused();
   });
@@ -312,22 +338,26 @@ test.describe("how it works", () => {
     });
   }
 
-  test("the step text fades while the strands move, and the page says how to go on", async ({ page }) => {
+  test("the step fades while the strands move; outgoing content fades as travel begins", async ({ page }) => {
     await settledHome(page);
     await goDown(page, "modes");
     await goDown(page, "write");
-    await expect(scene(page, "how").getByText("Use the arrows to explore them, or scroll on to Lessons.")).toBeVisible();
-    await expect(page.locator(".journey-cue")).toContainText("Scroll to continue to Lessons");
+    await expect(scene(page, "how").getByText("Start with a little code and see what it does.")).toBeVisible();
     await scene(page, "how").locator(".step-next").click();
     await expect(journey(page)).toHaveAttribute("data-moving", "true");
     expect(Number(await page.locator('[data-step="understand"]').evaluate((el) => getComputedStyle(el).opacity))).toBeLessThan(1);
     await held(page, "understand");
     await expect.poll(() => page.locator('[data-step="understand"]').evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
+    // Leaving for Lessons: How it works fades at once (not the footage).
+    await notch(page, 100);
+    await expect.poll(() => scene(page, "how").evaluate((el) => Number(getComputedStyle(el).opacity))).toBeLessThan(0.5);
+    await held(page, "lessons");
+    await expect.poll(() => scene(page, "lessons").evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
   });
 });
 
 test.describe("the page after the journey", () => {
-  test("from Lessons a scroll goes on to Languages and the footer; back at the top a new gesture returns to Run", async ({ page }) => {
+  test("from Lessons a scroll goes on to the footer; back at the top a new gesture returns to Run", async ({ page }) => {
     await settledHome(page);
     await goDown(page, "modes");
     await goDown(page, "write");
@@ -337,6 +367,8 @@ test.describe("the page after the journey", () => {
     await page.mouse.wheel(0, 5000);
     await expect(home(page).locator(".home-footer")).toBeInViewport();
     await expect(home(page).locator(".home-footer").getByRole("link", { name: "Privacy" })).toBeVisible();
+    // Nothing between the stage and the footer.
+    expect(await home(page).locator(".journey").evaluate((el) => el.nextElementSibling.className)).toBe("home-footer");
     // Back up to the top: the stage shows Lessons; that gesture doesn't
     // also move the journey.
     await page.mouse.wheel(0, -8000);
@@ -347,30 +379,26 @@ test.describe("the page after the journey", () => {
     await held(page, "run");
   });
 
-  test("the cue does what a scroll would; at Lessons it goes to Languages", async ({ page }) => {
+  test("no Skip animation link and no scroll captions anywhere on the journey", async ({ page }) => {
     await settledHome(page);
-    const cue = page.locator(".journey-cue");
-    await expect(cue).toContainText("Scroll to explore");
-    await cue.click();
-    await held(page, "modes");
-    await expect(cue).toContainText("Scroll for how it works");
-    await page.locator('[data-journey-go="lessons"]').click();
-    await held(page, "lessons");
-    await cue.click();
-    await expect(home(page).locator("#homeLanguagesTitle")).toBeInViewport();
+    for (const stop of ["hero", "modes", "how", "lessons"]) {
+      await page.locator(`[data-journey-go="${stop}"]`).click();
+      await expect(journey(page)).toHaveAttribute("data-held", /./);
+      await expect(home(page).getByText(/Skip animation|Scroll to explore|Scroll for|Scroll to continue/)).toHaveCount(0);
+    }
+    await expect(page.locator(".journey-cue, [data-journey-skip], #languages")).toHaveCount(0);
   });
 });
 
 test.describe("keyboard, touch and links", () => {
-  test("keys: Page Down, the arrows and Space move between stops; Left and Right between steps; the mode choices keep their keys", async ({ page }) => {
+  test("keys: Page Down, the arrows and Space move between stops; Left and Right between steps; Enter opens a mode", async ({ page }) => {
     await settledHome(page);
     await page.keyboard.press("PageDown");
     await held(page, "modes");
-    await scene(page, "modes").locator('.mode-option[aria-checked="true"]').focus();
-    await page.keyboard.press("ArrowDown");
-    await expect(scene(page, "modes").locator('.mode-option[data-mode="kiddy"]')).toBeFocused();
-    await page.waitForTimeout(300);
-    await expect(journey(page)).toHaveAttribute("data-held", "modes");
+    await scene(page, "modes").locator('.mode-circle[data-mode="pro"]').focus();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#modePupil")).toHaveClass(/is-open/);
+    await expect(scene(page, "modes").locator('.mode-circle[data-mode="pro"]')).toBeFocused();
     await page.locator("#homeModesTitle").focus();
     await page.keyboard.press("ArrowDown");
     await held(page, "write");
@@ -399,10 +427,10 @@ test.describe("keyboard, touch and links", () => {
     }
     expect(seen.every((s) => !s.inert && s.visible)).toBe(true);
     const texts = seen.map((s) => s.text);
-    for (const name of ["Start coding", "Browse lessons", "Skip animation", "Introduction", "Modes", "How it works", "Lessons", "Scroll to explore"]) expect(texts.some((t) => t.startsWith(name)), name).toBe(true);
-    // The other stops' controls are not reached; the page after is.
-    expect(texts.some((t) => t.startsWith("NormalAvailable") || t.startsWith("Next step"))).toBe(false);
-    expect(texts.some((t) => t.startsWith("Python"))).toBe(true);
+    for (const name of ["Start coding", "Introduction", "Modes", "How it works", "Lessons"]) expect(texts.some((t) => t.startsWith(name)), name).toBe(true);
+    // The other stops' controls are not reached; the footer after is.
+    expect(texts.some((t) => t === "Normal" || t === "Next" || t === "Browse lessons")).toBe(false);
+    expect(texts.some((t) => t.startsWith("GitHub"))).toBe(true);
   });
 
   test("the header's Modes link goes straight to the eye from anywhere, without playing every transition", async ({ page }) => {
@@ -451,142 +479,241 @@ test.describe("keyboard, touch and links", () => {
 
 test.describe("modes on the eye", () => {
   for (const [width, height] of [[1400, 900], [1280, 720], [1920, 1080], [1024, 700]]) {
-    test(`at ${width}×${height} the choices sit around the centred eye, readable and clear of each other`, async ({ page }) => {
+    test(`at ${width}×${height} three circles orbit the centred eye, upright, readable and clear of the heading`, async ({ page }) => {
       await page.setViewportSize({ width, height });
       await settledHome(page);
       await page.locator('[data-journey-go="modes"]').click();
       await held(page, "modes");
       await page.waitForTimeout(450);
-      const box = (sel) => page.locator(sel).boundingBox();
-      const eye = await page.locator(".journey-frame").evaluate((el) => {
-        const s = getComputedStyle(el);
-        const r = el.getBoundingClientRect();
-        const v = (k) => parseFloat(s.getPropertyValue(k));
-        return { x: r.left + v("--eye-x"), y: r.top + v("--eye-y"), w: v("--eye-w"), h: v("--eye-h"), pupil: v("--eye-pupil"), stage: r.toJSON() };
-      });
+      const eye = await eyeOf(page);
       // The eye is in the middle of the stage.
       expect(Math.abs(eye.x - (eye.stage.left + eye.stage.width / 2))).toBeLessThan(eye.stage.width * 0.02);
-      const normal = await box('.mode-option[data-mode="normal"]');
-      const kiddy = await box('.mode-option[data-mode="kiddy"]');
-      const pro = await box('.mode-option[data-mode="pro"]');
-      const details = await box("#modeCentre");
-      const description = await box("#modeDetails");
-      // Normal above the eye, Kiddy and Pro at its corners, Details in the
-      // pupil, the description under it.
-      expect(normal.y + normal.height).toBeLessThanOrEqual(eye.y - eye.h + 2);
-      expect(Math.abs(normal.x + normal.width / 2 - eye.x)).toBeLessThan(3);
-      expect(kiddy.x + kiddy.width).toBeLessThanOrEqual(eye.x - eye.w + 1);
-      expect(pro.x).toBeGreaterThanOrEqual(eye.x + eye.w - 1);
-      expect(Math.abs(kiddy.y + kiddy.height / 2 - eye.y)).toBeLessThan(3);
-      expect(Math.hypot(details.x + details.width / 2 - eye.x, details.y + details.height / 2 - eye.y)).toBeLessThan(3);
-      expect(details.width / 2).toBeLessThan(eye.pupil * 1.6);
-      expect(description.y).toBeGreaterThanOrEqual(eye.y + eye.h);
-      // All inside the stage and clear of the heading.
-      const heading = await box(".modes-text");
-      for (const b of [normal, kiddy, pro, description]) {
-        expect(b.x).toBeGreaterThanOrEqual(0);
-        expect(b.x + b.width).toBeLessThanOrEqual(width);
+      const circles = scene(page, "modes").locator(".mode-circle");
+      await expect(circles).toHaveText(["Normal", "Kid", "Pro"]);
+      const heading = await page.locator(".modes-text").boundingBox();
+      const boxes = [];
+      for (const circle of await circles.all()) {
+        const b = await circle.boundingBox();
+        boxes.push(b);
+        // On the orbit round the pupil (1.2 eye half-heights).
+        expect(Math.abs(Math.hypot(centre(b).x - eye.x, centre(b).y - eye.y) - 1.2 * eye.h)).toBeLessThan(4);
+        // A circle, big enough to use, inside the stage, upright.
+        expect(Math.abs(b.width - b.height)).toBeLessThan(1);
+        expect(b.height).toBeGreaterThanOrEqual(44);
+        expect(b.y).toBeGreaterThanOrEqual(0);
         expect(b.y + b.height).toBeLessThanOrEqual(height);
-        const apart = b.x >= heading.x + heading.width || b.y >= heading.y + heading.height || b.x + b.width <= heading.x || b.y + b.height <= heading.y;
-        expect(apart).toBe(true);
+        const m = await circle.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform));
+        expect([m.a, m.b, m.c, m.d]).toEqual([1, 0, 0, 1]);
+        // Its whole orbit stays clear of the heading's column.
+        expect(eye.x - 1.2 * eye.h - b.width / 2).toBeGreaterThanOrEqual(heading.x + heading.width);
       }
-      // Big enough to use.
-      for (const b of [normal, kiddy, pro, details]) expect(b.height).toBeGreaterThanOrEqual(24);
+      // Normal at the top, Kid lower left, Pro lower right (they turn very
+      // slowly from there).
+      expect(centre(boxes[0]).y).toBeLessThan(eye.y);
+      expect(centre(boxes[1]).x).toBeLessThan(eye.x);
+      expect(centre(boxes[2]).x).toBeGreaterThan(eye.x);
     });
   }
 
-  test("choosing a mode shows its status and details; planned modes stay planned; Details goes to the description", async ({ page }) => {
+  test("at rest the circles turn very slowly; the pointer or keyboard focus holds them still", async ({ page }) => {
+    await settledHome(page);
+    await page.locator('[data-journey-go="modes"]').click();
+    await held(page, "modes");
+    await page.mouse.move(5, 895);
+    const normal = scene(page, "modes").locator('.mode-circle[data-mode="normal"]');
+    const a = centre(await normal.boundingBox());
+    await page.waitForTimeout(1500);
+    const b = centre(await normal.boundingBox());
+    const moved = Math.hypot(b.x - a.x, b.y - a.y);
+    // A turn in two minutes: a few pixels in 1.5 s.
+    expect(moved).toBeGreaterThan(0.5);
+    expect(moved).toBeLessThan(25);
+    await normal.hover({ force: true });
+    const c = await normal.boundingBox();
+    await page.waitForTimeout(800);
+    expect(await normal.boundingBox()).toEqual(c);
+    await page.mouse.move(5, 895);
+    await scene(page, "modes").locator('.mode-circle[data-mode="kiddy"]').focus();
+    const d = await normal.boundingBox();
+    await page.waitForTimeout(800);
+    expect(await normal.boundingBox()).toEqual(d);
+  });
+
+  test("choosing a mode turns it to the top of the eye and opens it into the pupil; another replaces it; scrolling away resets", async ({ page }) => {
+    const errors = trackErrors(page);
     await settledHome(page);
     await page.locator('[data-journey-go="modes"]').click();
     await held(page, "modes");
     const modes = scene(page, "modes");
-    await expect(modes.locator('[aria-checked="true"]')).toHaveAttribute("data-mode", "normal");
-    await expect(page.locator("#modeDetails")).toContainText("Available");
-    await expect(page.locator("#modeDetails").getByRole("link", { name: "Open workspace" })).toBeVisible();
-    await modes.locator('.mode-option[data-mode="kiddy"]').click();
-    await expect(page.locator("#modeDetails")).toContainText("In development");
-    await expect(page.locator("#modeDetails")).toContainText("Planned voice support.");
-    await expect(page.locator("#modeDetails").getByRole("link")).toHaveCount(0);
-    await modes.locator('.mode-option[data-mode="pro"]').click();
-    await expect(page.locator("#modeDetails")).toContainText("Concept");
-    await page.locator("#modeCentre").click();
-    await expect(page.locator("#modeDetails")).toBeFocused();
-    // Nothing selected itself in the meantime.
-    await page.waitForTimeout(1200);
-    await expect(modes.locator('[aria-checked="true"]')).toHaveAttribute("data-mode", "pro");
+    const pupil = page.locator("#modePupil");
+    const circle = (id) => modes.locator(`.mode-circle[data-mode="${id}"]`);
+    await expect(pupil).toBeHidden();
+    await press(circle("kiddy"));
+    await expect(circle("kiddy")).toHaveAttribute("aria-expanded", "true");
+    await expect(pupil).toHaveClass(/is-open/);
+    const eye = await eyeOf(page);
+    // The chosen circle is at the top centre of the eye; the others stay.
+    const top = centre(await circle("kiddy").boundingBox());
+    expect(Math.abs(top.x - eye.x)).toBeLessThan(3);
+    expect(Math.abs(top.y - (eye.y - 1.2 * eye.h))).toBeLessThan(3);
+    await expect(circle("normal")).toBeVisible();
+    await expect(circle("pro")).toBeVisible();
+    // The description inside the pupil, honest about what exists.
+    const p = await pupil.boundingBox();
+    expect(Math.hypot(centre(p).x - eye.x, centre(p).y - eye.y)).toBeLessThan(3);
+    await expect(pupil.getByRole("heading")).toHaveText("Kid");
+    await expect(pupil).toContainText("isn't built yet");
+    await expect(pupil.getByRole("link")).toHaveText("Open current workspace");
+    // Rapid choices: the last one wins, with one description.
+    await press(circle("normal"));
+    await press(circle("pro"));
+    await press(circle("normal"));
+    await expect(pupil).toHaveClass(/is-open/);
+    await expect(pupil.getByRole("heading")).toHaveText("Normal");
+    await expect(pupil.getByRole("link")).toHaveCount(1);
+    await expect(pupil.getByRole("link")).toHaveText("Open workspace");
+    await expect(modes.locator('[aria-expanded="true"]')).toHaveCount(1);
+    await expect(circle("normal")).toBeFocused();
+    // No status badges.
+    await expect(modes.getByText(/In development|Concept|Available/)).toHaveCount(0);
+    // Scrolling away closes it at once and leaves the scene at rest.
+    await notch(page, 100);
+    await expect(pupil).toBeHidden();
+    await expect(modes.locator('[aria-expanded="true"]')).toHaveCount(0);
+    await held(page, "write");
+    await page.locator('[data-journey-go="modes"]').click();
+    await held(page, "modes");
+    await expect(pupil).toBeHidden();
+    // The action opens the real workspace.
+    await press(circle("pro"));
+    await pupil.getByRole("link", { name: "Open current workspace" }).click();
+    await expect(page.locator(".workspace")).toBeVisible();
+    expect(errors).toEqual([]);
   });
 });
 
-test.describe("lessons at the brain", () => {
-  test("real lesson topics around the brain, clear of each other and of the text; each opens a short explanation", async ({ page }) => {
+test.describe("lessons and languages at the brain", () => {
+  const bubbles = (page) => scene(page, "lessons").locator(".brain-item.is-shown .brain-bubble");
+
+  test("real lessons and the four languages float round the brain, a few at a time, clear of each other and of the text", async ({ page }) => {
     await settledHome(page);
     await page.locator('[data-journey-go="lessons"]').click();
     await held(page, "lessons");
-    await page.waitForTimeout(450);
-    const chips = scene(page, "lessons").locator(".lesson-chip");
-    await expect(chips).toHaveText(["Code structure", "Variables", "Conditions", "Loops", "Functions"]);
-    const boxes = await chips.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()));
-    const text = await page.locator(".lessons-text h2, .lessons-text .home-intro, #lessonPreview, .home-lesson-more").evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()));
+    await page.waitForTimeout(500);
+    await expect(scene(page, "lessons").locator(".brain-topic")).toHaveText(["Code structure", "Tokens and syntax", "Variables", "Assignment", "Conditions", "Loops", "Functions", "Program layout"]);
+    await expect(scene(page, "lessons").locator(".brain-lang")).toHaveCount(4);
+    // No old preview at the left.
+    await expect(page.locator("#lessonPreview, #lessonChips, .lesson-lines")).toHaveCount(0);
+    await expect(bubbles(page)).toHaveCount(8);
+    const boxes = await bubbles(page).evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()));
+    const text = await page.locator(".lessons-text h2, .lessons-text .home-intro, .home-lesson-more").evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()));
     const overlap = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
     for (let i = 0; i < boxes.length; i++) {
       for (let j = i + 1; j < boxes.length; j++) expect(overlap(boxes[i], boxes[j]), `${i} and ${j}`).toBe(false);
-      for (const t of text) expect(overlap(boxes[i], t), `chip ${i} and the text`).toBe(false);
+      for (const t of text) expect(overlap(boxes[i], t), `bubble ${i} and the text`).toBe(false);
+      expect(boxes[i].y).toBeGreaterThan(60);
     }
-    // Lines join them to the brain.
-    await expect(page.locator(".lesson-lines line")).toHaveCount(5);
-    // Variables first, with the lesson figure and its sentence.
-    await expect(chips.nth(1)).toHaveAttribute("aria-pressed", "true");
-    await expect(page.locator("#lessonPreview .lesson-figure, #lessonPreview figure").first()).toBeVisible();
-    await expect(page.locator("#lessonPreview")).toContainText("age is a name. This line makes it refer to the number 5.");
-    await chips.nth(4).click();
-    await expect(chips.nth(4)).toHaveAttribute("aria-pressed", "true");
-    await expect(page.locator("#lessonPreviewTitle")).toHaveText("Functions");
-    await expect(page.locator("#lessonPreview pre")).toContainText("def add(a, b):");
-    await scene(page, "lessons").getByRole("link", { name: "Browse lessons" }).click();
+    // About every 3 s one goes and another comes.
+    const names = () => bubbles(page).allTextContents();
+    const before = await names();
+    await page.mouse.move(5, 895);
+    await expect.poll(names, { timeout: 5000 }).not.toEqual(before);
+    expect((await names()).length).toBeLessThanOrEqual(8);
+  });
+
+  test("a hovered bubble neither leaves nor moves; near the pointer they start away a little and stay bounded", async ({ page }) => {
+    await settledHome(page);
+    await page.locator('[data-journey-go="lessons"]').click();
+    await held(page, "lessons");
+    await page.waitForTimeout(500);
+    const target = bubbles(page).first();
+    const name = await target.textContent();
+    await target.hover({ force: true });
+    const box = await target.boundingBox();
+    await page.waitForTimeout(7000);
+    await expect(scene(page, "lessons").locator(".brain-item.is-shown").filter({ hasText: name })).toHaveCount(1);
+    const after = await target.boundingBox();
+    expect(Math.abs(after.x - box.x) + Math.abs(after.y - box.y)).toBeLessThan(1);
+    // The pointer over the brain: displacement stays within the cap.
+    const brain = await page.locator(".journey-frame").evaluate((el) => {
+      const s = getComputedStyle(el);
+      return { x: parseFloat(s.getPropertyValue("--brain-x")), y: parseFloat(s.getPropertyValue("--brain-y")) };
+    });
+    for (let i = 0; i < 12; i++) {
+      await page.mouse.move(brain.x + Math.cos(i) * 120, brain.y + Math.sin(i) * 90);
+      await page.waitForTimeout(80);
+    }
+    const offsets = await scene(page, "lessons").locator(".brain-item").evaluateAll((els) =>
+      els.map((el) => {
+        const m = /translate\((-?[\d.]+)px, (-?[\d.]+)px\)/.exec(el.style.getPropertyValue("--float"));
+        return m ? Math.hypot(Number(m[1]), Number(m[2])) : 0;
+      })
+    );
+    expect(Math.max(...offsets)).toBeGreaterThan(0);
+    expect(Math.max(...offsets)).toBeLessThanOrEqual(24.5);
+  });
+
+  test("a lesson bubble opens that lesson; a language opens the workspace in it; the keyboard gets them all, still", async ({ page }) => {
+    await settledHome(page);
+    await page.locator('[data-journey-go="lessons"]').click();
+    await held(page, "lessons");
+    // Keyboard: Tab into the bubbles shows them all, in place.
+    await page.locator(".home-lesson-more a").focus();
+    await page.keyboard.press("Tab");
+    await expect(page.locator("#brainIdeas")).toHaveAttribute("data-still", "true");
+    await expect(scene(page, "lessons").locator(".brain-item.is-shown")).toHaveCount(12);
+    await expect(page.locator("#brainIdeas .brain-bubble:focus")).toHaveCount(1);
+    await press(scene(page, "lessons").locator('.brain-topic[data-lesson="loops"]'));
     await expect(page.locator('[data-view="lessons"]')).toBeVisible();
+    await expect(page.locator("#lessonTitle")).toHaveText("Loops");
+    await page.goBack();
+    await held(page, "lessons");
+    const js = scene(page, "lessons").locator('.brain-lang[data-language="javascript"]');
+    await expect(js).toHaveAccessibleName(/JavaScript.*Explain \+ Run/);
+    await expect(scene(page, "lessons").locator('.brain-lang[data-language="cpp"]')).toHaveAccessibleName(/C\+\+.*Explain only/);
+    await page.locator(".home-lesson-more a").focus();
+    await page.keyboard.press("Tab");
+    await js.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.locator(".workspace")).toBeVisible();
+    await expect(page.locator("#languagesBtn")).toContainText("JavaScript");
   });
 });
 
 test.describe("still pages and fallbacks", () => {
-  test("Skip animation gives the still page for this session; Play animation brings the journey back", async ({ page }) => {
-    await settledHome(page);
-    await goDown(page, "modes");
-    // Available at every stop.
-    await page.locator(".rail-skip").click();
+  test("Settings > Motion (reduce) gives the still page: every stop's content, nothing inert, all lessons and languages", async ({ page }) => {
+    await openHome(page, { prefs: { motion: "reduce" } });
     await expect.poll(() => homeMode(page)).toBe("still");
     await expect(page.locator(".journey-canvas")).toBeHidden();
     await expect(page.locator(".journey-rail")).toBeHidden();
-    // Every stop's content is there, in an ordinary page, with all three
-    // steps and nothing inert.
     expect(await home(page).locator(".home-step:visible").count()).toBe(3);
     await expect(home(page).locator(".step-controls")).toBeHidden();
     expect(await page.locator("[inert]").count()).toBe(0);
     for (const img of await home(page).locator(".scene-still").all()) expect(await img.getAttribute("alt")).toBe("");
-    await expect(home(page).getByRole("button", { name: "Play animation" })).toBeFocused();
-    await page.reload();
-    await expect.poll(() => homeMode(page)).toBe("still");
-    await page.evaluate(() => scrollTo(0, 0));
-    await home(page).getByRole("button", { name: "Play animation" }).click();
-    await expect.poll(() => homeMode(page)).toBe("journey");
-    await expect(journey(page)).toHaveAttribute("data-frame", /\d+/);
+    await expect(home(page).locator(".brain-topic:visible")).toHaveCount(8);
+    await expect(home(page).locator(".brain-lang:visible")).toHaveCount(4);
+    // The circles stand still; a choice shows its description at once.
+    const kid = home(page).locator('.mode-circle[data-mode="kiddy"]');
+    const where = () => kid.evaluate((el) => [el.offsetLeft, el.offsetTop, getComputedStyle(el).transform]);
+    const before = await where();
+    await kid.click();
+    await expect(page.locator("#modePupil")).toBeVisible();
+    await expect(page.locator("#modePupil")).toContainText("Kid");
+    await page.waitForTimeout(500);
+    expect(await where()).toEqual(before);
+    expect(before[2]).toBe("none");
   });
 
   test("reduced motion: the still page with each scene's picture; everything reachable; Modes still works", async ({ page }) => {
     const errors = trackErrors(page);
     await openHome(page, { prefs: { motion: "reduce" } });
     await expect.poll(() => homeMode(page)).toBe("still");
-    for (const src of ["020", "096", "146", "239"]) {
+    for (const src of ["022", "095", "150", "239"]) {
       const img = home(page).locator(`.scene-still[src$="${src}.webp"]`);
       await img.scrollIntoViewIfNeeded();
       await expect(img).toBeVisible();
       await expect.poll(() => img.evaluate((el) => el.complete && el.naturalWidth)).toBe(1280);
     }
-    // The choices are a plain list with the description; they work the same.
-    const radios = home(page).locator(".mode-option");
-    const boxes = await radios.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()));
-    expect(boxes[1].y).toBeGreaterThan(boxes[0].y + boxes[0].height - 1);
-    await home(page).locator(".lesson-chip").first().click();
-    await expect(page.locator("#lessonPreviewTitle")).toHaveText("Code structure");
     await page.evaluate(() => scrollTo(0, 0));
     await page.locator(".topbar").getByRole("button", { name: "Modes", exact: true }).click();
     await expect(page.locator("#homeModesTitle")).toBeFocused();
@@ -609,7 +736,6 @@ test.describe("still pages and fallbacks", () => {
     }
     await expect(home(page).locator(".scene-still:visible")).toHaveCount(0);
     await page.evaluate(() => scrollTo(0, 0));
-    await expect(home(page).getByRole("button", { name: "Skip animation" })).toBeHidden();
     await home(page).getByRole("link", { name: "Start coding" }).click();
     await expect(page.locator(".workspace")).toBeVisible();
   });
@@ -665,8 +791,9 @@ test.describe("loading and lifecycle", () => {
     const framesAsked = () => requests.filter((p) => p.includes("/assets/home/journey/")).map((p) => Number(p.match(/(\d{3})\.webp$/)[1]));
     await expect.poll(() => new Set(framesAsked()).size, { timeout: 15000 }).toBe(240);
     const order = framesAsked();
-    expect(order.slice(0, 21).sort((a, b) => a - b)).toEqual(Array.from({ length: 21 }, (_, i) => i));
-    expect(order.slice(21, 26).sort((a, b) => a - b)).toEqual([96, 130, 146, 160, 239]);
+    // Frames 1–23 (the fall and the hero), then the other held frames.
+    expect(order.slice(0, 23).sort((a, b) => a - b)).toEqual(Array.from({ length: 23 }, (_, i) => i));
+    expect(order.slice(23, 28).sort((a, b) => a - b)).toEqual([95, 140, 150, 160, 239]);
     // Each frame once.
     expect(order.length).toBe(240);
     expect(requests.filter((p) => p.includes("/ui/vendor/"))).toEqual([]);
@@ -794,7 +921,7 @@ test.describe("themes", () => {
     expect(Math.min(r, g, b)).toBeGreaterThan(170);
     // Text on the stage is dark (the light palette); the page's is light.
     expect(await page.locator("#homeTitle").evaluate((el) => getComputedStyle(el).color)).toBe("rgb(31, 42, 55)");
-    expect(await page.locator("#homeLanguagesTitle").evaluate((el) => getComputedStyle(el).color)).toBe("rgb(242, 237, 228)");
+    expect(await page.locator("#homeFooterProduct").evaluate((el) => getComputedStyle(el).color)).toBe("rgb(242, 237, 228)");
     for (const el of ["html", "body", ".journey-canvas", ".journey-frame"]) expect(await page.locator(el).first().evaluate((e) => getComputedStyle(e).filter)).toBe("none");
     // The theme changes on Home at once.
     await page.evaluate(() => (document.documentElement.dataset.theme = "light"));

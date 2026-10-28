@@ -27,15 +27,9 @@
   // doesn't switch between the journey and the still page. Mirrors
   // wantedMode() in ui/js/views/journey/journey.js, which takes over (and
   // also falls back to the still page if the footage fails to load).
-  var still = false;
-  try {
-    still = sessionStorage.getItem("iseecode.home.still") === "1";
-  } catch (e) {
-    still = false;
-  }
   var rem = parseFloat(window.getComputedStyle ? getComputedStyle(root).fontSize : "") || 16;
   var roomy = window.innerWidth >= 64 * rem && window.innerHeight >= 40 * rem;
-  root.setAttribute("data-home-mode", motion === "allow" && !still && roomy ? "journey" : "still");
+  root.setAttribute("data-home-mode", motion === "allow" && roomy ? "journey" : "still");
   // R5: the root URL opens Home. Marked now so the first frame shows Home
   // rather than the editor; ui/js/views/navigation.js removes the mark once
   // it shows a view.

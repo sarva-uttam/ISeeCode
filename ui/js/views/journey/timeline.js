@@ -1,4 +1,4 @@
-// Home's journey (HOME-SCROLL-JOURNEY, revised): the scene configuration.
+// Home's journey (HOME-JOURNEY; earlier HOME-SCROLL-JOURNEY): the scene configuration.
 // Every frame number, stop, transition rule and alignment measure is here,
 // so the controller (journey.js) and the page's event handlers hold none
 // of their own.
@@ -15,17 +15,12 @@ export const SOURCE = { frames: 240, fps: 24, width: 1280, height: 720 };
 
 export const frameUrl = (i) => `assets/home/journey/${String(i).padStart(3, "0")}.webp`;
 
-// What happens in the footage, by frame (inclusive ranges).
+// What happens in the footage, by zero-based index (inclusive ranges).
 export const SCENES = {
   // The spectacles fall, bounce and come to rest.
-  fall: [0, 19],
-  // Frame 20 is the first settled frame: from 20 to 31 neighbouring frames
-  // differ by at most 0.36 (out of 255) on average, against 0.73 between
-  // 19 and 20. The camera starts moving at 32.
-  settled: [20, 31],
-  // The camera approaches the lens and passes through it. The eye shows
-  // in the lens from about 44, earlier than ideal (a source limitation).
-  lens: [32, 73],
+  fall: [0, 21],
+  // The camera approaches the lens and passes through it.
+  lens: [23, 73],
   // The abstract eye, facing the camera, centred; steady from about 84.
   eye: [74, 103],
   // The eye turns side-on and the strands grow from it.
@@ -37,37 +32,51 @@ export const SCENES = {
   brain: [166, 239],
 };
 
+// The owner's frame schedule (HOME-JOURNEY), in the owner's one-based
+// frame numbers: frame 1 is assets/home/journey/000.webp. Converted to
+// zero-based indices once, here; nothing else uses one-based numbers.
+//   1–22 the fall and landing; 23 Hero; 24–95 to Modes; 96 Modes;
+//   97–140 to How it works; 141 Write; 151 Understand; 161 Run;
+//   162–239 to Lessons; 240 Lessons.
+export const STOP_FRAMES = { hero: 23, modes: 96, write: 141, understand: 151, run: 161, lessons: 240 };
+export const toIndex = (frameNumber) => frameNumber - 1;
+
 // Played once per visit (this tab's session) on entering Home at the top:
-// the fall and the landing, at the footage's own speed.
-export const ARRIVAL = { from: 0, to: 20 };
-export const SETTLED_FRAME = 20;
+// the fall and the landing (frames 1–22) at the footage's own speed,
+// ending on the hero's frame.
+export const SETTLED_FRAME = toIndex(STOP_FRAMES.hero);
+export const ARRIVAL = { from: 0, to: SETTLED_FRAME };
 export const ARRIVAL_MS = ((ARRIVAL.to - ARRIVAL.from) / SOURCE.fps) * 1000;
 
 // The places the journey stops at, in order. The four major stops are
 // hero, modes, how and lessons; How it works has three steps, each with
-// its own frame along the strands. The footer (and Languages before it)
-// follow the stage in the ordinary page, reached by scrolling on from
-// Lessons.
+// its own frame along the strands. The footer follows the stage in the
+// ordinary page, reached by scrolling on from Lessons.
 //
-// Frames (measured on the frames themselves, as fractions of the frame):
-// - 20: the settled spectacles, x 0.46–0.88, y 0.58–0.82 (to the right of
+// Held frames (zero-based index; measured as fractions of the frame):
+// - 22: the settled spectacles, x 0.46–0.88, y 0.58–0.82 (to the right of
 //   the introduction).
-// - 96: the eye, centred: outline x 0.27–0.73, y 0.26–0.69; pupil opening
-//   radius 0.07 of the height.
-// - 130: the eye edge-on at x 0.20–0.29 with the strands leaving it to
-//   x 0.92; strands y 0.24–0.72 (Write: where the threads begin).
-// - 146: the eye leaving the left edge, strands across the frame (Understand).
-// - 160: strands only, converging to the right (Run).
+// - 95: the eye, centred: outline x 0.27–0.73, y 0.26–0.69.
+// - 140: the eye edge-on at the left edge, the strands across the frame,
+//   y 0.2–0.62 (Write).
+// - 150: the eye leaving the left edge (Understand).
+// - 160: strands only (Run).
 // - 239: the brain at x 0.55–0.88, y 0.33–0.80, strands entering it from
 //   the left (Lessons).
 export const PLACES = [
-  { id: "hero", stop: "hero", frame: SETTLED_FRAME },
-  { id: "modes", stop: "modes", frame: 96 },
-  { id: "write", stop: "how", step: 0, frame: 130 },
-  { id: "understand", stop: "how", step: 1, frame: 146 },
-  { id: "run", stop: "how", step: 2, frame: 160 },
-  { id: "lessons", stop: "lessons", frame: 239 },
+  { id: "hero", stop: "hero", frame: toIndex(STOP_FRAMES.hero) },
+  { id: "modes", stop: "modes", frame: toIndex(STOP_FRAMES.modes) },
+  { id: "write", stop: "how", step: 0, frame: toIndex(STOP_FRAMES.write) },
+  { id: "understand", stop: "how", step: 1, frame: toIndex(STOP_FRAMES.understand) },
+  { id: "run", stop: "how", step: 2, frame: toIndex(STOP_FRAMES.run) },
+  { id: "lessons", stop: "lessons", frame: toIndex(STOP_FRAMES.lessons) },
 ];
+
+// How the HTML on the stage follows the footage: the content of a stop
+// that is being left fades out as travel begins (outMs); the destination's
+// fades in over the last part of the transition (inMs, ending as it
+// settles). Short, so the page never feels delayed.
+export const CONTENT = { outMs: 160, inMs: 300 };
 
 export const STOPS = ["hero", "modes", "how", "lessons"];
 export const STEPS = PLACES.filter((p) => p.stop === "how").map((p) => p.id);
@@ -78,16 +87,63 @@ export const placeIndex = (id) => PLACES.findIndex((p) => p.id === id || (p.stop
 // it (fractions of the frame: x and w of its width, y, h and pupil of its
 // height; x, y its centre, w and h half its width and height).
 export const ANCHORS = {
-  eye: { frame: 96, x: 0.4985, y: 0.475, w: 0.233, h: 0.218, pupil: 0.07 },
-  strands: { frame: 130, x: 0.56, y: 0.48, w: 0.36, h: 0.24 },
-  brain: { frame: 239, x: 0.715, y: 0.565, w: 0.165, h: 0.235 },
+  eye: { frame: toIndex(STOP_FRAMES.modes), x: 0.4985, y: 0.475, w: 0.233, h: 0.218, pupil: 0.07 },
+  strands: { frame: toIndex(STOP_FRAMES.write), x: 0.5, y: 0.41, w: 0.5, h: 0.21 },
+  brain: { frame: toIndex(STOP_FRAMES.lessons), x: 0.715, y: 0.565, w: 0.165, h: 0.235 },
+};
+
+// The mode circles around the eye (Modes). Sizes are in the eye's
+// half-height (--eye-h), so they follow the footage at any window size.
+// At rest the circles sit 120° apart on a circle round the pupil (Normal
+// at the top, Pro at the lower right, Kid at the lower left, as the
+// owner's layout marks) and turn very slowly, labels upright. Choosing one
+// turns the set until it is at the top, then a surface opens from it into
+// the pupil, where its description appears.
+export const ORBIT = {
+  radius: 1.2,
+  size: 0.62,
+  pupil: 0.86,
+  // Degrees, clockwise from three o'clock (screen y points down).
+  // (Kid's identifier is "kiddy", as before.)
+  angles: { normal: -90, pro: 30, kiddy: 150 },
+  // One turn in two minutes: movement you notice, never chase.
+  periodMs: 120000,
+  // Turning the chosen circle to the top, then opening it into the pupil.
+  turnMs: 520,
+  openMs: 420,
+};
+
+// Where the topic and language bubbles float at the brain (Lessons):
+// fixed slots, in the brain's half-width and half-height from its centre,
+// spaced so that no two bubbles can touch (bubbles are at most about 0.6
+// of a half-width wide; neighbouring slots are 0.75 or more apart). Some
+// are shown at a time; every cycleMs one is retired and another appears
+// (staggered). Each floats a few pixels round its slot; near the pointer
+// it starts away a little, then follows it softly; all movement is capped.
+export const BRAIN_SLOTS = [
+  [-0.62, -1.18], [0.18, -1.2], [0.95, -0.92],
+  [-1.3, -0.45], [-0.32, -0.42], [0.5, -0.36],
+  [-1.42, 0.3], [-0.5, 0.3], [0.38, 0.32],
+  [-1.0, 1.02], [-0.1, 1.08], [0.8, 0.92],
+];
+
+export const BUBBLES = {
+  visible: 8,
+  cycleMs: 3000,
+  staggerMs: 450,
+  floatPx: 5,
+  floatMs: 7000,
+  startlePx: 14,
+  followPx: 10,
+  // How near (in brain half-heights) the pointer must be to stir a bubble.
+  reach: 1.1,
 };
 
 // A scroll or key down from a place, and up from it.
 //
 // Down: hero → modes → write; from any step of How it works straight on
 // to Lessons (a swift pass along the rest of the strands); from Lessons
-// nothing here: the page scrolls on to Languages and the footer.
+// nothing here: the page scrolls on to the footer.
 // Up: Lessons → Run (the nearest step, reached by the same strands in
 // reverse); from any step → Modes; Modes → hero; from the hero nothing.
 // The step arrows move between the steps (and from Run, Continue to
@@ -147,11 +203,11 @@ const CENTRE = { focus: [0.5, 0.5], at: [0.5, 0.5], zoom: 1 };
 export const VIEWS = [
   [0, CENTRE],
   [SETTLED_FRAME, CENTRE],
-  // The eye a little above the middle, leaving room for the description.
-  [96, { focus: [0.5, 0.475], at: [0.5, 0.43], zoom: 1 }],
-  [130, CENTRE],
-  [160, CENTRE],
-  [239, { focus: [0.6, 0.55], at: [0.6, 0.53], zoom: 1 }],
+  // The eye at the middle: its mode circles orbit it and its pupil opens.
+  [PLACES[1].frame, { focus: [0.5, 0.475], at: [0.5, 0.5], zoom: 1 }],
+  [PLACES[2].frame, CENTRE],
+  [PLACES[4].frame, CENTRE],
+  [PLACES[5].frame, { focus: [0.6, 0.55], at: [0.6, 0.53], zoom: 1 }],
 ];
 
 const lerp = (a, b, t) => a + (b - a) * t;

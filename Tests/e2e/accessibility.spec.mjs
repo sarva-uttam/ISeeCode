@@ -153,14 +153,13 @@ test.describe("automated checks (axe-core, WCAG 2.2 A and AA)", () => {
       await page.getByRole("button", { name: "Profile", exact: true }).click();
       await expect(page.locator(".saved-card")).toHaveCount(1);
       expect(await violations(page), "Profile").toEqual([]);
-      // Home (HOME-COMPANION: no Continue coding), with a mode's details
-      // open, and the policy pages through its links.
+      // Home (HOME-JOURNEY), with a mode open in the pupil, and the policy pages through its links.
       await page.locator(".brand").click();
       await expect(page.locator('[data-view="home"]')).toBeVisible();
       expect(await violations(page), "Home").toEqual([]);
-      await page.locator("#modeCentre").click();
-      await page.locator('.mode-option[data-mode="kiddy"]').click();
-      await expect(page.locator("#modeDetails")).toBeVisible();
+      await page.locator('.mode-circle[data-mode="kiddy"]').hover({ force: true });
+      await page.locator('.mode-circle[data-mode="kiddy"]').click();
+      await expect(page.locator("#modePupil")).toHaveClass(/is-open/);
       expect(await violations(page), "Home, mode details").toEqual([]);
       for (const [link, route] of [["About ISeeCode", "about"], ["Privacy", "privacy"], ["Terms of use", "terms"]]) {
         await page.locator(".brand").click();

@@ -1,5 +1,5 @@
-/* Home (HOME-SCROLL-JOURNEY, revised; earlier R5–HOME-COMPANION). Home has
-   its own palette, applied only while Home is shown (body[data-current-
+/* Home (HOME-JOURNEY; earlier HOME-SCROLL-JOURNEY, R5–HOME-COMPANION). Home
+   has its own palette, applied only while Home is shown (body[data-current-
    view="home"], or the first frame at the root URL), so the workspace,
    lessons and other views keep theirs. It follows the saved Light, Dark or
    System theme; no colour filters, and the footage is never inverted.
@@ -15,12 +15,13 @@
    - "journey": the first screen is the stage (.journey-frame): the
      footage on a canvas, and on it one stop at a time (.journey-scene
      .is-active), its controls placed on and around the eye, the strands
-     and the brain from the measures journey.js writes as CSS variables
-     (--eye-*, --strands-*, --brain-*). Languages and the footer follow in
-     the ordinary page.
-   - "still" (reduced motion, Skip animation, small or zoomed windows,
-     footage that fails): the same sections stacked, each with its still
-     picture (.scene-still). */
+     and the brain from the measures journey.js and homeView.js write as
+     CSS variables (--eye-*, --strands-*, --brain-*, --mode-size,
+     --pupil-size, --orbit-r, --slot-x/-y). The footer follows in the
+     ordinary page.
+   - "still" (reduced motion, small or zoomed windows, footage that
+     fails): the same sections stacked, each with its still picture
+     (.scene-still), every mode, lesson and language an ordinary control. */
 
 body[data-current-view="home"],
 :root[data-start-view="home"] body {
@@ -78,11 +79,9 @@ body[data-current-view="home"],
 }
 
 /* On the stage in Dark, the code colours of the light theme too (the
-   lesson figure at the brain), copied from tokens.css. */
+   examples in How it works), copied from tokens.css. */
 :root[data-theme="dark"][data-home-mode="journey"] .journey-frame {
   --code-bg: #f8faf9;
-  --focus-band: #edf0ee;
-  --selection: rgba(49, 95, 131, 0.2);
   --role-type: #0b6870;
   --role-keyword: #872a7a;
   --role-identifier: #1d3f8a;
@@ -90,19 +89,6 @@ body[data-current-view="home"],
   --role-literal: #2a6912;
   --role-delimiter: #4f585f;
   --role-comment: #5b656c;
-  --role-range: #343c41;
-  --linked-bg: #fff0a6;
-  --linked-ring: #957800;
-  --lesson-type: #0b56b3;
-  --lesson-keyword: #9a1a6e;
-  --lesson-identifier: #0d3d63;
-  --lesson-literal: #1d6b2c;
-  --lesson-operator: #30373c;
-  --lesson-delimiter: #4b545b;
-  --ann-text: #262c30;
-  --ann-gold: #7f5d0e;
-  --ann-teal: #13665f;
-  --ann-purple: #7a3f98;
 }
 
 /* The header on Home has no rule under it, and no language control (it
@@ -143,8 +129,10 @@ body[data-current-view="home"] main {
 
 .home-page {
   --gutter: clamp(1.25rem, 5vw, 5rem);
-  /* The text column at the left of the stage. */
-  --column: min(30rem, 36vw);
+  /* The shared heading size (Hero, Modes, How it works; Lessons a step
+     smaller). On the stage each heading is also held to its column
+     (container units), so it never runs into the artwork. */
+  --title-size: clamp(2.5rem, 1rem + 3.6vw, 4.4rem);
   position: relative;
   max-width: none;
   padding: 0;
@@ -166,11 +154,6 @@ body[data-current-view="home"] main {
   outline: none;
 }
 
-.home-page h2 {
-  font-size: clamp(1.6rem, 1.35rem + 0.6vw, 1.9rem);
-  line-height: 1.2;
-}
-
 .home-page h3 {
   margin: 0;
   font-size: 1.1rem;
@@ -183,90 +166,74 @@ body[data-current-view="home"] main {
 }
 
 .home-page .primary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   font-family: var(--sans);
+  text-align: center;
   text-decoration: none;
-}
-
-.home-intro {
-  max-width: 36rem;
-  margin: 0.6rem 0 0;
-  color: var(--text-soft);
-}
-
-.home-note {
-  margin: 0.75rem 0 0;
-  color: var(--muted);
-  font-size: var(--fs-small);
 }
 
 .home-page [hidden] {
   display: none !important;
 }
 
+/* The shared heading: large, deliberate breaks, a controlled measure. */
+.home-page .home-title {
+  max-width: 11ch;
+  font-size: var(--title-size);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.home-intro {
+  max-width: 34rem;
+  margin: 0.9rem 0 0;
+  color: var(--text-soft);
+  font-size: 1.075rem;
+}
+
 /* Focus is always visible on Home's own controls. */
-.mode-option:focus-visible,
-.mode-centre:focus-visible,
-.mode-details:focus-visible,
+.mode-circle:focus-visible,
+.mode-pupil a:focus-visible,
 .step-btn:focus-visible,
-.lesson-chip:focus-visible,
-.journey-rail button:focus-visible,
-.journey-cue:focus-visible,
-.lang-step:focus-visible,
-.lang-card:focus-visible {
+.brain-bubble:focus-visible,
+.journey-rail button:focus-visible {
   outline: 2px solid var(--focus);
-  outline-offset: 2px;
+  outline-offset: 3px;
 }
 
 /* --- Hero ---------------------------------------------------------------- */
 
-.home-hero h1 {
-  max-width: 14ch;
-  font-size: clamp(2.1rem, 1.5rem + 1.6vw, 2.9rem);
-  line-height: 1.1;
-  text-wrap: balance;
-}
-
 .home-lead {
   max-width: 30rem;
-  margin: 1rem 0 0;
+  margin: 1.1rem 0 0;
   color: var(--text-soft);
-  font-size: 1.125rem;
+  font-size: 1.2rem;
 }
 
+/* One clear action, centred under the text. */
 .home-actions {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem 1.5rem;
-  margin-top: 1.75rem;
+  justify-content: center;
+  margin-top: 2rem;
 }
 
-.home-cta {
-  min-height: 2.75rem;
-  padding-inline: 1.25rem;
-}
-
-.home-text-link {
-  font-weight: 500;
-}
-
-.journey-skip-line {
-  margin: 1.25rem 0 0;
-}
-
-.journey-skip,
-.rail-skip {
-  color: var(--muted);
-  font-size: var(--fs-small);
+.home-page .home-cta {
+  min-width: 11rem;
+  min-height: 3rem;
+  padding: 0.7rem 2rem;
+  border-radius: 999px;
+  font-size: 1.05rem;
 }
 
 /* --- The stage (journey) ----------------------------------------------------- */
 
 .scene-still,
 .journey-canvas,
-.lesson-lines,
 .journey-rail,
-.journey-cue {
+.mode-surface {
   display: none;
 }
 
@@ -307,40 +274,53 @@ body[data-current-view="home"] main {
   height: 100%;
 }
 
-/* One stop at a time. A stop that is leaving fades out at once; the one
-   arriving is visible and usable at once and fades in as the footage
-   reaches it (--reveal-delay, from journey.js). The stops are layers over
-   the whole stage that take clicks only where they have content. */
+/* One stop at a time. The footage never fades; only the HTML on it does.
+   A stop that is leaving fades out as travel begins (160 ms); the one
+   arriving is usable at once and fades in over the end of the transition
+   (--reveal-delay from journey.js; CONTENT in timeline.js), with a small
+   rise. The stops are layers over the whole stage that take clicks only
+   where they have content. */
 :root[data-home-mode="journey"] .journey-scene {
   position: absolute;
   inset: 0;
   pointer-events: none;
   opacity: 0;
   visibility: hidden;
-  transition: opacity 180ms ease, visibility 0s linear 180ms;
+  transform: translateY(6px);
+  transition: opacity 160ms ease, transform 160ms ease, visibility 0s linear 160ms;
 }
 
 :root[data-home-mode="journey"] .journey-scene.is-active {
   opacity: 1;
   visibility: visible;
-  transition: opacity 380ms ease var(--reveal-delay, 0ms), visibility 0s;
+  transform: none;
+  transition: opacity 300ms ease var(--reveal-delay, 0ms), transform 300ms ease var(--reveal-delay, 0ms), visibility 0s;
 }
 
-:root[data-home-mode="journey"] .journey-scene :is(.scene-text, .mode-option, .mode-centre, .mode-details, .how-panel, .lesson-chip, .lesson-preview) {
+:root[data-home-mode="journey"] .journey-scene :is(.scene-text, .mode-circle, .mode-pupil, .how-panel, .brain-bubble) {
   pointer-events: auto;
 }
 
+/* Headings on the stage keep to their columns. */
+:root[data-home-mode="journey"] .scene-text {
+  container-type: inline-size;
+}
+
+:root[data-home-mode="journey"] .scene-text .home-title {
+  font-size: min(var(--title-size), 19cqi);
+}
+
 /* Hero: the introduction at the left, the settled spectacles at the
-   right. */
+   right (frame 23: x 0.46–0.88 of the footage). */
 :root[data-home-mode="journey"] .hero-text {
   position: absolute;
   left: var(--gutter);
   top: calc(50% + var(--top) / 2);
-  width: var(--column);
+  width: min(34rem, 40vw);
   transform: translateY(-50%);
 }
 
-/* --- The section buttons and the way on ---------------------------------------- */
+/* --- The section dots --------------------------------------------------------- */
 
 :root[data-home-mode="journey"] .journey-rail {
   display: block;
@@ -363,8 +343,7 @@ body[data-current-view="home"] main {
   transform: translateY(-50%);
 }
 
-.journey-rail button,
-.rail-skip {
+.journey-rail button {
   pointer-events: auto;
 }
 
@@ -414,35 +393,6 @@ body[data-current-view="home"] main {
   opacity: 1;
 }
 
-.rail-skip {
-  position: absolute;
-  left: var(--gutter);
-  bottom: 1.25rem;
-}
-
-:root[data-home-mode="journey"] .journey-cue {
-  display: inline-flex;
-  position: absolute;
-  right: 1.25rem;
-  bottom: 1rem;
-  z-index: 2;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.35rem 0.6rem;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--muted);
-  font: inherit;
-  font-size: var(--fs-small);
-  cursor: pointer;
-}
-
-.journey-cue:hover {
-  color: var(--text);
-}
-
-.journey-cue svg,
 .step-btn svg {
   width: 1rem;
   height: 1rem;
@@ -492,8 +442,7 @@ body[data-current-view="home"] main {
   align-self: center;
 }
 
-:root:not([data-home-mode="journey"]) .journey-scene + .journey-scene,
-:root:not([data-home-mode="journey"]) .home-languages {
+:root:not([data-home-mode="journey"]) .journey-scene + .journey-scene {
   margin-top: clamp(3.5rem, 9vh, 6rem);
 }
 
@@ -501,10 +450,9 @@ body[data-current-view="home"] main {
   align-items: center;
 }
 
-:root:not([data-home-mode="journey"]) .home-languages {
-  max-width: 72rem;
-  margin-inline: auto;
-  padding: 0 var(--gutter);
+/* The still page's hero action sits under the text at the left. */
+:root:not([data-home-mode="journey"]) .home-actions {
+  justify-content: flex-start;
 }
 
 @media (max-width: 52rem) {
@@ -520,106 +468,81 @@ body[data-current-view="home"] main {
 
 /* --- Modes ------------------------------------------------------------------ */
 
-.mode-option {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  min-width: 7.5rem;
-  padding: 0.45rem 0.9rem;
-  white-space: nowrap;
+.mode-orbit {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mode-circle {
+  display: grid;
+  place-items: center;
+  width: 5.5rem;
+  height: 5.5rem;
+  padding: 0;
   border: 1px solid var(--home-line);
-  border-radius: 999px;
+  border-radius: 50%;
   background: var(--home-raised);
   color: var(--text);
   font: inherit;
-  line-height: 1.25;
-  cursor: pointer;
-}
-
-.mode-option-name {
+  font-size: 1.05rem;
   font-weight: 600;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
 }
 
-.mode-option-status,
-.mode-status {
-  color: var(--muted);
-  font-size: 0.8rem;
-  font-weight: 500;
+.mode-circle:hover {
+  border-color: var(--border-strong);
 }
 
-.mode-option-status.is-available,
-.mode-status.is-available {
-  color: var(--primary-text);
-}
-
-.mode-option[aria-checked="true"] {
+.mode-circle.is-selected {
   border-color: var(--primary);
   background: var(--primary-soft);
-  box-shadow: 0 0 0 1px var(--primary);
+  box-shadow: 0 0 0 2px var(--primary);
 }
 
-.mode-centre {
-  padding: 0.35rem 0.9rem;
-  border: 1px solid var(--home-line);
-  border-radius: 999px;
-  background: var(--home-raised);
-  color: var(--text);
-  font: inherit;
-  font-size: 0.9rem;
-  font-weight: 600;
-  cursor: pointer;
+.mode-pupil-title {
+  font-family: var(--serif);
 }
 
-.mode-details {
+.mode-pupil-text {
+  margin: 0.35rem 0 0;
+  color: var(--text-soft);
+}
+
+.mode-pupil-action {
+  margin-top: 0.75rem;
+}
+
+/* Still page: the three circles in a row, the chosen mode described
+   under them. */
+:root:not([data-home-mode="journey"]) .mode-orbit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+:root:not([data-home-mode="journey"]) .mode-pupil {
   max-width: 30rem;
-  padding: 0.9rem 1.2rem;
+  padding: 1rem 1.2rem;
   border-radius: 12px;
   background: var(--home-cream);
 }
 
-.mode-details h3 {
-  display: flex;
-  align-items: baseline;
-  gap: 0.6rem;
+:root:not([data-home-mode="journey"]) .mode-pupil-title {
+  font-size: 1.3rem;
 }
 
-.mode-details ul {
-  margin: 0.4rem 0 0;
-  padding-left: 1.25rem;
-}
-
-.mode-action {
-  margin: 0.75rem 0 0;
-}
-
-/* Still page: the choices are a plain list with Details after them. */
-:root:not([data-home-mode="journey"]) .mode-ring {
-  display: grid;
-  gap: 0.5rem;
-  max-width: 22rem;
-}
-
-:root:not([data-home-mode="journey"]) .mode-option {
-  flex-direction: row;
-  justify-content: space-between;
-  gap: 1rem;
-  border-radius: 10px;
-}
-
-:root:not([data-home-mode="journey"]) .mode-centre {
-  margin-top: 0.75rem;
-}
-
-/* Journey: the heading at the top left; on the eye (journey.js measures
-   its centre --eye-x/-y, half-width --eye-w, half-height --eye-h and
-   pupil --eye-pupil): Normal above it, Kiddy and Pro at its two corners,
-   Details in the pupil, and the description under it, joined to it by a
-   short line. */
+/* Journey: the heading at the left, never under the orbit (its column
+   ends before the circles' widest reach); the circles round the eye
+   (--eye-x/-y its centre, --eye-h its half-height; homeView.js turns them
+   with transforms, labels upright); the surface and the description in
+   the pupil (--pupil-size). */
 :root[data-home-mode="journey"] .modes-text {
   position: absolute;
   left: var(--gutter);
-  top: calc(var(--top) + 1.5rem);
-  width: min(24rem, 30vw);
+  top: calc(var(--top) + clamp(1.5rem, 8vh, 5rem));
+  width: max(14rem, min(30rem, calc(var(--eye-x, 50%) - var(--orbit-r, 14rem) - var(--mode-size, 6rem) / 2 - 1.5rem - var(--gutter))));
 }
 
 :root[data-home-mode="journey"] .mode-eye {
@@ -627,77 +550,84 @@ body[data-current-view="home"] main {
   inset: 0;
 }
 
-:root[data-home-mode="journey"] .mode-option,
-:root[data-home-mode="journey"] .mode-centre {
+:root[data-home-mode="journey"] .mode-orbit {
+  display: contents;
+}
+
+:root[data-home-mode="journey"] .mode-circle {
   position: absolute;
-  box-shadow: 0 1px 3px rgba(31, 42, 55, 0.14);
+  left: 0;
+  top: 0;
+  width: var(--mode-size, 6rem);
+  height: var(--mode-size, 6rem);
+  background: rgb(var(--stage-rgb) / 0.92);
+  box-shadow: 0 2px 10px rgba(31, 42, 55, 0.12);
+  font-size: clamp(0.9rem, calc(var(--mode-size, 6rem) * 0.16), 1.15rem);
+  will-change: transform;
 }
 
-:root[data-home-mode="journey"] .mode-option[aria-checked="true"] {
-  box-shadow: 0 0 0 1px var(--primary), 0 1px 3px rgba(31, 42, 55, 0.14);
+:root[data-home-mode="journey"] .mode-circle.is-selected {
+  background: var(--primary-soft);
+  box-shadow: 0 0 0 2px var(--primary), 0 2px 10px rgba(31, 42, 55, 0.12);
 }
 
-:root[data-home-mode="journey"] .mode-option[data-mode="normal"] {
-  left: var(--eye-x, 50%);
-  top: calc(var(--eye-y, 45%) - var(--eye-h, 9rem) - 0.6rem);
-  transform: translate(-50%, -100%);
-}
-
-:root[data-home-mode="journey"] .mode-option[data-mode="kiddy"] {
-  left: calc(var(--eye-x, 50%) - var(--eye-w, 15rem) - 0.9rem);
-  top: var(--eye-y, 45%);
-  transform: translate(-100%, -50%);
-}
-
-:root[data-home-mode="journey"] .mode-option[data-mode="pro"] {
-  left: calc(var(--eye-x, 50%) + var(--eye-w, 15rem) + 0.9rem);
-  top: var(--eye-y, 45%);
-  transform: translate(0, -50%);
-}
-
-:root[data-home-mode="journey"] .mode-centre {
-  left: var(--eye-x, 50%);
-  top: var(--eye-y, 45%);
-  transform: translate(-50%, -50%);
-}
-
-:root[data-home-mode="journey"] .mode-details {
+:root[data-home-mode="journey"] .mode-surface,
+:root[data-home-mode="journey"] .mode-pupil {
   position: absolute;
-  left: var(--eye-x, 50%);
-  top: calc(var(--eye-y, 45%) + var(--eye-h, 9rem) + 1.1rem);
+  left: calc(var(--eye-x, 50%) - var(--pupil-size, 16rem) / 2);
+  top: calc(var(--eye-y, 50%) - var(--pupil-size, 16rem) / 2);
   box-sizing: border-box;
-  width: min(36rem, 70%);
-  max-width: none;
-  padding: 0.75rem 1.1rem;
-  border: 1px solid var(--home-line);
-  background: rgb(var(--stage-rgb) / 0.86);
-  box-shadow: 0 2px 10px rgba(31, 42, 55, 0.08);
-  transform: translateX(-50%);
+  width: var(--pupil-size, 16rem);
+  height: var(--pupil-size, 16rem);
+  border-radius: 50%;
 }
 
-:root[data-home-mode="journey"] .mode-details::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  bottom: 100%;
-  height: 1.1rem;
-  border-left: 1px solid var(--border-strong);
-  opacity: 0.6;
+/* The surface that opens from the chosen circle into the pupil
+   (homeView.js animates it; decoration only). */
+:root[data-home-mode="journey"] .mode-surface {
+  display: block;
+  border: 2px solid var(--primary);
+  background: rgb(var(--stage-rgb) / 0.95);
+  box-shadow: 0 6px 24px rgba(31, 42, 55, 0.14);
+  pointer-events: none;
+  visibility: hidden;
 }
 
-/* The points in a row (they wrap), so the description stays short. */
-:root[data-home-mode="journey"] .mode-details ul {
+:root[data-home-mode="journey"] .mode-surface.is-on {
+  visibility: visible;
+}
+
+/* The description, inside the pupil's circle. */
+:root[data-home-mode="journey"] .mode-pupil {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.1rem 1.6rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: calc(var(--pupil-size, 16rem) * 0.15);
+  font-size: clamp(0.75rem, calc(var(--pupil-size, 16rem) * 0.047), 0.95rem);
+  line-height: 1.4;
+  text-align: center;
+  opacity: 0;
+  transform: scale(0.97);
+  transition: opacity 200ms ease, transform 200ms ease;
 }
 
-:root[data-home-mode="journey"] .mode-details h3 + ul {
-  margin-top: 0.25rem;
+:root[data-home-mode="journey"] .mode-pupil.is-open {
+  opacity: 1;
+  transform: none;
 }
 
-:root[data-home-mode="journey"] .mode-action {
-  margin-top: 0.5rem;
+:root[data-home-mode="journey"] .mode-pupil-title {
+  font-size: 1.55em;
+  line-height: 1.15;
+}
+
+:root[data-home-mode="journey"] .mode-pupil-action {
+  min-height: 2.4rem;
+  margin-top: 0.7em;
+  padding-inline: 1rem;
+  border-radius: 999px;
+  font-size: 0.9rem;
 }
 
 /* --- How it works --------------------------------------------------------------- */
@@ -712,16 +642,18 @@ body[data-current-view="home"] main {
   display: flex;
   align-items: center;
   gap: 0.6rem;
+  font-size: 1.25rem;
 }
 
 .home-step p {
-  margin: 0.35rem 0 0;
+  margin: 0.4rem 0 0;
   color: var(--text-soft);
 }
 
 .home-step-num {
   display: inline-grid;
   place-items: center;
+  flex: none;
   width: 1.75rem;
   height: 1.75rem;
   border-radius: 50%;
@@ -731,118 +663,125 @@ body[data-current-view="home"] main {
   font-weight: 600;
 }
 
-.home-capture {
-  max-width: 36rem;
-  margin: 1rem 0 0;
-}
-
-.home-capture-img {
-  display: block;
-  width: 100%;
-  height: auto;
+/* The examples: selectable text, coloured with the editor's roles. */
+.step-code,
+.step-output pre {
+  margin: 0;
+  padding: 0.65rem 0.9rem;
   border: 1px solid var(--home-line);
   border-radius: 10px;
+  background: var(--code-bg, var(--surface));
+  color: var(--text);
+  font-family: var(--editor-mono);
+  font-size: 0.98rem;
+  line-height: 1.55;
+  white-space: pre;
+  overflow-x: auto;
 }
 
-.home-capture--dark,
-:root[data-theme="dark"] .home-capture--light {
-  display: none;
+.home-step .step-code {
+  margin-top: 0.8rem;
 }
 
-:root[data-theme="dark"] .home-capture--dark {
-  display: block;
+.home-step code {
+  font-family: var(--editor-mono);
+  font-size: 0.95em;
 }
 
-/* On the stage (light in both themes) the light captures. */
-:root[data-theme="dark"][data-home-mode="journey"] .journey-frame .home-capture--light {
-  display: block;
+.tok-name {
+  color: var(--role-identifier);
 }
 
-:root[data-theme="dark"][data-home-mode="journey"] .journey-frame .home-capture--dark {
-  display: none;
+.tok-op {
+  color: var(--role-operator);
 }
 
-.home-capture figcaption {
-  margin-top: 0.4rem;
-  color: var(--muted);
-  font-size: var(--fs-small);
+.tok-num {
+  color: var(--role-literal);
 }
 
-/* Still page: all three steps, one after another; no step arrows. */
-:root:not([data-home-mode="journey"]) .home-steps {
+.tok-fn {
+  color: var(--role-type);
+}
+
+.tok-punc {
+  color: var(--role-delimiter);
+}
+
+.home-step .step-close {
+  color: var(--text);
+}
+
+/* Step 2: what each part is. */
+.step-parts {
   display: grid;
-  gap: 2rem;
-  margin-top: 0.5rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.3rem 1rem;
+  margin: 0.7rem 0 0;
 }
 
-:root:not([data-home-mode="journey"]) .step-controls {
-  display: none;
+.step-parts div {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  min-width: 0;
 }
 
-/* Journey: the heading over the strands at the top left; one step at a
-   time in a panel under the strands (--strands-bottom), centred, with
-   its capture beside it and the arrows under it. */
-:root[data-home-mode="journey"] .how-text {
-  position: absolute;
-  left: var(--gutter);
-  top: calc(var(--top) + 1.5rem);
-  width: min(30rem, 40vw);
+.step-parts dt {
+  flex: none;
+  font-weight: 600;
 }
 
-:root[data-home-mode="journey"] .how-hint {
-  margin-top: 0.35rem;
-  font-size: var(--fs-small);
+.step-parts dd {
+  margin: 0;
+  color: var(--text-soft);
+  font-size: 0.95rem;
 }
 
-:root[data-home-mode="journey"] .how-panel {
-  position: absolute;
-  left: 50%;
-  bottom: 1.25rem;
-  box-sizing: border-box;
-  width: min(48rem, calc(100% - 2 * var(--gutter) - 16rem));
-  padding: 0.9rem 1.1rem 0.7rem;
-  border: 1px solid var(--home-line);
-  border-radius: 14px;
-  background: rgb(var(--stage-rgb) / 0.84);
-  box-shadow: 0 2px 12px rgba(31, 42, 55, 0.08);
-  transform: translateX(-50%);
-}
-
-:root[data-home-mode="journey"] .home-step {
+/* Step 3: the code and an example of its output, side by side. */
+.step-run {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 1.25rem;
-  align-items: start;
-  transition: opacity 160ms ease, filter 160ms ease;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: end;
+  margin-top: 0.8rem;
 }
 
-/* While the footage moves along the strands the step passes with it. */
-:root[data-home-mode="journey"] .journey[data-moving] .home-step {
-  opacity: 0.3;
-  filter: blur(1.5px);
-}
-
-:root[data-home-mode="journey"] .home-step .home-capture {
+.step-run .step-code {
   margin: 0;
 }
 
-:root[data-home-mode="journey"] .home-step .home-capture-img {
-  width: auto;
-  max-width: 17rem;
-  max-height: 8.5rem;
+.step-output-label {
+  margin: 0 0 0.25rem !important;
+  color: var(--text) !important;
+  font-family: var(--sans);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.step-output-note {
+  display: block;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.step-output pre {
+  border-style: dashed;
+  background: transparent;
 }
 
 .step-controls {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  margin-top: 0.6rem;
+  margin-top: 1rem;
 }
 
 .step-count {
-  margin: 0;
+  margin: 0 auto;
   color: var(--muted);
   font-size: var(--fs-small);
+  white-space: nowrap;
 }
 
 .step-btn {
@@ -850,15 +789,15 @@ body[data-current-view="home"] main {
   align-items: center;
   justify-content: center;
   gap: 0.35rem;
-  min-width: 2.5rem;
   min-height: 2.5rem;
-  padding: 0 0.6rem;
+  padding: 0 1rem;
   border: 1px solid var(--home-line);
   border-radius: 999px;
   background: var(--home-raised);
   color: var(--text);
   font: inherit;
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -872,318 +811,270 @@ body[data-current-view="home"] main {
 }
 
 .step-next {
-  margin-left: auto;
-  padding: 0 0.9rem 0 1rem;
-}
-
-/* Short windows: smaller captures, no captions (the alternative text and
-   the step say what they show). */
-@media (max-height: 760px) {
-  :root[data-home-mode="journey"] .home-step .home-capture-img {
-    max-height: 6rem;
-  }
-
-  :root[data-home-mode="journey"] .home-step figcaption {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-}
-
-/* --- Lessons at the brain --------------------------------------------------------- */
-
-.lesson-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: 1rem 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.lesson-chip {
-  min-height: 2.25rem;
-  padding: 0.3rem 0.85rem;
-  border: 1px solid var(--home-line);
-  border-radius: 999px;
-  background: var(--home-raised);
-  color: var(--text);
-  font: inherit;
-  font-size: 0.95rem;
-  font-weight: 500;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.lesson-chip:hover {
-  border-color: var(--border-strong);
-}
-
-.lesson-chip[aria-pressed="true"] {
   border-color: var(--primary);
-  background: var(--primary-soft);
-  box-shadow: 0 0 0 1px var(--primary);
+  background: var(--primary);
+  color: var(--primary-ink);
 }
 
-.lesson-preview {
-  margin-top: 1.25rem;
+.step-next:hover {
+  background: var(--primary-hover);
 }
 
-.lesson-preview-summary {
-  margin: 0.25rem 0 0;
-  color: var(--text-soft);
-  font-family: var(--serif);
-  font-size: 1.075em;
+/* Still page: all three steps, one after another; no step buttons. */
+:root:not([data-home-mode="journey"]) .home-steps {
+  display: grid;
+  gap: 2rem;
+  margin-top: 0.5rem;
 }
 
-.home-lesson {
-  margin-top: 0.75rem;
-}
-
-/* The figure as in a lesson, without the rule and space that separate
-   figures there. */
-.home-lesson .lesson-figure {
-  margin: 0;
-  padding-top: 0;
-  border-top: 0;
-}
-
-/* The theory list belongs to a full lesson; Home shows the sentence below
-   instead. */
-.home-lesson .theory-details {
+:root:not([data-home-mode="journey"]) .step-controls {
   display: none;
 }
 
-.home-lesson-code {
-  margin: 0.75rem 0 0;
-  padding: 0.6rem 0.8rem;
-  border-radius: 8px;
-  background: rgb(var(--stage-rgb) / 0.7);
-  font-family: var(--editor-mono);
-  font-size: 0.95rem;
-  line-height: 1.5;
+/* Journey: the heading in the upper right; the step in the corridor the
+   strands leave free in the middle (left of the heading's column), one
+   at a time, its buttons at the bottom. While the footage moves along
+   the strands the step fades; the buttons stay. */
+:root[data-home-mode="journey"] .home-how {
+  --how-col: min(24rem, 27vw);
 }
 
-.home-lesson-explain {
-  max-width: 34rem;
-  margin: 0.75rem 0 0;
+:root[data-home-mode="journey"] .how-text {
+  position: absolute;
+  right: calc(var(--gutter) + 2.5rem);
+  top: calc(var(--top) + clamp(1.5rem, 6vh, 4rem));
+  width: var(--how-col);
 }
 
-.home-lesson-explain code {
-  font-family: var(--editor-mono);
+:root[data-home-mode="journey"] .how-text .home-intro {
+  font-size: 1rem;
 }
+
+:root[data-home-mode="journey"] .how-panel {
+  --panel-left: max(var(--gutter), 22%);
+  position: absolute;
+  left: var(--panel-left);
+  top: calc(var(--top) + clamp(1rem, 7vh, 4.5rem));
+  box-sizing: border-box;
+  width: min(36rem, calc(100% - var(--panel-left) - var(--gutter) - 2.5rem - var(--how-col) - 2rem));
+  max-height: calc(100% - var(--top) - 2rem);
+  overflow-y: auto;
+  padding: 1.1rem 1.25rem 0.9rem;
+  border: 1px solid var(--home-line);
+  border-radius: 16px;
+  background: rgb(var(--stage-rgb) / 0.86);
+  box-shadow: 0 4px 20px rgba(31, 42, 55, 0.08);
+}
+
+:root[data-home-mode="journey"] .home-step {
+  transition: opacity 300ms ease, transform 300ms ease;
+}
+
+:root[data-home-mode="journey"] .journey[data-moving] .home-step {
+  opacity: 0;
+  transform: translateY(4px);
+  transition-duration: 160ms;
+}
+
+/* --- Lessons at the brain --------------------------------------------------------- */
 
 .home-lesson-more {
   margin: 1.5rem 0 0;
 }
 
-/* Journey: the text at the left over a soft wash of the stage colour (the
-   strands pass behind it); the topics around the brain (--brain-x/-y,
-   half-sizes --brain-w/-h), never over the text column, with short lines
-   to it (journey.js draws them in .lesson-lines). */
-:root[data-home-mode="journey"] .home-lessons {
-  --column-end: calc(var(--gutter) + var(--column));
-  background: radial-gradient(ellipse 34% 62% at calc(var(--gutter) + var(--column) * 0.45) 50%, rgb(var(--stage-rgb) / 0.82), rgb(var(--stage-rgb) / 0) 100%);
+.brain-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-:root[data-home-mode="journey"] .home-lessons {
-  box-sizing: border-box;
-  padding: calc(var(--top) + clamp(1.5rem, 9vh, 6rem)) 0 0 var(--gutter);
-}
-
-/* Not positioned itself, so the topics inside it are placed on the
-   stage. */
-:root[data-home-mode="journey"] .lessons-text {
-  width: var(--column);
-}
-
-:root[data-home-mode="journey"] .lesson-chips {
-  display: contents;
-}
-
-:root[data-home-mode="journey"] .lesson-chip {
-  position: absolute;
-  background: rgb(var(--stage-rgb) / 0.88);
-  box-shadow: 0 1px 3px rgba(31, 42, 55, 0.12);
-  transform: translate(-50%, -50%);
-}
-
-:root[data-home-mode="journey"] .lesson-chip[aria-pressed="true"] {
-  background: var(--primary-soft);
-}
-
-:root[data-home-mode="journey"] [data-lesson="code-structure"] .lesson-chip {
-  left: calc(var(--brain-x) - var(--brain-w) * 0.5);
-  top: calc(var(--brain-y) - var(--brain-h) - 1.6rem);
-}
-
-:root[data-home-mode="journey"] [data-lesson="variables"] .lesson-chip {
-  left: calc(var(--brain-x) + var(--brain-w) * 0.55);
-  top: calc(var(--brain-y) - var(--brain-h) - 1.6rem);
-}
-
-:root[data-home-mode="journey"] [data-lesson="conditions"] .lesson-chip {
-  left: max(calc(var(--brain-x) - var(--brain-w) - 5rem), calc(var(--column-end) + 5.5rem));
-  top: calc(var(--brain-y) - var(--brain-h) * 0.12);
-}
-
-:root[data-home-mode="journey"] [data-lesson="loops"] .lesson-chip {
-  left: calc(var(--brain-x) - var(--brain-w) * 0.55);
-  top: calc(var(--brain-y) + var(--brain-h) + 1.5rem);
-}
-
-:root[data-home-mode="journey"] [data-lesson="functions"] .lesson-chip {
-  left: calc(var(--brain-x) + var(--brain-w) * 0.6);
-  top: calc(var(--brain-y) + var(--brain-h) + 1.5rem);
-}
-
-:root[data-home-mode="journey"] .lesson-lines {
-  display: block;
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  pointer-events: none;
-  stroke: var(--border-strong);
-  stroke-width: 1;
-  fill: var(--border-strong);
-  opacity: 0.55;
-}
-
-/* Journey: Languages, after the stage, a quiet interval in the ordinary
-   page. */
-:root[data-home-mode="journey"] .home-languages {
-  box-sizing: border-box;
-  padding: clamp(3.5rem, 10vh, 6rem) var(--gutter) 0;
-}
-
-/* --- Languages: four framed choices --------------------------------------------- */
-
-.languages-inner {
-  width: 100%;
-  max-width: 62rem;
-  margin: 0 auto;
-}
-
-.lang-slider {
-  display: flex;
+.brain-bubble {
+  display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  margin-top: 1.5rem;
-}
-
-.lang-slider:not(.is-scrollable) .lang-step {
-  visibility: hidden;
-}
-
-.lang-step {
-  display: inline-grid;
-  place-items: center;
-  flex: none;
-  width: 2.5rem;
-  height: 2.5rem;
+  min-height: 2.5rem;
+  padding: 0.3rem 0.95rem;
   border: 1px solid var(--home-line);
-  border-radius: 50%;
-  background: var(--home-raised);
-  color: var(--text);
-  cursor: pointer;
-}
-
-.lang-step:hover:not(:disabled) {
-  border-color: var(--border-strong);
-}
-
-.lang-step svg {
-  width: 1rem;
-  height: 1rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.lang-step:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-
-.lang-track {
-  display: grid;
-  flex: 1;
-  grid-auto-columns: minmax(10rem, 1fr);
-  grid-auto-flow: column;
-  gap: 1rem;
-  margin: 0;
-  padding: 0.25rem;
-  overflow-x: auto;
-  list-style: none;
-  scroll-snap-type: x proximity;
-  scroll-padding-inline: 0.25rem;
-  scrollbar-width: none;
-}
-
-.lang-track::-webkit-scrollbar {
-  display: none;
-}
-
-.lang-item {
-  scroll-snap-align: start;
-}
-
-.lang-card {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.35rem;
-  width: 100%;
-  height: 100%;
-  padding: 1rem 1.1rem;
-  border: 1px solid var(--home-line);
-  border-radius: 12px;
+  border-radius: 999px;
   background: var(--home-raised);
   color: var(--text);
   font: inherit;
-  text-align: left;
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
   cursor: pointer;
 }
 
-.lang-card:hover {
-  border-color: var(--border-strong);
+.home-page a.brain-bubble {
+  color: var(--text);
 }
 
-.lang-logo {
+.brain-bubble:hover {
+  border-color: var(--primary);
+}
+
+.brain-lang-logo {
   display: block;
-  width: 2.5rem;
-  height: 2.5rem;
-  margin-bottom: 0.35rem;
+  flex: none;
+  width: 1.6rem;
+  height: 1.6rem;
 }
 
-.lang-logo svg {
+.brain-lang-logo svg {
   display: block;
   width: 100%;
   height: 100%;
 }
 
-.lang-name {
-  font-size: 1.05rem;
+.brain-lang-text {
+  display: inline-flex;
+  flex-direction: column;
+  line-height: 1.2;
+  text-align: left;
+}
+
+.brain-lang-name {
   font-weight: 600;
 }
 
-.lang-support {
+.brain-lang-support {
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: 0.8rem;
 }
 
-.lang-support.is-run {
+.brain-lang-support.is-run {
   color: var(--primary-text);
 }
 
-.home-inline-link {
-  font-size: inherit;
+/* Still page: two plain lists, every lesson and every language. */
+:root:not([data-home-mode="journey"]) .brain-list-title {
+  margin-top: 1.25rem;
+  font-size: 1rem;
+}
+
+:root:not([data-home-mode="journey"]) .brain-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+:root:not([data-home-mode="journey"]) .brain-lang {
+  border-radius: 12px;
+  padding-block: 0.4rem;
+}
+
+/* Journey: the text at the left over a soft wash of the stage colour (the
+   strands pass behind it); the bubbles round the brain at fixed slots
+   (--slot-x/-y, homeView.js), a few at a time, appearing and leaving with
+   a short fade and a small change of scale, floating a few pixels
+   (--float). Once the keyboard is used among them, or on the still page,
+   they are all shown and still ([data-still]). */
+:root[data-home-mode="journey"] .home-lessons {
+  background: radial-gradient(ellipse 34% 62% at calc(var(--gutter) + 14rem) 45%, rgb(var(--stage-rgb) / 0.8), rgb(var(--stage-rgb) / 0) 100%);
+}
+
+:root[data-home-mode="journey"] .lessons-text {
+  position: absolute;
+  left: var(--gutter);
+  top: calc(var(--top) + clamp(2rem, 13vh, 8rem));
+  width: min(28rem, 32vw);
+}
+
+:root[data-home-mode="journey"] .lessons-text .home-title {
+  max-width: 12ch;
+  font-size: min(calc(var(--title-size) * 0.85), 15cqi);
+}
+
+:root[data-home-mode="journey"] .brain-ideas {
+  position: absolute;
+  inset: 0;
+  font-size: var(--bubble-font, 15px);
+}
+
+:root[data-home-mode="journey"] .brain-list-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+:root[data-home-mode="journey"] .brain-list {
+  display: contents;
+}
+
+:root[data-home-mode="journey"] .brain-item {
+  position: absolute;
+  left: var(--slot-x, 70%);
+  top: var(--slot-y, 50%);
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, -50%) var(--float, translate(0, 0));
+  transition: opacity 380ms ease, visibility 0s linear 380ms;
+}
+
+:root[data-home-mode="journey"] .brain-item.is-shown {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 380ms ease, visibility 0s;
+}
+
+:root[data-home-mode="journey"] .brain-bubble {
+  min-height: 2.6em;
+  padding: 0.35em 1em;
+  background: rgb(var(--stage-rgb) / 0.9);
+  box-shadow: 0 2px 8px rgba(31, 42, 55, 0.1);
+  font-size: 1em;
+  transform: scale(0.86);
+  transition: transform 380ms ease, border-color 150ms ease;
+}
+
+:root[data-home-mode="journey"] .brain-item.is-shown .brain-bubble {
+  transform: none;
+}
+
+/* A language: its logo in a circle; its name and support beside it on
+   hover and focus (always part of its accessible name). */
+:root[data-home-mode="journey"] .brain-lang {
+  position: relative;
+  justify-content: center;
+  width: 3em;
+  height: 3em;
+  min-height: 0;
+  padding: 0;
+  border-radius: 50%;
+}
+
+:root[data-home-mode="journey"] .brain-lang-logo {
+  width: 1.75em;
+  height: 1.75em;
+}
+
+:root[data-home-mode="journey"] .brain-lang-text {
+  position: absolute;
+  left: calc(100% + 0.4em);
+  top: 50%;
+  padding: 0.3em 0.7em;
+  border: 1px solid var(--home-line);
+  border-radius: 10px;
+  background: rgb(var(--stage-rgb) / 0.96);
+  box-shadow: 0 2px 8px rgba(31, 42, 55, 0.1);
+  opacity: 0;
+  transform: translateY(-50%);
+  transition: opacity 150ms ease;
+  pointer-events: none;
+}
+
+:root[data-home-mode="journey"] .brain-lang:hover .brain-lang-text,
+:root[data-home-mode="journey"] .brain-lang:focus-visible .brain-lang-text {
+  opacity: 1;
+}
+
+:root[data-home-mode="journey"] .brain-lang:hover,
+:root[data-home-mode="journey"] .brain-lang:focus-visible {
+  z-index: 1;
 }
 
 /* --- Footer: back in the ordinary page flow ------------------------------------------- */
@@ -1198,6 +1089,12 @@ body[data-current-view="home"] main {
   margin: clamp(3.5rem, 9vh, 6rem) auto 0;
   padding: 2.5rem var(--gutter) 1.5rem;
   border-top: 1px solid var(--home-line);
+}
+
+/* After the stage the footer follows directly. */
+:root[data-home-mode="journey"] .home-footer {
+  margin-top: 0;
+  border-top: 0;
 }
 
 /* The brand first, then the three link groups; they wrap onto more rows
@@ -1278,4 +1175,13 @@ body[data-current-view="home"] main {
   margin: 0;
   color: var(--muted);
   font-size: var(--fs-small);
+}
+
+/* Narrow windows: the step parts and the run example one above the
+   other. */
+@media (max-width: 30rem) {
+  .step-parts,
+  .step-run {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

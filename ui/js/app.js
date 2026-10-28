@@ -166,13 +166,14 @@ function initApp() {
 
   const help = createHelpView({ root: document.querySelector('[data-view="help"]') });
 
-  // Home (HOME-COMPANION). Choosing a language there opens the workspace
+  // Home (HOME-JOURNEY). Choosing a language there opens the workspace
   // with it, without replacing any code: an empty active document takes
   // the language; one with code in another language is kept and a new,
   // empty document opens in the chosen language (like New document). At
   // the document limit nothing changes and the limit is explained.
   const home = createHomeView({
     root: document.querySelector('[data-view="home"]'),
+    getLanguageId: () => store.getState().languageId,
     onChooseLanguage: (id) => {
       syncActive();
       const { source, languageId } = store.getState();
@@ -190,9 +191,10 @@ function initApp() {
       } else renderDocTabs();
     },
     onOpenWorkspace: () => nav.show("workspace"),
-    onHelpTopic: (topic) => {
-      nav.show("help");
-      help.showTopic(topic, { focus: true });
+    // A lesson at the brain: that lesson, as the learning panel opens one.
+    onOpenLesson: (id) => {
+      nav.show("lessons");
+      lessons.open(id, { focus: true });
     },
   });
 

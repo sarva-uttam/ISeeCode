@@ -1091,6 +1091,37 @@ From the owner's briefs and supplied video. Full record:
   footage. Runs only on Home; released on leaving; Back/Forward return to
   the stop and place.
 
+## HOME-JOURNEY — exact frame timing, component redesign and interactive effects (implemented, awaiting review)
+
+From the owner's five annotated screenshots and frame schedule. Full
+record: [HOME-SCROLL-JOURNEY.md](HOME-SCROLL-JOURNEY.md).
+
+- The owner's stop frames, one-based (hero 23, Modes 96, Write 141,
+  Understand 151, Run 161, Lessons 240; arrival 1–22), kept in
+  `timeline.js` (`STOP_FRAMES`) and converted once to zero-based indices.
+- One shared, much larger serif heading (Hero, Modes, How it works;
+  Lessons a step smaller); one hero action, Start coding, centred under
+  the text.
+- Modes: Normal, Kid and Pro as circles orbiting the eye very slowly
+  (upright, still under hover and focus); choosing one turns it to the
+  top of the eye and opens it into the pupil with its description and a
+  real action (only Normal exists; Kid and Pro say so and open the
+  current workspace).
+- How it works: heading at the upper right; one step at a time in the
+  strands' corridor with the same small Python example (write, its parts,
+  an example output), Back/Next on frames 141/151/161, Continue to
+  Lessons.
+- Lessons: the heading and paragraph at the left; the eight real lessons
+  and four languages float round the brain, eight at a time, cycling every
+  3 s, reacting gently to the pointer; each lesson bubble opens that
+  lesson, each language the workspace (existing safeguards).
+- Removed: the standalone Languages section, Browse lessons in the hero,
+  Skip animation, scroll captions, the pill mode controls, Details, the
+  description card, the workspace screenshots, the lesson preview. The
+  footer follows Lessons directly. Animation preference: Settings >
+  Motion; still page for reduced motion, small windows and failed
+  footage.
+
 ## R6 — Inline lesson practice (not started)
 
 Only after R2 is approved. Identify complete runnable programs; give each

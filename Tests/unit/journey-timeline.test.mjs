@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import {
   ANCHORS,
   ARRIVAL,
+  BRAIN_ANCHORS,
   BRAIN_GRID,
   BRAIN_REGION,
   BUBBLES,
@@ -30,6 +31,8 @@ import {
   easeOut,
   eyeShift,
   insidePolygon,
+  needleBase,
+  needlePath,
   regionOnStage,
   frameUrl,
   isSwiftGesture,
@@ -301,7 +304,9 @@ test("the mode orbit and the brain's bubbles: bounded, slow, and never crowding"
   assert.ok(BUBBLES.languages < BUBBLES.visible);
   assert.ok(BUBBLES.floatPx <= BUBBLES.startlePx + BUBBLES.followPx && BUBBLES.startlePx + BUBBLES.followPx <= 14);
   assert.equal(BUBBLES.margin, BUBBLES.startlePx + BUBBLES.followPx + BUBBLES.edgePx);
-  assert.ok(BUBBLES.inside < 1 && BUBBLES.stem <= BUBBLES.stemMax && BUBBLES.stemMax <= 0.3);
+  // Needles: short and narrow, with a tip.
+  const N = BUBBLES.needle;
+  assert.ok(N.minPx > 0 && N.minPx < N.idealPx && N.maxFrac <= 0.25 && N.widthPx <= 4 && N.tipPx > N.widthPx);
 });
 
 test("the brain's bubble region: the owner's marked area, round the upper brain and not its stem", () => {
@@ -332,4 +337,36 @@ test("a bubble fits the region only as a whole, below the header and clear of th
   // The limits.
   assert.ok(!boxInRegion(brain.x, brain.y - 0.4 * brain.h, 40, 15, polygon, { top: brain.y }));
   assert.ok(!boxInRegion(brain.x, brain.y - 0.4 * brain.h, 40, 15, polygon, { right: brain.x }));
+});
+
+test("the needles' anchors: the owner's red dots, on the brain's upper mass, all distinct", () => {
+  // (Tips, not bubbles: one, at the lower left, is just outside the
+  // bubbles' region, which only bounds the bubbles.)
+  assert.equal(BRAIN_ANCHORS.length, 18);
+  for (const [u, v] of BRAIN_ANCHORS) {
+    assert.ok(Math.hypot(u, v) < 1.1 && v < 0.4, `${u}, ${v} on the brain, above the stem`);
+  }
+  const keys = new Set(BRAIN_ANCHORS.map((a) => a.join()));
+  assert.equal(keys.size, BRAIN_ANCHORS.length);
+});
+
+test("a needle starts at the bubble's nearest edge and ends in a point at the anchor", () => {
+  // A pill 100 × 40 at (200, 100); the anchor 30 px below its middle.
+  const base = needleBase(200, 100, 50, 20, 200, 150);
+  assert.deepEqual([base.x, base.y, base.gap], [200, 120, 30]);
+  // Off to the lower right: the edge point is on the right end's curve.
+  const side = needleBase(200, 100, 50, 20, 260, 140);
+  assert.ok(Math.abs(Math.hypot(side.x - 230, side.y - 100) - 20) < 1e-9);
+  assert.ok(side.gap > 0 && side.gap < Math.hypot(30, 40));
+  // Under the bubble: a negative gap.
+  assert.ok(needleBase(200, 100, 50, 20, 210, 105).gap < 0);
+  // The outline: five points, the third the tip exactly; filled (closed).
+  const d = needlePath(base, 200, 150, BUBBLES.needle);
+  const points = [...d.matchAll(/[ML](-?[\d.]+) (-?[\d.]+)/g)].map((m) => [Number(m[1]), Number(m[2])]);
+  assert.equal(points.length, 5);
+  assert.deepEqual(points[2], [200, 150]);
+  assert.ok(d.endsWith("Z"));
+  // Narrow: the shaft no wider than widthPx; it starts under the edge.
+  assert.ok(Math.abs(points[0][0] - points[4][0]) <= BUBBLES.needle.widthPx + 0.01);
+  assert.ok(points[0][1] < 120);
 });

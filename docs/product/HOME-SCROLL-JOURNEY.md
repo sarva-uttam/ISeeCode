@@ -1,8 +1,8 @@
 # HOME-SCROLL-JOURNEY — Home as a journey through the owner's footage
 
-Status: **HOME-JOURNEY card timing, layout, bubble boundaries and header
-lists implemented as a bounded checkpoint, awaiting owner review; not
-owner-approved, not merged or deployed.**
+Status: **HOME-JOURNEY brain needle anchors implemented as a bounded
+checkpoint (Lessons only), awaiting owner review; not owner-approved, not
+merged or deployed.**
 
 History: the first version (commit `8790339`) scrubbed the footage with
 ordinary scrolling; the revision (`c789ad9`) introduced stops (the eye
@@ -30,7 +30,9 @@ only once the footage has stopped and drawn the step's frame, swaps the
 heading to the left and the card to the right, confines every bubble at
 the brain to the owner's marked region (symbols now in bubbles), and
 turns the header's Modes into a list of the three modes and adds a
-Languages list.
+Languages list. **The fourth** (section 5c, Lessons only) pins every
+bubble to one of the owner's 18 marked anchor points on the brain with a
+solid grey needle.
 
 Sources: the owner's briefs, the annotated screenshots (red: remove;
 blue: placement; green: the corridor for the step; yellow: the Lessons
@@ -599,6 +601,75 @@ application menu).
 - Narrow windows: the five destinations wrap onto two rows of 44 px
   targets (no sideways scrolling); a list opens as a sheet across the
   header's width under the navigation row.
+
+## 5c. Needle anchors at the brain (HOME-JOURNEY, Lessons only)
+
+The owner marked 18 red dots on the brain: where the bubbles' pins are
+planted. Only the Lessons scene changes; where 5a or 5b describe the
+connectors, this replaces them.
+
+- **Anchors.** `BRAIN_ANCHORS` (`timeline.js`): the 18 dots, traced from
+  the annotated screenshot at 1842 × 877 and stored in the brain's own
+  units (half-width and half-height from its centre, `ANCHORS.brain`), so
+  they follow the footage's scale and place at any window size. They are
+  never drawn. One, at the lower left, lies just outside the bubbles'
+  region; it is a tip, not a bubble, so that is allowed.
+- **One anchor per bubble.** A bubble (topic, language or symbol) takes a
+  free anchor and a resting place together: inside the region with its
+  room, clear of the other bubbles, the gap from its nearest edge to the
+  anchor between `needle.minPx` plus its float (so the tip never goes
+  under it) and `needle.maxFrac` of the brain's half-height plus its
+  float, nearest `idealPx` and preferably with the anchor below it (held
+  up by its pin); no other bubble may cover its tip or needle, nor it
+  theirs. The anchor let go longest is favoured, so pins move around the
+  brain over the cycles. No two bubbles share an anchor. Having 18
+  anchors doesn't show more bubbles: still 8 (2 languages) and 2 symbols
+  where there is room, fewer otherwise (the rest wait a turn). After a
+  resize, every bubble that still fits keeps its place and anchor before
+  the others find new ones.
+- **Needles.** Each connector is one filled SVG path (`needlePath`): a
+  3 px shaft starting 4 px under the bubble's nearest edge (the bubble's
+  outline is a stadium: a pill, or a circle for a language or symbol;
+  `needleBase`) and tapering over the last 8 px to a point exactly at
+  the anchor. Solid medium grey (`#777c82`), no stroke, no circles or
+  arrowheads, behind the bubbles (so it never crosses a label), hidden
+  from assistive technology, no pointer events, fading with its bubble.
+- **Movement.** The tip never moves. The bubble floats as before (at
+  most 11 px with the pointer); each frame the needle is redrawn from its
+  new nearest edge, so it turns and stretches slightly. A float that
+  would bring the edge within `minPx` of the tip, or the bubble out of
+  the region, is shortened. Hovered and focused bubbles hold still.
+- Keyboard use among the bubbles still makes every lesson and language
+  still and in place, each on its own needle (smaller bubbles if needed;
+  if even the smallest don't all fit, the remaining ones without a
+  needle, so every control can be reached). The still page (reduced
+  motion, small windows) has no needles, as before.
+
+Checks added: `journey-timeline.test.mjs` (17: the 18 anchors distinct
+and on the brain's upper mass; the needle's base on the stadium's
+nearest edge, a negative gap under the bubble, a closed five-point
+outline with its point exactly at the anchor, no wider than 3 px) and in
+`home-journey.spec.mjs`: every shown bubble's needle a closed filled grey
+outline with no stroke, its tip on its own anchor (distinct anchors), its
+base under the bubble and its tip clear of it, narrow and short, and the
+tips unchanged while the pointer moves the bubbles; the tips still on
+their anchors after a resize, a trip back to Run and three cycles. The
+symbols test now accepts one or two symbols (one may wait a turn for a
+free anchor).
+
+Results (29 Oct 2026): unit 660 (639 passed, 0 failed, 21 skipped: no
+.NET 10 SDK); the Home journey and Home specs in Chromium and Firefox,
+185 passed, 0 failed, 1 skipped (touch swipe, Firefox); the needle tests
+repeated five times in both engines, 20 of 20. Two real problems found
+and fixed on the way: a resize could give two bubbles the same anchor
+(fixed by restoring every fitting bubble first), and the symbols test
+was waiting for two symbols where one may wait a turn. The full suite
+was not rerun: nothing outside the Lessons scene changed.
+
+Review package: `C:\Users\uttam\Downloads\ISeeCode-HOME-JOURNEY-brain-needles-review\`
+(close-ups at 2× in Light and Dark, the 21-second recording at 1280 × 720,
+and a 19-second close-up clip cropped to the brain and enlarged; mp4,
+plus the webm original).
 
 ## 6. Visual treatment and themes
 

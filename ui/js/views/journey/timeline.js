@@ -172,6 +172,47 @@ export function boxInRegion(cx, cy, hw, hh, polygon, limits = {}) {
   return true;
 }
 
+// Where the needles are planted (the owner's red dots, traced from the
+// annotated screenshot at 1842 × 877), in the same units: on the brain's
+// upper mass, each the tip of at most one bubble's needle at a time.
+// Never drawn.
+export const BRAIN_ANCHORS = [
+  [0.04, -0.96], [0.52, -0.86], [-0.25, -0.74], [0.25, -0.75], [-0.62, -0.63], [0.35, -0.49],
+  [0.9, -0.46], [-0.9, -0.37], [-0.13, -0.41], [-0.66, -0.21], [-0.36, -0.2], [0.59, -0.26],
+  [0.22, -0.13], [1.02, 0.04], [-0.55, 0.2], [-0.15, 0.29], [0.58, 0.21], [0.87, 0.35],
+];
+
+// A bubble's needle: from the point of its outline (a stadium: a pill, or
+// a circle for a language or a symbol) nearest the anchor, to the anchor.
+// Returns that edge point and the gap from it to the anchor (negative
+// when the anchor is under the bubble). cx, cy: its centre; hw, hh: its
+// half-size; ax, ay: the anchor (all in stage pixels).
+export function needleBase(cx, cy, hw, hh, ax, ay) {
+  const r = hh;
+  const sx = Math.min(cx + Math.max(0, hw - r), Math.max(cx - Math.max(0, hw - r), ax));
+  const dx = ax - sx;
+  const dy = ay - cy;
+  const d = Math.hypot(dx, dy) || 1e-6;
+  return { x: sx + (dx / d) * r, y: cy + (dy / d) * r, gap: d - r, ux: dx / d, uy: dy / d };
+}
+
+// The needle's outline (a filled SVG path): a narrow shaft from just
+// under the bubble's edge, tapering to a point at the anchor.
+export function needlePath(base, ax, ay, { widthPx, tipPx, tuckPx }) {
+  const bx = base.x - base.ux * tuckPx;
+  const by = base.y - base.uy * tuckPx;
+  const len = Math.hypot(ax - bx, ay - by) || 1e-6;
+  const ux = (ax - bx) / len;
+  const uy = (ay - by) / len;
+  const nx = -uy * (widthPx / 2);
+  const ny = ux * (widthPx / 2);
+  const taper = Math.min(tipPx, len * 0.5);
+  const tx = ax - ux * taper;
+  const ty = ay - uy * taper;
+  const f = (x, y) => `${x.toFixed(1)} ${y.toFixed(1)}`;
+  return `M${f(bx + nx, by + ny)}L${f(tx + nx, ty + ny)}L${f(ax, ay)}L${f(tx - nx, ty - ny)}L${f(bx - nx, by - ny)}Z`;
+}
+
 // Places a bubble may be centred at, in the same units: a grid over the
 // region, read in an order that spreads the first bubbles out.
 export const BRAIN_GRID = (() => {
@@ -202,13 +243,12 @@ export const BUBBLES = {
   gapPx: 10,
   // How near (in brain half-heights) the pointer must be to stir a bubble.
   reach: 1.1,
-  // The grey connectors: each from a small circle at the bubble's edge,
-  // `stem` of the brain's half-height further towards the brain's centre,
-  // or up to `stemMax` if that is what it takes to end on the brain (no
-  // further out than `inside` from its centre); never longer.
-  stem: 0.18,
-  stemMax: 0.28,
-  inside: 0.95,
+  // The needles: a bubble rests so that the gap from its edge to its
+  // anchor is between minPx (plus however far it can float, so the tip
+  // never goes under it) and maxFrac of the brain's half-height (plus the
+  // float), nearest idealPx; the shaft is widthPx wide, tapering over
+  // tipPx to the point, and starts tuckPx under the bubble's edge.
+  needle: { minPx: 7, idealPx: 20, maxFrac: 0.2, widthPx: 3, tipPx: 8, tuckPx: 4 },
   // Below this brain half-width (CSS pixels) the symbols are left out: the
   // real controls have the room.
   decorMinPx: 200,

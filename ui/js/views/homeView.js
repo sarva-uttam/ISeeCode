@@ -23,7 +23,7 @@
 import { LANGUAGES } from "../catalogues/index.js";
 import { LESSON_SEQUENCE, listLessons } from "../content/lessons/index.js";
 import { createJourney } from "./journey/journey.js";
-import { BRAIN_GRID, BUBBLES, CARD, ORBIT, boxInRegion, easeInOut, regionOnStage } from "./journey/timeline.js";
+import { BRAIN_ANCHORS, BRAIN_GRID, BUBBLES, CARD, ORBIT, boxInRegion, easeInOut, needleBase, needlePath, regionOnStage } from "./journey/timeline.js";
 import { LANGUAGE_LOGOS } from "./languageLogos.js";
 import { clear, h } from "./render.js";
 
@@ -450,7 +450,7 @@ function setUpBrain(root, { getLanguageId, onOpenLesson, onChooseLanguage }) {
   const topbar = document.querySelector(".topbar");
   const stageEl = root.querySelector(".journey-frame");
   const railDot = root.querySelector(".journey-rail .rail-dot");
-  // Behind the bubbles: the connectors (decoration, no pointer), and the
+  // Behind the bubbles: the needles (decoration, no pointer), and the
   // symbols.
   const links = document.createElementNS(SVG, "svg");
   links.setAttribute("class", "brain-links");
@@ -460,22 +460,21 @@ function setUpBrain(root, { getLanguageId, onOpenLesson, onChooseLanguage }) {
   wrap.prepend(links, decorLayer);
 
   // Every floating thing: { kind, li (the element placed), el (the
-  // bubble), link (its connector; none for a symbol), at ([u, v] in the
-  // brain's units, or null), shown, since, ox, oy (its float), kick, seed,
+  // bubble), link (its needle), at ([u, v]: its resting centre, in the
+  // brain's units, or null), anchor (its needle's tip: an index into
+  // BRAIN_ANCHORS, or -1), shown, since, ox, oy (its float), kick, seed,
   // hw, hh (its half-size) }.
   const items = [];
   const add = (item, li) => {
-    let link = null;
-    if (item.kind !== "decor") {
-      link = document.createElementNS(SVG, "g");
-      link.setAttribute("class", "brain-link");
-      link.append(document.createElementNS(SVG, "line"), document.createElementNS(SVG, "circle"));
-      links.append(link);
-      // Each bubble and its connector share a number.
-      li.dataset.link = link.dataset.link = String(items.length);
-    }
-    items.push({ ...item, li, el: li.firstChild, link, at: null, shown: false, since: items.length, ox: 0, oy: 0, kick: null, seed: items.length * 1.7, hw: 0, hh: 0 });
+    const link = document.createElementNS(SVG, "path");
+    link.setAttribute("class", "brain-link");
+    links.append(link);
+    // Each bubble and its needle share a number.
+    li.dataset.link = link.dataset.link = String(items.length);
+    items.push({ ...item, li, el: li.firstChild, link, at: null, anchor: -1, shown: false, since: items.length, ox: 0, oy: 0, kick: null, seed: items.length * 1.7, hw: 0, hh: 0 });
   };
+  // When each anchor was last let go (the one free longest is used next).
+  const anchorFreeSince = BRAIN_ANCHORS.map((_, i) => -i);
 
   // The languages: logo, name and what they support (in the button's
   // text; beside the logo on hover and focus).
@@ -578,6 +577,14 @@ function setUpBrain(root, { getLanguageId, onOpenLesson, onChooseLanguage }) {
   const margin = () => (still ? BUBBLES.edgePx : BUBBLES.margin);
 
   const centre = (item) => ({ x: brain.x + item.at[0] * brain.w, y: brain.y + item.at[1] * brain.h });
+  const anchorAt = (i) => ({ x: brain.x + BRAIN_ANCHORS[i][0] * brain.w, y: brain.y + BRAIN_ANCHORS[i][1] * brain.h });
+  const N = BUBBLES.needle;
+  // The gap from a bubble's edge to its anchor, at rest: never so short
+  // that floating takes the tip under it, never long.
+  const gapRange = () => {
+    const move = still ? 0 : reachPx;
+    return { min: N.minPx + move, max: Math.max(N.minPx + move + 12, N.maxFrac * brain.h), ideal: N.idealPx + move };
+  };
 
   // Each bubble's half-size, read when the layout or the names change
   // (never on pointer movement).
@@ -606,22 +613,63 @@ function setUpBrain(root, { getLanguageId, onOpenLesson, onChooseLanguage }) {
     return least;
   }
 
-  // A free place for a bubble: inside the region with its room, clear of
-  // the others; the roomiest of them (with some chance, while moving, so
-  // that bubbles appear in new places). Null when there is none.
-  function choose(item) {
+  // Whether a point is under a bubble at (x, y) (with room for its float).
+  const under = (item, x, y, px, py, room) => Math.abs(px - x) < item.hw + room && Math.abs(py - y) < item.hh + room;
+
+  // Whether a needle from (x1, y1) to (x2, y2) passes under a bubble.
+  function crosses(item, x, y, x1, y1, x2, y2, room) {
+    for (let t = 0.15; t < 1; t += 0.15) if (under(item, x, y, x1 + (x2 - x1) * t, y1 + (y2 - y1) * t, room)) return true;
+    return false;
+  }
+
+  // A place for a bubble: a free anchor for its needle's tip (the one let
+  // go longest, among those that work) and a resting centre near it,
+  // inside the region with its room, clear of the other bubbles, the
+  // anchor at a short gap from its edge (best a little below it: the
+  // bubble held up by its pin), and no needle passing under another
+  // bubble. Some chance, while moving, so that bubbles appear in new
+  // places. { at, anchor }, or null when there is none.
+  function choose(item, { anchored = true } = {}) {
     if (!brain || !polygon || !item.hw) return null;
+    const range = gapRange();
+    const room = still ? 2 : reachPx;
+    const others = items.filter((o) => o !== item && o.shown && o.at);
+    const taken = new Set(others.map((o) => o.anchor));
+    const anchors = anchored ? BRAIN_ANCHORS.map((_, i) => i).filter((i) => !taken.has(i)) : [-1];
     let best = null;
     let bestScore = -Infinity;
     for (const [u, v] of BRAIN_GRID) {
       const x = brain.x + u * brain.w;
       const y = brain.y + v * brain.h;
-      const room = clearance(item, x, y);
-      if (room < 0 || !fits(item, x, y)) continue;
-      const score = Math.min(room, 80) + (still ? 0 : Math.random() * 40);
-      if (score > bestScore) {
-        bestScore = score;
-        best = [u, v];
+      const space = clearance(item, x, y);
+      if (space < 0 || !fits(item, x, y)) continue;
+      // No other bubble's tip under this one, nor its needle.
+      let blocked = false;
+      for (const o of others) {
+        if (o.anchor < 0) continue;
+        const a = anchorAt(o.anchor);
+        const c = centre(o);
+        const base = needleBase(c.x, c.y, o.hw, o.hh, a.x, a.y);
+        if (under(item, x, y, a.x, a.y, room + 4) || crosses(item, x, y, base.x, base.y, a.x, a.y, room)) {
+          blocked = true;
+          break;
+        }
+      }
+      if (blocked) continue;
+      for (const i of anchors) {
+        let score = Math.min(space, 60) + (still ? 0 : Math.random() * 30);
+        if (i >= 0) {
+          const a = anchorAt(i);
+          const base = needleBase(x, y, item.hw, item.hh, a.x, a.y);
+          if (base.gap < range.min || base.gap > range.max) continue;
+          // Its needle under no other bubble.
+          if (others.some((o) => crosses(o, centre(o).x, centre(o).y, base.x, base.y, a.x, a.y, room))) continue;
+          score += 40 - Math.abs(base.gap - range.ideal) + (base.uy > 0.3 ? 25 : 0) + Math.min(20, (performance.now() - anchorFreeSince[i]) / 1000);
+        }
+        if (score > bestScore) {
+          bestScore = score;
+          best = { at: [u, v], anchor: i };
+        }
       }
     }
     return best;
@@ -636,73 +684,45 @@ function setUpBrain(root, { getLanguageId, onOpenLesson, onChooseLanguage }) {
     if (item.kind === "language") item.li.classList.toggle("is-right", p.x > brain.x);
   }
 
-  // The connector: a short grey stem from a small circle at the bubble's
-  // edge, towards the brain's centre, ending inside the silhouette. Its
-  // brain end is fixed by the bubble's place; its bubble end follows the
-  // bubble.
+  // The needle: a narrow grey shaft from under the bubble's nearest edge,
+  // tapering to its point at the anchor, which never moves; the shaft
+  // turns and stretches as the bubble floats.
   function drawLink(item) {
-    if (!brain || !item.at || !item.link) return;
-    const [sx, sy] = item.at;
-    // Towards the centre (down, for a place near the middle), in the
-    // brain's own units.
-    let ux = -sx;
-    let uy = -sy;
-    let n = Math.hypot(ux, uy);
-    if (n < 0.3) [ux, uy, n] = [0, 1, 1];
-    ux /= n;
-    uy /= n;
-    const cx = brain.x + sx * brain.w + item.ox;
-    const cy = brain.y + sy * brain.h + item.oy;
-    // Where the stem leaves the bubble: its edge in that direction (a
-    // circle for a language, a pill for a topic).
-    const dx = ux * brain.w;
-    const dy = uy * brain.h;
-    const len = Math.hypot(dx, dy);
-    const ex = dx / len;
-    const ey = dy / len;
-    const t = item.kind === "language" ? item.hw : Math.min(item.hw / Math.abs(ex || 1e-6), item.hh / Math.abs(ey || 1e-6));
-    const x1 = cx + ex * t;
-    const y1 = cy + ey * t;
-    // Short: `stem` long, or longer (up to `stemMax`) only as far as it
-    // takes to end on the brain (within `inside` of its centre). A bubble
-    // above the brain's top ends its stem at the brain's edge.
-    const r = (l) => Math.hypot((x1 + ex * l - brain.x) / brain.w, (y1 + ey * l - brain.y) / brain.h);
-    let l = BUBBLES.stem * brain.h;
-    const most = BUBBLES.stemMax * brain.h;
-    while (l < most && r(l) > BUBBLES.inside) l = Math.min(most, l + 2);
-    const ax = x1 + ex * l;
-    const ay = y1 + ey * l;
-    const [line, dot] = item.link.children;
-    line.setAttribute("x1", x1.toFixed(1));
-    line.setAttribute("y1", y1.toFixed(1));
-    line.setAttribute("x2", ax.toFixed(1));
-    line.setAttribute("y2", ay.toFixed(1));
-    dot.setAttribute("cx", x1.toFixed(1));
-    dot.setAttribute("cy", y1.toFixed(1));
-    dot.setAttribute("r", "3.5");
+    if (!brain || !item.at || item.anchor < 0) {
+      item.link.removeAttribute("d");
+      return;
+    }
+    const c = centre(item);
+    const a = anchorAt(item.anchor);
+    const base = needleBase(c.x + item.ox, c.y + item.oy, item.hw, item.hh, a.x, a.y);
+    item.link.setAttribute("d", needlePath(base, a.x, a.y, N));
+    item.link.dataset.anchor = String(item.anchor);
   }
 
-  function show(item, on, at = item.at) {
+  function show(item, on, at = item.at, anchor = item.anchor) {
+    if (!on && item.shown && item.anchor >= 0) anchorFreeSince[item.anchor] = performance.now();
     item.shown = on;
     item.since = performance.now();
     if (on) {
       item.at = at;
+      item.anchor = anchor;
       place(item);
       drawLink(item);
     }
     item.li.classList.toggle("is-shown", on);
-    item.link?.classList.toggle("is-shown", on);
+    item.link.classList.toggle("is-shown", on);
   }
 
   // Shows a bubble at a free place, if there is one (otherwise it waits for
   // a later turn, and fewer are shown meanwhile).
-  function appear(item) {
+  function appear(item, options) {
     rest(item);
     item.at = null;
-    const at = choose(item);
-    if (at) show(item, true, at);
+    item.anchor = -1;
+    const place = choose(item, options);
+    if (place) show(item, true, place.at, place.anchor);
     else item.since = performance.now();
-    return !!at;
+    return !!place;
   }
 
   function rest(item) {
@@ -746,12 +766,19 @@ function setUpBrain(root, { getLanguageId, onOpenLesson, onChooseLanguage }) {
     // others find new ones, or wait.
     const shown = items.filter((i) => i.shown);
     for (const item of shown) show(item, false);
+    // All that still fit first, so that a bubble finding a new place
+    // never takes an anchor another still holds.
+    const range = gapRange();
+    const moving = [];
     for (const item of shown) {
       if (item.kind === "decor" && !useDecor()) continue;
       const c = item.at && centre(item);
-      if (c && clearance(item, c.x, c.y) >= 0 && fits(item, c.x, c.y)) show(item, true, item.at);
-      else appear(item);
+      const a = item.anchor >= 0 && anchorAt(item.anchor);
+      const gap = a && needleBase(c.x, c.y, item.hw, item.hh, a.x, a.y).gap;
+      if (c && a && gap >= range.min && gap <= range.max && clearance(item, c.x, c.y) >= 0 && fits(item, c.x, c.y)) show(item, true, item.at, item.anchor);
+      else moving.push(item);
     }
+    for (const item of moving) appear(item);
   }
 
   // Every cycleMs one bubble goes (the one shown longest, never one under
@@ -793,12 +820,15 @@ function setUpBrain(root, { getLanguageId, onOpenLesson, onChooseLanguage }) {
     }
   }
 
-  // The float from (x, y) kept inside the region: a move that would take
-  // the bubble's edge (and its focus ring) out is shortened until it
+  // The float from (x, y) kept inside the region, and off its needle's
+  // tip: a move that would take the bubble's edge (and its focus ring) out,
+  // or bring its edge within minPx of the tip, is shortened until it
   // doesn't.
   function keepInside(item, x, y) {
+    const a = item.anchor >= 0 && anchorAt(item.anchor);
+    const ok = (k) => fits(item, x + item.ox * k, y + item.oy * k, BUBBLES.edgePx) && (!a || needleBase(x + item.ox * k, y + item.oy * k, item.hw, item.hh, a.x, a.y).gap >= N.minPx);
     for (const k of [1, 0.6, 0.3, 0]) {
-      if (k === 0 || fits(item, x + item.ox * k, y + item.oy * k, BUBBLES.edgePx)) {
+      if (k === 0 || ok(k)) {
         item.ox *= k;
         item.oy *= k;
         return;
@@ -886,9 +916,11 @@ function setUpBrain(root, { getLanguageId, onOpenLesson, onChooseLanguage }) {
     near = false;
   }
 
-  // In place and still, every lesson and language in the region (the
-  // ideas and symbols rest hidden; the ideas' lessons are all there),
-  // the bubbles made a little smaller if that is what it takes.
+  // In place and still, every lesson and language in the region, each on
+  // its needle (the ideas and symbols rest hidden; the ideas' lessons are
+  // all there), the bubbles made a little smaller if that is what it
+  // takes; if even that isn't enough, the rest without needles, so that
+  // every one can be reached.
   function arrangeStill() {
     const steady = available().filter((i) => i.kind !== "decor" && !i.term);
     for (const item of items) {
@@ -908,6 +940,7 @@ function setUpBrain(root, { getLanguageId, onOpenLesson, onChooseLanguage }) {
       for (const item of order) show(item, false);
       if (order.every((item) => appear(item))) return;
     }
+    for (const item of order) if (!item.shown) appear(item, { anchored: false });
   }
 
   // Still: once the keyboard is used among the bubbles, and on the still
@@ -969,11 +1002,11 @@ function setUpBrain(root, { getLanguageId, onOpenLesson, onChooseLanguage }) {
       for (let attempt = 0; attempt < 6 && (!best || best.size < wanted.length); attempt++) {
         for (const item of wanted) show(item, false);
         const placed = new Map();
-        for (const item of wanted) if (appear(item)) placed.set(item, item.at);
+        for (const item of wanted) if (appear(item)) placed.set(item, [item.at, item.anchor]);
         if (!best || placed.size > best.size) best = placed;
       }
       for (const item of wanted) show(item, false);
-      for (const [item, at] of best) show(item, true, at);
+      for (const [item, [at, anchor]] of best) show(item, true, at, anchor);
       // The ones not shown come back in the pool's order.
       list.filter((i) => !i.shown).forEach((item, i) => (item.since = -1000 + i));
     },

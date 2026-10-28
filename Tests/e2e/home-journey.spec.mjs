@@ -893,72 +893,82 @@ test.describe("composition corrections", () => {
     expect(errors).toEqual([]);
   });
 
-  test("grey connectors tie each bubble to the brain and follow it; bubbles stay close; symbols are decoration only", async ({ page }) => {
+  test("grey needles pin each bubble to a fixed anchor on the brain; the tips stay put while the bubbles float; symbols are decoration only", async ({ page }) => {
     await settledHome(page);
     await page.locator('[data-journey-go="lessons"]').click();
     await held(page, "lessons");
     await page.waitForTimeout(600);
     const check = () =>
-      page.evaluate(() => {
+      page.evaluate(async () => {
+        const { BRAIN_ANCHORS, BUBBLES } = await import("./ui/js/views/journey/timeline.js");
         const s = getComputedStyle(document.querySelector(".journey-frame"));
         const v = (k) => parseFloat(s.getPropertyValue(k));
         const brain = { x: v("--brain-x"), y: v("--brain-y"), w: v("--brain-w"), h: v("--brain-h") };
         const origin = document.querySelector("#brainIdeas").getBoundingClientRect();
         const report = [];
-        for (const li of document.querySelectorAll(".brain-item.is-shown")) {
+        for (const li of document.querySelectorAll(".home-lessons :is(.brain-item, .brain-decor-item).is-shown")) {
           const link = document.querySelector(`.brain-link[data-link="${li.dataset.link}"]`);
           const r = li.firstChild.getBoundingClientRect();
           const box = { x: r.left - origin.left, y: r.top - origin.top, w: r.width, h: r.height };
-          const [line, dot] = link.children;
-          const n = (el, a) => Number(el.getAttribute(a));
-          const cx = n(dot, "cx");
-          const cy = n(dot, "cy");
-          // From the dot to the bubble's edge: a language is a circle, a
-          // topic a box (0 on or inside it).
-          const dx = Math.max(box.x - cx, 0, cx - (box.x + box.w));
-          const dy = Math.max(box.y - cy, 0, cy - (box.y + box.h));
-          const circle = !!li.querySelector(".brain-lang");
-          const off = Math.hypot(cx - (box.x + box.w / 2), cy - (box.y + box.h / 2)) - box.w / 2;
-          const inner = circle ? Math.max(0, -off) : Math.min(cx - box.x, box.x + box.w - cx, cy - box.y, box.y + box.h - cy);
-          const end = Math.hypot((n(line, "x2") - brain.x) / brain.w, (n(line, "y2") - brain.y) / brain.h);
-          const centreR = Math.hypot((box.x + box.w / 2 - brain.x) / brain.w, (box.y + box.h / 2 - brain.y) / brain.h);
+          const points = [...(link.getAttribute("d") || "").matchAll(/[ML](-?[\d.]+) (-?[\d.]+)/g)].map((m) => [Number(m[1]), Number(m[2])]);
+          const [u, w] = BRAIN_ANCHORS[Number(link.dataset.anchor)];
+          const anchor = [brain.x + u * brain.w, brain.y + w * brain.h];
+          const tip = points[2];
+          const base = [(points[0][0] + points[4][0]) / 2, (points[0][1] + points[4][1]) / 2];
+          const width = Math.hypot(points[0][0] - points[4][0], points[0][1] - points[4][1]);
+          // The base under the bubble: inside its box.
+          const inside = base[0] > box.x && base[0] < box.x + box.w && base[1] > box.y && base[1] < box.y + box.h;
+          // The tip outside the bubble (the pin shows).
+          const tipClear = !(tip[0] > box.x && tip[0] < box.x + box.w && tip[1] > box.y && tip[1] < box.y + box.h);
+          const cs = getComputedStyle(link);
           report.push({
+            name: li.textContent.trim(),
             shown: link.classList.contains("is-shown"),
-            gap: circle ? Math.max(0, off) : Math.hypot(dx, dy),
-            inner,
-            tolerance: 0.08 * Math.max(box.w, box.h) + 2,
-            length: Math.hypot(n(line, "x2") - n(line, "x1"), n(line, "y2") - n(line, "y1")),
-            end,
-            centreR,
-            stroke: getComputedStyle(line).stroke,
-            brainH: brain.h,
+            points: points.length,
+            closed: (link.getAttribute("d") || "").endsWith("Z"),
+            anchorIndex: link.dataset.anchor,
+            tip,
+            tipOff: Math.hypot(tip[0] - anchor[0], tip[1] - anchor[1]),
+            inside,
+            tipClear,
+            width,
+            length: Math.hypot(tip[0] - base[0], tip[1] - base[1]),
+            max: BUBBLES.needle.maxFrac * brain.h + BUBBLES.startlePx + BUBBLES.followPx + BUBBLES.needle.tuckPx + 20,
+            fill: cs.fill,
+            stroke: cs.stroke,
           });
         }
-        const shownLinks = document.querySelectorAll(".brain-link.is-shown").length;
-        return { report, shownLinks };
+        return { report, extras: document.querySelectorAll(".brain-links circle, .brain-links line").length };
       });
-    const verify = ({ report, shownLinks }) => {
-      expect(report.length).toBe(8);
-      expect(shownLinks).toBe(report.length);
+    const verify = ({ report, extras }) => {
+      expect(report.length).toBeGreaterThanOrEqual(8);
+      expect(extras).toBe(0);
+      // Each bubble its own anchor.
+      expect(new Set(report.map((r) => r.anchorIndex)).size).toBe(report.length);
       for (const r of report) {
-        expect(r.shown).toBe(true);
-        // The circle at the bubble's edge (not inside it, not away from it).
-        expect(r.gap).toBeLessThanOrEqual(r.tolerance);
-        expect(r.inner).toBeLessThanOrEqual(r.tolerance);
-        // A short stem ending on the brain (at most at its outline, about 1
-        // in its own units, for a bubble above its top).
-        expect(r.length).toBeLessThanOrEqual(0.3 * r.brainH);
-        expect(r.end).toBeLessThanOrEqual(1.05);
-        // The bubble close to the brain (within the marked region, whose
-        // furthest corner is 1.61 out; tested in full below).
-        expect(r.centreR).toBeLessThanOrEqual(1.61);
-        // Grey, not a colour.
-        const [red, green, blue] = r.stroke.match(/\d+/g).map(Number);
+        expect(r.shown, r.name).toBe(true);
+        // A filled outline, its point exactly at the anchor.
+        expect(r.points).toBe(5);
+        expect(r.closed).toBe(true);
+        // (The page's --brain-* measures are rounded to whole pixels.)
+        expect(r.tipOff, r.name).toBeLessThan(1.5);
+        expect(r.inside, `${r.name}: needle starts under the bubble`).toBe(true);
+        expect(r.tipClear, `${r.name}: tip clear of the bubble`).toBe(true);
+        // Narrow and short.
+        expect(r.width).toBeLessThanOrEqual(3.2);
+        expect(r.length).toBeLessThanOrEqual(r.max);
+        // Solid medium grey, no outline.
+        const [red, green, blue] = r.fill.match(/\d+/g).map(Number);
         expect(Math.max(red, green, blue) - Math.min(red, green, blue)).toBeLessThan(16);
+        expect(red).toBeGreaterThan(90);
+        expect(red).toBeLessThan(160);
+        expect(r.stroke).toBe("none");
       }
     };
-    verify(await check());
-    // The pointer over the brain: they move, and the connectors with them.
+    const first = await check();
+    verify(first);
+    // The pointer over the brain: the bubbles move, the needles turn with
+    // them, and every tip stays where it was.
     const brainBox = await page.locator(".journey-frame").evaluate((el) => {
       const s = getComputedStyle(el);
       return { x: parseFloat(s.getPropertyValue("--brain-x")), y: parseFloat(s.getPropertyValue("--brain-y")) };
@@ -967,19 +977,72 @@ test.describe("composition corrections", () => {
       await page.mouse.move(brainBox.x + Math.cos(i) * 140, brainBox.y + Math.sin(i) * 100);
       await page.waitForTimeout(70);
     }
-    verify(await check());
+    const second = await check();
+    verify(second);
+    const before = new Map(first.report.map((r) => [r.name, r.tip.join()]));
+    const kept = second.report.filter((r) => before.has(r.name));
+    expect(kept.length).toBeGreaterThan(4);
+    for (const r of kept) expect(r.tip.join(), r.name).toBe(before.get(r.name));
     // The symbols: decoration (hidden from assistive technology, never
     // focusable, never taking the pointer), and never on a bubble.
     const decor = page.locator(".brain-decor");
     await expect(decor).toHaveAttribute("aria-hidden", "true");
     expect(await decor.evaluate((el) => getComputedStyle(el).pointerEvents)).toBe("none");
     expect(await page.locator(".brain-links").evaluate((el) => [el.getAttribute("aria-hidden"), getComputedStyle(el).pointerEvents])).toEqual(["true", "none"]);
-    await expect(page.locator(".brain-decor-item.is-shown")).toHaveCount(2);
+    // Up to two, where there is room near a free anchor (one without a
+    // place waits for a later turn).
+    await expect.poll(() => page.locator(".brain-decor-item.is-shown").count(), { timeout: 8000 }).toBeGreaterThanOrEqual(1);
+    expect(await page.locator(".brain-decor-item.is-shown").count()).toBeLessThanOrEqual(2);
+    await page.waitForTimeout(500);
     expect(await page.locator(".brain-symbol").evaluateAll((els) => els.every((el) => el.tabIndex < 0 && !el.closest("a, button")))).toBe(true);
     const symbols = await page.locator(".brain-decor-item.is-shown .brain-symbol").evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()));
     const bubbles = await page.locator(".brain-item.is-shown .brain-bubble").evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()));
     const overlap = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
     for (const sym of symbols) for (const b of bubbles) expect(overlap(sym, b)).toBe(false);
+  });
+
+  test("the needles stay on their anchors after a resize, a trip back to Run and several cycles", async ({ page }) => {
+    test.setTimeout(45000);
+    const tips = () =>
+      page.evaluate(async () => {
+        const { BRAIN_ANCHORS } = await import("./ui/js/views/journey/timeline.js");
+        const s = getComputedStyle(document.querySelector(".journey-frame"));
+        const v = (k) => parseFloat(s.getPropertyValue(k));
+        const brain = { x: v("--brain-x"), y: v("--brain-y"), w: v("--brain-w"), h: v("--brain-h") };
+        const out = [];
+        for (const li of document.querySelectorAll(".home-lessons :is(.brain-item, .brain-decor-item).is-shown")) {
+          const link = document.querySelector(`.brain-link[data-link="${li.dataset.link}"]`);
+          const m = [...link.getAttribute("d").matchAll(/[ML](-?[\d.]+) (-?[\d.]+)/g)][2];
+          const [u, w] = BRAIN_ANCHORS[Number(link.dataset.anchor)];
+          out.push({ anchor: link.dataset.anchor, off: Math.hypot(Number(m[1]) - (brain.x + u * brain.w), Number(m[2]) - (brain.y + w * brain.h)) });
+        }
+        return out;
+      });
+    const verify = async () => {
+      const t = await tips();
+      expect(t.length).toBeGreaterThanOrEqual(6);
+      expect(new Set(t.map((x) => x.anchor)).size).toBe(t.length);
+      for (const x of t) expect(x.off).toBeLessThan(1.5);
+    };
+    await settledHome(page);
+    await page.locator('[data-journey-go="lessons"]').click();
+    await held(page, "lessons");
+    await page.waitForTimeout(500);
+    await verify();
+    await page.setViewportSize({ width: 1180, height: 760 });
+    await page.waitForTimeout(500);
+    await verify();
+    await notch(page, -100);
+    await held(page, "run");
+    await page.waitForTimeout(300);
+    await notch(page, 100);
+    await held(page, "lessons");
+    await page.waitForTimeout(500);
+    await verify();
+    for (let i = 0; i < 3; i++) {
+      await page.waitForTimeout(3100);
+      await verify();
+    }
   });
 
   test("an idea bubble opens its own lesson; the pool is larger than what is shown, and cycles through it", async ({ page }) => {
@@ -1223,6 +1286,8 @@ test.describe("card timing, layout, bubble region and header menus", () => {
     // Two where there is room (a symbol without a place waits for a later
     // turn).
     await expect.poll(() => page.locator(".brain-decor-item.is-shown").count(), { timeout: 8000 }).toBe(2);
+    // (Once their appearance, a short change of scale, is over.)
+    await page.waitForTimeout(500);
     const looks = await page.locator(".brain-decor-item.is-shown .brain-symbol").evaluateAll((els) =>
       els.map((el) => {
         const s = getComputedStyle(el);

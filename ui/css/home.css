@@ -1174,9 +1174,10 @@ body[data-current-view="home"] main {
   display: contents;
 }
 
-/* The grey connectors, behind the bubbles: a thin stem from a small
-   circle at the bubble's edge into the brain (homeView.js draws them from
-   the bubbles' own positions), fading with their bubbles. */
+/* The needles, behind the bubbles: a narrow, solid grey shaft from under
+   each bubble's nearest edge to a sharp point planted on the brain at a
+   fixed anchor (homeView.js draws them, following the bubbles), fading
+   with their bubbles. */
 :root[data-home-mode="journey"] .brain-links {
   display: block;
   position: absolute;
@@ -1188,24 +1189,14 @@ body[data-current-view="home"] main {
 }
 
 .brain-link {
+  fill: #777c82;
+  stroke: none;
   opacity: 0;
   transition: opacity 380ms ease;
 }
 
 .brain-link.is-shown {
   opacity: 1;
-}
-
-.brain-link line {
-  stroke: #8d9298;
-  stroke-width: 1.25;
-  stroke-linecap: round;
-}
-
-.brain-link circle {
-  fill: rgb(var(--stage-rgb));
-  stroke: #8d9298;
-  stroke-width: 1.25;
 }
 
 /* The symbols: each in a round bubble like a language's, a little

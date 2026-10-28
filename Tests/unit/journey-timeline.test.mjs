@@ -41,10 +41,10 @@ const id = (i) => (i === null ? null : PLACES[i].id);
 const at = (name) => placeIndex(name);
 
 test("the owner's frame schedule: one-based frame numbers, converted once to zero-based indices", () => {
-  assert.deepEqual(STOP_FRAMES, { hero: 23, modes: 96, write: 141, understand: 151, run: 161, lessons: 240 });
+  assert.deepEqual(STOP_FRAMES, { hero: 23, modes: 96, write: 141, run: 151, understand: 161, lessons: 240 });
   assert.equal(toIndex(1), 0);
   assert.equal(toIndex(240), 239);
-  assert.deepEqual(Object.fromEntries(PLACES.map((p) => [p.id, p.frame])), { hero: 22, modes: 95, write: 140, understand: 150, run: 160, lessons: 239 });
+  assert.deepEqual(Object.fromEntries(PLACES.map((p) => [p.id, p.frame])), { hero: 22, modes: 95, write: 140, run: 150, understand: 160, lessons: 239 });
   // Frame 23 is 022.webp; frame 240, the last file, 239.webp.
   assert.equal(frameUrl(PLACES[0].frame), "assets/home/journey/022.webp");
   assert.equal(frameUrl(PLACES.at(-1).frame), "assets/home/journey/239.webp");
@@ -68,8 +68,8 @@ test("the source and its scenes: 240 frames, the arrival (frames 1–22) ending 
 
 test("the stops: four, in order, each place on a frame of its own scene, moving forward through the footage", () => {
   assert.deepEqual(STOPS, ["hero", "modes", "how", "lessons"]);
-  assert.deepEqual(PLACES.map((p) => p.id), ["hero", "modes", "write", "understand", "run", "lessons"]);
-  assert.deepEqual(STEPS, ["write", "understand", "run"]);
+  assert.deepEqual(PLACES.map((p) => p.id), ["hero", "modes", "write", "run", "understand", "lessons"]);
+  assert.deepEqual(STEPS, ["write", "run", "understand"]);
   const inScene = (frame, [a, b]) => frame >= a && frame <= b;
   assert.equal(PLACES[0].frame, SETTLED_FRAME);
   assert.ok(inScene(PLACES[1].frame, SCENES.eye));
@@ -84,7 +84,7 @@ test("the stops: four, in order, each place on a frame of its own scene, moving 
   for (const anchor of Object.values(ANCHORS)) assert.ok(PLACES.some((p) => p.frame === anchor.frame));
 });
 
-test("scrolling down and up: one stop at a time; from a step straight on to Lessons; from Lessons back to Run", () => {
+test("scrolling down and up: one stop at a time; from a step straight on to Lessons; from Lessons back to Understand", () => {
   assert.equal(id(nextPlace(at("hero"))), "modes");
   assert.equal(id(nextPlace(at("modes"))), "write");
   for (const step of STEPS) assert.equal(id(nextPlace(at(step))), "lessons", step);
@@ -94,19 +94,19 @@ test("scrolling down and up: one stop at a time; from a step straight on to Less
   assert.equal(previousPlace(at("hero")), null);
   assert.equal(id(previousPlace(at("modes"))), "hero");
   for (const step of STEPS) assert.equal(id(previousPlace(at(step))), "modes", step);
-  assert.equal(id(previousPlace(at("lessons"))), "run");
+  assert.equal(id(previousPlace(at("lessons"))), "understand");
 
   // Only a scroll from How it works is swift (it passes the other steps).
   assert.deepEqual(PLACES.map((_, i) => isSwiftGesture(i)), [false, false, true, true, true, false]);
 });
 
-test("the step arrows: between the three steps; Previous does nothing at Write; Next from Run continues to Lessons", () => {
+test("the step arrows: between the three steps; Previous does nothing at Write; Next from Understand continues to Lessons", () => {
   assert.equal(stepPlace(at("write"), -1), null);
-  assert.equal(id(stepPlace(at("write"), 1)), "understand");
-  assert.equal(id(stepPlace(at("understand"), -1)), "write");
-  assert.equal(id(stepPlace(at("understand"), 1)), "run");
-  assert.equal(id(stepPlace(at("run"), -1)), "understand");
-  assert.equal(id(stepPlace(at("run"), 1)), "lessons");
+  assert.equal(id(stepPlace(at("write"), 1)), "run");
+  assert.equal(id(stepPlace(at("run"), -1)), "write");
+  assert.equal(id(stepPlace(at("run"), 1)), "understand");
+  assert.equal(id(stepPlace(at("understand"), -1)), "run");
+  assert.equal(id(stepPlace(at("understand"), 1)), "lessons");
   // Not on How it works: no steps.
   assert.equal(stepPlace(at("modes"), 1), null);
   assert.equal(stepPlace(at("lessons"), -1), null);
@@ -250,3 +250,4 @@ test("the mode orbit and the brain's bubbles: bounded, slow, and never crowding"
   // Movement is capped at a few pixels.
   assert.ok(BUBBLES.floatPx + BUBBLES.startlePx + BUBBLES.followPx <= 30);
 });
+

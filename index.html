@@ -128,37 +128,37 @@
             <div class="how-panel">
               <ol class="home-steps" id="homeSteps">
                 <li class="home-step" data-step="write">
-                  <h3 tabindex="-1"><span class="home-step-num" aria-hidden="true">1</span>Write a little code</h3>
-                  <p>Start with a small example you can read from top to bottom. Give a value a name, then write an instruction that displays it.</p>
+                  <h3 tabindex="-1"><span class="home-step-num" aria-hidden="true">1</span>Write code</h3>
+                  <p>Start small. In the workspace, type these two lines of Python to give a value a name and display it.</p>
                   <pre class="step-code" aria-label="Python example"><code><span class="tok-name">age</span> <span class="tok-op">=</span> <span class="tok-num">5</span>
 <span class="tok-fn">print</span><span class="tok-punc">(</span><span class="tok-name">age</span><span class="tok-punc">)</span></code></pre>
-                  <p class="step-close">Here, <code>age</code> refers to <code>5</code>, and <code>print(age)</code> asks Python to display that value.</p>
-                </li>
-                <li class="home-step" data-step="understand">
-                  <h3 tabindex="-1"><span class="home-step-num" aria-hidden="true">2</span>Understand each part</h3>
-                  <p>Read the explanation to see what each part means. Connect the name, the value and the instruction before trying a change.</p>
-                  <pre class="step-code" aria-label="Python example"><code><span class="tok-name">age</span> <span class="tok-op">=</span> <span class="tok-num">5</span>
-<span class="tok-fn">print</span><span class="tok-punc">(</span><span class="tok-name">age</span><span class="tok-punc">)</span></code></pre>
-                  <dl class="step-parts">
-                    <div><dt><code class="tok-name">age</code></dt><dd>Name</dd></div>
-                    <div><dt><code class="tok-op">=</code></dt><dd>Assignment</dd></div>
-                    <div><dt><code class="tok-num">5</code></dt><dd>Number (a literal)</dd></div>
-                    <div><dt><code>print(age)</code></dt><dd>Displays the value <code>age</code> refers to</dd></div>
-                  </dl>
-                  <p class="step-close">You can now explain what the program is asking Python to do.</p>
+                  <p class="step-close">Your code is ready. Next, run it to see the result.</p>
                 </li>
                 <li class="home-step" data-step="run">
-                  <h3 tabindex="-1"><span class="home-step-num" aria-hidden="true">3</span>Run and try a change</h3>
-                  <p>Run supported code in the workspace and inspect its output. Change one value, run it again and compare the result.</p>
+                  <h3 tabindex="-1"><span class="home-step-num" aria-hidden="true">2</span>Run code</h3>
+                  <p>Click Run in the workspace. Python reads your code from top to bottom and shows the result in Output.</p>
                   <div class="step-run">
                     <pre class="step-code" aria-label="Python example"><code><span class="tok-name">age</span> <span class="tok-op">=</span> <span class="tok-num">5</span>
 <span class="tok-fn">print</span><span class="tok-punc">(</span><span class="tok-name">age</span><span class="tok-punc">)</span></code></pre>
                     <div class="step-output" role="group" aria-labelledby="stepOutputLabel">
-                      <p class="step-output-label" id="stepOutputLabel">Output <span class="step-output-note">An example; nothing has run.</span></p>
+                      <p class="step-output-label" id="stepOutputLabel">Output <span class="step-output-note">Example output · preview only</span></p>
                       <pre><samp>5</samp></pre>
                     </div>
                   </div>
-                  <p class="step-close">Change <code>5</code> to <code>6</code>, and this example will display <code>6</code> when run again.</p>
+                  <p class="step-close">The result is <code>5</code>. Next, connect that output to the code you wrote.</p>
+                </li>
+                <li class="home-step" data-step="understand">
+                  <h3 tabindex="-1"><span class="home-step-num" aria-hidden="true">3</span>Understand code</h3>
+                  <p>Now connect the code to its result. Read the explanations to see why these two lines display 5.</p>
+                  <pre class="step-code" aria-label="Python example"><code><span class="tok-name">age</span> <span class="tok-op">=</span> <span class="tok-num">5</span>
+<span class="tok-fn">print</span><span class="tok-punc">(</span><span class="tok-name">age</span><span class="tok-punc">)</span></code></pre>
+                  <dl class="step-parts">
+                    <div><dt><code class="tok-name">age</code></dt><dd>A name for the value</dd></div>
+                    <div><dt><code class="tok-op">=</code></dt><dd>Assigns the value to the name</dd></div>
+                    <div><dt><code class="tok-num">5</code></dt><dd>The number assigned to age</dd></div>
+                    <div><dt><code>print(age)</code></dt><dd>Displays the value <code>age</code> refers to</dd></div>
+                  </dl>
+                  <p class="step-close">Try changing <code>5</code> to <code>6</code> in the workspace. Run again and explain why the output changes.</p>
                 </li>
               </ol>
               <div class="step-controls" role="group" aria-label="Steps">
@@ -1066,3 +1066,4 @@
   <script type="module" src="ui/js/app.js"></script>
 </body>
 </html>
+

@@ -8,7 +8,7 @@ const home = (page) => page.locator('[data-view="home"]');
 const journey = (page) => page.locator("[data-journey]");
 // The owner's schedule, one-based frame numbers 23, 96, 141, 151, 161 and
 // 240, as the zero-based indices the journey draws (data-frame).
-const FRAME = { hero: 22, modes: 95, write: 140, understand: 150, run: 160, lessons: 239 };
+const FRAME = { hero: 22, modes: 95, write: 140, run: 150, understand: 160, lessons: 239 };
 
 function trackErrors(page) {
   const errors = [];
@@ -241,14 +241,14 @@ test.describe("moving between stops", () => {
     await expect(journey(page)).toHaveAttribute("data-place", "lessons");
   });
 
-  test("upwards: Lessons → Run → Modes → hero, with the footage in reverse", async ({ page }) => {
+  test("upwards: Lessons → Understand → Modes → hero, with the footage in reverse", async ({ page }) => {
     await settledHome(page);
     await goDown(page, "modes");
     await goDown(page, "write");
     await goDown(page, "lessons");
     await clearFrames(page);
     await notch(page, -100);
-    await held(page, "run");
+    await held(page, "understand");
     expect(monotonic(await frames(page), -1)).toBe(true);
     await page.waitForTimeout(250);
     await notch(page, -100);
@@ -273,7 +273,7 @@ test.describe("moving between stops", () => {
 });
 
 test.describe("how it works", () => {
-  test("the arrows explore Write, Understand and Run; Previous is unavailable at Write; Continue to Lessons from Run", async ({ page }) => {
+  test("the arrows explore Write, Run and Understand; Previous is unavailable at Write; Continue to Lessons from Understand", async ({ page }) => {
     await settledHome(page);
     await goDown(page, "modes");
     await goDown(page, "write");
@@ -282,7 +282,7 @@ test.describe("how it works", () => {
     const next = panel.locator(".step-next");
     await expect(previous).toHaveAttribute("aria-disabled", "true");
     await expect(panel.locator('[data-step="write"]')).toBeVisible();
-    await expect(panel.locator('[data-step="understand"]')).toBeHidden();
+    await expect(panel.locator('[data-step="run"]')).toBeHidden();
     await expect(next).toHaveAccessibleName("Next");
     // Back at Write does nothing (it stays focusable, so focus isn't
     // lost when it becomes unavailable).
@@ -290,22 +290,22 @@ test.describe("how it works", () => {
     await page.waitForTimeout(300);
     await expect(journey(page)).toHaveAttribute("data-held", "write");
     await next.click();
-    await held(page, "understand");
+    await held(page, "run");
     await expect(page.locator("#stepCount")).toHaveText("Step 2 of 3");
-    await expect(panel.locator('[data-step="understand"] h3')).toHaveText("2Understand each part");
-    await expect.poll(() => frame(page)).toBe(FRAME.understand);
+    await expect(panel.locator('[data-step="run"] h3')).toHaveText("2Run code");
+    await expect.poll(() => frame(page)).toBe(FRAME.run);
     await expect(previous).toHaveAttribute("aria-disabled", "false");
     await next.click();
-    await held(page, "run");
+    await held(page, "understand");
     await expect(page.locator("#stepCount")).toHaveText("Step 3 of 3");
-    expect(await frame(page)).toBe(FRAME.run);
+    expect(await frame(page)).toBe(FRAME.understand);
     await expect(next).toHaveAccessibleName("Continue to Lessons");
     await expect(next).toBeFocused();
     await previous.click();
-    await held(page, "understand");
+    await held(page, "run");
     await expect(page.locator("#stepCount")).toHaveText("Step 2 of 3");
     await next.click();
-    await held(page, "run");
+    await held(page, "understand");
     await clearFrames(page);
     await next.click();
     await held(page, "lessons");
@@ -315,14 +315,14 @@ test.describe("how it works", () => {
     await expect(page.locator("#homeLessonsTitle")).toBeFocused();
   });
 
-  for (const step of ["write", "understand", "run"]) {
+  for (const step of ["write", "run", "understand"]) {
     test(`a scroll at ${step} goes swiftly along the strands straight to Lessons`, async ({ page }) => {
       await settledHome(page);
       await goDown(page, "modes");
       await goDown(page, "write");
       if (step !== "write") await scene(page, "how").locator(".step-next").click();
-      if (step === "run") {
-        await held(page, "understand");
+      if (step === "understand") {
+        await held(page, "run");
         await scene(page, "how").locator(".step-next").click();
       }
       await held(page, step);
@@ -345,9 +345,9 @@ test.describe("how it works", () => {
     await expect(scene(page, "how").getByText("Start with a little code and see what it does.")).toBeVisible();
     await scene(page, "how").locator(".step-next").click();
     await expect(journey(page)).toHaveAttribute("data-moving", "true");
-    expect(Number(await page.locator('[data-step="understand"]').evaluate((el) => getComputedStyle(el).opacity))).toBeLessThan(1);
-    await held(page, "understand");
-    await expect.poll(() => page.locator('[data-step="understand"]').evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
+    expect(Number(await page.locator('[data-step="run"]').evaluate((el) => getComputedStyle(el).opacity))).toBeLessThan(1);
+    await held(page, "run");
+    await expect.poll(() => page.locator('[data-step="run"]').evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
     // Leaving for Lessons: How it works fades at once (not the footage).
     await notch(page, 100);
     await expect.poll(() => scene(page, "how").evaluate((el) => Number(getComputedStyle(el).opacity))).toBeLessThan(0.5);
@@ -357,7 +357,7 @@ test.describe("how it works", () => {
 });
 
 test.describe("the page after the journey", () => {
-  test("from Lessons a scroll goes on to the footer; back at the top a new gesture returns to Run", async ({ page }) => {
+  test("from Lessons a scroll goes on to the footer; back at the top a new gesture returns to Understand", async ({ page }) => {
     await settledHome(page);
     await goDown(page, "modes");
     await goDown(page, "write");
@@ -376,7 +376,7 @@ test.describe("the page after the journey", () => {
     await page.waitForTimeout(400);
     await expect(journey(page)).toHaveAttribute("data-held", "lessons");
     await notch(page, -100);
-    await held(page, "run");
+    await held(page, "understand");
   });
 
   test("no Skip animation link and no scroll captions anywhere on the journey", async ({ page }) => {
@@ -403,13 +403,13 @@ test.describe("keyboard, touch and links", () => {
     await page.keyboard.press("ArrowDown");
     await held(page, "write");
     await page.keyboard.press("ArrowRight");
-    await held(page, "understand");
+    await held(page, "run");
     await page.keyboard.press("ArrowLeft");
     await held(page, "write");
     await page.keyboard.press(" ");
     await held(page, "lessons");
     await page.keyboard.press("PageUp");
-    await held(page, "run");
+    await held(page, "understand");
   });
 
   test("Tab reaches the stop on show, the section buttons and the rest of the page; nothing hidden is focusable", async ({ page }) => {
@@ -829,16 +829,16 @@ test.describe("loading and lifecycle", () => {
     await goDown(page, "modes");
     await goDown(page, "write");
     await scene(page, "how").locator(".step-next").click();
-    await held(page, "understand");
+    await held(page, "run");
     await page.waitForTimeout(400);
     await page.locator(".topbar").getByRole("button", { name: "Lessons", exact: true }).click();
     await expect(page.locator('[data-view="lessons"]')).toBeVisible();
     await clearFrames(page);
     await page.goBack();
     await expect(home(page)).toBeVisible();
-    await held(page, "understand");
+    await held(page, "run");
     // Straight there: no arrival, no transition.
-    expect(await frames(page)).toEqual([FRAME.understand]);
+    expect(await frames(page)).toEqual([FRAME.run]);
     expect(await scrollY(page)).toBe(0);
     await page.goForward();
     await expect(page.locator('[data-view="lessons"]')).toBeVisible();
@@ -946,3 +946,4 @@ test.describe("prototype", () => {
     });
   }
 });
+

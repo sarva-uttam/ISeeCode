@@ -139,8 +139,6 @@ function initApp() {
   // The header's Modes and Languages lists (created below, once Home is).
   let headerMenus = null;
   const nav = createNavigation({
-    getLanguageId: () => store.getState().languageId,
-    onLanguage: (id) => store.setLanguage(id),
     // Leaving the workspace: remember the editor's place while it is still
     // shown (saved after hiding, the scroll position read as 0).
     onLeave: (from, to) => {
@@ -175,8 +173,9 @@ function initApp() {
   // active document takes the language; one with code in another language
   // is kept and a new, empty document opens in the chosen language (like
   // New document). At the document limit nothing changes and the limit is
-  // explained.
-  function openWithLanguage(id) {
+  // explained. From Lessons (the header's Languages list), the same, but
+  // the reader stays in Lessons, which shows that language's lessons.
+  function openWithLanguage(id, { stay = false } = {}) {
     syncActive();
     const { source, languageId } = store.getState();
     let refused = false;
@@ -184,6 +183,11 @@ function initApp() {
       if (!source.trim()) store.setLanguage(id);
       else if (canOpen()) openDocument({ source: "", languageId: id, origin: "home" });
       else refused = true;
+    }
+    if (stay) {
+      renderDocTabs();
+      if (refused) announce(LIMIT_MESSAGE);
+      return;
     }
     nav.show("workspace");
     editor.textarea.focus({ preventScroll: true });
@@ -214,7 +218,8 @@ function initApp() {
       if (nav.current !== "home") nav.show("home");
       home.openMode(id);
     },
-    onLanguage: openWithLanguage,
+    onLanguage: (id) => openWithLanguage(id, { stay: nav.current === "lessons" }),
+    getLanguageId: () => store.getState().languageId,
   });
 
   // Modes (footer): Home, at its Modes section. The navigation has shown
@@ -587,10 +592,8 @@ function initApp() {
   }
 
   function applyLanguageChrome(languageId) {
-    const label = getLanguage(languageId).label;
     document.body.dataset.language = languageId;
     showProgramInput(takesInput(languageId));
-    document.getElementById("currentLanguage").textContent = label;
     tour?.refresh();
     // Languages that can't run yet get no Output drawer and no Run button.
     const runnable = runAvailability(languageId).available;

@@ -1,7 +1,7 @@
 // Stage 1: explanation stability and language isolation, with no console
 // errors anywhere in the workflow.
 import { test, expect } from "@playwright/test";
-import { freshPage, typeCode, selectLanguage, setCaret, liveMeaning } from "./helpers.mjs";
+import { freshPage, typeCode, selectLanguage, setCaret, liveMeaning, switchDocumentLanguage } from "./helpers.mjs";
 
 function trackErrors(page) {
   const errors = [];
@@ -59,7 +59,7 @@ test.describe("stage 1", () => {
     await setCaret(page, "#include <iostream\nx = 1".length);
     await expect(page.locator(".gutter-line.has-problem")).toHaveText(["! 1"]);
 
-    await selectLanguage(page, "Python");
+    await switchDocumentLanguage(page, "python");
     await expect(page.locator("#codeInput")).toHaveValue("#include <iostream\nx = 1");
     await expect(page.locator(".gutter-line.has-problem")).toHaveCount(0);
     await setCaret(page, 3);
@@ -74,7 +74,7 @@ test.describe("stage 1", () => {
     await explainAndBack(page);
     await expect(page.locator("#detailMeta")).toContainText("C++");
 
-    await selectLanguage(page, "Python");
+    await switchDocumentLanguage(page, "python");
     await expect(page.locator("#detailView")).toBeHidden();
     await expect(page.locator("#detailBody")).toBeEmpty();
     await expect(page.locator("#codeInput")).toHaveValue("int age = 45;");
@@ -90,7 +90,7 @@ test.describe("stage 1", () => {
     await freshPage(page);
     await typeCode(page, 'console.log("hi");\nconst x = 1;');
     await expect(page.locator("#suggestion")).toContainText("Switch to JavaScript?", { timeout: 4000 });
-    await expect(page.locator("#currentLanguage")).toHaveText("C++");
+    await expect(page.locator(".doc-item.is-active .doc-tab-lang")).toHaveText("C++");
     expect(await page.evaluate(() => window.__iseecode.store.getState().languageId)).toBe("cpp");
   });
 

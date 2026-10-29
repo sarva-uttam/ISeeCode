@@ -90,7 +90,7 @@ test.describe("tutorial", () => {
     await page.locator("#outputToggle").click();
     // Let the typing's autosave land first, so only the tour could change it.
     await expect.poll(() => page.evaluate(() => localStorage.getItem("iseecode.documents.v1"))).not.toBeNull();
-    const before = await page.evaluate(() => ({ code: document.querySelector("#codeInput").value, input: document.querySelector("#programInput").value, language: document.querySelector("#currentLanguage").textContent, output: document.querySelector("#outputContent").textContent, docs: localStorage.getItem("iseecode.documents.v1") }));
+    const before = await page.evaluate(() => ({ code: document.querySelector("#codeInput").value, input: document.querySelector("#programInput").value, language: document.body.dataset.language, output: document.querySelector("#outputContent").textContent, docs: localStorage.getItem("iseecode.documents.v1") }));
     await offer(page).getByRole("button", { name: "Start tutorial" }).click();
     expect(JSON.parse(await storedOffer(page))).toEqual({ offer: "taken" });
     await expect(offer(page)).toBeHidden();
@@ -116,10 +116,10 @@ test.describe("tutorial", () => {
     await page.getByRole("button", { name: "Tutorial", exact: true }).click();
     const titles = await walk(page);
     // INTERACTIVE-INPUT: Python asks in Output while it runs.
-    expect(titles).toEqual(["Language", "Documents", "Editor", "Live meaning", "Explain", "Run and Output", "Answering questions", "Save and Download", "Lessons and Help"]);
+    expect(titles).toEqual(["Languages", "Documents", "Editor", "Live meaning", "Explain", "Run and Output", "Answering questions", "Save and Download", "Lessons and Help"]);
     await expect(page.locator(".tour-pop")).toBeHidden();
     await expect(page.locator(".tour-target")).toHaveCount(0);
-    const after = await page.evaluate(() => ({ code: document.querySelector("#codeInput").value, input: document.querySelector("#programInput").value, language: document.querySelector("#currentLanguage").textContent, output: document.querySelector("#outputContent").textContent, docs: localStorage.getItem("iseecode.documents.v1") }));
+    const after = await page.evaluate(() => ({ code: document.querySelector("#codeInput").value, input: document.querySelector("#programInput").value, language: document.body.dataset.language, output: document.querySelector("#outputContent").textContent, docs: localStorage.getItem("iseecode.documents.v1") }));
     expect(after).toEqual(before);
     // No runtime was downloaded.
     expect(requests.filter((u) => u.includes("/ui/vendor/"))).toEqual([]);
@@ -127,9 +127,9 @@ test.describe("tutorial", () => {
   });
 
   for (const [label, expected] of [
-    ["C++", ["Language", "Documents", "Editor", "Live meaning", "Explain", "Running code", "Save and Download", "Lessons and Help"]],
-    ["JavaScript", ["Language", "Documents", "Editor", "Live meaning", "Explain", "Run and Output", "Save and Download", "Lessons and Help"]],
-    ["C#", ["Language", "Documents", "Editor", "Live meaning", "Explain", "Run and Output", "Program input", "Save and Download", "Lessons and Help"]],
+    ["C++", ["Languages", "Documents", "Editor", "Live meaning", "Explain", "Running code", "Save and Download", "Lessons and Help"]],
+    ["JavaScript", ["Languages", "Documents", "Editor", "Live meaning", "Explain", "Run and Output", "Save and Download", "Lessons and Help"]],
+    ["C#", ["Languages", "Documents", "Editor", "Live meaning", "Explain", "Run and Output", "Program input", "Save and Download", "Lessons and Help"]],
   ]) {
     test(`${label}: the tour follows the language's real controls`, async ({ page }) => {
       await freshPage(page);

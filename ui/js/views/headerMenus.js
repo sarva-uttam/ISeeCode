@@ -3,10 +3,12 @@
 // application menu: Tab moves through the list as through any links).
 // - Modes: Normal, Kid and Pro; each shows Home at its Modes section with
 //   that mode open (onMode, app.js).
-// - Languages: the four languages, with what each supports, from the
-//   registry; each opens the workspace with that language through the same
-//   safe path as Home's language bubbles (onLanguage, app.js): code is never
-//   replaced. Opening the list loads nothing.
+// - Languages: the four languages, each its logo and name (what each
+//   supports is in the workspace and Help, not repeated here), the active
+//   document's marked as current; each opens the workspace with that
+//   language through the same safe path as Home's language bubbles
+//   (onLanguage, app.js): code is never replaced. It is the one place to
+//   choose a language. Opening the list loads nothing.
 // One list is open at a time. A click or tap on the button, or Enter or
 // Space, opens and closes it; Down Arrow opens it at its first item; in it,
 // the arrow keys, Home and End move between items; Escape closes it and
@@ -26,7 +28,7 @@ const ORDER = ["python", "javascript", "csharp", "cpp"];
 // is left to the browser.
 const plainClick = (event) => !(event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0);
 
-export function createHeaderMenus({ onMode, onLanguage }) {
+export function createHeaderMenus({ onMode, onLanguage, getLanguageId = () => null }) {
   const list = document.getElementById("navLanguagesList");
   for (const id of ORDER) {
     const language = LANGUAGES.find((l) => l.id === id);
@@ -43,7 +45,7 @@ export function createHeaderMenus({ onMode, onLanguage }) {
           { type: "button", class: "nav-dropdown-item", dataset: { navLanguage: language.id } },
           logo,
           h("span", { class: "nav-dropdown-name", text: language.label }),
-          h("span", { class: `nav-dropdown-note${language.capabilities.run ? " is-run" : ""}`, text: language.capabilities.run ? "Explain + Run" : "Explain only" })
+          h("span", { class: "sr-only nav-current-note", text: " (current document)" })
         )
       )
     );
@@ -65,8 +67,20 @@ export function createHeaderMenus({ onMode, onLanguage }) {
     if (over > 0) menu.panel.style.setProperty("--shift", `${-Math.ceil(Math.min(over, r.left - 8))}px`);
   }
 
+  // The active document's language, marked in the Languages list.
+  function markCurrent() {
+    const id = getLanguageId();
+    for (const item of list.querySelectorAll("[data-nav-language]")) {
+      const on = item.dataset.navLanguage === id;
+      if (on) item.setAttribute("aria-current", "true");
+      else item.removeAttribute("aria-current");
+      item.querySelector(".nav-current-note").hidden = !on;
+    }
+  }
+
   function open(menu, { focusFirst = false } = {}) {
     if (openMenu && openMenu !== menu) close(openMenu);
+    markCurrent();
     openMenu = menu;
     menu.panel.hidden = false;
     menu.button.setAttribute("aria-expanded", "true");

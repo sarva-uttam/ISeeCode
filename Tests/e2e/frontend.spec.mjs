@@ -27,7 +27,7 @@ const box = (page, selector) => page.locator(selector).evaluate((el) => el.getBo
 test.describe("header", () => {
   // R1: logo at the far left, Workspace · Lessons · Help, then (after the
   // flexible space) the language, Settings and Profile at the far right.
-  test("logo, Workspace · Lessons · Help, then the language (showing the selection), Settings and Profile", async ({ page }) => {
+  test("logo, Workspace · Lessons · Help, then Settings and Profile; the document's language on its tab", async ({ page }) => {
     const errors = trackErrors(page);
     await page.setViewportSize({ width: 1366, height: 768 });
     await freshPage(page);
@@ -42,10 +42,10 @@ test.describe("header", () => {
     expect(brand.left).toBeLessThan(40);
     const order = [];
     for (const name of ["Workspace", "Lessons", "Help"]) order.push(await page.getByRole("button", { name, exact: true }).boundingBox());
-    const language = page.getByRole("button", { name: /^Language / });
-    await expect(language).toHaveAccessibleName("Language C++");
-    await expect(page.locator("#currentLanguage")).toHaveText("C++");
-    for (const control of [language, page.getByRole("button", { name: "Settings", exact: true }), page.getByRole("button", { name: "Profile", exact: true })]) order.push(await control.boundingBox());
+    // The active document's language is on its tab (the header's Languages
+    // list is the one language control).
+    await expect(page.locator(".doc-item.is-active .doc-tab-lang")).toHaveText("C++");
+    for (const control of [page.getByRole("button", { name: "Settings", exact: true }), page.getByRole("button", { name: "Profile", exact: true })]) order.push(await control.boundingBox());
     expect(order[0].x).toBeGreaterThan(brand.right);
     for (let i = 1; i < order.length; i += 1) expect(order[i].x, `control ${i}`).toBeGreaterThan(order[i - 1].x + order[i - 1].width - 1);
     // The flexible space: the right-hand group ends at the right edge.
@@ -62,7 +62,7 @@ test.describe("header", () => {
     // The workspace is the current page.
     await expect(page.getByRole("button", { name: "Workspace", exact: true })).toHaveAttribute("aria-current", "page");
     await selectLanguage(page, "Python");
-    await expect(language).toHaveAccessibleName("Language Python");
+    await expect(page.locator(".doc-item.is-active .doc-tab-lang")).toHaveText("Python");
     await expect(page.getByRole("button", { name: /More/ })).toHaveCount(0);
     expect(errors).toEqual([]);
   });
@@ -326,11 +326,11 @@ test.describe("Profile", () => {
     await page.getByRole("button", { name: "Open Loop" }).click();
     await expect(page.locator(".workspace")).toBeVisible();
     await expect(page.locator("#codeInput")).toHaveValue("for i in range(3):\n    print(i)\n");
-    await expect(page.locator("#currentLanguage")).toHaveText("Python");
+    await expect(page.locator(".doc-item.is-active .doc-tab-lang")).toHaveText("Python");
     await expect(page.locator(".doc-tab-name")).toHaveText(["Untitled 1", "Loop"]);
     await page.locator(".doc-tab").first().click();
     await expect(page.locator("#codeInput")).toHaveValue("int keep = 1;");
-    await expect(page.locator("#currentLanguage")).toHaveText("C++");
+    await expect(page.locator(".doc-item.is-active .doc-tab-lang")).toHaveText("C++");
     await page.getByRole("button", { name: "Profile", exact: true }).click();
     page.once("dialog", (d) => d.accept("Loop 2"));
     await page.getByRole("button", { name: "Rename Loop" }).click();
@@ -338,7 +338,7 @@ test.describe("Profile", () => {
     await expect(page.locator(".saved-date")).toContainText("renamed");
     await page.getByRole("button", { name: "Open Loop 2" }).click();
     await expect(page.locator("#codeInput")).toHaveValue("for i in range(3):\n    print(i)\n");
-    await expect(page.locator("#currentLanguage")).toHaveText("Python");
+    await expect(page.locator(".doc-item.is-active .doc-tab-lang")).toHaveText("Python");
     await page.getByRole("button", { name: "Profile", exact: true }).click();
     page.once("dialog", (d) => d.accept());
     await page.getByRole("button", { name: "Delete Loop 2" }).click();
@@ -367,7 +367,7 @@ test.describe("Profile", () => {
     await expect(page.locator("#codeInput")).toHaveValue("");
     await expect(page.locator("#codeInput")).toBeFocused();
     await expect(page.locator("#programInput")).toHaveValue("");
-    await expect(page.locator("#currentLanguage")).toHaveText("Python");
+    await expect(page.locator(".doc-item.is-active .doc-tab-lang")).toHaveText("Python");
     await expect(page.locator(".doc-tab-name")).toHaveText(["Kept", "Untitled 1"]);
     await page.locator(".doc-tab").first().click();
     await expect(page.locator("#codeInput")).toHaveValue("x = input()");
@@ -429,7 +429,12 @@ test.describe("empty states", () => {
     await page.reload();
     await expect(page.locator("#codeInput")).toHaveValue("int mine = 3;");
     await expect(page.locator("#emptyNote")).toBeHidden();
+    // Choosing a language keeps the restored draft in its own document and
+    // opens a new, empty one: nothing is inserted.
     await selectLanguage(page, "Python");
+    await expect(page.locator("#codeInput")).toHaveValue("");
+    await expect(page.locator(".doc-tab")).toHaveCount(2);
+    await page.locator(".doc-tab").first().click();
     await expect(page.locator("#codeInput")).toHaveValue("int mine = 3;");
     page.once("dialog", (d) => d.accept());
     await fileAction(page, "clearBtn");

@@ -233,7 +233,7 @@ test.describe("structure lessons", () => {
     page.once("dialog", (d) => d.accept());
     await page.getByRole("button", { name: "Try it in the editor" }).click();
     await expect(page.locator("#codeInput")).toHaveValue('age = 45\nage = 46\nname = "Ana"');
-    await expect(page.locator("#currentLanguage")).toHaveText("Python");
+    await expect(page.locator(".doc-item.is-active .doc-tab-lang")).toHaveText("Python");
     await page.getByRole("button", { name: "Explain", exact: true }).click();
     await expect(page.locator(".walk-item")).toHaveCount(3);
     await expect(page.locator('section[aria-labelledby="attTitle"]')).toHaveCount(0);
@@ -378,7 +378,7 @@ test.describe("structure lessons", () => {
     await openStructure(page);
     page.once("dialog", (d) => d.accept());
     await page.getByRole("button", { name: "Try it in the editor" }).click();
-    await expect(page.locator("#currentLanguage")).toHaveText("C#");
+    await expect(page.locator(".doc-item.is-active .doc-tab-lang")).toHaveText("C#");
     await expect(page.locator("#codeInput")).toHaveValue(/^using System;\n\nint price = 4;\nint total = price \* 3\n    \+ 10;[\s\S]*Console\.WriteLine\(level\);$/);
     await page.getByRole("button", { name: "Explain", exact: true }).click();
     await expect(page.locator('section[aria-labelledby="attTitle"]')).toHaveCount(0);
@@ -554,7 +554,7 @@ test.describe("structure lessons", () => {
     await openConditions(page);
     page.once("dialog", (d) => d.accept());
     await page.getByRole("button", { name: "Try it in the editor" }).click();
-    await expect(page.locator("#currentLanguage")).toHaveText("JavaScript");
+    await expect(page.locator(".doc-item.is-active .doc-tab-lang")).toHaveText("JavaScript");
     await expect(page.locator("#codeInput")).toHaveValue(/^let age = 20;\nlet adult = age >= 18;\nlet price = 0;\nif \(age >= 18\) \{/);
     await page.getByRole("button", { name: "Explain", exact: true }).click();
     await expect(page.locator('section[aria-labelledby="attTitle"]')).toHaveCount(0);
@@ -642,7 +642,7 @@ test.describe("structure lessons", () => {
     await openLoops(page);
     page.once("dialog", (d) => d.accept());
     await page.getByRole("button", { name: "Try it in the editor" }).click();
-    await expect(page.locator("#currentLanguage")).toHaveText("C#");
+    await expect(page.locator(".doc-item.is-active .doc-tab-lang")).toHaveText("C#");
     await expect(page.locator("#codeInput")).toHaveValue(/^using System;\n\nint count = 1;\nwhile \(count <= 3\)/);
     await page.getByRole("button", { name: "Explain", exact: true }).click();
     await expect(page.locator('section[aria-labelledby="attTitle"]')).toHaveCount(0);
@@ -734,7 +734,7 @@ test.describe("structure lessons", () => {
     await openFunctions(page);
     page.once("dialog", (d) => d.accept());
     await page.getByRole("button", { name: "Try it in the editor" }).click();
-    await expect(page.locator("#currentLanguage")).toHaveText("Python");
+    await expect(page.locator(".doc-item.is-active .doc-tab-lang")).toHaveText("Python");
     await expect(page.locator("#codeInput")).toHaveValue(/^def add\(a, b\):\n    result = a \+ b\n    return result\n/);
     await page.getByRole("button", { name: "Explain", exact: true }).click();
     await expect(page.locator('section[aria-labelledby="attTitle"]')).toHaveCount(0);
@@ -891,8 +891,10 @@ test.describe("R2 lesson shell", () => {
     await expect(page.locator("#lessonsHeading")).toHaveText("C++ lessons");
     await expect(page.locator('.lesson-link[aria-current="page"]')).toContainText("Loops");
     await expect.poll(async () => Math.abs((await page.evaluate(() => scrollY)) - 400)).toBeLessThanOrEqual(1);
-    // Nothing ran and the code is as it was.
+    // Nothing ran and the code is as it was (choosing Python with code in
+    // the document kept it in its own tab and opened another).
     await page.getByRole("button", { name: "Workspace", exact: true }).click();
+    await page.locator(".doc-tab").first().click();
     await expect(page.locator("#codeInput")).toHaveValue("int kept = 1;");
     // Back returns to Lessons, at the first lesson, with Resume offered.
     await page.goBack();

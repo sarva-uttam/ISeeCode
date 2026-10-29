@@ -82,7 +82,7 @@ test.describe("lesson families", () => {
     await openParts(page);
     page.once("dialog", (d) => d.accept());
     await page.getByRole("button", { name: "Try it in the editor" }).click();
-    await expect(page.locator("#currentLanguage")).toHaveText("Python");
+    await expect(page.locator(".doc-item.is-active .doc-tab-lang")).toHaveText("Python");
     await expect(page.locator("#codeInput")).toHaveValue('price = 5\ntotal = price * 2\nready = total > 8\nif ready:\n    print("Big")\nprint(total)');
     // Accepted replacement clears the input; nothing fills it in.
     await expect(page.locator("#programInput")).toHaveValue("");
@@ -205,7 +205,7 @@ test.describe("lesson families", () => {
     await openAssignment(page);
     page.once("dialog", (d) => d.accept());
     await page.getByRole("button", { name: "Try it in the editor" }).click();
-    await expect(page.locator("#currentLanguage")).toHaveText("C#");
+    await expect(page.locator(".doc-item.is-active .doc-tab-lang")).toHaveText("C#");
     await expect(page.locator("#codeInput")).toHaveValue(/^using System;\n\nint age = 45;\nage = 46;\nint count = 1;\ncount = count \+ 1;\ncount \+= 2;\n/);
     await expect(page.locator("#programInput")).toHaveValue("");
     await fillProgramInput(page, "typed by hand");
@@ -327,7 +327,7 @@ test.describe("lesson families", () => {
     await openLayout(page);
     page.once("dialog", (d) => d.accept());
     await page.getByRole("button", { name: "Try it in the editor" }).click();
-    await expect(page.locator("#currentLanguage")).toHaveText("Python");
+    await expect(page.locator(".doc-item.is-active .doc-tab-lang")).toHaveText("Python");
     await expect(page.locator("#codeInput")).toHaveValue(/^import math\n\ndef add\(a, b\):\n    return a \+ b\n\nprint\("Start"\)/);
     await expect(page.locator("#programInput")).toHaveValue("");
     await page.getByRole("button", { name: "Explain", exact: true }).click();

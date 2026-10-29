@@ -146,7 +146,7 @@ test.describe("what Home shows", () => {
     await home(page).getByRole("button", { name: /^JavaScript/ }).click();
     await expect(page.locator(".workspace")).toBeVisible();
     await expect(page).toHaveURL(/#\/workspace$/);
-    await expect(page.locator("#currentLanguage")).toHaveText("JavaScript");
+    await expect(page.locator(".doc-item.is-active .doc-tab-lang")).toHaveText("JavaScript");
     await expect(page.locator(".doc-tab")).toHaveCount(1);
     await expect(page.locator("#codeInput")).toBeFocused();
     expect(errors).toEqual([]);
@@ -157,7 +157,7 @@ test.describe("what Home shows", () => {
     await openRoot(page, { ...STILL, [DOCUMENTS]: JSON.stringify(stored) });
     await home(page).getByRole("button", { name: /^Python/ }).click();
     await expect(page.locator(".workspace")).toBeVisible();
-    await expect(page.locator("#currentLanguage")).toHaveText("Python");
+    await expect(page.locator(".doc-item.is-active .doc-tab-lang")).toHaveText("Python");
     await expect(page.locator(".doc-tab")).toHaveCount(2);
     await expect(page.locator("#codeInput")).toHaveValue("");
     await expect.poll(async () => (await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), DOCUMENTS)).documents.map((d) => [d.name, d.languageId, d.source])[0]).toEqual(["Mine", "cpp", "int a = 1;"]);
@@ -174,7 +174,7 @@ test.describe("what Home shows", () => {
     await expect(page.locator(".workspace")).toBeVisible();
     await expect(page.locator(".doc-tab")).toHaveCount(10);
     await expect(page.locator("#editorStatus")).toContainText("Up to 10 documents can be open at once.");
-    await expect(page.locator("#currentLanguage")).toHaveText("C++");
+    await expect(page.locator(".doc-item.is-active .doc-tab-lang")).toHaveText("C++");
     await expect(page.locator("#codeInput")).toHaveValue("int a0 = 0;");
     const now = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), DOCUMENTS);
     expect(now.documents.map((d) => [d.languageId, d.source])).toEqual(documents.map((d) => [d.languageId, d.source]));
@@ -219,10 +219,8 @@ test.describe("what Home shows", () => {
 
   test("modes, steps, lessons, languages and footer are stated as they are", async ({ page }) => {
     await openRoot(page);
-    // Showing Home doesn't change the workspace language (C++ by default),
-    // and its control isn't shown here.
-    await expect(page.locator("#currentLanguage")).toHaveText("C++");
-    await expect(page.locator("#languagesBtn")).toBeHidden();
+    // Showing Home doesn't change the workspace language (C++ by default).
+    await expect(page.locator(".doc-item.is-active .doc-tab-lang")).toHaveText("C++");
     // The section order: the journey's stops, then the footer (no
     // Languages section).
     await expect(home(page).locator("h2:not(.home-footer h2)")).toHaveText(["Choose how you learn", "How it works", "Start with one idea."]);
@@ -276,7 +274,9 @@ test.describe("what Home shows", () => {
   // Both follow the saved theme from the first frame. HOME-SCROLL-JOURNEY:
   // the light page is the footage's own warm off-white.
   const HOME = { dark: "rgb(29, 31, 34)", light: "rgb(231, 225, 215)" };
-  const PAGE = { dark: "rgb(25, 29, 33)", light: "rgb(244, 243, 239)" };
+  // The workspace's page (Light: Home's warm off-white family since the
+  // WORKSPACE palette checkpoint).
+  const PAGE = { dark: "rgb(25, 29, 33)", light: "rgb(239, 235, 227)" };
   for (const theme of ["dark", "light"]) {
     test(`Home and the workspace follow the saved ${theme} theme, each in its own palette`, async ({ page }) => {
       await openRoot(page, { "iseecode.prefs.v1": JSON.stringify({ theme, motion: "reduce" }) });
@@ -322,7 +322,6 @@ test.describe("what Home shows", () => {
       expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(path === "/" ? HOME[theme] : PAGE[theme]);
       if (path === "/") {
         await expect(page.locator(".workspace")).toBeHidden();
-        await expect(page.locator("#languagesBtn")).toBeHidden();
       }
     });
   }

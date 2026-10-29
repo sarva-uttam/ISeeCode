@@ -30,11 +30,11 @@ test.describe("source pipeline", () => {
     await expect(page.locator("#codeInput")).toHaveValue('name = input("Name? ")\n');
     await expect(page.locator("#suggestion")).toContainText("hello.py looks like a Python file. Switch to Python?");
     // Still C++ until the learner chooses: no Python explanation leaks in.
-    await expect(page.locator("#currentLanguage")).toHaveText("C++");
+    await expect(page.locator(".doc-item.is-active .doc-tab-lang")).toHaveText("C++");
     await expect(page.locator("#liveView")).not.toContainText("stores the typed text");
     await expect.poll(async () => (await draftOf(page))?.source).toBe('name = input("Name? ")\n');
     await page.getByRole("button", { name: "Switch to Python" }).click();
-    await expect(page.locator("#currentLanguage")).toHaveText("Python");
+    await expect(page.locator(".doc-item.is-active .doc-tab-lang")).toHaveText("Python");
     await page.locator("#codeInput").evaluate((el) => { el.setSelectionRange(0, 0); document.dispatchEvent(new Event("selectionchange")); });
     await expect(liveMeaning(page)).toHaveText('When the program runs, shows "Name? ", reads a line the user types and stores it as text (a str) in name.');
     await expect.poll(async () => (await draftOf(page))?.languageId).toBe("python");
@@ -51,7 +51,7 @@ test.describe("source pipeline", () => {
     await page.getByRole("button", { name: "Try it in the editor" }).click();
     const code = await page.locator("#codeInput").inputValue();
     expect(code).not.toBe("");
-    await expect(page.locator("#currentLanguage")).toHaveText("JavaScript");
+    await expect(page.locator(".doc-item.is-active .doc-tab-lang")).toHaveText("JavaScript");
     await expect(page.locator("#liveView .state-badge").first()).toBeVisible();
     await expect.poll(async () => (await draftOf(page))?.source).toBe(code);
   });
@@ -72,7 +72,7 @@ test.describe("source pipeline", () => {
     await typeCode(page, "score = 10");
     await expect.poll(async () => (await draftOf(page))?.source).toBe("score = 10");
     await page.reload();
-    await expect(page.locator("#currentLanguage")).toHaveText("Python");
+    await expect(page.locator(".doc-item.is-active .doc-tab-lang")).toHaveText("Python");
     await expect(page.locator("#codeInput")).toHaveValue("score = 10");
     await expect(page.locator("body")).toHaveAttribute("data-language", "python");
     await expect(liveMeaning(page)).toHaveText("Creates a variable called score and gives it 10.");
@@ -96,7 +96,7 @@ test.describe("source pipeline", () => {
 
     await page.getByRole("button", { name: "Profile" }).click();
     await page.getByRole("button", { name: "Open Greeting" }).click();
-    await expect(page.locator("#currentLanguage")).toHaveText("C#");
+    await expect(page.locator(".doc-item.is-active .doc-tab-lang")).toHaveText("C#");
     await expect(page.locator("#codeInput")).toHaveValue('Console.WriteLine("Hi");');
     await expect(liveMeaning(page)).toHaveText('Writes "Hi", then moves to a new line.');
   });
@@ -109,7 +109,7 @@ test.describe("source pipeline", () => {
     await expect(page.locator(".saved-card .lang-chip")).toHaveText("Language not recorded");
     await page.getByRole("button", { name: "Open Old work" }).click();
     await expect(page.locator("#codeInput")).toHaveValue("def f():\n    return 1");
-    await expect(page.locator("#currentLanguage")).toHaveText("C++");
+    await expect(page.locator(".doc-item.is-active .doc-tab-lang")).toHaveText("C++");
     await expect(page.locator("#suggestion")).toContainText("This looks like Python. Switch to Python?");
   });
 

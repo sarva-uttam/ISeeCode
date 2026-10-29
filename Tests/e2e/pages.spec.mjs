@@ -134,7 +134,7 @@ test.describe("about and policy pages", () => {
     await expect(page.locator(".workspace")).toBeVisible();
     await expect(page.locator("#codeInput")).toHaveValue("price = 7\ntotal = price * 2");
     expect(await page.locator("#codeInput").evaluate((el) => el.selectionStart)).toBe(4);
-    await expect(page.locator("#currentLanguage")).toHaveText("Python");
+    await expect(page.locator(".doc-item.is-active .doc-tab-lang")).toHaveText("Python");
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
     await expect(page.locator("#codeInput")).toHaveCSS("font-size", "20px");
 
@@ -143,7 +143,7 @@ test.describe("about and policy pages", () => {
     await page.reload();
     await page.locator('[data-view="terms"]').getByRole("button", { name: "Back to editor" }).click();
     await expect(page.locator("#codeInput")).toHaveValue("price = 7\ntotal = price * 2");
-    await expect(page.locator("#currentLanguage")).toHaveText("Python");
+    await expect(page.locator(".doc-item.is-active .doc-tab-lang")).toHaveText("Python");
   });
 
   // DESKTOP-FIREFOX-PARITY: the editor's view was saved after the workspace

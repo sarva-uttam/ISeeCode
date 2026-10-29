@@ -179,8 +179,8 @@ test.describe("layout", () => {
   test("menus open inside the viewport on a phone", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await freshPage(page);
-    await page.getByRole("button", { name: /^Language / }).click();
-    await expect(page.locator("#languagesMenu")).toBeInViewport({ ratio: 1 });
+    await page.locator("#navLanguagesBtn").click();
+    await expect(page.locator("#navLanguagesMenu")).toBeInViewport({ ratio: 1 });
     await page.keyboard.press("Escape");
     await page.locator("#fileBtn").click();
     const menu = await box(page, "#fileMenu");
@@ -215,7 +215,7 @@ test.describe("layout", () => {
       const box = await page.getByRole("button", { name, exact: true }).boundingBox();
       expect(box.height, name).toBeGreaterThanOrEqual(40);
     }
-    expect((await page.getByRole("button", { name: /^Language / }).boundingBox()).height, "Language").toBeGreaterThanOrEqual(40);
+    expect((await page.locator("#navLanguagesBtn").boundingBox()).height, "Languages").toBeGreaterThanOrEqual(40);
   });
 });
 
@@ -276,8 +276,8 @@ test.describe("settings", () => {
         await page.getByRole("button", { name: view, exact: true }).first().click();
         await expect(page.locator(`[data-view="${view.toLowerCase()}"] h1`).first()).toBeVisible();
       }
-      await page.getByRole("button", { name: /^Language / }).click();
-      await expect(page.getByRole("menuitemradio", { name: /^Python/ })).toBeVisible();
+      await page.locator("#navLanguagesBtn").click();
+      await expect(page.locator("#navLanguagesMenu").getByRole("button", { name: /^Python/ })).toBeVisible();
       await page.keyboard.press("Escape");
       // At 16px the five destinations (Modes and Languages since
       // HOME-JOURNEY's header lists) take two tidy rows, never more.

@@ -1,56 +1,17 @@
-// Primary navigation (R1): the logo and Workspace · Lessons · Help, and at
-// the right the language menu, Settings and Profile, all using the same view
-// switching and URLs. The language control is a menu (it selects; it is not
-// a page). The others show a view in place of the workspace; the workspace
-// stays in the DOM so the editor keeps its text, caret and scroll. The logo
-// goes Home (R5), which is the site's root URL; About, Privacy and Terms are
-// linked from Home only (R5.3).
+// Primary navigation (R1): the logo and Workspace · Lessons · Modes ·
+// Languages · Help, and at the right Settings and Profile, all using the
+// same view switching and URLs. (Modes and Languages are lists,
+// headerMenus.js; Languages is the one place to choose a language since the
+// WORKSPACE palette checkpoint.) The others show a view in place of the
+// workspace; the workspace stays in the DOM so the editor keeps its text,
+// caret and scroll. The logo goes Home (R5), which is the site's root URL;
+// About, Privacy and Terms are linked from Home only (R5.3).
 
-import { LANGUAGES } from "../catalogues/index.js";
-import { clear, h } from "./render.js";
-import { createMenuButton } from "./menu.js";
-
-export function createNavigation({ onLanguage, onView, onLeave = () => {}, getLanguageId }) {
-  const button = document.getElementById("languagesBtn");
-  const menu = document.getElementById("languagesMenu");
+export function createNavigation({ onView, onLeave = () => {} }) {
   const navButtons = [...document.querySelectorAll("[data-nav-view]")];
   const views = [...document.querySelectorAll("[data-view]")];
   const skipLink = document.querySelector(".skip-link");
   let current = "workspace";
-
-  function renderMenu() {
-    clear(menu);
-    const selected = getLanguageId();
-    for (const language of LANGUAGES) {
-      const item = h(
-        "button",
-        {
-          type: "button",
-          role: "menuitemradio",
-          "aria-checked": String(language.id === selected),
-          class: "language-option",
-          dataset: { language: language.id },
-          onclick: () => {
-            languages.close();
-            onLanguage(language.id);
-            button.focus();
-          },
-        },
-        h("span", { class: "language-swatch", "aria-hidden": "true" }),
-        h("span", { text: language.label }),
-        language.id === selected ? h("span", { class: "sr-only", text: "(selected)" }) : null
-      );
-      menu.append(item);
-    }
-  }
-
-  const languages = createMenuButton({
-    button,
-    menu,
-    itemSelector: ".language-option",
-    onOpen: renderMenu,
-    initialItem: (items) => items.find((el) => el.getAttribute("aria-checked") === "true"),
-  });
 
   // Routing: Home is the site's root URL (R5); every other view has its own
   // (#/workspace, #/help, #/privacy, …) so pages can be linked, reloaded and
@@ -157,5 +118,5 @@ export function createNavigation({ onLanguage, onView, onLeave = () => {}, getLa
     show(routeFromHash() || "home", { history: "replace", initial: true });
   }
 
-  return { show, close: () => languages.close(), start, get current() { return current; } };
+  return { show, start, get current() { return current; } };
 }

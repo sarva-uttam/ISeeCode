@@ -27,7 +27,7 @@ const savedOf = (page) => page.evaluate(() => JSON.parse(localStorage.getItem("i
 // Everything a source change must update, checked together.
 async function expectWorkspace(page, { source, language, meaning }) {
   await expect(page.locator("#codeInput")).toHaveValue(source);
-  await expect(page.locator("#currentLanguage")).toHaveText(language);
+  await expect(page.locator(".doc-item.is-active .doc-tab-lang")).toHaveText(language);
   // The overlay shows the same text (plus its trailing spacer).
   await expect.poll(() => page.locator("#codeOverlay code").evaluate((el) => el.textContent.slice(0, -1))).toBe(source);
   await expect(page.locator(".gutter-line")).toHaveCount(source.split("\n").length);
@@ -105,7 +105,7 @@ test.describe("drafts", () => {
     // Reload before the 400 ms autosave delay: leaving the page saves it.
     await page.reload();
     await expect(page.locator("#codeInput")).toHaveValue("let a = 1;\nlet b = 2;");
-    await expect(page.locator("#currentLanguage")).toHaveText("JavaScript");
+    await expect(page.locator(".doc-item.is-active .doc-tab-lang")).toHaveText("JavaScript");
   });
 
   test("Clear cancels a pending save and the code does not come back", async ({ page }) => {
@@ -190,7 +190,7 @@ test.describe("saved work", () => {
     await openProfile(page);
     await page.getByRole("button", { name: "Open Loop practice" }).click();
     await expect(page.locator("#codeInput")).toHaveValue(source);
-    await expect(page.locator("#currentLanguage")).toHaveText("Python");
+    await expect(page.locator(".doc-item.is-active .doc-tab-lang")).toHaveText("Python");
 
     // Delete asks first; cancelling keeps it.
     await openProfile(page);

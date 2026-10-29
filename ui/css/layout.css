@@ -97,7 +97,6 @@
   background: var(--primary);
 }
 
-.nav-languages,
 .menu-wrap {
   position: relative;
 }
@@ -130,17 +129,19 @@
   transform: rotate(180deg);
 }
 
+/* The lists: a milky-ivory surface, soft green hover and a soft green
+   current choice (menu tokens, tokens.css). */
 .nav-dropdown {
   position: absolute;
   z-index: 30;
   top: calc(100% + 0.4rem);
   left: 0;
   translate: var(--shift, 0) 0;
-  min-width: 15rem;
+  min-width: 13rem;
   max-width: calc(100vw - 1rem);
-  padding: 0.35rem;
-  background: var(--surface-2);
-  border: 1px solid var(--border-strong);
+  padding: 0.3rem;
+  background: var(--menu-surface);
+  border: 1px solid var(--menu-border);
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow);
 }
@@ -155,7 +156,7 @@
 
 .nav-dropdown-item {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   column-gap: 0.65rem;
   width: 100%;
@@ -176,9 +177,15 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
+/* A language: its logo and name on one line, a compact 2.5rem row. */
+.nav-dropdown-item:has(.nav-dropdown-logo) {
+  min-height: 2.5rem;
+  padding-block: 0.3rem;
+}
+
 .nav-dropdown-item:hover,
 .nav-dropdown-item:focus-visible {
-  background: var(--surface);
+  background: var(--menu-hover);
 }
 
 .nav-dropdown-item:focus-visible {
@@ -186,11 +193,23 @@
   outline-offset: -2px;
 }
 
+/* The active document's language: a soft green fill and a tick (its
+   accessible name also says so). */
+.nav-dropdown-item[aria-current="true"] {
+  background: var(--menu-selected);
+}
+
+.nav-dropdown-item[aria-current="true"]::after {
+  /* Decoration: the name already says "current document". */
+  content: "✓" / "";
+  color: var(--primary-text);
+  font-weight: 700;
+}
+
 .nav-dropdown-logo {
-  grid-row: span 2;
   display: block;
-  width: 1.6rem;
-  height: 1.6rem;
+  width: 1.5rem;
+  height: 1.5rem;
 }
 
 .nav-dropdown-logo svg {
@@ -210,10 +229,6 @@
   line-height: 1.25;
 }
 
-.nav-dropdown-note.is-run {
-  color: var(--primary-text);
-}
-
 .chevron {
   width: 0.9rem;
   height: 0.9rem;
@@ -225,33 +240,6 @@
   align-items: center;
   gap: 0.5rem;
   margin-left: auto;
-}
-
-/* The language control: the selected language itself ("C++"), its swatch
-   and a chevron, in one compact bordered button. */
-.lang-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-width: 7.25rem;
-  min-height: var(--topbar-control-h);
-  padding: 0.3rem 0.6rem 0.3rem 0.75rem;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  color: var(--text);
-  font-size: 0.925rem;
-  font-weight: 600;
-}
-
-.lang-btn .chevron {
-  margin-left: auto;
-  color: var(--text-soft);
-}
-
-.lang-btn:hover,
-.lang-btn[aria-expanded="true"] {
-  border-color: var(--text-soft);
 }
 
 /* Settings and Profile: icon buttons with accessible names and tooltips. */
@@ -302,8 +290,8 @@
   padding: 0.3rem;
   display: grid;
   gap: 0.1rem;
-  background: var(--surface-2);
-  border: 1px solid var(--border-strong);
+  background: var(--menu-surface);
+  border: 1px solid var(--menu-border);
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow);
 }
@@ -328,7 +316,6 @@
   right: 0;
 }
 
-.language-option,
 .menu-item {
   display: flex;
   align-items: center;
@@ -343,30 +330,9 @@
   color: var(--text);
 }
 
-.language-option:hover,
-.language-option:focus-visible,
 .menu-item:hover,
 .menu-item:focus-visible {
-  background: var(--surface);
-}
-
-.language-option[aria-checked="true"] {
-  font-weight: 700;
-  background: var(--primary-soft);
-}
-
-.language-option[aria-checked="true"]::after {
-  content: "✓";
-  margin-left: auto;
-  color: var(--primary-text);
-}
-
-.language-swatch {
-  width: 0.75rem;
-  height: 0.75rem;
-  border-radius: 3px;
-  flex: none;
-  background: var(--lang);
+  background: var(--menu-hover);
 }
 
 /* File: one short title per action, so the menu is only as wide as the
@@ -400,6 +366,30 @@ body[data-current-view="workspace"] main {
   grid-template-areas: "editor" "learning";
   max-width: 1760px;
   margin: 0 auto;
+}
+
+/* WORKSPACE palette checkpoint (tokens.css): the page's faint green wash
+   over Home's warm off-white, a warm header, ivory-to-pale-green panel
+   headings, and a soft green on the selected document and explanation
+   tabs. Code, output and explanations stay on the plain milky surfaces;
+   layout, sizes and type are unchanged. */
+body[data-current-view="workspace"] {
+  background: var(--ws-wash), var(--bg);
+  background-attachment: fixed;
+}
+
+body[data-current-view="workspace"] .topbar {
+  background: var(--ws-header);
+}
+
+body[data-current-view="workspace"] .panel-header {
+  background: var(--ws-head);
+  border-radius: calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0;
+}
+
+body[data-current-view="workspace"] .doc-item.is-active,
+body[data-current-view="workspace"] .view-tab[aria-selected="true"] {
+  background: var(--ws-tab-active);
 }
 
 .editor-panel { grid-area: editor; }
@@ -1335,11 +1325,6 @@ body[data-current-view="workspace"] main {
     flex-wrap: wrap;
     justify-content: flex-end;
     min-width: 0;
-  }
-
-  .lang-btn {
-    min-width: 0;
-    min-height: 2.875rem;
   }
 }
 

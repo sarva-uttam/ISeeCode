@@ -702,7 +702,7 @@ test.describe("lessons and languages at the brain", () => {
     await js.focus();
     await page.keyboard.press("Enter");
     await expect(page.locator(".workspace")).toBeVisible();
-    await expect(page.locator("#languagesBtn")).toContainText("JavaScript");
+    await expect(page.locator(".doc-item.is-active .doc-tab-lang")).toHaveText("JavaScript");
   });
 });
 
@@ -1355,20 +1355,21 @@ test.describe("card timing, layout, bubble region and header menus", () => {
     const trigger = page.locator("#navLanguagesBtn");
     await trigger.click();
     const items = page.locator("#navLanguagesMenu").getByRole("button");
-    await expect(items).toHaveText([/Python\s*Explain \+ Run/, /JavaScript\s*Explain \+ Run/, /C#\s*Explain \+ Run/, /C\+\+\s*Explain only/]);
+    // Logo and name only (WORKSPACE palette checkpoint).
+    expect((await items.allInnerTexts()).map((t) => t.replace("(current document)", "").trim())).toEqual(["Python", "JavaScript", "C#", "C++"]);
     await expect(page.locator("#navLanguagesMenu .nav-dropdown-logo svg")).toHaveCount(4);
     await page.waitForTimeout(300);
     expect(requests).toEqual([]);
     // From Home with an empty document: it takes the language.
     await items.filter({ hasText: "Python" }).click();
     await expect(page.locator(".workspace")).toBeVisible();
-    await expect(page.locator("#currentLanguage")).toHaveText("Python");
+    await expect(page.locator(".doc-item.is-active .doc-tab-lang")).toHaveText("Python");
     await expect(page.locator(".doc-tab")).toHaveCount(1);
     // With code: kept, and a new document opens in the chosen language.
     await page.locator("#codeInput").fill('print("kept")');
     await page.locator("#navLanguagesBtn").click();
     await page.locator("#navLanguagesMenu").getByRole("button", { name: /JavaScript/ }).click();
-    await expect(page.locator("#currentLanguage")).toHaveText("JavaScript");
+    await expect(page.locator(".doc-item.is-active .doc-tab-lang")).toHaveText("JavaScript");
     await expect(page.locator(".doc-tab")).toHaveCount(2);
     await expect(page.locator("#codeInput")).toHaveValue("");
     await page.locator(".doc-tab").first().click();
@@ -1479,7 +1480,7 @@ test.describe("header menus on touch and narrow windows", () => {
     await nav.getByRole("button", { name: "Languages", exact: true }).tap();
     await page.locator("#navLanguagesMenu").getByRole("button", { name: /C#/ }).tap();
     await expect(page.locator(".workspace")).toBeVisible();
-    await expect(page.locator("#currentLanguage")).toHaveText("C#");
+    await expect(page.locator(".doc-item.is-active .doc-tab-lang")).toHaveText("C#");
   });
 });
 

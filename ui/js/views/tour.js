@@ -28,7 +28,7 @@ function stepsFor(languageId) {
   const input = run.available && run.runtime.stdin;
   const interactive = Boolean(input && run.runtime.id === "pyodide" && interactiveInputSupported());
   return [
-    { target: "#languagesBtn", title: "Language", text: `The language this document is explained in. It is ${label} now.` },
+    { target: "#navLanguagesBtn", title: "Languages", text: `This document is explained as ${label}, as its tab shows. Choose another language here to open a document in it; your code stays where it is.` },
     { target: ".doc-strip", title: "Documents", text: "Each tab is a separate document with its own code and language. The tabs are not linked to each other." },
     { target: "#editorRoot", title: "Editor", text: "Write your code here. For an example to start from, choose a lesson and press Try it." },
     { target: "#liveTab", title: "Live meaning", text: "Explains the line your cursor is on, as you type." },

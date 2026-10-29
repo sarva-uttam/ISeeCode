@@ -50,10 +50,21 @@ export async function typeCode(page, text) {
   await page.keyboard.insertText(text);
 }
 
+// The header's Languages list (the one language control since the
+// WORKSPACE palette checkpoint): an empty document takes the language; one
+// with code is kept and a new document opens in it.
 export async function selectLanguage(page, label) {
-  await page.getByRole("button", { name: /^Language / }).click();
-  await page.getByRole("menuitemradio", { name: new RegExp(`^${label.replace("+", "\\+")}`) }).click();
-  await expect(page.locator("#currentLanguage")).toHaveText(label);
+  await page.locator("#navLanguagesBtn").click();
+  await page.locator("#navLanguagesMenu").getByRole("button", { name: new RegExp(`^${label.replace(/[+#]/g, "\\$&")}`) }).click();
+  await expect(page.locator(".doc-item.is-active .doc-tab-lang")).toHaveText(label);
+}
+
+// Changes the active document's language in place, as the "Switch to …"
+// suggestion does (the one in-place path since the separate language
+// control was removed); the code stays as it is.
+export async function switchDocumentLanguage(page, id) {
+  await page.evaluate((id) => window.__iseecode.store.setLanguage(id, { origin: "suggestion" }), id);
+  await expect(page.locator("body")).toHaveAttribute("data-language", id);
 }
 
 export async function setCaret(page, offset) {

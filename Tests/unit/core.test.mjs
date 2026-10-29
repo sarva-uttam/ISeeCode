@@ -170,6 +170,11 @@ function contrast(a, b) {
 const THEMES = {
   dark: { root: vars(block(":root")), lang: (id) => vars(block(`[data-language="${id}"]`)) },
   light: { root: { ...vars(block(":root")), ...vars(block(':root[data-theme="light"]')) }, lang: (id) => vars(block(`[data-theme="light"] [data-language="${id}"]`)) },
+  // WORKSPACE palette checkpoint: the workspace's own Light surfaces.
+  "light workspace": {
+    root: { ...vars(block(":root")), ...vars(block(':root[data-theme="light"]')), ...vars(block(':root[data-theme="light"] body[data-current-view="workspace"]')) },
+    lang: (id) => vars(block(`[data-theme="light"] [data-language="${id}"]`)),
+  },
 };
 
 function hue(hex) {
@@ -253,6 +258,21 @@ for (const [theme, { root, lang }] of Object.entries(THEMES)) {
     }
     const gap = Math.abs(hue(langs.python.lang) - hue(langs.javascript.lang));
     assert.ok(gap >= 12, `Python and JavaScript hues differ by ${gap.toFixed(1)}°`);
+  });
+}
+
+// WORKSPACE palette checkpoint: menus and the selected tabs keep text,
+// selected-state green and focus readable in both themes.
+for (const [theme, { root }] of Object.entries(THEMES)) {
+  test(`menus and selected tabs (${theme}) keep text and focus readable`, () => {
+    for (const bg of ["menu-surface", "menu-hover", "menu-selected", "ws-tab-active", "ws-header"]) {
+      atLeast(root.text, root[bg], 4.5, `text on ${bg}`);
+      atLeast(root.focus, root[bg], 3, `focus ring on ${bg}`);
+    }
+    for (const bg of ["menu-surface", "menu-selected"]) atLeast(root["primary-text"], root[bg], 4.5, `primary text on ${bg}`);
+    atLeast(root.muted, root["menu-surface"], 4.5, "muted text in a menu");
+    assert.notEqual(root["menu-hover"], root["menu-surface"]);
+    assert.notEqual(root["menu-selected"], root["menu-surface"]);
   });
 }
 

@@ -1,7 +1,7 @@
 // Checkpoint 2B: every setting changes real behaviour, persists, and fails
 // safely. Each test also fails on any console or page error.
 import { test, expect } from "@playwright/test";
-import { freshPage, typeCode, setCaret, saveCode } from "./helpers.mjs";
+import { freshPage, typeCode, setCaret, saveCode, selectLanguage } from "./helpers.mjs";
 
 const PREFS = "iseecode.prefs.v1";
 
@@ -70,8 +70,8 @@ test.describe("settings: appearance", () => {
     await page.route("**/ui/js/app.js", (route) => route.abort());
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-    // R5.5 light page colour (--bg #f4f3ef).
-    expect(await bg(page)).toBe("rgb(244, 243, 239)");
+    // The workspace's light page colour (--bg #efebe3, WORKSPACE palette).
+    expect(await bg(page)).toBe("rgb(239, 235, 227)");
   });
 
   test("System follows the operating system and responds when it changes", async ({ page }) => {
@@ -94,7 +94,7 @@ test.describe("settings: appearance", () => {
     await freshPage(page);
     await typeCode(page, "int age = 45;");
     const sample = () => page.evaluate(() => ({
-      chip: getComputedStyle(document.querySelector("#languagesBtn .language-swatch")).backgroundColor,
+      chip: getComputedStyle(document.querySelector("#editorRoot")).getPropertyValue("--lang").trim(),
       type: getComputedStyle(document.querySelector("#codeOverlay .role-type")).color,
       literal: getComputedStyle(document.querySelector("#codeOverlay .role-literal")).color,
     }));
@@ -314,12 +314,13 @@ test.describe("settings: editor", () => {
 });
 
 test.describe("settings: accessibility", () => {
-  const menuAnimation = (page) => page.locator("#languagesMenu").evaluate((el) => getComputedStyle(el).animationName);
+  const menuAnimation = (page) => page.locator("#fileMenu").evaluate((el) => getComputedStyle(el).animationName);
   const detailScroll = (page) => page.locator("#detailView").evaluate((el) => getComputedStyle(el).scrollBehavior);
 
+  // A workspace menu (File; the separate language menu is gone).
   async function openLanguages(page) {
-    await page.getByRole("button", { name: /^Language / }).click();
-    await expect(page.locator("#languagesMenu")).toBeVisible();
+    await page.locator("#fileBtn").click();
+    await expect(page.locator("#fileMenu")).toBeVisible();
   }
 
   test("motion follows the system by default; Reduce and Allow override it", async ({ page }) => {
@@ -350,7 +351,7 @@ test.describe("settings: accessibility", () => {
     // Essential content is unchanged: the menu and its options are all there.
     await backToEditor(page);
     await openLanguages(page);
-    await expect(page.getByRole("menuitemradio")).toHaveCount(4);
+    await expect(page.locator("#fileMenu").getByRole("menuitem")).toHaveCount(6);
     expect(errors).toEqual([]);
   });
 
@@ -405,9 +406,9 @@ test.describe("settings: touch", () => {
       expect(b.height, name).toBeGreaterThanOrEqual(44);
       expect(b.width, name).toBeGreaterThanOrEqual(44);
     }
-    const languages = await page.getByRole("button", { name: /^Language / }).boundingBox();
-    expect(languages.height).toBeGreaterThanOrEqual(44);
-    expect(languages.y + languages.height).toBeLessThanOrEqual(boxes[0].y + 1);
+    // Settings and Profile share the logo's row, above the navigation.
+    const settings = await page.getByRole("button", { name: "Settings", exact: true }).boundingBox();
+    expect(settings.y + settings.height).toBeLessThanOrEqual(boxes[0].y + 1);
   });
 });
 
@@ -461,8 +462,7 @@ test.describe("settings: storage", () => {
   test("reset asks first, then restores defaults and keeps code, draft, saved work and language", async ({ page }) => {
     const errors = trackErrors(page);
     await freshPage(page);
-    await page.getByRole("button", { name: /^Language / }).click();
-    await page.getByRole("menuitemradio", { name: /^Python/ }).click();
+    await selectLanguage(page, "Python");
     await typeCode(page, "price = 7");
     await saveCode(page, "Mine");
     await openSettings(page);
@@ -489,7 +489,7 @@ test.describe("settings: storage", () => {
 
     await page.reload();
     await expect(page.locator("#codeInput")).toHaveValue("price = 7");
-    await expect(page.locator("#currentLanguage")).toHaveText("Python");
+    await expect(page.locator(".doc-item.is-active .doc-tab-lang")).toHaveText("Python");
     await page.getByRole("button", { name: "Profile", exact: true }).click();
     await expect(page.locator(".saved-card")).toHaveCount(1);
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");

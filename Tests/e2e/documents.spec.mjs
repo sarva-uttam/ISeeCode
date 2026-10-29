@@ -72,12 +72,12 @@ test.describe("R4 workspace documents", () => {
     await expect(tab(page, 0)).toContainText("C++");
     await tab(page, 0).click();
     await expect(page.locator("#codeInput")).toHaveValue(long);
-    await expect(page.locator("#currentLanguage")).toHaveText("C++");
+    await expect(page.locator(".doc-item.is-active .doc-tab-lang")).toHaveText("C++");
     await expect.poll(() => page.locator("#codeInput").evaluate((el) => [el.selectionStart, el.selectionEnd, Math.round(el.scrollTop)])).toEqual([600, 605, 700]);
     await expect(liveMeaning(page)).toContainText("whole-number variable");
     await tab(page, 1).click();
     await expect(page.locator("#codeInput")).toHaveValue("score = 10");
-    await expect(page.locator("#currentLanguage")).toHaveText("Python");
+    await expect(page.locator(".doc-item.is-active .doc-tab-lang")).toHaveText("Python");
     expect(errors).toEqual([]);
   });
 
@@ -204,7 +204,7 @@ test.describe("R4 workspace documents", () => {
     await expect(names(page)).toHaveText(["First", "Untitled 2"]);
     await expect(tab(page, 1)).toHaveAttribute("aria-current", "true");
     await expect(page.locator("#codeInput")).toHaveValue(long);
-    await expect(page.locator("#currentLanguage")).toHaveText("Python");
+    await expect(page.locator(".doc-item.is-active .doc-tab-lang")).toHaveText("Python");
     await expect(page.locator("#programInput")).toHaveValue("Ana\n12");
     expect(await page.locator("#codeInput").evaluate((el) => [el.selectionStart, el.selectionEnd, Math.round(el.scrollTop)])).toEqual(before);
     // Renaming the active tab keeps them too.
@@ -319,7 +319,7 @@ test.describe("R4 workspace documents", () => {
     await expect(names(page)).toHaveText(["Untitled 1", "Untitled 2"]);
     await expect(tab(page, 1)).toHaveAttribute("aria-current", "true");
     await expect(page.locator("#codeInput")).toHaveValue("name = input()");
-    await expect(page.locator("#currentLanguage")).toHaveText("Python");
+    await expect(page.locator(".doc-item.is-active .doc-tab-lang")).toHaveText("Python");
     expect(await page.locator("#codeInput").evaluate((el) => el.selectionStart)).toBe(4);
     await expect(page.locator("#programInput")).toHaveValue("");
     await expect(page.locator("#detailView")).toBeHidden();
@@ -327,7 +327,7 @@ test.describe("R4 workspace documents", () => {
     expect(saved).not.toContain("Ada");
     await tab(page, 0).click();
     await expect(page.locator("#codeInput")).toHaveValue("int a = 1;");
-    await expect(page.locator("#currentLanguage")).toHaveText("C++");
+    await expect(page.locator(".doc-item.is-active .doc-tab-lang")).toHaveText("C++");
   });
 
   test("while the page is open, each document keeps its walkthrough (marked when its code changed) and its program input", async ({ page }) => {

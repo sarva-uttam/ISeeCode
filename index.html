@@ -15,12 +15,15 @@
   <a class="skip-link" href="#codeInput">Skip to the code editor</a>
 
   <!-- Header (R1): logo, Workspace · Lessons · Modes · Languages · Help,
-       then the language, Settings and Profile at the right. Modes and
+       then Settings and Profile at the right (and Tutorial in the
+       workspace). Languages is the one place to choose a language
+       (WORKSPACE palette checkpoint; the separate control at the right
+       was removed). Modes and
        Languages (HOME-JOURNEY) each open a short list (headerMenus.js):
        a mode shows Home at its Modes section with that mode open; a
        language opens the workspace with it, never replacing code. The logo
        goes Home (R5); About, Privacy and Terms are linked from Home only
-       (R5.3). On Home the language control at the right is not shown. -->
+       (R5.3). -->
   <header class="topbar">
     <a class="brand" href="./" data-nav-view="home" aria-label="ISeeCode home">
       <img class="brand-logo brand-logo--dark" src="assets/iseecode-logo-dark.png" alt="" width="640" height="109" />
@@ -53,15 +56,8 @@
 
     <div class="topbar-utilities">
       <!-- Tutorial (R5.4, renamed from Quick tour): shown in the workspace
-           only; replays the tutorial. Before the language control, which
-           stays near the right edge so its menu fits. -->
+           only; replays the tutorial. -->
       <button type="button" class="tool-btn tour-btn" id="tourBtn" aria-haspopup="dialog">Tutorial</button>
-      <div class="nav-languages">
-        <!-- One language control for the whole workspace: the button shows the
-             selected language; its name is "Language" plus that language. -->
-        <button type="button" class="lang-btn" id="languagesBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="languagesMenu" aria-labelledby="languagesLabel currentLanguage" title="Choose the programming language"><span class="sr-only" id="languagesLabel">Language</span><span class="language-swatch" aria-hidden="true"></span><span class="lang-current" id="currentLanguage">C++</span><svg class="chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-        <div class="menu menu--end" id="languagesMenu" role="menu" aria-label="Choose a programming language" hidden></div>
-      </div>
       <button type="button" class="icon-btn" data-nav-view="settings" aria-label="Settings" title="Settings">
         <svg class="utility-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10.12 5 L10.35 2.64 A9.5 9.5 0 0 1 13.65 2.64 L13.88 5 A7.25 7.25 0 0 1 15.63 5.72 L17.45 4.22 A9.5 9.5 0 0 1 19.78 6.55 L18.28 8.38 A7.25 7.25 0 0 1 19 10.12 L21.36 10.35 A9.5 9.5 0 0 1 21.36 13.65 L19 13.88 A7.25 7.25 0 0 1 18.28 15.63 L19.78 17.45 A9.5 9.5 0 0 1 17.45 19.78 L15.63 18.28 A7.25 7.25 0 0 1 13.88 19 L13.65 21.36 A9.5 9.5 0 0 1 10.35 21.36 L10.12 19 A7.25 7.25 0 0 1 8.38 18.28 L6.55 19.78 A9.5 9.5 0 0 1 4.22 17.45 L5.72 15.63 A7.25 7.25 0 0 1 5 13.88 L2.64 13.65 A9.5 9.5 0 0 1 2.64 10.35 L5 10.12 A7.25 7.25 0 0 1 5.72 8.38 L4.22 6.55 A9.5 9.5 0 0 1 6.55 4.22 L8.38 5.72 A7.25 7.25 0 0 1 10.12 5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
       </button>
@@ -471,7 +467,7 @@
             <h2 id="ht-start" tabindex="-1">Start writing code</h2>
             <ul class="help-list">
               <li>Open <strong>Workspace</strong>.</li>
-              <li>Choose your language with the <strong>language</strong> button at the top right.</li>
+              <li>Choose your language from <strong>Languages</strong> at the top of the page; each document's tab shows its language.</li>
               <li>Click in the editor and type. Until you do, it says <q>Write your code here.</q></li>
               <li>Press <strong>+</strong> above the editor to open another document.</li>
               <li>Each tab is a separate document with its own name, code and language.</li>
@@ -943,7 +939,7 @@
         <p>ISeeCode is a free browser tool for beginners learning to code, including pupils and students. As you write, it explains what your code means, how its parts fit together and what each part is called.</p>
 
         <h2>Four languages, each with its own rules</h2>
-        <p>You choose <strong>C++</strong>, <strong>Python</strong>, <strong>JavaScript</strong> or <strong>C#</strong> with the language menu at the top right. ISeeCode explains your code only with the rules of the language you chose. If your code looks like another language, it suggests switching but never switches by itself.</p>
+        <p>You choose <strong>C++</strong>, <strong>Python</strong>, <strong>JavaScript</strong> or <strong>C#</strong> from <strong>Languages</strong> at the top of the page: an empty document takes the language, and if your document already has code, it stays as it is and a new document opens in the language you chose. Each document's tab shows its language. Python, JavaScript and C# can be explained and run; C++ can be explained but not run yet. ISeeCode explains your code only with the rules of the language you chose. If your code looks like another language, it suggests switching but never switches by itself.</p>
 
         <h2>Two levels of explanation</h2>
         <ul>

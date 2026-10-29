@@ -5,13 +5,19 @@ test.describe("navigation and language", () => {
   // R1: Workspace, Lessons and Help in the main navigation; the language,
   // Settings and Profile at the right of the header. HOME-SCROLL-JOURNEY
   // adds Modes (Home's Modes section) before Help.
-  test("UX-01: primary navigation is exactly Workspace, Lessons, Modes, Languages, Help; then language, Settings and Profile", async ({ page }) => {
+  test("UX-01: primary navigation is exactly Workspace, Lessons, Modes, Languages, Help; then Tutorial, Settings and Profile", async ({ page }) => {
     await freshPage(page);
     const labels = await page.locator('nav[aria-label="Main"] .nav-btn').allTextContents();
     expect(labels.map((l) => l.trim())).toEqual(["Workspace", "Lessons", "Modes", "Languages", "Help"]);
     const utilities = await page.locator(".topbar-utilities button").evaluateAll((els) => els.map((el) => el.id || el.getAttribute("aria-label")));
-    // R5.4: Tutorial (was Quick tour) comes first in the workspace.
-    expect(utilities).toEqual(["tourBtn", "languagesBtn", "Settings", "Profile"]);
+    // R5.4: Tutorial (was Quick tour) comes first in the workspace; the
+    // separate language control is gone (WORKSPACE palette checkpoint).
+    expect(utilities).toEqual(["tourBtn", "Settings", "Profile"]);
+    await expect(page.locator("#languagesBtn, #languagesMenu, .nav-languages")).toHaveCount(0);
+    // Tutorial, Settings and Profile share one centre line, evenly spaced.
+    const boxes = await page.locator(".topbar-utilities > button").evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()));
+    for (const b of boxes) expect(Math.abs(b.y + b.height / 2 - (boxes[0].y + boxes[0].height / 2))).toBeLessThan(1.5);
+    for (let i = 1; i < boxes.length; i += 1) expect(boxes[i].x - (boxes[i - 1].x + boxes[i - 1].width)).toBeLessThan(16);
     await expect(page.getByRole("button", { name: /History/i })).toHaveCount(0);
   });
 
@@ -113,34 +119,52 @@ test.describe("navigation and language", () => {
     expect((await navigate(["lessons"])).map((a) => a.view)).toEqual(["lessons"]);
   });
 
-  test("LANG-01: Languages offers four languages with visible selection and keyboard control", async ({ page }) => {
+  test("LANG-01: Languages lists four languages by logo and name, marks the document's own, and works by keyboard", async ({ page }) => {
     await freshPage(page);
-    const button = page.getByRole("button", { name: /^Language / });
+    const button = page.locator("#navLanguagesBtn");
+    await button.focus();
+    await page.keyboard.press("ArrowDown");
+    const options = page.locator("#navLanguagesMenu").getByRole("button");
+    await expect(options).toHaveCount(4);
+    // Logo and name only: no support lines under them.
+    expect((await options.allInnerTexts()).map((t) => t.replace("(current document)", "").trim())).toEqual(["Python", "JavaScript", "C#", "C++"]);
+    await expect(page.locator("#navLanguagesMenu .nav-dropdown-logo svg")).toHaveCount(4);
+    await expect(page.locator("#navLanguagesMenu")).not.toContainText(/Explain|Run/);
+    // The active document's language is marked (and named as such).
+    await expect(options.filter({ hasText: "C++" })).toHaveAttribute("aria-current", "true");
+    await expect(options.filter({ hasText: "C++" })).toHaveAccessibleName("C++ (current document)");
+    await expect(page.locator('#navLanguagesMenu [aria-current="true"]')).toHaveCount(1);
+    // Compact rows that are still comfortable targets.
+    for (const box of await options.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height))) {
+      expect(box).toBeGreaterThanOrEqual(40);
+      expect(box).toBeLessThan(44);
+    }
+    await expect(options.first()).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page.locator(".doc-item.is-active .doc-tab-lang")).toHaveText("Python");
+    await expect(page.locator("body")).toHaveAttribute("data-language", "python");
+    await expect(page.locator("#codeInput")).toBeFocused();
     await button.focus();
     await page.keyboard.press("Enter");
-    const options = page.getByRole("menuitemradio");
-    await expect(options).toHaveCount(4);
-    expect((await options.allTextContents()).map((t) => t.replace("(selected)", "").trim())).toEqual(["C++", "Python", "JavaScript", "C#"]);
-    await expect(page.getByRole("menuitemradio", { name: /C\+\+/ })).toHaveAttribute("aria-checked", "true");
-    await page.keyboard.press("ArrowDown");
-    await page.keyboard.press("Enter");
-    await expect(page.locator("#currentLanguage")).toHaveText("Python");
-    await expect(page.locator("body")).toHaveAttribute("data-language", "python");
-    await expect(button).toBeFocused();
-    await page.keyboard.press("Enter");
+    await expect(options.filter({ hasText: "Python" })).toHaveAttribute("aria-current", "true");
     await page.keyboard.press("Escape");
-    await expect(page.locator("#languagesMenu")).toBeHidden();
+    await expect(page.locator("#navLanguagesMenu")).toBeHidden();
     await expect(button).toBeFocused();
   });
 
-  test("LANG-02: switching language keeps the draft and re-explains it in the new language", async ({ page }) => {
+  test("LANG-02: choosing a language with code in the document keeps it and opens a new document in that language", async ({ page }) => {
     await freshPage(page);
     await typeCode(page, "int age = 45;");
     await expect(liveMeaning(page)).toHaveText("Creates a whole-number variable called age, starting at 45.");
-    await selectLanguage(page, "JavaScript");
+    await page.locator("#navLanguagesBtn").click();
+    await page.locator("#navLanguagesMenu").getByRole("button", { name: /^JavaScript/ }).click();
+    await expect(page.locator(".doc-tab")).toHaveCount(2);
+    await expect(page.locator(".doc-item.is-active .doc-tab-lang")).toHaveText("JavaScript");
+    await expect(page.locator("#codeInput")).toHaveValue("");
+    await page.locator(".doc-tab").first().click();
+    await expect(page.locator(".doc-item.is-active .doc-tab-lang")).toHaveText("C++");
     await expect(page.locator("#codeInput")).toHaveValue("int age = 45;");
-    await expect(page.locator("#liveView .state-badge")).toHaveText("Not covered yet");
-    await expect(liveMeaning(page)).toContainText("doesn't look like JavaScript");
+    await expect(liveMeaning(page)).toHaveText("Creates a whole-number variable called age, starting at 45.");
   });
 
   test("LANG-03/LANG-04: a Python snippet in C++ gets a mismatch note and an explicit switch offer", async ({ page }) => {
@@ -152,13 +176,13 @@ test.describe("navigation and language", () => {
 
     await page.getByRole("button", { name: "Keep C++" }).click();
     await expect(page.locator("#suggestion")).toBeHidden();
-    await expect(page.locator("#currentLanguage")).toHaveText("C++");
+    await expect(page.locator(".doc-item.is-active .doc-tab-lang")).toHaveText("C++");
     await expect(page.locator("#codeInput")).toHaveValue('def greet(name):\n    print("Hi", name)');
 
     await page.locator("#fileInput").setInputFiles({ name: "a.cpp", mimeType: "text/plain", buffer: Buffer.from('def greet(name):\n    print("Hi", name)') });
     await expect(page.locator("#suggestion")).toContainText("Switch to Python?");
     await page.getByRole("button", { name: "Switch to Python" }).click();
-    await expect(page.locator("#currentLanguage")).toHaveText("Python");
+    await expect(page.locator(".doc-item.is-active .doc-tab-lang")).toHaveText("Python");
     await page.locator("#codeInput").evaluate((el) => { el.setSelectionRange(2, 2); document.dispatchEvent(new Event("selectionchange")); });
     await expect(liveMeaning(page)).toHaveText("Defines a function called greet. It takes name as a parameter.");
   });
@@ -169,11 +193,11 @@ test.describe("navigation and language", () => {
     const actions = new Set();
     for (const label of ["C++", "Python", "JavaScript", "C#"]) {
       await selectLanguage(page, label);
-      identities[label] = await page.locator("#languagesBtn .language-swatch").evaluate((el) => getComputedStyle(el).backgroundColor);
+      identities[label] = await page.locator("#editorRoot").evaluate((el) => getComputedStyle(el).getPropertyValue("--lang").trim());
       // The primary action (Run, or Explain for C++) keeps one colour.
       const primary = label === "C++" ? "#explainBtn" : "#runBtn";
       actions.add(await page.locator(primary).evaluate((el) => `${getComputedStyle(el).backgroundColor} ${getComputedStyle(document.body).getPropertyValue("--focus")}`));
-      await expect(page.locator("#currentLanguage")).toHaveText(label);
+      await expect(page.locator(".doc-item.is-active .doc-tab-lang")).toHaveText(label);
     }
     expect(new Set(Object.values(identities)).size).toBe(4);
     expect(actions.size).toBe(1);

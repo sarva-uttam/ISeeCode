@@ -89,8 +89,8 @@ test.describe("automated checks (axe-core, WCAG 2.2 A and AA)", () => {
       // An open menu covers the toolbar under it (axe then reports those
       // buttons as obscured targets); the menu itself is what is in use, so
       // it is checked on its own, and the page again once it is closed.
-      await page.getByRole("button", { name: /^Language / }).click();
-      expect(await violations(page, { include: "#languagesMenu" }), "Languages menu").toEqual([]);
+      await page.locator("#navLanguagesBtn").click();
+      expect(await violations(page, { include: "#navLanguagesMenu" }), "Languages list").toEqual([]);
       await page.keyboard.press("Escape");
       expect(await violations(page), "C++: Run unavailable").toEqual([]);
       await selectLanguage(page, "Python");
@@ -210,7 +210,7 @@ test.describe("keyboard and focus", () => {
       if (stop.text === "Skip to the code editor") break;
     }
     const names = stops.map((s) => s.id || s.text);
-    const order = ["ISeeCode home", "Workspace", "Lessons", "Help", "languagesBtn", "Settings", "Profile", "fileBtn", "saveBtn", "explainBtn", "newDocBtn", "codeInput", "liveTab"];
+    const order = ["ISeeCode home", "Workspace", "Lessons", "navModesBtn", "navLanguagesBtn", "Help", "Settings", "Profile", "fileBtn", "saveBtn", "explainBtn", "newDocBtn", "codeInput", "liveTab"];
     for (const expected of order) expect(names, expected).toContain(expected);
     for (let i = 1; i < order.length; i += 1) expect(names.indexOf(order[i]), `${order[i]} after ${order[i - 1]}`).toBeGreaterThan(names.indexOf(order[i - 1]));
     // C++: no Run button to reach.

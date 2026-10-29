@@ -325,7 +325,7 @@ export function createLessonsView({ root, getLanguageId, setLanguageId = () => {
           ? h("button", { type: "button", class: "secondary-btn pager-next", onclick: () => open(next.id, { focus: true }) }, h("span", { class: "pager-dir", text: "Next" }), h("span", { class: "pager-name", text: next.short }))
           : h("button", { type: "button", class: "secondary-btn pager-next", onclick: onBack }, h("span", { class: "pager-dir", text: "Done" }), h("span", { class: "pager-name", text: "Back to workspace" }))
       ),
-      h("p", { class: "muted small lesson-language-note" }, renderSegments([`This lesson is written for ${label}. To read it in another language, choose one from the language menu at the top right.`]))
+      h("p", { class: "muted small lesson-language-note" }, renderSegments([`This lesson is written for ${label}. To read it in another language, choose one from Languages at the top of the page.`]))
     );
     requestAnimationFrame(() => figures.forEach((f) => f.layout()));
     if (focus) {
@@ -362,7 +362,7 @@ export function createLessonsView({ root, getLanguageId, setLanguageId = () => {
 
   // Back to the place remembered by leave(): language, lesson, topic list
   // and reading position. It changes nothing in the workspace except the
-  // selected language, as the language menu would.
+  // selected language.
   resumeButton.addEventListener("click", () => {
     const point = resumePoint;
     if (!point) return;

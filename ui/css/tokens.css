@@ -18,8 +18,16 @@
    Code roles keep distinct hues (only literals are green), and each
    language keeps its identity (--lang*).
 
-   Contrast for every text token, in both themes, is checked by
-   Tests/unit/core.test.mjs. */
+   WORKSPACE palette checkpoint: the workspace takes Home's signature warm
+   off-white (Light), with milky-white working surfaces, a broad, faint
+   green wash on the page, ivory-to-pale-green panel headings and soft
+   green menus and selected tabs (the --ws-* and --menu-* tokens, and the
+   workspace block after the light theme). Dark keeps its charcoal
+   surfaces, with the same restrained green accents. Other views keep the
+   shared palette; Home has its own (home.css).
+
+   Contrast for every text token, in both themes and on the workspace's
+   own surfaces, is checked by Tests/unit/core.test.mjs. */
 
 :root {
   color-scheme: dark;
@@ -128,6 +136,18 @@
   --state-unsupported-fg: #c6ced4;
   --state-unsupported-bg: #2c343b;
   --link: #9abdd8;
+
+  /* Menus and the header's lists (every view). */
+  --menu-surface: #2a3137;
+  --menu-border: #46505a;
+  --menu-hover: #33403a;
+  --menu-selected: #30483a;
+
+  /* The workspace (WORKSPACE palette checkpoint; used only there). */
+  --ws-wash: radial-gradient(120% 90% at 100% 0%, rgba(166, 199, 160, 0.06), rgba(166, 199, 160, 0) 60%);
+  --ws-header: #1b2024;
+  --ws-head: linear-gradient(100deg, #242a30 0%, #242a30 45%, #26302c 100%);
+  --ws-tab-active: #2b3833;
 }
 
 /* Language identities (dark):
@@ -216,6 +236,29 @@
   --state-unsupported-fg: #3e474d;
   --state-unsupported-bg: #e8ebec;
   --link: #315f83;
+
+  --menu-surface: #fdfcf8;
+  --menu-border: #d6cfc2;
+  --menu-hover: #ebf1e7;
+  --menu-selected: #dfeadb;
+
+  --ws-wash: radial-gradient(120% 90% at 100% 0%, rgba(55, 102, 75, 0.075), rgba(55, 102, 75, 0) 58%), radial-gradient(80% 70% at 0% 100%, rgba(55, 102, 75, 0.045), rgba(55, 102, 75, 0) 60%);
+  --ws-header: #f3efe8;
+  --ws-head: linear-gradient(100deg, #fbf9f4 0%, #f6f5ee 50%, #ebf1e7 100%);
+  --ws-tab-active: #e4ede1;
+}
+
+/* The workspace in Light: Home's warm off-white for the page (a lighter
+   cousin of its #e7e1d7), milky white for the panels and the editor, an
+   ivory-green raised tint, warm neutral dividers. Text, code roles,
+   focus and error colours are the light theme's own. */
+:root[data-theme="light"] body[data-current-view="workspace"] {
+  --bg: #efebe3;
+  --surface: #fdfcf9;
+  --surface-2: #eef1e9;
+  --code-bg: #fefdfa;
+  --border: #ddd7cb;
+  --focus-band: #f1f3eb;
 }
 
 [data-theme="light"] [data-language="cpp"] {

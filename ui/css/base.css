@@ -412,7 +412,6 @@ code.ref:not([class*="role-"]) {
 :root[data-motion="allow"] .tool-btn,
 :root[data-motion="allow"] .nav-btn,
 :root[data-motion="allow"] .icon-btn,
-:root[data-motion="allow"] .lang-btn,
 :root[data-motion="allow"] .component,
 :root[data-motion="allow"] .lesson-link,
 :root[data-motion="allow"] .segmented label {

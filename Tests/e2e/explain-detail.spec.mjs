@@ -202,7 +202,7 @@ test.describe("freshness", () => {
     await page.evaluate(() => localStorage.setItem("iseecode.saved.v2", JSON.stringify([{ id: "p1", name: "Py", source: "x = 1", languageId: "python", createdAt: "2026-01-01T00:00:00Z" }])));
     await page.getByRole("button", { name: "Profile", exact: true }).click();
     await page.getByRole("button", { name: "Open Py" }).click();
-    await expect(page.locator("#currentLanguage")).toHaveText("Python");
+    await expect(page.locator(".doc-item.is-active .doc-tab-lang")).toHaveText("Python");
     await expect(page.locator("#detailView")).toBeHidden();
     await expect(page.locator("#detailBody")).toBeEmpty();
   });

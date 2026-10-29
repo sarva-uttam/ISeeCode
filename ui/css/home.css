@@ -106,11 +106,6 @@ body[data-current-view="home"] .topbar {
   background: transparent;
 }
 
-:root[data-start-view="home"] .nav-languages,
-body[data-current-view="home"] .nav-languages {
-  display: none;
-}
-
 /* boot.js marks a page opened at the root URL, so the first frame shows
    Home, not the editor; navigation.js removes the mark. */
 :root[data-start-view="home"] .workspace {

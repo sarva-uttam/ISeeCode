@@ -1169,6 +1169,60 @@ The frame schedule and navigation rules are unchanged.
   through the existing safe path. Navigation disclosures, usable by
   mouse, touch and keyboard; the journey ignores gestures over them.
 
+## WORKSPACE — signature colour palette and language navigation cleanup (implemented, awaiting review)
+
+From the owner's two annotated screenshots. Layout, panel sizes and type
+are unchanged.
+
+- **Palette (Light).** The workspace takes Home's signature warm
+  off-white for its page (`#efebe3`, a lighter cousin of Home's
+  `#e7e1d7`) under a broad, faint green wash (`--ws-wash`); milky white
+  for the panels (`#fdfcf9`) and the editor (`#fefdfa`); an ivory-green
+  raised tint (`#eef1e9`); warm neutral dividers (`#ddd7cb`); a warm
+  header (`--ws-header`); ivory-to-pale-green panel headings
+  (`--ws-head`); a soft green on the selected document and explanation
+  tabs (`--ws-tab-active`). These are the shared tokens overridden only
+  inside the workspace (`:root[data-theme="light"]
+  body[data-current-view="workspace"]` in `tokens.css`), plus the new
+  `--ws-*` tokens; Lessons, Help, Settings, Profile and Home keep their
+  palettes. Text, code-role, error, selection and focus colours are
+  unchanged; primary actions keep the deeper green.
+- **Dark.** The same structure on the existing charcoal surfaces: a very
+  faint green wash on the page, a charcoal-to-green panel heading, a
+  green-tinted selected tab. Nothing turns light. System follows the
+  device (boot.js resolves it to Light or Dark).
+- **Menus** (every view): milky-ivory surface, warm border, soft green
+  hover and current item (`--menu-*`, both themes): the header's Modes
+  and Languages lists and the workspace's File and document menus.
+- **One language control.** The separate language button at the top
+  right (beside Tutorial) and its menu are gone (markup, styles,
+  navigation code, the tutorial step now points at Languages). The
+  header's Languages list is the one place to choose a language, through
+  the established safe path (an empty document takes the language; one
+  with code is kept and a new document opens in the chosen language; the
+  document limit is respected). The active document's language stays on
+  its tab, and is marked in the list (soft green, a tick, and "current
+  document" in its accessible name). Changing an existing document's
+  language in place is now only offered by the mismatch suggestion
+  ("This looks like Python. Switch to Python?").
+  In Lessons, choosing a language applies the same rule but keeps the
+  reader in Lessons, which then shows that language's lessons (the old
+  control did this; without it Lessons could not change language). The
+  lesson note, Help's language section and its getting-started step now
+  point to Languages; Help also states what each language supports
+  (Python, JavaScript and C# explain and run; C++ explains only). The
+  tutorial's first step points at Languages.
+- **Languages list.** Logo and name only (the Explain + Run / Explain
+  only lines are gone); rows 2.5 rem. What each language supports stays
+  in the workspace (C++'s "Run unavailable" note, the Run button) and in
+  Help; Home's language bubbles still say it.
+- Checks: the token contrast tests now also cover the workspace's Light
+  surfaces and the menu and tab tokens in both themes; the end-to-end
+  language helper uses the Languages list, and the active document's tab
+  label replaces the removed button's text in assertions.
+- Results: Full suite (29 Oct 2026, before the last fixes): unit 667 (646 passed, 0 failed, 21 skipped: no .NET 10 SDK), native passed, end-to-end 1008 passed, 25 failed, 1 skipped. The failures were tests that relied on the removed control (relabelling a document with code, or switching Lessons' language in place), the old workspace page colour, the tick leaking into the current item's name, and one C# timing test under load. Fixed: Lessons now keeps the reader there when a language is chosen; the in-place tests use the suggestion's own path; colours updated; the tick is decoration only. Afterwards the 12 affected specs in Chromium and Firefox: 452 passed, 0 failed; the C# Thread.Sleep test alone 3 of 3 (no runtime code changed).
+- Review screenshots: `C:\Users\uttam\Downloads\ISeeCode-WORKSPACE-palette-review\`.
+
 ## R6 — Inline lesson practice (not started)
 
 Only after R2 is approved. Identify complete runnable programs; give each

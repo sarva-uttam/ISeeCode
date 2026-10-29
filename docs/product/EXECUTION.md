@@ -1019,3 +1019,20 @@ in both full suite runs (`DateTime.UtcNow` difference under 149 ms, the
 often under a full parallel run than when first recorded; the test is still
 unchanged and the cause (the clock `DateTime` reads in Firefox) is still
 not investigated.
+
+## R6: inline lesson practice and one program at a time
+
+Lessons can now run their examples in place ("Try it here",
+[R6-INLINE-PRACTICE.md](R6-INLINE-PRACTICE.md)). Nothing about the runners,
+sandboxes, limits, message validation or compilation changed: examples run
+on the same single JavaScript, Python and C# runners as the workspace,
+through `ui/js/run/runCoordinator.js`, which gives every run an owner and
+a run number and allows **one learner program at a time** across the
+workspace and every example. A competing run is started only after the
+learner agrees, and only once the other run has been cancelled through its
+runner and has settled; callbacks of a run that is no longer active are
+dropped. A cancelled run's output says why it stopped (Stop, another
+program, leaving the example, Reset, Open in workspace). Examples are run
+with an empty program input (Python, C#) or none (JavaScript); no wrapper
+or `using` is added to learner code.
+

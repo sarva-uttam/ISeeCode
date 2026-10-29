@@ -67,7 +67,9 @@ function topicsOf(lesson) {
   return topics;
 }
 
-export function createLessonsView({ root, getLanguageId, setLanguageId = () => {}, onTry, onBack }) {
+// getPractice(): the inline practice (R6, lessonPractice.js), once the app
+// has created it (its "Try it here" goes in each runnable lesson's Try it).
+export function createLessonsView({ root, getLanguageId, setLanguageId = () => {}, onTry, onBack, getPractice = () => null }) {
   const list = root.querySelector("#lessonList");
   const body = root.querySelector("#lessonBody");
   const heading = root.querySelector("#lessonsHeading");
@@ -216,6 +218,8 @@ export function createLessonsView({ root, getLanguageId, setLanguageId = () => {
     const label = getLanguage(languageId).label;
     heading.textContent = `${label} lessons`;
     meta.textContent = `${lessons.length} lessons`;
+    // The example shown so far is left: its run (if any) stops.
+    getPractice()?.leave();
     clear(body);
     figures = [];
     if (!lesson) {
@@ -287,6 +291,7 @@ export function createLessonsView({ root, getLanguageId, setLanguageId = () => {
     body.append(...mistakes.map((s) => withTopic(section(s, { className: "lesson-mistakes" }), s)));
 
     const tryAnalysis = analyzeSource({ languageId, source: lesson.tryCode });
+    const practice = getPractice()?.section(languageId, { id: lesson.id, short: lessons[position]?.short || lesson.title }) || null;
     body.append(
       h(
         "section",
@@ -306,8 +311,11 @@ export function createLessonsView({ root, getLanguageId, setLanguageId = () => {
         ),
         // Figures are explanations, never recordings of a run; say what Run can do here.
         h("p", { class: "muted small lesson-execution-note" }, renderSegments([runAvailability(languageId).available
-          ? "The figures explain what the code would do. They are not recordings of a real run. To run the code, press Try it in the editor, then Run."
-          : `The figures explain what the code would do. They are not recordings of a real run. Running ${label} code is not available in ISeeCode yet.`]))
+          ? practice
+            ? "The figures explain what the code would do. They are not recordings of a real run. To run the code, use Try it here below, or press Try it in the editor, then Run."
+            : "The figures explain what the code would do. They are not recordings of a real run. To run the code, press Try it in the editor, then Run."
+          : `The figures explain what the code would do. They are not recordings of a real run. Running ${label} code is not available in ISeeCode yet. You can edit this example in the workspace with Try it in the editor.`])),
+        practice
       )
     );
 
@@ -408,6 +416,8 @@ export function createLessonsView({ root, getLanguageId, setLanguageId = () => {
       hideTip();
       topicsOpen = false;
       currentTopic = null;
+      // Leaving Lessons stops an example's run (never a workspace run).
+      getPractice()?.leave();
     },
     refresh: () => open(currentId),
     get figures() {

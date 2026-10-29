@@ -232,7 +232,10 @@ export function resultHints(result, source = "") {
 // onSummary(text, { problem, stale }): a one-line summary of the output on
 // screen, for the Output drawer's header while it is collapsed
 // (FRONTEND-FINAL-A). The full text is always in the drawer itself.
-export function createOutputView({ root, onSummary = () => {} }) {
+// idPrefix: put before every id this view creates, so more than one view
+// can be on the page (the lessons' inline practice, R6). staleText: one
+// message for an out-of-date result, in place of the workspace's own.
+export function createOutputView({ root, onSummary = () => {}, idPrefix = "", staleText = null }) {
   let stale = null;
   let pre = null;
   let status = null;
@@ -269,16 +272,16 @@ export function createOutputView({ root, onSummary = () => {} }) {
   // The answer form: a labelled one-line field, Send (or Enter) and End
   // input, under the output. Read-only between questions, so focus stays put.
   function buildConsole() {
-    const field = h("input", { type: "text", id: "runAnswer", class: "run-answer-input", autocomplete: "off", autocapitalize: "off", spellcheck: "false", enterkeyhint: "send", "aria-describedby": "runAnswerHelp runAnswerProblem" });
+    const field = h("input", { type: "text", id: `${idPrefix}runAnswer`, class: "run-answer-input", autocomplete: "off", autocapitalize: "off", spellcheck: "false", enterkeyhint: "send", "aria-describedby": `${idPrefix}runAnswerHelp ${idPrefix}runAnswerProblem` });
     const send = h("button", { type: "submit", class: "primary-btn run-answer-send", text: "Send" });
     const end = h("button", { type: "button", class: "secondary-btn run-answer-end-btn", text: "End input" });
-    const problem = h("p", { class: "run-answer-problem", id: "runAnswerProblem", role: "status" });
+    const problem = h("p", { class: "run-answer-problem", id: `${idPrefix}runAnswerProblem`, role: "status" });
     const form = h(
       "form",
       { class: "run-answer", "aria-label": "Answer the program" },
-      h("label", { class: "run-answer-label", for: "runAnswer", text: "Your answer" }),
+      h("label", { class: "run-answer-label", for: `${idPrefix}runAnswer`, text: "Your answer" }),
       h("div", { class: "run-answer-row" }, field, send, end),
-      h("p", { class: "muted small run-answer-help", id: "runAnswerHelp", text: "Enter sends the line (empty is a blank line). End input: no more input." }),
+      h("p", { class: "muted small run-answer-help", id: `${idPrefix}runAnswerHelp`, text: "Enter sends the line (empty is a blank line). End input: no more input." }),
       problem
     );
     const box = { form, field, send, end, problem, question: null, busy: false };
@@ -332,7 +335,7 @@ export function createOutputView({ root, onSummary = () => {} }) {
 
   return {
     idle({ runnable, label, note = "" }) {
-      reset(h("p", { class: "muted", id: "runNote", text: runnable
+      reset(h("p", { class: "muted", id: `${idPrefix}runNote`, text: runnable
         ? `Press Run to run this ${label} program on your device. What it prints appears here.${note ? ` ${note}` : ""}`
         : `Running ${label} code is not available yet. Explain and Lessons still work.` }));
       summarize("");
@@ -372,7 +375,7 @@ export function createOutputView({ root, onSummary = () => {} }) {
     // running: the run was cancelled, and nothing it printed is kept.
     interrupted() {
       reset(
-        h("p", { class: "run-status is-problem", id: "runStatus", role: "status", "data-state": "interrupted" }, h("strong", { text: "Stopped. " }), "You switched to another document while this program was running, so the run was stopped. Press Run to run it again.")
+        h("p", { class: "run-status is-problem", id: `${idPrefix}runStatus`, role: "status", "data-state": "interrupted" }, h("strong", { text: "Stopped. " }), "You switched to another document while this program was running, so the run was stopped. Press Run to run it again.")
       );
       summarize("Stopped: you switched documents while it ran.", true);
     },
@@ -381,20 +384,20 @@ export function createOutputView({ root, onSummary = () => {} }) {
     // given to it in full).
     notRun(message) {
       reset(
-        h("p", { class: "run-status is-problem", id: "runStatus", role: "status", "data-state": "not-run" }, h("strong", { text: "Not run. " }), message)
+        h("p", { class: "run-status is-problem", id: `${idPrefix}runStatus`, role: "status", "data-state": "not-run" }, h("strong", { text: "Not run. " }), message)
       );
       summarize("Not run: the program input can't be used.", true);
     },
 
     start({ runtimeId = "quickjs" } = {}) {
       current = runtimeId;
-      const nextStatus = h("p", { class: "run-status", id: "runStatus", role: "status", "data-state": "starting", text: "Starting…" });
+      const nextStatus = h("p", { class: "run-status", id: `${idPrefix}runStatus`, role: "status", "data-state": "starting", text: "Starting…" });
       const nextStale = h("p", { class: "run-stale", hidden: true });
       // A named, focusable group so the output can be reached and scrolled by
       // keyboard (a pre can't carry a name on its own). Not a live region: a
       // long output isn't read aloud line by line; the status announces the
       // outcome once.
-      const nextPre = h("pre", { class: "run-output", id: "runOutput", role: "group", tabindex: "0", "aria-label": "Program output" });
+      const nextPre = h("pre", { class: "run-output", id: `${idPrefix}runOutput`, role: "group", tabindex: "0", "aria-label": "Program output" });
       reset(nextStatus, nextStale, nextPre);
       status = nextStatus;
       stale = nextStale;
@@ -445,7 +448,7 @@ export function createOutputView({ root, onSummary = () => {} }) {
             : null;
       if (!message) return;
       if (!lifecycleNote) {
-        lifecycleNote = h("p", { class: "muted small run-lifecycle", id: "runLifecycle", role: "status" });
+        lifecycleNote = h("p", { class: "muted small run-lifecycle", id: `${idPrefix}runLifecycle`, role: "status" });
         root.append(lifecycleNote);
       }
       lifecycleNote.dataset.state = state;
@@ -486,11 +489,13 @@ export function createOutputView({ root, onSummary = () => {} }) {
       else pre.append(h("span", { class: `run-${stream}`, dataset: { stream }, text }));
     },
 
-    finish(result, { stale: isStale = false, source = "", input = null } = {}) {
+    // stoppedText: why a cancelled run stopped, when it wasn't the learner's
+    // own Stop (another program started, the page was left).
+    finish(result, { stale: isStale = false, source = "", input = null, stoppedText = null } = {}) {
       if (!status) return;
       close();
       status.dataset.state = result.status;
-      status.textContent = describeResult(result);
+      status.textContent = result.status === "cancelled" && stoppedText ? stoppedText : describeResult(result);
       status.classList.toggle("is-problem", result.status !== "succeeded");
       if (pre && !pre.childNodes.length) pre.hidden = true;
       if (isCSharp(result)) {
@@ -537,7 +542,9 @@ export function createOutputView({ root, onSummary = () => {} }) {
       const { code, input } = typeof isStale === "object" && isStale ? isStale : { code: Boolean(isStale), input: false };
       stale.hidden = !(code || input);
       summarize();
-      stale.textContent = code && input
+      stale.textContent = staleText
+        ? staleText
+        : code && input
         ? "The code and the program input have changed since this run. Run again to see the output for them."
         : input
           ? "The program input has changed since this run. Run again to see the output for the current input."

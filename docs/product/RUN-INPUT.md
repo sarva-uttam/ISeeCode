@@ -321,3 +321,14 @@ synchronous, so a read must block the thread until the answer arrives.
   [LOCAL-DATA.md](LOCAL-DATA.md) and Privacy update if wanted later.
 - Verified on desktop Chromium and Firefox on Linux only; WebKit, Safari and
   phones are not verified.
+
+## 10. Inline lesson practice (R6)
+
+The lessons' "Try it here" examples ([R6-INLINE-PRACTICE.md](R6-INLINE-PRACTICE.md))
+read no input, and none is given to them: Python and C# examples run with
+an empty program input (a program that reads finds end of input at once,
+and the output says "Program input: none"); JavaScript has no input. There
+is no input box and no interactive answering in a lesson; programs that
+need input belong in the workspace (Open in workspace copies the code
+there). Nothing about input is stored.
+

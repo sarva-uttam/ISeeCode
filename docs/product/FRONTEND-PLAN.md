@@ -1223,14 +1223,30 @@ are unchanged.
 - Results: Full suite (29 Oct 2026, before the last fixes): unit 667 (646 passed, 0 failed, 21 skipped: no .NET 10 SDK), native passed, end-to-end 1008 passed, 25 failed, 1 skipped. The failures were tests that relied on the removed control (relabelling a document with code, or switching Lessons' language in place), the old workspace page colour, the tick leaking into the current item's name, and one C# timing test under load. Fixed: Lessons now keeps the reader there when a language is chosen; the in-place tests use the suggestion's own path; colours updated; the tick is decoration only. Afterwards the 12 affected specs in Chromium and Firefox: 452 passed, 0 failed; the C# Thread.Sleep test alone 3 of 3 (no runtime code changed).
 - Review screenshots: `C:\Users\uttam\Downloads\ISeeCode-WORKSPACE-palette-review\`.
 
-## R6 — Inline lesson practice (not started)
+## R6 — Inline lesson practice (implemented, awaiting review)
 
-Only after R2 is approved. Identify complete runnable programs; give each
-its own source, input and output state; reuse the sandbox protections;
-prevent runtime multiplication; define reset and cancellation on
-navigation; and stop annotations from describing edited code they no longer
-match. Explanatory figures are not replaced by text boxes. (Replaces the
-FRONTEND-FINAL-B "bounded lesson mini-editor" item.)
+Authorised by the owner on 29 October 2026 (the "only after R2 is
+approved" condition is met by the recorded R2 review and that
+authorisation). Full record: [R6-INLINE-PRACTICE.md](R6-INLINE-PRACTICE.md).
+(Replaces the FRONTEND-FINAL-B "bounded lesson mini-editor" item.)
+
+- "Try it here" in every Python, JavaScript and C# lesson's Try it (24
+  examples): an editable copy of the lesson's complete program (20 are the
+  Try it programs themselves, 4 are companions that only add output),
+  Run/Stop, Reset example and Open in workspace, and the real output from
+  the application's own runners. C++ lessons keep their program and Try it
+  in the editor, with no Run.
+- Per-example state in page memory only (a reload starts again; nothing
+  stored); a run uses the code as it was when Run was pressed, and later
+  edits label the result as from an earlier version.
+- One program at a time across the workspace and every example (a run
+  coordinator over the single runners): a competing run asks first, and
+  OK stops the other through its runner before starting; late messages
+  can't reach another owner. Leaving the example, Reset and Open in
+  workspace stop its run; opening Lessons never stops a workspace run.
+- The figures keep explaining the original program; the copy is labelled
+  as separate and gets no explanations. No input is given to examples (none
+  needs it).
 
 ## R7 — Final desktop integration review (not started)
 

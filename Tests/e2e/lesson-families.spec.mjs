@@ -97,7 +97,7 @@ test.describe("lesson families", () => {
     page.on("dialog", (d) => d.accept());
     await freshPage(page);
     await openParts(page, "C++");
-    await expect(page.locator(".lesson-execution-note")).toHaveText("The figures explain what the code would do. They are not recordings of a real run. Running C++ code is not available in ISeeCode yet.");
+    await expect(page.locator(".lesson-execution-note")).toHaveText("The figures explain what the code would do. They are not recordings of a real run. Running C++ code is not available in ISeeCode yet. You can edit this example in the workspace with Try it in the editor.");
     await expect(page.locator("#lessonBody")).toContainText("Running C++ code is not available in ISeeCode yet. Compiled with a C++ compiler, the program is expected to print Big and then 10");
     await expect(page.locator("#lessonBody")).not.toContainText("Run in the editor");
     await page.getByRole("button", { name: "Try it in the editor" }).click();
@@ -218,7 +218,7 @@ test.describe("lesson families", () => {
     page.on("dialog", (d) => d.accept());
     await freshPage(page);
     await openAssignment(page, "C++");
-    await expect(page.locator(".lesson-execution-note")).toHaveText("The figures explain what the code would do. They are not recordings of a real run. Running C++ code is not available in ISeeCode yet.");
+    await expect(page.locator(".lesson-execution-note")).toHaveText("The figures explain what the code would do. They are not recordings of a real run. Running C++ code is not available in ISeeCode yet. You can edit this example in the workspace with Try it in the editor.");
     const walk = page.locator(".lesson-section", { hasText: "Teaching walkthrough" });
     await expect(walk).toContainText("it is not a recorded execution. Running C++ code is not available in ISeeCode yet.");
     await expect(page.locator("#lessonBody")).not.toContainText("Run in the editor");
@@ -338,7 +338,7 @@ test.describe("lesson families", () => {
     page.on("dialog", (d) => d.accept());
     await freshPage(page);
     await openLayout(page, "C++");
-    await expect(page.locator(".lesson-execution-note")).toHaveText("The figures explain what the code would do. They are not recordings of a real run. Running C++ code is not available in ISeeCode yet.");
+    await expect(page.locator(".lesson-execution-note")).toHaveText("The figures explain what the code would do. They are not recordings of a real run. Running C++ code is not available in ISeeCode yet. You can edit this example in the workspace with Try it in the editor.");
     await expect(page.locator("#lessonBody")).toContainText("where you can study it with Explain");
     await expect(page.locator("#lessonBody")).not.toContainText("Run in the editor");
     await page.getByRole("button", { name: "Try it in the editor" }).click();

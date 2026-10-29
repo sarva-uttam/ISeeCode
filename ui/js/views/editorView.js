@@ -7,39 +7,8 @@
 import { tokenize, isTrivia } from "../analysis/tokenize.js";
 import { getLanguage } from "../catalogues/index.js";
 import { clear, h } from "./render.js";
+import { createCodeKeys } from "./codeKeys.js";
 
-
-function lineStartOf(text, index) {
-  return text.lastIndexOf("\n", index - 1) + 1;
-}
-
-function lineEndOf(text, index) {
-  const end = text.indexOf("\n", index);
-  return end === -1 ? text.length : end;
-}
-
-// Insert text at the selection so the browser's undo history keeps it.
-function insertText(textarea, text) {
-  textarea.focus();
-  let ok = false;
-  try {
-    ok = document.execCommand && document.execCommand("insertText", false, text);
-  } catch {
-    ok = false;
-  }
-  if (!ok) {
-    const { selectionStart, selectionEnd } = textarea;
-    textarea.setRangeText(text, selectionStart, selectionEnd, "end");
-    textarea.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertText", data: text }));
-  }
-}
-
-function replaceRange(textarea, start, end, text, caretStart, caretEnd = caretStart) {
-  textarea.focus();
-  textarea.setSelectionRange(start, end);
-  insertText(textarea, text);
-  textarea.setSelectionRange(caretStart, caretEnd);
-}
 
 export function createEditorView({ root, store, onExplain, onCaret }) {
   const textarea = root.querySelector("#codeInput");
@@ -51,7 +20,6 @@ export function createEditorView({ root, store, onExplain, onCaret }) {
 
   const editorEl = root.querySelector(".editor");
 
-  let escapeArmed = false;
   let lastInputType = "";
   let currentAnalysis = null;
   let focusRange = null;
@@ -256,64 +224,9 @@ export function createEditorView({ root, store, onExplain, onCaret }) {
     }
   }
 
-  // --- Keyboard -------------------------------------------------------------
+  // --- Keyboard (codeKeys.js, shared with the lessons' inline practice) -------
 
-  function blockOpenerBefore(text, caret) {
-    const before = text.slice(lineStartOf(text, caret), caret).trimEnd();
-    if (languageId() === "python") return before.endsWith(":");
-    return before.endsWith("{");
-  }
-
-  function handleEnter(event) {
-    const text = textarea.value;
-    const { selectionStart: start, selectionEnd: end } = textarea;
-    const line = text.slice(lineStartOf(text, start), start);
-    const indent = (line.match(/^[ \t]*/) || [""])[0];
-    const opens = blockOpenerBefore(text, start);
-    const nextChar = text[end];
-    event.preventDefault();
-    if (opens && nextChar === "}" && languageId() !== "python") {
-      const inner = `\n${indent}${INDENT}`;
-      replaceRange(textarea, start, end, `${inner}\n${indent}`, start + inner.length);
-      return;
-    }
-    insertText(textarea, `\n${indent}${opens ? INDENT : ""}`);
-  }
-
-  function handleTab(event) {
-    const text = textarea.value;
-    const { selectionStart: start, selectionEnd: end } = textarea;
-    event.preventDefault();
-    const multiLine = text.slice(start, end).includes("\n");
-    if (!event.shiftKey && !multiLine) {
-      insertText(textarea, INDENT);
-      return;
-    }
-    const blockStart = lineStartOf(text, start);
-    const blockEnd = lineEndOf(text, end > start && text[end - 1] === "\n" ? end - 1 : end);
-    const lines = text.slice(blockStart, blockEnd).split("\n");
-    const changed = lines.map((l) => {
-      if (!event.shiftKey) return INDENT + l;
-      if (l.startsWith(INDENT)) return l.slice(INDENT.length);
-      if (l.startsWith("\t")) return l.slice(1);
-      return l.replace(new RegExp(`^ {1,${INDENT.length}}`), "");
-    });
-    const replacement = changed.join("\n");
-    replaceRange(textarea, blockStart, blockEnd, replacement, blockStart, blockStart + replacement.length);
-  }
-
-  function handleClosingBrace(event) {
-    if (languageId() === "python") return;
-    const text = textarea.value;
-    const { selectionStart: start, selectionEnd: end } = textarea;
-    if (start !== end) return;
-    const lineStart = lineStartOf(text, start);
-    const before = text.slice(lineStart, start);
-    if (!/^[ \t]+$/.test(before)) return;
-    event.preventDefault();
-    const reduced = before.startsWith("\t") ? before.slice(1) : before.slice(0, Math.max(0, before.length - INDENT.length));
-    replaceRange(textarea, lineStart, start, `${reduced}}`, lineStart + reduced.length + 1);
-  }
+  const keys = createCodeKeys({ textarea, indent: () => INDENT, languageId, onHint: (text) => (hint.textContent = text) });
 
   function onKeyDown(event) {
     if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
@@ -321,29 +234,7 @@ export function createEditorView({ root, store, onExplain, onCaret }) {
       onExplain();
       return;
     }
-    if (event.key === "Escape") {
-      escapeArmed = true;
-      hint.textContent = "Tab now moves to the next control.";
-      return;
-    }
-    if (event.key === "Tab") {
-      if (escapeArmed) {
-        escapeArmed = false;
-        hint.textContent = "";
-        return; // let focus move on
-      }
-      handleTab(event);
-      return;
-    }
-    if (escapeArmed && !["Shift", "Control", "Alt", "Meta"].includes(event.key)) {
-      escapeArmed = false;
-      hint.textContent = "";
-    }
-    if (event.key === "Enter" && !event.shiftKey && !event.altKey && !event.isComposing) {
-      handleEnter(event);
-      return;
-    }
-    if (event.key === "}" && !event.ctrlKey && !event.metaKey) handleClosingBrace(event);
+    keys.onKeyDown(event);
   }
 
   // --- Events --------------------------------------------------------------
@@ -370,10 +261,7 @@ export function createEditorView({ root, store, onExplain, onCaret }) {
   textarea.addEventListener("keyup", reportCaret);
   textarea.addEventListener("pointerup", reportCaret);
   textarea.addEventListener("focus", reportCaret);
-  textarea.addEventListener("blur", () => {
-    escapeArmed = false;
-    hint.textContent = "";
-  });
+  textarea.addEventListener("blur", () => keys.disarm());
   document.addEventListener("selectionchange", () => {
     if (document.activeElement === textarea) reportCaret();
   });

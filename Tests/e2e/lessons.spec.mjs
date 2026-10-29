@@ -82,11 +82,11 @@ test.describe("structure lessons", () => {
 
   test("Stage 7D.1: each lesson says its figures are not recorded executions, and whether Run is available", async ({ page }) => {
     await freshPage(page);
-    const RUN = "The figures explain what the code would do. They are not recordings of a real run. To run the code, press Try it in the editor, then Run.";
+    const RUN = "The figures explain what the code would do. They are not recordings of a real run. To run the code, use Try it here below, or press Try it in the editor, then Run.";
     for (const [label, note] of [
       ["JavaScript", RUN],
       ["Python", RUN],
-      ["C++", "The figures explain what the code would do. They are not recordings of a real run. Running C++ code is not available in ISeeCode yet."],
+      ["C++", "The figures explain what the code would do. They are not recordings of a real run. Running C++ code is not available in ISeeCode yet. You can edit this example in the workspace with Try it in the editor."],
       ["C#", RUN],
     ]) {
       await selectLanguage(page, label);

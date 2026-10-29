@@ -25,6 +25,14 @@ its own, R4), is not part of the stored documents, saved work or Download,
 and is emptied when a document's language changes, its code is replaced or
 cleared, and at every start.
 
+**Inline lesson practice** (R6, [R6-INLINE-PRACTICE.md](R6-INLINE-PRACTICE.md))
+is not stored either: each lesson example's edited code and last result
+exist only in memory while the page is open (at most one per runnable
+lesson), and a reload starts every example from its lesson's program.
+None of it is written to localStorage, the documents, saved work or
+Download; Open in workspace is the only way it becomes a document, and
+only when the learner presses it.
+
 ## Source changes
 
 Typing, paste, upload, lesson "Try it", opening saved work,

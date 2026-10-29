@@ -26,6 +26,7 @@ import { createHeaderMenus } from "./views/headerMenus.js";
 import { createNavigation } from "./views/navigation.js";
 import { createHomeView } from "./views/homeView.js";
 import { createLessonsView } from "./views/lessonsView.js";
+import { createLessonPractice } from "./views/lessonPractice.js";
 import { createProfileView, failure as storageFailure } from "./views/profileView.js";
 import { createContextMenu, createMenuButton } from "./views/menu.js";
 import { createSettingsView } from "./views/settingsView.js";
@@ -36,6 +37,7 @@ import { createOutputView } from "./views/outputView.js";
 import { createJavaScriptRunner } from "./run/javascriptRunner.js";
 import { createPythonRunner } from "./run/pythonRunner.js";
 import { createCSharpRunner } from "./run/csharpRunner.js";
+import { createRunCoordinator } from "./run/runCoordinator.js";
 import { checkProgramInput, PROGRAM_INPUT_MAX_BYTES } from "./run/programInput.js";
 import { interactiveInputSupported } from "./run/runtimeManifest.js";
 
@@ -138,6 +140,8 @@ function initApp() {
 
   // The header's Modes and Languages lists (created below, once Home is).
   let headerMenus = null;
+  // The lessons' inline practice (R6; created with the runners, below).
+  let practice = null;
   const nav = createNavigation({
     // Leaving the workspace: remember the editor's place while it is still
     // shown (saved after hiding, the scroll position read as 0).
@@ -242,6 +246,7 @@ function initApp() {
       editor.textarea.focus();
     },
     onBack: () => nav.show("workspace"),
+    getPractice: () => practice,
   });
 
   const profile = createProfileView({
@@ -1051,6 +1056,7 @@ function initApp() {
     const display = Object.fromEntries(keys.filter((k) => EDITOR_KEYS.includes(k)).map((k) => [k, s[k]]));
     if (Object.keys(display).length) editor.setDisplay(display);
     editor.setIndent(s.indent);
+    practice?.setDisplay({ fontSize: s.fontSize, lineHeight: s.lineHeight, indent: s.indent });
   }
 
   preferences.subscribe((_, changed) => applySettings(changed));
@@ -1212,16 +1218,38 @@ function initApp() {
   const runners = { quickjs: jsRunner, pyodide: pythonRunner, dotnet: csharpRunner };
   let shownRun = null; // { revision, languageId, runtimeId } of the output on screen
 
-  const runnerFor = (languageId) => {
-    const run = runAvailability(languageId);
-    return run.available ? runners[run.runtime.id] : null;
-  };
-  const anyBusy = () => jsRunner.busy || pythonRunner.busy || csharpRunner.busy;
+  // One learner program at a time, across the workspace and the lessons'
+  // inline practice (R6, runCoordinator.js). The workspace's own runs have
+  // the owner "workspace"; cancelling them never stops a lesson example.
+  const coordinator = createRunCoordinator({ runners });
+  const WORKSPACE = { id: "workspace", label: "The workspace program" };
+  const workspaceBusy = () => coordinator.isRunning(WORKSPACE.id);
   function cancelRuns() {
-    jsRunner.cancel();
-    pythonRunner.cancel();
-    csharpRunner.cancel();
+    coordinator.cancel(WORKSPACE.id);
   }
+  // Run becomes Stop (and back) whichever owner's run starts or ends.
+  coordinator.subscribe(() => updateRunButton());
+
+  // The lessons' inline practice (R6). Open in workspace puts the example's
+  // current code in the workspace the safe way (openDocument: the empty
+  // active document takes it, otherwise a new document opens; at the
+  // document limit nothing changes and the example keeps its code). It
+  // never runs it.
+  practice = createLessonPractice({
+    coordinator,
+    runAvailability,
+    loaded: (runtimeId) => runners[runtimeId]?.loaded,
+    announce,
+    subscribePython: (listener) => pythonRunner.subscribe(listener),
+    pythonLifecycle: () => pythonRunner.lifecycle,
+    onOpenInWorkspace: ({ name, source, languageId }) => {
+      if (!openDocument({ name, source, languageId, origin: "lesson" })) return { ok: false, message: `${LIMIT_MESSAGE} The example keeps your code.` };
+      nav.show("workspace");
+      editor.textarea.focus();
+      return { ok: true };
+    },
+  });
+  applySettings();
 
   // Every Python run is followed by a fresh interpreter; the panel says so
   // until it's ready.
@@ -1233,7 +1261,7 @@ function initApp() {
   // secondary one. C++: no Run button; Explain is primary and a short note
   // says execution isn't available (FRONTEND-FINAL-A).
   function updateRunButton() {
-    const running = anyBusy();
+    const running = workspaceBusy();
     const available = runAvailability(store.getState().languageId).available;
     runLabel.textContent = running ? "Stop" : "Run";
     runBtn.classList.toggle("is-running", running);
@@ -1264,7 +1292,6 @@ function initApp() {
     // The run's snapshot: the code and, where the language reads it, the
     // program input, both as they are now. Later edits only mark the result.
     const snapshot = store.getState();
-    const runner = runnerFor(snapshot.languageId);
     const runtimeId = runAvailability(snapshot.languageId).runtime.id;
     // Interactive (INTERACTIVE-INPUT): the program asks in Output while it
     // runs, and input stays null here (nothing given before the run).
@@ -1273,7 +1300,7 @@ function initApp() {
     const current = { revision: snapshot.revision, source: snapshot.source, languageId: snapshot.languageId, runtimeId, input, finished: false };
     shownRun = current;
     output.start({ runtimeId });
-    const running = runner.run(snapshot.source, {
+    const started = coordinator.start(WORKSPACE, runtimeId, snapshot.source, {
       ...(input !== null ? { input } : interactive ? { input: null } : {}),
       onState: (state, info) => shownRun === current && output.state(state, info),
       onOutput: (stream, text) => shownRun === current && output.append(stream, text),
@@ -1292,7 +1319,16 @@ function initApp() {
       },
     });
     updateRunButton();
-    const result = await running;
+    const result = await started.promise.catch(() => null);
+    // Not started: another program was still running.
+    if (!result) {
+      if (shownRun === current) {
+        shownRun = null;
+        output.notRun("Another program is still running. Press Run again in a moment.");
+      }
+      updateRunButton();
+      return;
+    }
     // A newer run or a language change has replaced this output.
     if (shownRun !== current) {
       if (!shownRun || shownRun.finished) workspace.classList.remove("is-answering");
@@ -1301,17 +1337,23 @@ function initApp() {
     }
     current.finished = true;
     workspace.classList.remove("is-answering");
-    output.finish(result, { stale: staleness(), source: snapshot.source, input });
+    output.finish(result, { stale: staleness(), source: snapshot.source, input, stoppedText: started.reason === "superseded" ? "Stopped: an example in Lessons was run, and only one program runs at a time. Press Run to run this one again." : null });
     // The fresh interpreter may already be ready while the result was on its way.
     if (result.preparing && pythonRunner.lifecycle !== "preparing") output.lifecycle(pythonRunner.lifecycle);
     updateRunButton();
     announce(document.getElementById("runStatus")?.textContent || "");
   }
 
-  runBtn.addEventListener("click", () => {
-    if (anyBusy()) {
+  runBtn.addEventListener("click", async () => {
+    if (workspaceBusy()) {
       cancelRuns();
       return;
+    }
+    // A lesson example is running: only one program runs at a time.
+    if (coordinator.owner) {
+      if (!window.confirm(`${coordinator.owner.label} is running in Lessons. Running this program will stop it. Stop it and run this program?`)) return;
+      await coordinator.stopOthers(WORKSPACE.id);
+      if (coordinator.owner) return;
     }
     setDrawer(true);
     const run = runAvailability(store.getState().languageId);
@@ -1524,7 +1566,7 @@ function initApp() {
   updateEmptyPrompt();
   nav.start();
   // Diagnostics for tests and measurements (runners: lifecycle and stats).
-  window.__iseecode = { store, documents: docs, preferences, runners: { javascript: jsRunner, python: pythonRunner, csharp: csharpRunner }, get analysis() { return analysis; } };
+  window.__iseecode = { store, documents: docs, preferences, runners: { javascript: jsRunner, python: pythonRunner, csharp: csharpRunner }, coordinator, get analysis() { return analysis; } };
 }
 
 document.addEventListener("DOMContentLoaded", initApp);

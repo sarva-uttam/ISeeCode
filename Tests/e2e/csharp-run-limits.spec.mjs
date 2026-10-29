@@ -4,6 +4,7 @@
 // program memory, 64 KB output.
 import { test, expect } from "@playwright/test";
 import { freshPage } from "./helpers.mjs";
+import { startStallWatch, stopStallWatch } from "./stalls.mjs";
 
 test.describe.configure({ mode: "default", timeout: 240000 });
 
@@ -33,7 +34,7 @@ async function runAll(page, programs, { fresh = false, cancel = null, limits = n
         onOutput: () => (messages += 1),
       });
       clearTimeout(timer);
-      results.push({ status: r.status, phase: r.phase, failure: r.failure, exitCode: r.exitCode, diagnostics: r.diagnostics, output: r.output.map((o) => o.text).join(""), outputBytes: new TextEncoder().encode(r.output.map((o) => o.text).join("")).length, messages, states, wallMs: Math.round(performance.now() - started), startedAt: Math.round(started), compileMs: r.compileMs, durationMs: r.durationMs });
+      results.push({ status: r.status, phase: r.phase, failure: r.failure, exitCode: r.exitCode, diagnostics: r.diagnostics, output: r.output.map((o) => o.text).join(""), outputBytes: new TextEncoder().encode(r.output.map((o) => o.text).join("")).length, messages, states, wallMs: Math.round(performance.now() - started), startedAt: Math.round(performance.timeOrigin + started), compileMs: r.compileMs, durationMs: r.durationMs });
     }
     const stats = await runner.stats();
     return { results, stats, frames: document.querySelectorAll("iframe.run-sandbox").length };
@@ -72,24 +73,10 @@ test.describe("Run C#: limits, Stop and boundaries", () => {
   test("program limits: time, output and memory, each followed by a working run", async ({ page }) => {
     // The page's longest main-thread pause during the runs, and when it
     // ended (DESKTOP-ACCEPTANCE-REVIEW: so a failure says which program was
-    // running; the 1 s limit is unchanged).
-    const gap = page.evaluate(() => new Promise((resolve) => {
-      let worst = 0;
-      let at = 0;
-      let last = performance.now();
-      const t = setInterval(() => {
-        const now = performance.now();
-        if (now - last > worst) {
-          worst = now - last;
-          at = now;
-        }
-        last = now;
-      }, 50);
-      window.__stopGap = () => {
-        clearInterval(t);
-        resolve({ worst: Math.round(worst), at: Math.round(at) });
-      };
-    }));
+    // running). TEST-RELIABILITY: only the part of a pause the application
+    // could have caused counts towards the 1 s limit (stalls.mjs); the limit
+    // is unchanged.
+    await startStallWatch(page);
     const { results, stats } = await runAll(page, [
       "while (true) { }",
       OK,
@@ -106,7 +93,10 @@ test.describe("Run C#: limits, Stop and boundaries", () => {
       "await System.Threading.Tasks.Task.Delay(-1);",
       OK,
     ]);
-    await page.evaluate(() => window.__stopGap());
+    const pause = await stopStallWatch(page);
+    // Recorded on every run, passing or not, so margins can be compared
+    // between runs and machine conditions (TEST-RELIABILITY).
+    test.info().annotations.push({ type: "timing", description: JSON.stringify({ pause, runMs: results.map((r) => r.durationMs), wallMs: results.map((r) => r.wallMs), statuses: results.map((r) => r.status) }) });
     const [loop, , flood, , lines, , big, , grow, , alloc, , never] = results;
     expect(loop.status).toBe("timeout");
     expect(loop.phase).toBe("run");
@@ -127,9 +117,8 @@ test.describe("Run C#: limits, Stop and boundaries", () => {
     expect(alloc.status).toBe("ended");
     expect(never.status).toBe("timeout");
     for (let i = 1; i < results.length; i += 2) expect(results[i].output, `run after ${i - 1}`).toBe("ok\n");
-    const pause = await gap;
-    const during = results.reduce((found, r, i) => (r.startedAt <= pause.at ? i : found), -1);
-    expect(pause.worst, `longest main-thread pause ${pause.worst} ms, ending ${pause.at} ms into the page, during program ${during} (${results[during]?.status}); the test machine's load is not controlled`).toBeLessThan(1000);
+    const during = results.reduce((found, r, i) => (r.startedAt <= pause.endedAt ? i : found), -1);
+    expect(pause.appMs, `longest main-thread pause ${pause.totalMs} ms during program ${during} (${results[during]?.status}), of which ${pause.machineMs} ms with the reference worker stopped too (the process or machine was stopped) and ${pause.appMs} ms with the page's own thread blocked`).toBeLessThan(1000);
     expect(stats.frame.workersAlive).toBeLessThanOrEqual(2);
     expect(stats.frame.violations).toBe(0);
   });

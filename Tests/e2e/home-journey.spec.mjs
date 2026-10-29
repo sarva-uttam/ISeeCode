@@ -62,16 +62,30 @@ async function notch(page, dy = 100) {
 
 // A touchpad flick with momentum: many small wheel events 16 ms apart,
 // dispatched in the page (one round trip per event can stall for longer
-// than a pause between gestures when the machine is busy).
+// than a pause between gestures when the machine is busy). Returns the
+// largest gap between the events' own time stamps.
+//
+// TEST-RELIABILITY: these events are stamped when the page creates them, so
+// a pause of the page itself (R7 run 3: over 180 ms) spreads one flick into
+// two gestures. A real touchpad's events are stamped by the system as they
+// happen, so a paused page still reads them as one. When the largest gap
+// exceeds the journey's gesture gap, this wasn't a flick and says nothing
+// about the journey: the test tries again rather than judging it.
+const GESTURE_GAP_MS = 180; // createGestureReader's default gap
 async function flick(page, sign = 1) {
-  await page.evaluate(
+  return page.evaluate(
     (sign) =>
       new Promise((resolve) => {
         const deltas = [4, 12, 30, 60, 55, 40, 30, 20, 12, 8, 5, 3, 2, 1, 1, 1, 1];
         const target = document.elementFromPoint(700, 450) || document.body;
+        let last = null;
+        let largest = 0;
         const next = () => {
-          if (!deltas.length) return resolve();
-          target.dispatchEvent(new WheelEvent("wheel", { deltaY: sign * deltas.shift(), deltaMode: 0, bubbles: true, cancelable: true, clientX: 700, clientY: 450 }));
+          if (!deltas.length) return resolve(Math.round(largest));
+          const event = new WheelEvent("wheel", { deltaY: sign * deltas.shift(), deltaMode: 0, bubbles: true, cancelable: true, clientX: 700, clientY: 450 });
+          if (last !== null) largest = Math.max(largest, event.timeStamp - last);
+          last = event.timeStamp;
+          target.dispatchEvent(event);
           setTimeout(next, 16);
         };
         next();
@@ -199,14 +213,27 @@ test.describe("moving between stops", () => {
   });
 
   test("a touchpad flick with its momentum moves one stop, not several", async ({ page }) => {
-    await settledHome(page);
-    await flick(page);
-    await held(page, "modes");
-    await page.waitForTimeout(400);
-    await expect(journey(page)).toHaveAttribute("data-place", "modes");
-    await flick(page);
-    await held(page, "write");
-    await expect(journey(page)).toHaveAttribute("data-place", "write");
+    // Up to three attempts, each from a settled hero; an attempt counts only
+    // if both flicks really were flicks (see flick()). Any failure on a real
+    // flick fails the test at once.
+    const gaps = [];
+    for (let attempt = 1; ; attempt++) {
+      await settledHome(page);
+      const first = await flick(page);
+      gaps.push(first);
+      if (first > GESTURE_GAP_MS && attempt < 3) continue;
+      expect(first, `the test's own flick events were ${first} ms apart (the page was paused), so they weren't one flick; gaps per attempt: ${gaps}`).toBeLessThanOrEqual(GESTURE_GAP_MS);
+      await held(page, "modes");
+      await page.waitForTimeout(400);
+      await expect(journey(page)).toHaveAttribute("data-place", "modes");
+      const second = await flick(page);
+      gaps.push(second);
+      if (second > GESTURE_GAP_MS && attempt < 3) continue;
+      expect(second, `the test's own flick events were ${second} ms apart (the page was paused), so they weren't one flick; gaps per attempt: ${gaps}`).toBeLessThanOrEqual(GESTURE_GAP_MS);
+      await held(page, "write");
+      await expect(journey(page)).toHaveAttribute("data-place", "write");
+      break;
+    }
   });
 
   test("an opposite scroll during a transition reverses it at once from the frame on show", async ({ page }) => {

@@ -1046,3 +1046,17 @@ Python's answer-order test failed once in Firefox under load (3/3 alone).
 These limits and deadlines are unchanged; whether to give the tests more
 headroom, or to run fewer runtime-heavy browsers at once, is an open
 decision.
+
+**Closed by TEST-RELIABILITY (29–30 Oct 2026):** see
+[TEST-RELIABILITY.md](TEST-RELIABILITY.md).
+
+- **No application defect:** at the documented concurrency the C#
+  program finishes 5–8 times inside its deadline, and the page pauses at
+  most a seventh of its limit.
+- **Most likely cause:** sudden stalls from memory pressure, most likely
+  Windows trimming the WSL VM's memory, which Linux can't see.
+- **Configuration unchanged:** one worker passed no more tests and took
+  46% longer.
+- **Limits unchanged:** the C# responsiveness check now counts only the
+  part of a pause the page could have caused (`Tests/e2e/stalls.mjs`),
+  and Home's flick test no longer judges input that wasn't a flick.

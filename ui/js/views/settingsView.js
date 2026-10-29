@@ -15,7 +15,7 @@ export function createSettingsView({ root, preferences, confirmReset = (m) => wi
 
   function render() {
     const s = preferences.get();
-    for (const name of ["theme", "lineHeight", "indent", "motion"]) {
+    for (const name of ["theme", "lineHeight", "indent", "motion", "contrast"]) {
       for (const input of form.querySelectorAll(`input[name="${name}"]`)) input.checked = String(s[name]) === input.value;
     }
     fontInput.value = String(s.fontSize);
@@ -32,7 +32,7 @@ export function createSettingsView({ root, preferences, confirmReset = (m) => wi
 
   form.addEventListener("change", (event) => {
     const input = event.target;
-    if (input.type === "radio") apply({ [input.name]: input.name === "theme" || input.name === "motion" ? input.value : Number(input.value) });
+    if (input.type === "radio") apply({ [input.name]: ["theme", "motion", "contrast"].includes(input.name) ? input.value : Number(input.value) });
     else if (input.type === "checkbox") apply({ [input.name]: input.checked });
     else if (input === fontInput) apply({ fontSize: fontInput.value });
   });

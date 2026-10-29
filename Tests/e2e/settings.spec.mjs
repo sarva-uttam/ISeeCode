@@ -117,7 +117,7 @@ test.describe("settings: editor", () => {
       await openSettings(page);
       await page.getByRole("spinbutton", { name: /Code text size/ }).fill(String(size));
       await page.getByRole("spinbutton", { name: /Code text size/ }).press("Enter");
-      await radio(page, spacing).check();
+      await page.getByRole("group", { name: "Line spacing" }).getByRole("radio", { name: spacing, exact: true }).check();
       await backToEditor(page);
       await setCaret(page, "int a = 1;\nint b = 2;\nint".length);
       const g = await editorGeometry(page);

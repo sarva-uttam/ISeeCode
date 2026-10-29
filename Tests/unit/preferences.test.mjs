@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
-import { DEFAULTS, normalize, createPreferences, resolveTheme, resolveMotion } from "../../ui/js/core/preferences.js";
+import { DEFAULTS, normalize, createPreferences, resolveTheme, resolveMotion, resolveContrast } from "../../ui/js/core/preferences.js";
 import { createStorage } from "../../ui/js/core/storage.js";
 
 function memoryBackend(initial = {}) {
@@ -41,7 +41,7 @@ const PREFS = "iseecode.prefs.v1";
 
 test("defaults: dark theme, 16px, standard spacing, 4 spaces, no wrap, numbers and current line on, motion follows system", () => {
   assert.deepEqual(normalize(undefined), { ...DEFAULTS });
-  assert.deepEqual(DEFAULTS, { theme: "dark", fontSize: 16, lineHeight: 1.6, indent: 4, wrap: false, lineNumbers: true, currentLine: true, motion: "system" });
+  assert.deepEqual(DEFAULTS, { theme: "dark", fontSize: 16, lineHeight: 1.6, indent: 4, wrap: false, lineNumbers: true, currentLine: true, motion: "system", contrast: "system" });
 });
 
 test("invalid and outdated stored values fall back per setting", () => {
@@ -51,8 +51,9 @@ test("invalid and outdated stored values fall back per setting", () => {
 });
 
 test("valid values are kept; font size is rounded and clamped to 12–28", () => {
-  const s = normalize({ theme: "light", fontSize: 99, lineHeight: "1.9", indent: "2", wrap: true, lineNumbers: false, currentLine: false, motion: "reduce" });
-  assert.deepEqual(s, { theme: "light", fontSize: 28, lineHeight: 1.9, indent: 2, wrap: true, lineNumbers: false, currentLine: false, motion: "reduce" });
+  const s = normalize({ theme: "light", fontSize: 99, lineHeight: "1.9", indent: "2", wrap: true, lineNumbers: false, currentLine: false, motion: "reduce", contrast: "high" });
+  assert.deepEqual(s, { theme: "light", fontSize: 28, lineHeight: 1.9, indent: 2, wrap: true, lineNumbers: false, currentLine: false, motion: "reduce", contrast: "high" });
+  assert.equal(normalize({ contrast: "max" }).contrast, "system");
   assert.equal(normalize({ fontSize: 3 }).fontSize, 12);
   assert.equal(normalize({ fontSize: "17.6" }).fontSize, 18);
   assert.equal(normalize({ fontSize: "" }).fontSize, 16);
@@ -114,21 +115,24 @@ test("System theme and motion follow the operating system, including later chang
   const win = fakeWindow();
   const prefs = createPreferences(createStorage(memoryBackend()), win);
   prefs.set({ theme: "system", motion: "system" });
-  assert.deepEqual(prefs.resolved(), { theme: "dark", motion: "allow" });
+  assert.deepEqual(prefs.resolved(), { theme: "dark", motion: "allow", contrast: "standard" });
   const changes = [];
   prefs.subscribe((_, changed) => changes.push(...changed));
   win.set("(prefers-color-scheme: light)", true);
   win.set("(prefers-reduced-motion: reduce)", true);
-  assert.deepEqual(prefs.resolved(), { theme: "light", motion: "reduce" });
-  assert.deepEqual(changes, ["theme", "motion"]);
+  win.set("(prefers-contrast: more)", true);
+  assert.deepEqual(prefs.resolved(), { theme: "light", motion: "reduce", contrast: "high" });
+  assert.deepEqual(changes, ["theme", "motion", "contrast"]);
   // An explicit choice ignores the system.
-  prefs.set({ theme: "dark", motion: "allow" });
+  prefs.set({ theme: "dark", motion: "allow", contrast: "standard" });
   changes.length = 0;
   win.set("(prefers-color-scheme: light)", false);
+  win.set("(prefers-contrast: more)", false);
   assert.deepEqual(changes, []);
-  assert.deepEqual(prefs.resolved(), { theme: "dark", motion: "allow" });
+  assert.deepEqual(prefs.resolved(), { theme: "dark", motion: "allow", contrast: "standard" });
   assert.equal(resolveTheme("system", {}), "dark");
   assert.equal(resolveMotion("system", {}), "allow");
+  assert.equal(resolveContrast("system", {}), "standard");
 });
 
 // The boot script must apply the same rules before the app loads.
@@ -147,6 +151,7 @@ function runBoot(stored, matches = {}) {
 test("boot script applies theme and motion before the app loads, matching the preferences model", () => {
   const LIGHT = "(prefers-color-scheme: light)";
   const REDUCE = "(prefers-reduced-motion: reduce)";
+  const MORE = "(prefers-contrast: more)";
   const cases = [
     [null, {}],
     ['{"theme":"light"}', {}],
@@ -155,6 +160,10 @@ test("boot script applies theme and motion before the app loads, matching the pr
     ['{"theme":"neon","motion":"fast"}', { [REDUCE]: true }],
     ['{"motion":"reduce"}', {}],
     ['{"motion":"allow"}', { [REDUCE]: true }],
+    ['{"contrast":"high"}', {}],
+    ['{"contrast":"system"}', { [MORE]: true }],
+    ['{"contrast":"standard"}', { [MORE]: true }],
+    ['{"contrast":"loud"}', { [MORE]: true }],
     ["{broken", {}],
     ["null", {}],
   ];
@@ -162,8 +171,8 @@ test("boot script applies theme and motion before the app loads, matching the pr
     const parsed = (() => { try { return JSON.parse(stored); } catch { return {}; } })();
     const s = normalize(parsed);
     const win = { matchMedia: (q) => ({ matches: !!matches[q] }) };
-    const { "data-theme": theme, "data-motion": motion } = runBoot(stored, matches);
-    assert.deepEqual({ "data-theme": theme, "data-motion": motion }, { "data-theme": resolveTheme(s.theme, win), "data-motion": resolveMotion(s.motion, win) }, String(stored));
+    const { "data-theme": theme, "data-motion": motion, "data-contrast": contrast } = runBoot(stored, matches);
+    assert.deepEqual({ "data-theme": theme, "data-motion": motion, "data-contrast": contrast }, { "data-theme": resolveTheme(s.theme, win), "data-motion": resolveMotion(s.motion, win), "data-contrast": resolveContrast(s.contrast, win) }, String(stored));
   }
   // Blocked storage: getItem throws.
   const attrs = {};
@@ -173,7 +182,7 @@ test("boot script applies theme and motion before the app loads, matching the pr
     window: {},
     JSON,
   });
-  assert.deepEqual(attrs, { "data-theme": "dark", "data-motion": "allow", "data-home-mode": "still" });
+  assert.deepEqual(attrs, { "data-theme": "dark", "data-motion": "allow", "data-contrast": "standard", "data-home-mode": "still" });
 });
 
 // HOME-SCROLL-JOURNEY: Home's layout is chosen before the first paint, as

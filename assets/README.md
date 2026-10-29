@@ -6,6 +6,8 @@
 | `iseecode-logo-light.png` | 640 × 109 | The supplied artwork trimmed to its visible area (8px transparent margin) and scaled down. Colours unchanged. | Header logo, light theme |
 | `iseecode-logo-dark.png` | 640 × 109 | The same trim and scale, recoloured for dark backgrounds: the navy "I" and "Code" are white, and the blue "See" and symbol are lifted from #145BF6 to #4A8BFF so they read on navy (about 5.7:1 on the page colour instead of 3.4:1). Anti-aliased edges keep their original transparency. | Header logo, dark theme |
 | `iseecode-icon.png` | 64 × 64 | The eye-and-brackets symbol from the supplied artwork, centred on a transparent square. | Browser tab icon |
+| `iseecode-logo-light.svg`, `iseecode-logo-dark.svg` | 1923 × 327 view box (aspect of the 640 × 109 PNGs) | **Vector logo (R7)**, traced from the supplied PNG by `scripts/trace-logo.mjs`: each of the artwork's two colours (navy #1d2532 and blue #1559f4, measured from it) traced along its 50% alpha edge with sub-pixel accuracy and simplified within 0.25 px; holes kept (even-odd). Same frame as the PNGs. The dark version uses the dark PNG's recolouring (navy → white, blue → #4A8BFF). Against the PNGs at 640 × 109: mean difference on inked pixels 7.6 (light) and 10.3 (dark) of 255, only along anti-aliased edges. | Header and Home footer logo |
+| `iseecode-icon.svg` | square | The symbol (the blue shapes left of the wordmark), from the same trace, centred as in `iseecode-icon.png`. | Browser tab icon (the PNG stays as a fallback) |
 | `logo.svg` | empty | An empty placeholder from an earlier version; no longer referenced. | — |
 | `fonts/` | | Self-hosted Inter and JetBrains Mono; see [fonts/README.md](fonts/README.md). | Interface and code text |
 
@@ -14,9 +16,11 @@ for the dark version, recoloured pixel by pixel). None is a vector redrawing,
 and the artwork's proportions are not changed.
 
 **For owner review.** The lighter blue in the dark-theme logo is a proposal.
-The derived PNGs are adequate at header size but are not a substitute for
-vector originals: a vector logo (SVG, with the dark and light colourways) and
-a matching vector icon would give sharp results at every size.
+R7 added SVG versions traced from the supplied artwork (above); they keep
+its shapes and proportions and are sharp at every size, but they are an
+automatic trace (straight segments a fraction of a pixel long), not the
+designer's own vector master. If the original vector files exist, they
+should replace these.
 
 ## Home's footage (HOME-SCROLL-JOURNEY)
 

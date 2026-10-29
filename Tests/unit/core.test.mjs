@@ -172,9 +172,29 @@ const THEMES = {
   light: { root: { ...vars(block(":root")), ...vars(block(':root[data-theme="light"]')) }, lang: (id) => vars(block(`[data-theme="light"] [data-language="${id}"]`)) },
   // WORKSPACE palette checkpoint: the workspace's own Light surfaces.
   "light workspace": {
-    root: { ...vars(block(":root")), ...vars(block(':root[data-theme="light"]')), ...vars(block(':root[data-theme="light"] body[data-current-view="workspace"]')) },
+    root: { ...vars(block(":root")), ...vars(block(':root[data-theme="light"]')), ...vars(block(':root[data-theme="light"] body:not([data-current-view="home"])')) },
     lang: (id) => vars(block(`[data-theme="light"] [data-language="${id}"]`)),
   },
+};
+
+// R7: high contrast (ui/css/contrast.css), on top of each theme.
+const contrastCss = readFileSync(new URL("../../ui/css/contrast.css", import.meta.url), "utf8");
+const hcBlock = (start) => {
+  const i = contrastCss.indexOf(start);
+  assert.ok(i >= 0, `${start} exists`);
+  return contrastCss.slice(i, contrastCss.indexOf("}", i));
+};
+const HC_LIGHT = ':root[data-contrast="high"][data-theme="light"] :is(body, .journey-frame)';
+const HC_DARK = ':root[data-contrast="high"]:not([data-theme="light"]) body';
+THEMES["light high contrast"] = {
+  root: { ...THEMES["light workspace"].root, ...vars(hcBlock(HC_LIGHT)) },
+  lang: (id) => vars(hcBlock(`:root[data-contrast="high"][data-theme="light"] [data-language="${id}"]`)),
+  high: true,
+};
+THEMES["dark high contrast"] = {
+  root: { ...THEMES.dark.root, ...vars(hcBlock(HC_DARK)) },
+  lang: (id) => vars(hcBlock(`:root[data-contrast="high"]:not([data-theme="light"]) [data-language="${id}"]`)),
+  high: true,
 };
 
 function hue(hex) {
@@ -275,6 +295,37 @@ for (const [theme, { root }] of Object.entries(THEMES)) {
     assert.notEqual(root["menu-selected"], root["menu-surface"]);
   });
 }
+
+// R7: the high-contrast palettes go further than the minimums above.
+for (const [theme, { root, lang, high }] of Object.entries(THEMES)) {
+  if (!high) continue;
+  test(`high contrast (${theme}): text, code, links and states at least 7:1; borders and focus at least 4.5:1`, () => {
+    const surfaces = ["bg", "surface", "surface-2", "code-bg"];
+    for (const fg of ["text", "text-soft", "muted", "link", "primary-text", "danger"]) for (const bg of surfaces) atLeast(root[fg], root[bg], 7, `${fg} on ${bg}`);
+    for (const role of ["type", "keyword", "identifier", "operator", "literal", "delimiter", "comment", "range"]) for (const bg of surfaces) atLeast(root[`role-${role}`], root[bg], 7, `${role} on ${bg}`);
+    for (const state of ["recognized", "incomplete", "malformed", "unsupported"]) atLeast(root[`state-${state}-fg`], root[`state-${state}-bg`], 7, state);
+    atLeast(root["primary-ink"], root.primary, 7, "primary button text");
+    atLeast(root["primary-ink"], root["primary-hover"], 7, "primary button text on hover");
+    atLeast(root.text, root["primary-soft"], 7, "text on selected background");
+    for (const bg of ["menu-surface", "menu-hover", "menu-selected", "ws-tab-active", "ws-header", "primary-soft"]) atLeast(root.text, root[bg], 7, `text on ${bg}`);
+    for (const fg of ["border", "border-strong", "focus", "menu-border"]) for (const bg of ["bg", "surface", "code-bg"]) atLeast(root[fg], root[bg], 4.5, `${fg} on ${bg}`);
+    for (const bg of ["surface-2", "primary-soft", "menu-hover"]) atLeast(root.focus, root[bg], 4.5, `focus on ${bg}`);
+    for (const id of ["cpp", "python", "javascript", "csharp"]) {
+      const v = lang(id);
+      for (const bg of ["bg", "surface"]) atLeast(v["lang-text"], root[bg], 7, `${id} text on ${bg}`);
+      atLeast(v["lang-text"], v["lang-soft"], 7, `${id} chip text`);
+      atLeast(root.text, v["lang-soft"], 7, `${id} body text on chip`);
+    }
+  });
+}
+
+test("high contrast defines the same colour tokens in both themes, and every token it changes exists", () => {
+  const light = Object.keys(vars(hcBlock(HC_LIGHT))).sort();
+  const dark = Object.keys(vars(hcBlock(HC_DARK))).sort();
+  assert.deepEqual(light, dark);
+  const known = new Set([...Object.keys(vars(block(":root"))), "ws-head", "home-raised", "home-line", "home-cream", "home-blue"]);
+  for (const key of light) assert.ok(known.has(key), `--${key} is a known token`);
+});
 
 test("changing language changes only the identity tokens, not actions or focus", () => {
   for (const id of ["cpp", "python", "javascript", "csharp"]) {

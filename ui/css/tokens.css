@@ -22,9 +22,10 @@
    off-white (Light), with milky-white working surfaces, a broad, faint
    green wash on the page, ivory-to-pale-green panel headings and soft
    green menus and selected tabs (the --ws-* and --menu-* tokens, and the
-   workspace block after the light theme). Dark keeps its charcoal
-   surfaces, with the same restrained green accents. Other views keep the
-   shared palette; Home has its own (home.css).
+   block after the light theme, which R7 extends to every view but Home).
+   Dark keeps its charcoal surfaces, with the same restrained green
+   accents. Home has its own palette (home.css). High contrast:
+   contrast.css.
 
    Contrast for every text token, in both themes and on the workspace's
    own surfaces, is checked by Tests/unit/core.test.mjs. */
@@ -248,11 +249,14 @@
   --ws-tab-active: #e4ede1;
 }
 
-/* The workspace in Light: Home's warm off-white for the page (a lighter
-   cousin of its #e7e1d7), milky white for the panels and the editor, an
-   ivory-green raised tint, warm neutral dividers. Text, code roles,
-   focus and error colours are the light theme's own. */
-:root[data-theme="light"] body[data-current-view="workspace"] {
+/* Every view but Home in Light (the workspace since the WORKSPACE palette
+   checkpoint; Lessons, Help, Profile, Settings and the policy pages since
+   R7, for one consistent app): Home's warm off-white for the page (a
+   lighter cousin of its #e7e1d7), milky white for the panels and the
+   editor, an ivory-green raised tint, warm neutral dividers. Text, code
+   roles, focus and error colours are the light theme's own. Home keeps
+   its own palette (home.css). */
+:root[data-theme="light"] body:not([data-current-view="home"]) {
   --bg: #efebe3;
   --surface: #fdfcf9;
   --surface-2: #eef1e9;

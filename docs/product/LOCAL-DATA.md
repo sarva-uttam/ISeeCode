@@ -10,7 +10,7 @@ Updated 22 October 2026 (R5.4: the tutorial's answered offer, then called the qu
 |---|---|---|---|
 | `iseecode.documents.v1` | `{ activeId, documents: [{ id, name, languageId, source, caret }], savedAt }` | 400 ms after typing stops; immediately for other changes (switching, opening, renaming, closing); when the page is hidden or closed with a save pending | The workspace is one empty "Untitled 1" again (an empty workspace stores nothing) |
 | `iseecode.saved.v2` | Array of `{ id, name, source, languageId, catalogueVersion, createdAt, updatedAt }` (migrated items also carry `legacy`, `migratedFrom`) | Save, rename, delete; first migration | Never as a whole; items by Delete |
-| `iseecode.prefs.v1` | Selected language and settings | Settings change, language change | Reset settings removes the settings (the language stays) |
+| `iseecode.prefs.v1` | Selected language and settings (theme, code text size, line spacing, indentation, wrap, line numbers, current line, motion and, since R7, contrast) | Settings change, language change | Reset settings removes the settings (the language stays) |
 | `iseecode.tour.v1` | `{ offer: "taken" }` or `{ offer: "dismissed" }`: whether the workspace's tutorial offer (R5.4's "quick tour") was answered | Start tutorial or Not now on the offer, or starting the tutorial from the top bar or Help | Clearing site data (if it can't be read or stored, the offer simply shows again on the next visit) |
 | `iseecode.draft.v2` | The single draft from before R4: `{ source, languageId, caret, savedAt }` | Versions before R4 only | Once stored documents hold its code (see "Documents" below) |
 | `iseecode-current-draft` | Legacy plain-text draft | Older versions only | With `iseecode.draft.v2`, once documents hold it |

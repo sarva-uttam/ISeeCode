@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ISeeCode</title>
   <meta name="description" content="Learn C++, Python, JavaScript and C# by seeing what each part of your code means as you write it." />
-  <link rel="icon" href="assets/iseecode-icon.png" type="image/png" />
+  <link rel="icon" href="assets/iseecode-icon.svg" type="image/svg+xml" />
+  <link rel="icon" href="assets/iseecode-icon.png" type="image/png" sizes="64x64" />
   <link rel="preload" href="assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="assets/fonts/jetbrains-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <script src="ui/js/boot.js"></script>
@@ -26,8 +27,8 @@
        (R5.3). -->
   <header class="topbar">
     <a class="brand" href="./" data-nav-view="home" aria-label="ISeeCode home">
-      <img class="brand-logo brand-logo--dark" src="assets/iseecode-logo-dark.png" alt="" width="640" height="109" />
-      <img class="brand-logo brand-logo--light" src="assets/iseecode-logo-light.png" alt="" width="640" height="109" />
+      <img class="brand-logo brand-logo--dark" src="assets/iseecode-logo-dark.svg" alt="" width="640" height="109" />
+      <img class="brand-logo brand-logo--light" src="assets/iseecode-logo-light.svg" alt="" width="640" height="109" />
     </a>
 
     <nav class="primary-nav" aria-label="Main">
@@ -223,8 +224,8 @@
       <footer class="home-footer">
         <div class="home-footer-brand">
           <a class="home-footer-logo" href="./" data-nav-view="home" aria-label="ISeeCode home">
-            <img class="home-footer-logo-img home-footer-logo--dark" src="assets/iseecode-logo-dark.png" alt="" width="640" height="109" loading="lazy" />
-            <img class="home-footer-logo-img home-footer-logo--light" src="assets/iseecode-logo-light.png" alt="" width="640" height="109" loading="lazy" />
+            <img class="home-footer-logo-img home-footer-logo--dark" src="assets/iseecode-logo-dark.svg" alt="" width="640" height="109" loading="lazy" />
+            <img class="home-footer-logo-img home-footer-logo--light" src="assets/iseecode-logo-light.svg" alt="" width="640" height="109" loading="lazy" />
           </a>
           <p>Learn to program by seeing what each part of your code means.</p>
         </div>
@@ -919,6 +920,15 @@
             </div>
             <p class="setting-help">Reduce turns off small animations and smooth scrolling. Nothing you need for learning depends on motion.</p>
           </fieldset>
+          <fieldset class="setting">
+            <legend>Contrast</legend>
+            <div class="segmented">
+              <label><input type="radio" name="contrast" value="system" /><span>Follow system</span></label>
+              <label><input type="radio" name="contrast" value="standard" /><span>Standard</span></label>
+              <label><input type="radio" name="contrast" value="high" /><span>High</span></label>
+            </div>
+            <p class="setting-help">High uses stronger text, borders and focus outlines in both themes (text at least 7:1 against its background). Follow system uses High when your device asks for more contrast.</p>
+          </fieldset>
         </section>
       </form>
 
@@ -950,7 +960,7 @@
         </ul>
 
         <h2>Lessons, settings and saved work</h2>
-        <p><strong>Lessons</strong> teach the names of the parts of code with labelled examples: eight lessons in each language. <strong>Settings</strong> change the theme, code text size, spacing, indentation, wrapping and motion. <strong>Save</strong> in the editor keeps a named copy of your code, and <strong>Profile</strong> lists it. Everything you save stays in this browser on this device. There is no account, and nothing is backed up or synced. See <a href="#/privacy">Privacy</a>.</p>
+        <p><strong>Lessons</strong> teach the names of the parts of code with labelled examples: eight lessons in each language. <strong>Settings</strong> change the theme, code text size, spacing, indentation, wrapping, motion and contrast (High gives stronger text, borders and focus outlines in both themes). <strong>Save</strong> in the editor keeps a named copy of your code, and <strong>Profile</strong> lists it. Everything you save stays in this browser on this device. There is no account, and nothing is backed up or synced. See <a href="#/privacy">Privacy</a>.</p>
 
         <h2>What it covers today</h2>
         <p>Each language covers common beginner constructs: variables, values, input and output, conditions, loops, functions and comments. Code outside that is labelled <em>Not covered yet</em>, which is not a verdict that it is wrong. <a href="#/help">Help</a> lists exactly what each language covers.</p>

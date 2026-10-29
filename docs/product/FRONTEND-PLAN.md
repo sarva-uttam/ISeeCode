@@ -1248,12 +1248,24 @@ authorisation). Full record: [R6-INLINE-PRACTICE.md](R6-INLINE-PRACTICE.md).
   as separate and gets no explanations. No input is given to examples (none
   needs it).
 
-## R7 — Final desktop integration review (not started)
+## R7 — Final desktop integration review (implemented, awaiting final owner review)
 
-Visual consistency across all views, accessibility (including a genuine
-high-contrast option with measured contrast, from FRONTEND-FINAL-C), Settings
-grouping, final brand assets (vector logo and icon), owner testing in real
-browsers, and complete regression checks.
+Authorised by the owner on 29 October 2026. Full record:
+[R7-FINAL-REVIEW.md](R7-FINAL-REVIEW.md).
+
+- Roadmap reconciled: R1–R6 and the B/C items are built; nothing on the
+  roadmap is left unbuilt (owner reviews are still outstanding).
+- One palette: the warm page, header and wash now on every view but Home.
+- High contrast: Settings > Accessibility > Contrast (Follow system,
+  Standard, High), in both themes and on every view including Home; text
+  and code at least 7:1, borders and focus at least 4.5:1, measured; axe
+  clean on every view.
+- Settings: the planned grouping already held; Contrast added under
+  Accessibility.
+- Vector logo and icon traced from the supplied artwork
+  (`scripts/trace-logo.mjs`), used in the header, footer and tab icon.
+- Owner testing in real browsers, a screen reader, Safari and touch
+  devices remains for the owner (listed in the record).
 
 ## Where the earlier B and C items went
 

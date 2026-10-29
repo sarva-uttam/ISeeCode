@@ -1036,3 +1036,13 @@ program, leaving the example, Reset, Open in workspace). Examples are run
 with an empty program input (Python, C#) or none (JavaScript); no wrapper
 or `using` is added to learner code.
 
+## R7: timing-sensitive failures in the full suite
+
+**C# intermittent stall (investigated, cause not found).** In Firefox, `string s = "x"; while (true) s += s;` normally ends with OutOfMemoryException in 260–330 ms (8 single runs; 36 runs replaying the test's exact sequence, after a failed 1.6 GB allocation, all 262–325 ms). The limits test failed 1 time in 8 when run alone and once in R7's second full run, each time with a timeout at the 2 s run deadline: a stall of more than 1.7 s inside the run phase. Not reproduced outside the test, so its cause is not established; it is consistent with the scheduling stalls diagnosed in Stage 8B.1 (a starved browser exceeding a wall-clock deadline) but also occurred alone once. No runtime code changed in R6 or R7. In R7's third run the same test failed instead on its responsiveness check (1114 ms against 1000 ms), and the C# first-run test's deadline (which includes runtime start) expired in Chromium; both passed 3/3 alone. R6 added a runtime spec (lesson practice, with Python and C# runs) to the runtime projects, which increases runtime-heavy work overlapping across the two engines; the full suite grew from 36.8 to 39–45 minutes.
+
+Also in R7's runs: the C# first run's deadline (which includes starting the
+runtime) expired once in Chromium under load (3/3 alone), and interactive
+Python's answer-order test failed once in Firefox under load (3/3 alone).
+These limits and deadlines are unchanged; whether to give the tests more
+headroom, or to run fewer runtime-heavy browsers at once, is an open
+decision.

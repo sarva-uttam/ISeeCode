@@ -5,8 +5,8 @@
 // The selected language is stored alongside but is not a setting: a reset
 // keeps it, and keeps code, drafts and saved work.
 //
-// ui/js/boot.js applies theme and motion before first paint with a copy of
-// the THEMES/MOTION rules below; keep the two in step.
+// ui/js/boot.js applies theme, motion and contrast before first paint with
+// a copy of the THEMES/MOTION/CONTRAST rules below; keep the two in step.
 
 export const FONT_SIZE = { min: 12, max: 28 };
 
@@ -18,6 +18,9 @@ export const LINE_HEIGHTS = [
 
 export const THEMES = ["dark", "light", "system"];
 export const MOTION = ["system", "reduce", "allow"];
+// R7: high contrast (ui/css/contrast.css). "system" follows the device's
+// "increase contrast" setting (prefers-contrast: more).
+export const CONTRAST = ["system", "standard", "high"];
 export const INDENTS = [2, 4];
 
 export const DEFAULTS = Object.freeze({
@@ -29,6 +32,7 @@ export const DEFAULTS = Object.freeze({
   lineNumbers: true,
   currentLine: true,
   motion: "system",
+  contrast: "system",
 });
 
 const VALIDATORS = {
@@ -43,6 +47,7 @@ const VALIDATORS = {
   lineNumbers: (v) => (typeof v === "boolean" ? v : undefined),
   currentLine: (v) => (typeof v === "boolean" ? v : undefined),
   motion: (v) => (MOTION.includes(v) ? v : undefined),
+  contrast: (v) => (CONTRAST.includes(v) ? v : undefined),
 };
 
 // Returns a complete, valid settings object; anything unknown or invalid
@@ -71,6 +76,11 @@ export function resolveTheme(theme, win = globalThis) {
   return media("(prefers-color-scheme: light)", win)?.matches ? "light" : "dark";
 }
 
+export function resolveContrast(contrast, win = globalThis) {
+  if (contrast !== "system") return contrast;
+  return media("(prefers-contrast: more)", win)?.matches ? "high" : "standard";
+}
+
 export function resolveMotion(motion, win = globalThis) {
   if (motion !== "system") return motion;
   return media("(prefers-reduced-motion: reduce)", win)?.matches ? "reduce" : "allow";
@@ -87,7 +97,7 @@ export function createPreferences(storage, win = globalThis) {
   }
 
   // Follow the operating system while "system" is chosen.
-  for (const [query, key] of [["(prefers-color-scheme: light)", "theme"], ["(prefers-reduced-motion: reduce)", "motion"]]) {
+  for (const [query, key] of [["(prefers-color-scheme: light)", "theme"], ["(prefers-reduced-motion: reduce)", "motion"], ["(prefers-contrast: more)", "contrast"]]) {
     media(query, win)?.addEventListener?.("change", () => {
       if (settings[key] === "system") emit([key]);
     });
@@ -101,7 +111,7 @@ export function createPreferences(storage, win = globalThis) {
       return lastSave;
     },
     resolved() {
-      return { theme: resolveTheme(settings.theme, win), motion: resolveMotion(settings.motion, win) };
+      return { theme: resolveTheme(settings.theme, win), motion: resolveMotion(settings.motion, win), contrast: resolveContrast(settings.contrast, win) };
     },
     subscribe(listener) {
       listeners.add(listener);

@@ -1049,9 +1049,10 @@ function initApp() {
 
   function applySettings(changed = null) {
     const s = preferences.get();
-    const { theme, motion } = preferences.resolved();
+    const { theme, motion, contrast } = preferences.resolved();
     document.documentElement.dataset.theme = theme;
     document.documentElement.dataset.motion = motion;
+    document.documentElement.dataset.contrast = contrast;
     const keys = changed || EDITOR_KEYS;
     const display = Object.fromEntries(keys.filter((k) => EDITOR_KEYS.includes(k)).map((k) => [k, s[k]]));
     if (Object.keys(display).length) editor.setDisplay(display);

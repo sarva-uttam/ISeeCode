@@ -442,3 +442,21 @@ tour step.
   external links say "(opens in a new tab)" to screen readers.
 - **Not checked:** real zoom, devices and a screen reader, as before.
 
+
+## R7: high contrast and final review (not a new screen-reader audit)
+
+- **High contrast** (Settings > Accessibility > Contrast: Follow system,
+  Standard, High; `ui/css/contrast.css`). Measured in both themes by
+  Tests/unit/core.test.mjs: text, secondary and muted text, links, primary
+  text, error text and every code role at least 7:1 on the page, panels,
+  raised surfaces and code; state badges, button text, selected, menu and
+  header surfaces and language chips at least 7:1; borders, control and
+  menu borders and focus outlines at least 4.5:1. Focus outlines are 3 px
+  and text links are underlined. Follow system uses High under
+  `prefers-contrast: more`; the choice applies before the first paint.
+- axe (Tests/e2e/final-review.spec.mjs): no violations on the workspace,
+  Lessons, Help, Profile, Settings and Home in Light and Dark high
+  contrast, Chromium and Firefox.
+- Still unverified: a real screen reader, real zoom and touch devices,
+  Safari, and Windows forced colours with a real system theme (see
+  R7-FINAL-REVIEW.md, section 7).

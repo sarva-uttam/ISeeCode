@@ -1,7 +1,7 @@
 // Runs before the stylesheet paints so a saved Light theme (or reduced
-// motion) applies on the first frame instead of flashing the dark default.
-// Mirrors THEMES/MOTION in core/preferences.js, which takes over once the
-// app module loads.
+// motion, or high contrast) applies on the first frame instead of flashing
+// the dark default. Mirrors THEMES/MOTION/CONTRAST in core/preferences.js,
+// which takes over once the app module loads.
 (function () {
   var root = document.documentElement;
   var prefs = {};
@@ -21,8 +21,11 @@
   if (theme === "system") theme = matches("(prefers-color-scheme: light)") ? "light" : "dark";
   var motion = ["system", "reduce", "allow"].indexOf(prefs.motion) >= 0 ? prefs.motion : "system";
   if (motion === "system") motion = matches("(prefers-reduced-motion: reduce)") ? "reduce" : "allow";
+  var contrast = ["system", "standard", "high"].indexOf(prefs.contrast) >= 0 ? prefs.contrast : "system";
+  if (contrast === "system") contrast = matches("(prefers-contrast: more)") ? "high" : "standard";
   root.setAttribute("data-theme", theme);
   root.setAttribute("data-motion", motion);
+  root.setAttribute("data-contrast", contrast);
   // HOME-SCROLL-JOURNEY: Home's layout, chosen now so the first frame
   // doesn't switch between the journey and the still page. Mirrors
   // wantedMode() in ui/js/views/journey/journey.js, which takes over (and

@@ -373,12 +373,14 @@ body[data-current-view="workspace"] main {
    headings, and a soft green on the selected document and explanation
    tabs. Code, output and explanations stay on the plain milky surfaces;
    layout, sizes and type are unchanged. */
-body[data-current-view="workspace"] {
+/* R7: the page wash and the warm header on every view but Home (nor
+   Home's first frame, before the navigation marks the view). */
+:root:not([data-start-view="home"]) body:not([data-current-view="home"]) {
   background: var(--ws-wash), var(--bg);
   background-attachment: fixed;
 }
 
-body[data-current-view="workspace"] .topbar {
+:root:not([data-start-view="home"]) body:not([data-current-view="home"]) .topbar {
   background: var(--ws-header);
 }
 

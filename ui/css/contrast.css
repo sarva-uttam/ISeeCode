@@ -1,0 +1,211 @@
+/* High contrast (R7; Settings > Accessibility > Contrast, <html
+   data-contrast="high">). The same structure as each theme, with stronger
+   values: black text on white surfaces (Light) or white on black (Dark),
+   text and code at least 7:1 against every surface it sits on, borders and
+   focus outlines at least 4.5:1, no gradients or soft shadows. Applies to
+   every view: the workspace, Lessons, Help, Profile, Settings and Home
+   (whose stage over the light footage always uses the Light values).
+   Measured by Tests/unit/core.test.mjs; loaded last, and its selectors
+   outrank the workspace's and Home's own palettes. */
+
+:root[data-contrast="high"][data-theme="light"] :is(body, .journey-frame),
+:root[data-contrast="high"][data-home-mode="journey"] .journey-frame {
+  --bg: #f6f6f4;
+  --surface: #ffffff;
+  --surface-2: #e9ece9;
+  --code-bg: #fcfcfb;
+  --border: #4d5257;
+  --border-strong: #1f2326;
+  --text: #000000;
+  --text-soft: #1a1d1f;
+  --muted: #2b3033;
+  --danger: #8a0f0b;
+  --stop-ink: #ffffff;
+  --shadow: none;
+
+  --primary: #1d4a33;
+  --primary-hover: #143826;
+  --primary-ink: #ffffff;
+  --primary-text: #1d4a33;
+  --primary-soft: #dbe9dc;
+  --focus: #003c8f;
+  --focus-band: #eef1f4;
+  --selection: rgba(0, 60, 143, 0.25);
+  --link: #003c8f;
+
+  --role-type: #004a52;
+  --role-keyword: #6a0f5e;
+  --role-identifier: #0d2a66;
+  --role-operator: #7a2408;
+  --role-literal: #1a4d08;
+  --role-delimiter: #2b3237;
+  --role-comment: #343b40;
+  --role-range: #1d2226;
+  --linked-bg: #fff0a6;
+  --linked-ring: #6b5600;
+
+  --lesson-type: #003f8a;
+  --lesson-keyword: #6e0f4f;
+  --lesson-identifier: #082d4d;
+  --lesson-literal: #11461d;
+  --lesson-operator: #1f2428;
+  --lesson-delimiter: #2b3237;
+  --ann-text: #111111;
+  --ann-gold: #4d3806;
+  --ann-teal: #0b4a44;
+  --ann-purple: #5a2a75;
+
+  --state-recognized-fg: #0d3d17;
+  --state-recognized-bg: #e3f3e6;
+  --state-incomplete-fg: #4a3300;
+  --state-incomplete-bg: #fbf1d6;
+  --state-malformed-fg: #7a0f0b;
+  --state-malformed-bg: #fbe5e3;
+  --state-unsupported-fg: #22282c;
+  --state-unsupported-bg: #e8ebec;
+
+  --menu-surface: #ffffff;
+  --menu-border: #1f2326;
+  --menu-hover: #dfe9dc;
+  --menu-selected: #cfe2cc;
+  --ws-wash: none;
+  --ws-header: #ffffff;
+  --ws-head: #f2f4f1;
+  --ws-tab-active: #d9e7d6;
+
+  --home-raised: #ffffff;
+  --home-line: #4d5257;
+  --home-cream: #ffffff;
+  --home-blue: #dbe3ea;
+}
+
+:root[data-contrast="high"]:not([data-theme="light"]) body {
+  --bg: #000000;
+  --surface: #0d0f10;
+  --surface-2: #1c2024;
+  --code-bg: #050607;
+  --border: #8a949c;
+  --border-strong: #c8d0d6;
+  --text: #ffffff;
+  --text-soft: #f0f3f5;
+  --muted: #dde3e7;
+  --danger: #ffb3ab;
+  --stop-ink: #2a0b09;
+  --shadow: none;
+
+  --primary: #b8e0b0;
+  --primary-hover: #cdebc7;
+  --primary-ink: #000000;
+  --primary-text: #b8e0b0;
+  --primary-soft: #24402d;
+  --focus: #a8d0ff;
+  --focus-band: #14191d;
+  --selection: rgba(168, 208, 255, 0.35);
+  --link: #a8d0ff;
+
+  --role-type: #8fe6f7;
+  --role-keyword: #f2c2ff;
+  --role-identifier: #ffe9b0;
+  --role-operator: #ffc4a3;
+  --role-literal: #c4f2ad;
+  --role-delimiter: #e3e8eb;
+  --role-comment: #cdd5da;
+  --role-range: #f0f3f5;
+  --linked-bg: #4a3d0a;
+  --linked-ring: #e0be3a;
+
+  --lesson-type: #9ccaff;
+  --lesson-keyword: #ffb8e6;
+  --lesson-identifier: #b8e6ff;
+  --lesson-literal: #c8e8b8;
+  --lesson-operator: #eef0f2;
+  --lesson-delimiter: #d6dde2;
+  --ann-text: #f2f2f2;
+  --ann-gold: #f0d27a;
+  --ann-teal: #7fe0d2;
+  --ann-purple: #dcb8f5;
+
+  --state-recognized-fg: #b0f0c0;
+  --state-recognized-bg: #10301a;
+  --state-incomplete-fg: #ffe08a;
+  --state-incomplete-bg: #3a2e0a;
+  --state-malformed-fg: #ffb8b0;
+  --state-malformed-bg: #45160f;
+  --state-unsupported-fg: #e3e8eb;
+  --state-unsupported-bg: #252b30;
+
+  --menu-surface: #0d0f10;
+  --menu-border: #c8d0d6;
+  --menu-hover: #24402d;
+  --menu-selected: #2f5a3c;
+  --ws-wash: none;
+  --ws-header: #000000;
+  --ws-head: #101416;
+  --ws-tab-active: #24402d;
+
+  --home-raised: #0d0f10;
+  --home-line: #8a949c;
+  --home-cream: #0d0f10;
+  --home-blue: #102030;
+}
+
+/* Language identities. */
+:root[data-contrast="high"][data-theme="light"] [data-language="cpp"] {
+  --lang: #34507a;
+  --lang-text: #1e3352;
+  --lang-soft: #e7edf6;
+}
+
+:root[data-contrast="high"][data-theme="light"] [data-language="python"] {
+  --lang: #7a5c00;
+  --lang-text: #4a3700;
+  --lang-soft: #fbf3d4;
+}
+
+:root[data-contrast="high"][data-theme="light"] [data-language="javascript"] {
+  --lang: #8f4500;
+  --lang-text: #5c2c00;
+  --lang-soft: #fdeadb;
+}
+
+:root[data-contrast="high"][data-theme="light"] [data-language="csharp"] {
+  --lang: #564483;
+  --lang-text: #3a2c66;
+  --lang-soft: #efebf7;
+}
+
+:root[data-contrast="high"]:not([data-theme="light"]) [data-language="cpp"] {
+  --lang: #a8c4ee;
+  --lang-text: #a8c4ee;
+  --lang-soft: #0e1c33;
+}
+
+:root[data-contrast="high"]:not([data-theme="light"]) [data-language="python"] {
+  --lang: #f0cc66;
+  --lang-text: #f0cc66;
+  --lang-soft: #241f0a;
+}
+
+:root[data-contrast="high"]:not([data-theme="light"]) [data-language="javascript"] {
+  --lang: #ffb07a;
+  --lang-text: #ffb07a;
+  --lang-soft: #2a1a0e;
+}
+
+:root[data-contrast="high"]:not([data-theme="light"]) [data-language="csharp"] {
+  --lang: #cbb8f5;
+  --lang-text: #cbb8f5;
+  --lang-soft: #1c1a3a;
+}
+
+/* Beyond colour: thicker focus outlines and underlined links (the page
+   wash is off: --ws-wash is none above). */
+:root[data-contrast="high"] :focus-visible {
+  outline-width: 3px;
+  outline-style: solid;
+  outline-color: var(--focus);
+}
+
+:root[data-contrast="high"] a:not(.primary-btn, .secondary-btn, .brand, .nav-dropdown-item, .brain-bubble) {
+  text-decoration: underline;
+}

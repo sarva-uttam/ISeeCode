@@ -995,8 +995,10 @@ function setUpBrain(root, { getLanguageId, onOpenLesson, onChooseLanguage }) {
       }
       const list = pool.filter((i) => !i.li.hidden);
       const first = [...list.filter((i) => i.kind === "language").slice(0, BUBBLES.languages), ...list.filter((i) => i.kind === "topic").slice(0, BUBBLES.visible - BUBBLES.languages)];
-      // The largest first, then the symbols; the places are chosen with
-      // some chance, so a few tries, keeping the one that fits the most.
+      // The real controls first, largest first, then the symbols
+      // (decoration gives way when space is tight; the cycle tries again);
+      // the places are chosen with some chance, so a few tries, keeping
+      // the one that fits the most.
       const wanted = [...[...first].sort((a, b) => b.hw - a.hw), ...(useDecor() ? decor.slice(0, BUBBLES.decor) : [])];
       let best = null;
       for (let attempt = 0; attempt < 6 && (!best || best.size < wanted.length); attempt++) {

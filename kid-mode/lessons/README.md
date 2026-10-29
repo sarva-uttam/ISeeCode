@@ -12,4 +12,5 @@ mark comprehension solely from completion, speed or repeated taps.
 Proposed first pilot: “Help the robot get home.” Introduce controls, show one
 instruction/action, build a sequence together, demonstrate and practise fixing
 an extra instruction, then create a different route. Robot is an example theme;
-generic feedback must not depend on it. No lesson content is implemented yet.
+generic feedback must not depend on it. No lesson content is implemented yet. The first activity's plan (for owner
+review) is [KM1-FIRST-ACTIVITY.md](KM1-FIRST-ACTIVITY.md).

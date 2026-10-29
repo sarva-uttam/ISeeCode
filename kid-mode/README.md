@@ -6,6 +6,11 @@ improvements in [the product package](../docs/product/README.md). No lessons,
 animations, translations, payment integration or runtime features are implemented
 by this folder.
 
+**Preparation started 29 October 2026** (after the owner approved R1–R7): the
+plan for the first activity, for owner review before any implementation, is
+[lessons/KM1-FIRST-ACTIVITY.md](lessons/KM1-FIRST-ACTIVITY.md), with its draft
+English script in [locales/en/KM1-SCRIPT.md](locales/en/KM1-SCRIPT.md).
+
 ## Audience and experience
 
 For children aged 5–6 having their first coding experience, with parent guidance

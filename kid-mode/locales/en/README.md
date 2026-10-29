@@ -1,4 +1,5 @@
 # en
 
 Reserved for future locales resources. See [folder guidance](../README.md).
-No implemented content is present yet.
+No implemented content is present yet. Draft wording for the first activity,
+for owner review: [KM1-SCRIPT.md](KM1-SCRIPT.md).

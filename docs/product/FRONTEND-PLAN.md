@@ -6,8 +6,14 @@ checkpoints, **R1–R7**. That direction **supersedes the earlier
 FRONTEND-FINAL-B / FRONTEND-FINAL-C split**: the B and C items are not
 abandoned but are redistributed into R2–R7 (table below). Each checkpoint
 stops for owner review of the real interface before the next one starts.
-Implementation completing a checkpoint is not owner visual approval, and
-nothing here is owner-approved yet.
+Implementation completing a checkpoint is not owner visual approval.
+
+**Owner approval (29 October 2026).** The owner approved R1–R7, including
+the reviewed visual changes, which completes the R1–R7 design review. The
+record and what it does and doesn't cover are in
+[IMPLEMENTATION-STATUS.md](IMPLEMENTATION-STATUS.md#owner-approval-of-r1r7-29-october-2026).
+Merging and deployment are not authorised. Section headings below keep
+their earlier status wording so existing links still work.
 
 **Later work recorded elsewhere.** The owner's settings, learning-control
 and localisation inventory (SET-01–SET-30, human-language catalogues,

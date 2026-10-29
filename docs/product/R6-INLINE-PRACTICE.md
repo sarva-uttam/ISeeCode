@@ -1,8 +1,9 @@
 # R6 — Inline lesson practice
 
 Status: **implemented as a bounded checkpoint on
-`feature/beginner-companion-v1`, awaiting owner review; not
-owner-approved, not merged or deployed.** R7 has not been started.
+`feature/beginner-companion-v1` and approved by the owner on 29 October
+2026 with the rest of R1–R7; not merged or deployed.** Approval record:
+[IMPLEMENTATION-STATUS.md](IMPLEMENTATION-STATUS.md#owner-approval-of-r1r7-29-october-2026).
 
 The roadmap's condition "only after R2 is approved" is resolved by the
 recorded R2 owner review (IMPLEMENTATION-STATUS.md) and the owner's

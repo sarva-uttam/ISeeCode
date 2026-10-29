@@ -1,9 +1,11 @@
 # R7 — Final desktop integration review
 
 Status: **implemented as a bounded checkpoint on
-`feature/beginner-companion-v1`, awaiting final owner review; not
-owner-approved, not merged or deployed.** Authorised by the owner on
-29 October 2026, after R6.
+`feature/beginner-companion-v1` and approved by the owner on 29 October
+2026, together with R1–R6 and the reviewed visual changes; not merged or
+deployed, and neither is authorised.** Authorised by the owner on
+29 October 2026, after R6. Approval record:
+[IMPLEMENTATION-STATUS.md](IMPLEMENTATION-STATUS.md#owner-approval-of-r1r7-29-october-2026).
 
 R7's scope (FRONTEND-PLAN.md): visual consistency across all views,
 accessibility including a genuine high-contrast option with measured
@@ -12,15 +14,15 @@ owner testing in real browsers, and complete regression checks.
 
 ## 1. Roadmap reconciliation (R1–R7)
 
-| Checkpoint | Built | Commit(s) | Owner status |
+| Checkpoint | Built | Commit(s) | Owner status (updated 29 Oct 2026) |
 |---|---|---|---|
 | R1 Visual foundation and global shell | Yes | `090acc2` | Accepted by the owner |
 | R2 Lesson shell and teaching figures | Yes | `eeb5327` (+ later lesson work) | Reviewed; R3 authorised |
 | R3 Help centre | Yes | `8de9cbc` | Reviewed; R4 authorised |
 | R4 Workspace document tabs | Yes | `039871e` | Reviewed; R5 authorised |
-| R5 Homepage and entry, with refinements R5.1–R5.6, the Home journey revisions and the workspace palette | Yes | `f839e11` … `4713dee` (IMPLEMENTATION-STATUS.md rows) | Each awaiting owner review (R5.1 and R5.2 superseded) |
-| R6 Inline lesson practice | Yes | `3fb7dc3` | Awaiting owner review |
-| R7 Final desktop integration review | Yes (this record) | this checkpoint | Awaiting final owner review |
+| R5 Homepage and entry, with refinements R5.1–R5.6, the Home journey revisions and the workspace palette | Yes | `f839e11` … `4713dee` (IMPLEMENTATION-STATUS.md rows) | Approved by the owner, 29 Oct 2026 (R5.1 and R5.2 superseded) |
+| R6 Inline lesson practice | Yes | `3fb7dc3` | Approved by the owner, 29 Oct 2026 |
+| R7 Final desktop integration review | Yes (this record) | `9bccfb0` | Approved by the owner, 29 Oct 2026 |
 
 The earlier FRONTEND-FINAL-B and C items (FRONTEND-PLAN.md, "Where the
 earlier B and C items went") are all accounted for: lesson navigation and

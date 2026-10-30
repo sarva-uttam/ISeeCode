@@ -92,3 +92,13 @@ footer are the path data from Simple Icons 13.21.0 (CC0 1.0), inlined in
 `index.html` and drawn in the text colour. The marks are their owners'
 trademarks, used only to label links to those sites. The envelope is drawn
 for this project.
+
+## Kid Mode development preview (KM1 media checkpoint)
+
+| Files | What they are | Used for |
+| --- | --- | --- |
+| `kid/source/*-pose.mp4` | The owner's five walker clips (Idle, walking, Wave, Thinking, Celebration), byte-for-byte copies; checksums in `kid/km1-manifest.json` | Source only; not loaded by the app |
+| `kid/walker/<state>.webm`, `<state>.png` | Prepared by `scripts/kid-media.mjs`: trimmed, cropped to one shared box, chroma background removed, halved to 224 × 352, VP9 with alpha; PNG stills for reduced motion | The `#/kid-preview` walker |
+| `kid/km1-manifest.json` | States, trims, key colours, playback rules and stills; Point and Friend greeting have no clip yet | The preview's character renderer |
+
+Inspection and checks: [kid-mode/characters/KM1-MEDIA.md](../kid-mode/characters/KM1-MEDIA.md).

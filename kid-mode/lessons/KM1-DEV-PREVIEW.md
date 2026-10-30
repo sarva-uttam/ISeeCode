@@ -10,6 +10,15 @@ ready:
 - the characters are labelled temporary development visuals;
 - there is no voice: the parent is asked to read the captions aloud.
 
+**Media checkpoint (30 October 2026).** The walker now uses the owner's
+five clips: Idle, Step (walking), Wave, Think and Celebrate. They are
+prepared with transparent backgrounds and a shared foot line;
+[../characters/KM1-MEDIA.md](../characters/KM1-MEDIA.md) records the
+inspection, trims, checks and open points. Point and the friend still
+show the labelled development visual, because no clips exist for them.
+Recording waits on the voice review of
+[../locales/en/KM1-RECORDING-LIST.md](../locales/en/KM1-RECORDING-LIST.md).
+
 The plan it follows is [KM1-FIRST-ACTIVITY.md](KM1-FIRST-ACTIVITY.md).
 The words are in [../locales/en/KM1-SCRIPT.md](../locales/en/KM1-SCRIPT.md)
 (revision 3) and `../locales/en/km1.json`.

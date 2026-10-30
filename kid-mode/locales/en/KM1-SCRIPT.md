@@ -12,6 +12,10 @@ plan and the outcome kinds in
 [../../lessons/KM1-ASSET-BRIEF.md](../../lessons/KM1-ASSET-BRIEF.md),
 section 7.
 
+**For the voice review:** all 60 clips in one numbered list (number,
+ID, exact wording, trigger, file name), generated from this file:
+[KM1-RECORDING-LIST.md](KM1-RECORDING-LIST.md).
+
 ## 1. How this file is organised (for later translations)
 
 - **Stable IDs.** Each line has a stable ID. The activity definition
@@ -60,20 +64,20 @@ after D2.
 
 | No. | ID | Exact wording | Trigger | Stage |
 |---|---|---|---|---|
-| C01 ✱ | `km1.meet.1` | This is {walker}. | Stage 1 begins, straight after the parent taps **Start with my child**. The walker is `idle` on the start square. | 1 |
-| C02 ✱ | `km1.meet.2` | {walker} wants to go home. | C01 ends. The walker plays `lookhome`; home is lit. | 1 |
+| C01 ✱ | `km1.meet.1` | This is {walker}. | Stage 1 begins, straight after the parent taps **Start with my child**. The walker is Idle on the start square. | 1 |
+| C02 ✱ | `km1.meet.2` | {walker} wants to go home. | C01 ends. The walker plays Point; home is lit. | 1 |
 | C03 | `km1.meet.3` | Let's help! | C02 ends. | 1 |
 | C04 | `km1.hear.1` | Tap the speaker to hear me again. | C03 ends; the spotlight moves to the speaker. Plays again when the child taps the speaker. Stage 3 starts when that repeat ends. | 2 |
 | C05 | `km1.step.intro` | This is Step. | Stage 3 begins; the spotlight moves to the Step card. | 3 |
 | C06 | `km1.step.means` | Step means: move one square. | C05 ends. | 3 |
 | C07 | `km1.step.demo.tap` | I tap Step. It goes in the plan. | C06 ends. The pointer taps Step on "tap", and the card enters slot 1 on "plan". | 3 |
 | C08 | `km1.play.intro` | Play does the plan. | C07 ends; the spotlight moves to Play, then the pointer taps Play. | 3 |
-| C09 | `km1.step.demo.watch` | Watch: one Step, one square. | The demonstration play starts (the walker steps 1 square). Then the walker `return`s and the plan clears. | 3 |
+| C09 | `km1.step.demo.watch` | Watch: one Step, one square. | The demonstration play starts (the walker steps 1 square). Then the walker returns and the plan clears. | 3 |
 | C10 | `km1.a1.tapstep` | Tap Step. | Stage 4 begins (only Step is active). Also an 8 s hint: in stage 8 when the plan is empty, and in stage 10 after C29 or C30. | 4, 8, 10 |
 | C11 | `km1.a1.again` | Tap Step again. | Stage 4: the first card enters the plan. | 4 |
 | C12 | `km1.a1.play` | Now tap Play. | When it's time for the child to play (only Play active): stage 4 after the second card; stage 5 after the child's Remove; stage 10 after the third card. | 4, 5, 10 |
 | C13 | `km1.remove.watch` | Watch this plan. | Stage 5 begins. The pointer then taps Step 4 times and plays; the walker ends 2 squares past home. | 5 |
-| C14 | `km1.remove.intro` | Oops, too many Steps. | The guide's play ends; the walker plays `notyet`. | 5 |
+| C14 | `km1.remove.intro` | Oops, too many Steps. | The guide's play ends; the walker plays Think. | 5 |
 | C15 | `km1.remove.means` | Remove takes the last card away. | C14 ends; the spotlight moves to Remove. The pointer taps Remove on "last card", and 3 cards are left. | 5 |
 | C16 | `km1.remove.try` | Still too many. Now you tap Remove. | C15 ends (only Remove active). | 5 |
 | C17 | `km1.watch.intro` | Tap Watch again to see it slowly. | After F01 in stage 5; the spotlight moves to Watch again (only it active). | 6 |
@@ -81,12 +85,12 @@ after D2.
 | C19 | `km1.help.intro` | If you get stuck, tap Help. | C18 ends in stage 7; the spotlight moves to Help (only it active). | 7 |
 | C20 | `km1.help.more` | Tap Help again for more help. | H01 ends in stage 7 only. Stage 8 starts when C20 ends. | 7 |
 | C21 | `km1.a2.ask` | How many Steps to get home? | Stage 8 begins (free building). | 8 |
-| C22 | `km1.wave.friend` | A friend is waiting at home. | C18 ends in stage 9; the friend appears at home (`friend.idle`). | 9 |
+| C22 | `km1.wave.friend` | A friend is waiting at home. | C18 ends in stage 9; the friend appears at home (resting). | 9 |
 | C23 | `km1.wave.intro` | This is Wave. | C22 ends; the spotlight moves to the Wave card. | 9 |
 | C24 | `km1.wave.means` | Wave means: say hello with your hand. | C23 ends. The pointer then builds Step, Step, Wave and plays. | 9 |
-| C25 | `km1.wave.demo.right` | Step, Step, then Wave. Hello! | The friend starts `waveback` (the walker waved at home). Then the pointer taps Remove 3 times and builds Wave, Step, Step. | 9 |
-| C26 | `km1.wave.demo.wrong` | Wave first? Too far away to see. | In the second demonstration play, the walker waves on the start square; the friend stays `idle`. The play then continues home. | 9 |
-| C27 | `km1.order` | The computer does the cards in order. | The second demonstration play ends (the walker `notyet` at home). | 9 |
+| C25 | `km1.wave.demo.right` | Step, Step, then Wave. Hello! | The friend starts Friend greeting (the walker waved at home). Then the pointer taps Remove 3 times and builds Wave, Step, Step. | 9 |
+| C26 | `km1.wave.demo.wrong` | Wave first? Too far away to see. | In the second demonstration play, the walker waves on the start square; the friend stays resting. The play then continues home. | 9 |
+| C27 | `km1.order` | The computer does the cards in order. | The second demonstration play ends (the walker Think at home). | 9 |
 | C28 | `km1.b.goal` | Walk home, then wave. | Stage 10 begins. | 10 |
 | C29 | `km1.b.first` | What comes first? | C28 ends. | 10 |
 | C30 | `km1.b.next` | What comes next? | Stage 10: the first card enters the plan. | 10 |
@@ -106,8 +110,8 @@ played; after a miss, only the recovery lines (F, H, W) are used.
 
 | No. | ID | Exact wording | Trigger | Outcome kind |
 |---|---|---|---|---|
-| F01 | `km1.fb.success` | You did it! | A child's own play reaches the goal (stages 4, 5, 8, 10, 11), with `celebrate` and X06. Never after a demonstration or Show me. | 1 Goal reached |
-| F02 | `km1.fb.retry` | Oops! Let's try again. | A child's own play misses (stages 8, 10, 11), with `notyet`. Watch again and Help stay available. | 2 Valid plan, missed goal |
+| F01 | `km1.fb.success` | You did it! | A child's own play reaches the goal (stages 4, 5, 8, 10, 11), with Celebrate and X06. Never after a demonstration or Show me. | 1 Goal reached |
+| F02 | `km1.fb.retry` | Oops! Let's try again. | A child's own play misses (stages 8, 10, 11), with Think. Watch again and Help stay available. | 2 Valid plan, missed goal |
 | F03 | `km1.fb.help` | Let's look together. | The first Help tap since the last Play or stage start, just before H01 | (help) |
 | F04 | `km1.fb.replay` | Let's watch it again. | Watch again tapped, before the slow replay | (help) |
 | F05 | `km1.fb.full` | The plan is full. Tap Remove to make room. | A card tapped while the plan has 4 cards (stages 8, 10, 11), with X08 | 3 Editor limit |
@@ -119,12 +123,12 @@ played; after a miss, only the recovery lines (F, H, W) are used.
 
 | No. | ID | Exact wording | Trigger |
 |---|---|---|---|
-| H01 ✱ | `km1.hint.goal` | Here is home. Here is {walker}. | Rung 1, after F03. Home lights on "home"; the walker plays `lookhome` on its name. |
+| H01 ✱ | `km1.hint.goal` | Here is home. Here is {walker}. | Rung 1, after F03. Home lights on "home"; the walker plays Point on its name. |
 | H02 | `km1.hint.count` | Let's count the squares. | Rung 2. Then N01 … up to home's square (2 or 3), each lighting the next square. |
 | H03 | `km1.hint.wavelast` | Wave comes last. | Rung 2 in Part B (stages 10, 11), after the counting |
 | H04 | `km1.hint.steps` | Now let's count your Steps. | Rung 3, when the plan has at least one Step. Then N01 … for each Step card (up to N04), each lighting the card. |
 | H05 | `km1.hint.show` | Let me show you. | Rung 4 (Show me), before the guide fixes and plays the plan |
-| H06 | `km1.hint.yourturn` | Now it's your turn. | After Show me's play, the guide's Remove taps and the walker's `return` |
+| H06 | `km1.hint.yourturn` | Now it's your turn. | After Show me's play, the guide's Remove taps and the walker's return |
 
 ### Numbers
 

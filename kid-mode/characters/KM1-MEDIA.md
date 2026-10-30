@@ -21,7 +21,7 @@ This record covers three passes:
   - the phone layout;
   - the extended recording list;
   - a review package.
-- **Third pass** (section 9): the owner-confirmed characters, **Mr. Bwoo**
+- **Third pass** (`519ef10`, section 9): the owner-confirmed characters, **Mr. Bwoo**
   (the walker) and **Ms. Bloo** (the friend); Ms. Bloo's resting and
   greeting clips at Mr. Bwoo's height; the names in captions and the
   recording list.

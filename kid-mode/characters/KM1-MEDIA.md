@@ -12,7 +12,7 @@ or deployed. The completed preview this builds on is
 This record covers two passes:
 
 - **First pass** (`3054dfa`): preparation and integration.
-- **Second pass:**
+- **Second pass** (`e4c73b3`):
   - the whole wave gesture, including the lowering;
   - every action's duration in one place;
   - Point standing in with Idle;

@@ -1,6 +1,6 @@
 # KM2 "Spot it. Fix it.": development preview (implementation record)
 
-Status: **built in the Kid Mode development preview, 30 October 2026, for
+Status: **built in the Kid Mode development preview (`b7cfff4`), 30 October 2026, for
 owner review.** Not accepted, not public, not merged or deployed; KM1 is not
 accepted either. KM3 is not started. The specification is
 [KM2-SPOT-IT.md](KM2-SPOT-IT.md).

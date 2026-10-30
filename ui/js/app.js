@@ -153,6 +153,7 @@ function initApp() {
       if (from === "lessons" && to !== "lessons") lessons.leave();
       if (from === "workspace" && to !== "workspace") tour.leave();
       if (from === "home" && to !== "home") home.hide();
+      if (from === "kid-preview" && to !== "kid-preview") kid?.leave();
     },
     onView: (view, { initial, history: how } = {}) => {
       if (view === "workspace") {
@@ -167,8 +168,19 @@ function initApp() {
       if (view === "help") help.show();
       if (view === "profile") profile.render();
       if (view === "settings") settings.render();
+      if (view === "kid-preview") enterKidPreview();
     },
   });
+
+  // Kid Mode development preview (KM1): loaded only when its URL is opened.
+  let kid = null;
+  async function enterKidPreview() {
+    if (!kid) {
+      const { createKidView } = await import("./kid/kidView.js");
+      kid ||= createKidView({ root: document.querySelector('[data-view="kid-preview"]'), onExit: () => nav.show("home") });
+    }
+    if (nav.current === "kid-preview") kid.enter();
+  }
 
   const help = createHelpView({ root: document.querySelector('[data-view="help"]') });
 

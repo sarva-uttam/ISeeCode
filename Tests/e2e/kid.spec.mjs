@@ -1,0 +1,462 @@
+// KM1 "Step by step", the Kid Mode development preview (#/kid-preview):
+// the complete teaching, practice, recovery and navigation flows
+// (kid-mode/lessons/KM1-FIRST-ACTIVITY.md, sections 3–7 and 10). The
+// activity runs scaled in time through window.__km1TestHooks; the events it
+// logs there show what the activity's state decided.
+import { test, expect } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+
+
+async function openKid(page, hooks = {}) {
+  await page.addInitScript((h) => {
+    window.__km1TestHooks = { events: [], timeScale: 0.02, ...h };
+  }, hooks);
+  await page.goto("/#/kid-preview");
+  await expect(page.getByRole("heading", { name: "Before you start: Step by step" })).toBeVisible();
+}
+
+const activity = (page) => page.locator(".kid-activity");
+const control = (page, name) => page.locator(`.kid-page [data-control="${name}"]`);
+const caption = (page) => page.locator(".kid-caption");
+const events = (page, type) => page.evaluate((t) => window.__km1TestHooks.events.filter((e) => !t || e.type === t), type);
+
+async function start(page) {
+  await page.getByRole("button", { name: "Start with my child" }).click();
+  await expect(activity(page)).toBeVisible();
+}
+
+// The child's tap: waits until the control is offered, then taps it.
+async function tap(page, name, how = "click") {
+  const el = control(page, name);
+  await expect(el).toBeVisible();
+  await expect(el).not.toHaveAttribute("aria-disabled", "true", { timeout: 15000 });
+  if (how === "tap") await el.tap();
+  else await el.click();
+}
+
+async function atStage(page, id, mode) {
+  await expect(activity(page)).toHaveAttribute("data-stage", id, { timeout: 20000 });
+  if (mode) await expect(activity(page)).toHaveAttribute("data-mode", mode, { timeout: 20000 });
+}
+
+async function playAndWait(page, outcome) {
+  const before = (await events(page, "outcome")).length;
+  await tap(page, "play");
+  await expect.poll(async () => (await events(page, "outcome")).length, { timeout: 15000 }).toBeGreaterThan(before);
+  const last = (await events(page, "outcome")).at(-1);
+  expect(last.outcome).toBe(outcome);
+}
+
+// Plays the whole activity as a child who gets every task right.
+async function completeAll(page, how = "click") {
+  await atStage(page, "hear", "only");
+  await tap(page, "speaker", how);
+  await atStage(page, "a1", "only");
+  await tap(page, "step", how);
+  await tap(page, "step", how);
+  await tap(page, "play", how);
+  await atStage(page, "remove");
+  await tap(page, "remove", how);
+  await tap(page, "play", how);
+  await atStage(page, "watch", "only");
+  await tap(page, "watch", how);
+  await atStage(page, "help", "only");
+  await tap(page, "help", how);
+  await atStage(page, "a2", "free");
+  for (let i = 0; i < 3; i++) await tap(page, "step", how);
+  await tap(page, "play", how);
+  await atStage(page, "b", "free");
+  for (const card of ["step", "step", "wave"]) await tap(page, card, how);
+  await tap(page, "play", how);
+  await atStage(page, "indep", "free");
+  for (const card of ["step", "step", "step", "wave"]) await tap(page, card, how);
+  await tap(page, "play", how);
+  await atStage(page, "finish");
+  await expect(control(page, "playagain")).toBeVisible({ timeout: 15000 });
+}
+
+test.describe("KM1 Kid Mode preview", () => {
+  test("isn't linked anywhere and replaces the header with its own bar", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator('a[href*="kid-preview"], [data-nav-view="kid-preview"]')).toHaveCount(0);
+    await expect(page.locator('[data-nav-mode="kiddy"]')).toContainText("Not built yet");
+    await openKid(page);
+    await expect(page.locator(".topbar")).toBeHidden();
+    await expect(page.locator(".kid-badge")).toHaveText("Development preview");
+    await expect(page.locator(".kid-intro")).toContainText("temporary development visuals");
+    await expect(page.locator(".kid-intro")).toContainText("read the words on screen aloud");
+    await expect(page).toHaveTitle("Kid Mode preview · ISeeCode");
+  });
+
+  test("the complete activity: every control taught and demonstrated before the child uses it", async ({ page }) => {
+    await openKid(page);
+    const stored = await page.evaluate(() => JSON.stringify(localStorage));
+    await start(page);
+    await completeAll(page);
+    // A spotlight lasts only while its control is being taught.
+    await expect(page.locator(".is-spotlit")).toHaveCount(1);
+    await expect(control(page, "playagain")).toHaveClass(/is-spotlit/);
+    const log = await events(page);
+    // The guide used each control before the child was asked to.
+    const firstGuide = (name) => log.findIndex((e) => e.type === "guide" && e.control === name);
+    const firstChild = (type, extra = () => true) => log.findIndex((e) => e.type === type && e.by === "child" && extra(e));
+    expect(firstGuide("step")).toBeGreaterThan(-1);
+    expect(firstGuide("step")).toBeLessThan(firstChild("add", (e) => e.card === "step"));
+    expect(firstGuide("play")).toBeLessThan(firstChild("play"));
+    expect(firstGuide("remove")).toBeLessThan(firstChild("remove"));
+    expect(firstGuide("tryagain")).toBeGreaterThan(-1);
+    expect(firstGuide("stop")).toBeGreaterThan(-1);
+    expect(firstGuide("wave")).toBeLessThan(firstChild("add", (e) => e.card === "wave"));
+    // The guide's Stop demonstration stopped the walk before it ended.
+    expect(log.some((e) => e.type === "stopped" && e.by === "guide")).toBe(true);
+    // Every child play in the guided and independent tasks reached the goal.
+    const outcomes = log.filter((e) => e.type === "outcome" && e.by === "child" && !e.replay).map((e) => e.outcome);
+    expect(outcomes).toEqual(["success", "success", "success", "success", "success"]);
+    // Nothing stored.
+    expect(await page.evaluate(() => JSON.stringify(localStorage))).toBe(stored);
+    // The parent summary (page memory only).
+    await control(page, "grownups").click();
+    const dialog = page.getByRole("dialog", { name: "Grown-ups" });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.locator(".kid-summary tr")).toHaveText([/Steps\s*On their own/, /Steps and Wave\s*On their own/, /home and wave\s*On their own/]);
+    await dialog.getByRole("button", { name: "Back to the activity" }).click();
+    // Play again starts over, from meeting the walker.
+    await tap(page, "playagain");
+    await atStage(page, "meet");
+  });
+
+  test("movement and order come from the plan: one Step is one square, Wave happens where the walker is", async ({ page }) => {
+    await openKid(page, { startAt: "b" });
+    await start(page);
+    await atStage(page, "b", "free");
+    for (const card of ["step", "wave", "step"]) await tap(page, card);
+    await playAndWait(page, "waveearly");
+    const actions = (await events(page, "action")).slice(-3);
+    expect(actions).toEqual([
+      { type: "action", card: "step", from: 0, to: 1, at: 1, seen: false },
+      { type: "action", card: "wave", from: 1, to: 1, at: 1, seen: false },
+      { type: "action", card: "step", from: 1, to: 2, at: 2, seen: false },
+    ]);
+    // The pose followed each action, in order.
+    const poses = (await events(page, "pose")).map((e) => e.state);
+    expect(poses.join(",")).toContain("step,idle,wave,idle,step,idle,think");
+    await expect(page.locator(".kid-walker")).toHaveAttribute("data-square", "2");
+  });
+
+  test("a valid plan that misses the goal: friendly recovery, Watch again, Try again", async ({ page }) => {
+    await openKid(page, { startAt: "a2" });
+    await start(page);
+    await atStage(page, "a2", "free");
+    await tap(page, "step");
+    await tap(page, "step");
+    await playAndWait(page, "short");
+    await expect(caption(page)).toHaveText("Oops! Let's try again.");
+    await expect(page.locator(".kid-walker")).toHaveAttribute("data-state", "think");
+    await expect(control(page, "tryagain")).toBeVisible();
+    await expect(control(page, "watch")).not.toHaveAttribute("aria-disabled");
+    await expect(control(page, "help")).not.toHaveAttribute("aria-disabled");
+    // Watch again: slowly, counting, then the reason.
+    await tap(page, "watch");
+    await expect(caption(page)).toHaveText("Walker stopped before home.", { timeout: 15000 });
+    expect((await events(page, "play")).at(-1)).toMatchObject({ slow: true });
+    expect((await events(page, "line")).map((e) => e.id)).toEqual(expect.arrayContaining(["km1.fb.replay", "km1.num.1", "km1.num.2", "km1.why.short"]));
+    // Try again: back to the start, the plan kept for editing.
+    await tap(page, "tryagain");
+    await expect(page.locator(".kid-walker")).toHaveAttribute("data-square", "0");
+    await expect(control(page, "tryagain")).toBeHidden();
+    await expect(page.locator(".kid-plan")).toHaveAttribute("data-cards", "step,step");
+    await expect(control(page, "step")).toBeFocused();
+    // Too far: past home.
+    await tap(page, "step");
+    await tap(page, "step");
+    await playAndWait(page, "past");
+    // After two misses in a row Help pulses once.
+    await expect(control(page, "help")).toHaveClass(/is-pulsing/);
+    // Fix it and finish.
+    await tap(page, "remove");
+    await playAndWait(page, "success");
+    await atStage(page, "wavedemo");
+    // A miss is never a system failure.
+    expect(await events(page, "failure")).toEqual([]);
+    expect((await events(page, "line")).map((e) => e.id)).not.toContain("km1.fb.system");
+  });
+
+  test("Part B misses: no wave, waved early, with their reasons", async ({ page }) => {
+    await openKid(page, { startAt: "b" });
+    await start(page);
+    await atStage(page, "b", "free");
+    await tap(page, "step");
+    await tap(page, "step");
+    await playAndWait(page, "nowave");
+    await tap(page, "watch");
+    await expect(caption(page)).toHaveText("Walker got home, but didn't wave.", { timeout: 15000 });
+    await tap(page, "tryagain");
+    await tap(page, "remove");
+    await tap(page, "remove");
+    for (const card of ["wave", "step", "step"]) await tap(page, card);
+    await playAndWait(page, "waveearly");
+    await tap(page, "watch");
+    await expect(caption(page)).toHaveText("Walker waved before getting home.", { timeout: 15000 });
+  });
+
+  test("the hint ladder, ending in Show me, and the parent summary", async ({ page }) => {
+    await openKid(page, { startAt: "indep" });
+    await start(page);
+    await atStage(page, "indep", "free");
+    for (const card of ["wave", "step"]) await tap(page, card);
+    await playAndWait(page, "short");
+    const rungs = async () => (await events(page, "help")).map((e) => e.rung);
+    await tap(page, "help");
+    await expect.poll(rungs).toEqual([1]);
+    await tap(page, "help");
+    await expect.poll(rungs).toEqual([1, 2]);
+    await tap(page, "help");
+    await expect.poll(rungs).toEqual([1, 2, 3]);
+    await expect(control(page, "help")).not.toHaveAttribute("aria-disabled", "true", { timeout: 15000 });
+    const lines = (await events(page, "line")).map((e) => e.id);
+    expect(lines).toEqual(expect.arrayContaining(["km1.fb.help", "km1.hint.goal", "km1.hint.count", "km1.num.3", "km1.hint.wavelast", "km1.hint.steps"]));
+    // Show me: the guide fixes the plan (removing before adding, never more
+    // than 4 cards), plays it, clears it, and hands back.
+    await tap(page, "help");
+    await expect(caption(page)).toHaveText("Now it's your turn.", { timeout: 20000 });
+    await expect(page.locator(".kid-plan")).toHaveAttribute("data-cards", "");
+    const guide = (await events(page, "guide")).map((e) => e.control);
+    expect(guide.slice(0, 7)).toEqual(["remove", "remove", "step", "step", "step", "wave", "play"]);
+    const guidePlay = (await events(page, "outcome")).at(-1);
+    expect(guidePlay).toMatchObject({ by: "guide", outcome: "success" });
+    expect((await events(page, "line")).filter((e) => e.id === "km1.fb.success")).toEqual([]);
+    for (const card of ["step", "step", "step", "wave"]) await tap(page, card);
+    await playAndWait(page, "success");
+    await atStage(page, "finish");
+    await control(page, "grownups").click();
+    await expect(page.locator(".kid-summary tr").last()).toHaveText(/After being shown/);
+  });
+
+  test("editor limits: a full plan and an empty Play are not plays", async ({ page }) => {
+    await openKid(page, { startAt: "a2" });
+    await start(page);
+    await atStage(page, "a2", "free");
+    await tap(page, "play");
+    await expect(caption(page)).toHaveText("Add a card first.");
+    for (let i = 0; i < 5; i++) await tap(page, "step");
+    await expect(caption(page)).toHaveText("The plan is full. Tap Remove to make room.");
+    await expect(page.locator(".kid-plan")).toHaveAttribute("data-cards", "step,step,step,step");
+    await expect(page.locator(".kid-slot")).toHaveCount(4);
+    expect(await events(page, "outcome")).toEqual([]);
+    expect(await events(page, "full")).toHaveLength(1);
+  });
+
+  test("Stop ends the child's play early, without a result", async ({ page }) => {
+    await openKid(page, { startAt: "a2", timeScale: 0.5 });
+    await start(page);
+    await atStage(page, "a2", "free");
+    for (let i = 0; i < 3; i++) await tap(page, "step");
+    await tap(page, "play");
+    const stop = control(page, "stop");
+    await expect(stop).toHaveText("Stop");
+    await expect.poll(async () => (await events(page, "action")).length).toBeGreaterThan(0);
+    await stop.click();
+    await expect(caption(page)).toHaveText("Stopped.");
+    await expect(page.locator(".kid-walker")).toHaveAttribute("data-square", "0");
+    await expect(control(page, "play")).toHaveText("Play");
+    expect(await events(page, "outcome")).toEqual([]);
+    expect((await events(page, "stopped")).at(-1)).toMatchObject({ by: "child" });
+    await expect(page.locator(".kid-plan")).toHaveAttribute("data-cards", "step,step,step");
+  });
+
+  test("a system failure is shown as one, never as a missed goal, and Restart resumes the stage", async ({ page }) => {
+    await openKid(page, { startAt: "a2", failAt: "a2" });
+    await start(page);
+    await expect(page.locator(".kid-failure")).toBeVisible();
+    await expect(caption(page)).toHaveText("Something went wrong. Let's restart.");
+    await expect(activity(page)).toHaveAttribute("data-failed", "");
+    expect((await events(page, "line")).map((e) => e.id)).not.toContain("km1.fb.retry");
+    expect((await events(page, "pose")).map((e) => e.state)).not.toContain("think");
+    await expect(page.getByRole("button", { name: "Restart" })).toBeFocused();
+    await page.getByRole("button", { name: "Restart" }).click();
+    await atStage(page, "a2", "free");
+    await expect(page.locator(".kid-failure")).toBeHidden();
+    await control(page, "grownups").click();
+    await expect(page.locator(".kid-notes")).toContainText("This wasn't caused by your child.");
+  });
+
+  test("files that don't load: a failure with Restart, then the activity", async ({ page }) => {
+    await page.route("**/kid-mode/locales/en/km1.json", (route) => route.fulfill({ status: 500, body: "" }));
+    await page.addInitScript(() => {
+      window.__km1TestHooks = { events: [], timeScale: 0.02 };
+    });
+    await page.goto("/#/kid-preview");
+    await expect(page.getByRole("alert")).toContainText("Something went wrong. Let's restart.");
+    await page.unroute("**/kid-mode/locales/en/km1.json");
+    await page.getByRole("button", { name: "Restart" }).click();
+    await expect(page.getByRole("heading", { name: "Before you start: Step by step" })).toBeVisible();
+  });
+
+  test("character media: the manifest's media are used, and missing media fall back to the development visual", async ({ page }) => {
+    await page.route("**/assets/kid/km1-manifest.json", async (route) => {
+      const manifest = await (await route.fetch()).json();
+      manifest.states.step.media = { type: "video", src: "prototypes/scroll-journey/journey-vp9-g6.webm" };
+      manifest.states.wave.media = { type: "video", src: "assets/kid/missing-wave.webm" };
+      manifest.narration = { "km1.b.goal": "assets/kid/audio/en/missing.ogg" };
+      await route.fulfill({ json: manifest });
+    });
+    await openKid(page, { startAt: "b", timeScale: 0.3 });
+    await start(page);
+    await atStage(page, "b", "free");
+    for (const card of ["step", "wave"]) await tap(page, card);
+    await tap(page, "play");
+    await expect(page.locator(".kid-walker video")).toHaveCount(1);
+    await expect.poll(async () => (await events(page, "missing")).map((e) => e.state)).toContain("wave");
+    await expect.poll(async () => (await events(page, "outcome")).length).toBe(1);
+    // The video didn't decide anything: the walker moved one square.
+    expect((await events(page, "outcome"))[0]).toMatchObject({ outcome: "short", end: 1 });
+    await expect(page.locator(".kid-walker")).toHaveAttribute("data-visual", "dev");
+    await control(page, "grownups").click();
+    const notes = page.locator(".kid-notes");
+    await expect(notes).toContainText("Character media that couldn't load (shown as temporary development visuals): Wave.");
+    await expect(notes).toContainText("Some sounds couldn't play.");
+  });
+
+  test("Grown-ups pauses the activity; Exit Kid Mode goes Home and cancels everything", async ({ page }) => {
+    await openKid(page, { timeScale: 0.2 });
+    await start(page);
+    await atStage(page, "meet");
+    await control(page, "grownups").click();
+    const dialog = page.getByRole("dialog", { name: "Grown-ups" });
+    await expect(dialog).toBeVisible();
+    const lines = (await events(page, "line")).length;
+    await page.waitForTimeout(1500);
+    expect((await events(page, "line")).length).toBe(lines);
+    await dialog.getByRole("button", { name: "Back to the activity" }).click();
+    await expect(control(page, "grownups")).toBeFocused();
+    await expect.poll(async () => (await events(page, "line")).length).toBeGreaterThan(lines);
+    await control(page, "grownups").click();
+    await dialog.getByRole("button", { name: "Exit Kid Mode" }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.locator(".topbar")).toBeVisible();
+    const after = (await events(page)).length;
+    await page.waitForTimeout(800);
+    expect((await events(page)).length).toBe(after);
+    // Back: the preview again, from its introduction.
+    await page.goBack();
+    await expect(page.getByRole("heading", { name: "Before you start: Step by step" })).toBeVisible();
+  });
+
+  test("keyboard alone completes the activity", async ({ page }) => {
+    await openKid(page);
+    const startButton = page.getByRole("button", { name: "Start with my child" });
+    await startButton.focus();
+    await page.keyboard.press("Enter");
+    // Focus goes to each control the child is asked to use; in practice the
+    // child tabs to the card or button wanted.
+    async function key(name) {
+      const el = control(page, name);
+      await expect(el).not.toHaveAttribute("aria-disabled", "true", { timeout: 15000 });
+      for (let i = 0; i < 20 && !(await el.evaluate((n) => n === document.activeElement)); i++) await page.keyboard.press("Tab");
+      await expect(el).toBeFocused();
+      await page.keyboard.press(name === "step" || name === "wave" ? "Space" : "Enter");
+    }
+    await atStage(page, "hear", "only");
+    await key("speaker");
+    await atStage(page, "a1", "only");
+    await key("step");
+    await key("step");
+    await key("play");
+    await atStage(page, "remove");
+    await key("remove");
+    await key("play");
+    await atStage(page, "watch", "only");
+    await key("watch");
+    await atStage(page, "help", "only");
+    await key("help");
+    await atStage(page, "a2", "free");
+    for (let i = 0; i < 3; i++) await key("step");
+    await key("play");
+    await atStage(page, "b", "free");
+    for (const card of ["step", "step", "wave"]) await key(card);
+    await key("play");
+    await atStage(page, "indep", "free");
+    for (const card of ["step", "step", "step", "wave"]) await key(card);
+    await key("play");
+    await atStage(page, "finish");
+    await key("playagain");
+    await atStage(page, "meet");
+  });
+
+  test("reduced motion: no movement animation, the same order and outcome", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await openKid(page, { startAt: "a2" });
+    await start(page);
+    await atStage(page, "a2", "free");
+    for (let i = 0; i < 3; i++) await tap(page, "step");
+    await playAndWait(page, "success");
+    expect(await page.locator(".kid-walker").evaluate((el) => getComputedStyle(el).transitionDuration)).toBe("0s");
+    expect(await page.locator(".kid-walker .kid-dev").evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
+    expect((await events(page, "action")).map((e) => e.to)).toEqual([1, 2, 3]);
+  });
+
+  test("no requests after the activity's files load", async ({ page }) => {
+    await openKid(page);
+    const requests = [];
+    page.on("request", (r) => requests.push(r.url()));
+    await start(page);
+    await atStage(page, "hear", "only");
+    await tap(page, "speaker");
+    await atStage(page, "a1", "only");
+    expect(requests).toEqual([]);
+  });
+
+  test("axe: the introduction and the activity, Light and Dark, standard and high contrast", async ({ browser }) => {
+    for (const [theme, contrast] of [["light", "standard"], ["dark", "standard"], ["light", "high"], ["dark", "high"]]) {
+      const context = await browser.newContext();
+      const page = await context.newPage();
+      await page.addInitScript(([t, c]) => localStorage.setItem("iseecode.prefs.v1", JSON.stringify({ theme: t, contrast: c })), [theme, contrast]);
+      await openKid(page, { startAt: "b" });
+      await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+      const intro = await new AxeBuilder({ page }).include(".kid-page").analyze();
+      expect(intro.violations, `${theme}/${contrast} intro`).toEqual([]);
+      await start(page);
+      await atStage(page, "b", "free");
+      await tap(page, "step");
+      await playAndWait(page, "short");
+      const scan = await new AxeBuilder({ page }).include(".kid-page").analyze();
+      expect(scan.violations, `${theme}/${contrast} activity`).toEqual([]);
+      await context.close();
+    }
+  });
+});
+
+test.describe("KM1 Kid Mode preview, touch", () => {
+  test.use({ hasTouch: true });
+
+  test("touch alone completes the activity, with targets of at least 64 px", async ({ page }) => {
+    await openKid(page);
+    await page.getByRole("button", { name: "Start with my child" }).tap();
+    await completeAll(page, "tap");
+    for (const name of ["step", "wave", "play", "remove", "watch", "help", "playagain", "speaker", "grownups"]) {
+      const box = await control(page, name).boundingBox();
+      expect(box.width, name).toBeGreaterThanOrEqual(64);
+      expect(box.height, name).toBeGreaterThanOrEqual(64);
+    }
+  });
+});
+
+test.describe("KM1 Kid Mode preview, enlarged", () => {
+  // 1280 × 720 at 200%: a 640 × 360 CSS-pixel viewport.
+  test.use({ viewport: { width: 640, height: 360 } });
+
+  test("nothing is cut off or needs sideways scrolling", async ({ page }) => {
+    await openKid(page, { startAt: "b" });
+    await start(page);
+    await atStage(page, "b", "free");
+    for (const card of ["step", "step", "wave"]) await tap(page, card);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+    for (const name of ["step", "wave", "play", "remove", "watch", "help", "grownups", "speaker"]) {
+      const box = await control(page, name).boundingBox();
+      expect(box.x, name).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width, name).toBeLessThanOrEqual(640);
+    }
+  });
+});
+

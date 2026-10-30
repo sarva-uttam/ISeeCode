@@ -15,16 +15,18 @@ export function createNavigation({ onView, onLeave = () => {} }) {
 
   // Routing: Home is the site's root URL (R5); every other view has its own
   // (#/workspace, #/help, #/privacy, …) so pages can be linked, reloaded and
-  // reached with Back/Forward. Hash URLs need no server configuration, so
-  // the same works at / and under /ISeeCode-VI/. "#/", which opened the
+  // reached with Back/Forward. #/kid-preview is the Kid Mode development
+  // preview (KM1), reachable only by its URL: nothing links to it. Hash
+  // URLs need no server configuration, so the same works at / and under
+  // /ISeeCode-VI/. "#/", which opened the
   // editor before R5, is kept as another name for #/workspace. Other hashes
   // (such as #codeInput) are not routes and are ignored.
   const ROUTES = new Set(views.map((el) => el.dataset.view).filter((v) => v !== "home"));
-  const TITLES = { home: "ISeeCode", workspace: "Workspace", lessons: "Lessons", help: "Help", profile: "Profile", settings: "Settings", about: "About", privacy: "Privacy", terms: "Terms of use" };
+  const TITLES = { "kid-preview": "Kid Mode preview", home: "ISeeCode", workspace: "Workspace", lessons: "Lessons", help: "Help", profile: "Profile", settings: "Settings", about: "About", privacy: "Privacy", terms: "Terms of use" };
   const routeLinks = [...document.querySelectorAll("[data-route-link]")];
 
   function routeFromHash(hash = location.hash) {
-    const match = /^#\/([a-z]+)$/.exec(hash);
+    const match = /^#\/([a-z]+(?:-[a-z]+)?)$/.exec(hash);
     if (match && ROUTES.has(match[1])) return match[1];
     if (hash === "#/") return "workspace";
     return hash === "" || hash === "#" ? "home" : null;

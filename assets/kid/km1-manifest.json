@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "status": "Awaiting the owner's character videos and approved recordings. Every entry without media uses the labelled temporary development visual; no substitute characters or voices are generated.",
+  "states": {
+    "idle": { "actor": "walker", "label": "Idle", "loop": true, "media": null },
+    "step": { "actor": "walker", "label": "Step", "loop": true, "media": null },
+    "wave": { "actor": "walker", "label": "Wave", "loop": false, "media": null },
+    "point": { "actor": "walker", "label": "Point", "loop": false, "media": null },
+    "celebrate": { "actor": "walker", "label": "Celebrate", "loop": false, "media": null },
+    "think": { "actor": "walker", "label": "Think", "loop": false, "media": null },
+    "friendGreeting": { "actor": "friend", "label": "Friend greeting", "loop": false, "media": null }
+  },
+  "narration": {}
+}

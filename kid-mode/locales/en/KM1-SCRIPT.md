@@ -1,7 +1,11 @@
 # KM1 "Step by step": English narration script (final draft for owner review)
 
-Status: **final wording for owner review; not implemented and not
-recorded.** Revision 2, 30 October 2026, reconciled with the four-card
+Status: **wording for owner review; not recorded.** Revision 3,
+30 October 2026: used by the development preview
+(`kid-mode/locales/en/km1.json` holds the same words, checked word for
+word by `Tests/unit/kid.test.mjs`). The owner's implementation instruction
+restored **Stop** and **Try again**, which revision 2 had removed, so four
+lines teach them (C36–C38, F08; section 7). Reconciled with the four-card
 plan and the outcome kinds in
 [../../lessons/KM1-FIRST-ACTIVITY.md](../../lessons/KM1-FIRST-ACTIVITY.md)
 (sections 3–6). Recording requirements are in
@@ -39,7 +43,7 @@ approved name in both.
 **Length:** most lines are under 6 words. The longest is F05 (9 words),
 heard only when the plan is full; then C16 and C24 (7 words).
 
-## 3. Narration clips, in order of first use (56)
+## 3. Narration clips (60)
 
 Prefixes:
 
@@ -49,7 +53,7 @@ Prefixes:
 - **N**: numbers;
 - **W**: Watch again reasons.
 
-Names: ✱ marks the 8 clips containing `{walker}`, which are recorded
+Names: ✱ marks the 9 clips containing `{walker}`, which are recorded
 after D2.
 
 ### Stage narration
@@ -91,6 +95,9 @@ after D2.
 | C33 | `km1.indep.goal` | Your turn: go home and wave. | C18 ends in stage 11. No prompts after this. | 11 |
 | C34 ✱ | `km1.finish.1` | You helped {walker} get home! | F01 ends in stage 11 (with the celebration). | 12 |
 | C35 | `km1.finish.again` | Play again? | C34 ends; **Play again** and **Grown-ups** are shown. | 12 |
+| C36 ✱ | `km1.tryagain.means` | Try again takes {walker} back to the start. | Stage 5, after C14; the spotlight moves to Try again, then the pointer taps it and the walker returns (the plan is kept). | 5 |
+| C37 | `km1.stop.intro` | Look: Play turns into Stop. | Stage 6, after the child's Watch again; the spotlight moves to Play. The pointer then taps Play, and taps Stop during the second Step. | 6 |
+| C38 | `km1.stop.means` | Stop ends the walk early. | The guide's Stop has sent the walker back to the start. | 6 |
 
 In stages 8 and 10, the prompts and 8 s hints stop once the child has
 played; after a miss, only the recovery lines (F, H, W) are used.
@@ -106,6 +113,7 @@ played; after a miss, only the recovery lines (F, H, W) are used.
 | F05 | `km1.fb.full` | The plan is full. Tap Remove to make room. | A card tapped while the plan has 4 cards (stages 8, 10, 11), with X08 | 3 Editor limit |
 | F06 | `km1.fb.empty` | Add a card first. | Play tapped with an empty plan (stages 8, 10, 11) | 3 Editor limit |
 | F07 | `km1.fb.system` | Something went wrong. Let's restart. | A system failure (plan section 5), with the scene dimmed and **Restart** shown. Not used for audio failures (those are skipped quietly). | 4 System failure |
+| F08 | `km1.fb.stopped` | Stopped. | The child taps Stop during their own play (stages 8, 10, 11): the walker goes back to the start and the plan is kept. | Not a play: no outcome |
 
 ### Hint ladder (each Help tap moves one rung, plan section 6)
 
@@ -144,7 +152,7 @@ successful play ends without a reason.
 | W03 ✱ | `km1.why.wave` | {walker} waved before getting home. | Waved early (Part B) |
 | W04 ✱ | `km1.why.nowave` | {walker} got home, but didn't wave. | No wave (Part B) |
 
-**Clips containing `{walker}` (✱):** C01, C02, C34, H01 and W01–W04 (8).
+**Clips containing `{walker}` (✱):** C01, C02, C34, C36, H01 and W01–W04 (9).
 
 **Not narrated:** stage 0 (parent text), the Grown-ups panel and the
 screen-reader strings in section 4.
@@ -156,6 +164,8 @@ screen-reader strings in section 4.
 | `km1.ctl.step` | Step | Card label and accessible name |
 | `km1.ctl.wave` | Wave | Card label and accessible name |
 | `km1.ctl.play` | Play | Button |
+| `km1.ctl.stop` | Stop | The Play button while a plan plays |
+| `km1.ctl.tryagain` | Try again | Button, shown after a missed goal (and in its stage 5 demonstration) |
 | `km1.ctl.remove` | Remove | Button |
 | `km1.ctl.watch` | Watch again | Button |
 | `km1.ctl.help` | Help | Button |
@@ -164,6 +174,7 @@ screen-reader strings in section 4.
 | `km1.ctl.hear` | Hear it again | Speaker button |
 | `km1.ctl.grownups` | Grown-ups | Button |
 | `km1.sr.plan` | Plan: {count} of 4 cards. {list} | Live region and plan label, e.g. "Plan: 3 of 4 cards. Step, Step, Wave." |
+| `km1.sr.plan.empty` | Plan: empty. | Live region and plan label when the plan is empty |
 | `km1.sr.slot.empty` | Empty | An empty slot in the plan list |
 | `km1.sr.position` | {walker} is on square {n}. Home is square {home}. | Live region after each card (squares counted from 1 for listeners) |
 | `km1.sr.demo` | Watch: the guide taps {control}. | Live region when the pointer taps |
@@ -194,14 +205,19 @@ sound marks a miss or a system failure.
 | `parent.km1.misses` | "Oops! Let's try again." means the plan worked but didn't reach the goal yet. That's a normal part of learning, not a mistake by the app. |
 | `parent.km1.caution` | Finishing the activity isn't proof of understanding, and taking longer isn't a problem. |
 | `parent.km1.offline` | Try this later: play "Be the robot". Your child gives you Step and Wave instructions along a row of cushions. |
-| `parent.km1.sound.toggle` | Sound on / Sound off |
+| `parent.km1.sound.toggle` | Sound |
 | `parent.km1.sound.note` | Some sounds couldn't play. The captions show every line. |
 | `parent.km1.failure` | Something in the activity didn't load or work properly. This wasn't caused by your child. Restart goes back to the start of this part. |
 | `parent.km1.summary.title` | How it went |
 | `parent.km1.summary.own` | On their own |
 | `parent.km1.summary.hints` | With hints |
 | `parent.km1.summary.shown` | After being shown |
+| `parent.km1.summary.notyet` | Not reached yet |
 | `parent.km1.exit` | Exit Kid Mode |
+| `parent.km1.close` | Back to the activity |
+| `parent.km1.dev.title` | Development preview |
+| `parent.km1.dev.note` | This is a development preview of Kid Mode, for review. The pictures are temporary development visuals, not the real characters, and there are no voice recordings yet: please read the words on screen aloud to your child. |
+| `parent.km1.dev.readaloud` | No recordings yet: read each line aloud. |
 
 ## 7. Changes from the first draft (29 October)
 
@@ -232,7 +248,13 @@ sound marks a miss or a system failure.
   already says.
 - `parent.km1.sound` now says sound is turned off in the Grown-ups panel.
 
-**Removed:**
+**Removed:** `km1.ctl.mute`; sound off is a parent toggle.
 
-- `km1.ctl.stop`, `km1.ctl.tryagain` and `km1.ctl.mute`. Sound off is now
-  a parent text toggle.
+**Revision 3 (30 October 2026, implementation).** The owner's instruction
+to implement KM1 lists Play, Stop, Remove, Watch again, Help and Try
+again, so `km1.ctl.stop` and `km1.ctl.tryagain` are back, taught by the new
+C36–C38 and confirmed by F08. Also added: `km1.sr.plan.empty`,
+`parent.km1.summary.notyet`, `parent.km1.close`, and the three
+development-preview notes (`parent.km1.dev.*`), which go once real
+assets and recordings exist. The C and F numbers are unchanged; the new
+lines are numbered after the existing ones.

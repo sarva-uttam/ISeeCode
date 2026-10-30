@@ -1,0 +1,502 @@
+/* Kid Mode development preview (KM1 "Step by step"; ui/js/kid/). Uses the
+   application's tokens only, so Light, Dark and high contrast (contrast.css)
+   apply unchanged; reduced motion is handled by base.css (no transitions or
+   animations), and the walker then moves square to square instantly.
+   Controls are at least 4rem (64 px) and need taps or keys only. The
+   characters are temporary development visuals: dashed, labelled boxes. */
+
+body[data-current-view="kid-preview"] .topbar {
+  display: none;
+}
+
+.kid-page {
+  --kid-sq: clamp(4.5rem, 9vw, 7rem);
+  max-width: 72rem;
+  margin: 0 auto;
+  color: var(--text);
+}
+
+.kid-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  padding: 0.5rem 0 1rem;
+}
+
+.kid-title {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.kid-badge {
+  padding: 0.25rem 0.6rem;
+  border: 2px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.kid-bar-note {
+  flex: 1 1 14rem;
+  color: var(--text-soft);
+  font-size: 0.95rem;
+}
+
+.kid-btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  min-width: 4rem;
+  min-height: 4rem;
+  padding: 0.4rem 0.8rem;
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.kid-btn:hover:not([aria-disabled]) {
+  background: var(--surface-2);
+}
+
+.kid-btn[aria-disabled] {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.kid-icon {
+  width: 2rem;
+  height: 2rem;
+}
+
+.kid-start,
+.kid-restart,
+.kid-close,
+.kid-exit {
+  flex-direction: row;
+}
+
+.kid-start {
+  margin-top: 0.5rem;
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-ink);
+  font-size: 1.2rem;
+}
+
+.kid-intro {
+  max-width: 44rem;
+  padding: 1.25rem 1.5rem 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  line-height: 1.55;
+}
+
+.kid-intro h2 {
+  margin-top: 0;
+}
+
+.kid-dev-note {
+  padding: 0.6rem 0.8rem;
+  border: 2px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+}
+
+.kid-activity {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: "caption caption" "board panel" "failure failure";
+  gap: 1rem 1.5rem;
+  align-items: start;
+}
+
+.kid-activity:focus {
+  outline: none;
+}
+
+.kid-board {
+  grid-area: board;
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+}
+
+.kid-panel {
+  grid-area: panel;
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+}
+
+.kid-failure {
+  grid-area: failure;
+}
+
+/* Narrow or enlarged: one column, the controls under the plan. */
+@media (max-width: 56rem) {
+  .kid-activity {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "caption" "board" "panel" "failure";
+  }
+}
+
+.kid-caption {
+  grid-area: caption;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 3.6em;
+  margin: 0;
+  padding: 0.6rem 1rem;
+  border-left: 6px solid var(--primary);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-size: 1.6rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+/* The scene: friend and home above the row of squares, the walker on it. */
+.kid-scene {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.kid-activity[data-failed] .kid-scene {
+  opacity: 0.35;
+}
+
+.kid-lane {
+  position: relative;
+  width: calc(5 * var(--kid-sq));
+  height: var(--kid-sq);
+}
+
+.kid-lane-path {
+  display: flex;
+}
+
+.kid-square {
+  box-sizing: border-box;
+  position: relative;
+  width: var(--kid-sq);
+  height: var(--kid-sq);
+  border: 2px solid var(--border-strong);
+  background: var(--surface-2);
+}
+
+.kid-square + .kid-square {
+  border-left-width: 0;
+}
+
+.kid-square.is-lit {
+  background: var(--primary-soft);
+  outline: 4px solid var(--focus);
+  outline-offset: -6px;
+}
+
+.kid-square-label,
+.kid-home-label {
+  position: absolute;
+  left: 0.3rem;
+  top: 0.2rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.kid-home {
+  box-sizing: border-box;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--kid-sq);
+  height: var(--kid-sq);
+  border: 2px dashed var(--border-strong);
+  border-bottom-style: solid;
+  transform: translateX(calc(var(--kid-home, 2) * var(--kid-sq)));
+  transition: transform 0.3s ease;
+}
+
+.kid-home .kid-dev-tag {
+  position: absolute;
+  top: 1.2rem;
+  left: 0.3rem;
+}
+
+/* With the friend at home, the friend's own box carries the label. */
+.kid-lane-home:has(.kid-friend:not([hidden])) .kid-home .kid-dev-tag {
+  display: none;
+}
+
+.kid-home.is-lit {
+  background: var(--primary-soft);
+  outline: 4px solid var(--focus);
+}
+
+.kid-actor {
+  box-sizing: border-box;
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: var(--kid-sq);
+  height: var(--kid-sq);
+  padding: 0.3rem;
+}
+
+.kid-walker {
+  transform: translateX(calc(var(--kid-at, 0) * var(--kid-sq)));
+  transition: transform var(--kid-move-ms, 0ms) linear;
+}
+
+.kid-friend {
+  transform: translateX(calc(var(--kid-home, 2) * var(--kid-sq)));
+  padding: 2.4rem 0.5rem 0.3rem;
+}
+
+.kid-stage-media,
+.kid-media {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+}
+
+.kid-media {
+  object-fit: contain;
+}
+
+/* Temporary development visual: a labelled box, never a character. */
+.kid-dev {
+  grid-area: 1 / 1;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border: 2px dashed var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  text-align: center;
+  line-height: 1.15;
+}
+
+.kid-dev-name {
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.kid-dev-state {
+  font-size: 0.85rem;
+}
+
+.kid-dev-tag {
+  font-size: 0.6rem;
+  color: var(--text-soft);
+}
+
+.kid-actor[data-dev-state="step"] .kid-dev {
+  animation: kid-bob 0.4s ease-in-out infinite alternate;
+}
+
+.kid-actor[data-dev-state="wave"] .kid-dev,
+.kid-actor[data-dev-state="friendGreeting"] .kid-dev {
+  animation: kid-wiggle 0.2s ease-in-out infinite alternate;
+}
+
+.kid-actor[data-dev-state="celebrate"] .kid-dev {
+  animation: kid-bob 0.25s ease-in-out infinite alternate;
+  border-style: solid;
+}
+
+.kid-actor[data-dev-state="think"] .kid-dev,
+.kid-actor[data-dev-state="point"] .kid-dev {
+  border-style: solid;
+}
+
+@keyframes kid-bob {
+  to { transform: translateY(-0.4rem); }
+}
+
+@keyframes kid-wiggle {
+  from { transform: rotate(-4deg); }
+  to { transform: rotate(4deg); }
+}
+
+/* The plan: four slots, always drawn. */
+.kid-plan-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.kid-plan {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.5rem;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.kid-slot {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 4.75rem;
+  height: 4.75rem;
+  border: 2px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+}
+
+.kid-slot.is-filled {
+  border-style: solid;
+  background: var(--surface-2);
+}
+
+.kid-slot.is-current {
+  outline: 4px solid var(--focus);
+  outline-offset: 2px;
+  background: var(--primary-soft);
+}
+
+.kid-plan.is-full-flash {
+  animation: kid-wiggle 0.12s ease-in-out 4 alternate;
+}
+
+.kid-card {
+  display: grid;
+  justify-items: center;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.kid-cards,
+.kid-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.kid-cards .kid-btn {
+  min-width: 6rem;
+  min-height: 6rem;
+  font-size: 1.2rem;
+}
+
+/* "This is the control we're learning", and the guide's demonstration tap. */
+.kid-btn.is-spotlit {
+  outline: 4px solid var(--focus);
+  outline-offset: 4px;
+  animation: kid-spot 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes kid-spot {
+  to { outline-offset: 8px; }
+}
+
+.kid-btn.is-guide-tap {
+  position: relative;
+  outline: 4px dashed var(--primary-text);
+  outline-offset: 4px;
+  background: var(--primary-soft);
+}
+
+.kid-btn.is-guide-tap::after {
+  content: "Guide taps";
+  position: absolute;
+  top: -1.6rem;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0 0.35rem;
+  border-radius: var(--radius-sm);
+  background: var(--text);
+  color: var(--bg);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+/* After two misses in a row, Help pulses once (reduced motion: an outline). */
+.kid-btn.is-pulsing {
+  outline: 3px solid var(--focus);
+  animation: kid-spot 0.6s ease-in-out 2 alternate;
+}
+
+.kid-failure {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+  padding: 1rem 1.25rem;
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.kid-failure-title {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.kid-grownups {
+  max-width: 40rem;
+  max-height: 85vh;
+  padding: 1.25rem 1.5rem;
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  line-height: 1.5;
+}
+
+.kid-grownups::backdrop {
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.kid-grownups h2 {
+  margin-top: 0;
+}
+
+.kid-summary table {
+  border-collapse: collapse;
+}
+
+.kid-summary th,
+.kid-summary td {
+  padding: 0.3rem 0.75rem 0.3rem 0;
+  text-align: left;
+}
+
+.kid-sound-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.kid-sound-row input {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.kid-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}

@@ -186,6 +186,9 @@ body[data-current-view="kid-preview"] .topbar {
 
 .kid-lane-path {
   display: flex;
+  align-items: flex-end;
+  /* Room above the squares for the walker, who stands on them. */
+  height: calc(var(--kid-sq) * 1.45);
 }
 
 .kid-square {
@@ -258,8 +261,17 @@ body[data-current-view="kid-preview"] .topbar {
 }
 
 .kid-walker {
+  top: auto;
+  bottom: 0;
+  height: calc(var(--kid-sq) * 1.45);
+  align-items: end;
+  padding: 0 0.3rem 0.2rem;
   transform: translateX(calc(var(--kid-at, 0) * var(--kid-sq)));
   transition: transform var(--kid-move-ms, 0ms) linear;
+}
+
+.kid-walker .kid-dev {
+  height: calc(var(--kid-sq) - 0.6rem);
 }
 
 .kid-friend {
@@ -276,6 +288,14 @@ body[data-current-view="kid-preview"] .topbar {
 
 .kid-media {
   object-fit: contain;
+  /* Feet on the square: every clip shares one foot line near its bottom. */
+  object-position: 50% 100%;
+}
+
+/* The owner's character is drawn dark; on dark scenes a thin light outline
+   keeps the hair and suit from merging into the background. */
+:root[data-theme="dark"] .kid-actor .kid-media {
+  filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.8)) drop-shadow(0 0 2px rgba(255, 255, 255, 0.35));
 }
 
 /* Temporary development visual: a labelled box, never a character. */

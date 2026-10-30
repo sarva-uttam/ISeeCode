@@ -131,14 +131,35 @@ test("the English messages match the reviewed script word for word", () => {
   for (const [, id, text] of textRows) assert.equal(messages.messages[id], text.trim(), id);
 });
 
-test("the asset manifest names the seven states and no media until the owner's arrive", () => {
+test("the asset manifest: the owner's five clips, prepared as recorded; Point and Friend greeting missing", async () => {
+  const { createHash } = await import("node:crypto");
+  const { existsSync } = await import("node:fs");
   assert.deepEqual(Object.keys(manifest.states), ["idle", "step", "wave", "point", "celebrate", "think", "friendGreeting"]);
+  const supplied = { idle: "Idle pose.mp4", step: "walking pose.mp4", wave: "Wave pose.mp4", celebrate: "Celebration pose.mp4", think: "Thinking pose.mp4" };
   for (const [id, entry] of Object.entries(manifest.states)) {
     assert.ok(["walker", "friend"].includes(entry.actor), id);
     assert.equal(typeof entry.label, "string");
-    assert.equal(typeof entry.loop, "boolean");
-    assert.equal(entry.media, null, `${id}: no substitute media`);
+    if (!supplied[id]) {
+      assert.equal(entry.media, null, `${id}: nothing substituted`);
+      assert.match(entry.missing, /No owner clip/);
+      continue;
+    }
+    const { source, media } = entry;
+    assert.equal(source.ownerFile, supplied[id]);
+    // The original is kept unchanged: its checksum is the owner's file's.
+    const bytes = readFileSync(new URL(`../../${source.file}`, import.meta.url));
+    assert.equal(createHash("sha256").update(bytes).digest("hex"), source.sha256, id);
+    const [from, to] = source.frames;
+    assert.ok(Number.isInteger(from) && Number.isInteger(to) && from >= 0 && to > from && to <= 240, `${id} trim`);
+    assert.ok(source.still >= 0 && source.still < 240, `${id} still`);
+    assert.match(source.key, /^0x[0-9A-F]{6}$/);
+    assert.equal(media.type, "video");
+    assert.ok(["loop", "once"].includes(media.playback), id);
+    assert.ok(existsSync(new URL(`../../${media.src}`, import.meta.url)), media.src);
+    assert.ok(existsSync(new URL(`../../${media.still}`, import.meta.url)), media.still);
   }
+  assert.equal(manifest.states.step.media.playback, "loop");
+  assert.equal(manifest.states.think.media.playback, "once");
   assert.equal(manifest.states.friendGreeting.actor, "friend");
   assert.deepEqual(manifest.narration, {}, "no substitute recordings");
 });
@@ -169,4 +190,17 @@ test("the narration adapter shows each line and needs no recording", async () =>
   assert.equal(narrator.hasRecording("km1.meet.1"), false);
   assert.throws(() => narrator.text("km1.nope"));
   assert.equal(fillMessage("{a} and {b}", { a: 1 }), "1 and {b}");
+});
+
+test("the recording list has all 60 clips, word for word, in order", () => {
+  const list = read("kid-mode/locales/en/KM1-RECORDING-LIST.md");
+  const rows = [...list.matchAll(/^\| (\d+) \| ([CFHNW]\d+)(?: ✱)? \| `([a-z0-9.]+)` \| ([^|]+) \| (.+) \| `([a-z0-9.]+)\.ogg` \|$/gm)];
+  assert.equal(rows.length, 60);
+  rows.forEach(([, n, , id, wording, trigger, file], i) => {
+    assert.equal(Number(n), i + 1);
+    assert.equal(messages.messages[id], wording.trim(), id);
+    assert.equal(file, id);
+    assert.ok(trigger.trim(), `${id} has a trigger`);
+  });
+  assert.equal(new Set(rows.map((r) => r[3])).size, 60);
 });

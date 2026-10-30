@@ -305,16 +305,69 @@ test.describe("KM1 Kid Mode preview", () => {
     await atStage(page, "b", "free");
     for (const card of ["step", "wave"]) await tap(page, card);
     await tap(page, "play");
-    await expect(page.locator(".kid-walker video")).toHaveCount(1);
+    await expect(page.locator('.kid-walker video[src$="journey-vp9-g6.webm"]')).toBeVisible();
     await expect.poll(async () => (await events(page, "missing")).map((e) => e.state)).toContain("wave");
     await expect.poll(async () => (await events(page, "outcome")).length).toBe(1);
     // The video didn't decide anything: the walker moved one square.
     expect((await events(page, "outcome"))[0]).toMatchObject({ outcome: "short", end: 1 });
-    await expect(page.locator(".kid-walker")).toHaveAttribute("data-visual", "dev");
     await control(page, "grownups").click();
     const notes = page.locator(".kid-notes");
     await expect(notes).toContainText("Character media that couldn't load (shown as temporary development visuals): Wave.");
     await expect(notes).toContainText("Some sounds couldn't play.");
+  });
+
+  test("the owner's clips: transparent, feet on the square, the activity's state decides", async ({ page }) => {
+    await openKid(page, { startAt: "a2", timeScale: 0.4 });
+    await start(page);
+    await atStage(page, "a2", "free");
+    const walker = page.locator(".kid-walker");
+    await expect(walker).toHaveAttribute("data-visual", "media");
+    const idle = walker.locator('video[src$="idle.webm"]');
+    await expect(idle).toBeVisible();
+    // Transparent around the character, opaque on it.
+    const alpha = await idle.evaluate(async (video) => {
+      if (video.readyState < 2) await new Promise((r) => video.addEventListener("loadeddata", r, { once: true }));
+      const c = document.createElement("canvas");
+      c.width = video.videoWidth;
+      c.height = video.videoHeight;
+      const g = c.getContext("2d");
+      g.drawImage(video, 0, 0);
+      const at = (x, y) => g.getImageData(x, y, 1, 1).data[3];
+      return { size: [video.videoWidth, video.videoHeight], corner: at(2, 2), body: at(c.width / 2, c.height * 0.6) };
+    });
+    expect(alpha).toEqual({ size: [224, 352], corner: 0, body: 255 });
+    // The feet (y 683 of 704 in every prepared clip, the manifest's foot
+    // line) stand on the square, in its lower part.
+    const [box, square] = await Promise.all([idle.boundingBox(), page.locator(".kid-square").first().boundingBox()]);
+    const scale = Math.min(box.width / 224, box.height / 352);
+    const feet = box.y + box.height - (704 - 683) / 2 * scale;
+    expect(feet).toBeGreaterThan(square.y + square.height * 0.6);
+    expect(feet).toBeLessThanOrEqual(square.y + square.height);
+    // A Step loops the stride while the activity moves exactly one square.
+    for (let i = 0; i < 2; i++) await tap(page, "step");
+    await playAndWait(page, "short");
+    expect((await events(page, "action")).map((e) => [e.from, e.to])).toEqual([[0, 1], [1, 2]]);
+    // Think: the clip plays once and holds its last frame.
+    await expect(walker).toHaveAttribute("data-state", "think");
+    const think = walker.locator('video[src$="think.webm"]');
+    await expect(think).toBeVisible();
+    await expect.poll(() => think.evaluate((v) => v.ended || v.paused)).toBe(true);
+    await expect(think).toHaveJSProperty("loop", false);
+    // Point has no owner clip: the labelled development visual, said plainly.
+    await tap(page, "help");
+    await expect.poll(async () => (await events(page, "pose")).map((e) => e.state)).toContain("point");
+    await expect(walker.locator(".kid-dev-state")).toHaveText("Point");
+    await control(page, "grownups").click();
+    await expect(page.locator(".kid-not-supplied")).toHaveText("Character clips not supplied yet (shown as temporary development visuals): Point, Friend greeting.");
+  });
+
+  test("reduced motion shows each state's still", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await openKid(page, { startAt: "a2" });
+    await start(page);
+    await atStage(page, "a2", "free");
+    await expect(page.locator('.kid-walker img[src$="idle.png"]')).toBeVisible();
+    await expect(page.locator(".kid-walker video")).toHaveCount(0);
   });
 
   test("Grown-ups pauses the activity; Exit Kid Mode goes Home and cancels everything", async ({ page }) => {

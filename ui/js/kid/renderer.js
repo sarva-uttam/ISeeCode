@@ -9,6 +9,10 @@
 // temporary development visual instead and is reported once, so the
 // activity always continues. Reduced motion shows the entry's still, or
 // the development visual without movement.
+//
+// Media playback (the manifest's "playback"): "loop" repeats, "once" plays
+// and stays on its last frame. The previous picture stays until the next
+// one can be shown, so a change of state never flashes an empty frame.
 
 export const STATES = ["idle", "step", "wave", "point", "celebrate", "think", "friendGreeting"];
 
@@ -50,7 +54,7 @@ export function createCharacterRenderer({ manifest, actors, base = "", isReduced
       el.muted = true;
       el.playsInline = true;
       el.preload = "auto";
-      el.loop = Boolean(entry.loop);
+      el.loop = spec.playback === "loop";
     } else el.alt = "";
     el.addEventListener("error", () => {
       fail(state);
@@ -63,30 +67,58 @@ export function createCharacterRenderer({ manifest, actors, base = "", isReduced
     return el;
   }
 
+  const ready = (el) => (el.tagName === "VIDEO" ? el.readyState >= 2 : el.complete && el.naturalWidth > 0);
+
   // Shows an actor in a state ("rest" for the friend between greetings).
   function setState(actorName, state) {
     const actor = actors[actorName];
     const entry = manifest.states[state];
-    actor.dataset.state = state;
-    hideMedia(actor);
     const spec = entry?.media;
+    // A looping state that is already showing carries on (consecutive
+    // Steps walk on rather than restarting the stride).
+    if (actor.dataset.state === state && actor.dataset.visual === "media" && spec?.playback === "loop" && !isReduced()) return;
+    actor.dataset.state = state;
     const reduced = isReduced();
     if (!spec || failed.has(state) || (reduced && !spec.still)) {
+      hideMedia(actor);
       devVisual(actor, entry, state);
       return;
     }
     const el = elementFor(state, entry, reduced);
-    actor.querySelector(".kid-dev").hidden = true;
-    actor.dataset.visual = "media";
-    el.hidden = false;
-    if (el.play) {
-      el.currentTime = 0;
-      el.play().catch(() => {});
+    const show = () => {
+      if (actor.dataset.state !== state || failed.has(state)) return;
+      for (const other of actor.querySelectorAll(".kid-media")) {
+        if (other === el) continue;
+        other.hidden = true;
+        if (other.pause) other.pause();
+      }
+      actor.querySelector(".kid-dev").hidden = true;
+      actor.dataset.visual = "media";
+      actor.dataset.devState = "";
+      el.hidden = false;
+      if (el.play) {
+        el.currentTime = 0;
+        el.play().catch(() => {});
+      }
+    };
+    if (ready(el)) show();
+    else el.addEventListener(el.tagName === "VIDEO" ? "loadeddata" : "load", show, { once: true });
+  }
+
+  // Starts loading every state's media, so the first change to each state
+  // needn't wait.
+  function preload() {
+    const reduced = isReduced();
+    for (const [state, entry] of Object.entries(manifest.states)) {
+      if (entry.media && (!reduced || entry.media.still)) elementFor(state, entry, reduced);
     }
   }
 
   return {
     setState,
+    preload,
+    // States the manifest has no media for yet (shown as development visuals).
+    notSupplied: () => STATES.filter((s) => !manifest.states[s]?.media),
     status: () => ({ missing: [...failed], withMedia: STATES.filter((s) => manifest.states[s]?.media && !failed.has(s)) }),
     pause() {
       for (const el of media.values()) if (el.pause && !el.hidden) el.pause();

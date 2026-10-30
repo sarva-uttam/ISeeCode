@@ -1,14 +1,71 @@
 {
-  "version": 1,
-  "status": "Awaiting the owner's character videos and approved recordings. Every entry without media uses the labelled temporary development visual; no substitute characters or voices are generated.",
+  "version": 2,
+  "status": "Media-integration checkpoint for owner review (31 October 2026): five owner-supplied walker clips prepared. Point and Friend greeting have no owner clip and show the labelled temporary development visual. No recordings yet. Not accepted.",
+  "playback": {
+    "loop": "Plays from its first frame and repeats until the activity changes state.",
+    "once": "Plays once from its first frame and stays on its last frame until the activity changes state.",
+    "rule": "The activity decides every state change, distance and timing. A clip is cut wherever the activity changes state; its length or end never moves the walker, orders the cards or decides success.",
+    "reducedMotion": "The state's still is shown instead of the clip."
+  },
+  "preparation": {
+    "script": "scripts/kid-media.mjs",
+    "crop": [412, 0, 448, 704],
+    "output": [224, 352],
+    "feetLine": 683,
+    "key": { "similarity": 0.1, "blend": 0.05, "clearBelow": 8 },
+    "crf": 30,
+    "notes": "All five sources share one scale and foot line (first frames: character 639 px tall, feet at y 683), so one crop is used for all and nothing is rescaled per clip; the 448 x 704 box contains the character in every frame of every clip, and is scaled by exactly one half. Audio is dropped."
+  },
   "states": {
-    "idle": { "actor": "walker", "label": "Idle", "loop": true, "media": null },
-    "step": { "actor": "walker", "label": "Step", "loop": true, "media": null },
-    "wave": { "actor": "walker", "label": "Wave", "loop": false, "media": null },
-    "point": { "actor": "walker", "label": "Point", "loop": false, "media": null },
-    "celebrate": { "actor": "walker", "label": "Celebrate", "loop": false, "media": null },
-    "think": { "actor": "walker", "label": "Think", "loop": false, "media": null },
-    "friendGreeting": { "actor": "friend", "label": "Friend greeting", "loop": false, "media": null }
+    "idle": {
+      "actor": "walker",
+      "label": "Idle",
+      "loop": true,
+      "media": { "type": "video", "src": "assets/kid/walker/idle.webm", "still": "assets/kid/walker/idle.png", "playback": "loop" },
+      "source": { "file": "assets/kid/source/idle-pose.mp4", "ownerFile": "Idle pose.mp4", "sha256": "39f7c955faf83e7498b8d2358a7930a255d2157f9357e5ff0740903ce53155e6", "fps": 24, "frames": [46, 226], "still": 46, "key": "0x14CB1A", "why": "Frames 46-225 (1.92-9.42 s): standing, breathing and blinking; frame 225 is close to frame 46 (mean grey difference 0.93 of 255), so the loop joins without a visible jump." }
+    },
+    "step": {
+      "actor": "walker",
+      "label": "Step",
+      "loop": true,
+      "media": { "type": "video", "src": "assets/kid/walker/step.webm", "still": "assets/kid/walker/step.png", "playback": "loop" },
+      "source": { "file": "assets/kid/source/walking-pose.mp4", "ownerFile": "walking pose.mp4", "sha256": "d86fa7840a25f01e40a42db555de6800d02a46c7e50904c8915140ca68454767", "fps": 24, "frames": [43, 53], "still": 47, "key": "0x17CB1F", "why": "One right-facing stride in place (1.79-2.21 s). The clip walks in place, turning: after frame 53 the character turns to the camera, then to the left with a blink, and no full two-step cycle loops cleanly (best two-step join: 6.6, against 4.3 for this stride, about one frame's change). The activity moves the walker one square per Step while this loops." }
+    },
+    "wave": {
+      "actor": "walker",
+      "label": "Wave",
+      "loop": false,
+      "media": { "type": "video", "src": "assets/kid/walker/wave.webm", "still": "assets/kid/walker/wave.png", "playback": "once" },
+      "source": { "file": "assets/kid/source/wave-pose.mp4", "ownerFile": "Wave pose.mp4", "sha256": "7047be458bb2a53dd5bd7fdea69368fd49869b970ce56a395340890c5c487be7", "fps": 24, "frames": [37, 109], "still": 75, "key": "0x16CD1E", "why": "The arm starts rising at frame 37 and waves from frame 45; the activity's Wave (1.5 s, slow 2.4 s) shows the rise and the waving, then returns to Idle. The clip's own lowering (frames 156-168) isn't reached." }
+    },
+    "point": {
+      "actor": "walker",
+      "label": "Point",
+      "loop": false,
+      "media": null,
+      "missing": "No owner clip for Point (used when meeting the walker and on Help's first rung). The labelled development visual is shown; no other clip is substituted."
+    },
+    "celebrate": {
+      "actor": "walker",
+      "label": "Celebrate",
+      "loop": false,
+      "media": { "type": "video", "src": "assets/kid/walker/celebrate.webm", "still": "assets/kid/walker/celebrate.png", "playback": "once" },
+      "source": { "file": "assets/kid/source/celebration-pose.mp4", "ownerFile": "Celebration pose.mp4", "sha256": "182c9b75ce1f47f5c94a5762cf3efbacee8f396bdd32aefa778d4878e4a46ea7", "fps": 24, "frames": [24, 110], "still": 76, "key": "0x1FCD2A", "why": "From the first movement (1.0 s) through the cheer and jump (frames 54-70) back to standing (4.58 s). The activity holds Celebrate for 3.6 s, so the whole cheer is seen." }
+    },
+    "think": {
+      "actor": "walker",
+      "label": "Think",
+      "loop": false,
+      "media": { "type": "video", "src": "assets/kid/walker/think.webm", "still": "assets/kid/walker/think.png", "playback": "once" },
+      "source": { "file": "assets/kid/source/thinking-pose.mp4", "ownerFile": "Thinking pose.mp4", "sha256": "4ec2c6017f92ea98dc86f6c852f7cdd345e975b378529e709b3240163e12f5b1", "fps": 24, "frames": [27, 49], "still": 60, "key": "0x18CC1E", "why": "The hand rises to the chin (1.13-2.0 s) and the clip stays on frame 48, hand at chin, until the plan changes: a held thinking pose after a missed goal." }
+    },
+    "friendGreeting": {
+      "actor": "friend",
+      "label": "Friend greeting",
+      "loop": false,
+      "media": null,
+      "missing": "No owner clip for the friend at all (greeting or resting). The labelled development visual is shown; no other clip is substituted."
+    }
   },
   "narration": {}
 }

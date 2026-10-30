@@ -26,8 +26,12 @@ const MANIFEST_URL = "assets/kid/km1-manifest.json";
 // Pace (plan, section 3).
 const MOVE_MS = 800;
 const SLOW_MOVE_MS = 1500;
-const WAVE_MS = 800;
-const SLOW_WAVE_MS = 1400;
+// Wave and Celebrate are long enough for the owner's clips to show the
+// action (assets/kid/km1-manifest.json); the activity, not the clip, still
+// decides when each ends.
+const WAVE_MS = 1500;
+const SLOW_WAVE_MS = 2400;
+const CELEBRATE_MS = 3600;
 const RETURN_MS = 400;
 const TAP_MS = 700;
 const HINT_AFTER_MS = 8000;
@@ -319,6 +323,8 @@ export function createKidView({ root, onExit = () => {} }) {
     clear(notes);
     if (S.notes.has("sound")) notes.append(h("p", { text: m("parent.km1.sound.note") }));
     if (S.failed || S.notes.has("failure")) notes.append(h("p", { text: m("parent.km1.failure") }));
+    const notSupplied = renderer.notSupplied().map((s) => assets.manifest.states[s].label);
+    if (notSupplied.length) notes.append(h("p", { class: "kid-not-supplied", text: `Character clips not supplied yet (shown as temporary development visuals): ${notSupplied.join(", ")}.` }));
     const missing = [...S.notes].filter((n) => n.startsWith("media:")).map((n) => assets.manifest.states[n.slice(6)]?.label || n.slice(6));
     if (missing.length) notes.append(h("p", { text: `Character media that couldn't load (shown as temporary development visuals): ${missing.join(", ")}.` }));
   }
@@ -516,7 +522,9 @@ export function createKidView({ root, onExit = () => {} }) {
           if (action.seen) renderer.setState("friend", "rest");
         }
         log({ type: "action", card: action.card, from: action.from, to: action.to, at: S.at, seen: action.seen });
-        pose("idle");
+        // Consecutive Steps keep walking; otherwise back to Idle.
+        const next = result.actions[action.index + 1];
+        if (!(next && next.card === "step" && action.card === "step") || onAction) pose("idle");
         if (onAction) await onAction(action);
       }
     } catch (error) {
@@ -729,7 +737,7 @@ export function createKidView({ root, onExit = () => {} }) {
 
   async function celebrate(signal) {
     pose("celebrate");
-    await say("km1.fb.success", {}, signal);
+    await Promise.all([say("km1.fb.success", {}, signal), clock.wait(CELEBRATE_MS, signal)]);
     pose("idle");
   }
 
@@ -963,6 +971,7 @@ export function createKidView({ root, onExit = () => {} }) {
           placeHome();
           showFriend(false);
           renderer.setState("walker", "idle");
+          renderer.preload();
           refresh();
         },
         (error) => {

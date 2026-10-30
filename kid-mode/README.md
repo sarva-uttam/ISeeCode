@@ -15,6 +15,11 @@ and its artwork and audio brief in
 approved 30 October 2026; D2 (character) and D3 (voice) pending. A
 **development preview** of KM1 is built (30 October 2026, for owner
 review; not public): [lessons/KM1-DEV-PREVIEW.md](lessons/KM1-DEV-PREVIEW.md).
+The second activity, **KM2 "Spot it. Fix it."** (noticing, explaining and
+fixing a plan that misses; a first, simple idea of bugs and debugging), is
+in the same preview (30 October 2026, for owner review):
+[lessons/KM2-SPOT-IT.md](lessons/KM2-SPOT-IT.md) and
+[lessons/KM2-DEV-PREVIEW.md](lessons/KM2-DEV-PREVIEW.md).
 
 ## Audience and experience
 

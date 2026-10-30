@@ -9,9 +9,13 @@ import { runPlan, checkPlan, fixSteps, MAX_CARDS, SQUARES } from "../../ui/js/ki
 import { STAGES, RECOVERY } from "../../ui/js/kid/km1.js";
 import { createClock, Cancelled } from "../../ui/js/kid/clock.js";
 import { createNarrator, fillMessage } from "../../ui/js/kid/narrator.js";
+import * as KM2 from "../../ui/js/kid/km2.js";
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 const messages = JSON.parse(read("kid-mode/locales/en/km1.json"));
+const km2Messages = JSON.parse(read("kid-mode/locales/en/km2.json")).messages;
+// The catalogue the preview loads: KM1's and KM2's messages together.
+const allMessages = { ...messages.messages, ...km2Messages };
 const manifest = JSON.parse(read("assets/kid/km1-manifest.json"));
 
 // Every plan of 0–4 cards from the given cards.
@@ -114,11 +118,14 @@ test("the stages run in the planned order, practice before the independent task"
 });
 
 test("K10: every message the activity uses exists in English", () => {
-  const sources = ["ui/js/kid/km1.js", "ui/js/kid/kidView.js"].map(read).join("\n");
-  const used = new Set([...sources.matchAll(/"((?:km1|parent\.km1)\.[a-z0-9.]+)"/g)].map((m) => m[1]));
+  const sources = ["ui/js/kid/km1.js", "ui/js/kid/km2.js", "ui/js/kid/kidView.js"].map(read).join("\n");
+  const used = new Set([...sources.matchAll(/"((?:km1|km2|kid|parent\.km1|parent\.km2|parent\.kid)\.[a-z0-9.]+)"/g)].map((m) => m[1]));
   for (const n of [1, 2, 3, 4]) used.add(`km1.num.${n}`);
-  for (const id of used) assert.ok(id in messages.messages, `missing ${id}`);
-  for (const [id, text] of Object.entries(messages.messages)) assert.ok(text.trim(), id);
+  for (const id of ["km1", "km2"]) used.add(`kid.title.${id}`).add(`parent.${id}.title`);
+  for (const id of used) assert.ok(id in allMessages, `missing ${id}`);
+  for (const [id, text] of Object.entries(allMessages)) assert.ok(text.trim(), id);
+  // KM2 adds only its own IDs; it never redefines one of KM1's.
+  for (const id of Object.keys(km2Messages)) assert.ok(!(id in messages.messages), `km2.json redefines ${id}`);
   assert.ok(messages.names.walker);
 });
 
@@ -305,4 +312,114 @@ test("the recording list has all 60 clips, word for word, in order", () => {
   const named = list.split("\n").filter((l) => /^\| \d+ \| [CFHNW]\d+ ✱/.test(l));
   assert.equal(named.length, 10);
   for (const line of named) assert.match(line, /Says "(Mr\. Bwoo|Ms\. Bloo)": how it is spoken awaits the owner's confirmation\./);
+});
+
+// --- KM2 "Spot it. Fix it." --------------------------------------------------
+
+test("KM2: debugging is introduced and demonstrated before any repair; choosing is shown before it is asked for", () => {
+  const ids = KM2.STAGES.map((s) => s.id);
+  assert.deepEqual(ids, ["bug", "demo", "fix1", "fix2", "indep", "finish"]);
+  const taught = new Set(KM2.FROM_KM1);
+  for (const stage of KM2.STAGES) {
+    for (const need of stage.requires) assert.ok(taught.has(need), `${stage.id} requires ${need}, not taught before it`);
+    if (stage.practice) for (const control of RECOVERY) assert.ok(taught.has(control), `${stage.id}: ${control}`);
+    for (const t of stage.teaches) taught.add(t);
+  }
+  // The demonstration chooses a card and removes it in front of the child.
+  const demo = KM2.STAGES.find((s) => s.id === "demo").run.toString();
+  assert.ok(demo.indexOf("guideChoose") > -1 && demo.indexOf("guideChoose") < demo.indexOf('guideTap("remove")'));
+  assert.ok(demo.indexOf('guideTap("play")') < demo.indexOf("guideChoose"), "the plan is run before it is changed");
+  // Demonstration, then two guided repairs, then one on their own.
+  assert.deepEqual(KM2.STAGES.filter((s) => s.practice).map((s) => [s.id, Boolean(s.guided), Boolean(s.independent)]), [["fix1", true, false], ["fix2", true, false], ["indep", false, true]]);
+  // Nothing new beyond choosing: Step and Wave only, four cards at most.
+  for (const s of KM2.STAGES) for (const plan of [s.supplied, s.answer].filter(Boolean)) {
+    assert.ok(plan.length <= MAX_CARDS, s.id);
+    assert.ok(plan.every((c) => c === "step" || c === "wave"), s.id);
+  }
+});
+
+test("KM2: each supplied plan runs and misses as intended; each answer reaches the goal", () => {
+  const want = { demo: "waveearly", fix1: "short", fix2: "past", indep: "waveearly" };
+  for (const s of KM2.STAGES.filter((s) => s.supplied)) {
+    const supplied = runPlan(s.supplied, { home: s.home, part: s.part });
+    assert.equal(supplied.outcome, want[s.id], s.id);
+    // Every card ran: a miss is a result, not an error.
+    assert.equal(supplied.actions.length, s.supplied.length, s.id);
+    assert.equal(runPlan(s.answer, { home: s.home, part: s.part }).outcome, "success", s.id);
+  }
+  // The overshoot has a square to land on.
+  assert.equal(runPlan(["step", "step", "step", "wave"], { home: 2, part: "B" }).end, 3);
+  assert.ok(3 < SQUARES);
+  // Their reasons.
+  const why = (plan, home) => KM2.reasons(runPlan(plan, { home, part: "B" }), home);
+  assert.deepEqual(why(["step", "wave"], 2), ["km2.why.short1", "km2.why.alsowave"]);
+  assert.deepEqual(why(["step", "step", "step", "wave"], 2), ["km1.why.past"]);
+  assert.deepEqual(why(["step", "wave", "step"], 2), ["km1.why.wave"]);
+  assert.deepEqual(why(["step", "step", "wave", "step"], 3), ["km1.why.wave"]);
+  assert.deepEqual(why([], 2), ["km1.why.short"]);
+  assert.deepEqual(why(["step", "step"], 2), ["km1.why.nowave"]);
+});
+
+test("KM2: the card to fix is worked out from the plan as it is now, for every plan", () => {
+  for (const home of [2, 3]) {
+    for (const plan of allPlans(["step", "wave"])) {
+      const result = runPlan(plan, { home, part: "B" });
+      const d = KM2.diagnose(plan, home);
+      if (result.outcome === "success") {
+        assert.equal(d.kind, "works");
+        continue;
+      }
+      if (d.kind === "early") assert.ok(plan[d.index] === "wave" && result.actions[d.index].to < home, `${plan} early`);
+      else if (d.kind === "extra") assert.ok(plan[d.index] === "step" && result.actions[d.index].to > home, `${plan} extra`);
+      else if (d.kind === "short") assert.ok(result.end < home && plan.length < MAX_CARDS);
+      else if (d.kind === "wave") assert.ok(result.end === home && plan.length < MAX_CARDS);
+      else assert.fail(`${plan} at home ${home}: ${d.kind}`);
+      // Following the diagnosis always makes progress towards a plan that
+      // works: removing the card it names, or adding what it names.
+      const next = d.index >= 0 ? plan.filter((_, i) => i !== d.index) : [...plan, d.kind === "short" ? "step" : "wave"];
+      const steps = (p) => KM2.repairSteps(p, [...Array(home).fill("step"), "wave"]).length;
+      assert.ok(steps(next) < steps(plan), `${plan} → ${next}`);
+    }
+  }
+  // After the child's own edit the hint changes with it (fix2: the Wave
+  // removed instead of a Step).
+  assert.deepEqual(KM2.diagnose(["step", "step", "step", "wave"], 2), { kind: "extra", index: 2 });
+  assert.deepEqual(KM2.diagnose(["step", "step", "step"], 2), { kind: "extra", index: 2 });
+  assert.deepEqual(KM2.diagnose(["step", "step"], 2), { kind: "wave" });
+});
+
+test("KM2: Show me reaches the answer from any plan, with no more than four cards at any time", () => {
+  for (const s of KM2.STAGES.filter((s) => s.answer)) {
+    for (const plan of allPlans(["step", "wave"])) {
+      const work = [...plan];
+      for (const step of KM2.repairSteps(plan, s.answer)) {
+        if (step.do === "remove") {
+          assert.ok(step.index >= 0 && step.index < work.length);
+          work.splice(step.index, 1);
+        } else work.push(step.card);
+        assert.ok(work.length <= MAX_CARDS, `${s.id} from ${plan}`);
+      }
+      assert.deepEqual(work, s.answer, `${s.id} from ${plan}`);
+      assert.equal(runPlan(work, { home: s.home, part: s.part }).outcome, "success");
+    }
+  }
+  // The supplied plans: only the cards that must change are touched.
+  assert.deepEqual(KM2.repairSteps(["step", "wave", "step"], ["step", "step", "wave"]), [{ do: "remove", index: 1 }, { do: "add", card: "wave" }]);
+  assert.deepEqual(KM2.repairSteps(["step", "step", "step", "wave"], ["step", "step", "wave"]), [{ do: "remove", index: 2 }]);
+  assert.deepEqual(KM2.repairSteps(["step", "step", "wave", "step"], ["step", "step", "step", "wave"]), [{ do: "remove", index: 2 }, { do: "add", card: "wave" }]);
+});
+
+test("KM2: the English messages match the reviewed script word for word", () => {
+  const script = read("kid-mode/locales/en/KM2-SCRIPT.md");
+  const rows = [...script.matchAll(/^\| [CFGHW]\d+ ?✱? \| `([a-z0-9.]+)` \| ([^|]+) \|/gm)];
+  assert.ok(rows.length > 0);
+  for (const [, id, wording] of rows) assert.equal(allMessages[id], wording.trim(), id);
+  // Every child-facing KM2 line is in the script (screen-reader strings
+  // and parent text excepted).
+  const scripted = new Set(rows.map((r) => r[1]));
+  for (const id of Object.keys(km2Messages).filter((id) => /^km2\./.test(id) && !/^km2\.sr\./.test(id))) assert.ok(scripted.has(id), `${id} is not in KM2-SCRIPT.md`);
+  const list = read("kid-mode/locales/en/KM2-RECORDING-LIST.md");
+  const listed = [...list.matchAll(/^\| (\d+) \| [CFGHW]\d+(?: ✱)? \| `([a-z0-9.]+)` \| ([^|]+) \|/gm)];
+  assert.equal(listed.length, rows.length);
+  for (const [, , id, wording] of listed) assert.equal(fillMessage(allMessages[id], messages.names), wording.trim(), id);
 });

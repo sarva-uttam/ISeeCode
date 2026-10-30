@@ -146,7 +146,7 @@ test.describe("KM1 Kid Mode preview", () => {
     await control(page, "grownups").click();
     const dialog = page.getByRole("dialog", { name: "Grown-ups" });
     await expect(dialog).toBeVisible();
-    await expect(dialog.locator(".kid-summary tr")).toHaveText([/Steps\s*On their own/, /Steps and Wave\s*On their own/, /home and wave\s*On their own/]);
+    await expect(dialog.locator(".kid-summary table[data-activity=\"km1\"] tr")).toHaveText([/Steps\s*On their own/, /Steps and Wave\s*On their own/, /home and wave\s*On their own/]);
     await dialog.getByRole("button", { name: "Back to the activity" }).click();
     // Play again starts over, from meeting the walker.
     await tap(page, "playagain");
@@ -257,7 +257,7 @@ test.describe("KM1 Kid Mode preview", () => {
     await playAndWait(page, "success");
     await atStage(page, "finish");
     await control(page, "grownups").click();
-    await expect(page.locator(".kid-summary tr").last()).toHaveText(/After being shown/);
+    await expect(page.locator(".kid-summary table[data-activity=\"km1\"] tr").last()).toHaveText(/After being shown/);
   });
 
   test("editor limits: a full plan and an empty Play are not plays", async ({ page }) => {

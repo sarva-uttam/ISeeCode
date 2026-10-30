@@ -14,14 +14,39 @@
 // stored: progress and the parent summary live in this page's memory.
 
 import { h, clear } from "../views/render.js";
-import { STAGES, CONTROLS } from "./km1.js";
+import * as KM1 from "./km1.js";
+import * as KM2 from "./km2.js";
 import { runPlan, fixSteps, MAX_CARDS, SQUARES } from "./interpreter.js";
 import { createClock, Cancelled, isCancelled } from "./clock.js";
 import { createNarrator } from "./narrator.js";
 import { createCharacterRenderer } from "./renderer.js";
 import { TIMING } from "./timing.js";
 
-const MESSAGES_URL = "kid-mode/locales/en/km1.json";
+// The two activities in the preview (KM2 builds on KM1; its prerequisite).
+// Each has its stages, the parent text of its introduction and Grown-ups
+// panel, and the names of its practice tasks in the parent summary. The
+// board, cards, characters and controls are shared.
+const ACTIVITIES = {
+  km1: {
+    id: "km1",
+    stages: KM1.STAGES,
+    revealed: ["speaker"],
+    intro: ["parent.km1.what", "parent.km1.how", "parent.km1.keys", "parent.km1.time", "parent.km1.sound", "parent.km1.privacy"],
+    grownups: ["parent.km1.concept", "parent.km1.question", "parent.km1.hint", "parent.km1.signs", "parent.km1.misses", "parent.km1.caution", "parent.km1.offline"],
+    tasks: { a2: "parent.km1.summary.a2", b: "parent.km1.summary.b", indep: "parent.km1.summary.indep" },
+  },
+  km2: {
+    id: "km2",
+    stages: KM2.STAGES,
+    // KM1 taught these; KM2 starts with them on screen.
+    revealed: KM2.FROM_KM1,
+    intro: ["parent.km2.what", "parent.km2.simple", "parent.km2.prereq", "parent.km2.new", "parent.km1.how", "parent.km1.keys", "parent.km2.time", "parent.km1.sound", "parent.km1.privacy"],
+    grownups: ["parent.km2.concept", "parent.km2.question", "parent.km2.hint", "parent.km2.signs", "parent.km1.misses", "parent.km1.caution", "parent.km2.offline"],
+    tasks: { fix1: "parent.km2.summary.fix1", fix2: "parent.km2.summary.fix2", indep: "parent.km2.summary.indep" },
+  },
+};
+
+const MESSAGES_URLS = ["kid-mode/locales/en/km1.json", "kid-mode/locales/en/km2.json"];
 const MANIFEST_URL = "assets/kid/km1-manifest.json";
 
 // Pace (plan, section 3): ui/js/kid/timing.js.
@@ -90,10 +115,18 @@ export function createKidView({ root, onExit = () => {} }) {
   let active = false;
   let loading = null;
 
+  // The activity being shown (KM1 unless the visitor chose KM2).
+  let act = ACTIVITIES.km1;
+  // The parent summary, per activity, in page memory only: a reload, or
+  // Start or Play again for that activity, clears it.
+  const summaries = { km1: {}, km2: {} };
+
   // Activity state. Everything shown is derived from this.
   const S = {
     stage: -1,
     plan: [],
+    // KM2: the card chosen in the plan (its index), or -1.
+    selected: -1,
     home: 2,
     part: "A",
     at: 0,
@@ -111,7 +144,7 @@ export function createKidView({ root, onExit = () => {} }) {
     promptSaid: -1,
     hintSaid: -1,
     record: null,
-    summary: {},
+    summary: summaries.km1,
     notes: new Set(),
     failed: false,
   };
@@ -123,7 +156,8 @@ export function createKidView({ root, onExit = () => {} }) {
   let practiceDone = null;
 
   const isReduced = () => document.documentElement.dataset.motion === "reduce";
-  const stage = () => STAGES[S.stage];
+  const STAGES_OF = () => act.stages;
+  const stage = () => STAGES_OF()[S.stage];
   const t = (id, values) => narrator.text(id, values);
   const log = (event) => hooks().events?.push(event);
 
@@ -135,8 +169,11 @@ export function createKidView({ root, onExit = () => {} }) {
       if (!response.ok) throw new Error(`${url}: ${response.status}`);
       return response.json();
     };
-    const [messages, manifest] = await Promise.all([get(MESSAGES_URL), get(MANIFEST_URL)]);
-    for (const id of ["km1.fb.system", "parent.km1.start"]) if (!messages.messages?.[id]) throw new Error(`messages: no ${id}`);
+    const [km1, km2, manifest] = await Promise.all([...MESSAGES_URLS.map(get), get(MANIFEST_URL)]);
+    // One catalogue: KM2's IDs are its own (km2.*, parent.km2.*, kid.*);
+    // the names are set once, in km1.json.
+    const messages = { ...km1, messages: { ...km1.messages, ...km2.messages } };
+    for (const id of ["km1.fb.system", "parent.km1.start", "parent.km2.title"]) if (!messages.messages?.[id]) throw new Error(`messages: no ${id}`);
     return { messages, manifest };
   }
 
@@ -202,30 +239,32 @@ export function createKidView({ root, onExit = () => {} }) {
 
     const bar = h("div", { class: "kid-bar" },
       h("span", { class: "kid-badge", text: m("parent.km1.dev.title") }),
-      h("h1", { class: "kid-title", tabindex: "-1", text: "Step by step" }),
+      h("h1", { class: "kid-title", tabindex: "-1", text: m("kid.title.km1") }),
       h("span", { class: "kid-bar-note", text: m("parent.km1.dev.readaloud") }),
       button("speaker", m("km1.ctl.hear")),
       button("grownups", m("km1.ctl.grownups")));
 
     const start = h("button", { type: "button", class: "kid-btn kid-start", text: m("parent.km1.start") });
     start.addEventListener("click", () => begin());
+    // KM2's prerequisite: a way back to Step by step.
+    const prereq = h("button", { type: "button", class: "kid-btn kid-prereq", text: m("parent.km2.prereq.go") });
+    prereq.addEventListener("click", () => chooseActivity("km1"));
+    const introText = h("div", { class: "kid-intro-text" });
     const intro = h("section", { class: "kid-intro", "aria-labelledby": "kidIntroTitle" },
-      h("h2", { id: "kidIntroTitle", text: m("parent.km1.title") }),
+      chooser("intro"),
+      h("h2", { id: "kidIntroTitle", tabindex: "-1" }),
       h("p", { class: "kid-dev-note", text: m("parent.km1.dev.note") }),
-      h("p", { text: m("parent.km1.what") }),
-      h("p", { text: m("parent.km1.how") }),
-      h("p", { text: m("parent.km1.keys") }),
-      h("p", { text: m("parent.km1.time") }),
-      h("p", { text: m("parent.km1.sound") }),
-      h("p", { text: m("parent.km1.privacy") }),
-      start);
+      introText,
+      h("div", { class: "kid-intro-actions" }, start, prereq));
 
     const squares = [...Array(SQUARES)].map((_, i) => h("div", { class: "kid-square", dataset: { index: i } }, i === 0 ? h("span", { class: "kid-square-label", text: "Start" }) : null));
-    const home = h("div", { class: "kid-home" }, h("span", { class: "kid-home-label", text: "Home" }), h("span", { class: "kid-dev-tag", text: "Temporary development visual" }));
+    const home = h("div", { class: "kid-home" }, h("span", { class: "kid-dev-tag", text: "Temporary development visual" }));
+    // Home's label is drawn after the friend, so the friend never covers it.
+    const homeLabel = h("span", { class: "kid-home-label", text: "Home" });
     const walker = actor("walker", walkerName);
     const friend = actor("friend", friendName);
     const scene = h("div", { class: "kid-scene", "aria-hidden": "true" },
-      h("div", { class: "kid-lane kid-lane-home" }, home, friend),
+      h("div", { class: "kid-lane kid-lane-home" }, home, friend, homeLabel),
       h("div", { class: "kid-lane kid-lane-path" }, ...squares, walker));
 
     const slots = [...Array(MAX_CARDS)].map(() => h("li", { class: "kid-slot" }));
@@ -234,6 +273,10 @@ export function createKidView({ root, onExit = () => {} }) {
     const controls = {};
     for (const name of ["step", "wave"]) controls[name] = button(name, m(`km1.ctl.${name}`), { "aria-describedby": "kidPlanSummary" });
     for (const name of ["play", "remove", "tryagain", "watch", "help", "playagain"]) controls[name] = button(name, m(`km1.ctl.${name}`));
+    // After Step by step: an optional way on to the next activity (for the
+    // grown-up; not narrated).
+    controls.next = h("button", { type: "button", class: "kid-btn kid-next", dataset: { control: "next" }, text: m("parent.kid.next") });
+    controls.next.addEventListener("click", () => onControl("next"));
     controls.speaker = bar.querySelector('[data-control="speaker"]');
     controls.grownups = bar.querySelector('[data-control="grownups"]');
     const planSummary = h("p", { id: "kidPlanSummary", class: "sr-only" });
@@ -244,12 +287,12 @@ export function createKidView({ root, onExit = () => {} }) {
       h("p", { class: "kid-failure-title", text: m("km1.fb.system") }),
       restart);
 
-    const activity = h("section", { class: "kid-activity", "aria-label": "Step by step activity", tabindex: "-1", hidden: true },
+    const activity = h("section", { class: "kid-activity", "aria-label": m("kid.title.km1"), tabindex: "-1", hidden: true },
       caption,
       h("div", { class: "kid-board" }, scene, h("div", { class: "kid-plan-row" }, plan, controls.remove), planSummary),
       h("div", { class: "kid-panel" },
         h("div", { class: "kid-cards", role: "group", "aria-label": "Cards" }, controls.step, controls.wave),
-        h("div", { class: "kid-actions", role: "group", "aria-label": "Actions" }, controls.play, controls.watch, controls.help, controls.tryagain, controls.playagain)),
+        h("div", { class: "kid-actions", role: "group", "aria-label": "Actions" }, controls.play, controls.watch, controls.help, controls.tryagain, controls.playagain, controls.next)),
       failure,
       sr);
 
@@ -264,7 +307,52 @@ export function createKidView({ root, onExit = () => {} }) {
         log({ type: "missing", state, kind });
       },
     });
-    ui = { bar, intro, activity, caption, sr, scene, squares, home, walker, friend, plan, slots, planSummary, controls, failure, restart, dialog, start };
+    ui = { bar, intro, introText, prereq, activity, caption, sr, scene, squares, home, walker, friend, plan, slots, planSummary, controls, failure, restart, dialog, start };
+    renderActivity();
+  }
+
+  // The development preview's activity chooser (in the introduction and
+  // the Grown-ups panel): not part of either activity, never narrated.
+  function chooser(where) {
+    const m = (id) => narrator.text(id);
+    const group = h("div", { class: "kid-chooser", role: "group", "aria-label": m("parent.kid.activities") },
+      h("span", { class: "kid-chooser-label", "aria-hidden": "true", text: m("parent.kid.activities") }),
+      ...Object.keys(ACTIVITIES).map((id, i) => {
+        const b = h("button", { type: "button", class: "kid-btn kid-choose-activity", dataset: { activity: id }, text: `${i + 1}. ${m(`kid.title.${id}`)}` });
+        b.addEventListener("click", () => {
+          if (where === "grownups") ui.dialog.el.close();
+          chooseActivity(id);
+        });
+        return b;
+      }));
+    return group;
+  }
+
+  // Shows the activity's title, introduction and Grown-ups text.
+  function renderActivity() {
+    const m = (id) => narrator.text(id);
+    const title = m(`kid.title.${act.id}`);
+    ui.bar.querySelector(".kid-title").textContent = title;
+    ui.activity.setAttribute("aria-label", title);
+    ui.activity.dataset.activity = act.id;
+    ui.intro.querySelector("h2").textContent = m(`parent.${act.id}.title`);
+    clear(ui.introText).append(...act.intro.map((id) => h("p", { text: m(id) })));
+    ui.prereq.hidden = act.id !== "km2";
+    clear(ui.dialog.about).append(...act.grownups.map((id) => h("p", { text: m(id) })));
+    for (const b of root.querySelectorAll(".kid-choose-activity")) b.setAttribute("aria-pressed", String(b.dataset.activity === act.id));
+  }
+
+  // Switching activity: whatever was running stops (resetToIntro cancels
+  // every wait, play, line and clip callback), and the chosen activity's
+  // introduction is shown. Each activity's summary is kept separately.
+  function chooseActivity(id) {
+    if (!ACTIVITIES[id]) return;
+    resetToIntro();
+    act = ACTIVITIES[id];
+    S.summary = summaries[act.id];
+    log({ type: "activity", id });
+    renderActivity();
+    ui.intro.querySelector("h2").focus({ preventScroll: true });
   }
 
   function buildGrownups() {
@@ -275,20 +363,16 @@ export function createKidView({ root, onExit = () => {} }) {
     const notes = h("div", { class: "kid-notes" });
     const close = h("button", { type: "button", class: "kid-btn kid-close", text: m("parent.km1.close") });
     const exit = h("button", { type: "button", class: "kid-btn kid-exit", text: m("parent.km1.exit") });
+    const about = h("div", { class: "kid-grownups-about" });
     const el = h("dialog", { class: "kid-grownups", "aria-labelledby": "kidGrownupsTitle" },
       h("h2", { id: "kidGrownupsTitle", text: m("km1.ctl.grownups") }),
       h("p", { class: "kid-dev-note", text: m("parent.km1.dev.note") }),
-      h("p", { text: m("parent.km1.concept") }),
-      h("p", { text: m("parent.km1.question") }),
-      h("p", { text: m("parent.km1.hint") }),
-      h("p", { text: m("parent.km1.signs") }),
-      h("p", { text: m("parent.km1.misses") }),
-      h("p", { text: m("parent.km1.caution") }),
-      h("p", { text: m("parent.km1.offline") }),
+      about,
       h("h3", { text: m("parent.km1.summary.title") }),
       summary,
       notes,
       h("p", { class: "kid-sound-row" }, sound, h("label", { for: "kidSound", text: m("parent.km1.sound.toggle") })),
+      chooser("grownups"),
       h("div", { class: "kid-dialog-actions" }, close, exit));
     close.addEventListener("click", () => el.close());
     exit.addEventListener("click", () => {
@@ -302,19 +386,22 @@ export function createKidView({ root, onExit = () => {} }) {
       if (!document.hidden) renderer?.resume();
       ui?.controls.grownups.focus();
     });
-    return { el, summary, notes };
+    return { el, about, summary, notes };
   }
 
   function renderSummary() {
     const m = (id) => narrator.text(id);
     const { summary, notes } = ui.dialog;
-    const rows = STAGES.filter((s) => s.practice).map((s) => {
-      const r = S.summary[s.id];
-      const how = !r || !r.done ? m("parent.km1.summary.notyet") : r.shown ? m("parent.km1.summary.shown") : r.maxRung > 0 ? m("parent.km1.summary.hints") : m("parent.km1.summary.own");
-      const name = { a2: "Guided practice: Steps", b: "Guided practice: Steps and Wave", indep: "On their own: home and wave" }[s.id];
-      return h("tr", {}, h("th", { scope: "row", text: name }), h("td", { text: how }));
+    // Each activity's tasks: how each went this visit (page memory only).
+    const tables = Object.values(ACTIVITIES).map((a) => {
+      const rows = a.stages.filter((s) => s.practice).map((s) => {
+        const r = summaries[a.id][s.id];
+        const how = !r || !r.done ? m("parent.km1.summary.notyet") : r.shown ? m("parent.km1.summary.shown") : r.maxRung > 0 ? m("parent.km1.summary.hints") : m("parent.km1.summary.own");
+        return h("tr", {}, h("th", { scope: "row", text: m(a.tasks[s.id]) }), h("td", { text: how }));
+      });
+      return h("table", { dataset: { activity: a.id } }, h("caption", { text: m(`kid.title.${a.id}`) }), h("tbody", {}, ...rows));
     });
-    clear(summary).append(h("table", {}, h("tbody", {}, ...rows)));
+    clear(summary).append(...tables);
     clear(notes);
     if (S.notes.has("sound")) notes.append(h("p", { text: m("parent.km1.sound.note") }));
     if (S.failed || S.notes.has("failure")) notes.append(h("p", { text: m("parent.km1.failure") }));
@@ -350,6 +437,8 @@ export function createKidView({ root, onExit = () => {} }) {
     if (name === "speaker" || name === "grownups") return true;
     if (name === "tryagain") return S.revealed.has("tryagain") && (S.recovery || S.demoTry);
     if (name === "playagain") return S.revealed.has("playagain");
+    // Next activity: only once Step by step is finished.
+    if (name === "next") return act.id === "km1" && S.revealed.has("playagain");
     return S.revealed.has(name);
   }
 
@@ -360,10 +449,10 @@ export function createKidView({ root, onExit = () => {} }) {
     if (S.playing) return name === "play" && S.playing === "child" && S.revealed.has("stop");
     if (name === "speaker") return S.mode !== "only" || S.allowed.has("speaker") || !S.busy;
     if (S.busy || !controlVisible(name)) return false;
-    if (S.mode === "only") return S.allowed.has(name);
+    if (S.mode === "only") return S.allowed.has(name) || (name === "next" && S.allowed.has("playagain"));
     if (S.mode !== "free") return false;
     if (name === "watch") return Boolean(S.lastPlay);
-    if (name === "playagain") return false;
+    if (name === "playagain" || name === "next") return false;
     return true;
   }
 
@@ -382,6 +471,12 @@ export function createKidView({ root, onExit = () => {} }) {
     play.querySelector(".kid-btn-label").textContent = t(stopping ? "km1.ctl.stop" : "km1.ctl.play");
     play.replaceChild(icon(stopping ? "stop" : "play"), play.querySelector("svg"));
     ui.plan.hidden = !S.revealed.has("plan");
+    // The plan's cards can be chosen (KM2) when the controls can be used.
+    const choosing = S.revealed.has("choose");
+    for (const b of ui.plan.querySelectorAll(".kid-slot-btn")) {
+      if (choosing && controlActive("choose")) b.removeAttribute("aria-disabled");
+      else b.setAttribute("aria-disabled", "true");
+    }
     ui.activity.dataset.mode = S.mode;
     ui.activity.toggleAttribute("data-failed", S.failed);
     // Focus is never left on a control that just disappeared.
@@ -394,17 +489,37 @@ export function createKidView({ root, onExit = () => {} }) {
     (order[0] || ui.controls.play).focus({ preventScroll: true });
   }
 
-  function renderPlan(current = -1) {
+  // The plan's slots. Once choosing is taught (KM2), each card is a button:
+  // tap it to choose it (again to un-choose); the chosen card is marked with
+  // a "Chosen" label and a heavy dashed outline, not by colour alone.
+  // hinted: a card Help points to.
+  function renderPlan(current = -1, hinted = -1) {
+    const choosing = S.revealed.has("choose");
     ui.slots.forEach((slot, i) => {
       clear(slot);
       const card = S.plan[i];
       slot.classList.toggle("is-current", i === current);
       slot.classList.toggle("is-filled", Boolean(card));
-      if (card) slot.append(h("span", { class: `kid-card kid-card-${card}` }, icon(card), h("span", { class: "kid-card-label", text: t(`km1.ctl.${card}`) })));
-      else slot.append(h("span", { class: "sr-only", text: t("km1.sr.slot.empty") }));
+      slot.classList.toggle("is-chosen", Boolean(card) && i === S.selected);
+      slot.classList.toggle("is-hinted", Boolean(card) && i === hinted);
+      if (!card) {
+        slot.append(h("span", { class: "sr-only", text: t("km1.sr.slot.empty") }));
+        return;
+      }
+      const face = h("span", { class: `kid-card kid-card-${card}` }, icon(card), h("span", { class: "kid-card-label", text: t(`km1.ctl.${card}`) }));
+      if (!choosing) {
+        slot.append(face);
+        return;
+      }
+      const b = h("button", { type: "button", class: "kid-slot-btn", dataset: { index: i }, "aria-pressed": String(i === S.selected), "aria-label": t("km2.sr.card", { n: i + 1, card: t(`km1.ctl.${card}`) }) }, face);
+      if (i === S.selected) b.append(h("span", { class: "kid-chosen-tag", "aria-hidden": "true", text: t("km2.sr.chosen.label") }));
+      b.addEventListener("click", () => onChoose(i));
+      slot.append(b);
     });
     ui.plan.dataset.cards = S.plan.join(",");
+    ui.plan.dataset.selected = S.selected;
     ui.planSummary.textContent = planText();
+    if (ui) refresh();
   }
 
   const planText = () => (S.plan.length ? t("km1.sr.plan", { count: S.plan.length, list: S.plan.map((c) => t(`km1.ctl.${c}`)).join(", ") + "." }) : t("km1.sr.plan.empty"));
@@ -483,6 +598,8 @@ export function createKidView({ root, onExit = () => {} }) {
       return { full: true };
     }
     await returnWalker(signal);
+    // A new card always goes on the end; a chosen card stays where it is.
+    S.selected = -1;
     S.plan.push(card);
     S.lastPlay = null;
     renderPlan();
@@ -491,15 +608,43 @@ export function createKidView({ root, onExit = () => {} }) {
     return { added: card };
   }
 
+  // Remove takes the chosen card away (KM2), or else the last card.
   async function removeCard(by, signal) {
     if (!S.plan.length) return { empty: true };
     await returnWalker(signal);
-    S.plan.pop();
+    const index = S.selected >= 0 && S.selected < S.plan.length ? S.selected : S.plan.length - 1;
+    const [card] = S.plan.splice(index, 1);
+    S.selected = -1;
     S.lastPlay = null;
     renderPlan();
     announce(planText());
-    log({ type: "remove", by });
-    return { removed: true };
+    log({ type: "remove", by, index, card });
+    return { removed: true, index, card };
+  }
+
+  // Choosing a card in the plan (KM2). Choosing changes nothing in the plan
+  // and doesn't move the walker, so a missed result stays on the board to
+  // compare with while the child looks for the card.
+  function chooseCard(index, by) {
+    if (index < 0 || index >= S.plan.length) return { chosen: -1 };
+    S.selected = S.selected === index ? -1 : index;
+    renderPlan();
+    announce(S.selected >= 0 ? t("km2.sr.chosen", { n: index + 1, card: t(`km1.ctl.${S.plan[index]}`) }) : t("km2.sr.unchosen"));
+    log({ type: "choose", index: S.selected, by });
+    return { chosen: S.selected };
+  }
+
+  function onChoose(index) {
+    if (!controlActive("choose")) return;
+    if (S.mode === "only") {
+      if (!S.allowed.has("choose")) return;
+      onControl("choose", index);
+    } else {
+      lineAbort?.abort();
+      chooseCard(index, "child");
+      guidedPrompt();
+    }
+    ui.plan.querySelector(`.kid-slot-btn[data-index="${index}"]`)?.focus({ preventScroll: true });
   }
 
   // Carries out the plan, one card at a time. The interpreter has already
@@ -512,6 +657,10 @@ export function createKidView({ root, onExit = () => {} }) {
       return { empty: true };
     }
     const result = runPlan(S.plan, { home: S.home, part: S.part });
+    if (S.selected >= 0) {
+      S.selected = -1;
+      renderPlan();
+    }
     playAbort = new AbortController();
     const signal = anySignal(runAbort.signal, playAbort.signal);
     S.playing = by;
@@ -578,13 +727,20 @@ export function createKidView({ root, onExit = () => {} }) {
     if (result.stopped) return result;
     if (outcome !== "success") {
       pose("think");
-      await say({ short: "km1.why.short", past: "km1.why.past", waveearly: "km1.why.wave", nowave: "km1.why.nowave" }[outcome], {}, signal);
+      for (const id of whyIds(result)) await say(id, {}, signal);
     }
     return result;
   }
 
+  // Why a valid plan missed: KM1's reasons, or KM2's more specific ones.
+  function whyIds(result) {
+    if (act.id === "km2") return KM2.reasons(result, S.home);
+    return [{ short: "km1.why.short", past: "km1.why.past", waveearly: "km1.why.wave", nowave: "km1.why.nowave" }[result.outcome]];
+  }
+
   // The hint ladder (plan, section 6): one rung per tap on Help.
   async function helpRung(signal) {
+    if (act.id === "km2") return repairHint(signal);
     const first = S.rung === 0;
     S.rung += 1;
     if (S.rung === 3 && !S.plan.includes("step")) S.rung = 4;
@@ -638,13 +794,15 @@ export function createKidView({ root, onExit = () => {} }) {
   }
 
   // What a control does, whoever taps it.
-  function perform(name, { by, signal, onAction } = {}) {
+  function perform(name, { by, signal, onAction, index } = {}) {
     switch (name) {
       case "step":
       case "wave":
         return addCard(name, by, signal);
       case "remove":
         return removeCard(by, signal);
+      case "choose":
+        return Promise.resolve(chooseCard(index, by));
       case "play":
         return playPlan({ by, onAction });
       case "stop":
@@ -665,9 +823,9 @@ export function createKidView({ root, onExit = () => {} }) {
 
   // The guide's tap: the control is shown being tapped, then acts.
   async function guideTap(name, opts = {}, signal = runAbort.signal) {
-    const el = ui.controls[name === "stop" ? "play" : name];
+    const el = name === "choose" ? ui.plan.querySelector(`.kid-slot-btn[data-index="${opts.index}"]`) : ui.controls[name === "stop" ? "play" : name];
     el.classList.add("is-guide-tap");
-    announce(t("km1.sr.demo", { control: el.querySelector(".kid-btn-label").textContent }));
+    announce(t("km1.sr.demo", { control: name === "choose" ? el.getAttribute("aria-label") : el.querySelector(".kid-btn-label").textContent }));
     log({ type: "guide", control: name });
     try {
       await clock.wait(TAP_MS, signal);
@@ -679,8 +837,9 @@ export function createKidView({ root, onExit = () => {} }) {
 
   // --- The child's controls ---------------------------------------------------
 
-  function onControl(name) {
+  function onControl(name, index) {
     if (name === "grownups") return openGrownups();
+    if (name === "next") return controlActive("next") ? chooseActivity("km2") : undefined;
     if (name === "stop") return controlActive("play") ? stopPlay("child") : undefined;
     if (!controlActive(name)) return;
     if (name === "playagain") return replay();
@@ -695,7 +854,7 @@ export function createKidView({ root, onExit = () => {} }) {
       S.busy = true;
       root.querySelectorAll(".is-spotlit").forEach((el) => el.classList.remove("is-spotlit"));
       refresh();
-      perform(name, { by: "child", signal: runAbort.signal })
+      perform(name, { by: "child", signal: runAbort.signal, index })
         .then((result) => {
           S.busy = false;
           refresh();
@@ -713,6 +872,7 @@ export function createKidView({ root, onExit = () => {} }) {
   async function freeAction(name) {
     lineAbort?.abort();
     idleAbort?.abort();
+    if (act.id === "km2") spotlight(null);
     S.busy = true;
     refresh();
     try {
@@ -737,6 +897,8 @@ export function createKidView({ root, onExit = () => {} }) {
       S.missStreak = 0;
       S.record.done = true;
       await celebrate(runAbort.signal);
+      // KM2: why this result matches the goal.
+      if (act.id === "km2") await say("km2.fb.matches", {}, runAbort.signal);
       const done = practiceDone;
       practiceDone = null;
       done?.();
@@ -747,8 +909,137 @@ export function createKidView({ root, onExit = () => {} }) {
     S.recovery = true;
     pose("think");
     refresh();
-    speakLine("km1.fb.retry");
+    if (act.id === "km2") {
+      // What happened, then what to look for (the walker stays where the
+      // plan left him, to compare with the goal).
+      const next = stage().guided ? promptLine() : "km2.fb.find";
+      S.promptKey = promptKey();
+      speakLines([...whyIds(result), next]);
+    } else speakLine("km1.fb.retry");
     if (S.missStreak === 2) ui.controls.help.classList.add("is-pulsing");
+  }
+
+  // Several lines in order, cut short together if the child acts.
+  function speakLines(ids) {
+    lineAbort?.abort();
+    lineAbort = new AbortController();
+    const signal = anySignal(lineAbort.signal, runAbort.signal);
+    ids.reduce((p, id) => p.then(() => narrator.say(id, {}, signal)), Promise.resolve()).catch(() => {});
+  }
+
+  // --- KM2: finding the card to fix -------------------------------------------
+
+  // How far the plan is from the answer, in the edits Show me would make.
+  const cost = (plan) => KM2.repairSteps(plan, stage().answer).length;
+
+  // The guided prompt for the plan as it is now (never the supplied plan):
+  // which card to find, Remove once the right card is chosen, then what to
+  // add, then Play. Any card whose removal brings the plan closer to the
+  // goal counts as right (in "one Step too many", any of the three Steps).
+  function promptLine() {
+    const d = KM2.diagnose(S.plan, S.home);
+    if (d.kind === "early" || d.kind === "extra" || d.kind === "full") {
+      if (S.selected >= 0) {
+        const without = S.plan.filter((_, i) => i !== S.selected);
+        return cost(without) < cost(S.plan) ? "km2.tap.remove" : "km2.choose.other";
+      }
+      return { early: "km2.find.wave", extra: "km2.find.step", full: "km2.find.last" }[d.kind];
+    }
+    if (S.selected >= 0) return "km2.choose.other";
+    return { short: "km2.add.step", wave: "km2.add.wave", works: "km2.test" }[d.kind];
+  }
+
+  const promptKey = () => `${S.plan.join(",")}|${S.selected}`;
+
+  // In the guided repairs (not the independent one), after each change.
+  function guidedPrompt() {
+    if (act.id !== "km2" || !stage()?.guided || S.mode !== "free" || S.playing) return;
+    const key = promptKey();
+    if (S.promptKey === key) return;
+    S.promptKey = key;
+    speakLine(promptLine());
+  }
+
+  // KM2's hint ladder: the goal; watch what happened; the card to change;
+  // Show me. Rungs 2-3 use the plan as it is now.
+  async function repairHint(signal) {
+    const first = S.rung === 0;
+    S.rung += 1;
+    if (S.rung === 2 && !S.plan.length) S.rung = 3;
+    if (S.record && S.rung < 4) S.record.maxRung = Math.max(S.record.maxRung, S.rung);
+    log({ type: "help", rung: S.rung });
+    ui.controls.help.classList.remove("is-pulsing");
+    spotlight(null);
+    const restPose = S.recovery ? "think" : "idle";
+    if (first) await say("km1.fb.help", {}, signal);
+    if (S.rung === 1) {
+      lightHome(true);
+      pose("point");
+      await say("km1.hint.goal", {}, signal);
+      lightHome(false);
+      pose(restPose);
+    } else if (S.rung === 2) {
+      await say("km2.hint.watch", {}, signal);
+      const result = await playPlan({ by: "guide", slow: true, count: true });
+      if (result.stopped) return;
+      if (result.outcome === "success") return say("km2.hint.works", {}, signal);
+      pose("think");
+      S.recovery = true;
+      refresh();
+      for (const id of whyIds(result)) await say(id, {}, signal);
+    } else if (S.rung === 3) {
+      const d = KM2.diagnose(S.plan, S.home);
+      if (d.index >= 0 && d.index !== undefined) {
+        renderPlan(-1, d.index);
+        await say({ early: "km2.find.wave", extra: "km2.find.step", full: "km2.find.last" }[d.kind], {}, signal);
+      } else {
+        spotlight({ short: "step", wave: "wave", works: "play" }[d.kind]);
+        await say({ short: "km2.add.step", wave: "km2.add.wave", works: "km2.hint.works" }[d.kind], {}, signal);
+      }
+      S.promptKey = promptKey();
+    } else {
+      await repairShowMe(signal);
+    }
+  }
+
+  // Show me (rung 4): the guide fixes the plan as it is now, saying what
+  // changes, plays it (the guide's play: no celebration), then puts back
+  // the plan with the bug for the child to fix.
+  async function repairShowMe(signal) {
+    await say("km1.hint.show", {}, signal);
+    if (S.record) S.record.shown = true;
+    await returnWalker(signal);
+    for (const edit of KM2.repairSteps(S.plan, stage().answer)) {
+      if (edit.do === "remove") {
+        await guideTap("choose", { index: edit.index }, signal);
+        await say("km2.show.remove", {}, signal);
+        await guideTap("remove", {}, signal);
+      } else {
+        await guideTap(edit.card, {}, signal);
+        await say("km2.show.add", {}, signal);
+      }
+    }
+    await guideTap("play", {}, signal);
+    await say("km2.show.fixed", {}, signal);
+    await setPlan(stage().supplied, signal);
+    await say("km2.show.yourturn", {}, signal);
+    S.rung = 0;
+    S.missStreak = 0;
+    S.recovery = false;
+    S.lastPlay = null;
+    S.promptKey = promptKey();
+    refresh();
+  }
+
+  // Puts a supplied plan on the board, the walker on the start square.
+  async function setPlan(cards, signal) {
+    S.selected = -1;
+    S.plan = [...cards];
+    S.lastPlay = null;
+    renderPlan();
+    announce(planText());
+    await returnWalker(signal);
+    pose("idle");
   }
 
   async function celebrate(signal) {
@@ -760,6 +1051,7 @@ export function createKidView({ root, onExit = () => {} }) {
   // Guided prompts in practice (until the first Play): a prompt for each
   // plan length, and its hint once after 8 s without a new card.
   function prompt() {
+    if (act.id === "km2") return guidedPrompt();
     const prompts = stage()?.prompts;
     if (!prompts || S.played || S.mode !== "free") return;
     const k = S.plan.length;
@@ -791,7 +1083,7 @@ export function createKidView({ root, onExit = () => {} }) {
   }
 
   function makeCtx(signal) {
-    return {
+    const ctx = {
       say: (id, values) => say(id, values, signal),
       pose,
       lightHome,
@@ -799,6 +1091,8 @@ export function createKidView({ root, onExit = () => {} }) {
       reveal: (...names) => {
         for (const name of names) S.revealed.add(name);
         if (names.includes("tryagain")) S.demoTry = true;
+        // Choosing makes the plan's cards buttons.
+        if (names.includes("choose")) renderPlan();
         refresh();
       },
       spotlight,
@@ -820,6 +1114,28 @@ export function createKidView({ root, onExit = () => {} }) {
           refresh();
         }),
       guideTap: (name, opts) => guideTap(name, opts, signal),
+      guideChoose: (index) => guideTap("choose", { index }, signal),
+      pause: (ms) => clock.wait(ms, signal),
+      setPlan: (cards) => setPlan(cards, signal),
+      // KM2: a repair task. The supplied plan and the goal; in the guided
+      // tasks the child plays it first and hears what went wrong; then
+      // free practice until a plan reaches the goal.
+      repairTask: async (goalId) => {
+        const st = stage();
+        await setPlan(st.supplied, signal);
+        if (st.guided) {
+          spotlight("play");
+          await say(goalId, {}, signal);
+          const result = await ctx.only(["play"]);
+          if (result && !result.stopped && !result.empty && result.outcome !== "success") {
+            pose("think");
+            S.recovery = true;
+            refresh();
+            for (const id of whyIds(result)) await say(id, {}, signal);
+          }
+        } else await say(goalId, {}, signal);
+        await ctx.practice();
+      },
       guideStop: async () => {
         // Stopped during the second Step, so the stop is seen.
         const playing = guideTap("play", {}, signal);
@@ -851,10 +1167,11 @@ export function createKidView({ root, onExit = () => {} }) {
           refresh();
         }),
     };
+    return ctx;
   }
 
   async function startStage(index, signal) {
-    const st = STAGES[index];
+    const st = STAGES_OF()[index];
     S.stage = index;
     ui.activity.dataset.stage = st.id;
     log({ type: "stage", id: st.id });
@@ -872,6 +1189,8 @@ export function createKidView({ root, onExit = () => {} }) {
     S.played = false;
     S.promptSaid = -1;
     S.hintSaid = -1;
+    S.promptKey = null;
+    S.selected = -1;
     S.home = st.home;
     S.part = st.part;
     ui.controls.help.classList.remove("is-pulsing");
@@ -897,14 +1216,16 @@ export function createKidView({ root, onExit = () => {} }) {
     const signal = runAbort.signal;
     S.failed = false;
     ui.failure.hidden = true;
-    // What the earlier stages revealed (for Restart).
-    S.revealed = new Set(["speaker"]);
-    for (const st of STAGES.slice(0, index)) for (const name of st.teaches) S.revealed.add(name);
+    // What the activity starts with, and what its earlier stages revealed
+    // (for Restart).
+    S.revealed = new Set(act.revealed);
+    for (const st of STAGES_OF().slice(0, index)) for (const name of st.teaches) S.revealed.add(name);
     refresh();
     try {
-      for (let i = index; i < STAGES.length; i++) {
+      const stages = STAGES_OF();
+      for (let i = index; i < stages.length; i++) {
         await startStage(i, signal);
-        await STAGES[i].run(makeCtx(signal));
+        await stages[i].run.call(stages[i], makeCtx(signal));
       }
     } catch (error) {
       if (isCancelled(error) && signal.aborted) return;
@@ -939,17 +1260,17 @@ export function createKidView({ root, onExit = () => {} }) {
   }
 
   function replay() {
-    S.summary = {};
+    S.summary = summaries[act.id] = {};
     runFrom(0);
   }
 
   function begin() {
     ui.intro.hidden = true;
     ui.activity.hidden = false;
-    S.summary = {};
+    S.summary = summaries[act.id] = {};
     ui.activity.focus({ preventScroll: true });
     // Tests may start at a later stage (window.__km1TestHooks.startAt).
-    runFrom(Math.max(0, STAGES.findIndex((st) => st.id === hooks().startAt)));
+    runFrom(Math.max(0, STAGES_OF().findIndex((st) => st.id === hooks().startAt)));
   }
 
   function resetToIntro() {
@@ -963,7 +1284,8 @@ export function createKidView({ root, onExit = () => {} }) {
     if (!ui) return;
     S.stage = -1;
     S.plan = [];
-    S.revealed = new Set(["speaker"]);
+    S.selected = -1;
+    S.revealed = new Set(act.revealed);
     S.mode = "locked";
     S.playing = null;
     S.failed = false;
@@ -1006,6 +1328,12 @@ export function createKidView({ root, onExit = () => {} }) {
       return;
     }
     active = true;
+    // Tests may open an activity directly (window.__km1TestHooks.activity).
+    if (ACTIVITIES[hooks().activity] && hooks().activity !== act.id) {
+      act = ACTIVITIES[hooks().activity];
+      S.summary = summaries[act.id];
+      renderActivity();
+    }
     resetToIntro();
     if (!document.hidden) renderer.resume();
     ui.bar.querySelector(".kid-title").focus({ preventScroll: true });
@@ -1026,5 +1354,5 @@ export function createKidView({ root, onExit = () => {} }) {
     else if (!ui.dialog.el.open) renderer.resume();
   });
 
-  return { enter, leave, controls: CONTROLS };
+  return { enter, leave, controls: [...new Set([...KM1.CONTROLS, ...KM2.CONTROLS])] };
 }

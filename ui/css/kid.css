@@ -79,6 +79,7 @@ body[data-current-view="kid-preview"] .topbar {
 }
 
 .kid-start,
+.kid-prereq,
 .kid-restart,
 .kid-close,
 .kid-exit {
@@ -216,13 +217,29 @@ body[data-current-view="kid-preview"] .topbar {
   outline-offset: -6px;
 }
 
+/* Home's label moves with home (it is outside the home box, so it can be
+   drawn above the friend). */
+.kid-lane-home .kid-home-label {
+  margin: 0;
+  transform: translateX(calc(var(--kid-home, 2) * var(--kid-sq)));
+  transition: transform 0.3s ease;
+}
+
+/* Start and Home stay readable: in the square's lower left corner, above
+   the characters (who stand across the middle), on the square's own
+   background. */
 .kid-square-label,
 .kid-home-label {
   position: absolute;
-  left: 0.3rem;
-  top: 0.2rem;
+  z-index: 2;
+  left: 0.2rem;
+  bottom: 0.2rem;
+  padding: 0 0.2rem;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
   font-size: 0.8rem;
   font-weight: 700;
+  line-height: 1.4;
 }
 
 .kid-home {
@@ -470,14 +487,16 @@ body[data-current-view="kid-preview"] .topbar {
   to { outline-offset: 8px; }
 }
 
-.kid-btn.is-guide-tap {
+.kid-btn.is-guide-tap,
+.kid-slot-btn.is-guide-tap {
   position: relative;
   outline: 4px dashed var(--primary-text);
   outline-offset: 4px;
   background: var(--primary-soft);
 }
 
-.kid-btn.is-guide-tap::after {
+.kid-btn.is-guide-tap::after,
+.kid-slot-btn.is-guide-tap::after {
   content: "Guide taps";
   position: absolute;
   top: -1.6rem;
@@ -557,4 +576,121 @@ body[data-current-view="kid-preview"] .topbar {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
+}
+
+/* KM2: a card in the plan is a button once choosing is taught. */
+.kid-slot-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.kid-slot-btn:focus-visible {
+  outline: 4px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.kid-slot-btn[aria-disabled="true"] {
+  cursor: default;
+}
+
+/* The chosen card: a heavy dashed outline and a "Chosen" label (not colour
+   alone). */
+.kid-slot.is-chosen {
+  outline: 4px dashed var(--text);
+  outline-offset: 3px;
+}
+
+.kid-chosen-tag {
+  position: absolute;
+  bottom: -1.35rem;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0 0.35rem;
+  border-radius: var(--radius-sm);
+  background: var(--text);
+  color: var(--bg);
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Help's "find the card": the card it means, marked with a pointer
+   label as well as the outline. */
+.kid-slot.is-hinted {
+  outline: 4px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.kid-slot.is-hinted::before {
+  content: "Look";
+  position: absolute;
+  top: -1.4rem;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0 0.35rem;
+  border-radius: var(--radius-sm);
+  background: var(--focus);
+  color: var(--bg);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.kid-slot {
+  position: relative;
+}
+
+/* The plan has room under it for the "Chosen" label. */
+.kid-plan[data-selected]:not([data-selected="-1"]) {
+  margin-bottom: 1.2rem;
+}
+
+/* The development preview's activity chooser. */
+.kid-chooser {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  padding: 0.5rem 0.75rem;
+  border: 2px dashed var(--border-strong);
+  border-radius: var(--radius);
+}
+
+.kid-chooser-label {
+  font-weight: 700;
+}
+
+.kid-choose-activity {
+  min-height: 3rem;
+  flex-direction: row;
+}
+
+.kid-choose-activity[aria-pressed="true"] {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  font-weight: 700;
+}
+
+.kid-choose-activity[aria-pressed="true"]::before {
+  content: "✓ ";
+}
+
+.kid-intro-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.kid-next {
+  flex-direction: row;
 }

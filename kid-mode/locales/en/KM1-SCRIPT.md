@@ -221,6 +221,9 @@ sound marks a miss or a system failure.
 | `parent.km1.summary.hints` | With hints |
 | `parent.km1.summary.shown` | After being shown |
 | `parent.km1.summary.notyet` | Not reached yet |
+| `parent.km1.summary.a2` | Guided practice: Steps |
+| `parent.km1.summary.b` | Guided practice: Steps and Wave |
+| `parent.km1.summary.indep` | On their own: home and wave |
 | `parent.km1.exit` | Exit Kid Mode |
 | `parent.km1.close` | Back to the activity |
 | `parent.km1.dev.title` | Development preview |
@@ -283,3 +286,8 @@ the friend was left unnamed). Changed wording, with the same IDs:
 
 No clip was added or removed: still 60. How the names are spoken is
 awaiting the owner's confirmation.
+
+Later the same day (with KM2), the parent summary's three task names,
+written in the code until then, moved into `km1.json`
+(`parent.km1.summary.a2`, `.b`, `.indep`; section 6), with the same
+words. Not narrated.

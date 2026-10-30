@@ -22,6 +22,12 @@ inspection, trims, checks and open points. A second pass:
 - pauses clips while hidden or after leaving.
 
 Point has no clip: Idle stands in, labelled "Point clip not supplied".
+**30 October 2026, with KM2:** the preview now also holds KM2 "Spot it.
+Fix it.", chosen in the introduction or Grown-ups; Step by step's finish
+offers Next activity; the Start and Home labels are drawn above the
+characters; the parent summary has a table per activity
+([KM2-DEV-PREVIEW.md](KM2-DEV-PREVIEW.md), section 3).
+
 The characters are confirmed: **Mr. Bwoo** (the walker) and **Ms. Bloo**
 (the friend). Ms. Bloo rests at home and waves back when Mr. Bwoo waves
 there, from the owner's two clips, at his height

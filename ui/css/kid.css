@@ -185,11 +185,16 @@ body[data-current-view="kid-preview"] .topbar {
   height: var(--kid-sq);
 }
 
+/* Room above the squares for the characters, who stand on them: the
+   walker on the path, the friend on home. */
+.kid-lane-path,
+.kid-lane-home {
+  height: calc(var(--kid-sq) * 1.45);
+}
+
 .kid-lane-path {
   display: flex;
   align-items: flex-end;
-  /* Room above the squares for the walker, who stands on them. */
-  height: calc(var(--kid-sq) * 1.45);
 }
 
 .kid-square {
@@ -224,7 +229,7 @@ body[data-current-view="kid-preview"] .topbar {
   box-sizing: border-box;
   position: absolute;
   left: 0;
-  top: 0;
+  bottom: 0;
   width: var(--kid-sq);
   height: var(--kid-sq);
   border: 2px dashed var(--border-strong);
@@ -261,36 +266,53 @@ body[data-current-view="kid-preview"] .topbar {
   padding: 0.3rem;
 }
 
-.kid-walker {
+/* Both characters stand in the same box, one square wide and 1.45 tall,
+   feet on its bottom edge: the same size wherever they are. */
+.kid-walker,
+.kid-friend {
   top: auto;
   bottom: 0;
   height: calc(var(--kid-sq) * 1.45);
   align-items: end;
   padding: 0 0.3rem 0.2rem;
+}
+
+.kid-walker {
   transform: translateX(calc(var(--kid-at, 0) * var(--kid-sq)));
   transition: transform var(--kid-move-ms, 0ms) linear;
 }
 
-.kid-walker .kid-dev {
+.kid-walker .kid-dev,
+.kid-friend .kid-dev {
   height: calc(var(--kid-sq) - 0.6rem);
 }
 
 .kid-friend {
   transform: translateX(calc(var(--kid-home, 2) * var(--kid-sq)));
-  padding: 2.4rem 0.5rem 0.3rem;
 }
 
-.kid-stage-media,
+/* The media layer fills the box inside its padding (a definite height for
+   the clips to take). */
+.kid-stage-media {
+  position: absolute;
+  inset: 0 0.3rem 0.2rem;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+}
+
+/* Every clip is drawn at the box's height, so the two characters (whose
+   canvases differ in width, never in scale: the manifest's
+   preparation.actors) share one scale, and the feet (one foot line near
+   the bottom of every canvas) stand on the square. A wave may reach past
+   the box's sides. */
 .kid-media {
-  grid-area: 1 / 1;
-  width: 100%;
+  flex: none;
+  width: auto;
   height: 100%;
-}
-
-.kid-media {
-  object-fit: contain;
-  /* Feet on the square: every clip shares one foot line near its bottom. */
-  object-position: 50% 100%;
+  max-width: none;
+  /* Pictures only: a wave reaching past the box never takes a tap. */
+  pointer-events: none;
 }
 
 /* Over a stand-in clip (a state not supplied yet): the development label. */

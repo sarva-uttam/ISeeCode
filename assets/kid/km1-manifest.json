@@ -1,6 +1,6 @@
 {
-  "version": 3,
-  "status": "Media-integration checkpoint for owner review (30 October 2026): the five owner-supplied walker clips, prepared as transparent WebM (VP9 with alpha) with PNG stills. Point has no owner clip: Idle stands in, labelled. The friend has no clips: labelled temporary development visual. No recordings yet. Not accepted.",
+  "version": 4,
+  "status": "Character-integration checkpoint for owner review (30 October 2026). Owner-confirmed characters: Mr. Bwoo (the walker) and Ms. Bloo (the friend). Mr. Bwoo: five owner clips; Point has no clip, Idle stands in, labelled. Ms. Bloo: resting and greeting from two owner clips. All prepared as transparent WebM (VP9 with alpha) with PNG stills. No recordings yet. Not accepted.",
   "playback": {
     "loop": "Plays from its first frame and repeats until the activity changes state.",
     "once": "Plays once from its first frame and stays on its last frame until the activity changes state.",
@@ -10,24 +10,53 @@
   },
   "preparation": {
     "script": "scripts/kid-media.mjs",
-    "crop": [
-      412,
-      0,
-      448,
-      704
-    ],
-    "output": [
-      224,
-      352
-    ],
-    "feetLine": 683,
+    "scale": 0.5,
     "key": {
       "similarity": 0.1,
       "blend": 0.05,
       "clearBelow": 8
     },
     "crf": 30,
-    "notes": "All five sources share one scale and foot line (first frames: character 639 px tall, feet at y 683), so one crop is used for all and nothing is rescaled per clip; the 448 x 704 box contains the character in every frame of every clip (union x 426-859, y 18-687), and is scaled by exactly one half. Audio is dropped. ranges are [first, end) source frame numbers at 24 fps, joined in order."
+    "actors": {
+      "walker": {
+        "crop": [
+          404,
+          0,
+          464,
+          704
+        ],
+        "output": [
+          232,
+          352
+        ],
+        "feetLine": 683,
+        "top": 44,
+        "height": 640,
+        "bodyCentre": 632,
+        "headWidth": 276,
+        "notes": "Mr. Bwoo. All five sources share one scale and foot line (neutral pose: 640 px tall, head at y 44, feet at y 683), so one crop is used for all; the 464 x 704 box contains the character in every frame of every clip (union x 426-859, y 18-687) with a margin (the edge check found the first pass's 448-wide box touching Celebrate's raised hand at x 859, so it is 8 px wider each side; body centre 228 of 464, 49% of the width)."
+      },
+      "friend": {
+        "crop": [
+          405,
+          16,
+          480,
+          704
+        ],
+        "output": [
+          240,
+          352
+        ],
+        "feetLine": 699,
+        "top": 60,
+        "height": 640,
+        "bodyCentre": 640,
+        "headWidth": 234,
+        "notes": "Ms. Bloo. Her neutral pose is the same height as Mr. Bwoo's (640 px, head at y 58-60, feet at y 699), so she is scaled by the same one half; the crop starts 16 px lower so her feet are on the same line (683 of 704) and her head at the same height (44). The box is wider (480) so her wave (union x 448-879) fits uncropped, with her body at the same place across it as his (body centre 235 of 480, his 220 of 448: 49% of the width for both). Her head is narrower than his (234 px against 276; height 2.74 head widths against his 2.32): that is her design, and nothing is stretched or squeezed to match."
+      }
+    },
+    "sizing": "The page sizes every clip by its height (the actor box minus padding), so both characters, whatever their canvas width, are drawn at one scale, with the feet on the box's bottom edge.",
+    "notes": "Audio is dropped. ranges are [first, end) source frame numbers at 24 fps, joined in order. Nothing is rescaled per clip or per frame."
   },
   "states": {
     "idle": {
@@ -249,12 +278,87 @@
         }
       }
     },
+    "friendRest": {
+      "label": "Resting",
+      "actor": "friend",
+      "loop": true,
+      "media": {
+        "type": "video",
+        "src": "assets/kid/friend/rest.webm",
+        "still": "assets/kid/friend/rest.png",
+        "playback": "loop"
+      },
+      "source": {
+        "file": "assets/kid/source/bloo-idle.mp4",
+        "ownerFile": "gemini_generated_video_9f83682c.mp4",
+        "sha256": "e078b94a8b33130d3de84b4cd94eafacabf6a382b9dc1a9871399e3f5d53ac31",
+        "fps": 24,
+        "ranges": [
+          [
+            9,
+            73
+          ]
+        ],
+        "still": 9,
+        "key": "0x28D831",
+        "why": "Calm standing: a slow sway down and back (2.67 s). Frame 73 is close to frame 9 (mean grey difference 0.82 of 255, less than the clip's own frame-to-frame change), so the loop joins without a visible jump. The open-armed smile (80-146) is left out: it is not a wave, and she rests quietly until Mr. Bwoo waves.",
+        "inspection": {
+          "openingHold": [
+            0,
+            3
+          ],
+          "action": "No gesture 0-79: a slow sway (lowest near frame 40, back by 72). 80-146: the arms open a little and she smiles with her mouth open; then the sway again, with a blink near 138",
+          "returnToNeutral": [
+            147,
+            160
+          ],
+          "finalHold": "None: the sway continues to frame 239",
+          "defects": "None found; the largest frame-to-frame change (frame 141) is the arms closing"
+        }
+      }
+    },
     "friendGreeting": {
-      "label": "Friend greeting",
+      "label": "Greeting",
       "actor": "friend",
       "loop": false,
-      "media": null,
-      "missing": "No owner clip for the friend at all (greeting or resting). The labelled development visual is shown; no other clip is substituted."
+      "media": {
+        "type": "video",
+        "src": "assets/kid/friend/greeting.webm",
+        "still": "assets/kid/friend/greeting.png",
+        "playback": "once"
+      },
+      "source": {
+        "file": "assets/kid/source/bloo-think-wave.mp4",
+        "ownerFile": "gemini_generated_video_dd8a31e6.mp4",
+        "sha256": "70d2c883b71464dfab56dc82857c70cb328386092df4433f4dc1bf8481f7839e",
+        "fps": 24,
+        "ranges": [
+          [
+            82,
+            115
+          ],
+          [
+            127,
+            164
+          ]
+        ],
+        "still": 100,
+        "key": "0x1BDF1E",
+        "why": "Her wave, 2.92 s, inside Mr. Bwoo's 3.0 s Wave: the hand leaves her chest and the arm swings out and up (82-93), she waves (94-114), one wave is left out (115-126), then she waves once more and lowers the arm back to standing (127-163). Frame 115 matches frame 127 (difference 0.77; a wave is 12 frames), so the join is not visible. The clip reaches the wave from a hand-to-chin pose (32-80), which is not used, so the greeting starts with her hand at her chest: a cut from resting (difference about 6, against the clip's fastest frame-to-frame change of 2.6), noted for review.",
+        "inspection": {
+          "openingHold": [
+            0,
+            7
+          ],
+          "action": "Sways 8-31; the hand rises to the chin 32-52 and is held 53-80 (a thinking pose); the hand leaves the chin and the arm swings out and up 81-93; waving 94-137 (about 12 frames a wave)",
+          "returnToNeutral": [
+            138,
+            163
+          ],
+          "finalHold": "164-239, standing with a slow sway",
+          "defects": "None found; frames 84-92 and 138-150 change fast (the arm swinging), not defects"
+        }
+      }
     }
   },
   "narration": {}

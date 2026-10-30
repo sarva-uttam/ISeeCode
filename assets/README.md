@@ -97,8 +97,8 @@ for this project.
 
 | Files | What they are | Used for |
 | --- | --- | --- |
-| `kid/source/*-pose.mp4` | The owner's five walker clips (Idle, walking, Wave, Thinking, Celebration), byte-for-byte copies; checksums in `kid/km1-manifest.json` | Source only; not loaded by the app |
-| `kid/walker/<state>.webm`, `<state>.png` | Prepared by `scripts/kid-media.mjs`: trimmed, cropped to one shared box, chroma background removed, halved to 224 × 352, VP9 with alpha; PNG stills for reduced motion | The `#/kid-preview` walker |
-| `kid/km1-manifest.json` | States, frame ranges, key colours, playback and fallback rules, stills and each clip's inspection; Point (Idle stands in) and Friend greeting have no clip yet | The preview's character renderer |
+| `kid/source/*-pose.mp4`, `kid/source/bloo-*.mp4` | The owner's clips, byte-for-byte copies: Mr. Bwoo's five (Idle, walking, Wave, Thinking, Celebration) and Ms. Bloo's two (resting; thinking then waving); checksums in `kid/km1-manifest.json` | Source only; not loaded by the app |
+| `kid/walker/<state>.webm`, `<state>.png`; `kid/friend/<state>.webm`, `<state>.png` | Prepared by `scripts/kid-media.mjs`: trimmed, cropped to each character's box, chroma background removed, halved (Mr. Bwoo 232 × 352, Ms. Bloo 240 × 352, one scale and foot line), VP9 with alpha; PNG stills for reduced motion | The `#/kid-preview` characters |
+| `kid/km1-manifest.json` | States, frame ranges, key colours, playback and fallback rules, stills and each clip's inspection; each character's crop, scale and anchors (Mr. Bwoo and Ms. Bloo); only Point (Idle stands in) has no clip yet | The preview's character renderer |
 
 Inspection and checks: [kid-mode/characters/KM1-MEDIA.md](../kid-mode/characters/KM1-MEDIA.md).

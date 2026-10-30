@@ -1,7 +1,8 @@
 // KM1 (Kid Mode development preview): the replaceable character renderer.
 // The activity tells it which state each actor is in (from the asset
-// manifest: idle, step, wave, point, celebrate, think, friendGreeting) and
-// moves the walker itself; media never decides position, order or outcome.
+// manifest: the walker in idle, step, wave, point, celebrate or think; the
+// friend in friendRest or friendGreeting) and moves the walker itself;
+// media never decides position, order or outcome.
 // Nothing here listens for a clip ending: the activity's clock ends every
 // action.
 //
@@ -21,12 +22,14 @@
 // one can be shown, so a change of state never flashes an empty frame.
 // There is one element per clip, reused, so repeated plays never stack.
 
-export const STATES = ["idle", "step", "wave", "point", "celebrate", "think", "friendGreeting"];
+export const STATES = ["idle", "step", "wave", "point", "celebrate", "think", "friendRest", "friendGreeting"];
 
 export function createCharacterRenderer({ manifest, actors, base = "", isReduced = () => false, onMissing = () => {} }) {
   const failed = { video: new Set(), still: new Set() };
   const media = new Map();
   // Paused (Grown-ups open, the page hidden or the view left): nothing plays.
+  // An actor the activity has hidden (the friend before Part B) plays
+  // nothing either.
   let suspended = false;
 
   function devVisual(actor, entry, state) {
@@ -140,7 +143,7 @@ export function createCharacterRenderer({ manifest, actors, base = "", isReduced
       el.hidden = false;
       if (el.play) {
         el.currentTime = 0;
-        if (!suspended) el.play().catch(() => {});
+        if (!suspended && !actor.hidden) el.play().catch(() => {});
       }
     };
     if (ready(el)) reveal();
@@ -158,6 +161,15 @@ export function createCharacterRenderer({ manifest, actors, base = "", isReduced
 
   return {
     setState: (actorName, state) => show(actorName, state),
+    // The actor is off the scene: its clips stop, and the next setState
+    // starts afresh.
+    clear(actorName) {
+      const actor = actors[actorName];
+      hideMedia(actor);
+      actor.dataset.state = "";
+      actor.dataset.wants = "";
+      actor.dataset.media = "";
+    },
     preload,
     // States the manifest has no media of their own for yet.
     notSupplied: () => STATES.filter((s) => !manifest.states[s]?.media),
@@ -171,7 +183,7 @@ export function createCharacterRenderer({ manifest, actors, base = "", isReduced
     // (it stays on its last frame).
     resume() {
       suspended = false;
-      for (const el of media.values()) if (el.play && !el.hidden && !el.ended) el.play().catch(() => {});
+      for (const el of media.values()) if (el.play && !el.hidden && !el.ended && !el.closest(".kid-actor").hidden) el.play().catch(() => {});
     },
     destroy() {
       for (const el of media.values()) {

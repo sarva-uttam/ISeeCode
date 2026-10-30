@@ -179,6 +179,7 @@ export function createKidView({ root, onExit = () => {} }) {
     const { messages, manifest } = assets;
     const names = messages.names || {};
     const walkerName = names.walker || "Walker";
+    const friendName = names.friend || "Friend";
     clear(root);
 
     const caption = h("p", { class: "kid-caption", role: "status", "aria-live": "polite" });
@@ -222,7 +223,7 @@ export function createKidView({ root, onExit = () => {} }) {
     const squares = [...Array(SQUARES)].map((_, i) => h("div", { class: "kid-square", dataset: { index: i } }, i === 0 ? h("span", { class: "kid-square-label", text: "Start" }) : null));
     const home = h("div", { class: "kid-home" }, h("span", { class: "kid-home-label", text: "Home" }), h("span", { class: "kid-dev-tag", text: "Temporary development visual" }));
     const walker = actor("walker", walkerName);
-    const friend = actor("friend", "Friend");
+    const friend = actor("friend", friendName);
     const scene = h("div", { class: "kid-scene", "aria-hidden": "true" },
       h("div", { class: "kid-lane kid-lane-home" }, home, friend),
       h("div", { class: "kid-lane kid-lane-path" }, ...squares, walker));
@@ -320,13 +321,15 @@ export function createKidView({ root, onExit = () => {} }) {
     // Development diagnostics (English only, like the rest of the preview's
     // development labels).
     const states = assets.manifest.states;
+    // Each state is named with its character's name ("<walker>'s Point").
+    const names = assets.messages.names || {};
+    const label = (s) => (states[s] ? `${names[states[s].actor] || states[s].actor}'s ${states[s].label}` : s);
     const notSupplied = renderer.notSupplied().map((s) => {
       const stand = states[s].fallback && states[states[s].fallback]?.media;
-      return `${states[s].label} (${stand ? `${states[states[s].fallback].label} is shown instead` : "temporary development visual"})`;
+      return `${label(s)} (${stand ? `${states[states[s].fallback].label} is shown instead` : "temporary development visual"})`;
     });
     if (notSupplied.length) notes.append(h("p", { class: "kid-not-supplied", text: `Character clips not supplied yet: ${notSupplied.join(", ")}.` }));
     const failures = renderer.failures();
-    const label = (s) => states[s]?.label || s;
     const stills = failures.video.filter((s) => states[s]?.media?.still && !failures.still.includes(s));
     const devs = [...new Set([...failures.video, ...failures.still])].filter((s) => !stills.includes(s));
     if (stills.length) notes.append(h("p", { class: "kid-media-failed", text: `Character clips that couldn't load (their still pictures are shown): ${stills.map(label).join(", ")}.` }));
@@ -416,9 +419,12 @@ export function createKidView({ root, onExit = () => {} }) {
     ui.friend.dataset.square = S.home;
   }
 
+  // The friend waits at home in Part B; otherwise off the scene, with her
+  // clips stopped.
   function showFriend(on) {
     ui.friend.hidden = !on;
-    if (on) renderer.setState("friend", "rest");
+    if (on) friendPose("friendRest");
+    else renderer.clear("friend");
   }
 
   function lightHome(on) {
@@ -438,6 +444,11 @@ export function createKidView({ root, onExit = () => {} }) {
   function pose(state) {
     renderer.setState("walker", state);
     log({ type: "pose", state, at: S.at });
+  }
+
+  function friendPose(state) {
+    renderer.setState("friend", state);
+    log({ type: "friend", state, at: S.at });
   }
 
   // --- Narration -------------------------------------------------------------
@@ -519,11 +530,11 @@ export function createKidView({ root, onExit = () => {} }) {
         } else {
           pose("wave");
           if (action.seen) {
-            renderer.setState("friend", "friendGreeting");
+            friendPose("friendGreeting");
             announce(t("km1.sr.wave.back"));
           }
           await clock.wait(slow ? SLOW_WAVE_MS : WAVE_MS, signal);
-          if (action.seen) renderer.setState("friend", "rest");
+          if (action.seen) friendPose("friendRest");
         }
         log({ type: "action", card: action.card, from: action.from, to: action.to, at: S.at, seen: action.seen });
         // Consecutive Steps keep walking; otherwise back to Idle.
@@ -536,6 +547,7 @@ export function createKidView({ root, onExit = () => {} }) {
       // Stopped: not a result, so not a miss.
       renderPlan();
       pose("idle");
+      if (!ui.friend.hidden) friendPose("friendRest");
       S.playing = null;
       await moveWalker(0, RETURN_MS, runAbort.signal);
       log({ type: "stopped", by });

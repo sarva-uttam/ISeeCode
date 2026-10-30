@@ -1,7 +1,7 @@
 # KM1 "Step by step": English narration script (final draft for owner review)
 
-Status: **wording for owner review; not recorded.** Revision 3,
-30 October 2026: used by the development preview
+Status: **wording for owner review; not recorded.** Revision 4,
+30 October 2026 (the owner-confirmed names; section 7): used by the development preview
 (`kid-mode/locales/en/km1.json` holds the same words, checked word for
 word by `Tests/unit/kid.test.mjs`). The owner's implementation instruction
 restored **Stop** and **Try again**, which revision 2 had removed, so four
@@ -25,10 +25,13 @@ ID, exact wording, trigger, file name), generated from this file:
   and an early-childhood educator ([locales README](../README.md)).
   Triggers and clip numbers never change with the locale, and neither
   does card behaviour.
-- **`{walker}`** is the main character's name (decision D2, pending). A
-  locale may adapt it. The characters are never referred to with a
-  pronoun, only the name or "a friend", so no locale has to choose a
-  gender.
+- **Names.** `{walker}` is the main character's name and `{friend}` the
+  friend's, both confirmed by the owner (30 October 2026): **Mr. Bwoo**
+  and **Ms. Bloo** (`names` in `km1.json`, the one place they are set).
+  How they are spoken is **awaiting the owner's confirmation**: no
+  pronunciation is assumed and nothing is recorded until it is. A locale
+  may adapt the names. The characters are never referred to with a
+  pronoun, only by name, so no locale has to choose one.
 - **Card names.** "Step" and "Wave" are the cards' names. They are
   capitalised in captions and spoken like ordinary words. A locale
   translates them, and the same word must then appear on the card label
@@ -41,8 +44,8 @@ ID, exact wording, trigger, file name), generated from this file:
 
 ## 2. Captions and spoken words
 
-The caption is exactly the spoken text. `{walker}` is replaced by the
-approved name in both.
+The caption is exactly the spoken text. `{walker}` and `{friend}` are
+replaced by the names in both ("This is Mr. Bwoo.").
 
 **Length:** most lines are under 6 words. The longest is F05 (9 words),
 heard only when the plan is full; then C16 and C24 (7 words).
@@ -57,8 +60,8 @@ Prefixes:
 - **N**: numbers;
 - **W**: Watch again reasons.
 
-Names: ✱ marks the 9 clips containing `{walker}`, which are recorded
-after D2.
+Names: ✱ marks the 10 clips that say a name (`{walker}` or `{friend}`),
+which are recorded once the owner confirms how the names are spoken.
 
 ### Stage narration
 
@@ -85,7 +88,7 @@ after D2.
 | C19 | `km1.help.intro` | If you get stuck, tap Help. | C18 ends in stage 7; the spotlight moves to Help (only it active). | 7 |
 | C20 | `km1.help.more` | Tap Help again for more help. | H01 ends in stage 7 only. Stage 8 starts when C20 ends. | 7 |
 | C21 | `km1.a2.ask` | How many Steps to get home? | Stage 8 begins (free building). | 8 |
-| C22 | `km1.wave.friend` | A friend is waiting at home. | C18 ends in stage 9; the friend appears at home (resting). | 9 |
+| C22 ✱ | `km1.wave.friend` | {friend} is waiting at home. | C18 ends in stage 9; the friend appears at home (resting). | 9 |
 | C23 | `km1.wave.intro` | This is Wave. | C22 ends; the spotlight moves to the Wave card. | 9 |
 | C24 | `km1.wave.means` | Wave means: say hello with your hand. | C23 ends. The pointer then builds Step, Step, Wave and plays. | 9 |
 | C25 | `km1.wave.demo.right` | Step, Step, then Wave. Hello! | The friend starts Friend greeting (the walker waved at home). Then the pointer taps Remove 3 times and builds Wave, Step, Step. | 9 |
@@ -156,7 +159,8 @@ successful play ends without a reason.
 | W03 ✱ | `km1.why.wave` | {walker} waved before getting home. | Waved early (Part B) |
 | W04 ✱ | `km1.why.nowave` | {walker} got home, but didn't wave. | No wave (Part B) |
 
-**Clips containing `{walker}` (✱):** C01, C02, C34, C36, H01 and W01–W04 (9).
+**Clips that say a name (✱):** `{walker}` in C01, C02, C34, C36, H01 and
+W01–W04 (9); `{friend}` in C22 (1). 10 in all.
 
 **Not narrated:** stage 0 (parent text), the Grown-ups panel and the
 screen-reader strings in section 4.
@@ -182,7 +186,7 @@ screen-reader strings in section 4.
 | `km1.sr.slot.empty` | Empty | An empty slot in the plan list |
 | `km1.sr.position` | {walker} is on square {n}. Home is square {home}. | Live region after each card (squares counted from 1 for listeners) |
 | `km1.sr.demo` | Watch: the guide taps {control}. | Live region when the pointer taps |
-| `km1.sr.wave.back` | The friend waves back. | Live region (X05) |
+| `km1.sr.wave.back` | {friend} waves back. | Live region (X05) |
 
 ## 5. Sound effects
 
@@ -220,7 +224,7 @@ sound marks a miss or a system failure.
 | `parent.km1.exit` | Exit Kid Mode |
 | `parent.km1.close` | Back to the activity |
 | `parent.km1.dev.title` | Development preview |
-| `parent.km1.dev.note` | This is a development preview of Kid Mode, for review. The pictures are temporary development visuals, not the real characters, and there are no voice recordings yet: please read the words on screen aloud to your child. |
+| `parent.km1.dev.note` | This is a development preview of Kid Mode, for review. The characters, Mr. Bwoo and Ms. Bloo, are draft animations; anything still missing is shown as a labelled temporary development visual, and there are no voice recordings yet: please read the words on screen aloud to your child. |
 | `parent.km1.dev.readaloud` | No recordings yet: read each line aloud. |
 
 ## 7. Changes from the first draft (29 October)
@@ -262,3 +266,20 @@ C36–C38 and confirmed by F08. Also added: `km1.sr.plan.empty`,
 development-preview notes (`parent.km1.dev.*`), which go once real
 assets and recordings exist. The C and F numbers are unchanged; the new
 lines are numbered after the existing ones.
+
+**Revision 4 (30 October 2026, the owner's character decision).** The
+owner confirmed the characters' names: the walker is **Mr. Bwoo** and the
+friend **Ms. Bloo**. `names` in `km1.json` holds both; `{friend}` is
+back as the friend's name (in revision 2 it was renamed `{walker}`, and
+the friend was left unnamed). Changed wording, with the same IDs:
+
+- C22 `km1.wave.friend`: "A friend is waiting at home." → "{friend} is
+  waiting at home." ("Ms. Bloo is waiting at home."). It now says a name
+  (✱), so 10 clips do.
+- `km1.sr.wave.back` (screen reader, not recorded): "The friend waves
+  back." → "{friend} waves back."
+- `parent.km1.dev.note` (development preview only): names the characters
+  and says only what is still missing is a development visual.
+
+No clip was added or removed: still 60. How the names are spoken is
+awaiting the owner's confirmation.

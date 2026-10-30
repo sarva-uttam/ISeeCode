@@ -122,6 +122,19 @@ test("K10: every message the activity uses exists in English", () => {
   assert.ok(messages.names.walker);
 });
 
+test("the owner-confirmed names: Mr. Bwoo and Ms. Bloo, set in one place", () => {
+  assert.deepEqual(messages.names, { walker: "Mr. Bwoo", friend: "Ms. Bloo" });
+  // Lines say the names only through {walker} and {friend}; the code never
+  // spells them out.
+  for (const [id, text] of Object.entries(messages.messages)) assert.ok(!/Bwoo|Bloo/.test(text) || id === "parent.km1.dev.note", id);
+  for (const file of ["ui/js/kid/km1.js", "ui/js/kid/kidView.js", "ui/js/kid/renderer.js"]) assert.ok(!/Bwoo|Bloo/.test(read(file)), file);
+  assert.equal(messages.messages["km1.wave.friend"], "{friend} is waiting at home.");
+  assert.equal(messages.messages["km1.sr.wave.back"], "{friend} waves back.");
+  const narrator = createNarrator({ messages: messages.messages, names: messages.names, clock: createClock({ timeScale: () => 0 }) });
+  assert.equal(narrator.text("km1.meet.1"), "This is Mr. Bwoo.");
+  assert.equal(narrator.text("km1.wave.friend"), "Ms. Bloo is waiting at home.");
+});
+
 test("the English messages match the reviewed script word for word", () => {
   const script = read("kid-mode/locales/en/KM1-SCRIPT.md");
   const rows = [...script.matchAll(/^\| [CFHNW]\d+ ?✱? \| `([a-z0-9.]+)` \| ([^|]+) \|/gm)];
@@ -161,17 +174,27 @@ function webmTrackTypes(bytes) {
   return types;
 }
 
-test("the asset manifest: the owner's five clips, prepared as recorded; Point and Friend greeting missing", async () => {
+test("the asset manifest: the owner's clips, prepared as recorded; only Point missing", async () => {
   const { createHash } = await import("node:crypto");
   const { existsSync, statSync } = await import("node:fs");
   const { TIMING } = await import("../../ui/js/kid/timing.js");
-  assert.deepEqual(Object.keys(manifest.states), ["idle", "step", "wave", "point", "celebrate", "think", "friendGreeting"]);
-  const supplied = { idle: "Idle pose.mp4", step: "walking pose.mp4", wave: "Wave pose.mp4", celebrate: "Celebration pose.mp4", think: "Thinking pose.mp4" };
+  assert.deepEqual(Object.keys(manifest.states), ["idle", "step", "wave", "point", "celebrate", "think", "friendRest", "friendGreeting"]);
+  const supplied = {
+    idle: "Idle pose.mp4",
+    step: "walking pose.mp4",
+    wave: "Wave pose.mp4",
+    celebrate: "Celebration pose.mp4",
+    think: "Thinking pose.mp4",
+    friendRest: "gemini_generated_video_9f83682c.mp4",
+    friendGreeting: "gemini_generated_video_dd8a31e6.mp4",
+  };
   // How long the activity holds each one-shot state (the clip must fit, so
   // the whole gesture is seen; the activity, not the clip, ends it).
-  const holds = { wave: TIMING.WAVE_MS, celebrate: TIMING.CELEBRATE_MS };
+  // Ms. Bloo's greeting plays during Mr. Bwoo's Wave.
+  const holds = { wave: TIMING.WAVE_MS, celebrate: TIMING.CELEBRATE_MS, friendGreeting: TIMING.WAVE_MS };
   for (const [id, entry] of Object.entries(manifest.states)) {
     assert.ok(["walker", "friend"].includes(entry.actor), id);
+    assert.equal(entry.actor === "friend", id.startsWith("friend"), id);
     assert.equal(typeof entry.label, "string");
     if (!supplied[id]) {
       assert.equal(entry.media, null, `${id}: nothing substituted`);
@@ -197,6 +220,7 @@ test("the asset manifest: the owner's five clips, prepared as recorded; Point an
     assert.ok(["loop", "once"].includes(media.playback), id);
     if (holds[id]) assert.ok((frames / source.fps) * 1000 <= holds[id], `${id}: the ${frames}-frame clip fits the activity's ${holds[id]} ms`);
     assert.ok(existsSync(new URL(`../../${media.still}`, import.meta.url)), media.still);
+    assert.ok(media.src.startsWith(`assets/kid/${entry.actor}/`), media.src);
     // The derivative: video only, no audio track, and small.
     const webm = readFileSync(new URL(`../../${media.src}`, import.meta.url));
     assert.deepEqual(webmTrackTypes(webm), [1], `${media.src}: one video track, no audio`);
@@ -204,11 +228,29 @@ test("the asset manifest: the owner's five clips, prepared as recorded; Point an
   }
   assert.equal(manifest.states.step.media.playback, "loop");
   assert.equal(manifest.states.idle.media.playback, "loop");
-  for (const id of ["wave", "celebrate", "think"]) assert.equal(manifest.states[id].media.playback, "once", `${id} never loops`);
-  // Point: Idle stands in (labelled); the friend: nothing.
+  assert.equal(manifest.states.friendRest.media.playback, "loop");
+  for (const id of ["wave", "celebrate", "think", "friendGreeting"]) assert.equal(manifest.states[id].media.playback, "once", `${id} never loops`);
+  // Point: Idle stands in (labelled). Nothing else is missing.
   assert.equal(manifest.states.point.fallback, "idle");
-  assert.equal(manifest.states.friendGreeting.fallback, undefined);
-  assert.equal(manifest.states.friendGreeting.actor, "friend");
+  assert.deepEqual(Object.keys(manifest.states).filter((id) => !manifest.states[id].media), ["point"]);
+  // One scale for both characters: each crop is scaled by the same factor,
+  // to the same height, with the feet on the same line and the neutral
+  // head at the same height, and the body at the same place across the box.
+  const { scale, actors } = manifest.preparation;
+  assert.equal(scale, 0.5);
+  const placed = Object.entries(actors).map(([name, a]) => {
+    const [cx, cy, cw, ch] = a.crop;
+    assert.deepEqual(a.output, [cw * scale, ch * scale], name);
+    return { name, height: ch, feet: a.feetLine - cy, top: a.top - cy, tall: a.height, across: (a.bodyCentre - cx) / cw };
+  });
+  assert.deepEqual(placed.map((p) => p.name), ["walker", "friend"]);
+  const [bwoo, bloo] = placed;
+  assert.equal(bwoo.height, bloo.height);
+  assert.equal(bwoo.feet, bloo.feet);
+  // Within a source pixel or two (the neutral pose sways).
+  assert.ok(Math.abs(bwoo.top - bloo.top) <= 2, `tops ${bwoo.top} ${bloo.top}`);
+  assert.ok(Math.abs(bwoo.tall - bloo.tall) <= 2);
+  assert.ok(Math.abs(bwoo.across - bloo.across) <= 0.01, `body across the box ${bwoo.across} ${bloo.across}`);
   assert.deepEqual(manifest.narration, {}, "no substitute recordings");
 });
 
@@ -246,7 +288,9 @@ test("the recording list has all 60 clips, word for word, in order", () => {
   assert.equal(rows.length, 60);
   rows.forEach(([, n, , id, wording, trigger, file], i) => {
     assert.equal(Number(n), i + 1);
-    assert.equal(messages.messages[id], wording.trim(), id);
+    // The spoken words: the message with the names filled in.
+    assert.equal(fillMessage(messages.messages[id], messages.names), wording.trim(), id);
+    assert.ok(!/[{}]/.test(wording), `${id}: no placeholder left`);
     assert.equal(file, id);
     assert.ok(trigger.trim(), `${id} has a trigger`);
   });
@@ -257,4 +301,8 @@ test("the recording list has all 60 clips, word for word, in order", () => {
     assert.ok(cells.every(Boolean), line);
   }
   assert.equal(new Set(rows.map((r) => r[3])).size, 60);
+  // ✱ marks the rows that say a name; their pronunciation awaits the owner.
+  const named = list.split("\n").filter((l) => /^\| \d+ \| [CFHNW]\d+ ✱/.test(l));
+  assert.equal(named.length, 10);
+  for (const line of named) assert.match(line, /Says "(Mr\. Bwoo|Ms\. Bloo)": how it is spoken awaits the owner's confirmation\./);
 });

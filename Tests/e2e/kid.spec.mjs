@@ -39,6 +39,33 @@ async function atStage(page, id, mode) {
   if (mode) await expect(activity(page)).toHaveAttribute("data-mode", mode, { timeout: 20000 });
 }
 
+// Both characters as drawn: the same height (within a pixel of rounding),
+// feet on the bottom of their boxes (the same padding), each over its own
+// square (Ms. Bloo over home), clear of the caption and the controls.
+async function checkCharacters(page) {
+  const box = (sel) => page.locator(sel).boundingBox();
+  const [bwoo, bloo, walkerBox, friendBox, home, caption, planRow, panel] = await Promise.all([
+    box('.kid-walker .kid-media:not([hidden])'),
+    box('.kid-friend .kid-media:not([hidden])'),
+    box(".kid-walker"),
+    box(".kid-friend"),
+    box(".kid-home"),
+    box(".kid-caption"),
+    box(".kid-plan-row"),
+    box(".kid-panel"),
+  ]);
+  expect(Math.abs(bwoo.height - bloo.height), `heights ${bwoo.height} ${bloo.height}`).toBeLessThanOrEqual(1);
+  const gap = (m, b) => b.y + b.height - (m.y + m.height);
+  expect(Math.abs(gap(bwoo, walkerBox) - gap(bloo, friendBox))).toBeLessThanOrEqual(1);
+  expect(Math.abs(bloo.x + bloo.width / 2 - (home.x + home.width / 2))).toBeLessThanOrEqual(2);
+  expect(Math.abs(friendBox.y + friendBox.height - (home.y + home.height))).toBeLessThanOrEqual(1);
+  const overlap = (a, b) => Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x) > 1 && Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y) > 1;
+  for (const [name, m] of Object.entries({ bwoo, bloo })) {
+    for (const [what, b] of Object.entries({ caption, planRow, panel })) expect(overlap(m, b), `${name} over the ${what}`).toBe(false);
+  }
+  return { bwoo, bloo };
+}
+
 async function playAndWait(page, outcome) {
   const before = (await events(page, "outcome")).length;
   await tap(page, "play");
@@ -83,7 +110,8 @@ test.describe("KM1 Kid Mode preview", () => {
     await openKid(page);
     await expect(page.locator(".topbar")).toBeHidden();
     await expect(page.locator(".kid-badge")).toHaveText("Development preview");
-    await expect(page.locator(".kid-intro")).toContainText("temporary development visuals");
+    await expect(page.locator(".kid-intro")).toContainText("The characters, Mr. Bwoo and Ms. Bloo, are draft animations");
+    await expect(page.locator(".kid-intro")).toContainText("temporary development visual");
     await expect(page.locator(".kid-intro")).toContainText("read the words on screen aloud");
     await expect(page).toHaveTitle("Kid Mode preview · ISeeCode");
   });
@@ -157,7 +185,7 @@ test.describe("KM1 Kid Mode preview", () => {
     await expect(control(page, "help")).not.toHaveAttribute("aria-disabled");
     // Watch again: slowly, counting, then the reason.
     await tap(page, "watch");
-    await expect(caption(page)).toHaveText("Walker stopped before home.", { timeout: 15000 });
+    await expect(caption(page)).toHaveText("Mr. Bwoo stopped before home.", { timeout: 15000 });
     expect((await events(page, "play")).at(-1)).toMatchObject({ slow: true });
     expect((await events(page, "line")).map((e) => e.id)).toEqual(expect.arrayContaining(["km1.fb.replay", "km1.num.1", "km1.num.2", "km1.why.short"]));
     // Try again: back to the start, the plan kept for editing.
@@ -189,14 +217,14 @@ test.describe("KM1 Kid Mode preview", () => {
     await tap(page, "step");
     await playAndWait(page, "nowave");
     await tap(page, "watch");
-    await expect(caption(page)).toHaveText("Walker got home, but didn't wave.", { timeout: 15000 });
+    await expect(caption(page)).toHaveText("Mr. Bwoo got home, but didn't wave.", { timeout: 15000 });
     await tap(page, "tryagain");
     await tap(page, "remove");
     await tap(page, "remove");
     for (const card of ["wave", "step", "step"]) await tap(page, card);
     await playAndWait(page, "waveearly");
     await tap(page, "watch");
-    await expect(caption(page)).toHaveText("Walker waved before getting home.", { timeout: 15000 });
+    await expect(caption(page)).toHaveText("Mr. Bwoo waved before getting home.", { timeout: 15000 });
   });
 
   test("the hint ladder, ending in Show me, and the parent summary", async ({ page }) => {
@@ -312,7 +340,7 @@ test.describe("KM1 Kid Mode preview", () => {
     expect((await events(page, "outcome"))[0]).toMatchObject({ outcome: "short", end: 1 });
     await control(page, "grownups").click();
     const notes = page.locator(".kid-notes");
-    await expect(notes).toContainText("Character media that couldn't load (shown as temporary development visuals): Wave.");
+    await expect(notes).toContainText("Character media that couldn't load (shown as temporary development visuals): Mr. Bwoo's Wave.");
     await expect(notes).toContainText("Some sounds couldn't play.");
   });
 
@@ -335,11 +363,12 @@ test.describe("KM1 Kid Mode preview", () => {
       const at = (x, y) => g.getImageData(x, y, 1, 1).data[3];
       return { size: [video.videoWidth, video.videoHeight], corner: at(2, 2), body: at(c.width / 2, c.height * 0.6) };
     });
-    expect(alpha).toEqual({ size: [224, 352], corner: 0, body: 255 });
+    expect(alpha).toEqual({ size: [232, 352], corner: 0, body: 255 });
     // The feet (y 683 of 704 in every prepared clip, the manifest's foot
     // line) stand on the square, in its lower part.
     const [box, square] = await Promise.all([idle.boundingBox(), page.locator(".kid-square").first().boundingBox()]);
-    const scale = Math.min(box.width / 224, box.height / 352);
+    // Drawn at the box's height.
+    const scale = box.height / 352;
     const feet = box.y + box.height - (704 - 683) / 2 * scale;
     expect(feet).toBeGreaterThan(square.y + square.height * 0.6);
     expect(feet).toBeLessThanOrEqual(square.y + square.height);
@@ -361,13 +390,30 @@ test.describe("KM1 Kid Mode preview", () => {
     await expect(walker.locator(".kid-fallback-tag")).toHaveText("Point clip not supplied");
     await expect(idle).toBeVisible();
     await control(page, "grownups").click();
-    await expect(page.locator(".kid-not-supplied")).toHaveText("Character clips not supplied yet: Point (Idle is shown instead), Friend greeting (temporary development visual).");
+    await expect(page.locator(".kid-not-supplied")).toHaveText("Character clips not supplied yet: Mr. Bwoo's Point (Idle is shown instead).");
+  });
+
+  test("Mr. Bwoo and Ms. Bloo on the board: one height, feet on their squares, Light and Dark", async ({ page }) => {
+    await openKid(page, { startAt: "b" });
+    await start(page);
+    await atStage(page, "b", "free");
+    await expect(page.locator(".kid-friend")).toHaveAttribute("data-visual", "media");
+    await expect(page.locator(".kid-walker")).toHaveAttribute("data-visual", "media");
+    const { bwoo } = await checkCharacters(page);
+    // As tall as the box allows: 1.45 squares, less the padding.
+    const square = await page.locator(".kid-square").first().boundingBox();
+    expect(bwoo.height).toBeGreaterThan(square.height * 1.3);
+    // The same in Dark, with the light outline on both.
+    await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
+    await checkCharacters(page);
+    const filters = await page.evaluate(() => [".kid-walker", ".kid-friend"].map((s) => getComputedStyle(document.querySelector(`${s} .kid-media:not([hidden])`)).filter));
+    for (const f of filters) expect(f).toContain("drop-shadow");
   });
 
   test("one scale and one foot line for every clip, and no audio", async ({ page }) => {
     await openKid(page);
     const manifest = await (await page.request.get("/assets/kid/km1-manifest.json")).json();
-    const media = Object.values(manifest.states).filter((e) => e.media).map((e) => e.media);
+    const media = Object.values(manifest.states).filter((e) => e.media).map((e) => ({ ...e.media, size: manifest.preparation.actors[e.actor].output }));
     // The opaque rows of each clip's first frame and each still, drawn at
     // their own size: top and bottom of the character.
     const rows = await page.evaluate(async (list) => {
@@ -406,13 +452,16 @@ test.describe("KM1 Kid Mode preview", () => {
       return out;
     }, media);
     const firstFrames = media.map((m) => rows[m.src]);
+    const sizes = Object.fromEntries(media.flatMap((m) => [[m.src, m.size], [m.still, m.size]]));
     for (const [src, r] of Object.entries(rows)) {
-      expect([r.w, r.h], src).toEqual([224, 352]);
+      // Each character's own canvas width, one height for both.
+      expect([r.w, r.h], src).toEqual(sizes[src]);
       // Feet on one line (y 683 of 704 in the source, 341 here), give or
       // take the shoes' own movement.
       expect(Math.abs(r.bottom - 341), `${src} feet at ${r.bottom}`).toBeLessThanOrEqual(3);
     }
-    // Every clip starts at the same height: no scale jump between actions.
+    // Every clip of both characters starts at the same height: no scale
+    // jump between actions, and Ms. Bloo stands as tall as Mr. Bwoo.
     const tops = firstFrames.map((r) => r.top);
     expect(Math.max(...tops) - Math.min(...tops), `first-frame tops ${tops}`).toBeLessThanOrEqual(3);
     for (const m of media) expect(rows[m.src].audio, m.src).toBe(false);
@@ -496,8 +545,97 @@ test.describe("KM1 Kid Mode preview", () => {
     expect(missing).toEqual(["think:still", "think:video", "wave:video"]);
     await control(page, "grownups").click();
     const notes = page.locator(".kid-notes");
-    await expect(notes).toContainText("Character clips that couldn't load (their still pictures are shown): Wave.");
-    await expect(notes).toContainText("Character media that couldn't load (shown as temporary development visuals): Think.");
+    await expect(notes).toContainText("Character clips that couldn't load (their still pictures are shown): Mr. Bwoo's Wave.");
+    await expect(notes).toContainText("Character media that couldn't load (shown as temporary development visuals): Mr. Bwoo's Think.");
+  });
+
+  test("Ms. Bloo rests at home and greets only when Mr. Bwoo waves there", async ({ page }) => {
+    await openKid(page, { startAt: "b", timeScale: 0.5 });
+    await start(page);
+    await atStage(page, "b", "free");
+    const friend = page.locator(".kid-friend");
+    const walker = page.locator(".kid-walker");
+    const friendPlaying = () => page.evaluate(() => [...document.querySelectorAll(".kid-friend video")].filter((v) => !v.paused).map((v) => v.dataset.key));
+    // Resting at home, named, calm and looping.
+    await expect(friend).toBeVisible();
+    await expect(friend).toHaveAttribute("data-state", "friendRest");
+    await expect(friend).toHaveAttribute("data-media", "friendRest");
+    await expect(friend.locator('video[src$="friend/rest.webm"]')).toHaveJSProperty("loop", true);
+    await expect.poll(friendPlaying).toEqual(["friendRest"]);
+    // A wave away from home is a valid instruction that misses the goal:
+    // she doesn't greet it.
+    for (const card of ["wave", "step", "step"]) await tap(page, card);
+    await playAndWait(page, "waveearly");
+    expect((await events(page, "friend")).map((e) => e.state)).toEqual(["friendRest"]);
+    await expect(friend).toHaveAttribute("data-state", "friendRest");
+    // Stop in the middle of the right plan: back to resting, no greeting.
+    await page.evaluate(() => (window.__km1TestHooks.events.length = 0));
+    await tap(page, "tryagain");
+    for (let i = 0; i < 3; i++) await tap(page, "remove");
+    for (const card of ["step", "step", "wave"]) await tap(page, card);
+    await tap(page, "play");
+    await expect(walker).toHaveAttribute("data-state", "step");
+    await control(page, "stop").click();
+    await expect.poll(async () => (await events(page, "stopped")).length).toBe(1);
+    await expect(friend).toHaveAttribute("data-state", "friendRest");
+    expect((await events(page, "friend")).map((e) => e.state)).not.toContain("friendGreeting");
+    // The right plan: she waves back while Mr. Bwoo waves at home, after his
+    // wave starts, and rests again when his Wave ends.
+    await tap(page, "play");
+    await expect(friend).toHaveAttribute("data-state", "friendGreeting", { timeout: 15000 });
+    await expect(walker).toHaveAttribute("data-state", "wave");
+    await expect(walker).toHaveAttribute("data-square", "2");
+    const greeting = friend.locator('video[src$="friend/greeting.webm"]');
+    await expect(greeting).toBeVisible();
+    await expect(greeting).toHaveJSProperty("loop", false);
+    await expect(page.locator(".kid-sr")).toHaveText("Ms. Bloo waves back.");
+    await expect.poll(async () => (await events(page, "outcome")).length, { timeout: 15000 }).toBe(1);
+    expect((await events(page, "outcome"))[0]).toMatchObject({ outcome: "success", end: 2 });
+    const log = await events(page);
+    const waved = log.findIndex((e) => e.type === "pose" && e.state === "wave");
+    const greeted = log.findIndex((e) => e.type === "friend" && e.state === "friendGreeting");
+    expect(greeted).toBeGreaterThan(waved);
+    expect(log.filter((e) => e.type === "friend").map((e) => e.state)).toEqual(["friendRest", "friendGreeting", "friendRest"]);
+    await expect(friend).toHaveAttribute("data-state", "friendRest");
+    // Grown-ups pauses her too, and nothing is listed as missing for her.
+    await control(page, "grownups").click();
+    await expect.poll(friendPlaying).toEqual([]);
+    await expect(page.locator(".kid-not-supplied")).toHaveText("Character clips not supplied yet: Mr. Bwoo's Point (Idle is shown instead).");
+    await page.getByRole("dialog", { name: "Grown-ups" }).getByRole("button", { name: "Back to the activity" }).click();
+    await expect.poll(friendPlaying).toEqual(["friendRest"]);
+    // Her clips are reused: one element per clip.
+    await expect(friend.locator("video")).toHaveCount(2);
+    // Leaving Kid Mode: she is off the scene and nothing of hers plays.
+    await page.evaluate(() => (location.hash = "#/"));
+    await expect(page.locator(".topbar")).toBeVisible();
+    await expect.poll(friendPlaying).toEqual([]);
+    await page.goBack();
+    await expect(page.getByRole("heading", { name: "Before you start: Step by step" })).toBeVisible();
+    await expect(friend).toBeHidden();
+    await expect.poll(friendPlaying).toEqual([]);
+  });
+
+  test("Ms. Bloo's media failing: her still, then the development visual; the outcome is the same", async ({ page }) => {
+    await page.route("**/assets/kid/friend/greeting.webm", (route) => route.abort());
+    await page.route("**/assets/kid/friend/rest.*", (route) => route.abort());
+    await openKid(page, { startAt: "b", timeScale: 0.5 });
+    await start(page);
+    await atStage(page, "b", "free");
+    const friend = page.locator(".kid-friend");
+    // Resting: neither clip nor still, so the labelled development visual.
+    await expect(friend).toHaveAttribute("data-visual", "dev");
+    await expect(friend.locator(".kid-dev-name")).toHaveText("Ms. Bloo");
+    for (const card of ["step", "step", "wave"]) await tap(page, card);
+    await tap(page, "play");
+    // Greeting: the clip failed, so its still.
+    await expect(friend).toHaveAttribute("data-state", "friendGreeting", { timeout: 15000 });
+    await expect(friend.locator('img[src$="friend/greeting.png"]')).toBeVisible();
+    await expect.poll(async () => (await events(page, "outcome")).length, { timeout: 15000 }).toBe(1);
+    expect((await events(page, "outcome"))[0]).toMatchObject({ outcome: "success", end: 2 });
+    await control(page, "grownups").click();
+    const notes = page.locator(".kid-notes");
+    await expect(notes).toContainText("Character clips that couldn't load (their still pictures are shown): Ms. Bloo's Greeting.");
+    await expect(notes).toContainText("Character media that couldn't load (shown as temporary development visuals): Ms. Bloo's Resting.");
   });
 
   test("reduced motion shows each state's still", async ({ page }) => {
@@ -513,6 +651,21 @@ test.describe("KM1 Kid Mode preview", () => {
     expect((await events(page, "action")).map((e) => [e.from, e.to])).toEqual([[0, 1], [1, 2]]);
     await expect(page.locator('.kid-walker img[src$="think.png"]')).toBeVisible();
     await expect(page.locator(".kid-walker video")).toHaveCount(0);
+  });
+
+  test("reduced motion: both characters as stills, Ms. Bloo's greeting too", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await openKid(page, { startAt: "b", timeScale: 0.5 });
+    await start(page);
+    await atStage(page, "b", "free");
+    await expect(page.locator('.kid-friend img[src$="friend/rest.png"]')).toBeVisible();
+    await expect(page.locator('.kid-walker img[src$="idle.png"]')).toBeVisible();
+    for (const card of ["step", "step", "wave"]) await tap(page, card);
+    await tap(page, "play");
+    await expect(page.locator('.kid-friend img[src$="friend/greeting.png"]')).toBeVisible({ timeout: 15000 });
+    await expect(page.locator(".kid-sr")).toHaveText("Ms. Bloo waves back.");
+    await expect.poll(async () => (await events(page, "outcome")).length, { timeout: 15000 }).toBe(1);
+    await expect(page.locator(".kid-scene video")).toHaveCount(0);
   });
 
   test("Grown-ups pauses the activity; Exit Kid Mode goes Home and cancels everything", async ({ page }) => {
@@ -651,6 +804,10 @@ test.describe("KM1 Kid Mode preview, phone", () => {
     const walker = await page.locator('.kid-walker video[src$="idle.webm"]').boundingBox();
     expect(walker.x).toBeGreaterThanOrEqual(0);
     expect(walker.x + walker.width).toBeLessThanOrEqual(390);
+    await expect(page.locator(".kid-friend")).toHaveAttribute("data-visual", "media");
+    const { bloo } = await checkCharacters(page);
+    expect(bloo.x).toBeGreaterThanOrEqual(0);
+    expect(bloo.x + bloo.width).toBeLessThanOrEqual(390);
     for (const name of ["step", "wave", "play", "remove", "watch", "help", "grownups", "speaker"]) {
       const box = await control(page, name).boundingBox();
       expect(box.x, name).toBeGreaterThanOrEqual(0);
@@ -670,6 +827,8 @@ test.describe("KM1 Kid Mode preview, enlarged", () => {
     for (const card of ["step", "step", "wave"]) await tap(page, card);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(0);
+    await expect(page.locator(".kid-friend")).toHaveAttribute("data-visual", "media");
+    await checkCharacters(page);
     for (const name of ["step", "wave", "play", "remove", "watch", "help", "grownups", "speaker"]) {
       const box = await control(page, name).boundingBox();
       expect(box.x, name).toBeGreaterThanOrEqual(0);

@@ -1,7 +1,8 @@
 // Writes kid-mode/locales/en/KM1-RECORDING-LIST.md: every narration clip in
 // KM1-SCRIPT.md as one numbered list for the voice review (number, ID,
-// exact wording, trigger, how it plays, what is on screen, pronunciation,
-// file name), checked against the English messages.
+// exact spoken wording with the names filled in, trigger, how it plays,
+// what is on screen, pronunciation, file name), checked against the English
+// messages.
 //   node scripts/kid-recording-list.mjs
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -9,7 +10,9 @@ import { dirname, resolve } from "node:path";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const script = readFileSync(resolve(ROOT, "kid-mode/locales/en/KM1-SCRIPT.md"), "utf8");
-const messages = JSON.parse(readFileSync(resolve(ROOT, "kid-mode/locales/en/km1.json"), "utf8")).messages;
+const { messages, names } = JSON.parse(readFileSync(resolve(ROOT, "kid-mode/locales/en/km1.json"), "utf8"));
+// The spoken words: the names filled in, as in the captions.
+const spoken = (wording) => wording.replace(/\{(walker|friend)\}/g, (_, n) => names[n]);
 
 // How each line plays (ui/js/kid/kidView.js, km1.js). By default a line
 // plays in order: the activity waits for it before going on.
@@ -33,20 +36,20 @@ const NUMBER_PLAYS = "In order when Help counts; in Watch again, one per Step as
 
 // What is on screen while it plays: the control or visual it refers to.
 const VISUAL = {
-  "km1.meet.1": "Walker, Idle, start square",
-  "km1.meet.2": "Walker Point (Idle stands in); home lit",
+  "km1.meet.1": "Mr. Bwoo, Idle, start square",
+  "km1.meet.2": "Mr. Bwoo Point (Idle stands in); home lit",
   "km1.meet.3": "Scene",
   "km1.hear.1": "Speaker (spotlit)",
   "km1.step.intro": "Step card (spotlit)",
   "km1.step.means": "Step card",
   "km1.step.demo.tap": "Pointer taps Step; card enters slot 1",
   "km1.play.intro": "Play (spotlit), pointer taps it",
-  "km1.step.demo.watch": "Walker Step, one square",
+  "km1.step.demo.watch": "Mr. Bwoo Step, one square",
   "km1.a1.tapstep": "Step card",
   "km1.a1.again": "Step card; plan slot 2",
   "km1.a1.play": "Play",
   "km1.remove.watch": "Pointer: Step ×4, Play",
-  "km1.remove.intro": "Walker Think, past home",
+  "km1.remove.intro": "Mr. Bwoo Think, past home",
   "km1.remove.means": "Remove (spotlit), pointer taps it",
   "km1.remove.try": "Remove",
   "km1.watch.intro": "Watch again (spotlit)",
@@ -54,45 +57,45 @@ const VISUAL = {
   "km1.help.intro": "Help (spotlit)",
   "km1.help.more": "Help",
   "km1.a2.ask": "Plan; Step card",
-  "km1.wave.friend": "Friend at home (resting)",
+  "km1.wave.friend": "Ms. Bloo at home, resting",
   "km1.wave.intro": "Wave card (spotlit)",
   "km1.wave.means": "Wave card",
-  "km1.wave.demo.right": "Walker Wave at home; Friend greeting",
-  "km1.wave.demo.wrong": "Walker Wave on the start square; friend resting",
-  "km1.order": "Plan cards in order; walker Think",
-  "km1.b.goal": "Home and friend",
+  "km1.wave.demo.right": "Mr. Bwoo Wave at home; Ms. Bloo greeting (waves back)",
+  "km1.wave.demo.wrong": "Mr. Bwoo Wave on the start square; Ms. Bloo resting (no greeting)",
+  "km1.order": "Plan cards in order; Mr. Bwoo Think",
+  "km1.b.goal": "Home and Ms. Bloo",
   "km1.b.first": "Plan slot 1",
   "km1.b.next": "Plan slot 2",
   "km1.b.last": "Plan slot 3",
   "km1.b.tapwave": "Wave card",
-  "km1.indep.goal": "Home and friend",
-  "km1.finish.1": "Walker Celebrate at home",
+  "km1.indep.goal": "Home and Ms. Bloo",
+  "km1.finish.1": "Mr. Bwoo Celebrate at home",
   "km1.finish.again": "Play again, Grown-ups",
-  "km1.tryagain.means": "Try again (spotlit); walker returns",
+  "km1.tryagain.means": "Try again (spotlit); Mr. Bwoo returns",
   "km1.stop.intro": "Play turning into Stop (spotlit)",
-  "km1.stop.means": "Walker back on the start square",
-  "km1.fb.success": "Walker Celebrate",
-  "km1.fb.retry": "Walker Think; Watch again and Help",
+  "km1.stop.means": "Mr. Bwoo back on the start square",
+  "km1.fb.success": "Mr. Bwoo Celebrate",
+  "km1.fb.retry": "Mr. Bwoo Think; Watch again and Help",
   "km1.fb.help": "Help",
   "km1.fb.replay": "Watch again; slow replay follows",
   "km1.fb.full": "Full plan; Remove",
   "km1.fb.empty": "Empty plan; Step card",
   "km1.fb.system": "Scene dimmed; Restart",
-  "km1.fb.stopped": "Walker back on the start square",
-  "km1.hint.goal": "Home lit; walker Point (Idle stands in)",
+  "km1.fb.stopped": "Mr. Bwoo back on the start square",
+  "km1.hint.goal": "Home lit; Mr. Bwoo Point (Idle stands in)",
   "km1.hint.count": "Squares lighting in turn",
   "km1.hint.wavelast": "Wave card",
   "km1.hint.steps": "Step cards lighting in turn",
   "km1.hint.show": "Pointer fixes the plan",
-  "km1.hint.yourturn": "Plan; walker on the start square",
+  "km1.hint.yourturn": "Plan; Mr. Bwoo on the start square",
 };
 const NUMBER_VISUAL = "The square or Step card being counted";
-const WHY_VISUAL = "Walker where the slow replay ended";
+const WHY_VISUAL = "Mr. Bwoo where the slow replay ended";
 
 // Pronunciation and delivery.
 function pronounce(r) {
   const notes = [];
-  if (r.name) notes.push("Says the walker's name (D2, pending).");
+  for (const n of r.names) notes.push(`Says "${names[n]}": how it is spoken awaits the owner's confirmation.`);
   if (/\b(Step|Steps|Wave|Play|Remove|Help|Stop)\b/.test(r.wording) && !/^km1\.num\./.test(r.id)) notes.push("Card and control names as ordinary words.");
   if (r.id.startsWith("km1.num.")) notes.push("Counting: level, about 0.5 s.");
   if (r.wording.trim().endsWith("?")) notes.push("A real question; leave a pause.");
@@ -114,7 +117,9 @@ for (const line of script.split("\n")) {
   const plays = group === "N" ? NUMBER_PLAYS : PLAYS[id] || "In order: the activity waits for it.";
   const visual = group === "N" ? NUMBER_VISUAL : group === "W" ? WHY_VISUAL : VISUAL[id];
   if (!visual) throw new Error(`${id}: no visual`);
-  const row = { no: `${group}${num}`, id, wording: wording.trim(), trigger, name: Boolean(name), plays, visual };
+  const used = [...wording.matchAll(/\{(walker|friend)\}/g)].map((x) => x[1]);
+  if (Boolean(name) !== used.length > 0) throw new Error(`${id}: ✱ must mark exactly the clips that say a name`);
+  const row = { no: `${group}${num}`, id, wording: spoken(wording.trim()), trigger, name: Boolean(name), names: [...new Set(used)], plays, visual };
   row.say = pronounce(row);
   rows.push(row);
 }
@@ -129,7 +134,7 @@ const out = [
   "# KM1 \"Step by step\": recording list (for the voice review)",
   "",
   "Generated by `scripts/kid-recording-list.mjs` from",
-  "[KM1-SCRIPT.md](KM1-SCRIPT.md) (revision 3), checked word for word against",
+  "[KM1-SCRIPT.md](KM1-SCRIPT.md) (revision 4), checked word for word against",
   "`km1.json`. **Nothing has been recorded.** Recording starts only after the",
   "owner approves this list and the voice (D3).",
   "",
@@ -137,8 +142,10 @@ const out = [
   "  voice. The brief's audio requirements are in",
   "  [KM1-ASSET-BRIEF.md](../../lessons/KM1-ASSET-BRIEF.md), section 7.",
   "- **File names:** each file is named after its ID: `assets/kid/audio/en/<ID>.ogg`.",
-  `- **The walker's name:** the ${rows.filter((r) => r.name).length} rows marked ✱ say \`{walker}\`. They wait for the character's`,
-  "  name (D2). The preview uses a temporary \"Walker\".",
+  `- **Names:** the owner confirmed the characters' names: ${names.walker} (the walker) and ${names.friend} (the friend).`,
+  `  The wording below is what is spoken, names filled in. The ${rows.filter((r) => r.name).length} rows marked ✱ say a name`,
+  `  (${rows.filter((r) => r.names.includes("walker")).length} with ${names.walker}'s, ${rows.filter((r) => r.names.includes("friend")).length} with ${names.friend}'s). How the names are spoken **awaits the owner's`,
+  "  confirmation**; these rows aren't recorded until then.",
   "- **Once recorded:** each clip is listed in `assets/kid/km1-manifest.json`",
   "  under `narration`, and the narration adapter plays it with its caption.",
   "- **Hear it again (the speaker)** replays the latest line from its start.",

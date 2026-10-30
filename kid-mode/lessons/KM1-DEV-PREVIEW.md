@@ -22,7 +22,10 @@ inspection, trims, checks and open points. A second pass:
 - pauses clips while hidden or after leaving.
 
 Point has no clip: Idle stands in, labelled "Point clip not supplied".
-The friend has no clips and still shows the labelled development visual.
+The characters are confirmed: **Mr. Bwoo** (the walker) and **Ms. Bloo**
+(the friend). Ms. Bloo rests at home and waves back when Mr. Bwoo waves
+there, from the owner's two clips, at his height
+([../characters/KM1-MEDIA.md](../characters/KM1-MEDIA.md), section 9).
 Recording waits on the voice review of
 [../locales/en/KM1-RECORDING-LIST.md](../locales/en/KM1-RECORDING-LIST.md).
 
@@ -42,10 +45,10 @@ The words are in [../locales/en/KM1-SCRIPT.md](../locales/en/KM1-SCRIPT.md)
 | Outcome kinds | `kidView.js` | The four kinds of plan section 5 are kept apart: goal reached; a valid plan that misses; an editor limit (full or empty plan); and a system failure (dimmed scene, no walker pose, "Something went wrong. Let's restart." and Restart). Stop is not a play and has no outcome ("Stopped."). |
 | Parent support | `kidView.js` | The introduction; the Grown-ups dialog (it pauses the activity), with concept, question, hint, signs of understanding, the offline game, sound on/off, notes on failures or missing media, Exit Kid Mode, and the **session-only summary**: on their own, with hints, after being shown, or not reached yet, for each practice stage. |
 | Character renderer | `ui/js/kid/renderer.js` | **Replaceable.** The activity calls `setState(actor, state)` and moves the walker itself; the renderer only shows the state. A state with media in the manifest shows it: the owner's video, looped or cut to the activity's timing, or a still for reduced motion. A state without media may name a fallback state (Point: Idle), shown with a development label. A clip that fails to load is replaced by its still, and a still by the labelled temporary development visual; the parent panel lists each. Clips pause with Grown-ups, a hidden page or leaving. |
-| Asset manifest | `assets/kid/km1-manifest.json` | The owner's seven states: **Idle, Step, Wave, Point, Celebrate, Think, Friend greeting**. Each has its actor and label. Five have the owner's prepared clips (`{ "type": "video", "src", "still", "playback" }`; `"image"` also works), with their source, checksum, frame ranges and inspection; Point and Friend greeting have `media: null`, and Point names Idle as its fallback. `narration` maps message IDs to approved recordings and is empty. |
+| Asset manifest | `assets/kid/km1-manifest.json` | The owner's eight states: **Idle, Step, Wave, Point, Celebrate, Think** (Mr. Bwoo) and **Resting, Greeting** (Ms. Bloo). Each has its actor and label. Five have the owner's prepared clips (`{ "type": "video", "src", "still", "playback" }`; `"image"` also works), with their source, checksum, frame ranges and inspection; Ms. Bloo's `friendRest` and `friendGreeting` came in the third pass; Point has `media: null` and names Idle as its fallback. `preparation.actors` records each character's crop, scale and anchors. `narration` maps message IDs to approved recordings and is empty. |
 | Narration adapter | `ui/js/kid/narrator.js` | `say(id)` shows the caption and, when the manifest has a recording for that ID, plays it. A missing or failing recording is skipped and noted for the parent. No speech synthesis, and no substitute voice. Each caption stays long enough to read aloud (about 1.4 s plus 0.4 s a word). |
 | Clock | `ui/js/kid/clock.js` | Every wait can be paused (Grown-ups open) and cancelled (Stop, Restart, Play again, leaving the view). |
-| Messages | `kid-mode/locales/en/km1.json` | English only, keyed by stable IDs. The walker's name is a temporary "Walker" until D2. Checked word for word against the script by the unit tests. |
+| Messages | `kid-mode/locales/en/km1.json` | English only, keyed by stable IDs. The names, Mr. Bwoo and Ms. Bloo, are set once in `names` (script revision 4). Checked word for word against the script by the unit tests. |
 | Styles | `ui/css/kid.css` | The app's tokens only, so Light, Dark and high contrast apply unchanged. Controls are at least 64 px. Reduced motion means no transitions or animations: the walker jumps square to square at the same pace, and each card is still highlighted in turn. One column below 56 rem (narrow or enlarged). |
 
 **Not stored:** progress, the summary and the sound setting live in page
@@ -81,8 +84,8 @@ and 5 can't be stopped.
 - **Asset states.** The manifest uses the owner's seven states. Point
   replaces the brief's "look home", Think replaces "not yet", and Friend
   greeting replaces "wave back". "Return to start" is a movement the
-  activity makes, not an animation. Friend idle and cheer aren't in the
-  manifest; between greetings the friend shows its development visual.
+  activity makes, not an animation. The friend rests (`friendRest`)
+  between greetings; there is no friend cheer.
 - **The activity definition** is a JavaScript module (`ui/js/kid/km1.js`)
   rather than a file under `kid-mode/lessons/km1/`, because each stage
   has a small script. It still holds no words.
@@ -204,8 +207,9 @@ with `scripts/test-monitor/run.sh`:
 
 **Remains before KM1 can be accepted:**
 
-- **D2:** the characters. The owner's videos go into the manifest, with
-  no code change.
+- **D2:** the characters are confirmed (Mr. Bwoo, Ms. Bloo); each
+  animation is still for review, and Mr. Bwoo's Point clip is missing.
+  The names' pronunciation awaits the owner.
 - **D3:** the recordings. They go into the manifest's `narration`.
 - Sound effects.
 - K13–K15: owner approval, animation inspection and the family

@@ -1,10 +1,11 @@
 {
   "locale": "en",
-  "status": "Draft wording for owner review (KM1-SCRIPT.md, revision 3). Not recorded.",
+  "status": "Draft wording for owner review (KM1-SCRIPT.md, revision 4). Not recorded.",
   "names": {
-    "walker": "Walker"
+    "walker": "Mr. Bwoo",
+    "friend": "Ms. Bloo"
   },
-  "namesNote": "Temporary name until the owner's character decision (D2).",
+  "namesNote": "Owner-confirmed names (30 October 2026): Mr. Bwoo, the walker; Ms. Bloo, the friend. Spoken pronunciation awaits the owner's confirmation.",
   "messages": {
     "km1.meet.1": "This is {walker}.",
     "km1.meet.2": "{walker} wants to go home.",
@@ -27,7 +28,7 @@
     "km1.help.intro": "If you get stuck, tap Help.",
     "km1.help.more": "Tap Help again for more help.",
     "km1.a2.ask": "How many Steps to get home?",
-    "km1.wave.friend": "A friend is waiting at home.",
+    "km1.wave.friend": "{friend} is waiting at home.",
     "km1.wave.intro": "This is Wave.",
     "km1.wave.means": "Wave means: say hello with your hand.",
     "km1.wave.demo.right": "Step, Step, then Wave. Hello!",
@@ -83,7 +84,7 @@
     "km1.sr.slot.empty": "Empty",
     "km1.sr.position": "{walker} is on square {n}. Home is square {home}.",
     "km1.sr.demo": "Watch: the guide taps {control}.",
-    "km1.sr.wave.back": "The friend waves back.",
+    "km1.sr.wave.back": "{friend} waves back.",
     "parent.km1.title": "Before you start: Step by step",
     "parent.km1.what": "Your child will learn that a computer follows instructions one at a time, in order, exactly as they are.",
     "parent.km1.how": "Sit beside your child and let them do the tapping. Ask \"What do you think will happen?\" before they press Play. If they get stuck, suggest the Help button before showing them.",
@@ -110,7 +111,7 @@
     "parent.km1.exit": "Exit Kid Mode",
     "parent.km1.close": "Back to the activity",
     "parent.km1.dev.title": "Development preview",
-    "parent.km1.dev.note": "This is a development preview of Kid Mode, for review. The pictures are temporary development visuals, not the real characters, and there are no voice recordings yet: please read the words on screen aloud to your child.",
+    "parent.km1.dev.note": "This is a development preview of Kid Mode, for review. The characters, Mr. Bwoo and Ms. Bloo, are draft animations; anything still missing is shown as a labelled temporary development visual, and there are no voice recordings yet: please read the words on screen aloud to your child.",
     "parent.km1.dev.readaloud": "No recordings yet: read each line aloud."
   }
 }

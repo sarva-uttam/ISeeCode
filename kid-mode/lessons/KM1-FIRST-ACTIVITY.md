@@ -450,7 +450,7 @@ placeholder characters have been made.
 | ID | Decision | Status |
 |---|---|---|
 | D1 | Full KM1 (Step and Wave) or Part A only | **Approved (30 Oct 2026): full KM1.** |
-| D2 | The walker and the friend: design, names, who draws them | **Pending** character review. Requirements: brief, sections 1–2. Script lines that say the name (8 clips) are recorded after it. |
+| D2 | The walker and the friend: design, names, who draws them | **Names and characters confirmed (30 October 2026):** the walker is **Mr. Bwoo** (the owner's adult male character), the friend **Ms. Bloo** (from the owner's female reference and clips). Each animation is still for review; how the names are spoken awaits the owner, and the 10 clips that say a name are recorded after that ([../characters/KM1-MEDIA.md](../characters/KM1-MEDIA.md), section 9). |
 | D3 | Narration voice: who records it | **Pending** voice review. Requirements: brief, section 7. Recommendation unchanged: one recorded English voice, no synthesised speech (privacy and quality). |
 | D4 | Theme | **Approved: a walk home to a friend.** |
 | D5 | The Kid view's top bar | **Approved:** a simplified bar (Grown-ups and speaker), with the full app through Grown-ups. |

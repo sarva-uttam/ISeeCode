@@ -1,4 +1,4 @@
-# KM1 media integration: the owner's walker clips (for owner review)
+# KM1 media integration: Mr. Bwoo and Ms. Bloo (for owner review)
 
 Status: **media-integration checkpoint, 30 October 2026, for owner
 review.** The five owner-supplied clips are inspected, prepared and used
@@ -9,7 +9,7 @@ or deployed. The completed preview this builds on is
 [../lessons/KM1-DEV-PREVIEW.md](../lessons/KM1-DEV-PREVIEW.md) (commits
 `3989c22`, `39f31f5`, `8989938`).
 
-This record covers two passes:
+This record covers three passes:
 
 - **First pass** (`3054dfa`): preparation and integration.
 - **Second pass** (`e4c73b3`):
@@ -21,6 +21,10 @@ This record covers two passes:
   - the phone layout;
   - the extended recording list;
   - a review package.
+- **Third pass** (section 9): the owner-confirmed characters, **Mr. Bwoo**
+  (the walker) and **Ms. Bloo** (the friend); Ms. Bloo's resting and
+  greeting clips at Mr. Bwoo's height; the names in captions and the
+  recording list.
 
 ## 1. The clips
 
@@ -105,7 +109,8 @@ the manifest.
    - alpha below 8 cleared to fully transparent.
 
    There is no erosion and no blur.
-4. **Scale** by exactly one half, to 224 × 352 (Lanczos), then clear
+4. **Scale** by exactly one half, to 224 × 352 (232 × 352 from the
+   third pass; section 9) (Lanczos), then clear
    alpha below 8 again.
 5. **Encode** VP9 with alpha in WebM (CRF 30, no audio track). The PNG
    stills are taken from the same frames.
@@ -127,13 +132,14 @@ the body. Safari isn't a target for this preview.
 
 | State | Clip | Frames | Length | Clip size | Still (source frame) | Still size |
 |---|---|---|---|---|---|---|
-| Idle | `idle.webm` | 180 | 7.50 s | 191 kB | `idle.png` (46) | 76 kB |
-| Step | `step.webm` | 10 | 0.42 s | 31 kB | `step.png` (47) | 92 kB |
-| Wave | `wave.webm` | 72 | 3.00 s | 106 kB | `wave.png` (75) | 80 kB |
-| Think | `think.webm` | 26 | 1.08 s | 63 kB | `think.png` (60) | 74 kB |
-| Celebrate | `celebrate.webm` | 88 | 3.67 s | 211 kB | `celebrate.png` (76) | 91 kB |
+| Idle | `idle.webm` | 180 | 7.50 s | 192 kB | `idle.png` (46) | 77 kB |
+| Step | `step.webm` | 10 | 0.42 s | 32 kB | `step.png` (47) | 94 kB |
+| Wave | `wave.webm` | 72 | 3.00 s | 107 kB | `wave.png` (75) | 80 kB |
+| Think | `think.webm` | 26 | 1.08 s | 64 kB | `think.png` (60) | 74 kB |
+| Celebrate | `celebrate.webm` | 88 | 3.67 s | 212 kB | `celebrate.png` (76) | 92 kB |
 
-All clips and stills are 224 × 352 with alpha. Each state's media
+All clips and stills are 232 × 352 with alpha (sizes as rebuilt in the
+third pass's 464-wide box; 224 × 352 before). Each state's media
 downloads once per visit and is reused.
 
 **Checks on every frame of every used range,** at full resolution
@@ -177,15 +183,16 @@ This is for owner review.
 
 - **One scale, one foot line.** All clips share one crop and one scale.
   A browser test reads every clip's first frame and every still:
-  - all are 224 × 352;
+  - all are 352 tall (the walker's 224 wide in the first two passes, 232
+    from the third; section 9);
   - the feet are on row 341 (± 3, the shoes' own movement);
   - the first frames' tops differ by at most 3 px.
 
   So changing action never changes the character's height or jumps its
   feet.
 - **World position is the activity's.** The walker's box moves one
-  square per Step (CSS `--kid-at`). Inside it, the clip is anchored at
-  the bottom centre (`object-position: 50% 100%`). The walk is in place,
+  square per Step (CSS `--kid-at`). Inside it, the clip stands at the
+  bottom centre (drawn at the box's height from the third pass). The walk is in place,
   so the clip adds no travel of its own.
 - **Feet on the square.** A test checks the drawn feet land in the lower
   part of the square.
@@ -248,10 +255,10 @@ A unit test checks that each one-shot clip fits its action.
 | State | Used for | Status |
 |---|---|---|
 | **Point** | Meeting the walker ("{walker} wants to go home.") and Help's first rung ("Here is home…"), while the scene lights home | **No owner clip.** Idle stands in (the manifest's `fallback`), labelled "Point clip not supplied", so the character doesn't turn into a box mid-introduction. |
-| **Friend greeting** | The friend waving back when the walker waves at home | **No owner clip.** The friend has no clips at all, including resting, so it stays a labelled development visual. |
+| **Friend greeting** | The friend waving back when the walker waves at home | Supplied in the third pass (section 9). |
 
-Grown-ups lists both: "Character clips not supplied yet: Point (Idle is
-shown instead), Friend greeting (temporary development visual)." It also
+Grown-ups lists what is missing: since the third pass, "Character clips
+not supplied yet: Mr. Bwoo's Point (Idle is shown instead)." It also
 lists any clip that fails to load, saying whether its still or the
 development visual is shown. No concept-demonstration video was used in
 their place.
@@ -277,11 +284,8 @@ The earlier materials are kept beside it:
 
 ## 8. For the owner's review
 
-1. **The character itself (D2).** The brief suggested a character
-   without gender cues, perhaps a robot or animal, facing right. The
-   supplied character is an adult man in a suit, mostly front-facing.
-   That is the owner's choice to confirm. If D2 approves it, the script's
-   `{walker}` needs a name.
+1. **The character itself (D2).** Confirmed by the owner in the third
+   pass: Mr. Bwoo (section 9).
 2. **The walk.**
    - Only one right-facing stride (0.42 s) is usable, so it repeats with
      the same leg leading.
@@ -294,7 +298,7 @@ The earlier materials are kept beside it:
 5. **The Dark theme outline** (section 3).
 6. **The missing clips:**
    - Point;
-   - the friend's greeting and resting.
+   - (the friend's greeting and resting arrived in the third pass).
 
    Ideally in the same style, framing and green.
 
@@ -303,3 +307,183 @@ Recordings remain separate:
 lists all 60 clips for the voice review. For each it gives the trigger,
 how it plays, what is on screen and pronunciation notes. Nothing is
 recorded.
+
+## 9. Third pass: Mr. Bwoo and Ms. Bloo
+
+**Owner decisions (30 October 2026).** The walker is **Mr. Bwoo**, the
+owner's supplied adult male character (unchanged). The friend is
+**Ms. Bloo**: straight black hair with bangs, round glasses, brown eyes, a
+gentle smile, from the owner's female reference and animated in the owner's
+two new videos. The names and the character direction are approved; each
+animation, the narration, the activity and any deployment are still for
+review.
+
+### 9.1 The supplied clips
+
+Both files are from the owner's Downloads folder. Both are Ms. Bloo, and
+neither is Mr. Bwoo or a concept video. They are kept byte for byte in
+`assets/kid/source/`.
+
+| | `gemini_generated_video_9f83682c.mp4` | `gemini_generated_video_dd8a31e6.mp4` |
+|---|---|---|
+| Kept as | `bloo-idle.mp4` | `bloo-think-wave.mp4` |
+| SHA-256 | `e078b94a…53ac31` | `70d2c883…f7839e` |
+| Video | H.264, 1280 × 720, 24 fps, 240 frames, 10.0 s | H.264, 1280 × 720, 24 fps, 240 frames, 10.0 s |
+| Audio | AAC, 10.03 s (dropped) | AAC, 10.01 s (dropped) |
+| Background (median) | #28D831 | #1BDF1E |
+| Opening pose | Standing, arms down, smiling | Standing, arms down, smiling |
+| Action | Sways 0–79; arms open a little with an open-mouthed smile 80–146; sway again, blink near 138 | Sways 8–31; hand to chin 32–52, held 53–80 (thinking); arm out and up 81–93; waves 94–137 (12 frames a wave); lowers 138–163 |
+| Closing pose | Standing (swaying) | Standing (swaying) 164–239 |
+| Malformed frames, character changes | None | None |
+| Usable for | **Idle** (resting) | **Greeting/Wave** (the hand-to-chin part is a Think that KM1 doesn't need for her) |
+
+So both Idle and Greeting are present, in separate files, and both are
+mapped. The open-armed smile is not a wave and isn't used as one.
+
+### 9.2 Trims
+
+| State | Frames | Length | Why |
+|---|---|---|---|
+| `friendRest` (loop) | 9–72 | 2.67 s | The calm sway; frame 73 matches frame 9 (difference 0.82, below her frame-to-frame change), so the loop is seamless. |
+| `friendGreeting` (once) | 82–114 + 127–163 | 2.92 s | Arm out and up, waving, then the lowering back to standing. One wave (115–126) is left out so it fits Mr. Bwoo's 3.0 s Wave; frame 115 matches 127 (difference 0.77). |
+
+**For review:** the source reaches the wave from the hand-to-chin pose,
+so the greeting starts with her hand at her chest. Coming from resting,
+that first frame is a cut (difference about 6, against the clip's
+fastest motion of 2.6). Including the chin pose would read as "thinking"
+and take 4.4 s.
+
+### 9.3 Background removal
+
+The same pipeline (`scripts/kid-media.mjs`): the sampled green per clip,
+chromakey 0.10/0.05 at full resolution, despill, faint alpha cleared, scale
+by one half (Lanczos), VP9 with alpha, PNG stills.
+
+- **Every used frame:** 0 green-fringe pixels, at most 2 character pixels
+  lost.
+- **Edges:** nothing touches the edge of the box. This check is new, and
+  it found Mr. Bwoo's raised fist in Celebrate on the last column of his
+  448-wide box. His box is now 464 wide, the same scale, rebuilt; that
+  pass also changed his clips' bytes.
+- **Glasses:** frames, lenses and eyes are intact on dark and light (the
+  close-ups in the review package). The frames are dark outlines, far
+  from the key, so they aren't keyed out.
+
+| File | Size |
+|---|---|
+| `assets/kid/friend/rest.webm` | 66 173 B |
+| `assets/kid/friend/rest.png` | 74 896 B |
+| `assets/kid/friend/greeting.webm` | 154 692 B |
+| `assets/kid/friend/greeting.png` | 95 940 B (frame 100, hand up) |
+
+### 9.4 One height and one foot line
+
+Measured in each neutral pose at full resolution:
+
+| | Height | Head top | Feet | Body centre | Head width |
+|---|---|---|---|---|---|
+| Mr. Bwoo | 640 px | y 44 | y 683 | x 632 | 276 px |
+| Ms. Bloo | 640–642 px | y 58–60 | y 699 | x 639–642 | 234 px |
+
+They are the same standing height in the source, so both are scaled by
+**one half**, with no stretching.
+
+- **Her box** (`preparation.actors.friend` in the manifest): x 405–884,
+  y 16–719.
+  - It starts 16 px lower than his, so her feet are on the same line
+    (683 of 704) and her head at the same height (44).
+  - It is 480 wide, so her wave (x 448–879) fits uncropped.
+  - Her body is at 49% across it, as his is.
+- **His box:** x 404–867, 464 wide.
+- **On the page,** both clips are drawn at the height of identical boxes
+  (one square wide, 1.45 squares tall), so the different canvas widths
+  never change the scale.
+- **Tests:**
+  - a unit test checks the crops give one scale, one foot line and one
+    head height;
+  - browser tests check both are drawn at the same height (±1 px), with
+    their feet the same distance above their squares, at desktop width,
+    on a 390 px phone and at 200% zoom;
+  - they also check neither character covers the caption, the plan or
+    the controls.
+
+**Proportions:** her head is narrower than his (234 against 276 px; 2.74
+head widths tall against his 2.32). That is how she is drawn, and it is
+reported rather than distorted.
+
+### 9.5 In the activity
+
+- **Placement.** Ms. Bloo stands on home, in the row above the path, and
+  moves with home (`--kid-home`). Her lane is now as tall as the walker's.
+- **Facing.** She is drawn facing the viewer, not Mr. Bwoo. She isn't
+  mirrored:
+  - mirroring would move her waving hand and her hair's parting;
+  - a front-facing pose can't face him either way.
+- **Resting:** a calm loop while she waits (Part B, stages 9–12).
+- **The greeting** plays only when Mr. Bwoo waves on the home square (the
+  interpreter's `seen`). It starts as his wave starts, never before, and
+  she rests again when his Wave ends.
+  - An early wave is still a valid plan that misses the goal: she stays
+    resting, so it isn't rewarded.
+  - Success is still decided by the model.
+- **Stop, leaving and hiding:**
+  - Stop returns her to resting;
+  - leaving Kid Mode, or the stages before Part B, take her off the
+    scene, and her clips stop;
+  - Grown-ups and a hidden page pause her with him;
+  - her clips are created once and reused.
+- **Failures:** a failed clip shows its still, then the labelled
+  development visual (named Ms. Bloo). The outcome is unchanged, and
+  Grown-ups names the state ("Ms. Bloo's Greeting").
+- **Reduced motion:** both characters are shown as stills, her greeting
+  too. The screen reader hears "Ms. Bloo waves back." once.
+- **Dark theme:** the same subtle light outline as Mr. Bwoo. In high
+  contrast she is shown unchanged.
+
+### 9.6 Names
+
+`names` in `km1.json` is the one place the names are set: `walker: "Mr. Bwoo"`,
+`friend: "Ms. Bloo"`. Captions, the screen-reader text, the parent
+text, the development labels, Grown-ups diagnostics and the recording
+list all fill them in from there. Script revision 4:
+
+- C22 is now "{friend} is waiting at home.";
+- `km1.sr.wave.back` is now "{friend} waves back.";
+- the development note names the characters.
+
+The IDs are unchanged, and the recording list still has **60 clips**. 10
+of them say a name: 9 say Mr. Bwoo and 1 says Ms. Bloo. How the names are
+spoken **awaits the owner's confirmation**, so nothing is recorded.
+
+### 9.7 Still missing
+
+- **Mr. Bwoo's Point:** Idle stands in, labelled.
+- **Narration:** all 60 lines, waiting on the voice (D3) and the
+  pronunciation of the names.
+- **Sound effects.**
+
+The Chibis concept videos are not used.
+
+### 9.8 Review package
+
+`C:\Users\uttam\Downloads\ISeeCode-KM1-preview-review\km1-bloo-integration\`:
+
+| Folder | Contents |
+|---|---|
+| `1-side-by-side/` | Mr. Bwoo, Ms. Bloo resting and Ms. Bloo greeting, on warm off-white, milky white and dark charcoal; one copy with the shared head and foot lines |
+| `2-board/` | The live board, resting and greeting, Light, Dark and high contrast (Light and Dark); a 390 px phone; 640 × 360 (200% zoom) |
+| `3-reduced-motion/` | Both characters as stills, resting and greeting |
+| `4-edge-closeups/` | Glasses, hair, the waving hand and the shoes at 4×, on dark and light |
+| `5-recording/` | 55 s at real speed: Ms. Bloo appears, the guide's right plan (she waves back), the early wave (she doesn't), then the child's right plan |
+| `6-friend-clips/` | Her resting and greeting clips playing beside his Idle and Wave, on five backgrounds (MP4) |
+| `README.txt` | Sources, checksums, trims, sizes, scale settings, remaining assets |
+| `KM1-RECORDING-LIST.md` | The updated narration inventory |
+
+### 9.9 For the owner's review
+
+1. **Her greeting's first frame:** her hand starts at her chest (9.2).
+2. **Facing:** she faces the viewer, not Mr. Bwoo, and isn't mirrored.
+3. **Proportions:** her head is narrower than his (9.4).
+4. **The labels:** she partly covers the "Home" label, as Mr. Bwoo
+   covers "Start".
+5. **Pronunciation of "Mr. Bwoo" and "Ms. Bloo",** before any recording.

@@ -1,7 +1,22 @@
 # KM1 — First Kid Mode activity: "Step by step"
 
-Status: **plan for owner review; nothing is built.** First prepared on
-29 October 2026, after the owner approved R1–R7.
+Status: **built as a development preview (30 October 2026), for owner
+review; not accepted, not public.** What was built, how it differs from
+this plan and how it was tested: [KM1-DEV-PREVIEW.md](KM1-DEV-PREVIEW.md).
+First prepared on 29 October 2026, after the owner approved R1–R7.
+
+**Revision 3 (30 October 2026, implementation).** The owner's
+instruction to build KM1 lists **Stop and Try again** among the
+controls, so both are back:
+
+- **Try again** is taught in stage 5: the guide taps it after its own
+  plan walks past home (C36).
+- **Stop** is demonstrated in stage 6: the guide stops a play during its
+  second Step (C37–C38).
+- **F08** "Stopped." confirms a child's Stop, which is not a play and has
+  no outcome.
+
+The stage table and section 6 below are updated; the bump stays removed.
 
 **Revision 2 (30 October 2026).**
 
@@ -167,10 +182,10 @@ end in a miss.
 | 2 | **Hear it again** | 2 | Speaker | — | C04; the child taps the speaker and C04 repeats. Errorless. |
 | 3 | **Step: demonstrate** | 2 | Step card, plan, Play | — | C05–C09. The pointer taps Step, then Play; the walker moves 1 square. A demonstration, not judged. |
 | 4 | **Guided A1** | 2 | — | Step, Play | C10–C12. Errorless: Step, Step, Play. F01 and celebration. |
-| 5 | **Remove: demonstrate, then try** | 2 | Remove | Step, Play | C13: the pointer builds Step ×4 and plays, and the walker ends 2 past home. C14. C15: the pointer taps Remove (3 left). C16: the child taps Remove (2 left; errorless). C12: the child taps Play; F01. |
-| 6 | **Watch again** | 2 | Watch again | Play | C17: the child taps Watch again; slow replay with F04 and N01–N02. Errorless. |
+| 5 | **Try again and Remove: demonstrate, then try** | 2 | Try again, Remove | Step, Play | C13: the pointer builds Step ×4 and plays, and the walker ends 2 past home. C14. C36: the pointer taps Try again (the walker goes back; the plan stays). C15: the pointer taps Remove (3 left). C16: the child taps Remove (2 left; errorless). C12: the child taps Play; F01. |
+| 6 | **Watch again and Stop** | 2 | Watch again, Stop | Play | C17: the child taps Watch again; slow replay with F04 and N01–N02. Errorless. C37: the pointer taps Play, then Stop during the second Step; C38. |
 | 7 | **Help: introduce** | 3 | Help, and tapping it again for more | — | C18, C19: the child taps Help; F03, H01 (rung 1). C20 says Help again gives more. Errorless. |
-| 8 | **Guided A2** | 3 | — | Step, Play, Remove, Watch again, Help | C21. Free building; a plan can miss. After 8 s without a card: C10. Full recovery (section 6). |
+| 8 | **Guided A2** | 3 | — | Step, Play, Stop, Remove, Try again, Watch again, Help | C21. Free building; a plan can miss. After 8 s without a card: C10. Full recovery (section 6). |
 | 9 | **Wave: demonstrate** | 2 | Wave card, friend, order | Step, Play, Remove | C18, C22–C24. The pointer builds Step, Step, Wave and plays: the friend waves back, C25. The pointer removes the 3 cards, builds Wave, Step, Step and plays: C26 as the walker waves at the start. C27. Demonstrations, not judged. |
 | 10 | **Guided B** | 2 | — | Step, Wave, Play, Remove, Watch again, Help | C28, C29; then C30 after the first card, C31 after the second and C12 after the third. 8 s hints: C10, C10, C32. A plan can miss; full recovery. |
 | 11 | **Independent** | 3 | Nothing new | All of the above | C18, C33. No prompts or timed hints. Full recovery. The answer, Step ×3 then Wave, fills all 4 slots. |
@@ -260,8 +275,10 @@ After a kind-2 miss (stages 8, 10 and 11 only):
 
 1. **The result stays visible.** The walker stays where the plan left
    it, plays `notyet`, and F02 plays.
-2. **Two taught helps are offered,** and the child can also just change
-   the plan and press Play again:
+2. **Three taught choices are offered,** and the child can also just
+   change the plan and press Play again:
+   - **Try again** sends the walker back to the start, keeping the plan
+     to edit.
    - **Watch again** replays slowly, highlighting each card and square
      and counting the Steps aloud, then says why (W01–W04).
    - **Help** opens the hint ladder.
@@ -441,9 +458,12 @@ placeholder characters have been made.
 | D7 | Storing progress | **Approved: not in KM1** (page memory only). |
 | D8 | Kid Mode on Home before KM1 is accepted | **Approved: no.** "Not built yet" stays until acceptance. |
 
-## 12. Bounded implementation checkpoint (not yet authorised)
+## 12. Bounded implementation checkpoint
 
-When the owner authorises it, KM1 implementation would contain only:
+**Authorised and built as a development preview on 30 October 2026**
+([KM1-DEV-PREVIEW.md](KM1-DEV-PREVIEW.md)). It uses temporary development
+visuals and no recordings until D2 and D3 are settled, at `#/kid-preview`
+rather than `#/kid`. As planned, it contains only:
 
 - the `#/kid` view;
 - the interpreter, stage machine, sprite player, audio player and message

@@ -6,6 +6,22 @@ whoever then draws, animates and records. Prepared 30 October 2026 for
 [KM1-FIRST-ACTIVITY.md](KM1-FIRST-ACTIVITY.md). The narration wording and
 triggers are in [../locales/en/KM1-SCRIPT.md](../locales/en/KM1-SCRIPT.md).
 
+**As built (30 October 2026).** The development preview's manifest
+(`assets/kid/km1-manifest.json`, [KM1-DEV-PREVIEW.md](KM1-DEV-PREVIEW.md))
+uses the owner's seven states:
+
+- Idle;
+- Step;
+- Wave;
+- Point (this brief's `lookhome`);
+- Celebrate;
+- Think (this brief's `notyet`);
+- Friend greeting (this brief's `friend.waveback`).
+
+Each state takes the owner's character videos (or images) with an
+optional still. "Return" is a movement, not an animation. The friend's
+idle and cheer are optional extras.
+
 **What the brief does and doesn't fix:**
 
 - **It fixes** what each asset must do, its size, timing, states and

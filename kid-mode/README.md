@@ -1,10 +1,10 @@
 # Kid Mode — planned second phase
 
 Owner decisions recorded: 16 October 2026 (Mauritius).
-Status: specification and folder scaffolding only. Build after the main system
-improvements in [the product package](../docs/product/README.md). No lessons,
-animations, translations, payment integration or runtime features are implemented
-by this folder.
+Status: specification, plus a development preview of the first activity
+(KM1, 30 October 2026; below). The preview's code is in `ui/js/kid/`. No
+characters, animations, recordings, translations or payment integration
+exist, and Kid Mode is not presented as ready.
 
 **Preparation started 29 October 2026** (after the owner approved R1–R7): the
 plan for the first activity, for owner review before any implementation, is
@@ -12,7 +12,9 @@ plan for the first activity, for owner review before any implementation, is
 English narration script in [locales/en/KM1-SCRIPT.md](locales/en/KM1-SCRIPT.md)
 and its artwork and audio brief in
 [lessons/KM1-ASSET-BRIEF.md](lessons/KM1-ASSET-BRIEF.md). Decisions D1 and D4–D8
-approved 30 October 2026; D2 (character) and D3 (voice) pending.
+approved 30 October 2026; D2 (character) and D3 (voice) pending. A
+**development preview** of KM1 is built (30 October 2026, for owner
+review; not public): [lessons/KM1-DEV-PREVIEW.md](lessons/KM1-DEV-PREVIEW.md).
 
 ## Audience and experience
 

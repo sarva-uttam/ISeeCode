@@ -19,6 +19,11 @@ Updated 22 October 2026 (R5.4: the tutorial's answered offer, then called the qu
 
 No other keys are read, written or removed.
 
+**Kid Mode development preview** (KM1, `#/kid-preview`) stores nothing:
+its progress, parent summary and sound setting exist only in the page
+while it is open, and are gone on reload. `Tests/e2e/kid.spec.mjs` checks
+that local storage is unchanged after the whole activity.
+
 **Program input** (Stage 8C, [RUN-INPUT.md](RUN-INPUT.md)) is not stored
 anywhere: it exists only in the page while it is open (each document keeps
 its own, R4), is not part of the stored documents, saved work or Download,

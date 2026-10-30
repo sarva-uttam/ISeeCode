@@ -10,7 +10,8 @@ body[data-current-view="kid-preview"] .topbar {
 }
 
 .kid-page {
-  --kid-sq: clamp(4.5rem, 9vw, 7rem);
+  /* One square; on a narrow phone the five squares shrink to fit. */
+  --kid-sq: min(clamp(4.5rem, 9vw, 7rem), calc((100vw - 3.5rem) / 5));
   max-width: 72rem;
   margin: 0 auto;
   color: var(--text);
@@ -290,6 +291,21 @@ body[data-current-view="kid-preview"] .topbar {
   object-fit: contain;
   /* Feet on the square: every clip shares one foot line near its bottom. */
   object-position: 50% 100%;
+}
+
+/* Over a stand-in clip (a state not supplied yet): the development label. */
+.kid-fallback-tag {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(var(--kid-sq) * 1.4);
+  padding: 0.1rem 0.3rem;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  text-align: center;
 }
 
 /* The owner's character is drawn dark; on dark scenes a thin light outline

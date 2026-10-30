@@ -19,22 +19,13 @@ import { runPlan, fixSteps, MAX_CARDS, SQUARES } from "./interpreter.js";
 import { createClock, Cancelled, isCancelled } from "./clock.js";
 import { createNarrator } from "./narrator.js";
 import { createCharacterRenderer } from "./renderer.js";
+import { TIMING } from "./timing.js";
 
 const MESSAGES_URL = "kid-mode/locales/en/km1.json";
 const MANIFEST_URL = "assets/kid/km1-manifest.json";
 
-// Pace (plan, section 3).
-const MOVE_MS = 800;
-const SLOW_MOVE_MS = 1500;
-// Wave and Celebrate are long enough for the owner's clips to show the
-// action (assets/kid/km1-manifest.json); the activity, not the clip, still
-// decides when each ends.
-const WAVE_MS = 1500;
-const SLOW_WAVE_MS = 2400;
-const CELEBRATE_MS = 3600;
-const RETURN_MS = 400;
-const TAP_MS = 700;
-const HINT_AFTER_MS = 8000;
+// Pace (plan, section 3): ui/js/kid/timing.js.
+const { MOVE_MS, SLOW_MOVE_MS, WAVE_MS, SLOW_WAVE_MS, CELEBRATE_MS, RETURN_MS, TAP_MS, HINT_AFTER_MS } = TIMING;
 
 // Used only when the messages themselves fail to load.
 const FALLBACK = {
@@ -95,6 +86,8 @@ export function createKidView({ root, onExit = () => {} }) {
   let ui = null;
   let narrator = null;
   let renderer = null;
+  // The view is showing (between enter and leave).
+  let active = false;
   let loading = null;
 
   // Activity state. Everything shown is derived from this.
@@ -265,9 +258,9 @@ export function createKidView({ root, onExit = () => {} }) {
       manifest,
       actors: { walker, friend },
       isReduced,
-      onMissing: (state) => {
+      onMissing: (state, kind) => {
         S.notes.add(`media:${state}`);
-        log({ type: "missing", state });
+        log({ type: "missing", state, kind });
       },
     });
     ui = { bar, intro, activity, caption, sr, scene, squares, home, walker, friend, plan, slots, planSummary, controls, failure, restart, dialog, start };
@@ -304,7 +297,8 @@ export function createKidView({ root, onExit = () => {} }) {
     el.addEventListener("close", () => {
       clock.resume();
       narrator.resume();
-      renderer?.resume();
+      if (!active) return;
+      if (!document.hidden) renderer?.resume();
       ui?.controls.grownups.focus();
     });
     return { el, summary, notes };
@@ -323,10 +317,20 @@ export function createKidView({ root, onExit = () => {} }) {
     clear(notes);
     if (S.notes.has("sound")) notes.append(h("p", { text: m("parent.km1.sound.note") }));
     if (S.failed || S.notes.has("failure")) notes.append(h("p", { text: m("parent.km1.failure") }));
-    const notSupplied = renderer.notSupplied().map((s) => assets.manifest.states[s].label);
-    if (notSupplied.length) notes.append(h("p", { class: "kid-not-supplied", text: `Character clips not supplied yet (shown as temporary development visuals): ${notSupplied.join(", ")}.` }));
-    const missing = [...S.notes].filter((n) => n.startsWith("media:")).map((n) => assets.manifest.states[n.slice(6)]?.label || n.slice(6));
-    if (missing.length) notes.append(h("p", { text: `Character media that couldn't load (shown as temporary development visuals): ${missing.join(", ")}.` }));
+    // Development diagnostics (English only, like the rest of the preview's
+    // development labels).
+    const states = assets.manifest.states;
+    const notSupplied = renderer.notSupplied().map((s) => {
+      const stand = states[s].fallback && states[states[s].fallback]?.media;
+      return `${states[s].label} (${stand ? `${states[states[s].fallback].label} is shown instead` : "temporary development visual"})`;
+    });
+    if (notSupplied.length) notes.append(h("p", { class: "kid-not-supplied", text: `Character clips not supplied yet: ${notSupplied.join(", ")}.` }));
+    const failures = renderer.failures();
+    const label = (s) => states[s]?.label || s;
+    const stills = failures.video.filter((s) => states[s]?.media?.still && !failures.still.includes(s));
+    const devs = [...new Set([...failures.video, ...failures.still])].filter((s) => !stills.includes(s));
+    if (stills.length) notes.append(h("p", { class: "kid-media-failed", text: `Character clips that couldn't load (their still pictures are shown): ${stills.map(label).join(", ")}.` }));
+    if (devs.length) notes.append(h("p", { class: "kid-media-failed", text: `Character media that couldn't load (shown as temporary development visuals): ${devs.map(label).join(", ")}.` }));
   }
 
   function openGrownups() {
@@ -876,6 +880,7 @@ export function createKidView({ root, onExit = () => {} }) {
   async function runFrom(index) {
     runAbort?.abort();
     playAbort?.abort();
+    renderer.setState("walker", "idle");
     runAbort = new AbortController();
     const signal = runAbort.signal;
     S.failed = false;
@@ -955,6 +960,8 @@ export function createKidView({ root, onExit = () => {} }) {
     ui.intro.hidden = false;
     ui.activity.hidden = true;
     renderPlan();
+    showFriend(false);
+    renderer.setState("walker", "idle");
     moveWalker(0, 0);
     refresh();
   }
@@ -986,14 +993,26 @@ export function createKidView({ root, onExit = () => {} }) {
     } catch {
       return;
     }
+    active = true;
     resetToIntro();
+    if (!document.hidden) renderer.resume();
     ui.bar.querySelector(".kid-title").focus({ preventScroll: true });
   }
 
+  // Leaving Kid Mode stops every clip; nothing plays until it is entered
+  // again.
   function leave() {
+    active = false;
     resetToIntro();
     renderer?.pause();
   }
+
+  // A hidden page plays no clips (the activity itself carries on as before).
+  document.addEventListener("visibilitychange", () => {
+    if (!renderer || !active) return;
+    if (document.hidden) renderer.pause();
+    else if (!ui.dialog.el.open) renderer.resume();
+  });
 
   return { enter, leave, controls: CONTROLS };
 }

@@ -1,7 +1,8 @@
 // KM1 media preparation: builds the walker's transparent derivatives from
 // the owner's original chroma-key clips, exactly as assets/kid/km1-manifest.json
-// records them (source file and checksum, frame range, key colour, still
+// records them (source file and checksum, frame ranges, key colour, still
 // frame), and checks every prepared frame for green fringes and lost detail.
+// A clip's ranges ([first, end) source frames) are joined in order.
 //
 //   node scripts/kid-media.mjs <ffmpeg> [--check-only]
 //
@@ -47,12 +48,15 @@ const keyChain = (src) =>
 // Scaling can leave alpha 1 of 255 over the background; cleared again.
 const clear = `format=rgba,lut=a='if(lt(val\\,${prep.key.clearBelow})\\,0\\,val)'`;
 
+// Selects the clip's ranges and renumbers them as one continuous clip.
+const selectRanges = (src) =>
+  `select='${src.ranges.map(([from, to]) => `between(n\\,${from}\\,${to - 1})`).join("+")}',setpts=N/(${src.fps}*TB)`;
+
 async function build(state, entry) {
   const src = entry.source;
-  const [from, to] = src.frames;
-  const select = `trim=start_frame=${from}:end_frame=${to},setpts=PTS-STARTPTS`;
+  const select = selectRanges(src);
   await run(["-i", path(src.file), "-an", "-vf", `${select},${keyChain(src)},scale=${ow}:${oh}:flags=lanczos,${clear},format=yuva420p`,
-    "-c:v", "libvpx-vp9", "-pix_fmt", "yuva420p", "-auto-alt-ref", "0", "-crf", String(prep.crf), "-b:v", "0", "-row-mt", "1", path(entry.media.src)]);
+    "-r", String(src.fps), "-c:v", "libvpx-vp9", "-pix_fmt", "yuva420p", "-auto-alt-ref", "0", "-crf", String(prep.crf), "-b:v", "0", "-row-mt", "1", path(entry.media.src)]);
   await run(["-i", path(src.file), "-vf", `select='eq(n\\,${src.still})',${keyChain(src)},scale=${ow}:${oh}:flags=lanczos,format=rgba`, "-frames:v", "1", path(entry.media.still)]);
 }
 
@@ -61,8 +65,7 @@ async function build(state, entry) {
 // the key colour in the original) that the key made transparent.
 async function check(entry) {
   const src = entry.source;
-  const [from, to] = src.frames;
-  const select = `trim=start_frame=${from}:end_frame=${to},setpts=PTS-STARTPTS,crop=${cw}:${ch}:${cx}:${cy}`;
+  const select = `${selectRanges(src)},crop=${cw}:${ch}:${cx}:${cy}`;
   const n = cw * ch;
   const keyed = await run(["-i", path(src.file), "-vf", `${select},${keyChain(src).slice(keyChain(src).indexOf("chromakey"))}`, "-f", "rawvideo", "-"], { capture: true });
   const orig = await run(["-i", path(src.file), "-vf", `${select},format=rgb24`, "-f", "rawvideo", "-"], { capture: true });
@@ -100,5 +103,5 @@ for (const [state, entry] of Object.entries(manifest.states)) {
   if (sha !== entry.source.sha256) throw new Error(`${state}: ${entry.source.file} doesn't match its recorded checksum`);
   if (flag !== "--check-only") await build(state, entry);
   const result = await check(entry);
-  console.log(`${state}: frames ${entry.source.frames.join("-")} (${result.frames}); worst frame: ${result.worstFringe} green-fringe pixels, ${result.worstLost} character pixels lost, ${result.worstResidue} faint background pixels (of ${cw * ch})`);
+  console.log(`${state}: frames ${entry.source.ranges.map((r) => r.join("-")).join(" + ")} (${result.frames}); worst frame: ${result.worstFringe} green-fringe pixels, ${result.worstLost} character pixels lost, ${result.worstResidue} faint background pixels (of ${cw * ch})`);
 }

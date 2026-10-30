@@ -353,12 +353,151 @@ test.describe("KM1 Kid Mode preview", () => {
     await expect(think).toBeVisible();
     await expect.poll(() => think.evaluate((v) => v.ended || v.paused)).toBe(true);
     await expect(think).toHaveJSProperty("loop", false);
-    // Point has no owner clip: the labelled development visual, said plainly.
+    // Point has no owner clip: Idle stands in, labelled as such.
     await tap(page, "help");
     await expect.poll(async () => (await events(page, "pose")).map((e) => e.state)).toContain("point");
-    await expect(walker.locator(".kid-dev-state")).toHaveText("Point");
+    await expect(walker).toHaveAttribute("data-state", "point");
+    await expect(walker).toHaveAttribute("data-media", "idle");
+    await expect(walker.locator(".kid-fallback-tag")).toHaveText("Point clip not supplied");
+    await expect(idle).toBeVisible();
     await control(page, "grownups").click();
-    await expect(page.locator(".kid-not-supplied")).toHaveText("Character clips not supplied yet (shown as temporary development visuals): Point, Friend greeting.");
+    await expect(page.locator(".kid-not-supplied")).toHaveText("Character clips not supplied yet: Point (Idle is shown instead), Friend greeting (temporary development visual).");
+  });
+
+  test("one scale and one foot line for every clip, and no audio", async ({ page }) => {
+    await openKid(page);
+    const manifest = await (await page.request.get("/assets/kid/km1-manifest.json")).json();
+    const media = Object.values(manifest.states).filter((e) => e.media).map((e) => e.media);
+    // The opaque rows of each clip's first frame and each still, drawn at
+    // their own size: top and bottom of the character.
+    const rows = await page.evaluate(async (list) => {
+      const bounds = (source, w, h) => {
+        const c = document.createElement("canvas");
+        c.width = w;
+        c.height = h;
+        const g = c.getContext("2d");
+        g.drawImage(source, 0, 0);
+        const data = g.getImageData(0, 0, w, h).data;
+        let top = -1;
+        let bottom = -1;
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            if (data[(y * w + x) * 4 + 3] > 128) {
+              if (top < 0) top = y;
+              bottom = y;
+              break;
+            }
+          }
+        }
+        return { w, h, top, bottom };
+      };
+      const out = {};
+      for (const m of list) {
+        const video = document.createElement("video");
+        video.muted = true;
+        video.src = m.src;
+        await new Promise((r) => video.addEventListener("loadeddata", r, { once: true }));
+        out[m.src] = { ...bounds(video, video.videoWidth, video.videoHeight), audio: video.mozHasAudio ?? (video.webkitAudioDecodedByteCount > 0) };
+        const img = new Image();
+        img.src = m.still;
+        await img.decode();
+        out[m.still] = bounds(img, img.naturalWidth, img.naturalHeight);
+      }
+      return out;
+    }, media);
+    const firstFrames = media.map((m) => rows[m.src]);
+    for (const [src, r] of Object.entries(rows)) {
+      expect([r.w, r.h], src).toEqual([224, 352]);
+      // Feet on one line (y 683 of 704 in the source, 341 here), give or
+      // take the shoes' own movement.
+      expect(Math.abs(r.bottom - 341), `${src} feet at ${r.bottom}`).toBeLessThanOrEqual(3);
+    }
+    // Every clip starts at the same height: no scale jump between actions.
+    const tops = firstFrames.map((r) => r.top);
+    expect(Math.max(...tops) - Math.min(...tops), `first-frame tops ${tops}`).toBeLessThanOrEqual(3);
+    for (const m of media) expect(rows[m.src].audio, m.src).toBe(false);
+  });
+
+  test("clips follow the activity: Stop, rapid Play and Stop, Grown-ups, a hidden page, leaving and coming back", async ({ page }) => {
+    await openKid(page, { startAt: "a2", timeScale: 0.5 });
+    await start(page);
+    await atStage(page, "a2", "free");
+    const walker = page.locator(".kid-walker");
+    const videos = walker.locator("video");
+    const playing = () => page.evaluate(() => [...document.querySelectorAll(".kid-walker video")].filter((v) => !v.paused).map((v) => v.dataset.key));
+    await expect(walker).toHaveAttribute("data-media", "idle");
+    await expect.poll(playing).toEqual(["idle"]);
+    for (let i = 0; i < 3; i++) await tap(page, "step");
+    // Rapid Play and Stop: each Stop sends the walker home to the start and
+    // the walker back to Idle; the clips are reused, never stacked.
+    for (let i = 0; i < 4; i++) {
+      await tap(page, "play");
+      await expect(walker).toHaveAttribute("data-state", "step");
+      await control(page, "stop").click();
+      await expect.poll(async () => (await events(page, "stopped")).length).toBe(i + 1);
+      await expect(walker).toHaveAttribute("data-square", "0");
+      await expect(walker).toHaveAttribute("data-state", "idle");
+    }
+    expect(await events(page, "outcome")).toEqual([]);
+    await expect(videos).toHaveCount(5);
+    await expect.poll(playing).toEqual(["idle"]);
+    // Grown-ups: nothing plays until it closes.
+    await control(page, "grownups").click();
+    await expect.poll(playing).toEqual([]);
+    await page.getByRole("dialog", { name: "Grown-ups" }).getByRole("button", { name: "Back to the activity" }).click();
+    await expect.poll(playing).toEqual(["idle"]);
+    // A hidden page plays nothing.
+    const setHidden = (hidden) =>
+      page.evaluate((h) => {
+        Object.defineProperty(document, "hidden", { configurable: true, get: () => h });
+        document.dispatchEvent(new Event("visibilitychange"));
+      }, hidden);
+    await setHidden(true);
+    await expect.poll(playing).toEqual([]);
+    await setHidden(false);
+    await expect.poll(playing).toEqual(["idle"]);
+    // Mid-walk, leave Kid Mode: everything stops.
+    await tap(page, "play");
+    await expect(walker).toHaveAttribute("data-state", "step");
+    await page.evaluate(() => (location.hash = "#/"));
+    await expect(page.locator(".topbar")).toBeVisible();
+    await expect.poll(playing).toEqual([]);
+    const after = (await events(page)).length;
+    await page.waitForTimeout(500);
+    expect((await events(page)).length).toBe(after);
+    // Back again: the introduction, the walker resting on the start square.
+    await page.goBack();
+    await expect(page.getByRole("heading", { name: "Before you start: Step by step" })).toBeVisible();
+    await expect(walker).toHaveAttribute("data-state", "idle");
+    await expect(walker).toHaveAttribute("data-square", "0");
+    await expect(videos).toHaveCount(5);
+  });
+
+  test("clips that fail to load: the still, then the development visual; the activity carries on", async ({ page }) => {
+    await page.route("**/assets/kid/walker/wave.webm", (route) => route.abort());
+    await page.route("**/assets/kid/walker/think.*", (route) => route.abort());
+    await openKid(page, { startAt: "b", timeScale: 0.3 });
+    await start(page);
+    await atStage(page, "b", "free");
+    const walker = page.locator(".kid-walker");
+    for (const card of ["step", "wave"]) await tap(page, card);
+    await tap(page, "play");
+    // Wave: its still, on the walker's square.
+    await expect(walker).toHaveAttribute("data-state", "wave");
+    await expect(walker.locator('img[src$="wave.png"]')).toBeVisible();
+    await expect.poll(async () => (await events(page, "outcome")).length).toBe(1);
+    expect((await events(page, "outcome"))[0]).toMatchObject({ outcome: "short", end: 1 });
+    expect((await events(page, "action")).map((e) => [e.card, e.from, e.to])).toEqual([["step", 0, 1], ["wave", 1, 1]]);
+    // Think: neither clip nor still; the development visual.
+    await expect(walker).toHaveAttribute("data-state", "think");
+    await expect(walker).toHaveAttribute("data-visual", "dev");
+    await expect(walker.locator(".kid-dev-state")).toHaveText("Think");
+    const missing = (await events(page, "missing")).map((e) => `${e.state}:${e.kind}`).sort();
+    expect(missing).toEqual(["think:still", "think:video", "wave:video"]);
+    await control(page, "grownups").click();
+    const notes = page.locator(".kid-notes");
+    await expect(notes).toContainText("Character clips that couldn't load (their still pictures are shown): Wave.");
+    await expect(notes).toContainText("Character media that couldn't load (shown as temporary development visuals): Think.");
   });
 
   test("reduced motion shows each state's still", async ({ page }) => {
@@ -367,6 +506,12 @@ test.describe("KM1 Kid Mode preview", () => {
     await start(page);
     await atStage(page, "a2", "free");
     await expect(page.locator('.kid-walker img[src$="idle.png"]')).toBeVisible();
+    await expect(page.locator(".kid-walker video")).toHaveCount(0);
+    // Each state's still, square by square: a miss ends in Think's still.
+    for (let i = 0; i < 2; i++) await tap(page, "step");
+    await playAndWait(page, "short");
+    expect((await events(page, "action")).map((e) => [e.from, e.to])).toEqual([[0, 1], [1, 2]]);
+    await expect(page.locator('.kid-walker img[src$="think.png"]')).toBeVisible();
     await expect(page.locator(".kid-walker video")).toHaveCount(0);
   });
 
@@ -490,6 +635,26 @@ test.describe("KM1 Kid Mode preview, touch", () => {
       const box = await control(page, name).boundingBox();
       expect(box.width, name).toBeGreaterThanOrEqual(64);
       expect(box.height, name).toBeGreaterThanOrEqual(64);
+    }
+  });
+});
+
+test.describe("KM1 Kid Mode preview, phone", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
+
+  test("the scene, the walker and the controls fit without sideways scrolling", async ({ page }) => {
+    await openKid(page, { startAt: "b" });
+    await start(page);
+    await atStage(page, "b", "free");
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+    const walker = await page.locator('.kid-walker video[src$="idle.webm"]').boundingBox();
+    expect(walker.x).toBeGreaterThanOrEqual(0);
+    expect(walker.x + walker.width).toBeLessThanOrEqual(390);
+    for (const name of ["step", "wave", "play", "remove", "watch", "help", "grownups", "speaker"]) {
+      const box = await control(page, name).boundingBox();
+      expect(box.x, name).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width, name).toBeLessThanOrEqual(390);
     }
   });
 });

@@ -1,6 +1,7 @@
 // Writes kid-mode/locales/en/KM1-RECORDING-LIST.md: every narration clip in
 // KM1-SCRIPT.md as one numbered list for the voice review (number, ID,
-// exact wording, trigger, file name), checked against the English messages.
+// exact wording, trigger, how it plays, what is on screen, pronunciation,
+// file name), checked against the English messages.
 //   node scripts/kid-recording-list.mjs
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -9,6 +10,96 @@ import { dirname, resolve } from "node:path";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const script = readFileSync(resolve(ROOT, "kid-mode/locales/en/KM1-SCRIPT.md"), "utf8");
 const messages = JSON.parse(readFileSync(resolve(ROOT, "kid-mode/locales/en/km1.json"), "utf8")).messages;
+
+// How each line plays (ui/js/kid/kidView.js, km1.js). By default a line
+// plays in order: the activity waits for it before going on.
+const CUT_SHORT = "Cut short if the child acts (taps a card or control) while it plays.";
+const PLAYS = {
+  "km1.a1.tapstep": "In order in stage 4; as an 8 s hint (stages 8, 10), cut short if the child acts.",
+  "km1.a1.play": "In order in stages 4 and 5; as a stage 10 prompt, cut short if the child acts.",
+  "km1.a2.ask": CUT_SHORT,
+  "km1.b.first": CUT_SHORT,
+  "km1.b.next": CUT_SHORT,
+  "km1.b.last": CUT_SHORT,
+  "km1.b.tapwave": CUT_SHORT,
+  "km1.fb.retry": CUT_SHORT,
+  "km1.fb.full": CUT_SHORT,
+  "km1.fb.empty": CUT_SHORT,
+  "km1.fb.stopped": CUT_SHORT,
+  "km1.fb.success": "In order, alongside Celebrate (at least 3.7 s).",
+  "km1.fb.system": "Shown with Restart; nothing follows until Restart.",
+};
+const NUMBER_PLAYS = "In order when Help counts; in Watch again, one per Step as the walker moves, each cutting off the one before.";
+
+// What is on screen while it plays: the control or visual it refers to.
+const VISUAL = {
+  "km1.meet.1": "Walker, Idle, start square",
+  "km1.meet.2": "Walker Point (Idle stands in); home lit",
+  "km1.meet.3": "Scene",
+  "km1.hear.1": "Speaker (spotlit)",
+  "km1.step.intro": "Step card (spotlit)",
+  "km1.step.means": "Step card",
+  "km1.step.demo.tap": "Pointer taps Step; card enters slot 1",
+  "km1.play.intro": "Play (spotlit), pointer taps it",
+  "km1.step.demo.watch": "Walker Step, one square",
+  "km1.a1.tapstep": "Step card",
+  "km1.a1.again": "Step card; plan slot 2",
+  "km1.a1.play": "Play",
+  "km1.remove.watch": "Pointer: Step ×4, Play",
+  "km1.remove.intro": "Walker Think, past home",
+  "km1.remove.means": "Remove (spotlit), pointer taps it",
+  "km1.remove.try": "Remove",
+  "km1.watch.intro": "Watch again (spotlit)",
+  "km1.home.moved": "Home moving to its new square",
+  "km1.help.intro": "Help (spotlit)",
+  "km1.help.more": "Help",
+  "km1.a2.ask": "Plan; Step card",
+  "km1.wave.friend": "Friend at home (resting)",
+  "km1.wave.intro": "Wave card (spotlit)",
+  "km1.wave.means": "Wave card",
+  "km1.wave.demo.right": "Walker Wave at home; Friend greeting",
+  "km1.wave.demo.wrong": "Walker Wave on the start square; friend resting",
+  "km1.order": "Plan cards in order; walker Think",
+  "km1.b.goal": "Home and friend",
+  "km1.b.first": "Plan slot 1",
+  "km1.b.next": "Plan slot 2",
+  "km1.b.last": "Plan slot 3",
+  "km1.b.tapwave": "Wave card",
+  "km1.indep.goal": "Home and friend",
+  "km1.finish.1": "Walker Celebrate at home",
+  "km1.finish.again": "Play again, Grown-ups",
+  "km1.tryagain.means": "Try again (spotlit); walker returns",
+  "km1.stop.intro": "Play turning into Stop (spotlit)",
+  "km1.stop.means": "Walker back on the start square",
+  "km1.fb.success": "Walker Celebrate",
+  "km1.fb.retry": "Walker Think; Watch again and Help",
+  "km1.fb.help": "Help",
+  "km1.fb.replay": "Watch again; slow replay follows",
+  "km1.fb.full": "Full plan; Remove",
+  "km1.fb.empty": "Empty plan; Step card",
+  "km1.fb.system": "Scene dimmed; Restart",
+  "km1.fb.stopped": "Walker back on the start square",
+  "km1.hint.goal": "Home lit; walker Point (Idle stands in)",
+  "km1.hint.count": "Squares lighting in turn",
+  "km1.hint.wavelast": "Wave card",
+  "km1.hint.steps": "Step cards lighting in turn",
+  "km1.hint.show": "Pointer fixes the plan",
+  "km1.hint.yourturn": "Plan; walker on the start square",
+};
+const NUMBER_VISUAL = "The square or Step card being counted";
+const WHY_VISUAL = "Walker where the slow replay ended";
+
+// Pronunciation and delivery.
+function pronounce(r) {
+  const notes = [];
+  if (r.name) notes.push("Says the walker's name (D2, pending).");
+  if (/\b(Step|Steps|Wave|Play|Remove|Help|Stop)\b/.test(r.wording) && !/^km1\.num\./.test(r.id)) notes.push("Card and control names as ordinary words.");
+  if (r.id.startsWith("km1.num.")) notes.push("Counting: level, about 0.5 s.");
+  if (r.wording.trim().endsWith("?")) notes.push("A real question; leave a pause.");
+  if (r.id === "km1.step.means" || r.id === "km1.wave.means") notes.push("Short pause at the colon.");
+  if (r.id === "km1.watch.intro") notes.push("\"Watch again\" is the button's name.");
+  return notes.join(" ") || "—";
+}
 
 const rows = [];
 for (const line of script.split("\n")) {
@@ -20,11 +111,18 @@ for (const line of script.split("\n")) {
   if (group === "N") trigger = "Counting: Help's rungs 2 and 3 (H02, H04) and Watch again, one number per Step.";
   if (group === "W") trigger = `After Watch again's slow replay of a missed play: ${trigger}.`;
   if (messages[id] !== wording.trim()) throw new Error(`${id}: the script and km1.json differ`);
-  rows.push({ no: `${group}${num}`, id, wording: wording.trim(), trigger, name: Boolean(name) });
+  const plays = group === "N" ? NUMBER_PLAYS : PLAYS[id] || "In order: the activity waits for it.";
+  const visual = group === "N" ? NUMBER_VISUAL : group === "W" ? WHY_VISUAL : VISUAL[id];
+  if (!visual) throw new Error(`${id}: no visual`);
+  const row = { no: `${group}${num}`, id, wording: wording.trim(), trigger, name: Boolean(name), plays, visual };
+  row.say = pronounce(row);
+  rows.push(row);
 }
 const order = "CFHNW";
 rows.sort((a, b) => order.indexOf(a.no[0]) - order.indexOf(b.no[0]) || Number(a.no.slice(1)) - Number(b.no.slice(1)));
-if (rows.length !== 60) throw new Error(`expected 60 clips, found ${rows.length}`);
+// The script says 60; a different count is reported, never padded.
+if (rows.length !== 60) throw new Error(`the script says 60 clips; found ${rows.length}`);
+for (const id of [...Object.keys(PLAYS), ...Object.keys(VISUAL)]) if (!rows.some((r) => r.id === id)) throw new Error(`${id}: not in the script`);
 
 const cell = (s) => s.replace(/\|/g, "\\|");
 const out = [
@@ -43,10 +141,14 @@ const out = [
   "  name (D2). The preview uses a temporary \"Walker\".",
   "- **Once recorded:** each clip is listed in `assets/kid/km1-manifest.json`",
   "  under `narration`, and the narration adapter plays it with its caption.",
+  "- **Hear it again (the speaker)** replays the latest line from its start.",
+  "  It always interrupts whatever line is playing; lines never queue behind",
+  "  it. A new line likewise stops the one before it.",
+  `- **Count:** ${rows.length} clips (C ${rows.filter((r) => r.no[0] === "C").length}, F ${rows.filter((r) => r.no[0] === "F").length}, H ${rows.filter((r) => r.no[0] === "H").length}, N ${rows.filter((r) => r.no[0] === "N").length}, W ${rows.filter((r) => r.no[0] === "W").length}), the total the script states.`,
   "",
-  "| # | No. | ID | Exact wording | Trigger | File |",
-  "|---|---|---|---|---|---|",
-  ...rows.map((r, i) => `| ${i + 1} | ${r.no}${r.name ? " ✱" : ""} | \`${r.id}\` | ${cell(r.wording)} | ${cell(r.trigger)} | \`${r.id}.ogg\` |`),
+  "| # | No. | ID | Exact wording | Trigger | How it plays | On screen | Pronunciation | File |",
+  "|---|---|---|---|---|---|---|---|---|",
+  ...rows.map((r, i) => `| ${i + 1} | ${r.no}${r.name ? " ✱" : ""} | \`${r.id}\` | ${cell(r.wording)} | ${cell(r.trigger)} | ${cell(r.plays)} | ${cell(r.visual)} | ${cell(r.say)} | \`${r.id}.ogg\` |`),
   "",
 ];
 writeFileSync(resolve(ROOT, "kid-mode/locales/en/KM1-RECORDING-LIST.md"), out.join("\n"));

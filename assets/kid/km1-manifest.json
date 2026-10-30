@@ -1,67 +1,257 @@
 {
-  "version": 2,
-  "status": "Media-integration checkpoint for owner review (31 October 2026): five owner-supplied walker clips prepared. Point and Friend greeting have no owner clip and show the labelled temporary development visual. No recordings yet. Not accepted.",
+  "version": 3,
+  "status": "Media-integration checkpoint for owner review (30 October 2026): the five owner-supplied walker clips, prepared as transparent WebM (VP9 with alpha) with PNG stills. Point has no owner clip: Idle stands in, labelled. The friend has no clips: labelled temporary development visual. No recordings yet. Not accepted.",
   "playback": {
     "loop": "Plays from its first frame and repeats until the activity changes state.",
     "once": "Plays once from its first frame and stays on its last frame until the activity changes state.",
-    "rule": "The activity decides every state change, distance and timing. A clip is cut wherever the activity changes state; its length or end never moves the walker, orders the cards or decides success.",
+    "rule": "The activity decides every state change, distance and timing (ui/js/kid/timing.js). A clip is cut wherever the activity changes state; its length or end never moves the walker, orders the cards or decides success, and nothing listens for a clip ending. Each one-shot clip is no longer than the activity's action, so the whole gesture is seen.",
+    "fallback": "A state without media of its own shows its fallback state's media with a development label; without either, the labelled development visual. A clip that fails to load is replaced by its still, a still by the development visual.",
     "reducedMotion": "The state's still is shown instead of the clip."
   },
   "preparation": {
     "script": "scripts/kid-media.mjs",
-    "crop": [412, 0, 448, 704],
-    "output": [224, 352],
+    "crop": [
+      412,
+      0,
+      448,
+      704
+    ],
+    "output": [
+      224,
+      352
+    ],
     "feetLine": 683,
-    "key": { "similarity": 0.1, "blend": 0.05, "clearBelow": 8 },
+    "key": {
+      "similarity": 0.1,
+      "blend": 0.05,
+      "clearBelow": 8
+    },
     "crf": 30,
-    "notes": "All five sources share one scale and foot line (first frames: character 639 px tall, feet at y 683), so one crop is used for all and nothing is rescaled per clip; the 448 x 704 box contains the character in every frame of every clip, and is scaled by exactly one half. Audio is dropped."
+    "notes": "All five sources share one scale and foot line (first frames: character 639 px tall, feet at y 683), so one crop is used for all and nothing is rescaled per clip; the 448 x 704 box contains the character in every frame of every clip (union x 426-859, y 18-687), and is scaled by exactly one half. Audio is dropped. ranges are [first, end) source frame numbers at 24 fps, joined in order."
   },
   "states": {
     "idle": {
-      "actor": "walker",
       "label": "Idle",
+      "actor": "walker",
       "loop": true,
-      "media": { "type": "video", "src": "assets/kid/walker/idle.webm", "still": "assets/kid/walker/idle.png", "playback": "loop" },
-      "source": { "file": "assets/kid/source/idle-pose.mp4", "ownerFile": "Idle pose.mp4", "sha256": "39f7c955faf83e7498b8d2358a7930a255d2157f9357e5ff0740903ce53155e6", "fps": 24, "frames": [46, 226], "still": 46, "key": "0x14CB1A", "why": "Frames 46-225 (1.92-9.42 s): standing, breathing and blinking; frame 225 is close to frame 46 (mean grey difference 0.93 of 255), so the loop joins without a visible jump." }
+      "media": {
+        "type": "video",
+        "src": "assets/kid/walker/idle.webm",
+        "still": "assets/kid/walker/idle.png",
+        "playback": "loop"
+      },
+      "source": {
+        "file": "assets/kid/source/idle-pose.mp4",
+        "ownerFile": "Idle pose.mp4",
+        "sha256": "39f7c955faf83e7498b8d2358a7930a255d2157f9357e5ff0740903ce53155e6",
+        "fps": 24,
+        "ranges": [
+          [
+            46,
+            226
+          ]
+        ],
+        "still": 46,
+        "key": "0x14CB1A",
+        "why": "Standing, breathing and blinking. Frame 225 is close to frame 46 (mean grey difference 0.93 of 255, less than the clip's own frame-to-frame change), so the loop joins without a visible jump.",
+        "inspection": {
+          "openingHold": [
+            0,
+            2
+          ],
+          "action": "No gesture: a slow breathing sway throughout (furthest from frame 0 near frames 30 and 138), with a blink near 216",
+          "returnToNeutral": "Near frames 54, 114 and 174",
+          "finalHold": [
+            230,
+            239
+          ],
+          "defects": "None found"
+        }
+      }
     },
     "step": {
-      "actor": "walker",
       "label": "Step",
+      "actor": "walker",
       "loop": true,
-      "media": { "type": "video", "src": "assets/kid/walker/step.webm", "still": "assets/kid/walker/step.png", "playback": "loop" },
-      "source": { "file": "assets/kid/source/walking-pose.mp4", "ownerFile": "walking pose.mp4", "sha256": "d86fa7840a25f01e40a42db555de6800d02a46c7e50904c8915140ca68454767", "fps": 24, "frames": [43, 53], "still": 47, "key": "0x17CB1F", "why": "One right-facing stride in place (1.79-2.21 s). The clip walks in place, turning: after frame 53 the character turns to the camera, then to the left with a blink, and no full two-step cycle loops cleanly (best two-step join: 6.6, against 4.3 for this stride, about one frame's change). The activity moves the walker one square per Step while this loops." }
+      "media": {
+        "type": "video",
+        "src": "assets/kid/walker/step.webm",
+        "still": "assets/kid/walker/step.png",
+        "playback": "loop"
+      },
+      "source": {
+        "file": "assets/kid/source/walking-pose.mp4",
+        "ownerFile": "walking pose.mp4",
+        "sha256": "d86fa7840a25f01e40a42db555de6800d02a46c7e50904c8915140ca68454767",
+        "fps": 24,
+        "ranges": [
+          [
+            43,
+            53
+          ]
+        ],
+        "still": 47,
+        "key": "0x17CB1F",
+        "why": "One right-facing stride in place (1.79-2.21 s), looped while the activity moves the walker one square per Step. No two-step cycle loops cleanly (best two-step join 6.6, against 4.3 here, about one frame's normal change).",
+        "inspection": {
+          "openingHold": [
+            0,
+            34
+          ],
+          "action": "Walks in place from frame 35, turning: frames 42-52 face right (the direction of travel), then the character turns to the camera and to the left",
+          "returnToNeutral": [
+            136,
+            170
+          ],
+          "finalHold": [
+            170,
+            239
+          ],
+          "defects": "None found; one fast frame at 143 (the turn), outside the used range"
+        }
+      }
     },
     "wave": {
-      "actor": "walker",
       "label": "Wave",
+      "actor": "walker",
       "loop": false,
-      "media": { "type": "video", "src": "assets/kid/walker/wave.webm", "still": "assets/kid/walker/wave.png", "playback": "once" },
-      "source": { "file": "assets/kid/source/wave-pose.mp4", "ownerFile": "Wave pose.mp4", "sha256": "7047be458bb2a53dd5bd7fdea69368fd49869b970ce56a395340890c5c487be7", "fps": 24, "frames": [37, 109], "still": 75, "key": "0x16CD1E", "why": "The arm starts rising at frame 37 and waves from frame 45; the activity's Wave (1.5 s, slow 2.4 s) shows the rise and the waving, then returns to Idle. The clip's own lowering (frames 156-168) isn't reached." }
+      "media": {
+        "type": "video",
+        "src": "assets/kid/walker/wave.webm",
+        "still": "assets/kid/walker/wave.png",
+        "playback": "once"
+      },
+      "source": {
+        "file": "assets/kid/source/wave-pose.mp4",
+        "ownerFile": "Wave pose.mp4",
+        "sha256": "7047be458bb2a53dd5bd7fdea69368fd49869b970ce56a395340890c5c487be7",
+        "fps": 24,
+        "ranges": [
+          [
+            34,
+            92
+          ],
+          [
+            155,
+            169
+          ]
+        ],
+        "still": 75,
+        "key": "0x16CD1E",
+        "why": "The whole gesture in 3.0 s: the arm rises (34-48), holds, waves one and a half times (58-91), then the clip's own lowering (155-168) back to standing. The long middle of the waving (92-154) is left out; frame 91 matches frame 155 (difference 2.3, within the clip's normal frame-to-frame change of 1-2.6 there), so the join is not visible as a jump.",
+        "inspection": {
+          "openingHold": [
+            0,
+            33
+          ],
+          "action": "Arm rises 34-48, hand held up 49-57, waving 58-154 (about 13 frames a wave)",
+          "returnToNeutral": [
+            155,
+            168
+          ],
+          "finalHold": [
+            169,
+            239
+          ],
+          "defects": "None found"
+        }
+      }
     },
     "point": {
-      "actor": "walker",
       "label": "Point",
+      "actor": "walker",
       "loop": false,
       "media": null,
-      "missing": "No owner clip for Point (used when meeting the walker and on Help's first rung). The labelled development visual is shown; no other clip is substituted."
+      "fallback": "idle",
+      "missing": "No owner clip for Point (used when meeting the walker and on Help's first rung). Idle stands in, with a development label, while the scene lights home; no other clip is substituted."
     },
     "celebrate": {
-      "actor": "walker",
       "label": "Celebrate",
+      "actor": "walker",
       "loop": false,
-      "media": { "type": "video", "src": "assets/kid/walker/celebrate.webm", "still": "assets/kid/walker/celebrate.png", "playback": "once" },
-      "source": { "file": "assets/kid/source/celebration-pose.mp4", "ownerFile": "Celebration pose.mp4", "sha256": "182c9b75ce1f47f5c94a5762cf3efbacee8f396bdd32aefa778d4878e4a46ea7", "fps": 24, "frames": [24, 110], "still": 76, "key": "0x1FCD2A", "why": "From the first movement (1.0 s) through the cheer and jump (frames 54-70) back to standing (4.58 s). The activity holds Celebrate for 3.6 s, so the whole cheer is seen." }
+      "media": {
+        "type": "video",
+        "src": "assets/kid/walker/celebrate.webm",
+        "still": "assets/kid/walker/celebrate.png",
+        "playback": "once"
+      },
+      "source": {
+        "file": "assets/kid/source/celebration-pose.mp4",
+        "ownerFile": "Celebration pose.mp4",
+        "sha256": "182c9b75ce1f47f5c94a5762cf3efbacee8f396bdd32aefa778d4878e4a46ea7",
+        "fps": 24,
+        "ranges": [
+          [
+            23,
+            111
+          ]
+        ],
+        "still": 76,
+        "key": "0x1FCD2A",
+        "why": "The whole cheer, 3.67 s: fists up (23-35), two jumps (40-61, 63-76), cheering (77-90) and back to standing (91-110). The activity holds Celebrate for 3.7 s, so it is seen whole.",
+        "inspection": {
+          "openingHold": [
+            0,
+            22
+          ],
+          "action": "Fists up 23-35, jumps 40-61 and 63-76 (the highest point at 71), cheering 77-90",
+          "returnToNeutral": [
+            91,
+            110
+          ],
+          "finalHold": [
+            111,
+            239
+          ],
+          "defects": "None found; frames 47-52, 71 and 95 change fast (the jumps), not defects"
+        }
+      }
     },
     "think": {
-      "actor": "walker",
       "label": "Think",
+      "actor": "walker",
       "loop": false,
-      "media": { "type": "video", "src": "assets/kid/walker/think.webm", "still": "assets/kid/walker/think.png", "playback": "once" },
-      "source": { "file": "assets/kid/source/thinking-pose.mp4", "ownerFile": "Thinking pose.mp4", "sha256": "4ec2c6017f92ea98dc86f6c852f7cdd345e975b378529e709b3240163e12f5b1", "fps": 24, "frames": [27, 49], "still": 60, "key": "0x18CC1E", "why": "The hand rises to the chin (1.13-2.0 s) and the clip stays on frame 48, hand at chin, until the plan changes: a held thinking pose after a missed goal." }
+      "media": {
+        "type": "video",
+        "src": "assets/kid/walker/think.webm",
+        "still": "assets/kid/walker/think.png",
+        "playback": "once"
+      },
+      "source": {
+        "file": "assets/kid/source/thinking-pose.mp4",
+        "ownerFile": "Thinking pose.mp4",
+        "sha256": "4ec2c6017f92ea98dc86f6c852f7cdd345e975b378529e709b3240163e12f5b1",
+        "fps": 24,
+        "ranges": [
+          [
+            23,
+            49
+          ]
+        ],
+        "still": 60,
+        "key": "0x18CC1E",
+        "why": "The hand rises to the chin (23-48, 1.08 s); the clip then stays on its last frame, hand at chin, until the plan changes, when the activity returns the walker to Idle.",
+        "inspection": {
+          "openingHold": [
+            0,
+            22
+          ],
+          "action": "Hand rises 23-47 to the chin; held 48-168, with a small adjustment (63-72), a head tilt (120-135) and a blink (about 165)",
+          "returnToNeutral": [
+            169,
+            204
+          ],
+          "finalHold": [
+            205,
+            239
+          ],
+          "defects": "None found; frame 47 changes fast (the hand reaching the chin), not a defect"
+        }
+      }
     },
     "friendGreeting": {
-      "actor": "friend",
       "label": "Friend greeting",
+      "actor": "friend",
       "loop": false,
       "media": null,
       "missing": "No owner clip for the friend at all (greeting or resting). The labelled development visual is shown; no other clip is substituted."

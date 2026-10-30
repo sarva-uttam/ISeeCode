@@ -131,11 +131,45 @@ test("the English messages match the reviewed script word for word", () => {
   for (const [, id, text] of textRows) assert.equal(messages.messages[id], text.trim(), id);
 });
 
+// The track types in a WebM file's header (1 video, 2 audio): a small
+// EBML walk of Segment > Tracks > TrackEntry > TrackType.
+function webmTrackTypes(bytes) {
+  const types = [];
+  const vint = (at, keepMarker) => {
+    const first = bytes[at];
+    let length = 1;
+    while (length <= 8 && !(first & (0x80 >> (length - 1)))) length++;
+    let value = keepMarker ? first : first & (0xff >> length);
+    for (let i = 1; i < length; i++) value = value * 256 + bytes[at + i];
+    return { value, length };
+  };
+  const walk = (from, to) => {
+    let at = from;
+    while (at < to) {
+      const id = vint(at, true);
+      const size = vint(at + id.length, false);
+      const body = at + id.length + size.length;
+      const unknown = size.value === 2 ** (7 * size.length) - 1;
+      const end = unknown ? to : Math.min(to, body + size.value);
+      if (id.value === 0x18538067 || id.value === 0x1654ae6b || id.value === 0xae) walk(body, end);
+      else if (id.value === 0x83) types.push(bytes[body]);
+      else if (id.value === 0x1f43b675) return; // the first Cluster: the header is done
+      at = end;
+    }
+  };
+  walk(0, bytes.length);
+  return types;
+}
+
 test("the asset manifest: the owner's five clips, prepared as recorded; Point and Friend greeting missing", async () => {
   const { createHash } = await import("node:crypto");
-  const { existsSync } = await import("node:fs");
+  const { existsSync, statSync } = await import("node:fs");
+  const { TIMING } = await import("../../ui/js/kid/timing.js");
   assert.deepEqual(Object.keys(manifest.states), ["idle", "step", "wave", "point", "celebrate", "think", "friendGreeting"]);
   const supplied = { idle: "Idle pose.mp4", step: "walking pose.mp4", wave: "Wave pose.mp4", celebrate: "Celebration pose.mp4", think: "Thinking pose.mp4" };
+  // How long the activity holds each one-shot state (the clip must fit, so
+  // the whole gesture is seen; the activity, not the clip, ends it).
+  const holds = { wave: TIMING.WAVE_MS, celebrate: TIMING.CELEBRATE_MS };
   for (const [id, entry] of Object.entries(manifest.states)) {
     assert.ok(["walker", "friend"].includes(entry.actor), id);
     assert.equal(typeof entry.label, "string");
@@ -149,17 +183,31 @@ test("the asset manifest: the owner's five clips, prepared as recorded; Point an
     // The original is kept unchanged: its checksum is the owner's file's.
     const bytes = readFileSync(new URL(`../../${source.file}`, import.meta.url));
     assert.equal(createHash("sha256").update(bytes).digest("hex"), source.sha256, id);
-    const [from, to] = source.frames;
-    assert.ok(Number.isInteger(from) && Number.isInteger(to) && from >= 0 && to > from && to <= 240, `${id} trim`);
+    let frames = 0;
+    let last = -1;
+    for (const [from, to] of source.ranges) {
+      assert.ok(Number.isInteger(from) && Number.isInteger(to) && from > last && to > from && to <= 240, `${id} ranges`);
+      frames += to - from;
+      last = to;
+    }
+    for (const key of ["openingHold", "action", "returnToNeutral", "finalHold", "defects"]) assert.ok(key in source.inspection, `${id} inspection: ${key}`);
     assert.ok(source.still >= 0 && source.still < 240, `${id} still`);
     assert.match(source.key, /^0x[0-9A-F]{6}$/);
     assert.equal(media.type, "video");
     assert.ok(["loop", "once"].includes(media.playback), id);
-    assert.ok(existsSync(new URL(`../../${media.src}`, import.meta.url)), media.src);
+    if (holds[id]) assert.ok((frames / source.fps) * 1000 <= holds[id], `${id}: the ${frames}-frame clip fits the activity's ${holds[id]} ms`);
     assert.ok(existsSync(new URL(`../../${media.still}`, import.meta.url)), media.still);
+    // The derivative: video only, no audio track, and small.
+    const webm = readFileSync(new URL(`../../${media.src}`, import.meta.url));
+    assert.deepEqual(webmTrackTypes(webm), [1], `${media.src}: one video track, no audio`);
+    assert.ok(statSync(new URL(`../../${media.src}`, import.meta.url)).size < 400_000, media.src);
   }
   assert.equal(manifest.states.step.media.playback, "loop");
-  assert.equal(manifest.states.think.media.playback, "once");
+  assert.equal(manifest.states.idle.media.playback, "loop");
+  for (const id of ["wave", "celebrate", "think"]) assert.equal(manifest.states[id].media.playback, "once", `${id} never loops`);
+  // Point: Idle stands in (labelled); the friend: nothing.
+  assert.equal(manifest.states.point.fallback, "idle");
+  assert.equal(manifest.states.friendGreeting.fallback, undefined);
   assert.equal(manifest.states.friendGreeting.actor, "friend");
   assert.deepEqual(manifest.narration, {}, "no substitute recordings");
 });
@@ -202,5 +250,11 @@ test("the recording list has all 60 clips, word for word, in order", () => {
     assert.equal(file, id);
     assert.ok(trigger.trim(), `${id} has a trigger`);
   });
+  // Trigger, how it plays, what is on screen, pronunciation: none empty.
+  for (const line of list.split("\n").filter((l) => /^\| \d+ \|/.test(l))) {
+    const cells = line.split(/(?<!\\)\|/).slice(1, -1).map((c) => c.trim());
+    assert.equal(cells.length, 9, line);
+    assert.ok(cells.every(Boolean), line);
+  }
   assert.equal(new Set(rows.map((r) => r[3])).size, 60);
 });

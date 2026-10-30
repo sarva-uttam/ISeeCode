@@ -14,8 +14,15 @@ ready:
 five clips: Idle, Step (walking), Wave, Think and Celebrate. They are
 prepared with transparent backgrounds and a shared foot line;
 [../characters/KM1-MEDIA.md](../characters/KM1-MEDIA.md) records the
-inspection, trims, checks and open points. Point and the friend still
-show the labelled development visual, because no clips exist for them.
+inspection, trims, checks and open points. A second pass:
+
+- shows the whole wave, including the lowering;
+- puts every action's duration in `ui/js/kid/timing.js`;
+- adds still fallbacks for clips that fail to load;
+- pauses clips while hidden or after leaving.
+
+Point has no clip: Idle stands in, labelled "Point clip not supplied".
+The friend has no clips and still shows the labelled development visual.
 Recording waits on the voice review of
 [../locales/en/KM1-RECORDING-LIST.md](../locales/en/KM1-RECORDING-LIST.md).
 
@@ -34,8 +41,8 @@ The words are in [../locales/en/KM1-SCRIPT.md](../locales/en/KM1-SCRIPT.md)
 | Recovery | `kidView.js` | After a valid plan misses the goal: the walker stays where it ended in the **Think** state, "Oops! Let's try again.", and Watch again, Help and Try again are offered. **Watch again** is a slow replay counting the Steps, then the reason. **Try again** sends the walker back, keeping the plan. After 2 misses in a row, Help pulses once. **The hint ladder** (Help) goes goal, count the squares, count the Steps, then Show me. |
 | Outcome kinds | `kidView.js` | The four kinds of plan section 5 are kept apart: goal reached; a valid plan that misses; an editor limit (full or empty plan); and a system failure (dimmed scene, no walker pose, "Something went wrong. Let's restart." and Restart). Stop is not a play and has no outcome ("Stopped."). |
 | Parent support | `kidView.js` | The introduction; the Grown-ups dialog (it pauses the activity), with concept, question, hint, signs of understanding, the offline game, sound on/off, notes on failures or missing media, Exit Kid Mode, and the **session-only summary**: on their own, with hints, after being shown, or not reached yet, for each practice stage. |
-| Character renderer | `ui/js/kid/renderer.js` | **Replaceable.** The activity calls `setState(actor, state)` and moves the walker itself; the renderer only shows the state. A state with media in the manifest shows it: the owner's video, looped or cut to the activity's timing, or a still for reduced motion. A state without media, or whose media fail to load, shows the labelled temporary development visual, and the parent panel lists it. |
-| Asset manifest | `assets/kid/km1-manifest.json` | The owner's seven states: **Idle, Step, Wave, Point, Celebrate, Think, Friend greeting**. Each has its actor, label, loop, and `media: null` until the videos arrive (`{ "type": "video", "src", "still" }`; `"image"` also works). `narration` maps message IDs to approved recordings and is empty. |
+| Character renderer | `ui/js/kid/renderer.js` | **Replaceable.** The activity calls `setState(actor, state)` and moves the walker itself; the renderer only shows the state. A state with media in the manifest shows it: the owner's video, looped or cut to the activity's timing, or a still for reduced motion. A state without media may name a fallback state (Point: Idle), shown with a development label. A clip that fails to load is replaced by its still, and a still by the labelled temporary development visual; the parent panel lists each. Clips pause with Grown-ups, a hidden page or leaving. |
+| Asset manifest | `assets/kid/km1-manifest.json` | The owner's seven states: **Idle, Step, Wave, Point, Celebrate, Think, Friend greeting**. Each has its actor and label. Five have the owner's prepared clips (`{ "type": "video", "src", "still", "playback" }`; `"image"` also works), with their source, checksum, frame ranges and inspection; Point and Friend greeting have `media: null`, and Point names Idle as its fallback. `narration` maps message IDs to approved recordings and is empty. |
 | Narration adapter | `ui/js/kid/narrator.js` | `say(id)` shows the caption and, when the manifest has a recording for that ID, plays it. A missing or failing recording is skipped and noted for the parent. No speech synthesis, and no substitute voice. Each caption stays long enough to read aloud (about 1.4 s plus 0.4 s a word). |
 | Clock | `ui/js/kid/clock.js` | Every wait can be paused (Grown-ups open) and cancelled (Stop, Restart, Play again, leaving the view). |
 | Messages | `kid-mode/locales/en/km1.json` | English only, keyed by stable IDs. The walker's name is a temporary "Walker" until D2. Checked word for word against the script by the unit tests. |

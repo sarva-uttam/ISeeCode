@@ -8,8 +8,11 @@ by this folder.
 
 **Preparation started 29 October 2026** (after the owner approved R1–R7): the
 plan for the first activity, for owner review before any implementation, is
-[lessons/KM1-FIRST-ACTIVITY.md](lessons/KM1-FIRST-ACTIVITY.md), with its draft
-English script in [locales/en/KM1-SCRIPT.md](locales/en/KM1-SCRIPT.md).
+[lessons/KM1-FIRST-ACTIVITY.md](lessons/KM1-FIRST-ACTIVITY.md), with its
+English narration script in [locales/en/KM1-SCRIPT.md](locales/en/KM1-SCRIPT.md)
+and its artwork and audio brief in
+[lessons/KM1-ASSET-BRIEF.md](lessons/KM1-ASSET-BRIEF.md). Decisions D1 and D4–D8
+approved 30 October 2026; D2 (character) and D3 (voice) pending.
 
 ## Audience and experience
 

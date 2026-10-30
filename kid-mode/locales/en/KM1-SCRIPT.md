@@ -1,121 +1,238 @@
-# KM1 "Step by step": English script (draft for owner review)
+# KM1 "Step by step": English narration script (final draft for owner review)
 
-Status: **draft wording for review; not implemented, not recorded.** It
-belongs to the plan in
-[../../lessons/KM1-FIRST-ACTIVITY.md](../../lessons/KM1-FIRST-ACTIVITY.md).
+Status: **final wording for owner review; not implemented and not
+recorded.** Revision 2, 30 October 2026, reconciled with the four-card
+plan and the outcome kinds in
+[../../lessons/KM1-FIRST-ACTIVITY.md](../../lessons/KM1-FIRST-ACTIVITY.md)
+(sections 3–6). Recording requirements are in
+[../../lessons/KM1-ASSET-BRIEF.md](../../lessons/KM1-ASSET-BRIEF.md),
+section 7.
 
-How this file is organised, so later translations can follow it:
+## 1. How this file is organised (for later translations)
 
-- Each line has a stable **ID**. The activity definition refers only to
-  IDs; it never contains words. A translation is a copy of this table with
-  the Caption column translated and its own audio clips, reviewed by a
-  fluent speaker and an early-childhood educator ([locales README](../README.md)).
-- `{friend}` is the character's name (owner decision D2). Names and card
-  words are placeholders that each locale may adapt; card *behaviour*
-  never changes with the locale.
-- **Audio**: each child-facing line has one clip, named after its ID
-  (`km1.meet.1` → `assets/kid/audio/en/km1.meet.1.ogg`). Parent lines are
-  text only in KM1; audio for them is optional (D3).
-- Child lines are short on purpose (the owner's short-feedback policy);
-  longer explanations are in Watch again and the parent notes.
+- **Stable IDs.** Each line has a stable ID. The activity definition
+  refers only to IDs and clip numbers; it never contains words.
+- **Translations.** A translation copies sections 3–5 with the wording
+  translated and its own recordings. It is reviewed by a fluent speaker
+  and an early-childhood educator ([locales README](../README.md)).
+  Triggers and clip numbers never change with the locale, and neither
+  does card behaviour.
+- **`{walker}`** is the main character's name (decision D2, pending). A
+  locale may adapt it. The characters are never referred to with a
+  pronoun, only the name or "a friend", so no locale has to choose a
+  gender.
+- **Card names.** "Step" and "Wave" are the cards' names. They are
+  capitalised in captions and spoken like ordinary words. A locale
+  translates them, and the same word must then appear on the card label
+  (`km1.ctl.*`).
+- **Audio.** Every child-facing line has one clip:
+  `assets/kid/audio/en/<id>.ogg`. Parent text (section 6) isn't narrated
+  in KM1.
+- **"Tap"** is spoken for every control, including for keyboard users.
+  The parent notes explain that Enter or Space does the same.
 
-## Child-facing lines
+## 2. Captions and spoken words
 
-| ID | Caption (and what is spoken) | Where |
+The caption is exactly the spoken text. `{walker}` is replaced by the
+approved name in both.
+
+**Length:** most lines are under 6 words. The longest is F05 (9 words),
+heard only when the plan is full; then C16 and C24 (7 words).
+
+## 3. Narration clips, in order of first use (56)
+
+Prefixes:
+
+- **C**: stage narration;
+- **F**: feedback;
+- **H**: hint ladder;
+- **N**: numbers;
+- **W**: Watch again reasons.
+
+Names: ✱ marks the 8 clips containing `{walker}`, which are recorded
+after D2.
+
+### Stage narration
+
+| No. | ID | Exact wording | Trigger | Stage |
+|---|---|---|---|---|
+| C01 ✱ | `km1.meet.1` | This is {walker}. | Stage 1 begins, straight after the parent taps **Start with my child**. The walker is `idle` on the start square. | 1 |
+| C02 ✱ | `km1.meet.2` | {walker} wants to go home. | C01 ends. The walker plays `lookhome`; home is lit. | 1 |
+| C03 | `km1.meet.3` | Let's help! | C02 ends. | 1 |
+| C04 | `km1.hear.1` | Tap the speaker to hear me again. | C03 ends; the spotlight moves to the speaker. Plays again when the child taps the speaker. Stage 3 starts when that repeat ends. | 2 |
+| C05 | `km1.step.intro` | This is Step. | Stage 3 begins; the spotlight moves to the Step card. | 3 |
+| C06 | `km1.step.means` | Step means: move one square. | C05 ends. | 3 |
+| C07 | `km1.step.demo.tap` | I tap Step. It goes in the plan. | C06 ends. The pointer taps Step on "tap", and the card enters slot 1 on "plan". | 3 |
+| C08 | `km1.play.intro` | Play does the plan. | C07 ends; the spotlight moves to Play, then the pointer taps Play. | 3 |
+| C09 | `km1.step.demo.watch` | Watch: one Step, one square. | The demonstration play starts (the walker steps 1 square). Then the walker `return`s and the plan clears. | 3 |
+| C10 | `km1.a1.tapstep` | Tap Step. | Stage 4 begins (only Step is active). Also an 8 s hint: in stage 8 when the plan is empty, and in stage 10 after C29 or C30. | 4, 8, 10 |
+| C11 | `km1.a1.again` | Tap Step again. | Stage 4: the first card enters the plan. | 4 |
+| C12 | `km1.a1.play` | Now tap Play. | When it's time for the child to play (only Play active): stage 4 after the second card; stage 5 after the child's Remove; stage 10 after the third card. | 4, 5, 10 |
+| C13 | `km1.remove.watch` | Watch this plan. | Stage 5 begins. The pointer then taps Step 4 times and plays; the walker ends 2 squares past home. | 5 |
+| C14 | `km1.remove.intro` | Oops, too many Steps. | The guide's play ends; the walker plays `notyet`. | 5 |
+| C15 | `km1.remove.means` | Remove takes the last card away. | C14 ends; the spotlight moves to Remove. The pointer taps Remove on "last card", and 3 cards are left. | 5 |
+| C16 | `km1.remove.try` | Still too many. Now you tap Remove. | C15 ends (only Remove active). | 5 |
+| C17 | `km1.watch.intro` | Tap Watch again to see it slowly. | After F01 in stage 5; the spotlight moves to Watch again (only it active). | 6 |
+| C18 | `km1.home.moved` | Now home is here. | Home moves (stage 7: to square 3; stage 9: back to 2; stage 11: to 3), as the home fades into its new square. | 7, 9, 11 |
+| C19 | `km1.help.intro` | If you get stuck, tap Help. | C18 ends in stage 7; the spotlight moves to Help (only it active). | 7 |
+| C20 | `km1.help.more` | Tap Help again for more help. | H01 ends in stage 7 only. Stage 8 starts when C20 ends. | 7 |
+| C21 | `km1.a2.ask` | How many Steps to get home? | Stage 8 begins (free building). | 8 |
+| C22 | `km1.wave.friend` | A friend is waiting at home. | C18 ends in stage 9; the friend appears at home (`friend.idle`). | 9 |
+| C23 | `km1.wave.intro` | This is Wave. | C22 ends; the spotlight moves to the Wave card. | 9 |
+| C24 | `km1.wave.means` | Wave means: say hello with your hand. | C23 ends. The pointer then builds Step, Step, Wave and plays. | 9 |
+| C25 | `km1.wave.demo.right` | Step, Step, then Wave. Hello! | The friend starts `waveback` (the walker waved at home). Then the pointer taps Remove 3 times and builds Wave, Step, Step. | 9 |
+| C26 | `km1.wave.demo.wrong` | Wave first? Too far away to see. | In the second demonstration play, the walker waves on the start square; the friend stays `idle`. The play then continues home. | 9 |
+| C27 | `km1.order` | The computer does the cards in order. | The second demonstration play ends (the walker `notyet` at home). | 9 |
+| C28 | `km1.b.goal` | Walk home, then wave. | Stage 10 begins. | 10 |
+| C29 | `km1.b.first` | What comes first? | C28 ends. | 10 |
+| C30 | `km1.b.next` | What comes next? | Stage 10: the first card enters the plan. | 10 |
+| C31 | `km1.b.last` | What comes last? | Stage 10: the second card enters the plan. | 10 |
+| C32 | `km1.b.tapwave` | Tap Wave. | Stage 10: 8 s after C31 with no new card. | 10 |
+| C33 | `km1.indep.goal` | Your turn: go home and wave. | C18 ends in stage 11. No prompts after this. | 11 |
+| C34 ✱ | `km1.finish.1` | You helped {walker} get home! | F01 ends in stage 11 (with the celebration). | 12 |
+| C35 | `km1.finish.again` | Play again? | C34 ends; **Play again** and **Grown-ups** are shown. | 12 |
+
+In stages 8 and 10, the prompts and 8 s hints stop once the child has
+played; after a miss, only the recovery lines (F, H, W) are used.
+
+### Feedback (the four outcome kinds, plan section 5)
+
+| No. | ID | Exact wording | Trigger | Outcome kind |
+|---|---|---|---|---|
+| F01 | `km1.fb.success` | You did it! | A child's own play reaches the goal (stages 4, 5, 8, 10, 11), with `celebrate` and X06. Never after a demonstration or Show me. | 1 Goal reached |
+| F02 | `km1.fb.retry` | Oops! Let's try again. | A child's own play misses (stages 8, 10, 11), with `notyet`. Watch again and Help stay available. | 2 Valid plan, missed goal |
+| F03 | `km1.fb.help` | Let's look together. | The first Help tap since the last Play or stage start, just before H01 | (help) |
+| F04 | `km1.fb.replay` | Let's watch it again. | Watch again tapped, before the slow replay | (help) |
+| F05 | `km1.fb.full` | The plan is full. Tap Remove to make room. | A card tapped while the plan has 4 cards (stages 8, 10, 11), with X08 | 3 Editor limit |
+| F06 | `km1.fb.empty` | Add a card first. | Play tapped with an empty plan (stages 8, 10, 11) | 3 Editor limit |
+| F07 | `km1.fb.system` | Something went wrong. Let's restart. | A system failure (plan section 5), with the scene dimmed and **Restart** shown. Not used for audio failures (those are skipped quietly). | 4 System failure |
+
+### Hint ladder (each Help tap moves one rung, plan section 6)
+
+| No. | ID | Exact wording | Trigger |
+|---|---|---|---|
+| H01 ✱ | `km1.hint.goal` | Here is home. Here is {walker}. | Rung 1, after F03. Home lights on "home"; the walker plays `lookhome` on its name. |
+| H02 | `km1.hint.count` | Let's count the squares. | Rung 2. Then N01 … up to home's square (2 or 3), each lighting the next square. |
+| H03 | `km1.hint.wavelast` | Wave comes last. | Rung 2 in Part B (stages 10, 11), after the counting |
+| H04 | `km1.hint.steps` | Now let's count your Steps. | Rung 3, when the plan has at least one Step. Then N01 … for each Step card (up to N04), each lighting the card. |
+| H05 | `km1.hint.show` | Let me show you. | Rung 4 (Show me), before the guide fixes and plays the plan |
+| H06 | `km1.hint.yourturn` | Now it's your turn. | After Show me's play, the guide's Remove taps and the walker's `return` |
+
+### Numbers
+
+Used by H02, H04 and Watch again, which counts each Step card as it
+plays.
+
+| No. | ID | Exact wording |
 |---|---|---|
-| `km1.meet.1` | This is {friend}. | Stage 1 |
-| `km1.meet.2` | {friend} wants to go home. | Stage 1 |
-| `km1.meet.3` | Let's help! | Stage 1 |
-| `km1.hear.1` | Tap the speaker to hear me again. | Stage 2 |
-| `km1.step.intro` | This is Step. | Stage 3 |
-| `km1.step.means` | Step means: move one square. | Stage 3 |
-| `km1.step.demo.tap` | I tap Step. It goes in the plan. | Stage 3 |
-| `km1.play.intro` | Play does the plan. | Stage 3 |
-| `km1.step.demo.watch` | Watch: one Step, one square. | Stage 3 |
-| `km1.a1.tapstep` | Tap Step. | Stage 4 |
-| `km1.a1.again` | Tap Step again. | Stage 4 |
-| `km1.a1.play` | Now tap Play. | Stage 4 |
-| `km1.remove.intro` | Oops, one too many. | Stage 5 |
-| `km1.remove.means` | Remove takes the last card away. | Stage 5 |
-| `km1.remove.try` | Now you tap Remove. | Stage 5 |
-| `km1.watch.intro` | Tap Watch again to see it slowly. | Stage 6 |
-| `km1.a2.ask` | How many Steps to get home? | Stage 7 |
-| `km1.wave.intro` | This is Wave. | Stage 8 |
-| `km1.wave.means` | Wave means: say hello with your hand. | Stage 8 |
-| `km1.wave.friend` | {friend}'s friend is at home. | Stage 8 |
-| `km1.wave.demo.right` | Step, Step, then Wave. Hello! | Stage 8 |
-| `km1.wave.demo.wrong` | Wave first? Too far away to see. | Stage 8 |
-| `km1.order` | The computer does the cards in order. | Stage 8 |
-| `km1.b.goal` | Walk home, then wave. | Stage 9 |
-| `km1.b.first` | What comes first? | Stage 9 |
-| `km1.b.next` | What comes next? | Stage 9 |
-| `km1.b.last` | What comes last? | Stage 9 |
-| `km1.help.intro` | If you get stuck, tap Help. | Stage 10 |
-| `km1.indep.goal` | Your turn: go home and wave. | Stage 11 |
-| `km1.finish.1` | You did it! | Stage 12 |
-| `km1.finish.again` | Play again? | Stage 12 |
+| N01 | `km1.num.1` | One |
+| N02 | `km1.num.2` | Two |
+| N03 | `km1.num.3` | Three |
+| N04 | `km1.num.4` | Four |
 
-## Feedback (generic, the owner's wording)
+Spoken as counting: level, not as questions, each about 0.5 s.
 
-| ID | Caption | Used when |
+### Watch again: reasons
+
+Spoken once the slow replay of a **missed** play ends. A replay of a
+successful play ends without a reason.
+
+| No. | ID | Exact wording | Which miss |
+|---|---|---|---|
+| W01 ✱ | `km1.why.short` | {walker} stopped before home. | Short |
+| W02 ✱ | `km1.why.past` | {walker} walked past home. | Past (takes priority over the wave reasons) |
+| W03 ✱ | `km1.why.wave` | {walker} waved before getting home. | Waved early (Part B) |
+| W04 ✱ | `km1.why.nowave` | {walker} got home, but didn't wave. | No wave (Part B) |
+
+**Clips containing `{walker}` (✱):** C01, C02, C34, H01 and W01–W04 (8).
+
+**Not narrated:** stage 0 (parent text), the Grown-ups panel and the
+screen-reader strings in section 4.
+
+## 4. Controls and screen-reader text (not recorded)
+
+| ID | Text | Use |
 |---|---|---|
-| `km1.fb.success` | You did it! | Goal reached |
-| `km1.fb.retry` | Oops! Let's try again. | Goal not reached; always followed by Watch again, Help and Try again |
-| `km1.fb.help` | Let's look together. | Help opened |
-| `km1.fb.replay` | Let's watch it again. | Watch again started |
-| `km1.fb.system` | Something went wrong. Let's restart. | Asset or audio failure; never the child's mistake |
+| `km1.ctl.step` | Step | Card label and accessible name |
+| `km1.ctl.wave` | Wave | Card label and accessible name |
+| `km1.ctl.play` | Play | Button |
+| `km1.ctl.remove` | Remove | Button |
+| `km1.ctl.watch` | Watch again | Button |
+| `km1.ctl.help` | Help | Button |
+| `km1.ctl.playagain` | Play again | Button (stage 12) |
+| `km1.ctl.restart` | Restart | Button (system failure only) |
+| `km1.ctl.hear` | Hear it again | Speaker button |
+| `km1.ctl.grownups` | Grown-ups | Button |
+| `km1.sr.plan` | Plan: {count} of 4 cards. {list} | Live region and plan label, e.g. "Plan: 3 of 4 cards. Step, Step, Wave." |
+| `km1.sr.slot.empty` | Empty | An empty slot in the plan list |
+| `km1.sr.position` | {walker} is on square {n}. Home is square {home}. | Live region after each card (squares counted from 1 for listeners) |
+| `km1.sr.demo` | Watch: the guide taps {control}. | Live region when the pointer taps |
+| `km1.sr.wave.back` | The friend waves back. | Live region (X05) |
 
-## Hint ladder and Watch again
+## 5. Sound effects
 
-| ID | Caption | Notes |
-|---|---|---|
-| `km1.hint.goal` | Here is home. Here is {friend}. | Rung 1 |
-| `km1.hint.count` | Let's count the squares. | Rung 2, then numbers |
-| `km1.hint.wavelast` | Wave comes last. | Rung 2, Part B only |
-| `km1.hint.cards` | Now let's count your cards. | Rung 3 |
-| `km1.hint.show` | Let me show you. Then it's your turn. | Rung 4 (Show me) |
-| `km1.num.1` … `km1.num.3` | one / two / three | Counting clips |
-| `km1.why.short` | {friend} stopped before home. | Watch again, plan too short |
-| `km1.why.past` | {friend} walked past home. | Watch again, plan too long |
-| `km1.why.wave` | {friend} waved before getting home. | Watch again, wave too early |
+Not words, so not translated. Listed for completeness: see the
+[asset brief](../../lessons/KM1-ASSET-BRIEF.md), section 7 (X01–X09). No
+sound marks a miss or a system failure.
 
-## Controls (accessible names and visible labels)
-
-| ID | Label |
-|---|---|
-| `km1.ctl.step` | Step |
-| `km1.ctl.wave` | Wave |
-| `km1.ctl.play` | Play |
-| `km1.ctl.stop` | Stop |
-| `km1.ctl.remove` | Remove |
-| `km1.ctl.watch` | Watch again |
-| `km1.ctl.help` | Help |
-| `km1.ctl.tryagain` | Try again |
-| `km1.ctl.playagain` | Play again |
-| `km1.ctl.hear` | Hear it again |
-| `km1.ctl.mute` | Sound off / Sound on |
-| `km1.ctl.grownups` | Grown-ups |
-| `km1.sr.plan` | Plan: {count} cards. {list} |
-| `km1.sr.position` | {friend} is on square {n}. Home is square {home}. |
-
-## Parent introduction and notes (text)
+## 6. Parent text (stage 0 and the Grown-ups panel; text only)
 
 | ID | Text |
 |---|---|
 | `parent.km1.title` | Before you start: Step by step |
 | `parent.km1.what` | Your child will learn that a computer follows instructions one at a time, in order, exactly as they are. |
 | `parent.km1.how` | Sit beside your child and let them do the tapping. Ask "What do you think will happen?" before they press Play. If they get stuck, suggest the Help button before showing them. |
+| `parent.km1.keys` | Using a keyboard? Tab moves between buttons; Enter or Space taps. |
 | `parent.km1.time` | It takes about 10 to 15 minutes. You can stop at any time. |
-| `parent.km1.sound` | There is spoken narration with captions. You can turn sound off with the speaker button. |
+| `parent.km1.sound` | There is spoken narration with captions. You can turn sound off in the Grown-ups panel. |
 | `parent.km1.privacy` | Nothing is stored or sent. There are no accounts, purchases or adverts. |
 | `parent.km1.start` | Start with my child |
 | `parent.km1.concept` | Today: instructions happen one at a time, in order. |
-| `parent.km1.question` | Ask: "Which card makes {friend} wave? When should it come?" |
-| `parent.km1.hint` | Hint: count the squares together, then count the cards. |
-| `parent.km1.signs` | Signs of understanding: your child predicts where {friend} will stop before pressing Play, or fixes a plan without help. |
+| `parent.km1.question` | Ask: "Which card makes {walker} wave? When should it come?" |
+| `parent.km1.hint` | Hint: count the squares together, then count the Step cards. |
+| `parent.km1.signs` | Signs of understanding: your child says where {walker} will stop before pressing Play, or fixes a plan without help. |
+| `parent.km1.misses` | "Oops! Let's try again." means the plan worked but didn't reach the goal yet. That's a normal part of learning, not a mistake by the app. |
 | `parent.km1.caution` | Finishing the activity isn't proof of understanding, and taking longer isn't a problem. |
 | `parent.km1.offline` | Try this later: play "Be the robot". Your child gives you Step and Wave instructions along a row of cushions. |
+| `parent.km1.sound.toggle` | Sound on / Sound off |
+| `parent.km1.sound.note` | Some sounds couldn't play. The captions show every line. |
+| `parent.km1.failure` | Something in the activity didn't load or work properly. This wasn't caused by your child. Restart goes back to the start of this part. |
+| `parent.km1.summary.title` | How it went |
 | `parent.km1.summary.own` | On their own |
 | `parent.km1.summary.hints` | With hints |
 | `parent.km1.summary.shown` | After being shown |
 | `parent.km1.exit` | Exit Kid Mode |
+
+## 7. Changes from the first draft (29 October)
+
+**Renamed:**
+
+- `{friend}` (the main character) → `{walker}`.
+- The friend at home is now unnamed: C22 is "A friend is waiting at home."
+- `km1.hint.cards` → `km1.hint.steps`, so it counts Step cards
+  (H04).
+
+**New:**
+
+- C13 `km1.remove.watch`, C18 `km1.home.moved`, C20 `km1.help.more` and
+  C32 `km1.b.tapwave`;
+- F05 `km1.fb.full`, F06 `km1.fb.empty`, H06 `km1.hint.yourturn`, N04
+  `km1.num.4` and W04 `km1.why.nowave`;
+- the parent texts `parent.km1.keys`, `parent.km1.misses`,
+  `parent.km1.sound.note` and `parent.km1.failure`;
+- the screen-reader strings for slots, demonstrations and the friend.
+
+**Changed wording:**
+
+- C14 was "Oops, one too many."; it is now "Oops, too many Steps." The
+  demonstration plan is 4 Steps, 2 past home.
+- C16 now starts with "Still too many.", because one card is still
+  extra after the guide's Remove.
+- C34 replaces the duplicate "You did it!" (`km1.finish.1`), which F01
+  already says.
+- `parent.km1.sound` now says sound is turned off in the Grown-ups panel.
+
+**Removed:**
+
+- `km1.ctl.stop`, `km1.ctl.tryagain` and `km1.ctl.mute`. Sound off is now
+  a parent text toggle.

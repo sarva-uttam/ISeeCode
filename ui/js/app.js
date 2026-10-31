@@ -19,6 +19,7 @@ import { createLatestWins } from "./core/scheduler.js";
 import { createStorage } from "./core/storage.js";
 import { cleanName, createDocuments, isUntitledName, MAX_DOCUMENTS, NAME_MAX } from "./core/documents.js";
 import { createPreferences } from "./core/preferences.js";
+import { createPalettePreview } from "./core/palettePreview.js";
 import { downloadSource } from "./core/download.js";
 import { createEditorView } from "./views/editorView.js";
 import { createLearningPanel } from "./views/learningPanel.js";
@@ -47,6 +48,7 @@ const MAX_UPLOAD_BYTES = 256 * 1024;
 const NARROW = "(max-width: 1023px)";
 
 function initApp() {
+  const palette = createPalettePreview();
   // Reading localStorage itself can throw when site data is blocked.
   let backend = null;
   try {
@@ -214,11 +216,24 @@ function initApp() {
     },
   });
 
-  // The header's Modes and Languages lists. A mode: Home (shown from any
-  // other view, the workspace and its documents kept as they are), at its
-  // Modes section with that mode open.
+  // Header Modes: Kid previews the palette in the existing workspace;
+  // Normal exits it. Otherwise Normal and Pro open their Home details.
+  // No mode choice replaces the active document or changes its language.
   headerMenus = createHeaderMenus({
     onMode: (id) => {
+      if (id === "kiddy") {
+        palette.set(true);
+        if (nav.current !== "workspace") nav.show("workspace");
+        editor.textarea.focus({ preventScroll: true });
+        return;
+      }
+      if (id === "normal" && palette.enabled) {
+        palette.set(false);
+        if (nav.current !== "workspace") nav.show("workspace");
+        editor.textarea.focus({ preventScroll: true });
+        return;
+      }
+      palette.set(false);
       if (nav.current !== "home") nav.show("home");
       home.openMode(id);
     },
@@ -1571,3 +1586,4 @@ function initApp() {
 }
 
 document.addEventListener("DOMContentLoaded", initApp);
+

@@ -37,5 +37,8 @@
   // rather than the editor; ui/js/views/navigation.js removes the mark once
   // it shows a view.
   var where = window.location;
+  // Palette-only preview; no storage or theme preference is changed.
+  if (where && typeof URLSearchParams !== "undefined" && new URLSearchParams(where.search || "").get("palette") === "kiddy") root.setAttribute("data-palette", "kiddy");
   if (where && (where.hash === "" || where.hash === "#")) root.setAttribute("data-start-view", "home");
 })();
+

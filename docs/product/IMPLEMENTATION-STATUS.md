@@ -1,3 +1,12 @@
+> **Kiddy K1 — 1 November 2026:** a palette-only preview is implemented on
+> the existing workspace (header Modes → Kid → Palette preview). Normal exits
+> without replacing code. Light/Dark palettes respect high contrast; Home keeps
+> its own colours. Selected unit checks: 364 passed, 0 failed, 1 skipped. Browser
+> specs are prepared but unrun here (browser installation failed). No chibis,
+> narration or new lessons are implemented; visual approval remains pending.
+> See [K1 record](../../kid-mode/K1-PALETTE.md) and
+> [development stages](../../kid-mode/DEVELOPMENT-STAGES.md). Nothing merged or deployed.
+
 > **Owner correction — 1 November 2026:** KM1–KM3's card-and-walking direction
 > is withdrawn and its implementation removed. Kiddy Mode must retain the real
 > workspace and explanation panel, with recorded teacher–student dialogue,
@@ -149,3 +158,4 @@ Not changed by this approval:
   devices are not verified. No independent security review has been done.
 - The final frontend review has not happened.
 - No deployment has been verified.
+

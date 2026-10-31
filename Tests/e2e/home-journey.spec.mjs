@@ -1348,7 +1348,7 @@ test.describe("card timing, layout, bubble region and header menus", () => {
     for (const k of ["x", "y", "width", "height"]) expect(Math.abs(later[k] - at[k])).toBeLessThan(0.6);
   });
 
-  test("the header's Modes list opens the chosen mode at the eye, from Home and from the workspace, keeping the code", async ({ page }) => {
+  test("the header opens Kid's palette preview or Pro's eye details, keeping the code", async ({ page }) => {
     const errors = trackErrors(page);
     await settledHome(page);
     const trigger = page.locator("#navModesBtn");
@@ -1360,14 +1360,16 @@ test.describe("card timing, layout, bubble region and header menus", () => {
     await page.locator("#navModesMenu").getByRole("link", { name: /^Kid/ }).click();
     await expect(trigger).toHaveAttribute("aria-expanded", "false");
     await expect(page.locator("#navModesMenu")).toBeHidden();
-    await held(page, "modes");
-    await expect(page.locator("#modePupil")).toHaveAttribute("data-mode", "kiddy");
-    await expect(page.locator("#modePupil")).toContainText("Kid mode isn't built yet");
-    await expect(page.locator('.mode-circle[data-mode="kiddy"]')).toHaveAttribute("aria-expanded", "true");
+    // K1 changes only the header's Kid entry: the real workspace with its
+    // palette, explicitly labelled preview, not the retired board game.
+    await expect(page.locator("#workspace")).toBeVisible();
+    await expect(page.locator("html")).toHaveAttribute("data-palette", "kiddy");
+    await expect(page.locator("#kiddyPaletteLabel")).toBeVisible();
     // From the workspace, with code in it.
     await page.locator('.nav-btn[data-nav-view="workspace"]').click();
     await page.locator("#codeInput").fill("x = 41");
     await chooseMode(page, "Pro");
+    await expect(page.locator("html")).not.toHaveAttribute("data-palette", "kiddy");
     await expect(home(page)).toBeVisible();
     await held(page, "modes");
     await expect(page.locator("#modePupil")).toHaveAttribute("data-mode", "pro");
@@ -1786,3 +1788,4 @@ test.describe("prototype", () => {
     });
   }
 });
+

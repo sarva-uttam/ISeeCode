@@ -1,8 +1,9 @@
 // The header's Modes and Languages (HOME-JOURNEY): each a navigation
 // disclosure, a button that shows or hides a short list below it (not an
 // application menu: Tab moves through the list as through any links).
-// - Modes: Normal, Kid and Pro; each shows Home at its Modes section with
-//   that mode open (onMode, app.js).
+// - Modes: Kid opens the real workspace's palette preview. Normal exits
+//   that preview (otherwise opens Home's Normal details); Pro opens Home's
+//   Pro details. onMode in app.js owns this behaviour.
 // - Languages: the four languages, each its logo and name (what each
 //   supports is in the workspace and Help, not repeated here), the active
 //   document's marked as current; each opens the workspace with that
@@ -169,3 +170,4 @@ export function createHeaderMenus({ onMode, onLanguage, getLanguageId = () => nu
     },
   };
 }
+

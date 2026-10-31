@@ -2,7 +2,12 @@
 
 Owner correction: 1 November 2026 (Mauritius).
 Status: the previous card-and-walking preview is withdrawn. Development of that
-direction is stopped. The replacement experience is not built or accepted.
+direction is stopped. The full replacement experience is not built or accepted. **K1's palette-only
+preview is implemented for review** on the existing workspace; narrated lessons
+and chibis are not part of this checkpoint. See [K1-PALETTE.md](K1-PALETTE.md)
+and [DEVELOPMENT-STAGES.md](DEVELOPMENT-STAGES.md) for access, checks and the
+planned stages.
+
 
 ## The product
 
@@ -69,3 +74,4 @@ See [RESET-2026-11-01.md](RESET-2026-11-01.md) for the removal scope.
 Do not resume KM4 or recreate the withdrawn activities. The next implementation
 must follow this workspace-based direction. No merge, deployment or acceptance
 is authorised by this reset.
+

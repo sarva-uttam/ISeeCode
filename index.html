@@ -21,7 +21,8 @@
        (WORKSPACE palette checkpoint; the separate control at the right
        was removed). Modes and
        Languages (HOME-JOURNEY) each open a short list (headerMenus.js):
-       a mode shows Home at its Modes section with that mode open; a
+       Kid opens a palette-only workspace preview; Normal exits it;
+       otherwise Normal/Pro show their Home details. A
        language opens the workspace with it, never replacing code. The logo
        goes Home (R5); About, Privacy and Terms are linked from Home only
        (R5.3). -->
@@ -40,7 +41,7 @@
           <div class="nav-dropdown" id="navModesMenu" hidden>
             <ul class="nav-dropdown-list" aria-label="Modes">
               <li><a class="nav-dropdown-item" href="./" data-nav-mode="normal"><span class="nav-dropdown-name">Normal</span><span class="nav-dropdown-note">Plain-English explanations</span></a></li>
-              <li><a class="nav-dropdown-item" href="./" data-nav-mode="kiddy"><span class="nav-dropdown-name">Kid</span><span class="nav-dropdown-note">Not built yet</span></a></li>
+              <li><a class="nav-dropdown-item" href="?palette=kiddy#/workspace" data-nav-mode="kiddy"><span class="nav-dropdown-name">Kid</span><span class="nav-dropdown-note">Palette preview</span></a></li>
               <li><a class="nav-dropdown-item" href="./" data-nav-mode="pro"><span class="nav-dropdown-name">Pro</span><span class="nav-dropdown-note">Not built yet</span></a></li>
             </ul>
           </div>
@@ -56,6 +57,7 @@
     </nav>
 
     <div class="topbar-utilities">
+      <span id="kiddyPaletteLabel" class="kiddy-palette-label" hidden>Kiddy · Palette preview</span>
       <!-- Tutorial (R5.4, renamed from Quick tour): shown in the workspace
            only; replays the tutorial. -->
       <button type="button" class="tool-btn tour-btn" id="tourBtn" aria-haspopup="dialog">Tutorial</button>
@@ -1096,3 +1098,4 @@
   <script type="module" src="ui/js/app.js"></script>
 </body>
 </html>
+

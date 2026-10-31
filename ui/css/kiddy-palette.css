@@ -1,0 +1,116 @@
+/* K1: colour only, on the existing app. URL ?palette=kiddy; no new
+   workspace, tutorial, chibi, font, layout or code semantics. Home keeps
+   its own art direction. High contrast and forced colours take priority. */
+.kiddy-palette-label {
+  padding: 0.3rem 0.55rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 0.75rem;
+  font-weight: 650;
+}
+body[data-current-view="home"] .kiddy-palette-label,
+:root[data-start-view="home"] .kiddy-palette-label { display: none; }
+
+@media (forced-colors: none) {
+  :root[data-palette="kiddy"]:not([data-start-view="home"])[data-theme="light"]:not([data-contrast="high"]) body:not([data-current-view="home"]) {
+    --bg: #fff8e9;
+    --surface: #fffefa;
+    --surface-2: #e5f3ff;
+    --code-bg: #fffefa;
+    --border: #cbd8df;
+    --border-strong: #64798a;
+    --text: #182b4d;
+    --text-soft: #344968;
+    --muted: #506078;
+    --primary: #237446;
+    --primary-hover: #195e36;
+    --primary-ink: #ffffff;
+    --primary-text: #195e36;
+    --primary-soft: #e1f3e5;
+    --link: #145d9b;
+    --focus: #145d9b;
+    --focus-band: #fff2b8;
+    --selection: rgba(20, 93, 155, 0.2);
+    --menu-surface: #fffefa;
+    --menu-border: #64798a;
+    --menu-hover: #e5f3ff;
+    --menu-selected: #e1f3e5;
+    --ws-wash: linear-gradient(130deg, #fff8e9 0%, #f0f8ff 55%, #edf8ed 100%);
+    --ws-header: #fffaf0;
+    --ws-head: linear-gradient(100deg, #e5f3ff, #f5fbff);
+    --ws-tab-active: #e1f3e5;
+    --kid-green-head: linear-gradient(100deg, #e1f3e5, #f4fbf5);
+    --kid-blue: #1b61ae;
+    --kid-blue-hover: #144d8d;
+    --kid-blue-ink: #ffffff;
+    --kid-coral: #a83d36;
+    --kid-coral-soft: #ffede8;
+    --kid-yellow: #fff2b8;
+    --kid-yellow-ink: #554000;
+  }
+
+  :root[data-palette="kiddy"]:not([data-start-view="home"]):not([data-theme="light"]):not([data-contrast="high"]) body:not([data-current-view="home"]) {
+    --bg: #162237;
+    --surface: #202f47;
+    --surface-2: #2b415b;
+    --code-bg: #18263c;
+    --border: #465e78;
+    --border-strong: #91abc0;
+    --text: #f4f7ff;
+    --text-soft: #d9e7f5;
+    --muted: #becfe0;
+    --primary: #9dddab;
+    --primary-hover: #b6ebc0;
+    --primary-ink: #112b1b;
+    --primary-text: #9dddab;
+    --primary-soft: #244035;
+    --link: #a6d5ff;
+    --focus: #a6d5ff;
+    --focus-band: #3e3824;
+    --selection: rgba(166, 213, 255, 0.25);
+    --menu-surface: #202f47;
+    --menu-border: #91abc0;
+    --menu-hover: #2b415b;
+    --menu-selected: #244035;
+    --ws-wash: linear-gradient(130deg, #162237 0%, #1b3046 55%, #1d3534 100%);
+    --ws-header: #1b2b42;
+    --ws-head: linear-gradient(100deg, #2b415b, #24354b);
+    --ws-tab-active: #244035;
+    --kid-green-head: linear-gradient(100deg, #244035, #253c36);
+    --kid-blue: #a6d5ff;
+    --kid-blue-hover: #c7e5ff;
+    --kid-blue-ink: #142c45;
+    --kid-coral: #ffc0b0;
+    --kid-coral-soft: #4d343c;
+    --kid-yellow: #f7d978;
+    --kid-yellow-ink: #342b13;
+  }
+
+  :root[data-palette="kiddy"]:not([data-start-view="home"]):not([data-contrast="high"]) body[data-current-view="workspace"] .learning-panel .panel-header {
+    background: var(--kid-green-head);
+  }
+  :root[data-palette="kiddy"]:not([data-start-view="home"]):not([data-contrast="high"]) body:not([data-current-view="home"]) .run-btn:not(.is-running) {
+    background: var(--kid-blue);
+    border-color: var(--kid-blue);
+    color: var(--kid-blue-ink);
+  }
+  :root[data-palette="kiddy"]:not([data-start-view="home"]):not([data-contrast="high"]) body:not([data-current-view="home"]) .run-btn:not(.is-running):hover {
+    background: var(--kid-blue-hover);
+    border-color: var(--kid-blue-hover);
+  }
+  :root[data-palette="kiddy"]:not([data-start-view="home"]):not([data-contrast="high"]) body:not([data-current-view="home"]) .kiddy-palette-label {
+    background: var(--kid-yellow);
+    color: var(--kid-yellow-ink);
+    border-color: var(--kid-yellow-ink);
+  }
+  :root[data-palette="kiddy"]:not([data-start-view="home"]):not([data-contrast="high"]) body[data-current-view="workspace"] .live-lines {
+    background: var(--kid-yellow);
+    color: var(--kid-yellow-ink);
+  }
+  :root[data-palette="kiddy"]:not([data-start-view="home"]):not([data-contrast="high"]) body[data-current-view="workspace"] .live-construct {
+    background: var(--kid-coral-soft);
+    color: var(--kid-coral);
+  }
+}

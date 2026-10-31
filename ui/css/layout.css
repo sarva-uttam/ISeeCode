@@ -842,6 +842,13 @@ body[data-current-view="workspace"] .view-tab[aria-selected="true"] {
     min-height: 34rem;
   }
 
+  /* K1 verification: the header keeps its full height. As a flex item its
+     min-height replaced the automatic minimum, so with enlarged text it
+     shrank and its wrapped second row slid under the workspace. */
+  body[data-current-view="workspace"] .topbar {
+    flex-shrink: 0;
+  }
+
   body[data-current-view="workspace"] main {
     flex: 1 1 auto;
     min-height: 0;

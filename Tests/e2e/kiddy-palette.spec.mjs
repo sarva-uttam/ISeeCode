@@ -74,3 +74,188 @@ test("the palette fits narrow screens and keeps keyboard focus visible", async (
   await expect(page.locator("#codeInput")).toBeFocused();
   await expect(page.locator("#learningPanel")).toBeVisible();
 });
+
+// K1 verification (2 November 2026): the checks the first K1 environment
+// could not run.
+const SEED = (prefs) => async (page) => {
+  await page.addInitScript((prefs) => {
+    if (window.top !== window || sessionStorage.getItem("__seeded")) return;
+    localStorage.clear();
+    localStorage.setItem("iseecode.prefs.v1", JSON.stringify(prefs));
+    localStorage.setItem("iseecode.tour.v1", JSON.stringify({ offer: "dismissed" }));
+    sessionStorage.setItem("__seeded", "1");
+  }, prefs);
+};
+const vars = (page, names = ["--bg", "--surface", "--text", "--primary", "--focus"]) =>
+  page.locator("body").evaluate((el, names) => names.map((k) => getComputedStyle(el).getPropertyValue(k).trim()), names);
+const allStorage = (page) => page.evaluate(() => Object.fromEntries(Object.keys(localStorage).sort().map((k) => [k, localStorage.getItem(k)])));
+
+test("the header entry adds the preview without a history entry and keeps other query parameters, hash and history state", async ({ page }) => {
+  await SEED({ theme: "light" })(page);
+  await page.goto("/?topic=demo#/workspace");
+  await expect(page.locator("#codeInput")).toBeVisible();
+  await page.evaluate(() => history.replaceState({ kept: 1 }, ""));
+  const length = await page.evaluate(() => history.length);
+  await mode(page, "kiddy");
+  await expect(page.locator("html")).toHaveAttribute("data-palette", "kiddy");
+  expect(new URL(page.url()).searchParams.get("topic")).toBe("demo");
+  expect(new URL(page.url()).hash).toBe("#/workspace");
+  expect(await page.evaluate(() => [history.state, history.length])).toEqual([{ kept: 1 }, length]);
+  await mode(page, "normal");
+  await expect(page.locator("html")).not.toHaveAttribute("data-palette", "kiddy");
+  expect(new URL(page.url()).search).toBe("?topic=demo");
+  await expect(page.locator("body")).toHaveAttribute("data-current-view", "workspace");
+});
+
+test("Back and Forward reconcile the palette from each entry's URL; reload keeps it", async ({ page }) => {
+  await SEED({ theme: "light" })(page);
+  await page.goto("/?palette=kiddy#/workspace");
+  await expect(page.locator("#kiddyPaletteLabel")).toBeVisible();
+  await page.locator("nav [data-nav-view='lessons']").first().click();
+  await expect(page.locator("body")).toHaveAttribute("data-current-view", "lessons");
+  // Normal leaves the preview on this entry and opens the workspace.
+  await mode(page, "normal");
+  await expect(page.locator("body")).toHaveAttribute("data-current-view", "workspace");
+  await expect(page.locator("html")).not.toHaveAttribute("data-palette", "kiddy");
+  await page.goBack();
+  await expect(page.locator("body")).toHaveAttribute("data-current-view", "lessons");
+  await expect(page.locator("html")).not.toHaveAttribute("data-palette", "kiddy");
+  await page.goBack();
+  await expect(page.locator("body")).toHaveAttribute("data-current-view", "workspace");
+  await expect(page.locator("html")).toHaveAttribute("data-palette", "kiddy");
+  await expect(page.locator("#kiddyPaletteLabel")).toBeVisible();
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-palette", "kiddy");
+  await page.goForward();
+  await expect(page.locator("body")).toHaveAttribute("data-current-view", "lessons");
+  await expect(page.locator("html")).not.toHaveAttribute("data-palette", "kiddy");
+  await expect(page.locator("#kiddyPaletteLabel")).toBeHidden();
+});
+
+test("switching keeps documents, the caret and selection, Live meaning and storage exactly; nothing is downloaded", async ({ page }) => {
+  await SEED({ theme: "light" })(page);
+  await page.goto("/#/workspace");
+  const editor = page.locator("#codeInput");
+  await editor.fill("int a = 1;\nint b = 2;");
+  await page.locator("#newDocBtn").click();
+  await expect(page.locator(".doc-item")).toHaveCount(2);
+  await editor.fill("print(\"Hello!\")\nx = 3");
+  await editor.evaluate((el) => { el.focus(); el.setSelectionRange(2, 7); el.dispatchEvent(new Event("select")); });
+  // Wait for the debounced save of the source and caret.
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("iseecode.documents.v1")).documents[1].caret.end)).toBe(7);
+  const state = () => page.evaluate(() => ({
+    docs: [...document.querySelectorAll(".doc-item")].map((d) => d.textContent.trim()),
+    value: document.getElementById("codeInput").value,
+    selection: [document.getElementById("codeInput").selectionStart, document.getElementById("codeInput").selectionEnd],
+    live: document.getElementById("liveView").textContent,
+  }));
+  const before = await state();
+  const stored = await allStorage(page);
+  const requests = [];
+  page.on("request", (r) => requests.push(r.url()));
+  for (const m of ["kiddy", "normal", "kiddy"]) {
+    await mode(page, m);
+    await page.waitForTimeout(200);
+  }
+  expect(await state()).toEqual(before);
+  expect(await allStorage(page)).toEqual(stored);
+  expect(Object.keys(stored).some((k) => /kid|palette|mode/i.test(k))).toBe(false);
+  expect(requests).toEqual([]);
+});
+
+test("System theme follows the device's Light and Dark", async ({ page }) => {
+  await SEED({ theme: "system", contrast: "standard" })(page);
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/?palette=kiddy#/workspace");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  expect((await vars(page, ["--bg"]))[0]).toBe("#fff8e9");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  expect((await vars(page, ["--bg"]))[0]).toBe("#162237");
+});
+
+test("forced colours take priority over the palette", async ({ page, browserName }) => {
+  await SEED({ theme: "light", contrast: "standard" })(page);
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto("/?palette=kiddy#/workspace");
+  const active = await page.evaluate(() => matchMedia("(forced-colors: active)").matches);
+  test.skip(!active, `${browserName} does not emulate forced colours`);
+  expect((await vars(page, ["--bg"]))[0]).not.toBe("#fff8e9");
+  const normal = await vars(page);
+  await mode(page, "normal");
+  expect(await vars(page)).toEqual(normal);
+});
+
+test("Home keeps its own colours, from the first frame of a preview URL", async ({ page }) => {
+  await SEED({ theme: "light", contrast: "standard" })(page);
+  await page.goto("/");
+  await expect(page.locator("body")).toHaveAttribute("data-current-view", "home");
+  const home = await vars(page);
+  await page.goto("/?palette=kiddy");
+  await expect(page.locator("html")).toHaveAttribute("data-palette", "kiddy");
+  await expect(page.locator("body")).toHaveAttribute("data-current-view", "home");
+  expect(await vars(page)).toEqual(home);
+  await expect(page.locator("#kiddyPaletteLabel")).toBeHidden();
+});
+
+for (const preview of [true, false]) {
+  test(`enlarged text (${preview ? "Kiddy" : "Normal"}): the header keeps its height, nothing overlaps or scrolls sideways, focus stays visible`, async ({ page }) => {
+    await SEED({ theme: "light" })(page);
+    await page.addInitScript(() => addEventListener("DOMContentLoaded", () => (document.documentElement.style.fontSize = "32px")));
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(`/${preview ? "?palette=kiddy" : ""}#/workspace`);
+    await page.locator("#codeInput").fill('print("Hello!")');
+    await page.locator("#explainBtn").click();
+    await expect(page.locator("#detailView")).toBeVisible();
+    // The header's wrapped second row (the label, Tutorial, Settings and
+    // Profile) once slid under the workspace (fixed in layout.css).
+    const box = await page.evaluate(() => {
+      const r = (s) => document.querySelector(s).getBoundingClientRect();
+      return { header: r(".topbar").bottom, utilities: r(".topbar-utilities").bottom, main: r("main").top, wide: document.documentElement.scrollWidth <= document.documentElement.clientWidth };
+    });
+    expect(box.utilities).toBeLessThanOrEqual(box.header);
+    expect(box.header).toBeLessThanOrEqual(box.main + 0.5);
+    expect(box.wide).toBe(true);
+    if (preview) await expect(page.locator("#kiddyPaletteLabel")).toBeVisible();
+    await page.locator("#explainBtn").focus();
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Tab");
+    await expect(page.locator("#explainBtn")).toBeFocused();
+    const outline = await page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle);
+    expect(outline).not.toBe("none");
+  });
+}
+
+// axe-core (WCAG 2.2 A/AA, including colour contrast) on the palette with
+// real code in each language, Live meaning, a Walkthrough and the Modes list.
+test.describe("automated checks on the palette", () => {
+  test.use({ reducedMotion: "reduce" });
+  const SAMPLES = [
+    ["C++", "int age = 45;\nif (age > 18) {\n    age = age + 1;\n}"],
+    ["Python", "print(\"Hello!\")\nage = 45\nif age > 18:\n    print(age)"],
+    ["JavaScript", "let age = 45;\nconsole.log(age);"],
+    ["C#", "using System;\nint age = 45;\nConsole.WriteLine(age);"],
+  ];
+  for (const theme of ["light", "dark"]) {
+    test(`${theme}: workspace, explanations and Modes have no violations`, async ({ page }) => {
+      const { default: AxeBuilder } = await import("@axe-core/playwright");
+      const scan = async () => (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze()).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
+      await SEED({ theme, motion: "reduce" })(page);
+      await page.goto("/?palette=kiddy#/workspace");
+      for (const [label, code] of SAMPLES) {
+        await page.locator("#navLanguagesBtn").click();
+        await page.locator("#navLanguagesMenu").getByRole("button", { name: new RegExp(`^${label.replace(/[+#]/g, "\\$&")}`) }).click();
+        await page.locator("#codeInput").fill(code);
+        await page.locator("#codeInput").evaluate((el) => el.setSelectionRange(0, 0));
+        await page.waitForTimeout(400);
+        expect(await scan(), `${label} Live meaning`).toEqual([]);
+        await page.locator("#explainBtn").click();
+        await expect(page.locator("#detailView")).toBeVisible();
+        expect(await scan(), `${label} Walkthrough`).toEqual([]);
+      }
+      await page.locator("#navModesBtn").click();
+      await expect(page.locator("#navModesMenu")).toBeVisible();
+      expect(await scan(), "Modes").toEqual([]);
+    });
+  }
+});

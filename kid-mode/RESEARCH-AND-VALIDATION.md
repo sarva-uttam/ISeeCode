@@ -1,3 +1,8 @@
+> Historical research notes, not the current product specification. The owner
+> rejected picture-card/walking activities on 1 November 2026. References to
+> other products do not authorise copying their interaction model. Follow
+> [the corrected workspace-based brief](README.md).
+
 # Research-informed recommendations
 
 Research discussed with the owner on 16 October 2026. Official feature pages
@@ -23,7 +28,7 @@ quality. Recommendations below are design hypotheses requiring evaluation.
 - [Skene et al., 2022, guided-play systematic review](https://doi.org/10.1111/cdev.13730):
   benefits varied by outcome; do not claim playful design guarantees learning.
 
-## Recommendations accepted for further development
+## Historical recommendations (subject to the corrected brief)
 
 Teach prerequisites and controls; visually connect instruction to action; offer
 slow replay; alternate guidance with personal creation; provide parent prompts

@@ -1,3 +1,8 @@
+> Historical media inspection record. The KM1–KM3 walking-board activities and
+> their playback/teaching requirements were withdrawn by the owner on 1 November
+> 2026. Retained only for source provenance, trims, checksums and visual findings.
+> The current product direction is [the Kiddy Mode brief](../README.md).
+
 # KM1 media integration: Mr. Bwoo and Ms. Bloo (for owner review)
 
 Status: **media-integration checkpoint, 30 October 2026, for owner

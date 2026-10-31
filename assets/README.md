@@ -93,12 +93,12 @@ footer are the path data from Simple Icons 13.21.0 (CC0 1.0), inlined in
 trademarks, used only to label links to those sites. The envelope is drawn
 for this project.
 
-## Kid Mode development preview (KM1 media checkpoint)
+## Retained Kiddy Mode character media (preview withdrawn 1 November 2026)
 
 | Files | What they are | Used for |
 | --- | --- | --- |
 | `kid/source/*-pose.mp4`, `kid/source/bloo-*.mp4` | The owner's clips, byte-for-byte copies: Mr. Bwoo's five (Idle, walking, Wave, Thinking, Celebration) and Ms. Bloo's two (resting; thinking then waving); checksums in `kid/km1-manifest.json` | Source only; not loaded by the app |
-| `kid/walker/<state>.webm`, `<state>.png`; `kid/friend/<state>.webm`, `<state>.png` | Prepared by `scripts/kid-media.mjs`: trimmed, cropped to each character's box, chroma background removed, halved (Mr. Bwoo 232 × 352, Ms. Bloo 240 × 352, one scale and foot line), VP9 with alpha; PNG stills for reduced motion | The `#/kid-preview` characters |
-| `kid/km1-manifest.json` | States, frame ranges, key colours, playback and fallback rules, stills and each clip's inspection; each character's crop, scale and anchors (Mr. Bwoo and Ms. Bloo); only Point (Idle stands in) has no clip yet | The preview's character renderer |
+| `kid/walker/<state>.webm`, `<state>.png`; `kid/friend/<state>.webm`, `<state>.png` | Prepared by `scripts/kid-media.mjs`: trimmed, cropped to each character's box, chroma background removed, halved (Mr. Bwoo 232 × 352, Ms. Bloo 240 × 352, one scale and foot line), VP9 with alpha; PNG stills for reduced motion | Retained for future workspace-based lessons; no active preview |
+| `kid/km1-manifest.json` | States, frame ranges, key colours, playback and fallback rules, stills and each clip's inspection; each character's crop, scale and anchors (Mr. Bwoo and Ms. Bloo); only Point (Idle stands in) has no clip yet | Retained media preparation/provenance; no active renderer |
 
 Inspection and checks: [kid-mode/characters/KM1-MEDIA.md](../kid-mode/characters/KM1-MEDIA.md).

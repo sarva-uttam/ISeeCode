@@ -1,11 +1,11 @@
 {
-  "version": 4,
-  "status": "Character-integration checkpoint for owner review (30 October 2026). Owner-confirmed characters: Mr. Bwoo (the walker) and Ms. Bloo (the friend). Mr. Bwoo: five owner clips; Point has no clip, Idle stands in, labelled. Ms. Bloo: resting and greeting from two owner clips. All prepared as transparent WebM (VP9 with alpha) with PNG stills. No recordings yet. Not accepted.",
+  "version": 5,
+  "status": "Retained media inventory after the owner-directed Kiddy Mode reset, 1 November 2026. Mr. Bwoo and Ms. Bloo source clips and transparent derivatives are preserved for narrated, workspace-based lessons. KM1–KM3 board activities are withdrawn. walker/friend/km1 names are provenance keys, not the new teaching model. Point and narration are not supplied. No replacement activity is built or accepted.",
   "playback": {
     "loop": "Plays from its first frame and repeats until the activity changes state.",
     "once": "Plays once from its first frame and stays on its last frame until the activity changes state.",
-    "rule": "The activity decides every state change, distance and timing (ui/js/kid/timing.js). A clip is cut wherever the activity changes state; its length or end never moves the walker, orders the cards or decides success, and nothing listens for a clip ending. Each one-shot clip is no longer than the activity's action, so the whole gesture is seen.",
-    "fallback": "A state without media of its own shows its fallback state's media with a development label; without either, the labelled development visual. A clip that fails to load is replaced by its still, a still by the development visual.",
+    "rule": "Retained clip trims and loop/once metadata describe reusable media only. The withdrawn board activity's timing and movement rules no longer apply. Future workspace tutorials must coordinate media with authored dialogue and actual code/explanation state; media must never fabricate code execution.",
+    "fallback": "For future integration: use the matching still if a clip is unavailable; report missing media honestly. No active Kid Mode renderer exists after the reset.",
     "reducedMotion": "The state's still is shown instead of the clip."
   },
   "preparation": {

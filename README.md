@@ -319,3 +319,10 @@ If you want to improve the project, open an issue or fork the repository.
 ISeeCode is not just a tool for running code. 
 
 It is designed to help users understand what they are writing, even when the code is incomplete or uncertain. The focus stays on learning throughout the process, rather than only on getting code to execute.
+
+## Kiddy Mode direction
+
+The owner withdrew the separate card-and-walking preview on 1 November 2026.
+Kiddy Mode will use the real code workspace and explanation panel, with colourful
+surroundings, recorded teacher–student chibi dialogue and automated tutorials.
+The replacement is not built. See [the corrected brief](kid-mode/README.md).

@@ -2,8 +2,10 @@
 
 Status: **built in the Kid Mode development preview (`b7cfff4`), 30 October 2026, for
 owner review.** Not accepted, not public, not merged or deployed; KM1 is not
-accepted either. KM3 is not started. The specification is
-[KM2-SPOT-IT.md](KM2-SPOT-IT.md).
+accepted either. The specification is [KM2-SPOT-IT.md](KM2-SPOT-IT.md).
+**31 October 2026:** KM3 "Do it again" follows it in the same preview; KM2's
+finish now offers **Next activity: Do it again**
+([KM3-DEV-PREVIEW.md](KM3-DEV-PREVIEW.md), section 3).
 
 ## 1. Where it is
 

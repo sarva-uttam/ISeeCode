@@ -694,3 +694,179 @@ body[data-current-view="kid-preview"] .topbar {
 .kid-next {
   flex-direction: row;
 }
+
+/* KM3: the Repeat Step card. The repeat and Step symbols, the count, and
+   one marker per repeated Step; while it runs, finished and running Steps'
+   markers are filled, the running one also ringed (not colour alone). */
+.kid-card-repeat {
+  gap: 0.2rem;
+  line-height: 1;
+}
+
+.kid-card-icons {
+  display: flex;
+  gap: 0.1rem;
+}
+
+.kid-card-icons .kid-icon {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+.kid-card-count {
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.kid-pips {
+  display: flex;
+  gap: 0.35rem;
+  padding: 0.15rem;
+}
+
+.kid-pip {
+  box-sizing: border-box;
+  width: 0.65rem;
+  height: 0.65rem;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+
+.kid-pip.is-done {
+  background: currentColor;
+}
+
+/* The Step running now: a ring around its filled marker. */
+.kid-pip.is-now {
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--focus);
+}
+
+/* The Repeat Step card button: its two symbols side by side. */
+.kid-repeat .kid-icon + .kid-icon {
+  margin-top: -0.4rem;
+}
+
+/* The count: 2 or 3, large, the chosen one ticked and outlined. */
+.kid-count {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.kid-count[hidden] {
+  display: none;
+}
+
+.kid-count.is-spotlit {
+  outline: 4px solid var(--focus);
+  outline-offset: 4px;
+  animation: kid-spot 1.2s ease-in-out infinite alternate;
+}
+
+/* The question on its own row, so 2 and 3 always sit side by side. */
+.kid-count-label {
+  flex-basis: 100%;
+  font-weight: 700;
+}
+
+.kid-count-btn {
+  min-width: 5.5rem;
+  min-height: 5.5rem;
+}
+
+.kid-count-num {
+  font-size: 1.8rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.kid-count-btn[aria-pressed="true"] {
+  outline: 4px solid var(--text);
+  outline-offset: 2px;
+  background: var(--primary-soft);
+}
+
+.kid-count-btn[aria-pressed="true"] .kid-btn-label::before {
+  content: "✓ ";
+}
+
+.kid-goon {
+  flex-direction: row;
+}
+
+/* KM3's introduction: the two plans and the Steps each makes. */
+.kid-compare {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.kid-compare[hidden] {
+  display: none;
+}
+
+.kid-compare-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.4rem;
+  border-radius: var(--radius-sm);
+}
+
+.kid-compare[data-show="plain"] .kid-compare-row[data-which="plain"],
+.kid-compare[data-show="repeat"] .kid-compare-row[data-which="repeat"],
+.kid-compare[data-show="both"] .kid-compare-row {
+  outline: 3px solid var(--focus);
+}
+
+.kid-compare-label {
+  min-width: 4rem;
+  font-weight: 700;
+}
+
+.kid-compare-cards {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.kid-compare-card {
+  display: grid;
+  place-items: center;
+  width: 4.25rem;
+  height: 4.25rem;
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.kid-compare-makes {
+  font-size: 1.5rem;
+}
+
+.kid-compare-steps {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.kid-compare-step {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border: 2px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+}
+
+.kid-compare-steps[data-lit="1"] .kid-compare-step[data-n="1"],
+.kid-compare-steps[data-lit="2"] .kid-compare-step {
+  border-style: solid;
+  outline: 3px solid var(--focus);
+  background: var(--primary-soft);
+}

@@ -8,6 +8,9 @@
 export const TIMING = Object.freeze({
   // One Step: the walker moves one square.
   MOVE_MS: 800,
+  // KM3: a short beat after each repeated Step, so each is its own
+  // movement.
+  REPEAT_GAP_MS: 250,
   // Watch again's slow replay.
   SLOW_MOVE_MS: 1500,
   // One Wave, on the walker's square: the whole gesture, rise to lowering.

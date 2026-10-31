@@ -157,7 +157,8 @@ test.describe("KM2 Spot it. Fix it.", () => {
     await expect(dialog).not.toContainText(/master/i);
     await dialog.getByRole("button", { name: "Back to the activity" }).click();
     await expect(control(page, "playagain")).toBeVisible();
-    await expect(control(page, "next")).toBeHidden();
+    // KM2's finish offers the next activity, KM3.
+    await expect(control(page, "next")).toHaveText("Next activity: Do it again");
   });
 
   test("the supplied plans and their reasons: stopped short and waved early, walked past, waved early", async ({ page }) => {

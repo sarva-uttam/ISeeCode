@@ -16,16 +16,18 @@
 import { h, clear } from "../views/render.js";
 import * as KM1 from "./km1.js";
 import * as KM2 from "./km2.js";
-import { runPlan, fixSteps, MAX_CARDS, SQUARES } from "./interpreter.js";
+import * as KM3 from "./km3.js";
+import { runPlan, fixSteps, isRepeat, repeatCard, cardKey, withinLimits, COUNTS as KM3_COUNTS, MAX_CARDS, SQUARES } from "./interpreter.js";
 import { createClock, Cancelled, isCancelled } from "./clock.js";
 import { createNarrator } from "./narrator.js";
 import { createCharacterRenderer } from "./renderer.js";
 import { TIMING } from "./timing.js";
 
-// The two activities in the preview (KM2 builds on KM1; its prerequisite).
-// Each has its stages, the parent text of its introduction and Grown-ups
-// panel, and the names of its practice tasks in the parent summary. The
-// board, cards, characters and controls are shared.
+// The three activities in the preview (each builds on the one before, its
+// prerequisite). Each has its stages, the parent text of its introduction
+// and Grown-ups panel, the names of its practice tasks in the parent
+// summary, and the activities before and after it. The board, cards,
+// characters and controls are shared.
 const ACTIVITIES = {
   km1: {
     id: "km1",
@@ -34,6 +36,7 @@ const ACTIVITIES = {
     intro: ["parent.km1.what", "parent.km1.how", "parent.km1.keys", "parent.km1.time", "parent.km1.sound", "parent.km1.privacy"],
     grownups: ["parent.km1.concept", "parent.km1.question", "parent.km1.hint", "parent.km1.signs", "parent.km1.misses", "parent.km1.caution", "parent.km1.offline"],
     tasks: { a2: "parent.km1.summary.a2", b: "parent.km1.summary.b", indep: "parent.km1.summary.indep" },
+    next: "km2",
   },
   km2: {
     id: "km2",
@@ -43,14 +46,26 @@ const ACTIVITIES = {
     intro: ["parent.km2.what", "parent.km2.simple", "parent.km2.prereq", "parent.km2.new", "parent.km1.how", "parent.km1.keys", "parent.km2.time", "parent.km1.sound", "parent.km1.privacy"],
     grownups: ["parent.km2.concept", "parent.km2.question", "parent.km2.hint", "parent.km2.signs", "parent.km1.misses", "parent.km1.caution", "parent.km2.offline"],
     tasks: { fix1: "parent.km2.summary.fix1", fix2: "parent.km2.summary.fix2", indep: "parent.km2.summary.indep" },
+    prereq: "km1",
+    next: "km3",
+  },
+  km3: {
+    id: "km3",
+    stages: KM3.STAGES,
+    // KM1's controls and KM2's choosing start on screen.
+    revealed: KM3.FROM_EARLIER,
+    intro: ["parent.km3.what", "parent.km3.simple", "parent.km3.prereq", "parent.km3.new", "parent.km1.how", "parent.km1.keys", "parent.km3.time", "parent.km1.sound", "parent.km1.privacy"],
+    grownups: ["parent.km3.concept", "parent.km3.question", "parent.km3.hint", "parent.km3.signs", "parent.km1.misses", "parent.km1.caution", "parent.km3.offline"],
+    tasks: { g1: "parent.km3.summary.g1", g2: "parent.km3.summary.g2", indep: "parent.km3.summary.indep" },
+    prereq: "km2",
   },
 };
 
-const MESSAGES_URLS = ["kid-mode/locales/en/km1.json", "kid-mode/locales/en/km2.json"];
+const MESSAGES_URLS = ["kid-mode/locales/en/km1.json", "kid-mode/locales/en/km2.json", "kid-mode/locales/en/km3.json"];
 const MANIFEST_URL = "assets/kid/km1-manifest.json";
 
 // Pace (plan, section 3): ui/js/kid/timing.js.
-const { MOVE_MS, SLOW_MOVE_MS, WAVE_MS, SLOW_WAVE_MS, CELEBRATE_MS, RETURN_MS, TAP_MS, HINT_AFTER_MS } = TIMING;
+const { MOVE_MS, SLOW_MOVE_MS, WAVE_MS, SLOW_WAVE_MS, CELEBRATE_MS, RETURN_MS, TAP_MS, HINT_AFTER_MS, REPEAT_GAP_MS } = TIMING;
 
 // Used only when the messages themselves fail to load.
 const FALLBACK = {
@@ -73,6 +88,8 @@ const ICONS = {
   help: "M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.5 15.5 21 21",
   tryagain: "M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5",
   playagain: "M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5",
+  repeat: "M17 3l3 3-3 3M4 11V9a3 3 0 0 1 3-3h13M7 21l-3-3 3-3M20 13v2a3 3 0 0 1-3 3H4",
+  goon: "M4 12h14M13 6l6 6-6 6",
   speaker: "M4 9.5h3.5L12 5.5v13l-4.5-4H4zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11",
   grownups: "M8 7.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM3.5 21v-5.5A4.5 4.5 0 0 1 12.5 15.5V21M17 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM14 21v-3.5a3 3 0 0 1 6 0V21",
 };
@@ -119,7 +136,7 @@ export function createKidView({ root, onExit = () => {} }) {
   let act = ACTIVITIES.km1;
   // The parent summary, per activity, in page memory only: a reload, or
   // Start or Play again for that activity, clears it.
-  const summaries = { km1: {}, km2: {} };
+  const summaries = { km1: {}, km2: {}, km3: {} };
 
   // Activity state. Everything shown is derived from this.
   const S = {
@@ -127,6 +144,10 @@ export function createKidView({ root, onExit = () => {} }) {
     plan: [],
     // KM2: the card chosen in the plan (its index), or -1.
     selected: -1,
+    // KM3: the child has tapped a count in this task; a working plan of
+    // separate Steps has been offered the Repeat card (Go on is shown).
+    countTapped: false,
+    offer: false,
     home: 2,
     part: "A",
     at: 0,
@@ -169,11 +190,12 @@ export function createKidView({ root, onExit = () => {} }) {
       if (!response.ok) throw new Error(`${url}: ${response.status}`);
       return response.json();
     };
-    const [km1, km2, manifest] = await Promise.all([...MESSAGES_URLS.map(get), get(MANIFEST_URL)]);
-    // One catalogue: KM2's IDs are its own (km2.*, parent.km2.*, kid.*);
-    // the names are set once, in km1.json.
-    const messages = { ...km1, messages: { ...km1.messages, ...km2.messages } };
-    for (const id of ["km1.fb.system", "parent.km1.start", "parent.km2.title"]) if (!messages.messages?.[id]) throw new Error(`messages: no ${id}`);
+    const [km1, km2, km3, manifest] = await Promise.all([...MESSAGES_URLS.map(get), get(MANIFEST_URL)]);
+    // One catalogue: KM2's and KM3's IDs are their own (km2.*, km3.*,
+    // parent.km2.*, parent.km3.*, kid.*); the names are set once, in
+    // km1.json.
+    const messages = { ...km1, messages: { ...km1.messages, ...km2.messages, ...km3.messages } };
+    for (const id of ["km1.fb.system", "parent.km1.start", "parent.km2.title", "parent.km3.title"]) if (!messages.messages?.[id]) throw new Error(`messages: no ${id}`);
     return { messages, manifest };
   }
 
@@ -246,9 +268,9 @@ export function createKidView({ root, onExit = () => {} }) {
 
     const start = h("button", { type: "button", class: "kid-btn kid-start", text: m("parent.km1.start") });
     start.addEventListener("click", () => begin());
-    // KM2's prerequisite: a way back to Step by step.
-    const prereq = h("button", { type: "button", class: "kid-btn kid-prereq", text: m("parent.km2.prereq.go") });
-    prereq.addEventListener("click", () => chooseActivity("km1"));
+    // The activity's prerequisite: a way back to the one before.
+    const prereq = h("button", { type: "button", class: "kid-btn kid-prereq" });
+    prereq.addEventListener("click", () => chooseActivity(act.prereq));
     const introText = h("div", { class: "kid-intro-text" });
     const intro = h("section", { class: "kid-intro", "aria-labelledby": "kidIntroTitle" },
       chooser("intro"),
@@ -269,13 +291,29 @@ export function createKidView({ root, onExit = () => {} }) {
 
     const slots = [...Array(MAX_CARDS)].map(() => h("li", { class: "kid-slot" }));
     const plan = h("ol", { class: "kid-plan", "aria-label": "Plan" }, ...slots);
+    const compare = buildCompare();
 
     const controls = {};
     for (const name of ["step", "wave"]) controls[name] = button(name, m(`km1.ctl.${name}`), { "aria-describedby": "kidPlanSummary" });
+    controls.repeat = button("repeat", m("km3.ctl.repeat"), { "aria-describedby": "kidPlanSummary" });
+    controls.repeat.querySelector("svg").after(icon("step"));
     for (const name of ["play", "remove", "tryagain", "watch", "help", "playagain"]) controls[name] = button(name, m(`km1.ctl.${name}`));
-    // After Step by step: an optional way on to the next activity (for the
+    // KM3: the Repeat card's count, 2 or 3 (aria-pressed: the count it has
+    // now; a tick and a heavy outline, not colour alone).
+    for (const n of KM3_COUNTS) {
+      controls[`count${n}`] = h("button", { type: "button", class: "kid-btn kid-count-btn", dataset: { control: `count${n}` }, "aria-pressed": "false" },
+        h("span", { class: "kid-count-num", "aria-hidden": "true", text: String(n) }),
+        h("span", { class: "kid-pips", "aria-hidden": "true" }, ...[...Array(n)].map(() => h("span", { class: "kid-pip" }))),
+        h("span", { class: "kid-btn-label", text: m(`km3.ctl.count${n}`) }));
+      controls[`count${n}`].addEventListener("click", () => onControl(`count${n}`));
+    }
+    const count = h("div", { class: "kid-count", role: "group", "aria-labelledby": "kidCountLabel", hidden: true },
+      h("span", { id: "kidCountLabel", class: "kid-count-label", text: m("km3.ctl.count") }),
+      controls.count2, controls.count3);
+    controls.goon = button("goon", m("km3.ctl.goon"));
+    // After an activity: an optional way on to the next one (for the
     // grown-up; not narrated).
-    controls.next = h("button", { type: "button", class: "kid-btn kid-next", dataset: { control: "next" }, text: m("parent.kid.next") });
+    controls.next = h("button", { type: "button", class: "kid-btn kid-next", dataset: { control: "next" } });
     controls.next.addEventListener("click", () => onControl("next"));
     controls.speaker = bar.querySelector('[data-control="speaker"]');
     controls.grownups = bar.querySelector('[data-control="grownups"]');
@@ -289,10 +327,11 @@ export function createKidView({ root, onExit = () => {} }) {
 
     const activity = h("section", { class: "kid-activity", "aria-label": m("kid.title.km1"), tabindex: "-1", hidden: true },
       caption,
-      h("div", { class: "kid-board" }, scene, h("div", { class: "kid-plan-row" }, plan, controls.remove), planSummary),
+      h("div", { class: "kid-board" }, scene, compare.el, h("div", { class: "kid-plan-row" }, plan, controls.remove), planSummary),
       h("div", { class: "kid-panel" },
-        h("div", { class: "kid-cards", role: "group", "aria-label": "Cards" }, controls.step, controls.wave),
-        h("div", { class: "kid-actions", role: "group", "aria-label": "Actions" }, controls.play, controls.watch, controls.help, controls.tryagain, controls.playagain, controls.next)),
+        h("div", { class: "kid-cards", role: "group", "aria-label": "Cards" }, controls.step, controls.wave, controls.repeat),
+        count,
+        h("div", { class: "kid-actions", role: "group", "aria-label": "Actions" }, controls.play, controls.watch, controls.help, controls.tryagain, controls.goon, controls.playagain, controls.next)),
       failure,
       sr);
 
@@ -307,7 +346,7 @@ export function createKidView({ root, onExit = () => {} }) {
         log({ type: "missing", state, kind });
       },
     });
-    ui = { bar, intro, introText, prereq, activity, caption, sr, scene, squares, home, walker, friend, plan, slots, planSummary, controls, failure, restart, dialog, start };
+    ui = { bar, intro, introText, prereq, activity, caption, sr, scene, squares, home, walker, friend, plan, slots, planSummary, controls, count, compare, failure, restart, dialog, start };
     renderActivity();
   }
 
@@ -328,6 +367,26 @@ export function createKidView({ root, onExit = () => {} }) {
     return group;
   }
 
+  // KM3's introduction: two plans side by side, Step, Step and Repeat Step
+  // × 2, each with the two Steps it makes. Shown only while the
+  // introduction talks about it; described for screen readers.
+  function buildCompare() {
+    const m = (id) => narrator.text(id);
+    const steps = (which) => h("span", { class: "kid-compare-steps", dataset: { which } }, ...[1, 2].map((n) => h("span", { class: "kid-compare-step", dataset: { n } }, icon("step"))));
+    const row = (which, label, cards) =>
+      h("div", { class: "kid-compare-row", dataset: { which } },
+        h("span", { class: "kid-compare-label", text: label }),
+        h("span", { class: "kid-compare-cards" }, ...cards.map((c) => h("span", { class: "kid-compare-card" }, cardFace(c)))),
+        h("span", { class: "kid-compare-makes", "aria-hidden": "true", text: "→" }),
+        steps(which));
+    const el = h("figure", { class: "kid-compare", hidden: true },
+      h("figcaption", { class: "sr-only", text: m("km3.compare.sr") }),
+      h("div", { "aria-hidden": "true" },
+        row("plain", m("km3.compare.plan1"), ["step", "step"]),
+        row("repeat", m("km3.compare.plan2"), [repeatCard(2)])));
+    return { el };
+  }
+
   // Shows the activity's title, introduction and Grown-ups text.
   function renderActivity() {
     const m = (id) => narrator.text(id);
@@ -337,7 +396,9 @@ export function createKidView({ root, onExit = () => {} }) {
     ui.activity.dataset.activity = act.id;
     ui.intro.querySelector("h2").textContent = m(`parent.${act.id}.title`);
     clear(ui.introText).append(...act.intro.map((id) => h("p", { text: m(id) })));
-    ui.prereq.hidden = act.id !== "km2";
+    ui.prereq.hidden = !act.prereq;
+    if (act.prereq) ui.prereq.textContent = m(`parent.${act.id}.prereq.go`);
+    if (act.next) ui.controls.next.textContent = m(`parent.kid.next.${act.next}`);
     clear(ui.dialog.about).append(...act.grownups.map((id) => h("p", { text: m(id) })));
     for (const b of root.querySelectorAll(".kid-choose-activity")) b.setAttribute("aria-pressed", String(b.dataset.activity === act.id));
   }
@@ -396,7 +457,9 @@ export function createKidView({ root, onExit = () => {} }) {
     const tables = Object.values(ACTIVITIES).map((a) => {
       const rows = a.stages.filter((s) => s.practice).map((s) => {
         const r = summaries[a.id][s.id];
-        const how = !r || !r.done ? m("parent.km1.summary.notyet") : r.shown ? m("parent.km1.summary.shown") : r.maxRung > 0 ? m("parent.km1.summary.hints") : m("parent.km1.summary.own");
+        let how = !r || !r.done ? m("parent.km1.summary.notyet") : r.shown ? m("parent.km1.summary.shown") : r.maxRung > 0 ? m("parent.km1.summary.hints") : m("parent.km1.summary.own");
+        // KM3: done with separate Steps, not Repeat.
+        if (r?.done && r.plain) how += ` ${m("parent.km3.summary.plain")}`;
         return h("tr", {}, h("th", { scope: "row", text: m(a.tasks[s.id]) }), h("td", { text: how }));
       });
       return h("table", { dataset: { activity: a.id } }, h("caption", { text: m(`kid.title.${a.id}`) }), h("tbody", {}, ...rows));
@@ -437,8 +500,11 @@ export function createKidView({ root, onExit = () => {} }) {
     if (name === "speaker" || name === "grownups") return true;
     if (name === "tryagain") return S.revealed.has("tryagain") && (S.recovery || S.demoTry);
     if (name === "playagain") return S.revealed.has("playagain");
-    // Next activity: only once Step by step is finished.
-    if (name === "next") return act.id === "km1" && S.revealed.has("playagain");
+    // Next activity: only once an activity with a next one is finished.
+    if (name === "next") return Boolean(act.next) && S.revealed.has("playagain");
+    if (name === "count2" || name === "count3") return S.revealed.has("count");
+    // Go on: only while a working plan of separate Steps is offered Repeat.
+    if (name === "goon") return S.offer;
     return S.revealed.has(name);
   }
 
@@ -453,6 +519,8 @@ export function createKidView({ root, onExit = () => {} }) {
     if (S.mode !== "free") return false;
     if (name === "watch") return Boolean(S.lastPlay);
     if (name === "playagain" || name === "next") return false;
+    // A count needs a Repeat card to change.
+    if (name === "count2" || name === "count3") return countTarget() >= 0;
     return true;
   }
 
@@ -471,6 +539,10 @@ export function createKidView({ root, onExit = () => {} }) {
     play.querySelector(".kid-btn-label").textContent = t(stopping ? "km1.ctl.stop" : "km1.ctl.play");
     play.replaceChild(icon(stopping ? "stop" : "play"), play.querySelector("svg"));
     ui.plan.hidden = !S.revealed.has("plan");
+    // The count controls show the count of the card they would change.
+    ui.count.hidden = !S.revealed.has("count");
+    const target = countTarget();
+    for (const n of KM3_COUNTS) ui.controls[`count${n}`].setAttribute("aria-pressed", String(target >= 0 && S.plan[target].count === n));
     // The plan's cards can be chosen (KM2) when the controls can be used.
     const choosing = S.revealed.has("choose");
     for (const b of ui.plan.querySelectorAll(".kid-slot-btn")) {
@@ -484,6 +556,14 @@ export function createKidView({ root, onExit = () => {} }) {
     if (focused && root.contains(focused) && focused.closest("[hidden]")) focusFirst();
   }
 
+  // The Repeat card the count controls change: the chosen card if it is
+  // one, otherwise the last Repeat card in the plan (as Remove takes the
+  // chosen card, otherwise the last), or -1.
+  function countTarget() {
+    if (isRepeat(S.plan[S.selected])) return S.selected;
+    return S.plan.map(isRepeat).lastIndexOf(true);
+  }
+
   function focusFirst() {
     const order = [...Object.values(ui.controls)].filter((el) => !el.hidden && !el.hasAttribute("aria-disabled") && el.dataset.control !== "speaker" && el.dataset.control !== "grownups");
     (order[0] || ui.controls.play).focus({ preventScroll: true });
@@ -492,8 +572,9 @@ export function createKidView({ root, onExit = () => {} }) {
   // The plan's slots. Once choosing is taught (KM2), each card is a button:
   // tap it to choose it (again to un-choose); the chosen card is marked with
   // a "Chosen" label and a heavy dashed outline, not by colour alone.
-  // hinted: a card Help points to.
-  function renderPlan(current = -1, hinted = -1) {
+  // hinted: a card Help points to. iteration: while a Repeat card runs,
+  // which of its Steps is running (its markers fill in turn).
+  function renderPlan(current = -1, hinted = -1, iteration = 0) {
     const choosing = S.revealed.has("choose");
     ui.slots.forEach((slot, i) => {
       clear(slot);
@@ -503,26 +584,44 @@ export function createKidView({ root, onExit = () => {} }) {
       slot.classList.toggle("is-chosen", Boolean(card) && i === S.selected);
       slot.classList.toggle("is-hinted", Boolean(card) && i === hinted);
       if (!card) {
+        delete slot.dataset.iteration;
         slot.append(h("span", { class: "sr-only", text: t("km1.sr.slot.empty") }));
         return;
       }
-      const face = h("span", { class: `kid-card kid-card-${card}` }, icon(card), h("span", { class: "kid-card-label", text: t(`km1.ctl.${card}`) }));
+      const now = i === current && isRepeat(card) ? iteration : 0;
+      if (now) slot.dataset.iteration = `${now}/${card.count}`;
+      else delete slot.dataset.iteration;
+      const face = cardFace(card, now);
       if (!choosing) {
         slot.append(face);
         return;
       }
-      const b = h("button", { type: "button", class: "kid-slot-btn", dataset: { index: i }, "aria-pressed": String(i === S.selected), "aria-label": t("km2.sr.card", { n: i + 1, card: t(`km1.ctl.${card}`) }) }, face);
+      const b = h("button", { type: "button", class: "kid-slot-btn", dataset: { index: i }, "aria-pressed": String(i === S.selected), "aria-label": isRepeat(card) ? t("km3.sr.card.repeat", { n: i + 1, count: card.count }) : t("km2.sr.card", { n: i + 1, card: t(`km1.ctl.${card}`) }) }, face);
       if (i === S.selected) b.append(h("span", { class: "kid-chosen-tag", "aria-hidden": "true", text: t("km2.sr.chosen.label") }));
       b.addEventListener("click", () => onChoose(i));
       slot.append(b);
     });
-    ui.plan.dataset.cards = S.plan.join(",");
+    ui.plan.dataset.cards = S.plan.map(cardKey).join(",");
     ui.plan.dataset.selected = S.selected;
     ui.planSummary.textContent = planText();
     if (ui) refresh();
   }
 
-  const planText = () => (S.plan.length ? t("km1.sr.plan", { count: S.plan.length, list: S.plan.map((c) => t(`km1.ctl.${c}`)).join(", ") + "." }) : t("km1.sr.plan.empty"));
+  // A card's picture and words. Repeat Step: the repeat and Step symbols,
+  // the count ("× 2") and one marker per repeated Step; while it runs, the
+  // markers of the Steps done and running are filled (the running one also
+  // ringed), so progress is seen without reading.
+  function cardFace(card, iteration = 0) {
+    if (!isRepeat(card)) return h("span", { class: `kid-card kid-card-${card}` }, icon(card), h("span", { class: "kid-card-label", text: t(`km1.ctl.${card}`) }));
+    const pips = [...Array(card.count)].map((_, k) => h("span", { class: `kid-pip${k < iteration ? " is-done" : ""}${k + 1 === iteration ? " is-now" : ""}` }));
+    return h("span", { class: "kid-card kid-card-repeat", dataset: { count: card.count } },
+      h("span", { class: "kid-card-icons" }, icon("repeat"), icon("step")),
+      h("span", { class: "kid-card-count", text: `× ${card.count}` }),
+      h("span", { class: "kid-pips" }, ...pips));
+  }
+
+  const cardLabel = (c) => (isRepeat(c) ? t("km3.sr.repeat", { count: c.count }) : t(`km1.ctl.${c}`));
+  const planText = () => (S.plan.length ? t("km1.sr.plan", { count: S.plan.length, list: S.plan.map(cardLabel).join(", ") + "." }) : t("km1.sr.plan.empty"));
   const announce = (text) => {
     ui.sr.textContent = text;
   };
@@ -588,14 +687,27 @@ export function createKidView({ root, onExit = () => {} }) {
     refresh();
   }
 
-  async function addCard(card, by, signal) {
+  // An editor limit: the plan is unchanged (never cut short), and the
+  // child hears why.
+  function refuse(type, line, by) {
+    log({ type });
+    ui.plan.classList.remove("is-full-flash");
+    void ui.plan.offsetWidth;
+    ui.plan.classList.add("is-full-flash");
+    if (by === "child") speakLine(line);
+  }
+
+  async function addCard(name, by, signal) {
     if (S.plan.length >= MAX_CARDS) {
-      log({ type: "full" });
-      ui.plan.classList.remove("is-full-flash");
-      void ui.plan.offsetWidth;
-      ui.plan.classList.add("is-full-flash");
-      if (by === "child") speakLine("km1.fb.full");
+      refuse("full", "km1.fb.full", by);
       return { full: true };
+    }
+    // A Repeat Step card starts at 2.
+    const card = name === "repeat" ? repeatCard(2) : name;
+    // KM3: no more Steps than the path has squares (interpreter.js).
+    if (!withinLimits([...S.plan, card])) {
+      refuse("toomany", "km3.fb.toomany", by);
+      return { toomany: true };
     }
     await returnWalker(signal);
     // A new card always goes on the end; a chosen card stays where it is.
@@ -604,8 +716,28 @@ export function createKidView({ root, onExit = () => {} }) {
     S.lastPlay = null;
     renderPlan();
     announce(planText());
-    log({ type: "add", card, by });
+    log({ type: "add", card: cardKey(card), by });
     return { added: card };
+  }
+
+  // KM3: sets the count of the Repeat card the count controls change. The
+  // old result is out of date, as after any edit.
+  async function setCount(count, by, signal) {
+    const index = countTarget();
+    if (index < 0) return { count: null };
+    if (by === "child") S.countTapped = true;
+    const changed = repeatCard(count);
+    if (!withinLimits(S.plan.map((c, i) => (i === index ? changed : c)))) {
+      refuse("toomany", "km3.fb.toomany", by);
+      return { toomany: true };
+    }
+    await returnWalker(signal);
+    S.plan[index] = changed;
+    S.lastPlay = null;
+    renderPlan();
+    announce(t("km3.sr.count", { count }));
+    log({ type: "count", index, count, by });
+    return { count };
   }
 
   // Remove takes the chosen card away (KM2), or else the last card.
@@ -618,7 +750,7 @@ export function createKidView({ root, onExit = () => {} }) {
     S.lastPlay = null;
     renderPlan();
     announce(planText());
-    log({ type: "remove", by, index, card });
+    log({ type: "remove", by, index, card: cardKey(card) });
     return { removed: true, index, card };
   }
 
@@ -629,7 +761,7 @@ export function createKidView({ root, onExit = () => {} }) {
     if (index < 0 || index >= S.plan.length) return { chosen: -1 };
     S.selected = S.selected === index ? -1 : index;
     renderPlan();
-    announce(S.selected >= 0 ? t("km2.sr.chosen", { n: index + 1, card: t(`km1.ctl.${S.plan[index]}`) }) : t("km2.sr.unchosen"));
+    announce(S.selected >= 0 ? t("km2.sr.chosen", { n: index + 1, card: cardLabel(S.plan[index]) }) : t("km2.sr.unchosen"));
     log({ type: "choose", index: S.selected, by });
     return { chosen: S.selected };
   }
@@ -665,17 +797,22 @@ export function createKidView({ root, onExit = () => {} }) {
     const signal = anySignal(runAbort.signal, playAbort.signal);
     S.playing = by;
     refresh();
-    log({ type: "play", by, slow, plan: [...S.plan] });
+    log({ type: "play", by, slow, plan: S.plan.map(cardKey) });
     let steps = 0;
     try {
       if (S.at !== 0) await moveWalker(0, RETURN_MS, signal);
       for (const action of result.actions) {
-        renderPlan(action.index);
+        // A repeated Step: its card stays lit, and its markers show which
+        // time this is (announced too).
+        renderPlan(action.index, -1, action.iteration || 0);
+        if (action.iteration) announce(t("km3.sr.iteration", { n: action.iteration, count: action.of }));
         if (action.card === "step") {
           pose("step");
           steps += 1;
           if (count) narrator.say(`km1.num.${steps}`, {}, signal).catch(() => {});
           await moveWalker(action.to, slow ? SLOW_MOVE_MS : MOVE_MS, signal);
+          // Each repeated Step is its own movement: a short beat after it.
+          if (action.iteration) await clock.wait(REPEAT_GAP_MS, signal);
         } else {
           pose("wave");
           if (action.seen) {
@@ -685,9 +822,9 @@ export function createKidView({ root, onExit = () => {} }) {
           await clock.wait(slow ? SLOW_WAVE_MS : WAVE_MS, signal);
           if (action.seen) friendPose("friendRest");
         }
-        log({ type: "action", card: action.card, from: action.from, to: action.to, at: S.at, seen: action.seen });
+        log({ type: "action", card: action.card, from: action.from, to: action.to, at: S.at, seen: action.seen, ...(action.iteration ? { index: action.index, iteration: action.iteration, of: action.of } : {}) });
         // Consecutive Steps keep walking; otherwise back to Idle.
-        const next = result.actions[action.index + 1];
+        const next = result.actions[action.k + 1];
         if (!(next && next.card === "step" && action.card === "step") || onAction) pose("idle");
         if (onAction) await onAction(action);
       }
@@ -732,15 +869,18 @@ export function createKidView({ root, onExit = () => {} }) {
     return result;
   }
 
-  // Why a valid plan missed: KM1's reasons, or KM2's more specific ones.
+  // Why a valid plan missed: KM1's reasons, or KM2's and KM3's more
+  // specific ones.
   function whyIds(result) {
     if (act.id === "km2") return KM2.reasons(result, S.home);
+    if (act.id === "km3") return KM3.reasons(result, S.plan, S.home);
     return [{ short: "km1.why.short", past: "km1.why.past", waveearly: "km1.why.wave", nowave: "km1.why.nowave" }[result.outcome]];
   }
 
   // The hint ladder (plan, section 6): one rung per tap on Help.
   async function helpRung(signal) {
     if (act.id === "km2") return repairHint(signal);
+    if (act.id === "km3") return repeatHint(signal);
     const first = S.rung === 0;
     S.rung += 1;
     if (S.rung === 3 && !S.plan.includes("step")) S.rung = 4;
@@ -794,17 +934,23 @@ export function createKidView({ root, onExit = () => {} }) {
   }
 
   // What a control does, whoever taps it.
-  function perform(name, { by, signal, onAction, index } = {}) {
+  function perform(name, { by, signal, onAction, index, count } = {}) {
     switch (name) {
       case "step":
       case "wave":
+      case "repeat":
         return addCard(name, by, signal);
+      case "count2":
+      case "count3":
+        return setCount(Number(name.slice(5)), by, signal);
+      case "goon":
+        return goOn();
       case "remove":
         return removeCard(by, signal);
       case "choose":
         return Promise.resolve(chooseCard(index, by));
       case "play":
-        return playPlan({ by, onAction });
+        return playPlan({ by, onAction, count });
       case "stop":
         stopPlay(by);
         return Promise.resolve({ stopped: true });
@@ -839,7 +985,7 @@ export function createKidView({ root, onExit = () => {} }) {
 
   function onControl(name, index) {
     if (name === "grownups") return openGrownups();
-    if (name === "next") return controlActive("next") ? chooseActivity("km2") : undefined;
+    if (name === "next") return controlActive("next") ? chooseActivity(act.next) : undefined;
     if (name === "stop") return controlActive("play") ? stopPlay("child") : undefined;
     if (!controlActive(name)) return;
     if (name === "playagain") return replay();
@@ -872,7 +1018,7 @@ export function createKidView({ root, onExit = () => {} }) {
   async function freeAction(name) {
     lineAbort?.abort();
     idleAbort?.abort();
-    if (act.id === "km2") spotlight(null);
+    if (act.id !== "km1") spotlight(null);
     S.busy = true;
     refresh();
     try {
@@ -897,8 +1043,22 @@ export function createKidView({ root, onExit = () => {} }) {
       S.missStreak = 0;
       S.record.done = true;
       await celebrate(runAbort.signal);
-      // KM2: why this result matches the goal.
-      if (act.id === "km2") await say("km2.fb.matches", {}, runAbort.signal);
+      // KM3: a working plan of separate Steps is a success, never wrong;
+      // the child is offered (not told) to make it with Repeat, or to go on.
+      if (act.id === "km3" && !S.plan.some(isRepeat)) {
+        S.record.plain = true;
+        S.offer = true;
+        refresh();
+        spotlight("goon");
+        speakLines(["km3.fb.plain", "km3.fb.offer"]);
+        return;
+      }
+      if (act.id === "km3") {
+        S.record.plain = false;
+        S.offer = false;
+      }
+      // KM2 and KM3: why this result matches the goal.
+      if (act.id !== "km1") await say("km2.fb.matches", {}, runAbort.signal);
       const done = practiceDone;
       practiceDone = null;
       done?.();
@@ -909,10 +1069,10 @@ export function createKidView({ root, onExit = () => {} }) {
     S.recovery = true;
     pose("think");
     refresh();
-    if (act.id === "km2") {
+    if (act.id !== "km1") {
       // What happened, then what to look for (the walker stays where the
       // plan left him, to compare with the goal).
-      const next = stage().guided ? promptLine() : "km2.fb.find";
+      const next = stage().guided ? promptLine() : act.id === "km2" ? "km2.fb.find" : "km3.fb.change";
       S.promptKey = promptKey();
       speakLines([...whyIds(result), next]);
     } else speakLine("km1.fb.retry");
@@ -937,6 +1097,7 @@ export function createKidView({ root, onExit = () => {} }) {
   // add, then Play. Any card whose removal brings the plan closer to the
   // goal counts as right (in "one Step too many", any of the three Steps).
   function promptLine() {
+    if (act.id === "km3") return repeatPromptLine();
     const d = KM2.diagnose(S.plan, S.home);
     if (d.kind === "early" || d.kind === "extra" || d.kind === "full") {
       if (S.selected >= 0) {
@@ -949,11 +1110,11 @@ export function createKidView({ root, onExit = () => {} }) {
     return { short: "km2.add.step", wave: "km2.add.wave", works: "km2.test" }[d.kind];
   }
 
-  const promptKey = () => `${S.plan.join(",")}|${S.selected}`;
+  const promptKey = () => `${S.plan.map(cardKey).join(",")}|${S.selected}|${S.countTapped}`;
 
-  // In the guided repairs (not the independent one), after each change.
+  // In the guided tasks (not the independent one), after each change.
   function guidedPrompt() {
-    if (act.id !== "km2" || !stage()?.guided || S.mode !== "free" || S.playing) return;
+    if (act.id === "km1" || !stage()?.guided || S.mode !== "free" || S.playing) return;
     const key = promptKey();
     if (S.promptKey === key) return;
     S.promptKey = key;
@@ -1042,6 +1203,125 @@ export function createKidView({ root, onExit = () => {} }) {
     pose("idle");
   }
 
+  // --- KM3: Repeat ------------------------------------------------------------
+
+  // The guided prompt for the plan as it is now: the next of the shortest
+  // edits to a working plan with Repeat (km3.js). A plan that works is
+  // never called wrong, with Repeat or without: "test it".
+  function repeatPromptLine() {
+    const move = KM3.nextMove(S.plan, S.home);
+    const target = countTarget();
+    // Guided practice 1 asks for the count to be chosen, though a new card
+    // already says 2.
+    if (stage().confirmCount && !S.countTapped && target >= 0 && (move.kind === "add" || move.kind === "works")) return `km3.g.count${S.plan[target].count}`;
+    if (move.kind === "works") return "km2.test";
+    if (move.kind === "remove") {
+      if (S.selected < 0) return findLine(move);
+      const without = S.plan.filter((_, i) => i !== S.selected);
+      return KM3.distance(without, S.home) < move.distance ? "km2.tap.remove" : "km2.choose.other";
+    }
+    if (move.kind === "count") return `km3.g.count${move.count}`;
+    return { repeat: "km3.g.repeat", wave: "km2.add.wave", step: "km2.add.step" }[move.card];
+  }
+
+  // Which card to take away. A Step, when the plan has no Repeat card yet
+  // and taking it away doesn't already make the plan work, is taken away
+  // to use Repeat instead.
+  const findLine = (move) => (move.card === "step" && !S.plan.some(isRepeat) && KM3.distance(KM3.applyEdit(S.plan, move), S.home) > 0 ? "km3.find.swap" : `km3.find.${move.card}`);
+
+  // KM3's hint ladder: how far home is; count the Steps it needs; the
+  // Repeat count (and the next change for the plan as it is now); Show me.
+  async function repeatHint(signal) {
+    const first = S.rung === 0;
+    S.rung += 1;
+    if (S.record && S.rung < 4) S.record.maxRung = Math.max(S.record.maxRung, S.rung);
+    log({ type: "help", rung: S.rung });
+    ui.controls.help.classList.remove("is-pulsing");
+    spotlight(null);
+    const restPose = S.recovery ? "think" : "idle";
+    if (first) await say("km1.fb.help", {}, signal);
+    if (S.rung === 1) {
+      lightHome(true);
+      pose("point");
+      await say("km1.hint.goal", {}, signal);
+      lightHome(false);
+      pose(restPose);
+    } else if (S.rung === 2) {
+      await say("km1.hint.count", {}, signal);
+      for (let k = 1; k <= S.home; k++) {
+        ui.squares[k].classList.add("is-lit");
+        await say(`km1.num.${k}`, {}, signal);
+      }
+      for (const sq of ui.squares) sq.classList.remove("is-lit");
+      await say(`km3.hint.need${S.home}`, {}, signal);
+    } else if (S.rung === 3) {
+      const move = KM3.nextMove(S.plan, S.home);
+      if (countTarget() >= 0) {
+        spotlight("count");
+        await say("km3.hint.number", {}, signal);
+      }
+      if (move.kind === "remove") {
+        spotlight(null);
+        renderPlan(-1, move.index);
+        await say(findLine(move), {}, signal);
+      } else {
+        const name = move.kind === "works" ? "play" : move.kind === "count" ? `count${move.count}` : move.card;
+        spotlight(name);
+        await say(move.kind === "works" ? "km2.hint.works" : move.kind === "count" ? `km3.g.count${move.count}` : { repeat: "km3.g.repeat", wave: "km2.add.wave", step: "km2.add.step" }[move.card], {}, signal);
+      }
+      S.promptKey = promptKey();
+    } else {
+      await repeatShowMe(signal);
+    }
+  }
+
+  // Show me (rung 4): the guide changes the plan as it is now into Repeat
+  // Step × (squares to home), Wave, says why that count, plays it (the
+  // guide's play: no celebration), then says the task starts again empty
+  // and empties it, for the child to try.
+  async function repeatShowMe(signal) {
+    await say("km1.hint.show", {}, signal);
+    if (S.record) S.record.shown = true;
+    await returnWalker(signal);
+    if (S.selected >= 0) {
+      S.selected = -1;
+      renderPlan();
+    }
+    for (const edit of KM3.showSteps(S.plan, S.home)) {
+      if (edit.do === "remove") {
+        await guideTap("choose", { index: edit.index }, signal);
+        await say("km2.show.remove", {}, signal);
+        await guideTap("remove", {}, signal);
+      } else if (edit.do === "count") await guideTap(`count${edit.count}`, {}, signal);
+      else await guideTap(edit.card, {}, signal);
+    }
+    await say(`km3.show.count${S.home}`, {}, signal);
+    await guideTap("play", { count: true }, signal);
+    await say("km2.show.fixed", {}, signal);
+    await say("km3.show.reset", {}, signal);
+    await setPlan([], signal);
+    await say("km1.hint.yourturn", {}, signal);
+    S.rung = 0;
+    S.missStreak = 0;
+    S.recovery = false;
+    S.lastPlay = null;
+    S.offer = false;
+    S.promptKey = promptKey();
+    refresh();
+  }
+
+  // Go on: after a working plan of separate Steps, the child chose not to
+  // try it with Repeat. The task is done (the summary says how).
+  function goOn() {
+    if (!S.offer) return Promise.resolve({});
+    S.offer = false;
+    spotlight(null);
+    const done = practiceDone;
+    practiceDone = null;
+    done?.();
+    return Promise.resolve({ goon: true });
+  }
+
   async function celebrate(signal) {
     pose("celebrate");
     await Promise.all([say("km1.fb.success", {}, signal), clock.wait(CELEBRATE_MS, signal)]);
@@ -1051,7 +1331,7 @@ export function createKidView({ root, onExit = () => {} }) {
   // Guided prompts in practice (until the first Play): a prompt for each
   // plan length, and its hint once after 8 s without a new card.
   function prompt() {
-    if (act.id === "km2") return guidedPrompt();
+    if (act.id !== "km1") return guidedPrompt();
     const prompts = stage()?.prompts;
     if (!prompts || S.played || S.mode !== "free") return;
     const k = S.plan.length;
@@ -1079,7 +1359,7 @@ export function createKidView({ root, onExit = () => {} }) {
 
   function spotlight(name) {
     root.querySelectorAll(".is-spotlit").forEach((el) => el.classList.remove("is-spotlit"));
-    if (name) ui.controls[name]?.classList.add("is-spotlit");
+    if (name) (name === "count" ? ui.count : ui.controls[name])?.classList.add("is-spotlit");
   }
 
   function makeCtx(signal) {
@@ -1115,6 +1395,27 @@ export function createKidView({ root, onExit = () => {} }) {
         }),
       guideTap: (name, opts) => guideTap(name, opts, signal),
       guideChoose: (index) => guideTap("choose", { index }, signal),
+      // KM3's introduction: the comparison ("plain", "repeat", "both" or
+      // null to hide it), and one row's two Steps counted one at a time.
+      compare: (which) => {
+        ui.compare.el.hidden = !which;
+        if (which) ui.compare.el.dataset.show = which;
+      },
+      compareCount: async (which, id) => {
+        const el = ui.compare.el;
+        el.hidden = false;
+        el.dataset.show = which;
+        await say(id, {}, signal);
+        const steps = el.querySelector(`.kid-compare-steps[data-which="${which}"]`);
+        try {
+          for (const n of [1, 2]) {
+            steps.dataset.lit = n;
+            await say(`km1.num.${n}`, {}, signal);
+          }
+        } finally {
+          delete steps.dataset.lit;
+        }
+      },
       pause: (ms) => clock.wait(ms, signal),
       setPlan: (cards) => setPlan(cards, signal),
       // KM2: a repair task. The supplied plan and the goal; in the guided
@@ -1191,11 +1492,15 @@ export function createKidView({ root, onExit = () => {} }) {
     S.hintSaid = -1;
     S.promptKey = null;
     S.selected = -1;
+    S.countTapped = false;
+    S.offer = false;
+    ui.compare.el.hidden = true;
     S.home = st.home;
     S.part = st.part;
     ui.controls.help.classList.remove("is-pulsing");
     placeHome();
-    showFriend(st.part === "B" && !st.teaches.includes("friend"));
+    // The friend waits at home wherever Wave is used (Parts B and C).
+    showFriend(st.part !== "A" && !st.teaches.includes("friend"));
     if (!st.keepPlan) {
       S.plan = [];
       S.lastPlay = null;
@@ -1285,6 +1590,8 @@ export function createKidView({ root, onExit = () => {} }) {
     S.stage = -1;
     S.plan = [];
     S.selected = -1;
+    S.offer = false;
+    ui.compare.el.hidden = true;
     S.revealed = new Set(act.revealed);
     S.mode = "locked";
     S.playing = null;
@@ -1354,5 +1661,5 @@ export function createKidView({ root, onExit = () => {} }) {
     else if (!ui.dialog.el.open) renderer.resume();
   });
 
-  return { enter, leave, controls: [...new Set([...KM1.CONTROLS, ...KM2.CONTROLS])] };
+  return { enter, leave, controls: [...new Set([...KM1.CONTROLS, ...KM2.CONTROLS, ...KM3.CONTROLS])] };
 }

@@ -19,3 +19,7 @@ review) is [KM1-FIRST-ACTIVITY.md](KM1-FIRST-ACTIVITY.md), with its asset brief
 Second activity (debugging, in the development preview, for owner review):
 [KM2-SPOT-IT.md](KM2-SPOT-IT.md) (specification) and
 [KM2-DEV-PREVIEW.md](KM2-DEV-PREVIEW.md) (implementation record).
+
+Third activity (repetition, in the development preview, for owner review):
+[KM3-DO-IT-AGAIN.md](KM3-DO-IT-AGAIN.md) (specification) and
+[KM3-DEV-PREVIEW.md](KM3-DEV-PREVIEW.md) (implementation record).

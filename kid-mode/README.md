@@ -1,8 +1,9 @@
 # Kid Mode — planned second phase
 
 Owner decisions recorded: 16 October 2026 (Mauritius).
-Status: specification, plus a development preview of the first activity
-(KM1, 30 October 2026; below). The preview's code is in `ui/js/kid/`. No
+Status: specification, plus a development preview of the first three
+activities (KM1 and KM2, 30 October 2026; KM3, 31 October 2026; below).
+The preview's code is in `ui/js/kid/`. No
 characters, animations, recordings, translations or payment integration
 exist, and Kid Mode is not presented as ready.
 
@@ -20,6 +21,11 @@ fixing a plan that misses; a first, simple idea of bugs and debugging), is
 in the same preview (30 October 2026, for owner review):
 [lessons/KM2-SPOT-IT.md](lessons/KM2-SPOT-IT.md) and
 [lessons/KM2-DEV-PREVIEW.md](lessons/KM2-DEV-PREVIEW.md).
+The third, **KM3 "Do it again"** (a first look at repetition: Repeat Step
+two or three times, then Wave), is in the same preview too (31 October
+2026, for owner review):
+[lessons/KM3-DO-IT-AGAIN.md](lessons/KM3-DO-IT-AGAIN.md) and
+[lessons/KM3-DEV-PREVIEW.md](lessons/KM3-DEV-PREVIEW.md).
 
 ## Audience and experience
 

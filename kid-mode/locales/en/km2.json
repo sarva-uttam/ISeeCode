@@ -48,7 +48,7 @@
     "kid.title.km1": "Step by step",
     "kid.title.km2": "Spot it. Fix it.",
     "parent.kid.activities": "Activities in this preview",
-    "parent.kid.next": "Next activity: Spot it. Fix it.",
+    "parent.kid.next.km2": "Next activity: Spot it. Fix it.",
     "parent.km2.title": "Before you start: Spot it. Fix it.",
     "parent.km2.what": "Your child will see that a plan can run and still give a result we didn't want. We watch it, find the card that needs changing, and try again. A mistake in instructions is called a bug, and finding and fixing it is called debugging.",
     "parent.km2.simple": "This shows one simple kind of bug: a plan that runs but misses the goal. Real bugs come in many kinds.",

@@ -1,6 +1,6 @@
 # KM3 "Do it again": development preview (implementation record)
 
-Status: **built in the Kid Mode development preview, 31 October 2026, for
+Status: **built in the Kid Mode development preview (`b97c933`), 31 October 2026, for
 owner review.** Not accepted, not public, not merged or deployed; KM1 and
 KM2 are not accepted either. KM4 is not started. The specification is
 [KM3-DO-IT-AGAIN.md](KM3-DO-IT-AGAIN.md).

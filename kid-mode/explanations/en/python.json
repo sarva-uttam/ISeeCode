@@ -1,0 +1,103 @@
+{
+  "schema": "iseecode.kiddy-explanations/1",
+  "status": "proposed: wording for the say-hello pilot only, awaiting owner review; not shown in the app",
+  "locale": "en",
+  "languageId": "python",
+  "catalogueVersion": "python-1.1.0",
+  "scope": "Python print with one string message. Every other Python construct uses shared fallbacks.",
+  "entries": [
+    {
+      "id": "python.print.line",
+      "concept": "output",
+      "match": { "entryId": "python.print", "state": "recognized", "when": ["singleStringArgument"] },
+      "text": "When you press Run, this line writes the words between the quote marks in Output: {message}",
+      "slots": { "message": "the string part's source text, quotes included, shown as code" },
+      "example": "hello",
+      "replaces": "Prints \"Hello!\", then starts a new line."
+    },
+    {
+      "id": "python.print.part.function",
+      "concept": "output",
+      "match": { "entryId": "python.print", "state": "recognized", "part": "Built-in function" },
+      "text": "print: Python's instruction for writing in Output. It is a built-in function, a job Python already knows how to do.",
+      "example": "hello",
+      "replaces": "Built-in function print: shows values as text output"
+    },
+    {
+      "id": "python.print.part.parentheses",
+      "concept": "call-parentheses",
+      "match": { "entryId": "python.print", "state": "recognized", "part": "Arguments" },
+      "text": "( ): round brackets, called parentheses. They hold what we give to print. One opens, one closes.",
+      "example": "hello",
+      "replaces": "Parentheses holding the values to print"
+    },
+    {
+      "id": "python.print.part.string",
+      "concept": "string",
+      "match": { "entryId": "python.print", "state": "recognized", "part": "Argument", "when": ["partIsString"] },
+      "text": "{message}: the message. The quote marks show where the text starts and stops. Text in quotes is called a string.",
+      "slots": { "message": "the part's source text, shown as code" },
+      "example": "hello",
+      "replaces": "Argument 1 of print. String literal: text (type str) in quotes"
+    },
+    {
+      "id": "python.print.incomplete",
+      "concept": "call-parentheses",
+      "match": { "entryId": "python.print", "state": "incomplete", "when": ["stringsTerminated", "hasOpenParenthesis"] },
+      "text": "This line isn't finished yet. print's round brackets need to close: add ) at the end.",
+      "example": "no-close-paren",
+      "replaces": "Still being written: close the parentheses with )."
+    },
+    {
+      "id": "python.print.unterminated-string",
+      "concept": "string",
+      "match": { "entryId": "python.print", "state": "incomplete", "when": ["unterminatedString"] },
+      "text": "The message starts with a quote mark but doesn't end with one yet. Add a quote mark after the last word.",
+      "example": "no-end-quote",
+      "replaces": "Still being written: close the parentheses with ).",
+      "gap": "The standard wording names the closing parenthesis; the real cause is the missing closing quote (Python: unterminated string literal)."
+    },
+    {
+      "id": "python.print.no-parentheses",
+      "concept": "call-parentheses",
+      "match": { "entryId": "python.print", "state": "incomplete", "when": ["noParenthesis"] },
+      "text": "To write in Output, print needs round brackets with the message inside, like this: print(\"Hello!\")",
+      "example": null,
+      "replaces": "To print, add parentheses: print(\"Hello\")."
+    },
+    {
+      "id": "python.print.malformed",
+      "concept": "call-parentheses",
+      "match": { "entryId": "python.print", "state": "malformed" },
+      "text": "In Python, print's message goes inside round brackets: print(\"Hello!\")",
+      "example": "no-parens",
+      "replaces": "In Python 3, print is a function, so its values go in parentheses: print(...)."
+    },
+    {
+      "id": "python.print.no-string-argument",
+      "concept": "string",
+      "match": { "entryId": "python.print", "state": "recognized", "when": ["lessonExpectsString", "noStringArgument", "noCurlyQuotes"] },
+      "text": "In this lesson, print's message goes between quote marks. Without them, Python doesn't treat the words as a message.",
+      "example": "no-quotes",
+      "replaces": "Prints the result of Hello!, then starts a new line.",
+      "gap": "The standard wording treats print(Hello!) as recognised; the real run reports SyntaxError. Only shown inside the say-hello lesson, where a string message is expected."
+    },
+    {
+      "id": "python.print.curly-quotes",
+      "concept": "string",
+      "match": { "entryId": "python.print", "when": ["curlyQuotes"] },
+      "text": "These quote marks are curly. Python needs straight quote marks: \" \"",
+      "example": "curly-quotes",
+      "replaces": "Prints the result of “Hello!”, then starts a new line.",
+      "gap": "The standard wording does not mention the curly quotes; the real run reports SyntaxError: invalid character."
+    },
+    {
+      "id": "python.print.capital",
+      "concept": "names-are-exact",
+      "match": { "entryId": "python.call", "state": "recognized", "when": ["calleeLowercaseIsPrint"] },
+      "text": "Python is exact about names. print is written with small letters only: print",
+      "example": "capital-print",
+      "replaces": "Calls Print, passing \"Hello!\"."
+    }
+  ]
+}

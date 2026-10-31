@@ -1,3 +1,25 @@
+> **Kiddy K1 verification and K2 package — 2 November 2026:**
+> - **K1 browser verification** on the full checkout covered activation,
+>   Normal, Back/Forward, unrelated query parameters, preserved source and
+>   documents, a running program, Light, Dark and System, high contrast,
+>   forced colours, Home, 390 px and enlarged text, plus axe. It found one
+>   existing workspace defect, the header shrinking under enlarged text,
+>   which is now fixed in `layout.css`.
+> - **Full monitored browser suite:** 1109 passed, 0 failed, 1 skipped
+>   (by design), 0 flaky, in 39.9 min.
+> - **Unit:** 719 (697 passed, 0 failed, 22 skipped). **Native:** passed.
+>   **Pilot runtime spec** (added after the full run): 4 passed.
+> - **K2 (proposed, not implemented):** the pilot lesson "Make your code
+>   say hello" (Python), with its script, recording inventory (78 lines, no
+>   recordings), Kiddy explanation mappings, content schema, K3 handoff and
+>   curriculum.
+> - **Not done:** owner visual approval, lesson acceptance, family
+>   testing, screen-reader review and real-device checks. Nothing merged
+>   or deployed.
+>
+> See the [K1 record](../../kid-mode/K1-PALETTE.md) and the
+> [K2 deliverables](../../kid-mode/DEVELOPMENT-STAGES.md#k2--teaching-and-explanation-content).
+
 > **Kiddy K1 — 1 November 2026:** a palette-only preview is implemented on
 > the existing workspace (header Modes → Kid → Palette preview). Normal exits
 > without replacing code. Light/Dark palettes respect high contrast; Home keeps

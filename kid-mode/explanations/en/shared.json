@@ -1,0 +1,54 @@
+{
+  "schema": "iseecode.kiddy-explanations/1",
+  "status": "proposed: wording awaiting owner review; not shown in the app",
+  "locale": "en",
+  "languageId": null,
+  "scope": "States and fallbacks that do not depend on a programming language. {language} is the language's label.",
+  "entries": [
+    {
+      "id": "shared.empty",
+      "match": { "isEmpty": true },
+      "text": "The editor is empty. Code goes here: instructions for the computer.",
+      "replaces": "Meaning follows the line your cursor is on: as you type, it explains that line."
+    },
+    {
+      "id": "shared.explain-does-not-run",
+      "match": { "panel": "walkthrough-header" },
+      "text": "Explain read your code to tell you what it means. It did not run it. Only Run makes the code happen, and Output shows what it really did.",
+      "replaces": "Nothing has been run: Explain reads the code without running it, so this walkthrough shows no printed output and no values from a run."
+    },
+    {
+      "id": "shared.still-writing",
+      "match": { "state": "incomplete", "fallback": true },
+      "text": "This line is still being written. Keep going, then look here again.",
+      "replaces": "the catalogue's own incomplete wording, which stays visible under \"Standard explanation\""
+    },
+    {
+      "id": "shared.not-in-kiddy-words",
+      "match": { "fallback": true },
+      "label": "Not in Kiddy words yet",
+      "text": "ISeeCode can't explain this line in Kiddy words yet. That doesn't mean it is wrong. The standard explanation is below, and Run shows what {language} really does.",
+      "replaces": "nothing: the standard explanation is shown beneath this note, labelled \"Standard explanation\""
+    },
+    {
+      "id": "shared.later-lesson",
+      "match": { "recognizedOutsideLesson": true },
+      "label": "From a later lesson",
+      "text": "This line uses an idea from a later lesson. The standard explanation is below.",
+      "replaces": "nothing: the standard explanation is shown beneath this note"
+    },
+    {
+      "id": "shared.unsupported",
+      "match": { "state": "unsupported" },
+      "label": "Not explained yet",
+      "text": "ISeeCode doesn't explain this kind of line yet. That doesn't mean it is wrong. Press Run to see what {language} does with it.",
+      "replaces": "ISeeCode's {language} lessons don't cover this form yet, so it can't explain it in detail. That doesn't mean the code is wrong."
+    },
+    {
+      "id": "shared.stale",
+      "match": { "panel": "stale-banner" },
+      "text": "Your code changed. This explanation is about the code from before. Press Explain again to explain the new code.",
+      "replaces": "Code changed. This walkthrough describes the earlier code."
+    }
+  ]
+}

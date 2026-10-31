@@ -11,7 +11,7 @@ by the development preview (`#/kid-preview`), which keeps its Development
 preview label and its "Not built yet" status on Home. Integrating the
 clips is not visual acceptance of the character. Not accepted, not merged
 or deployed. The completed preview this builds on is
-[../lessons/KM1-DEV-PREVIEW.md](../lessons/KM1-DEV-PREVIEW.md) (commits
+`kid-mode/lessons/KM1-DEV-PREVIEW.md` (withdrawn in `da8b4f2`; in Git history; commits
 `3989c22`, `39f31f5`, `8989938`).
 
 This record covers three passes:
@@ -308,8 +308,8 @@ The earlier materials are kept beside it:
    Ideally in the same style, framing and green.
 
 Recordings remain separate:
-[../locales/en/KM1-RECORDING-LIST.md](../locales/en/KM1-RECORDING-LIST.md)
-lists all 60 clips for the voice review. For each it gives the trigger,
+`kid-mode/locales/en/KM1-RECORDING-LIST.md` (withdrawn in `da8b4f2`; in Git history)
+listed all 60 clips for the voice review. For each it gives the trigger,
 how it plays, what is on screen and pronunciation notes. Nothing is
 recorded.
 

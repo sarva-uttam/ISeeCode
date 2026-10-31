@@ -23,15 +23,15 @@ merging, deployment or subsequent stages.
 | Stage | Deliverable | Current status |
 | --- | --- | --- |
 | K0 | Withdraw the conflicting preview and record the corrected direction | Completed in `da8b4f2` |
-| K1 | Palette on the real workspace; explicit preview access | Implemented; focused checks passed, browser/visual review pending |
-| K2 | Real-code teaching plan and child-friendly explanation content | Planned only |
+| K1 | Palette on the real workspace; explicit preview access | Implemented; browser-verified 2 November 2026 (one enlarged-text header fix); owner visual approval pending |
+| K2 | Real-code teaching plan and child-friendly explanation content | Proposed package ready for owner review (2 November 2026); not implemented |
 | K3 | One complete guided real-code lesson using the existing workspace | Planned only |
 | K4 | Recorded teacher–student audio, captions and lesson synchronisation | Planned only; recordings not supplied |
 | K5 | Mr. Bwoo, Ms. Bloo and purposeful concept-chibi integration | Planned only; excluded from K1 |
 | K6 | Expand reviewed lessons and language coverage | Planned only |
 | K7 | Integration, family trial and release review | Planned only |
 
-## K1 — palette foundation (current scope)
+## K1 — palette foundation
 
 Entry: header Modes → Kid → Palette preview, or
 `?palette=kiddy#/workspace`. Normal in the header exits the preview without
@@ -56,6 +56,26 @@ controls must remain readable; decorative colour cannot be the only state cue.
 See [K1-PALETTE.md](K1-PALETTE.md) for implementation and actual validation.
 
 ## K2 — teaching and explanation content
+
+**Delivered for review (2 November 2026):**
+
+| Deliverable | File |
+| --- | --- |
+| Pilot lesson specification ("Make your code say hello", Python) | [lessons/say-hello/README.md](lessons/say-hello/README.md) |
+| Every step's full record and verified code snapshots (generated) | [lessons/say-hello/STEPS.md](lessons/say-hello/STEPS.md) |
+| Teacher–student script (generated) | [lessons/say-hello/SCRIPT.md](lessons/say-hello/SCRIPT.md) |
+| Recording inventory (generated) | [lessons/say-hello/RECORDINGS.md](lessons/say-hello/RECORDINGS.md) |
+| Single source of the three generated files | [lessons/say-hello/lesson.en.json](lessons/say-hello/lesson.en.json) |
+| Kiddy explanation mappings for the pilot (generated) | [explanations/en/PYTHON-PILOT.md](explanations/en/PYTHON-PILOT.md) |
+| Explanation audit, content schema, integration points, fallback | [K2-EXPLANATIONS.md](K2-EXPLANATIONS.md) |
+| K3 implementation handoff | [K3-HANDOFF.md](K3-HANDOFF.md) |
+| Proposed learning progression | [CURRICULUM.md](CURRICULUM.md) |
+| Teaching roles and casting decisions | [characters/README.md](characters/README.md#teaching-roles-k2-proposed) |
+| K1 verification record and screenshots | [K1-PALETTE.md](K1-PALETTE.md#verification-in-the-complete-environment-2-november-2026) |
+
+Regenerate with `node scripts/kiddy-content.mjs`. The checks are
+`Tests/unit/kiddy-content.test.mjs` and `Tests/e2e/kiddy-pilot-run.spec.mjs`.
+The original planning notes for this stage follow.
 
 First produce a reviewable lesson blueprint and scripts before building a large
 catalogue. Proposed pilot: Python output, `print("Hello!")`, followed by changing

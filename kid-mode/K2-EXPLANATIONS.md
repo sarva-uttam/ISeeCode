@@ -1,7 +1,9 @@
 # K2: child-friendly explanations
 
-Status: **proposed for owner review, 2 November 2026.** No app code or
-Normal Mode wording is changed. This document covers the audit of the
+Status: **proposed for owner review, 2 November 2026; used as the working
+draft by the K3 development preview (1 November 2026,
+[K3-DEV-PREVIEW.md](K3-DEV-PREVIEW.md)), where Kid mode shows it labelled
+"Draft wording". Not approved.** Normal Mode wording is unchanged. This document covers the audit of the
 existing Live meaning and Walkthrough, the approach, the content schema,
 the integration points and the fallback rules. The pilot's mappings are
 in [explanations/en/PYTHON-PILOT.md](explanations/en/PYTHON-PILOT.md)
@@ -128,17 +130,23 @@ explanation IDs and never copies their text.
 | `unterminatedString` | Some string token is marked `unterminated` | tokens |
 | `hasOpenParenthesis` / `noParenthesis` | A `(` token is / is not present | tokens |
 | `noStringArgument` | No string token is present | tokens |
-| `curlyQuotes` / `noCurlyQuotes` | The source does / does not contain U+201C, U+201D, U+2018 or U+2019 | source |
+| `curlyQuotes` / `noCurlyQuotes` | A token that is not a string or comment does / does not contain U+201C, U+201D, U+2018 or U+2019 (K3: inside a valid string they are message text) | tokens |
 | `calleeLowercaseIsPrint` | The "Function name" part, lower-cased, is `print`, but isn't `print` itself | parts |
 | `lessonExpectsString` | The active lesson step expects a string message (lesson context, not code) | lesson state |
 
-Each condition's reference definition is in
-`Tests/unit/kiddy-content.test.mjs`, where the test shows every pilot
-mapping matches its example and no mistake matches two whole-line
-mappings. K3 implements them once, in the Kiddy presentation module
-(section 5), not in the catalogues.
+K3 implements each condition once, in the Kiddy presentation module
+(`ui/js/kiddy/explanations.js`), not in the catalogues.
+`Tests/unit/kiddy-content.test.mjs` uses that implementation to show every
+pilot mapping matches its example and no mistake matches two whole-line
+mappings.
 
-## 5. Integration points (for K3 and later; not built now)
+## 5. Integration points (built in K3, 1 November 2026)
+
+As built: `ui/js/kiddy/explanations.js` (`kiddyWording`, `kiddyPartWording`,
+`explanationFor`, the conditions), the content as a generated module
+(`ui/js/kiddy/content.js`) and the panel's `kiddy` option. Details and
+verification are in [K3-DEV-PREVIEW.md](K3-DEV-PREVIEW.md). The plan as
+written before K3 follows.
 
 - **A pure module, `ui/js/kiddy/explanations.js`:**
   `kiddyWording(analysis, resultIndex, { focusIndex, lesson })` returns

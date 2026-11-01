@@ -1,7 +1,10 @@
 # K3 handoff: the first guided lesson in the real workspace
 
-Status: **K3 implementation authorised by the owner's later instruction;
-not implemented by this documentation update.** K3 builds the pilot [lessons/say-hello](lessons/say-hello/README.md)
+Status: **built on 1 November 2026 as a caption-only development preview
+for owner review; see [K3-DEV-PREVIEW.md](K3-DEV-PREVIEW.md) for what exists.**
+This handoff is the API audit it was built from. Where a detail below and the
+build differ, the build and K3-DEV-PREVIEW.md are current; the lines that
+conflicted with the implementation brief have been corrected. K3 builds the pilot [lessons/say-hello](lessons/say-hello/README.md)
 end to end in the existing workspace, with captions standing in for
 recordings (labelled as incomplete audio). Recordings (K4) and
 characters (K5) are not part of K3. Normal Mode's behaviour and wording
@@ -57,9 +60,10 @@ No new editor, runner, parser, catalogue, storage key or route.
   documents, their code, caret, walkthroughs, output and saved work are
   never touched.
 - **At the document limit (10 open).** `openDocument` returns `false` and
-  nothing changes. The lesson doesn't start, and the strip says: "Ten
-  documents are open, the most ISeeCode allows. Close one, then start the
-  lesson again." No document is closed or replaced automatically.
+  nothing changes. The lesson doesn't start, and the offer (and the
+  editor's status line) says: "10 documents are open, the most ISeeCode
+  allows. Close one, then start the lesson again." No document is closed or
+  replaced automatically.
 - **The name.** "Say hello". If that name is already open, the existing
   document is **not** reused: a new one is opened as "Say hello 2"
   (adjust `cleanName` uniqueness in the controller, not in
@@ -124,9 +128,9 @@ No new editor, runner, parser, catalogue, storage key or route.
 | Control | Cancels | Keeps |
 |---|---|---|
 | Pause | All pending tutorial edits, runs, progression and highlights. Already-issued synchronous edits are retained; Pause issues no further edit. | Code, Output, Walkthrough, and the run in progress (Stop still works) |
-| Resume | — | Replays the interrupted line from its start |
+| Resume | — | Shows the current caption group again; nothing moves until the learner continues or acts |
 | Read again | The current caption group | Replays text only; never edits or runs code |
-| Help | The current line. A clue already playing ignores a second press. | Step; rungs: repeat instruction → spotlight → Show me |
+| Help | Nothing | Step; each press shows the next rung: repeat instruction → the "Look at" cue → Show me (an explained, undoable edit, or Run) |
 | Start again | Everything the lesson is doing | Asks before replacing the lesson document's code (one undoable edit) |
 | Leave / Keep coding | Everything the lesson is doing; no further speech | The document, its code, Output and Walkthrough |
 | A hidden page (`visibilitychange`) | Acts as Pause | Resume needs a press; no autoplay on return |
@@ -141,14 +145,17 @@ belongs to the cancelled step.
 - **Keyboard:** the strip's controls are buttons in the tab order after
   the editor's toolbar. Esc then Tab leaves the editor, as now. The
   spotlight never takes focus. Prompts that ask for an action move focus
-  only when the learner presses Next.
+  only when the learner presses Continue (as built, the lesson never moves
+  focus out of the strip; a demonstration's edit returns focus to the strip).
 - **Touch:** every lesson control is at least 44 px (64 px recommended
   for children). Bring back my code replaces reliance on keyboard undo.
 - **Captions:** in a polite live region, one at a time, with the
-  speaker's role and a "No recording yet" note while recordings are
+  speaker's role under a "Development preview: captions only, no
+  recordings yet" note while recordings are
   missing. In the caption-only preview they stay until an explicit continuation or
   the requested learner action; no reading-speed auto-advance.
-- **Reduced motion:** no letter-by-letter typing, no moving spotlight. A
+- **Reduced motion:** as built there is no letter-by-letter typing and no
+  moving spotlight in any motion setting. A
   still outline plus the text "Look at: print" instead.
 - **Enlarged text and narrow screens:** the strip wraps; nothing covers
   the code, Output or the explanation. On narrow screens it sits above

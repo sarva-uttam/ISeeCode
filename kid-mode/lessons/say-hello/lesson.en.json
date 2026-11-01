@@ -2,7 +2,7 @@
   "schema": "iseecode.kiddy-lesson/1",
   "id": "say-hello",
   "title": "Make your code say hello",
-  "status": "proposed: authored sequence awaiting owner review; not implemented, not recorded, not accepted",
+  "status": "working draft: built as the K3 caption-only development preview (learner-paced caption groups); awaiting owner review; not recorded, not accepted",
   "locale": "en",
   "languageId": "python",
   "catalogueVersion": "python-1.1.0",
@@ -44,8 +44,8 @@
         { "role": "student", "spoken": "Real code? Like grown-up coders write?", "caption": "Real code? Like grown-up coders write?" },
         { "role": "teacher", "spoken": "Yes. We will use a coding language called Python.", "caption": "Yes. We will use a coding language called Python.", "adult": "The lesson opens its own document (\"Say hello\", Python) through the normal document controls. Existing documents are not changed.", "pronunciation": "Python: PIE-thon." }
       ],
-      "action": "none", "advance": "The lines finish, then the lesson moves on by itself (nothing to do yet).",
-      "controls": "Pause, Hear again and Leave are available from the first line.", "recovery": ["help.leave"]
+      "action": "none", "advance": "The learner presses Continue (the lesson never moves on by itself).",
+      "controls": "Read again, Pause, Help and Leave are available from the first caption group.", "recovery": ["help.leave"]
     },
     {
       "id": "arrive.editor-output", "phase": "A", "objective": "Recognise the editor (where code is written) and Output (what the program really writes).",
@@ -55,8 +55,8 @@
         { "role": "student", "spoken": "Where will the computer show what it does?", "caption": "Where will the computer show what it does?" },
         { "role": "teacher", "spoken": "Down here, in Output. Output shows what the program really writes when it runs.", "caption": "Down here, in Output. Output shows what the program really writes when it runs." }
       ],
-      "action": "none", "advance": "The lines finish.",
-      "controls": "Pause stops the line and keeps the highlight; Hear again replays this step's lines.", "recovery": ["help.leave"]
+      "action": "none", "advance": "The learner presses Continue.",
+      "controls": "Pause holds the lesson where it is; Read again shows this step's captions again without changing code or Output.", "recovery": ["help.leave"]
     },
     {
       "id": "arrive.explain-panel", "phase": "A", "objective": "Tell the explanation panel apart from Output: one explains, the other shows what happened.",
@@ -66,28 +66,28 @@
         { "role": "student", "spoken": "Does it make the code work?", "caption": "Does it make the code work?" },
         { "role": "teacher", "spoken": "No. It only explains. Output shows what really happened.", "caption": "No. It only explains. Output shows what really happened." }
       ],
-      "action": "none", "advance": "The lines finish.",
+      "action": "none", "advance": "The learner presses Continue.",
       "controls": "As before.", "recovery": ["help.leave"]
     },
     {
-      "id": "arrive.lesson-controls", "phase": "A", "objective": "Know the lesson's own controls before any of them is needed: Next, Hear again, Pause, Help and Leave.",
+      "id": "arrive.lesson-controls", "phase": "A", "objective": "Know the lesson's own controls before any of them is needed: Continue, Read again, Pause, Help and Leave.",
       "prerequisites": [], "source": null, "highlight": { "kind": "region", "region": "lessonStrip" }, "explanation": null,
       "lines": [
-        { "role": "teacher", "spoken": "These buttons are for our lesson. Hear again says it one more time. Pause waits. Help gives a clue. Leave stops the lesson.", "caption": "These buttons are for our lesson. Hear again says it one more time. Pause waits. Help gives a clue. Leave stops the lesson." },
-        { "role": "teacher", "spoken": "When you are ready to go on, press Next.", "caption": "When you are ready to go on, press Next." }
+        { "role": "teacher", "spoken": "These buttons are for our lesson. Read again shows the words one more time. Pause waits. Help gives a clue. Leave stops the lesson.", "caption": "These buttons are for our lesson. Read again shows the words one more time. Pause waits. Help gives a clue. Leave stops the lesson." },
+        { "role": "teacher", "spoken": "When you are ready to go on, press Continue.", "caption": "When you are ready to go on, press Continue." }
       ],
-      "action": "next", "advance": "The learner presses Next (the first control the learner uses; introduced in this step).",
+      "action": "next", "advance": "The learner presses Continue (named in this step; the earlier groups already used it).",
       "controls": "Each control is spotlit as it is named; reduced motion shows a still outline.", "recovery": ["help.ask", "help.leave"]
     },
     {
       "id": "demo.type", "phase": "B", "objective": "See real code being written in the real editor.",
       "prerequisites": ["arrive.editor-output"], "source": "hello", "highlight": { "kind": "region", "region": "editor" }, "explanation": null,
       "lines": [
-        { "role": "teacher", "spoken": "Watch me write one line of code.", "caption": "Watch me write one line of code." },
-        { "role": "teacher", "spoken": "That is our whole program. Just one line.", "caption": "That is our whole program. Just one line.", "adult": "Demonstration edit: the lesson inserts print(\"Hello!\") into its own document through the editor's undoable insert path, letter by letter only when motion is allowed (otherwise at once)." }
+        { "role": "teacher", "spoken": "Watch me write one line of code.", "caption": "Watch me write one line of code.", "then": "demo" },
+        { "role": "teacher", "spoken": "That is our whole program. Just one line.", "caption": "That is our whole program. Just one line.", "adult": "Demonstration edit: the lesson inserts print(\"Hello!\") into its own document through the editor's undoable insert path, as one insertion (one undo step), only after the learner presses the demonstration button." }
       ],
-      "action": "demo:type", "advance": "The demonstration edit is in the editor and the lines finish.",
-      "controls": "Pause during typing finishes the edit at once and waits. Leave keeps whatever is in the document.", "recovery": ["help.leave"]
+      "action": "demo:type", "advance": "The learner presses Watch me write it: the demonstration edit is made once, then the learner presses Continue.",
+      "controls": "Pause before the press prevents the edit; nothing is typed letter by letter. If the document already holds code, the button says it will replace that code (undoable). Leave keeps whatever is in the document.", "recovery": ["help.leave"]
     },
     {
       "id": "demo.print", "phase": "B", "objective": "print is the instruction that writes something in Output.",
@@ -97,7 +97,7 @@
         { "role": "student", "spoken": "Does print use a printer? With paper?", "caption": "Does print use a printer? With paper?" },
         { "role": "teacher", "spoken": "Not here. Here, print writes on the screen, in Output.", "caption": "Not here. Here, print writes on the screen, in Output.", "adult": "print is a built-in function. Its arguments are converted to text and written to standard output, which ISeeCode shows in Output." }
       ],
-      "action": "none", "advance": "The lines finish.",
+      "action": "none", "advance": "The learner presses Continue.",
       "controls": "As before.", "recovery": ["help.leave"]
     },
     {
@@ -108,7 +108,7 @@
         { "role": "student", "spoken": "Why are there little marks at each end?", "caption": "Why are there little marks at each end?" },
         { "role": "teacher", "spoken": "They show where the message starts and stops. In this line, print writes the words between them. It does not write the quote marks.", "caption": "They show where the message starts and stops. In this line, print writes the words between them. It does not write the quote marks.", "adult": "Accurate for this example only. Quotes make a string; they do not always mean something appears on screen (name = \"Sam\" stores text without printing it)." }
       ],
-      "action": "none", "advance": "The lines finish.",
+      "action": "none", "advance": "The learner presses Continue.",
       "controls": "As before.", "recovery": ["help.leave"]
     },
     {
@@ -119,29 +119,29 @@
         { "role": "student", "spoken": "Like a hug around the message?", "caption": "Like a hug around the message?" },
         { "role": "teacher", "spoken": "Yes, they go all the way around it. Coders call them parentheses. We need both.", "caption": "Yes, they go all the way around it. Coders call them parentheses. We need both.", "pronunciation": "parentheses: puh-REN-thuh-seez." }
       ],
-      "action": "none", "advance": "The lines finish.",
+      "action": "none", "advance": "The learner presses Continue.",
       "controls": "As before.", "recovery": ["help.leave"]
     },
     {
       "id": "demo.explain", "phase": "B", "objective": "Explain describes the code; it does not run it, so Output stays empty.",
       "prerequisites": ["arrive.explain-panel", "demo.message"], "source": "hello", "highlight": { "kind": "region", "region": "explainButton", "then": "learningPanel" }, "explanation": "python.print.line",
       "lines": [
-        { "role": "teacher", "spoken": "Now I press Explain. Explain reads our code and tells us what it means.", "caption": "Now I press Explain. Explain reads our code and tells us what it means." },
+        { "role": "teacher", "spoken": "Now I press Explain. Explain reads our code and tells us what it means.", "caption": "Now I press Explain. Explain reads our code and tells us what it means.", "then": "demo" },
         { "role": "teacher", "spoken": "It says this line will write our message in Output. But look: Output is still empty. Explain did not run the code.", "caption": "It says this line will write our message in Output. But look: Output is still empty. Explain did not run the code.", "adult": "True only while the lesson document has no run result. The controller checks Output before this line and uses demo.explain-had-output instead if a result is shown." }
       ],
-      "action": "demo:explain", "advance": "The real Walkthrough for this revision is shown and the lines finish.",
+      "action": "demo:explain", "advance": "The learner presses Watch me press Explain: the real Walkthrough for this revision is shown, then the learner presses Continue.",
       "controls": "As before.", "recovery": ["help.leave"]
     },
     {
       "id": "demo.run", "phase": "B", "objective": "Run makes the computer follow the code; the real result appears in Output.",
       "prerequisites": ["demo.explain"], "source": "hello", "highlight": { "kind": "region", "region": "runButton", "then": "output" }, "explanation": null,
       "lines": [
-        { "role": "teacher", "spoken": "Now I press Run. Run makes the computer follow our code.", "caption": "Now I press Run. Run makes the computer follow our code." },
+        { "role": "teacher", "spoken": "Now I press Run. Run makes the computer follow our code.", "caption": "Now I press Run. Run makes the computer follow our code.", "then": "demo" },
         { "role": "teacher", "spoken": "Look at Output. It says Hello!", "caption": "Look at Output. It says Hello!", "adult": "Spoken only after the real run of this revision succeeded with exactly Hello! and a new line. Otherwise the matching system step plays." },
         { "role": "student", "spoken": "It did what the code said!", "caption": "It did what the code said!" }
       ],
-      "action": "demo:run", "advance": "The real run of this revision finishes with status succeeded and output exactly \"Hello!\\n\".",
-      "controls": "Pause waits; the run itself is not paused (Python runs in about a second). Leave does not stop a run that has started; Stop does.", "recovery": ["system.loading", "system.load-failed", "system.run-failed", "system.busy"]
+      "action": "demo:run", "advance": "The learner presses Watch me press Run; the real run of this revision finishes with status succeeded and output exactly \"Hello!\\n\"; then the learner presses Continue.",
+      "controls": "Pause before the press prevents the run. A run already started finishes normally but does not move a paused lesson on. Leave does not stop a run that has started; Stop does.", "recovery": ["system.loading", "system.load-failed", "system.run-failed", "system.busy"]
     },
     {
       "id": "demo.connect", "phase": "B", "objective": "Connect the source to the result: code is instructions, Output shows what happened.",
@@ -151,7 +151,7 @@
         { "role": "student", "spoken": "So the code told the computer what to do?", "caption": "So the code told the computer what to do?" },
         { "role": "teacher", "spoken": "Yes. Code is instructions for the computer. Output shows what happened when it followed them.", "caption": "Yes. Code is instructions for the computer. Output shows what happened when it followed them." }
       ],
-      "action": "none", "advance": "The lines finish.",
+      "action": "none", "advance": "The learner presses Continue.",
       "controls": "As before.", "recovery": ["help.leave"]
     },
     {
@@ -183,7 +183,7 @@
         { "role": "teacher", "spoken": "Yes. New message in the code, new message in Output.", "caption": "Yes. New message in the code, new message in Output." },
         { "role": "teacher", "spoken": "Your message is text. In Python, text like this is called a string.", "caption": "Your message is text. In Python, text like this is called a string.", "adult": "First use of the term string, after the learner has made and run a change. It is named, not tested." }
       ],
-      "action": "none", "advance": "The lines finish.",
+      "action": "none", "advance": "The learner presses Continue.",
       "controls": "As before.", "recovery": ["help.leave"]
     },
     {
@@ -192,19 +192,19 @@
       "lines": [
         { "role": "teacher", "spoken": "Your program ran. Look at Output to see exactly what it wrote.", "caption": "Your program ran. Look at Output to see exactly what it wrote." }
       ],
-      "action": "none", "advance": "The lines finish; then guided.result's string line, then predict.message.",
+      "action": "none", "advance": "The learner presses Continue; then guided.result's string line, then predict.message.",
       "controls": "As before.", "recovery": ["help.ask"]
     },
     {
       "id": "predict.message", "phase": "D", "objective": "Predict what a new message will make Output show, before running it.",
       "prerequisites": ["guided.result"], "source": "cats", "highlight": { "kind": "part", "label": "Argument", "text": "\"I like cats!\"" }, "explanation": "python.print.line",
       "lines": [
-        { "role": "teacher", "spoken": "Now I will change the message to: I like cats.", "caption": "Now I will change the message to: I like cats!", "adult": "Demonstration edit (one revision). The learner's previous version stays in undo history. The message is read aloud, so no reading is required." },
-        { "role": "teacher", "spoken": "Before we press Run, what do you think Output will show? Say it out loud, or tell your grown-up.", "caption": "Before we press Run, what do you think Output will show? Say it out loud, or tell your grown-up.", "adult": "Expected reasoning: print writes the message inside the quote marks, so Output shows I like cats! Acceptable answers: \"I like cats\" in any wording. Useful misconceptions to listen for: the whole line including print and quote marks, or nothing at all. The app does not record or judge the answer." },
+        { "role": "teacher", "spoken": "Now I will change the message to: I like cats.", "caption": "Now I will change the message to: I like cats!", "adult": "Demonstration edit (one revision), made only when the learner presses Watch me change it. The learner's previous version stays in undo history. The message is read aloud, so no reading is required.", "then": "demo" },
+        { "role": "teacher", "spoken": "Before we press Run, what do you think Output will show? Say it out loud, or tell your grown-up.", "caption": "Before we press Run, what do you think Output will show? Say it out loud, or tell your grown-up.", "adult": "Expected reasoning: print writes the message inside the quote marks, so Output shows I like cats! Acceptable answers: \"I like cats\" in any wording. Useful misconceptions to listen for: the whole line including print and quote marks, or nothing at all. The app does not record or judge the answer.", "then": "ready" },
         { "role": "teacher", "spoken": "Now press Run to find out.", "caption": "Now press Run to find out." }
       ],
       "action": "learner:run", "advance": "A real run of this revision finishes (succeeded with \"I like cats!\\n\": predict.check). If the learner edits first, the step follows the edited code instead: guided.run's rules apply.",
-      "controls": "There is no time limit for thinking; Next is not shown, so nothing hurries the answer.", "recovery": ["system.loading", "system.load-failed", "system.run-failed", "system.busy", "help.ask"]
+      "controls": "There is no time limit for thinking. I have my idea shows the last line; it records nothing and is not an answer.", "recovery": ["system.loading", "system.load-failed", "system.run-failed", "system.busy", "help.ask"]
     },
     {
       "id": "predict.check", "phase": "D", "objective": "Compare the prediction with the real result and give the reason.",
@@ -214,7 +214,7 @@
         { "role": "student", "spoken": "It didn't write print, or the quote marks.", "caption": "It didn't write print, or the quote marks." },
         { "role": "teacher", "spoken": "That's right. print is the instruction. The words in the quote marks are the message.", "caption": "That's right. print is the instruction. The words in the quote marks are the message." }
       ],
-      "action": "none", "advance": "The lines finish.",
+      "action": "none", "advance": "The learner presses Continue.",
       "controls": "As before.", "recovery": ["help.leave"]
     },
     {
@@ -233,7 +233,7 @@
       "lines": [
         { "role": "teacher", "spoken": "Output did not change. Explain tells us what the code means. Only Run makes the code happen.", "caption": "Output did not change. Explain tells us what the code means. Only Run makes the code happen.", "adult": "The controller confirms Output's run result is the same object before and after Explain before this line plays." }
       ],
-      "action": "none", "advance": "The lines finish.",
+      "action": "none", "advance": "The learner presses Continue.",
       "controls": "As before.", "recovery": ["help.leave"]
     },
     {
@@ -253,9 +253,9 @@
       "lines": [
         { "role": "teacher", "spoken": "Output shows the message from your code.", "caption": "Output shows the message from your code." },
         { "role": "student", "spoken": "Can I try a different animal?", "caption": "Can I try a different animal?" },
-        { "role": "teacher", "spoken": "Yes. Change the words, then press Run again. When you are ready to finish, press Next.", "caption": "Yes. Change the words, then press Run again. When you are ready to finish, press Next." }
+        { "role": "teacher", "spoken": "Yes. Change the words, then press Run again. When you are ready to finish, press Continue.", "caption": "Yes. Change the words, then press Run again. When you are ready to finish, press Continue." }
       ],
-      "action": "next", "advance": "The learner presses Next. Further edits and runs before that are ordinary workspace use; recovery lines still apply to them.",
+      "action": "next", "advance": "The learner presses Continue. Further edits and runs before that are ordinary workspace use; recovery lines still apply to them.",
       "controls": "As before.", "recovery": ["help.ask", "help.leave"]
     },
     {
@@ -267,7 +267,7 @@
         { "role": "teacher", "spoken": "Yes. The message goes between the quote marks. It is a string. Change it, press Run, and Output changes too.", "caption": "Yes. The message goes between the quote marks. It is a string. Change it, press Run, and Output changes too." },
         { "role": "teacher", "spoken": "Explain tells us what code means. Run makes it happen.", "caption": "Explain tells us what code means. Run makes it happen." }
       ],
-      "action": "none", "advance": "The lines finish.",
+      "action": "none", "advance": "The learner presses Continue.",
       "controls": "As before.", "recovery": ["help.leave"]
     },
     {
@@ -277,7 +277,7 @@
         { "role": "teacher", "spoken": "You can keep changing your message, or watch the lesson again from the start.", "caption": "You can keep changing your message, or watch the lesson again from the start.", "adult": "Choices: Keep coding (the lesson closes; the document and code stay), Start again (asks before replacing the lesson document's code), Leave. Nothing is scored or stored about the learner." }
       ],
       "action": "choice", "advance": "The learner chooses Keep coding, Start again or Leave.",
-      "controls": "Leave and Keep coding end the lesson and cancel any line still playing.", "recovery": []
+      "controls": "Leave and Keep coding end the lesson. Start again asks before replacing the lesson document's code (one undoable edit).", "recovery": []
     },
     {
       "id": "demo.explain-had-output", "phase": "F", "objective": "Keep demo.explain truthful when Output already shows a result.",
@@ -285,7 +285,7 @@
       "lines": [
         { "role": "teacher", "spoken": "It says this line will write our message in Output. Explain did not run the code. Output still shows the last run, from before.", "caption": "It says this line will write our message in Output. Explain did not run the code. Output still shows the last run, from before." }
       ],
-      "action": "none", "advance": "The lines finish; the lesson continues with demo.run.",
+      "action": "none", "advance": "The learner presses Continue; the lesson continues with demo.run.",
       "controls": "As before.", "recovery": []
     },
     {
@@ -411,27 +411,27 @@
       "id": "help.ask", "phase": "F", "objective": "Help gives the next clue for the current step, one rung at a time, never the score of a click.",
       "prerequisites": ["arrive.lesson-controls"], "source": null, "highlight": null, "explanation": null,
       "lines": [
-        { "role": "teacher", "spoken": "Here is a clue. Listen to what this step asks.", "caption": "Here is a clue. Listen to what this step asks.", "adult": "Rung 1: replay the current step's teacher instruction. Rung 2: spotlight the source part or region the step names. Rung 3: Show me (help.show-me)." }
+        { "role": "teacher", "spoken": "Here is a clue. Look again at what this step asks.", "caption": "Here is a clue. Look again at what this step asks.", "adult": "Rung 1: replay the current step's teacher instruction. Rung 2: spotlight the source part or region the step names. Rung 3: Show me (help.show-me)." }
       ],
-      "action": "none", "advance": "The clue finishes; the current step continues.",
-      "controls": "Help does not stack: a second press while a clue plays is ignored.", "recovery": []
+      "action": "none", "advance": "The clue stays with the current step until the learner continues or acts.",
+      "controls": "Help does not stack: each press shows the next rung, ending at Show me.", "recovery": []
     },
     {
       "id": "help.show-me", "phase": "F", "objective": "Show me demonstrates on the learner's own code, then hands control back.",
       "prerequisites": ["help.ask"], "source": null, "highlight": { "kind": "region", "region": "editor" }, "explanation": null,
       "lines": [
-        { "role": "teacher", "spoken": "Let me show you. Watch the code.", "caption": "Let me show you. Watch the code.", "adult": "The lesson makes the smallest demonstration edit that turns the current code into a lesson-shaped print (keeping the learner's message when one can be found), as one revision the learner can undo." },
+        { "role": "teacher", "spoken": "Let me show you. Watch the code.", "caption": "Let me show you. Watch the code.", "then": "demo", "adult": "The lesson makes the smallest demonstration edit that turns the current code into a lesson-shaped print (keeping the learner's message when one can be found), as one revision the learner can undo." },
         { "role": "teacher", "spoken": "Now it's your turn again.", "caption": "Now it's your turn again." }
       ],
-      "action": "demo:type", "advance": "The demonstration edit is applied and the lines finish.",
+      "action": "demo:type", "advance": "The learner presses Show me: the demonstration edit is applied once, then the learner continues the step.",
       "controls": "Show me can be paused or left like any step.", "recovery": []
     },
     {
       "id": "help.leave", "phase": "F", "objective": "Leaving is always allowed and loses nothing.",
       "prerequisites": [], "source": null, "highlight": null, "explanation": null,
       "lines": [],
-      "action": "leave", "advance": "Leave ends the lesson at once: speech stops, highlights clear, the lesson document stays open as an ordinary document with its code. A caption-only notice says: Your code is still in the Say hello tab.",
-      "controls": "No recorded line plays after Leave.", "recovery": []
+      "action": "leave", "advance": "Leave ends the lesson at once: captions and highlights clear, the lesson document stays open as an ordinary document with its code. A caption-only notice says: Your code is still in the Say hello tab.",
+      "controls": "Nothing of the lesson continues after Leave.", "recovery": []
     }
   ]
 }

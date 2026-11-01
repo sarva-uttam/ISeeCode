@@ -7,7 +7,7 @@
 import { tokenize, isTrivia } from "../analysis/tokenize.js";
 import { getLanguage } from "../catalogues/index.js";
 import { clear, h } from "./render.js";
-import { createCodeKeys } from "./codeKeys.js";
+import { createCodeKeys, insertText } from "./codeKeys.js";
 
 
 export function createEditorView({ root, store, onExplain, onCaret }) {
@@ -24,6 +24,11 @@ export function createEditorView({ root, store, onExplain, onCaret }) {
   let currentAnalysis = null;
   let focusRange = null;
   let linked = new Set();
+  // Kiddy K3: the token(s) a lesson step points at (a still outline).
+  let spotlit = new Set();
+  // The origin of the change being inserted for someone other than the
+  // learner (a lesson demonstration), read by the input handler.
+  let insertOrigin = null;
   let INDENT = "    ";
   let wrapping = false;
   let gutterState = { source: "", focus: null, problemLines: new Set() };
@@ -139,6 +144,7 @@ export function createEditorView({ root, store, onExplain, onCaret }) {
         const classes = [`tok`, `role-${role}`];
         if (token.index === caretToken) classes.push("is-caret-token");
         if (linked.has(token.index)) classes.push("is-linked");
+        if (spotlit.has(token.index)) classes.push("is-lesson-spot");
         fragment.append(h("span", { class: classes.join(" "), dataset: { token: String(token.index) }, text: token.text }));
       } else {
         fragment.append(document.createTextNode(token.text));
@@ -217,6 +223,41 @@ export function createEditorView({ root, store, onExplain, onCaret }) {
     syncScroll();
   }
 
+  function setSpotlight(tokenIndexes) {
+    spotlit = new Set(tokenIndexes || []);
+    for (const span of overlayCode.querySelectorAll(".tok")) {
+      span.classList.toggle("is-lesson-spot", spotlit.has(Number(span.dataset.token)));
+    }
+  }
+
+  // Replaces start..end with text through the browser's own editing, so it
+  // is one step in the editor's undo history, and the store hears it with
+  // the given origin (not "typing"). Focus goes back to where it was.
+  function insertAs(origin, start, end, text) {
+    const before = document.activeElement;
+    insertOrigin = origin;
+    try {
+      textarea.focus({ preventScroll: true });
+      textarea.setSelectionRange(start, end);
+      if (text) insertText(textarea, text);
+      else if (start !== end) {
+        let ok = false;
+        try {
+          ok = document.execCommand && document.execCommand("delete", false);
+        } catch {
+          ok = false;
+        }
+        if (!ok) {
+          textarea.setRangeText("", start, end, "end");
+          textarea.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "deleteContentBackward" }));
+        }
+      }
+    } finally {
+      insertOrigin = null;
+    }
+    if (before && before !== textarea && before !== document.body && before.isConnected) before.focus({ preventScroll: true });
+  }
+
   function setLinked(tokenIndexes) {
     linked = new Set(tokenIndexes);
     for (const span of overlayCode.querySelectorAll(".tok")) {
@@ -252,7 +293,7 @@ export function createEditorView({ root, store, onExplain, onCaret }) {
     paintQuick(textarea.value);
     syncScroll();
     store.setSource(textarea.value, {
-      origin: type === "insertFromPaste" || type === "insertFromDrop" ? "paste" : "typing",
+      origin: insertOrigin || (type === "insertFromPaste" || type === "insertFromDrop" ? "paste" : "typing"),
       caret: { start: textarea.selectionStart, end: textarea.selectionEnd },
     });
   });
@@ -313,6 +354,8 @@ export function createEditorView({ root, store, onExplain, onCaret }) {
     textarea,
     render,
     setLinked,
+    setSpotlight,
+    insertAs,
     // Programmatic replacement. The store has already been updated by the
     // caller; this only mirrors it into the textarea.
     setValue(source, caret = { start: 0, end: 0 }) {

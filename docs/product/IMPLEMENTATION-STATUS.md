@@ -1,3 +1,33 @@
+> **Kiddy K3 development preview — 1 November 2026:**
+> - **What was built:** the guided "Make your code say hello" Python lesson,
+>   offered in Kid mode, now runs in the real workspace with real Python. It
+>   is caption-only.
+> - **Behaviour:**
+>   - The lesson opens its own "Say hello" document and replaces no code.
+>   - It has learner-paced caption groups and controls: Continue, Read
+>     again, Pause/Resume, Help and Leave lesson.
+>   - Each demonstration is one undoable edit, or a press of the real
+>     Explain or Run.
+>   - A still spotlight links the source span to its explanation.
+>   - The lesson recognises its own mistakes from token roles; Python errors
+>     and system failures are handled separately.
+>   - Results count only for the lesson's document, run and revision.
+>   - Pausing and the lesson's lifecycle follow the brief.
+>   - Kid mode shows Kiddy wording, labelled "Draft wording" or with a
+>     fallback label.
+>   - Normal is unchanged. No new storage keys or analytics.
+> - **Records:** [K3-DEV-PREVIEW.md](../../kid-mode/K3-DEV-PREVIEW.md) and the
+>   [review screenshots and recording](../../kid-mode/review/k3-lesson/README.md).
+> - **Tests:**
+>   - unit: 730 (708 passed, 0 failed, 22 skipped);
+>   - native: passed;
+>   - full monitored browser suite: 1159 passed, 0 failed, 0 flaky,
+>     1 skipped, in 41.9 min;
+>   - Kiddy specs rerun on the final code: 76 passed.
+> - **Not done or not approved:** owner approval, recordings (K4),
+>   characters (K5), screen readers, real devices, family trials, merge or
+>   deployment.
+
 > **Kiddy attention/design findings and K3 progression — 1 November 2026:**
 > the owner asked to record the research and proceed to the next stage.
 > [Evidence and design decisions](../../kid-mode/RESEARCH-AND-VALIDATION.md),

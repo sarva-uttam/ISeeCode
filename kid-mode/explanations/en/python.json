@@ -1,6 +1,6 @@
 {
   "schema": "iseecode.kiddy-explanations/1",
-  "status": "proposed: wording for the say-hello pilot only, awaiting owner review; not shown in the app",
+  "status": "working draft: wording for the say-hello pilot only, shown in the K3 development preview labelled Draft wording; awaiting owner review",
   "locale": "en",
   "languageId": "python",
   "catalogueVersion": "python-1.1.0",

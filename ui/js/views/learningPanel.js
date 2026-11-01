@@ -8,6 +8,20 @@ import { effectiveState } from "../analysis/analyze.js";
 import { say } from "../catalogues/shared/text.js";
 import { clear, h, paragraph, renderCode, renderSegments, STATE_LABELS } from "./render.js";
 import { lessonTitle } from "../content/lessons/index.js";
+import { kiddyPartWording, kiddyWording, sharedText } from "../kiddy/explanations.js";
+
+// Kid mode (K3): the Kiddy wording first, always with its label ("Draft
+// wording", or a fallback's own label such as "Not in Kiddy words yet"),
+// then the standard explanation, still there under its own heading.
+function kiddyBlock(wording, { id = null } = {}) {
+  if (!wording) return null;
+  return h(
+    "div",
+    { class: `kiddy-meaning${wording.fallback ? " is-fallback" : ""}`, dataset: { kiddy: wording.id } },
+    h("span", { class: "kiddy-label", text: wording.label }),
+    h("p", { class: "kiddy-text", id }, wording.parts.map((p) => (typeof p === "string" ? p : h("code", { class: "ref", text: p.code }))))
+  );
+}
 
 function linesLabel(item) {
   return item.startLine === item.endLine ? `Line ${item.startLine}` : `Lines ${item.startLine}–${item.endLine}`;
@@ -21,7 +35,7 @@ function partFor(result, tokenIndex) {
   return result.parts.findIndex((p) => p.tokens.includes(tokenIndex));
 }
 
-function componentList(result, { selected = -1, onSelect, compact = false }) {
+function componentList(result, { selected = -1, spot = -1, onSelect, compact = false }) {
   const list = h("ul", { class: `components${compact ? " is-compact" : ""}`, role: "list" });
   result.parts.forEach((p, index) => {
     const button = h(
@@ -30,13 +44,14 @@ function componentList(result, { selected = -1, onSelect, compact = false }) {
         type: "button",
         // A long part (a long name or string) puts its name below it instead
         // of being broken up in the token column.
-        class: `component role-${p.role}${p.text.length > 22 ? " is-long" : ""}${index === selected ? " is-selected" : ""}`,
+        class: `component role-${p.role}${p.text.length > 22 ? " is-long" : ""}${index === selected ? " is-selected" : ""}${index === spot ? " is-lesson-spot" : ""}`,
         "aria-pressed": index === selected ? "true" : "false",
         dataset: { tokens: p.tokens.join(","), part: String(index) },
         onclick: () => onSelect?.(index),
       },
       h("code", { class: `role-${p.role}`, text: p.text }),
-      h("span", { class: "component-label", text: p.label })
+      h("span", { class: "component-label", text: p.label }),
+      index === spot ? h("span", { class: "sr-only", text: " (the lesson points here)" }) : null
     );
     list.append(h("li", {}, button));
   });
@@ -60,13 +75,17 @@ function stateGuidance(state, result) {
   return result.quick;
 }
 
-export function createLearningPanel({ root, onExplain, onBackToLive, onOpenLesson, onShowConstruct, onLinkTokens }) {
+// kiddy(): null in Normal; in Kid mode, the lesson context for the wording
+// ({} outside a lesson).
+export function createLearningPanel({ root, onExplain, onBackToLive, onOpenLesson, onShowConstruct, onLinkTokens, kiddy = () => null }) {
   const live = root.querySelector("#liveView");
   const detail = root.querySelector("#detailView");
   const detailBody = root.querySelector("#detailBody");
   const staleBanner = root.querySelector("#staleBanner");
   const detailMeta = root.querySelector("#detailMeta");
   let selectedPart = -1;
+  // The stale notice's standard wording, as written in the page.
+  const standardNotice = [...staleBanner.querySelector("span").childNodes].map((n) => n.cloneNode(true));
   let lastLive = null;
   let snapshot = null;
   let stale = false;
@@ -84,15 +103,24 @@ export function createLearningPanel({ root, onExplain, onBackToLive, onOpenLesso
   root.addEventListener("focusin", linkHandler);
   root.addEventListener("pointerleave", () => onLinkTokens([]));
 
+  // Kid mode's wording for the stale notice; Explain again is unchanged.
+  function wordNotice() {
+    const notice = staleBanner.querySelector("span");
+    if (kiddy()) notice.replaceChildren(sharedText("shared.stale"));
+    else notice.replaceChildren(...standardNotice.map((n) => n.cloneNode(true)));
+  }
+
   // --- Live ------------------------------------------------------------------
 
-  function renderLive({ analysis, focusIndex, caretToken }) {
+  function renderLive({ analysis, focusIndex, caretToken, spotTokens = null }) {
     const sameFocus = lastLive && lastLive.focusIndex === focusIndex && lastLive.revision === analysis;
     if (!sameFocus) selectedPart = -1;
     lastLive = { focusIndex, revision: analysis };
     clear(live);
+    const kid = kiddy();
 
     if (analysis.isEmpty) {
+      if (kid) live.append(kiddyBlock(kiddyWording(analysis, -1, kid)));
       live.append(h("p", { class: "live-empty", text: "Meaning follows the line your cursor is on: as you type, it explains that line." }));
       return;
     }
@@ -108,7 +136,11 @@ export function createLearningPanel({ root, onExplain, onBackToLive, onOpenLesso
     const result = analysis.results[focusIndex];
     const state = effectiveState(analysis, focusIndex, focusIndex);
     const caretPart = partFor(result, caretToken);
-    const shown = selectedPart >= 0 ? selectedPart : caretPart;
+    // A lesson step pointing at a part (K3): that part, unless the learner
+    // chose or is on another.
+    const spotPart = spotTokens ? result.parts.findIndex((p) => p.tokens.some((i) => spotTokens.includes(i))) : -1;
+    const shown = selectedPart >= 0 ? selectedPart : caretPart >= 0 ? caretPart : spotPart;
+    const meaning = paragraph(stateGuidance(state, result), { class: "live-meaning", id: "liveMeaning" });
 
     live.append(
       h(
@@ -119,7 +151,8 @@ export function createLearningPanel({ root, onExplain, onBackToLive, onOpenLesso
         stateBadge(state)
       ),
       h("pre", { class: "live-code" }, h("code", {}, renderCode(analysis, result.item.start, result.item.end, { highlightTokens: new Set(caretToken >= 0 ? [caretToken] : []) }))),
-      paragraph(stateGuidance(state, result), { class: "live-meaning", id: "liveMeaning" })
+      kid ? kiddyBlock(kiddyWording(analysis, focusIndex, { focusIndex, ...kid })) : null,
+      kid ? h("div", { class: "kiddy-standard" }, h("p", { class: "kiddy-standard-label", text: "Standard explanation" }), meaning) : meaning
     );
     if (result.parts.length) {
       live.append(
@@ -127,14 +160,16 @@ export function createLearningPanel({ root, onExplain, onBackToLive, onOpenLesso
         componentList(result, {
           selected: shown,
           compact: true,
+          spot: spotPart,
           onSelect: (index) => {
             selectedPart = selectedPart === index ? -1 : index;
-            renderLive({ analysis, focusIndex, caretToken });
+            renderLive({ analysis, focusIndex, caretToken, spotTokens });
             live.querySelector(`[data-part="${index}"]`)?.focus();
           },
         })
       );
       const detailNode = partDetail(result.parts[shown]);
+      if (kid && shown >= 0) live.append(kiddyBlock(kiddyPartWording(analysis, focusIndex, shown, kid)));
       if (detailNode) live.append(detailNode);
     }
     if (state === "unsupported") {
@@ -167,6 +202,7 @@ export function createLearningPanel({ root, onExplain, onBackToLive, onOpenLesso
     if (counts.malformed) notes.push(`${counts.malformed} to check`);
     if (counts.unsupported) notes.push(`${counts.unsupported} not covered yet`);
     if (notes.length) section.append(h("p", { class: "muted", text: `Needs attention: ${notes.join(", ")}. They are listed at the end.` }));
+    if (kiddy()) section.append(h("p", { class: "kiddy-not-run", text: sharedText("shared.explain-does-not-run") }));
     section.append(h("p", { class: "muted small", text: "Nothing has been run: Explain reads the code without running it, so this walkthrough shows no printed output and no values from a run." }));
     return section;
   }
@@ -239,8 +275,11 @@ export function createLearningPanel({ root, onExplain, onBackToLive, onOpenLesso
       h("button", { type: "button", class: "link-btn", onclick: () => onOpenLesson(id), text: `Lesson: ${lessonTitle(id, analysis.languageId)}` })
     );
 
+    const kid = kiddy();
+    const quick = paragraph(state === "incomplete" && result.pending ? result.pending : result.quick, { class: "walk-quick" });
     const body = [
-      paragraph(state === "incomplete" && result.pending ? result.pending : result.quick, { class: "walk-quick" }),
+      kid ? kiddyBlock(kiddyWording(analysis, index, { focusIndex, ...kid })) : null,
+      kid ? h("div", { class: "kiddy-standard" }, h("p", { class: "kiddy-standard-label", text: "Standard explanation" }), quick) : quick,
       disclosure("What each part is called", componentsTable(result)),
       disclosure(
         "How it fits together",
@@ -311,9 +350,11 @@ export function createLearningPanel({ root, onExplain, onBackToLive, onOpenLesso
     clear(detailBody);
     detailMeta.textContent = `${analysis.languageLabel} · explained from the code as it was when you pressed Explain`;
     staleBanner.hidden = true;
+    wordNotice();
     detail.removeAttribute("data-stale");
 
     if (analysis.isEmpty) {
+      if (kiddy()) detailBody.append(kiddyBlock(kiddyWording(analysis, -1, kiddy())));
       detailBody.append(h("p", { text: "There is no code to explain yet. Write some code, then press Explain." }));
       return;
     }
@@ -340,6 +381,7 @@ export function createLearningPanel({ root, onExplain, onBackToLive, onOpenLesso
     if (isStale) onLinkTokens([]);
     for (const button of detailBody.querySelectorAll(".walk-lines")) button.setAttribute("aria-disabled", String(isStale));
     staleBanner.hidden = !isStale;
+    wordNotice();
     if (isStale) detail.setAttribute("data-stale", "true");
     else detail.removeAttribute("data-stale");
   }

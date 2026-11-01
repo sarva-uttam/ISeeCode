@@ -2,7 +2,7 @@
 
 # Make your code say hello: every step
 
-Status: proposed: authored sequence awaiting owner review; not implemented, not recorded, not accepted.
+Status: working draft: built as the K3 caption-only development preview (learner-paced caption groups); awaiting owner review; not recorded, not accepted.
 
 The lesson specification is [README.md](README.md); the dialogue on its own is [SCRIPT.md](SCRIPT.md); the recordings are [RECORDINGS.md](RECORDINGS.md). Each line's ID is also its proposed audio ID.
 
@@ -41,8 +41,8 @@ Every snapshot is checked by `Tests/unit/kiddy-content.test.mjs` (the analyser a
 | Highlight | None |
 | Kiddy explanation | None |
 | Required action or event | `none` |
-| Progresses when | The lines finish, then the lesson moves on by itself (nothing to do yet). |
-| Pause, replay, exit | Pause, Hear again and Leave are available from the first line. |
+| Progresses when | The learner presses Continue (the lesson never moves on by itself). |
+| Pause, replay, exit | Read again, Pause, Help and Leave are available from the first caption group. |
 | Recovery | `help.leave` |
 
 | Audio ID | Role | Spoken | Caption | Adult detail |
@@ -61,8 +61,8 @@ Every snapshot is checked by `Tests/unit/kiddy-content.test.mjs` (the analyser a
 | Highlight | editor (`#editorRoot`), then output (`#outputDrawer`) |
 | Kiddy explanation | None |
 | Required action or event | `none` |
-| Progresses when | The lines finish. |
-| Pause, replay, exit | Pause stops the line and keeps the highlight; Hear again replays this step's lines. |
+| Progresses when | The learner presses Continue. |
+| Pause, replay, exit | Pause holds the lesson where it is; Read again shows this step's captions again without changing code or Output. |
 | Recovery | `help.leave` |
 
 | Audio ID | Role | Spoken | Caption | Adult detail |
@@ -81,7 +81,7 @@ Every snapshot is checked by `Tests/unit/kiddy-content.test.mjs` (the analyser a
 | Highlight | learningPanel (`#learningPanel`) |
 | Kiddy explanation | None |
 | Required action or event | `none` |
-| Progresses when | The lines finish. |
+| Progresses when | The learner presses Continue. |
 | Pause, replay, exit | As before. |
 | Recovery | `help.leave` |
 
@@ -95,20 +95,20 @@ Every snapshot is checked by `Tests/unit/kiddy-content.test.mjs` (the analyser a
 
 | Field | Value |
 |---|---|
-| Objective | Know the lesson's own controls before any of them is needed: Next, Hear again, Pause, Help and Leave. |
+| Objective | Know the lesson's own controls before any of them is needed: Continue, Read again, Pause, Help and Leave. |
 | Prerequisites | None |
 | Source snapshot | The learner's current code |
-| Highlight | lessonStrip (planned) |
+| Highlight | lessonStrip (`#lessonStrip`) |
 | Kiddy explanation | None |
 | Required action or event | `next` |
-| Progresses when | The learner presses Next (the first control the learner uses; introduced in this step). |
+| Progresses when | The learner presses Continue (named in this step; the earlier groups already used it). |
 | Pause, replay, exit | Each control is spotlit as it is named; reduced motion shows a still outline. |
 | Recovery | `help.ask`, `help.leave` |
 
 | Audio ID | Role | Spoken | Caption | Adult detail |
 |---|---|---|---|---|
-| `say-hello.arrive.lesson-controls.01` | teacher | These buttons are for our lesson. Hear again says it one more time. Pause waits. Help gives a clue. Leave stops the lesson. | Same as spoken |  |
-| `say-hello.arrive.lesson-controls.02` | teacher | When you are ready to go on, press Next. | Same as spoken |  |
+| `say-hello.arrive.lesson-controls.01` | teacher | These buttons are for our lesson. Read again shows the words one more time. Pause waits. Help gives a clue. Leave stops the lesson. | Same as spoken |  |
+| `say-hello.arrive.lesson-controls.02` | teacher | When you are ready to go on, press Continue. | Same as spoken |  |
 
 ## B. Demonstration
 
@@ -122,14 +122,14 @@ Every snapshot is checked by `Tests/unit/kiddy-content.test.mjs` (the analyser a
 | Highlight | editor (`#editorRoot`) |
 | Kiddy explanation | None |
 | Required action or event | `demo:type` |
-| Progresses when | The demonstration edit is in the editor and the lines finish. |
-| Pause, replay, exit | Pause during typing finishes the edit at once and waits. Leave keeps whatever is in the document. |
+| Progresses when | The learner presses Watch me write it: the demonstration edit is made once, then the learner presses Continue. |
+| Pause, replay, exit | Pause before the press prevents the edit; nothing is typed letter by letter. If the document already holds code, the button says it will replace that code (undoable). Leave keeps whatever is in the document. |
 | Recovery | `help.leave` |
 
 | Audio ID | Role | Spoken | Caption | Adult detail |
 |---|---|---|---|---|
-| `say-hello.demo.type.01` | teacher | Watch me write one line of code. | Same as spoken |  |
-| `say-hello.demo.type.02` | teacher | That is our whole program. Just one line. | Same as spoken | Demonstration edit: the lesson inserts print("Hello!") into its own document through the editor's undoable insert path, letter by letter only when motion is allowed (otherwise at once). |
+| `say-hello.demo.type.01` | teacher | Watch me write one line of code. | Same as spoken<br>*Then: the demonstration button (the step's demonstration happens once, when pressed)* |  |
+| `say-hello.demo.type.02` | teacher | That is our whole program. Just one line. | Same as spoken | Demonstration edit: the lesson inserts print("Hello!") into its own document through the editor's undoable insert path, as one insertion (one undo step), only after the learner presses the demonstration button. |
 
 ### `demo.print`
 
@@ -141,7 +141,7 @@ Every snapshot is checked by `Tests/unit/kiddy-content.test.mjs` (the analyser a
 | Highlight | The "Built-in function" part: `print`, offsets 0–5 |
 | Kiddy explanation | `python.print.part.function`: print: Python's instruction for writing in Output. It is a built-in function, a job Python already knows how to do. |
 | Required action or event | `none` |
-| Progresses when | The lines finish. |
+| Progresses when | The learner presses Continue. |
 | Pause, replay, exit | As before. |
 | Recovery | `help.leave` |
 
@@ -161,7 +161,7 @@ Every snapshot is checked by `Tests/unit/kiddy-content.test.mjs` (the analyser a
 | Highlight | The "Argument" part: `"Hello!"`, offsets 6–14 |
 | Kiddy explanation | `python.print.part.string`: {message}: the message. The quote marks show where the text starts and stops. Text in quotes is called a string. |
 | Required action or event | `none` |
-| Progresses when | The lines finish. |
+| Progresses when | The learner presses Continue. |
 | Pause, replay, exit | As before. |
 | Recovery | `help.leave` |
 
@@ -181,7 +181,7 @@ Every snapshot is checked by `Tests/unit/kiddy-content.test.mjs` (the analyser a
 | Highlight | The "Arguments" part: `( )`, offsets 5–6 and 14–15 |
 | Kiddy explanation | `python.print.part.parentheses`: ( ): round brackets, called parentheses. They hold what we give to print. One opens, one closes. |
 | Required action or event | `none` |
-| Progresses when | The lines finish. |
+| Progresses when | The learner presses Continue. |
 | Pause, replay, exit | As before. |
 | Recovery | `help.leave` |
 
@@ -201,13 +201,13 @@ Every snapshot is checked by `Tests/unit/kiddy-content.test.mjs` (the analyser a
 | Highlight | explainButton (`#explainBtn`), then learningPanel (`#learningPanel`) |
 | Kiddy explanation | `python.print.line`: When you press Run, this line writes the words between the quote marks in Output: {message} |
 | Required action or event | `demo:explain` |
-| Progresses when | The real Walkthrough for this revision is shown and the lines finish. |
+| Progresses when | The learner presses Watch me press Explain: the real Walkthrough for this revision is shown, then the learner presses Continue. |
 | Pause, replay, exit | As before. |
 | Recovery | `help.leave` |
 
 | Audio ID | Role | Spoken | Caption | Adult detail |
 |---|---|---|---|---|
-| `say-hello.demo.explain.01` | teacher | Now I press Explain. Explain reads our code and tells us what it means. | Same as spoken |  |
+| `say-hello.demo.explain.01` | teacher | Now I press Explain. Explain reads our code and tells us what it means. | Same as spoken<br>*Then: the demonstration button (the step's demonstration happens once, when pressed)* |  |
 | `say-hello.demo.explain.02` | teacher | It says this line will write our message in Output. But look: Output is still empty. Explain did not run the code. | Same as spoken | True only while the lesson document has no run result. The controller checks Output before this line and uses demo.explain-had-output instead if a result is shown. |
 
 ### `demo.run`
@@ -220,13 +220,13 @@ Every snapshot is checked by `Tests/unit/kiddy-content.test.mjs` (the analyser a
 | Highlight | runButton (`#runBtn`), then output (`#outputDrawer`) |
 | Kiddy explanation | None |
 | Required action or event | `demo:run` |
-| Progresses when | The real run of this revision finishes with status succeeded and output exactly "Hello!\n". |
-| Pause, replay, exit | Pause waits; the run itself is not paused (Python runs in about a second). Leave does not stop a run that has started; Stop does. |
+| Progresses when | The learner presses Watch me press Run; the real run of this revision finishes with status succeeded and output exactly "Hello!\n"; then the learner presses Continue. |
+| Pause, replay, exit | Pause before the press prevents the run. A run already started finishes normally but does not move a paused lesson on. Leave does not stop a run that has started; Stop does. |
 | Recovery | `system.loading`, `system.load-failed`, `system.run-failed`, `system.busy` |
 
 | Audio ID | Role | Spoken | Caption | Adult detail |
 |---|---|---|---|---|
-| `say-hello.demo.run.01` | teacher | Now I press Run. Run makes the computer follow our code. | Same as spoken |  |
+| `say-hello.demo.run.01` | teacher | Now I press Run. Run makes the computer follow our code. | Same as spoken<br>*Then: the demonstration button (the step's demonstration happens once, when pressed)* |  |
 | `say-hello.demo.run.02` | teacher | Look at Output. It says Hello! | Same as spoken | Spoken only after the real run of this revision succeeded with exactly Hello! and a new line. Otherwise the matching system step plays. |
 | `say-hello.demo.run.03` | student | It did what the code said! | Same as spoken |  |
 
@@ -240,7 +240,7 @@ Every snapshot is checked by `Tests/unit/kiddy-content.test.mjs` (the analyser a
 | Highlight | Inside the quotes of the "Argument" part: `Hello!`, offsets 7–13, then output |
 | Kiddy explanation | None |
 | Required action or event | `none` |
-| Progresses when | The lines finish. |
+| Progresses when | The learner presses Continue. |
 | Pause, replay, exit | As before. |
 | Recovery | `help.leave` |
 
@@ -300,7 +300,7 @@ Every snapshot is checked by `Tests/unit/kiddy-content.test.mjs` (the analyser a
 | Highlight | Inside the quotes of the "Argument" part: found in the learner's current code when the step plays, then output |
 | Kiddy explanation | None |
 | Required action or event | `none` |
-| Progresses when | The lines finish. |
+| Progresses when | The learner presses Continue. |
 | Pause, replay, exit | As before. |
 | Recovery | `help.leave` |
 
@@ -321,7 +321,7 @@ Every snapshot is checked by `Tests/unit/kiddy-content.test.mjs` (the analyser a
 | Highlight | output (`#outputDrawer`) |
 | Kiddy explanation | None |
 | Required action or event | `none` |
-| Progresses when | The lines finish; then guided.result's string line, then predict.message. |
+| Progresses when | The learner presses Continue; then guided.result's string line, then predict.message. |
 | Pause, replay, exit | As before. |
 | Recovery | `help.ask` |
 
@@ -342,13 +342,13 @@ Every snapshot is checked by `Tests/unit/kiddy-content.test.mjs` (the analyser a
 | Kiddy explanation | `python.print.line`: When you press Run, this line writes the words between the quote marks in Output: {message} |
 | Required action or event | `learner:run` |
 | Progresses when | A real run of this revision finishes (succeeded with "I like cats!\n": predict.check). If the learner edits first, the step follows the edited code instead: guided.run's rules apply. |
-| Pause, replay, exit | There is no time limit for thinking; Next is not shown, so nothing hurries the answer. |
+| Pause, replay, exit | There is no time limit for thinking. I have my idea shows the last line; it records nothing and is not an answer. |
 | Recovery | `system.loading`, `system.load-failed`, `system.run-failed`, `system.busy`, `help.ask` |
 
 | Audio ID | Role | Spoken | Caption | Adult detail |
 |---|---|---|---|---|
-| `say-hello.predict.message.01` | teacher | Now I will change the message to: I like cats. | Now I will change the message to: I like cats! | Demonstration edit (one revision). The learner's previous version stays in undo history. The message is read aloud, so no reading is required. |
-| `say-hello.predict.message.02` | teacher | Before we press Run, what do you think Output will show? Say it out loud, or tell your grown-up. | Same as spoken | Expected reasoning: print writes the message inside the quote marks, so Output shows I like cats! Acceptable answers: "I like cats" in any wording. Useful misconceptions to listen for: the whole line including print and quote marks, or nothing at all. The app does not record or judge the answer. |
+| `say-hello.predict.message.01` | teacher | Now I will change the message to: I like cats. | Now I will change the message to: I like cats!<br>*Then: the demonstration button (the step's demonstration happens once, when pressed)* | Demonstration edit (one revision), made only when the learner presses Watch me change it. The learner's previous version stays in undo history. The message is read aloud, so no reading is required. |
+| `say-hello.predict.message.02` | teacher | Before we press Run, what do you think Output will show? Say it out loud, or tell your grown-up. | Same as spoken<br>*Then: I have my idea (shows the next line; records nothing)* | Expected reasoning: print writes the message inside the quote marks, so Output shows I like cats! Acceptable answers: "I like cats" in any wording. Useful misconceptions to listen for: the whole line including print and quote marks, or nothing at all. The app does not record or judge the answer. |
 | `say-hello.predict.message.03` | teacher | Now press Run to find out. | Same as spoken |  |
 
 ### `predict.check`
@@ -361,7 +361,7 @@ Every snapshot is checked by `Tests/unit/kiddy-content.test.mjs` (the analyser a
 | Highlight | Inside the quotes of the "Argument" part: `I like cats!`, offsets 7–19, then output |
 | Kiddy explanation | None |
 | Required action or event | `none` |
-| Progresses when | The lines finish. |
+| Progresses when | The learner presses Continue. |
 | Pause, replay, exit | As before. |
 | Recovery | `help.leave` |
 
@@ -400,7 +400,7 @@ Every snapshot is checked by `Tests/unit/kiddy-content.test.mjs` (the analyser a
 | Highlight | output (`#outputDrawer`), then learningPanel (`#learningPanel`) |
 | Kiddy explanation | `shared.explain-does-not-run`: Explain read your code to tell you what it means. It did not run it. Only Run makes the code happen, and Output shows what it really did. |
 | Required action or event | `none` |
-| Progresses when | The lines finish. |
+| Progresses when | The learner presses Continue. |
 | Pause, replay, exit | As before. |
 | Recovery | `help.leave` |
 
@@ -440,7 +440,7 @@ Every snapshot is checked by `Tests/unit/kiddy-content.test.mjs` (the analyser a
 | Highlight | output (`#outputDrawer`) |
 | Kiddy explanation | None |
 | Required action or event | `next` |
-| Progresses when | The learner presses Next. Further edits and runs before that are ordinary workspace use; recovery lines still apply to them. |
+| Progresses when | The learner presses Continue. Further edits and runs before that are ordinary workspace use; recovery lines still apply to them. |
 | Pause, replay, exit | As before. |
 | Recovery | `help.ask`, `help.leave` |
 
@@ -448,7 +448,7 @@ Every snapshot is checked by `Tests/unit/kiddy-content.test.mjs` (the analyser a
 |---|---|---|---|---|
 | `say-hello.own.result.01` | teacher | Output shows the message from your code. | Same as spoken |  |
 | `say-hello.own.result.02` | student | Can I try a different animal? | Same as spoken |  |
-| `say-hello.own.result.03` | teacher | Yes. Change the words, then press Run again. When you are ready to finish, press Next. | Same as spoken |  |
+| `say-hello.own.result.03` | teacher | Yes. Change the words, then press Run again. When you are ready to finish, press Continue. | Same as spoken |  |
 
 ## G. Finish
 
@@ -462,7 +462,7 @@ Every snapshot is checked by `Tests/unit/kiddy-content.test.mjs` (the analyser a
 | Highlight | None |
 | Kiddy explanation | None |
 | Required action or event | `none` |
-| Progresses when | The lines finish. |
+| Progresses when | The learner presses Continue. |
 | Pause, replay, exit | As before. |
 | Recovery | `help.leave` |
 
@@ -480,11 +480,11 @@ Every snapshot is checked by `Tests/unit/kiddy-content.test.mjs` (the analyser a
 | Objective | Offer a meaningful next change or a replay; no scores, streaks or rewards. |
 | Prerequisites | `finish.recap` |
 | Source snapshot | The learner's current code |
-| Highlight | lessonStrip (planned) |
+| Highlight | lessonStrip (`#lessonStrip`) |
 | Kiddy explanation | None |
 | Required action or event | `choice` |
 | Progresses when | The learner chooses Keep coding, Start again or Leave. |
-| Pause, replay, exit | Leave and Keep coding end the lesson and cancel any line still playing. |
+| Pause, replay, exit | Leave and Keep coding end the lesson. Start again asks before replacing the lesson document's code (one undoable edit). |
 | Recovery | None |
 
 | Audio ID | Role | Spoken | Caption | Adult detail |
@@ -503,7 +503,7 @@ Every snapshot is checked by `Tests/unit/kiddy-content.test.mjs` (the analyser a
 | Highlight | output (`#outputDrawer`) |
 | Kiddy explanation | `shared.explain-does-not-run`: Explain read your code to tell you what it means. It did not run it. Only Run makes the code happen, and Output shows what it really did. |
 | Required action or event | `none` |
-| Progresses when | The lines finish; the lesson continues with demo.run. |
+| Progresses when | The learner presses Continue; the lesson continues with demo.run. |
 | Pause, replay, exit | As before. |
 | Recovery | None |
 
@@ -757,13 +757,13 @@ Every snapshot is checked by `Tests/unit/kiddy-content.test.mjs` (the analyser a
 | Highlight | None |
 | Kiddy explanation | None |
 | Required action or event | `none` |
-| Progresses when | The clue finishes; the current step continues. |
-| Pause, replay, exit | Help does not stack: a second press while a clue plays is ignored. |
+| Progresses when | The clue stays with the current step until the learner continues or acts. |
+| Pause, replay, exit | Help does not stack: each press shows the next rung, ending at Show me. |
 | Recovery | None |
 
 | Audio ID | Role | Spoken | Caption | Adult detail |
 |---|---|---|---|---|
-| `say-hello.help.ask.01` | teacher | Here is a clue. Listen to what this step asks. | Same as spoken | Rung 1: replay the current step's teacher instruction. Rung 2: spotlight the source part or region the step names. Rung 3: Show me (help.show-me). |
+| `say-hello.help.ask.01` | teacher | Here is a clue. Look again at what this step asks. | Same as spoken | Rung 1: replay the current step's teacher instruction. Rung 2: spotlight the source part or region the step names. Rung 3: Show me (help.show-me). |
 
 ### `help.show-me`
 
@@ -775,13 +775,13 @@ Every snapshot is checked by `Tests/unit/kiddy-content.test.mjs` (the analyser a
 | Highlight | editor (`#editorRoot`) |
 | Kiddy explanation | None |
 | Required action or event | `demo:type` |
-| Progresses when | The demonstration edit is applied and the lines finish. |
+| Progresses when | The learner presses Show me: the demonstration edit is applied once, then the learner continues the step. |
 | Pause, replay, exit | Show me can be paused or left like any step. |
 | Recovery | None |
 
 | Audio ID | Role | Spoken | Caption | Adult detail |
 |---|---|---|---|---|
-| `say-hello.help.show-me.01` | teacher | Let me show you. Watch the code. | Same as spoken | The lesson makes the smallest demonstration edit that turns the current code into a lesson-shaped print (keeping the learner's message when one can be found), as one revision the learner can undo. |
+| `say-hello.help.show-me.01` | teacher | Let me show you. Watch the code. | Same as spoken<br>*Then: the demonstration button (the step's demonstration happens once, when pressed)* | The lesson makes the smallest demonstration edit that turns the current code into a lesson-shaped print (keeping the learner's message when one can be found), as one revision the learner can undo. |
 | `say-hello.help.show-me.02` | teacher | Now it's your turn again. | Same as spoken |  |
 
 ### `help.leave`
@@ -794,8 +794,8 @@ Every snapshot is checked by `Tests/unit/kiddy-content.test.mjs` (the analyser a
 | Highlight | None |
 | Kiddy explanation | None |
 | Required action or event | `leave` |
-| Progresses when | Leave ends the lesson at once: speech stops, highlights clear, the lesson document stays open as an ordinary document with its code. A caption-only notice says: Your code is still in the Say hello tab. |
-| Pause, replay, exit | No recorded line plays after Leave. |
+| Progresses when | Leave ends the lesson at once: captions and highlights clear, the lesson document stays open as an ordinary document with its code. A caption-only notice says: Your code is still in the Say hello tab. |
+| Pause, replay, exit | Nothing of the lesson continues after Leave. |
 | Recovery | None |
 
 No recorded lines.

@@ -1,8 +1,8 @@
 # K3 implementation brief — guided Python in the real workspace
 
 Owner instruction: 1 November 2026 (Mauritius), after the attention/design review.
-Status: **authorised for implementation and review; not implemented by this
-documentation checkpoint**. No final design/script approval, family validation,
+Status: **authorised for implementation and review; built on 1 November 2026 as
+a development preview ([K3-DEV-PREVIEW.md](K3-DEV-PREVIEW.md))**. No final design/script approval, family validation,
 merge or deployment is implied. This addendum controls conflicts with the
 earlier [K3 handoff](K3-HANDOFF.md); use that handoff for the API audit.
 

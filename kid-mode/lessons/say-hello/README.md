@@ -1,8 +1,9 @@
 # Pilot lesson: "Make your code say hello" (Python)
 
-Status: **proposed authored sequence, awaiting owner review.** Stage K2,
-2 November 2026. Not implemented (that is K3), not recorded (K4), no
-characters (K5), not accepted, not tried with families.
+Status: **working draft, built into the K3 development preview
+(1 November 2026; [../../K3-DEV-PREVIEW.md](../../K3-DEV-PREVIEW.md)),
+awaiting owner review.** Authored in stage K2, 2 November 2026. Not recorded
+(K4), no characters (K5), not accepted, not tried with families.
 
 | Part | Where |
 |---|---|
@@ -68,7 +69,7 @@ is added (K3).
 
 | Phase | Steps | What happens |
 |---|---|---|
-| A. Arrival | `arrive.welcome`, `arrive.editor-output`, `arrive.explain-panel`, `arrive.lesson-controls` | What we will make. The editor, Output and the explanation panel, with the explanation panel told apart from Output. The lesson's own controls are taught before Next is first needed. |
+| A. Arrival | `arrive.welcome`, `arrive.editor-output`, `arrive.explain-panel`, `arrive.lesson-controls` | What we will make. The editor, Output and the explanation panel, with the explanation panel told apart from Output. The lesson's own controls are taught before they are needed (Continue is used from the first group and named in this step). |
 | B. Demonstration | `demo.type`, `demo.print`, `demo.message`, `demo.brackets`, `demo.explain`, `demo.run`, `demo.connect` | The teacher writes `print("Hello!")` in the real editor. Each part is spotlit and explained: `print`, the message, the brackets. The teacher presses Explain, and Output stays empty. Then the teacher presses Run, and the real Output shows `Hello!`. Source and result are connected. |
 | C. Guided practice | `guided.change`, `guided.run`, `guided.result` (or `guided.result-other`) | The child changes only the words between the quotes and runs the program. The teacher talks about the result. The term *string* is introduced only here, after the child has made and run a change. |
 | D. Prediction | `predict.message`, `predict.check`, `predict.explain`, `predict.explain-check` | The teacher changes the message to "I like cats!" and reads it aloud. The child says what Output will show (aloud, or to the grown-up), then runs it to check. The child then predicts whether Explain changes Output, and checks. |
@@ -85,9 +86,11 @@ claim the child was right.
 **Typing.** A grown-up may help with typing. The idea being learned is
 choosing and changing a message, so spelling is never checked.
 
-**Progress waits for real events:** Next, a real edit, the real
-Walkthrough appearing, or the real run result for the current revision.
-Nothing advances on a blind timer except a line finishing. Successful
+**Progress waits for real events:** Continue, a demonstration button the
+learner presses, a real edit, the real Walkthrough appearing, or the real run
+result for the current revision. Nothing advances on a timer: in the
+caption-only preview a group of lines stays until the learner continues or
+does what it asks. Successful
 practice is described as what happened in Output. It is never treated
 as proof of understanding.
 
@@ -109,7 +112,7 @@ message in Output.
 | Missing closing quote | `no-end-quote` | A string token marked unterminated by the existing tokenizer | Reliable. **The standard wording names the bracket instead (catalogue gap)** | `fix.no-end-quote` |
 | Missing closing bracket | `no-close-paren` | `python.print` is incomplete and every string is closed | Reliable | `fix.no-close-paren` |
 | No quotes around the message | `no-quotes`, `no-quotes-word` | Lesson shape only: `print`'s brackets hold no string token | Reliable inside this lesson. **The standard wording treats it as recognised (catalogue gap)**. Python reports SyntaxError or NameError | `fix.no-quotes` |
-| Curly quotes (common on tablets) | `curly-quotes` | U+201C, U+201D, U+2018 or U+2019 in the line | Reliable. **Not flagged by the standard wording (catalogue gap)** | `fix.curly-quotes` |
+| Curly quotes (common on tablets) | `curly-quotes` | U+201C, U+201D, U+2018 or U+2019 in a token that isn't a string (inside a valid string they are message text) | Reliable. **Not flagged by the standard wording (catalogue gap)** | `fix.curly-quotes` |
 | `print` without brackets | `no-parens` | `python.print` is malformed | Reliable | `fix.no-parens` |
 | `Print` with a capital letter | `capital-print` | A `python.call` whose name, lower-cased, is `print` | Reliable | `fix.capital-print` |
 | Anything else: an extra bracket, other misspellings, later topics | `extra-paren`, `outside-scope` | Not recognised | **No diagnosis.** A general helpful line, Python's own message in Output, and Bring back my code | `fix.unknown-shape` |
@@ -117,7 +120,7 @@ message in Output.
 | The runtime couldn't load | — | Run result `load-failure` | Reliable. Not the child's mistake | `system.load-failed` |
 | An execution failure of the runner itself | — | `internal-error`, `sandbox-violation`, or "the sandbox stopped responding" | Reliable. Python errors such as SyntaxError are **not** in this group | `system.run-failed` |
 | Another program is running | — | The run coordinator refused the run | Reliable | `system.busy` |
-| The child wants help, a replay, or to leave | — | Lesson controls | — | `help.ask`, `help.show-me`, Hear again, `help.leave` |
+| The child wants help, a replay, or to leave | — | Lesson controls | — | `help.ask`, `help.show-me`, Read again, `help.leave` |
 
 Child mistakes (`fix.*`) and system failures (`system.*`) never share
 wording. A system line always says it wasn't the child's mistake. A
@@ -131,16 +134,19 @@ checks instead.
 
 ## 4. Controls and lifecycle
 
-The lesson adds a strip with Next, Hear again, Pause/Resume, Help and
-Leave, plus Bring back my code in recovery steps only. Each is
+The lesson adds a strip with Continue, Read again, Pause/Resume, Help and
+Leave lesson, plus Bring back my code in recovery steps only (as built in
+K3). Each is
 introduced the first time it matters (`arrive.lesson-controls`, and the
 recovery lines themselves). Run and Explain are the workspace's own
 buttons. Each is demonstrated before the child is asked to use it.
 
-- **Pause** stops speech and highlight animation and keeps the code,
-  Output and the explanation. A run already started is not paused. Stop
-  stops it, as usual.
-- **Hear again** replays the current step's lines.
+- **Pause** holds the lesson: no demonstration, progress or highlight
+  until Resume. It keeps the code, Output and the explanation. A run already
+  started finishes but doesn't move a paused lesson on. Stop stops it, as
+  usual.
+- **Read again** shows the current caption group again. It never edits or
+  runs code. (A Hear again control may come with recordings in K4.)
 - **Leave** ends the lesson at once. Nothing more is spoken. The "Say
   hello" document stays open with its code, as an ordinary document.
 - **Start again** asks before replacing the lesson document's code.
@@ -149,8 +155,8 @@ Details for implementation are in [../../K3-HANDOFF.md](../../K3-HANDOFF.md).
 
 ## 5. Owner decisions needed
 
-1. **Approve or change the script.** Its tone, length (78 lines, 990
-   words in total; the main path without recovery is 58 lines and 641
+1. **Approve or change the script.** Its tone, length (78 lines, 992
+   words in total; the main path without recovery is 58 lines and 642
    words, roughly five minutes of speech) and
    the animal-sound task.
 2. **Casting.** Which character is `teacher` and which is `student`.

@@ -1,0 +1,340 @@
+/* Kiddy K3: the guided lesson's offer and strip, the Kiddy wording in the
+   explanation panel, and the lesson's still spotlight. Kid mode only: none
+   of this is shown in Normal. Colours come from the K1 palette where it
+   applies (yellow: current guidance; green: understanding), with the base
+   tokens as fallbacks, so high contrast and forced colours keep their own.
+   Nothing moves: the spotlight is a still outline plus the written "Look
+   at:" cue, never colour alone. */
+
+:root {
+  --guide-spot: #a14a00;
+  --guide-spot-bg: rgba(255, 220, 70, 0.55);
+}
+
+:root[data-theme="dark"] {
+  --guide-spot: #ffdc46;
+  --guide-spot-bg: rgba(255, 220, 70, 0.22);
+}
+
+/* --- The offer (in the editor panel, like the tutorial's) ------------------- */
+
+.kiddy-invite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin: 0 0 0.5rem;
+  padding: 0.6rem 0.85rem;
+  border: 2px solid var(--k-tour-edge, var(--border-strong));
+  border-radius: var(--radius-sm);
+  background: var(--k-tour, var(--surface));
+  color: var(--k-tour-ink, var(--text));
+}
+
+.kiddy-invite[hidden],
+.guide-strip[hidden],
+.kiddy-empty-note[hidden] {
+  display: none;
+}
+
+.kiddy-invite-text {
+  flex: 1 1 22rem;
+  min-width: 0;
+}
+
+.kiddy-invite p {
+  margin: 0;
+}
+
+.kiddy-invite-title {
+  margin: 0 0 0.2rem;
+  font-size: 1.1rem;
+}
+
+.kiddy-invite-note {
+  font-size: var(--fs-small);
+}
+
+/* Stacked at the panel's right edge, clear of the header's open menus. */
+.kiddy-invite-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+.kiddy-invite-actions .primary-btn,
+.kiddy-invite-actions .secondary-btn {
+  min-height: 2.75rem;
+}
+
+.kiddy-invite-note .link-btn {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  font-weight: 650;
+  line-height: inherit;
+  vertical-align: baseline;
+}
+
+.kiddy-invite-status:empty {
+  display: none;
+}
+
+.kiddy-invite-status {
+  flex-basis: 100%;
+  margin: 0;
+  font-weight: 650;
+}
+
+/* A link-like button inside the one-line note: the note keeps Normal's height. */
+.kiddy-empty-note .link-btn {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  font-weight: 650;
+  line-height: inherit;
+  vertical-align: baseline;
+}
+
+/* --- The strip (above both panels) --------------------------------------------------- */
+
+.guide-strip {
+  flex: none;
+  display: grid;
+  gap: 0.45rem;
+  width: 100%;
+  max-width: 1760px;
+  margin: 0 auto 0.75rem;
+  padding: 0.55rem 0.85rem 0.65rem;
+  border: 2px solid var(--k-tour-edge, var(--border-strong));
+  border-radius: var(--radius);
+  background: var(--k-tour, var(--surface));
+  color: var(--k-tour-ink, var(--text));
+}
+
+.guide-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15rem 1rem;
+}
+
+.guide-head p {
+  margin: 0;
+}
+
+.guide-title,
+.kiddy-invite-title {
+  font-family: var(--sans);
+  font-weight: 700;
+}
+
+.guide-title {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.guide-preview-note {
+  font-size: var(--fs-small);
+}
+
+.guide-goal {
+  flex-basis: 100%;
+}
+
+.guide-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.5rem 0.9rem;
+}
+
+/* Captions on the plain reading surface. */
+.guide-body {
+  flex: 1 1 26rem;
+  min-width: 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+}
+
+/* Captions in the app's reading face, like the explanations. */
+.guide-line,
+.kiddy-text {
+  font-family: var(--serif);
+}
+
+.guide-line {
+  margin: 0 0 0.25rem;
+  font-size: 1.05rem;
+  line-height: 1.45;
+}
+
+.guide-line:last-child {
+  margin-bottom: 0;
+}
+
+.guide-role {
+  font-weight: 700;
+}
+
+.guide-recovery {
+  margin-top: 0.45rem;
+  padding: 0.35rem 0 0.35rem 0.65rem;
+  border-left: 4px solid var(--k-coral-edge, var(--border-strong));
+}
+
+.guide-recovery.is-system {
+  border-left-color: var(--k-output-edge, var(--border-strong));
+}
+
+.guide-recovery.is-help {
+  border-left-color: var(--k-learn-head-edge, var(--border-strong));
+}
+
+.guide-cue {
+  margin: 0.4rem 0 0;
+  font-weight: 700;
+}
+
+.guide-explanation,
+.guide-note {
+  margin: 0.35rem 0 0;
+}
+
+.guide-explanation-label {
+  font-weight: 650;
+}
+
+.guide-main {
+  flex: 0 1 19rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-width: min(100%, 14rem);
+}
+
+.guide-main:empty {
+  display: none;
+}
+
+.guide-main p {
+  margin: 0;
+}
+
+.guide-action-note {
+  font-size: var(--fs-small);
+}
+
+.guide-paused {
+  font-weight: 700;
+}
+
+.guide-btn {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  font-size: 1rem;
+}
+
+/* The one thing to do next is the largest target (64 px). */
+.guide-btn.is-main {
+  min-height: 4rem;
+  padding-inline: 1.25rem;
+  font-size: 1.1rem;
+}
+
+.guide-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.guide-strip.is-paused .guide-body {
+  border-style: dashed;
+}
+
+/* --- Kiddy wording in the explanation panel ----------------------------------- */
+
+.kiddy-meaning {
+  margin: 0.5rem 0;
+  padding: 0.5rem 0.7rem;
+  border-left: 4px solid var(--k-learn-head-edge, var(--border-strong));
+  border-radius: var(--radius-sm);
+  background: var(--k-view-tab, var(--surface-2));
+  color: var(--text);
+}
+
+.kiddy-meaning.is-fallback {
+  border-left-style: dashed;
+}
+
+.kiddy-label {
+  display: inline-block;
+  padding: 0 0.5rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: var(--fs-small);
+  font-weight: 700;
+}
+
+.kiddy-text {
+  margin: 0.3rem 0 0;
+  font-size: 1.05rem;
+}
+
+.kiddy-standard-label {
+  margin: 0.5rem 0 0.15rem;
+  font-size: var(--fs-small);
+  font-weight: 700;
+  color: var(--text-soft);
+}
+
+.kiddy-not-run {
+  font-weight: 600;
+}
+
+/* --- The spotlight: still, outlined, named in text by the strip --------------- */
+
+.tok.is-lesson-spot {
+  outline: 2px solid var(--guide-spot);
+  outline-offset: 1px;
+  border-radius: 2px;
+  background: var(--guide-spot-bg);
+}
+
+.guide-spot,
+.component.is-lesson-spot {
+  outline: 3px solid var(--guide-spot);
+  outline-offset: 3px;
+}
+
+/* Inside their panels, so nothing clips them. */
+#editorRoot.guide-spot,
+#learningPanel.guide-spot,
+#outputDrawer.guide-spot {
+  outline-offset: -3px;
+}
+
+@media (forced-colors: active) {
+  .tok.is-lesson-spot,
+  .guide-spot,
+  .component.is-lesson-spot {
+    outline-color: Highlight;
+    background: Canvas;
+  }
+
+  .guide-strip,
+  .kiddy-invite,
+  .guide-body,
+  .kiddy-meaning {
+    border-color: CanvasText;
+    background: Canvas;
+    color: CanvasText;
+  }
+}

@@ -9,6 +9,7 @@ import { spawnSync } from "node:child_process";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { lesson, explanations, lines, sourceById, analyze, resolveHighlight, allExplanations, REGIONS, GENERATED } from "../../scripts/kiddy-content.mjs";
+import { CONDITIONS as KIDDY_CONDITIONS } from "../../ui/js/kiddy/explanations.js";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const stepIds = new Set(lesson.steps.map((s) => s.id));
@@ -107,22 +108,9 @@ test("every part highlight resolves on its snapshot, and every region exists in 
   }
 });
 
-// Reference definitions of the conditions the Kiddy mappings use, written
-// only against the existing analysis output (results, parts, tokens), to
-// show each is observable without another interpreter. K3 implements them.
-const CONDITIONS = {
-  singleStringArgument: (a) => { const args = a.results[0].parts.filter((p) => p.label === "Argument"); return args.length === 1 && /^["']/.test(args[0].text); },
-  partIsString: (a, part) => /^["']/.test(part.text),
-  stringsTerminated: (a) => a.tokens.every((t) => t.type !== "string" || !t.unterminated),
-  hasOpenParenthesis: (a) => a.tokens.some((t) => t.text === "("),
-  unterminatedString: (a) => a.tokens.some((t) => t.type === "string" && t.unterminated),
-  noParenthesis: (a) => !a.tokens.some((t) => t.text === "("),
-  lessonExpectsString: () => true,
-  noStringArgument: (a) => !a.tokens.some((t) => t.type === "string"),
-  noCurlyQuotes: (a) => !/[\u201c\u201d\u2018\u2019]/.test(a.source),
-  curlyQuotes: (a) => /[“”‘’]/.test(a.source),
-  calleeLowercaseIsPrint: (a) => { const name = a.results[0].parts.find((p) => p.label === "Function name"); return Boolean(name) && name.text !== "print" && name.text.toLowerCase() === "print"; },
-};
+// The conditions the Kiddy mappings use, as the app implements them (K3:
+// ui/js/kiddy/explanations.js), read only from the existing analysis output.
+const CONDITIONS = KIDDY_CONDITIONS;
 
 test("each Kiddy mapping matches its example through the existing analysis, and no other pilot snapshot", () => {
   const matches = (entry, a) => {
@@ -135,7 +123,7 @@ test("each Kiddy mapping matches its example through the existing analysis, and 
     if (m.part && !part) return false;
     return (m.when || []).every((name) => {
       assert.ok(CONDITIONS[name], `unknown condition ${name}`);
-      return CONDITIONS[name](a, part);
+      return CONDITIONS[name](a, r, part, { lessonExpectsString: true });
     });
   };
   for (const entry of explanations.python.entries) {

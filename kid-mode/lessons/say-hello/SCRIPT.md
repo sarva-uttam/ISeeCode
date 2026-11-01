@@ -2,7 +2,7 @@
 
 # Make your code say hello: teacher–student script
 
-Status: proposed: authored sequence awaiting owner review; not implemented, not recorded, not accepted. Roles are `teacher` and `student`; casting is an owner decision (see [../../characters/README.md](../../characters/README.md)).
+Status: working draft: built as the K3 caption-only development preview (learner-paced caption groups); awaiting owner review; not recorded, not accepted. Roles are `teacher` and `student`; casting is an owner decision (see [../../characters/README.md](../../characters/README.md)).
 
 Phases A–E and G play in order. Phase F's steps play only when their condition occurs (see [STEPS.md](STEPS.md)). *Italics* are adult detail: shown in the Grown-ups note, never spoken.
 
@@ -29,8 +29,8 @@ Phases A–E and G play in order. Phase F's steps play only when their condition
 
 ### `arrive.lesson-controls`
 
-**Teacher:** These buttons are for our lesson. Hear again says it one more time. Pause waits. Help gives a clue. Leave stops the lesson.  
-**Teacher:** When you are ready to go on, press Next.  
+**Teacher:** These buttons are for our lesson. Read again shows the words one more time. Pause waits. Help gives a clue. Leave stops the lesson.  
+**Teacher:** When you are ready to go on, press Continue.  
 
 ## B. Demonstration
 
@@ -40,7 +40,7 @@ Code: `print("Hello!")`
 
 **Teacher:** Watch me write one line of code.  
 **Teacher:** That is our whole program. Just one line.  
-*Demonstration edit: the lesson inserts print("Hello!") into its own document through the editor's undoable insert path, letter by letter only when motion is allowed (otherwise at once).*  
+*Demonstration edit: the lesson inserts print("Hello!") into its own document through the editor's undoable insert path, as one insertion (one undo step), only after the learner presses the demonstration button.*  
 
 ### `demo.print`
 
@@ -128,7 +128,7 @@ Code: `print("Hello!")`
 Code: `print("I like cats!")`
 
 **Teacher:** Now I will change the message to: I like cats.  
-*Demonstration edit (one revision). The learner's previous version stays in undo history. The message is read aloud, so no reading is required.*  
+*Demonstration edit (one revision), made only when the learner presses Watch me change it. The learner's previous version stays in undo history. The message is read aloud, so no reading is required.*  
 **Teacher:** Before we press Run, what do you think Output will show? Say it out loud, or tell your grown-up.  
 *Expected reasoning: print writes the message inside the quote marks, so Output shows I like cats! Acceptable answers: "I like cats" in any wording. Useful misconceptions to listen for: the whole line including print and quote marks, or nothing at all. The app does not record or judge the answer.*  
 **Teacher:** Now press Run to find out.  
@@ -168,7 +168,7 @@ Code: `print("I like cats!")`
 
 **Teacher:** Output shows the message from your code.  
 **Student:** Can I try a different animal?  
-**Teacher:** Yes. Change the words, then press Run again. When you are ready to finish, press Next.  
+**Teacher:** Yes. Change the words, then press Run again. When you are ready to finish, press Continue.  
 
 ## G. Finish
 
@@ -279,7 +279,7 @@ Code: `print("Hello!"))`
 
 ### `help.ask`
 
-**Teacher:** Here is a clue. Listen to what this step asks.  
+**Teacher:** Here is a clue. Look again at what this step asks.  
 *Rung 1: replay the current step's teacher instruction. Rung 2: spotlight the source part or region the step names. Rung 3: Show me (help.show-me).*  
 
 ### `help.show-me`
@@ -290,5 +290,5 @@ Code: `print("Hello!"))`
 
 ### `help.leave`
 
-*Leave ends the lesson at once: speech stops, highlights clear, the lesson document stays open as an ordinary document with its code. A caption-only notice says: Your code is still in the Say hello tab.*
+*Leave ends the lesson at once: captions and highlights clear, the lesson document stays open as an ordinary document with its code. A caption-only notice says: Your code is still in the Say hello tab.*
 

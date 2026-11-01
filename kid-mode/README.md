@@ -14,6 +14,15 @@ runs in the app yet, nothing is recorded, and chibis are not integrated. The
 stages are in [DEVELOPMENT-STAGES.md](DEVELOPMENT-STAGES.md).
 
 
+## Current next stage
+
+The owner asked to apply the [attention/design review](RESEARCH-AND-VALIDATION.md)
+and proceed with **K3 implementation for review**. Follow
+[K3-IMPLEMENTATION-BRIEF.md](K3-IMPLEMENTATION-BRIEF.md) and the
+[Claude execution prompt](K3-CLAUDE-PROMPT.md). This documentation update does
+not itself build the lesson or mark final visual/script acceptance. Chibis
+and recorded audio stay in K5 and K4 respectively.
+
 ## The product
 
 Kiddy Mode keeps Normal Mode's real workspace and explanation interface:

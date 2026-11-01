@@ -25,7 +25,7 @@ merging, deployment or subsequent stages.
 | K0 | Withdraw the conflicting preview and record the corrected direction | Completed in `da8b4f2` |
 | K1 | Palette on the real workspace; explicit preview access | First design rejected by the owner (too pale); revised, much more colourful palette implemented 2 November 2026; awaiting owner visual review |
 | K2 | Real-code teaching plan and child-friendly explanation content | Proposed package ready for owner review (2 November 2026); not implemented |
-| K3 | One complete guided real-code lesson using the existing workspace | Planned only |
+| K3 | One complete guided real-code lesson using the existing workspace | Owner authorised implementation for review; not built by this documentation checkpoint. Follow K3-IMPLEMENTATION-BRIEF.md |
 | K4 | Recorded teacher–student audio, captions and lesson synchronisation | Planned only; recordings not supplied |
 | K5 | Mr. Bwoo, Ms. Bloo and purposeful concept-chibi integration | Planned only; excluded from K1 |
 | K6 | Expand reviewed lessons and language coverage | Planned only |
@@ -109,6 +109,14 @@ explain tasks check the concept rather than only completion. Review the complete
 pilot script before broad implementation or recording.
 
 ## K3 — guided tutorial inside the real workspace
+
+**Authorised next checkpoint.** Apply the [attention/design findings](RESEARCH-AND-VALIDATION.md)
+and [current implementation brief](K3-IMPLEMENTATION-BRIEF.md). The executable
+handoff is [K3-CLAUDE-PROMPT.md](K3-CLAUDE-PROMPT.md). This permission is to build
+and submit a preview for review, not final approval of K1/K2, recordings, chibis,
+merge or deployment. Readable caption groups are learner-paced; the lesson must
+not advance from a guessed reading time or equate Continue with understanding.
+
 
 Build one end-to-end pilot before more lessons. Reuse the existing editor,
 explanation views and real Python runner. Keep the familiar interface; add a

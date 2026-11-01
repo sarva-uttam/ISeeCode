@@ -1,11 +1,20 @@
 # K3 handoff: the first guided lesson in the real workspace
 
-Status: **specification for the next stage, 2 November 2026. Not
-implemented.** K3 builds the pilot [lessons/say-hello](lessons/say-hello/README.md)
+Status: **K3 implementation authorised by the owner's later instruction;
+not implemented by this documentation update.** K3 builds the pilot [lessons/say-hello](lessons/say-hello/README.md)
 end to end in the existing workspace, with captions standing in for
 recordings (labelled as incomplete audio). Recordings (K4) and
 characters (K5) are not part of K3. Normal Mode's behaviour and wording
 must not change.
+
+## 0. Current implementation direction
+
+Read [K3-IMPLEMENTATION-BRIEF.md](K3-IMPLEMENTATION-BRIEF.md) first. It applies
+[the attention/design review](RESEARCH-AND-VALIDATION.md) and controls conflicts:
+learner-paced caption groups (no reading timer), Read again without side effects,
+atomic undoable demo edits by default, immediate cancellation of pending actions,
+safe explicit lesson entry and real production API/event integration. The K2
+script remains a working draft, not final recording or visual acceptance.
 
 ## 1. Reuse, don't rebuild
 
@@ -14,7 +23,7 @@ must not change.
 | Code, revisions, caret | `ui/js/core/store.js` `createSourceStore` | `revision` increases on every source or language change. Subscribe to `{ type, origin }` changes. |
 | Documents | `ui/js/core/documents.js` (`MAX_DOCUMENTS` = 10) and `openDocument()` in `ui/js/app.js` | `openDocument` reuses an empty untitled active document; otherwise it adds one after the active document. It returns `false` at the limit. |
 | Editing with undo | `ui/js/views/codeKeys.js` `insertText` / `replaceRange` | These insert through `execCommand("insertText")`, so the browser's undo keeps the change. `store.load` and a programmatic `setSource` assign `textarea.value` instead (app.js store subscriber), which **clears undo**. |
-| Explanations | `ui/js/analysis/analyze.js` and `learningPanel.js` | Use the analysis the app already computes (`window.__iseecode.analysis` exposes it today for tests). The Kiddy wording layer is described in [K2-EXPLANATIONS.md](K2-EXPLANATIONS.md#5-integration-points-for-k3-and-later-not-built-now). |
+| Explanations | `ui/js/analysis/analyze.js` and `learningPanel.js` | Use the analysis the app already computes through production APIs/events, not test-only window.__iseecode hooks. The Kiddy wording layer is described in [K2-EXPLANATIONS.md](K2-EXPLANATIONS.md#5-integration-points-for-k3-and-later-not-built-now). |
 | Explain and Run | The workspace's `#explainBtn` and `#runBtn` | The lesson **clicks the real buttons** for demonstrations (or calls the same handlers). It never draws output itself. |
 | One program at a time | `ui/js/run/runCoordinator.js` | The workspace run owner is `{ id: "workspace" }`. Lessons' inline practice uses `practice:…` owners. |
 | Run results | `outputView.finish(result)`; `#runStatus[data-state]` | Statuses are listed in K2-EXPLANATIONS §1. Python's lifecycle comes from `pythonRunner.subscribe`. |
@@ -69,9 +78,8 @@ No new editor, runner, parser, catalogue, storage key or route.
 
 - Every demonstration edit (`demo:type`, `predict.message`'s change, Show
   me, Bring back my code) uses the origin-preserving insert, inside a
-  lesson-owned document, as **one undoable step**. Typing letter by
-  letter, when motion is allowed, joins its letters into one revision
-  only after the last one.
+  lesson-owned document, as **one undoable step**. Prefer an atomic insertion in K3. Multiple browser insertions must not
+  be assumed to form one undo item or revision.
 - The controller records each demonstration revision. Any later revision
   whose origin is `typing`, `paste` or `keyboard` is a **learner edit**.
   A learner edit during a demonstration stops the demonstration at once,
@@ -115,9 +123,9 @@ No new editor, runner, parser, catalogue, storage key or route.
 
 | Control | Cancels | Keeps |
 |---|---|---|
-| Pause | Speech, caption timers and highlight animation. A running demonstration edit finishes at once. | Code, Output, Walkthrough, and the run in progress (Stop still works) |
+| Pause | All pending tutorial edits, runs, progression and highlights. Already-issued synchronous edits are retained; Pause issues no further edit. | Code, Output, Walkthrough, and the run in progress (Stop still works) |
 | Resume | — | Replays the interrupted line from its start |
-| Hear again | The current line | Replays the step's lines from the first |
+| Read again | The current caption group | Replays text only; never edits or runs code |
 | Help | The current line. A clue already playing ignores a second press. | Step; rungs: repeat instruction → spotlight → Show me |
 | Start again | Everything the lesson is doing | Asks before replacing the lesson document's code (one undoable edit) |
 | Leave / Keep coding | Everything the lesson is doing; no further speech | The document, its code, Output and Walkthrough |
@@ -138,7 +146,8 @@ belongs to the cancelled step.
   for children). Bring back my code replaces reliance on keyboard undo.
 - **Captions:** in a polite live region, one at a time, with the
   speaker's role and a "No recording yet" note while recordings are
-  missing. They are readable for 0.4 s per word, at least 3 s.
+  missing. In the caption-only preview they stay until an explicit continuation or
+  the requested learner action; no reading-speed auto-advance.
 - **Reduced motion:** no letter-by-letter typing, no moving spotlight. A
   still outline plus the text "Look at: print" instead.
 - **Enlarged text and narrow screens:** the strip wraps; nothing covers

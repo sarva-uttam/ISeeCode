@@ -1,3 +1,14 @@
+> **Kiddy attention/design findings and K3 progression — 1 November 2026:**
+> the owner asked to record the research and proceed to the next stage.
+> [Evidence and design decisions](../../kid-mode/RESEARCH-AND-VALIDATION.md),
+> [K3 implementation brief](../../kid-mode/K3-IMPLEMENTATION-BRIEF.md) and
+> [Claude execution prompt](../../kid-mode/K3-CLAUDE-PROMPT.md) are recorded.
+> K3 implementation for review is authorised; no K3 runtime is built by this
+> documentation commit. K1 visual and K2 final script approval are not inferred.
+> Keep the vivid palette; add learner-paced caption groups, a safe Python-lesson
+> entry and source-linked explanations. No chibis, recordings, new telemetry,
+> merge or deployment. Historical dates/results below are left as recorded.
+
 > **Kiddy K1 palette revision — 2 November 2026:**
 > - **Why:** the owner rejected the first, pale K1 design.
 > - **What changed:** the revised palette fills whole regions with colour

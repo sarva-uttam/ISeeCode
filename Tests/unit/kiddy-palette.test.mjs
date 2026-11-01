@@ -62,10 +62,13 @@ function luminance(hex) {
   const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
   return r * 0.2126 + g * 0.7152 + b * 0.0722;
 }
-function atLeast(fg, bg, min, name) {
+function ratio(fg, bg) {
   const [a, b] = [luminance(fg), luminance(bg)].sort((a, b) => b - a);
-  const ratio = (a + 0.05) / (b + 0.05);
-  assert.ok(ratio >= min, `${name}: ${ratio.toFixed(2)} < ${min} (${fg} on ${bg})`);
+  return (a + 0.05) / (b + 0.05);
+}
+function atLeast(fg, bg, min, name) {
+  const r = ratio(fg, bg);
+  assert.ok(r >= min, `${name}: ${r.toFixed(2)} < ${min} (${fg} on ${bg})`);
 }
 for (const theme of ["light", "dark"]) {
   test(`Kiddy ${theme}: text, source roles, language labels, buttons and focus remain readable`, () => {
@@ -86,6 +89,27 @@ for (const theme of ["light", "dark"]) {
       const language = vars(block(tokens, `${theme === "light" ? '[data-theme="light"] ' : ""}[data-language="${id}"]`));
       for (const bg of ["surface", "code-bg", "ws-tab-active"]) atLeast(language["lang-text"], v[bg], 4.5, `${id}/${bg}`);
     }
-    for (const [fg, bg] of [["primary-ink", "primary"], ["primary-ink", "primary-hover"], ["kid-blue-ink", "kid-blue"], ["kid-blue-ink", "kid-blue-hover"], ["kid-yellow-ink", "kid-yellow"], ["kid-coral", "kid-coral-soft"], ["stop-ink", "danger"]]) atLeast(v[fg], v[bg], 4.5, `${fg}/${bg}`);
+    // Text on every coloured region, button and badge (4.5:1).
+    for (const [fg, bg] of [
+      ["primary-ink", "primary"], ["primary-ink", "primary-hover"], ["stop-ink", "danger"],
+      ["k-editor-head-ink", "k-editor-head"], ["k-learn-head-ink", "k-learn-head"], ["k-output-head-ink", "k-output-head"],
+      ["k-tour-ink", "k-tour"], ["text", "k-tour"], ["k-label-ink", "k-label"],
+      ["k-run-ink", "k-run"], ["k-run-ink", "k-run-hover"], ["k-explain-ink", "k-explain"], ["k-explain-ink", "k-explain-hover"],
+      ["text", "k-tool"], ["text", "k-tool-hover"], ["text", "k-view-tab"], ["text-soft", "k-view-tab"], ["text", "ws-tab-active"],
+      ["k-yellow-ink", "k-yellow"], ["k-coral-ink", "k-coral-soft"], ["link", "k-output-head"],
+    ]) atLeast(v[fg], v[bg], 4.5, `${fg}/${bg}`);
+    // Control boundaries, focus and selection bars against what surrounds
+    // them (3:1).
+    for (const bg of ["k-editor-head", "k-learn-head", "k-output-head", "k-tour", "ws-header", "k-view-tab", "ws-tab-active"]) atLeast(v.focus, v[bg], 3, `focus/${bg}`);
+    for (const [fg, bg] of [
+      ["k-tool-edge", "k-editor-head"], ["k-tool-edge", "ws-header"], ["k-tool-edge", "k-tour"], ["k-tool-edge", "k-learn-head"],
+      ["k-run", "k-editor-head"], ["k-explain-edge", "k-editor-head"], ["k-explain-edge", "k-tour"],
+      ["k-nav-indicator", "ws-header"], ["k-view-indicator", "k-view-tab"], ["k-view-indicator", "surface"],
+      ["k-doc-indicator", "ws-tab-active"], ["k-doc-indicator", "surface"],
+    ]) atLeast(v[fg], v[bg], 3, `${fg}/${bg}`);
+    // The preview label is bounded by its outline (Light, on yellow) or by
+    // its own fill (Dark, on navy): one of them must reach 3:1.
+    const best = Math.max(ratio(v["k-label-ink"], v["ws-header"]), ratio(v["k-label"], v["ws-header"]));
+    assert.ok(best >= 3, `label boundary on the header: ${best.toFixed(2)}`);
   });
 }

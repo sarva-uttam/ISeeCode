@@ -1,3 +1,20 @@
+> **Kiddy K1 palette revision — 2 November 2026:**
+> - **Why:** the owner rejected the first, pale K1 design.
+> - **What changed:** the revised palette fills whole regions with colour
+>   (a yellow header, a sky-blue editor toolbar, a leaf-green explanation
+>   heading, a lavender Output heading, a yellow tutorial offer, a cream
+>   page). Code, explanations and Output stay on plain surfaces, and the
+>   layout geometry is identical to Normal's. Dark has its own navy
+>   version. High contrast, forced colours, Home and Normal are unchanged.
+> - **Full monitored suite:** 1116 passed, 1 failed, 1 skipped. The
+>   failure is the existing intermittent Firefox Home bubble test
+>   (`home-journey:709`), shown to fail without the revision too.
+> - **Unit:** 719 (697 passed, 0 failed, 22 skipped). **Native:** passed.
+> - **Not approved yet:** the revision awaits owner visual review. K2 is
+>   unchanged, and K3 is not started.
+>
+> See the [K1 record](../../kid-mode/K1-PALETTE.md#revised-palette-2-november-2026).
+
 > **Kiddy K1 verification and K2 package — 2 November 2026:**
 > - **K1 browser verification** on the full checkout covered activation,
 >   Normal, Back/Forward, unrelated query parameters, preserved source and

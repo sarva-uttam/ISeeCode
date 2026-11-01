@@ -3,8 +3,9 @@
 Owner correction: 1 November 2026 (Mauritius).
 Status: the previous card-and-walking preview is withdrawn. Development of that
 direction is stopped. The full replacement experience is not built or accepted. **K1's palette-only
-preview is implemented for review** on the existing workspace, and was
-browser-verified on 2 November 2026 ([K1-PALETTE.md](K1-PALETTE.md)). **K2's
+preview is implemented for review** on the existing workspace. The owner
+rejected its first, pale version; a revised, much more colourful palette is
+awaiting review ([K1-PALETTE.md](K1-PALETTE.md)). **K2's
 teaching package is proposed for review**: the pilot lesson
 [lessons/say-hello](lessons/say-hello/README.md), the Kiddy explanation
 approach [K2-EXPLANATIONS.md](K2-EXPLANATIONS.md), the

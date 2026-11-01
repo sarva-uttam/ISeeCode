@@ -1,9 +1,10 @@
 # K1 — palette on the existing workspace
 
 Date: 1 November 2026 (Mauritius).
-Status: implemented for review; browser-verified in the complete environment
-on 2 November 2026 (below); owner visual approval pending. No chibis,
-recordings or replacement lessons are implemented by this checkpoint.
+Status: **the first visual design was rejected by the owner** as too pale
+and too close to Normal Mode. **A revised palette is implemented for review**
+(2 November 2026; section "Revised palette" below) and is **not approved**.
+No chibis, recordings or replacement lessons are part of K1.
 
 ## Access and scope
 
@@ -25,25 +26,72 @@ Home is excluded. A visible label says **Kiddy · Palette preview** elsewhere.
 Home's full Kid Mode availability wording is unchanged: a palette is not a
 completed learning mode. The old `#/kid-preview` activity does not return.
 
-## Light palette
+## Revised palette (2 November 2026)
+
+**Why.** The owner rejected the first version. Its faint cream, blue and
+green washes looked almost like Normal Mode, and only the small label read
+as colourful. The revision puts clear colour on whole, meaningful regions
+and keeps every place where code, explanations and output are read on a
+plain milky surface. Layout and geometry are unchanged: every region has
+exactly Normal's position and size (checked in the browser). Colour is a
+CoComelon-like energy only: no CoComelon characters, logos or imagery.
+
+### Light
+
+| Colour | Hex | Where |
+| --- | --- | --- |
+| Sunshine yellow | `#FFDC46` | The header band (edge `#E0AC00`), the tutorial offer, the "Line n" badge |
+| Sky blue | `#38B6FF` | The editor panel's "Your code" toolbar band (edge and panel outline `#1B8AD3`) |
+| Pale sky | `#C4EAFF` / `#EEF8FF` | The active document tab (blue bar `#0B5CAD`); light secondary fills |
+| Leaf green | `#80D941` | The "Understand your code" heading band (edge and panel outline `#57A91F`); Explain; Start tutorial and other primary buttons |
+| Pale leaf | `#D6F5BD` / `#E2F7CF` | The selected Live meaning / Walkthrough tab (bar `#2A6B12`); the selected part |
+| Lavender | `#E4D4FF` (edge `#9B6BFF`) | The Output heading |
+| Coral | `#FF7A66` / `#FFE1DB` | The "Kiddy · Palette preview" label; the construct badge (text `#9A2E1C`) |
+| Deep blue | `#0A4F96` | Run, with white text (darker than sky blue so it stands out on the sky toolbar) |
+| Warm cream | `#FFF5DC` | The page around the panels (solid; no gradient) |
+| Milky white | `#FFFEFA` | Code, explanations, Output text, menus |
+| Current line | `#FFF0A6` | The editor's current-line highlight |
+| Deep navy | `#172B4D` | Text and labels on every bright fill; focus ring; nav indicator |
+
+### Dark
+
+Deep navy surroundings (`#101C33`, panels `#1A2A45`, code `#152440`).
+Accents use deeper fills, never large neon fields:
+
+| Region | Colour |
+| --- | --- |
+| Header | Navy `#1D2E50` with a sunshine `#FFDC46` edge and nav indicator |
+| Editor toolbar band | Deep sky `#174E7A`, panel outline `#38B6FF` |
+| Explanation heading | Deep leaf `#255716`, panel outline `#80D941` |
+| Output heading | Deep lavender `#352A63`, edge `#C4A0FF` |
+| Tutorial offer | Dark sunshine `#3A3214` with a `#FFDC46` edge |
+| Active document tab | `#193F63` with a `#38B6FF` bar |
+| Selected view tab | `#26501A` with a `#80D941` bar |
+| Run / Explain | Sky `#38B6FF` / leaf `#80D941`, both with navy labels |
+| Label, badges | Coral `#FF7A66` label, yellow line badge, coral construct badge |
+| Focus ring | Sunshine `#FFDC46` |
+
+**Unchanged:**
+
+- **Fixed roles:** Stop's danger colour, success, warning and error
+  colours, code-token colours and the four language identity colours.
+- **Overrides:** high contrast and forced colours set the palette aside
+  (only the label remains). Home, and Normal Mode outside the preview,
+  look exactly as before.
+
+### The rejected first version (for comparison)
 
 | Role | Colour |
 | --- | --- |
 | Warm cream page | `#FFF8E9` |
-| Milky work surface | `#FFFEFA` |
 | Sky-blue panel tint | `#E5F3FF` |
 | Pale-green selected tint | `#E1F3E5` |
 | Green primary action | `#237446` |
 | Blue Run action | `#1B61AE` |
 | Sunshine highlight | `#FFF2B8` |
-| Coral construct text / tint | `#A83D36` / `#FFEDE8` |
-| Navy text | `#182B4D` |
 
-Cheerful nursery-colour inspiration, original ISeeCode identity. Bright tints
-surround readable work surfaces rather than filling the editor with decoration.
-Dark uses navy surfaces and softer light accents, not a forced Light theme.
-Stop retains its danger styling. High contrast and OS forced colours override
-decorative colours; focus and selected controls retain their existing state cues.
+Its screenshots remain in [review/k1-palette/](review/k1-palette/) and in
+[review/k1-palette-revision/before/](review/k1-palette-revision/before/).
 
 ## Verification (1 November 2026, partial environment)
 
@@ -69,7 +117,7 @@ claimed. Full native/runtime regression is also not claimed in this partial
 source checkout. Run the documented full suite in the complete development
 environment before accepting this checkpoint.
 
-## Verification in the complete environment (2 November 2026)
+## Verification in the complete environment (2 November 2026, first version)
 
 Run on the full checkout: WSL2, Chromium headless shell 1243 and Firefox
 1555, at the documented two workers. The earlier totals above are not
@@ -153,6 +201,61 @@ viewport captures.
 - **Operating-system forced colours** (only emulation was checked) and
   real browser zoom (enlarged text was simulated by root font size).
 - **Safari, real phones and tablets, and screen readers.**
+
+## Verification of the revision (2 November 2026)
+
+- **Contrast** (`Tests/unit/kiddy-palette.test.mjs`, measured from the
+  CSS; thresholds unchanged), in Light and Dark:
+  - **4.5:1 for text:** every text colour on every page, panel, code,
+    header and tab surface; the code-role and language-identity colours;
+    and text on each new coloured region (the header, editor toolbar,
+    explanation heading, Output heading, tutorial offer, selected tabs,
+    label, Run, Explain, Stop, primary buttons and the yellow and coral
+    badges).
+  - **3:1 for boundaries:** button edges, the focus ring, and the nav,
+    document and view-tab bars against what surrounds them.
+  - **Colours adjusted where measurement required it:** Run `#0B5CAD` →
+    `#0A4F96` (2.95:1 against the sky toolbar); the Explain edge →
+    `#1F5410`; Dark's editor band, explanation band and active document
+    tab deepened (the C++ label was 4.06:1).
+- **Browser** (`Tests/e2e/kiddy-palette.spec.mjs`, 17 tests, plus the
+  running-program spec; Chromium and Firefox):
+  - **Colour and layout:** each region shows its new colour in Light and
+    Dark, and every region keeps exactly Normal's position and size. The
+    code surface has no background image, and Home keeps its own header.
+  - **Earlier checks still pass:** switching keeps code, selection,
+    documents, explanations and storage, with no new key and no download.
+    URL and history, a running program, System theme, high contrast,
+    forced colours, Home, 390 px with no sideways scrolling, enlarged text
+    with no header overlap, and visible focus.
+  - **axe** (WCAG 2.2 A and AA, including contrast) on Light and Dark,
+    with real code in all four languages and the Modes list: no
+    violations.
+- **Focused run** (palette, accessibility, responsive and Home specs, both
+  engines): 243 passed, 1 skipped (by design).
+- **Full monitored suite:** **1116 passed, 1 failed, 1 skipped, 0 flaky**
+  in 42.2 min.
+  - **The failure** is
+    `home-journey.spec.mjs:709` in Firefox (a lesson bubble at Home), a
+    click timeout. Machine conditions were normal: no CPU queueing to
+    speak of, 3.5 GB of memory available and no swap.
+  - **It is not caused by this revision.** The test doesn't use the
+    palette, and the palette doesn't apply to Home. Repeated 12 times
+    alone, it failed 2 times with the revision and 1 time without it.
+    The same intermittent failure was recorded before Kiddy work began
+    (about 1 run in 4 on unchanged code during KM3).
+  - **Diagnosing it is outside this checkpoint and still open.**
+- **Unit:** 719 (697 passed, 0 failed, 22 skipped, as before).
+  **Native:** passed.
+
+**Screenshots** are in [review/k1-palette-revision/](review/k1-palette-revision/README.md)
+(`before/` and `after/`, plus three side-by-side comparisons). They are
+copied to `C:\Users\uttam\Downloads\ISeeCode-Kiddy-K1-palette-revision-review\`.
+The first version's screenshots remain in [review/k1-palette/](review/k1-palette/).
+
+**Not verified:** the owner's visual approval of the revision; operating
+system forced colours (only emulated); real browser zoom; Safari; real
+devices; screen readers.
 
 Next stages: [DEVELOPMENT-STAGES.md](DEVELOPMENT-STAGES.md). These are preparation,
 not automatic authorisation to build the rest or mark owner approval.

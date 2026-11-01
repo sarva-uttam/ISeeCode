@@ -168,10 +168,10 @@ test("System theme follows the device's Light and Dark", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/?palette=kiddy#/workspace");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  expect((await vars(page, ["--bg"]))[0]).toBe("#fff8e9");
+  expect((await vars(page, ["--bg"]))[0]).toBe("#fff5dc");
   await page.emulateMedia({ colorScheme: "dark" });
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  expect((await vars(page, ["--bg"]))[0]).toBe("#162237");
+  expect((await vars(page, ["--bg"]))[0]).toBe("#101c33");
 });
 
 test("forced colours take priority over the palette", async ({ page, browserName }) => {
@@ -180,7 +180,7 @@ test("forced colours take priority over the palette", async ({ page, browserName
   await page.goto("/?palette=kiddy#/workspace");
   const active = await page.evaluate(() => matchMedia("(forced-colors: active)").matches);
   test.skip(!active, `${browserName} does not emulate forced colours`);
-  expect((await vars(page, ["--bg"]))[0]).not.toBe("#fff8e9");
+  expect((await vars(page, ["--bg"]))[0]).not.toBe("#fff5dc");
   const normal = await vars(page);
   await mode(page, "normal");
   expect(await vars(page)).toEqual(normal);
@@ -259,3 +259,49 @@ test.describe("automated checks on the palette", () => {
     });
   }
 });
+
+// Revision (2 November 2026): colour fills whole regions, and the layout is
+// exactly Normal's.
+const REGIONS = [".topbar", ".editor-head", ".tour-offer", ".doc-item.is-active", ".learning-panel .panel-header", ".view-tab[aria-selected='true']", ".drawer-head", "#codeInput", "#learningPanel", ".editor-panel"];
+for (const [theme, expected] of [
+  ["light", { ".topbar": "rgb(255, 220, 70)", ".editor-head": "rgb(56, 182, 255)", ".learning-panel .panel-header": "rgb(128, 217, 65)", ".drawer-head": "rgb(228, 212, 255)", ".tour-offer": "rgb(255, 220, 70)" }],
+  ["dark", { ".topbar": "rgb(29, 46, 80)", ".editor-head": "rgb(23, 78, 122)", ".learning-panel .panel-header": "rgb(37, 87, 22)", ".drawer-head": "rgb(53, 42, 99)", ".tour-offer": "rgb(58, 50, 20)" }],
+]) {
+  test(`${theme}: the header, editor, explanation, Output and tutorial offer carry their colours, in Normal's exact layout`, async ({ page }) => {
+    await page.addInitScript((theme) => {
+      if (window.top !== window || sessionStorage.getItem("__seeded")) return;
+      localStorage.clear();
+      localStorage.setItem("iseecode.prefs.v1", JSON.stringify({ theme, motion: "reduce" }));
+      sessionStorage.setItem("__seeded", "1");
+    }, theme);
+    await page.goto("/#/workspace");
+    await expect(page.locator("#tourOffer")).toBeVisible();
+    const measure = () => page.evaluate((selectors) => Object.fromEntries(selectors.map((s) => {
+      const el = document.querySelector(s);
+      const r = el.getBoundingClientRect();
+      return [s, { box: [r.x, r.y, r.width, r.height].map(Math.round), bg: getComputedStyle(el).backgroundColor }];
+    })), REGIONS);
+    // Choosing a mode focuses the editor, which shows its key hints; measure
+    // both with the editor focused.
+    await page.locator("#codeInput").focus();
+    const normal = await measure();
+    await mode(page, "kiddy");
+    await expect(page.locator("html")).toHaveAttribute("data-palette", "kiddy");
+    await expect(page.locator("#codeInput")).toBeFocused();
+    const kiddy = await measure();
+    // The label shown in Kiddy only takes room in the header's right group.
+    for (const s of REGIONS) expect(kiddy[s].box, s).toEqual(normal[s].box);
+    for (const [s, colour] of Object.entries(expected)) {
+      expect(kiddy[s].bg, s).toBe(colour);
+      expect(normal[s].bg, s).not.toBe(colour);
+    }
+    // The code surface stays plain.
+    expect(await page.locator("#codeInput").evaluate((el) => getComputedStyle(el).backgroundImage)).toBe("none");
+    // Home keeps its own look under the same URL.
+    const homeNormal = await page.evaluate(() => getComputedStyle(document.querySelector(".topbar")).backgroundColor);
+    await page.locator(".brand").click();
+    await expect(page.locator("body")).toHaveAttribute("data-current-view", "home");
+    expect(await page.evaluate(() => getComputedStyle(document.querySelector(".topbar")).backgroundColor)).not.toBe(expected[".topbar"]);
+    expect(homeNormal).toBe(expected[".topbar"]);
+  });
+}

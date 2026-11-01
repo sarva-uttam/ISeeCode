@@ -1,6 +1,13 @@
 /* K1: colour only, on the existing app. URL ?palette=kiddy; no new
    workspace, tutorial, chibi, font, layout or code semantics. Home keeps
-   its own art direction. High contrast and forced colours take priority. */
+   its own art direction. High contrast and forced colours take priority.
+
+   Revision (2 November 2026, after the owner rejected the pale first
+   version): colour now fills whole regions. The header is a sunshine band,
+   the editor's toolbar sky blue, the explanation heading leaf green, the
+   Output heading lavender and the tutorial offer yellow, on a warm cream
+   page. Code, explanations and Output stay on plain milky surfaces. Bright
+   fills carry navy labels where that reads better than white. */
 .kiddy-palette-label {
   padding: 0.3rem 0.55rem;
   border: 1px solid var(--border-strong);
@@ -15,102 +22,290 @@ body[data-current-view="home"] .kiddy-palette-label,
 
 @media (forced-colors: none) {
   :root[data-palette="kiddy"]:not([data-start-view="home"])[data-theme="light"]:not([data-contrast="high"]) body:not([data-current-view="home"]) {
-    --bg: #fff8e9;
+    --bg: #fff5dc;
     --surface: #fffefa;
-    --surface-2: #e5f3ff;
+    --surface-2: #eef8ff;
     --code-bg: #fffefa;
-    --border: #cbd8df;
-    --border-strong: #64798a;
-    --text: #182b4d;
-    --text-soft: #344968;
-    --muted: #506078;
-    --primary: #237446;
-    --primary-hover: #195e36;
-    --primary-ink: #ffffff;
-    --primary-text: #195e36;
-    --primary-soft: #e1f3e5;
-    --link: #145d9b;
-    --focus: #145d9b;
-    --focus-band: #fff2b8;
-    --selection: rgba(20, 93, 155, 0.2);
+    --border: #d6c69c;
+    --border-strong: #5b6b84;
+    --text: #172b4d;
+    --text-soft: #2b4166;
+    --muted: #46597a;
+    --primary: #80d941;
+    --primary-hover: #6cc52e;
+    --primary-ink: #172b4d;
+    --primary-text: #2a6b12;
+    --primary-soft: #e2f7cf;
+    --link: #0b5cad;
+    --focus: #172b4d;
+    --focus-band: #fff0a6;
+    --selection: rgba(56, 182, 255, 0.3);
     --menu-surface: #fffefa;
-    --menu-border: #64798a;
-    --menu-hover: #e5f3ff;
-    --menu-selected: #e1f3e5;
-    --ws-wash: linear-gradient(130deg, #fff8e9 0%, #f0f8ff 55%, #edf8ed 100%);
-    --ws-header: #fffaf0;
-    --ws-head: linear-gradient(100deg, #e5f3ff, #f5fbff);
-    --ws-tab-active: #e1f3e5;
-    --kid-green-head: linear-gradient(100deg, #e1f3e5, #f4fbf5);
-    --kid-blue: #1b61ae;
-    --kid-blue-hover: #144d8d;
-    --kid-blue-ink: #ffffff;
-    --kid-coral: #a83d36;
-    --kid-coral-soft: #ffede8;
-    --kid-yellow: #fff2b8;
-    --kid-yellow-ink: #554000;
+    --menu-border: #5b6b84;
+    --menu-hover: #eef8ff;
+    --menu-selected: #e2f7cf;
+    --ws-wash: none;
+    --ws-header: #ffdc46;
+    --ws-tab-active: #c4eaff;
+    --k-header-edge: #e0ac00;
+    --k-nav-indicator: #172b4d;
+    --k-label: #ff7a66;
+    --k-label-ink: #172b4d;
+    --k-editor-head: #38b6ff;
+    --k-editor-head-ink: #172b4d;
+    --k-editor-head-edge: #1b8ad3;
+    --k-learn-head: #80d941;
+    --k-learn-head-ink: #172b4d;
+    --k-learn-head-edge: #57a91f;
+    --k-output-head: #e4d4ff;
+    --k-output-head-ink: #172b4d;
+    --k-output-edge: #9b6bff;
+    --k-doc-indicator: #0b5cad;
+    --k-view-tab: #d6f5bd;
+    --k-view-indicator: #2a6b12;
+    --k-tour: #ffdc46;
+    --k-tour-ink: #172b4d;
+    --k-tour-edge: #e0ac00;
+    --k-tool: #fffefa;
+    --k-tool-hover: #eef8ff;
+    --k-tool-edge: #172b4d;
+    --k-run: #0a4f96;
+    --k-run-hover: #083f78;
+    --k-run-ink: #ffffff;
+    --k-explain: #80d941;
+    --k-explain-hover: #96e35c;
+    --k-explain-ink: #172b4d;
+    --k-explain-edge: #1f5410;
+    --k-yellow: #ffdc46;
+    --k-yellow-ink: #172b4d;
+    --k-coral-soft: #ffe1db;
+    --k-coral-ink: #9a2e1c;
+    --k-coral-edge: #ff7a66;
   }
 
   :root[data-palette="kiddy"]:not([data-start-view="home"]):not([data-theme="light"]):not([data-contrast="high"]) body:not([data-current-view="home"]) {
-    --bg: #162237;
-    --surface: #202f47;
-    --surface-2: #2b415b;
-    --code-bg: #18263c;
-    --border: #465e78;
-    --border-strong: #91abc0;
+    --bg: #101c33;
+    --surface: #1a2a45;
+    --surface-2: #22375a;
+    --code-bg: #152440;
+    --border: #3c5378;
+    --border-strong: #8ea6c8;
     --text: #f4f7ff;
-    --text-soft: #d9e7f5;
-    --muted: #becfe0;
-    --primary: #9dddab;
-    --primary-hover: #b6ebc0;
-    --primary-ink: #112b1b;
-    --primary-text: #9dddab;
-    --primary-soft: #244035;
-    --link: #a6d5ff;
-    --focus: #a6d5ff;
-    --focus-band: #3e3824;
-    --selection: rgba(166, 213, 255, 0.25);
-    --menu-surface: #202f47;
-    --menu-border: #91abc0;
-    --menu-hover: #2b415b;
-    --menu-selected: #244035;
-    --ws-wash: linear-gradient(130deg, #162237 0%, #1b3046 55%, #1d3534 100%);
-    --ws-header: #1b2b42;
-    --ws-head: linear-gradient(100deg, #2b415b, #24354b);
-    --ws-tab-active: #244035;
-    --kid-green-head: linear-gradient(100deg, #244035, #253c36);
-    --kid-blue: #a6d5ff;
-    --kid-blue-hover: #c7e5ff;
-    --kid-blue-ink: #142c45;
-    --kid-coral: #ffc0b0;
-    --kid-coral-soft: #4d343c;
-    --kid-yellow: #f7d978;
-    --kid-yellow-ink: #342b13;
+    --text-soft: #d7e3f5;
+    --muted: #b8c8de;
+    --primary: #80d941;
+    --primary-hover: #96e35c;
+    --primary-ink: #0e1e36;
+    --primary-text: #a6e57a;
+    --primary-soft: #23401c;
+    --link: #8fd3ff;
+    --focus: #ffdc46;
+    --focus-band: #3a3418;
+    --selection: rgba(56, 182, 255, 0.32);
+    --menu-surface: #1a2a45;
+    --menu-border: #8ea6c8;
+    --menu-hover: #22375a;
+    --menu-selected: #23401c;
+    --ws-wash: none;
+    --ws-header: #1d2e50;
+    --ws-tab-active: #193f63;
+    --k-header-edge: #ffdc46;
+    --k-nav-indicator: #ffdc46;
+    --k-label: #ff7a66;
+    --k-label-ink: #172b4d;
+    --k-editor-head: #174e7a;
+    --k-editor-head-ink: #f4f7ff;
+    --k-editor-head-edge: #38b6ff;
+    --k-learn-head: #255716;
+    --k-learn-head-ink: #f4f7ff;
+    --k-learn-head-edge: #80d941;
+    --k-output-head: #352a63;
+    --k-output-head-ink: #f4f7ff;
+    --k-output-edge: #c4a0ff;
+    --k-doc-indicator: #38b6ff;
+    --k-view-tab: #26501a;
+    --k-view-indicator: #80d941;
+    --k-tour: #3a3214;
+    --k-tour-ink: #fff6d0;
+    --k-tour-edge: #ffdc46;
+    --k-tool: #22375a;
+    --k-tool-hover: #2d4670;
+    --k-tool-edge: #8ea6c8;
+    --k-run: #38b6ff;
+    --k-run-hover: #6cc9ff;
+    --k-run-ink: #0e1e36;
+    --k-explain: #80d941;
+    --k-explain-hover: #96e35c;
+    --k-explain-ink: #0e1e36;
+    --k-explain-edge: #80d941;
+    --k-yellow: #ffdc46;
+    --k-yellow-ink: #172b4d;
+    --k-coral-soft: #4a2a2e;
+    --k-coral-ink: #ffb8aa;
+    --k-coral-edge: #ff7a66;
   }
 
-  :root[data-palette="kiddy"]:not([data-start-view="home"]):not([data-contrast="high"]) body[data-current-view="workspace"] .learning-panel .panel-header {
-    background: var(--kid-green-head);
+  /* The header: a sunshine band (navy band with a sunshine edge in Dark).
+     Its height and wrapping are layout.css's, unchanged. */
+  :root[data-palette="kiddy"]:not([data-start-view="home"]):not([data-contrast="high"]) body:not([data-current-view="home"]) .topbar {
+    border-bottom-color: var(--k-header-edge);
+    box-shadow: inset 0 -3px 0 var(--k-header-edge);
   }
-  :root[data-palette="kiddy"]:not([data-start-view="home"]):not([data-contrast="high"]) body:not([data-current-view="home"]) .run-btn:not(.is-running) {
-    background: var(--kid-blue);
-    border-color: var(--kid-blue);
-    color: var(--kid-blue-ink);
+  :root[data-palette="kiddy"]:not([data-start-view="home"]):not([data-contrast="high"]) body:not([data-current-view="home"]) .nav-btn {
+    color: var(--text);
   }
-  :root[data-palette="kiddy"]:not([data-start-view="home"]):not([data-contrast="high"]) body:not([data-current-view="home"]) .run-btn:not(.is-running):hover {
-    background: var(--kid-blue-hover);
-    border-color: var(--kid-blue-hover);
+  :root[data-palette="kiddy"]:not([data-start-view="home"]):not([data-contrast="high"]) body:not([data-current-view="home"]) .nav-btn[aria-current="page"]::after {
+    height: 4px;
+    background: var(--k-nav-indicator);
+  }
+  :root[data-palette="kiddy"]:not([data-start-view="home"]):not([data-contrast="high"]) body:not([data-current-view="home"]) .topbar .icon-btn {
+    color: var(--text);
+  }
+  :root[data-palette="kiddy"]:not([data-start-view="home"]):not([data-contrast="high"]) body:not([data-current-view="home"]) .topbar .tool-btn,
+  :root[data-palette="kiddy"]:not([data-start-view="home"]):not([data-contrast="high"]) body:not([data-current-view="home"]) .topbar .profile-btn {
+    background: var(--k-tool);
+    border-color: var(--k-tool-edge);
+    color: var(--text);
   }
   :root[data-palette="kiddy"]:not([data-start-view="home"]):not([data-contrast="high"]) body:not([data-current-view="home"]) .kiddy-palette-label {
-    background: var(--kid-yellow);
-    color: var(--kid-yellow-ink);
-    border-color: var(--kid-yellow-ink);
+    background: var(--k-label);
+    border-color: var(--k-label-ink);
+    color: var(--k-label-ink);
+    border-radius: 999px;
   }
+
+  /* The editor's heading and toolbar: sky blue. The code surface below
+     stays milky white. */
+  :root[data-palette="kiddy"]:not([data-start-view="home"]):not([data-contrast="high"]) body[data-current-view="workspace"] .editor-head {
+    background: var(--k-editor-head);
+    color: var(--k-editor-head-ink);
+    border-bottom-color: var(--k-editor-head-edge);
+    box-shadow: inset 0 -2px 0 var(--k-editor-head-edge);
+    border-radius: calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0;
+  }
+  :root[data-palette="kiddy"]:not([data-start-view="home"]):not([data-contrast="high"]) body[data-current-view="workspace"] .editor-head .panel-title,
+  :root[data-palette="kiddy"]:not([data-start-view="home"]):not([data-contrast="high"]) body[data-current-view="workspace"] .editor-head .run-unavailable {
+    color: var(--k-editor-head-ink);
+  }
+  :root[data-palette="kiddy"]:not([data-start-view="home"]):not([data-contrast="high"]) body:not([data-current-view="home"]) .editor-toolbar .tool-btn {
+    background: var(--k-tool);
+    border-color: var(--k-tool-edge);
+    color: var(--text);
+  }
+  :root[data-palette="kiddy"]:not([data-start-view="home"]):not([data-contrast="high"]) body:not([data-current-view="home"]) .editor-toolbar .tool-btn:hover,
+  :root[data-palette="kiddy"]:not([data-start-view="home"]):not([data-contrast="high"]) body:not([data-current-view="home"]) .editor-toolbar .tool-btn[aria-expanded="true"] {
+    background: var(--k-tool-hover);
+    border-color: var(--k-tool-edge);
+  }
+
+  /* Each panel outlined in its own colour (a shadow, so sizes don't
+     change). */
+  :root[data-palette="kiddy"]:not([data-start-view="home"]):not([data-contrast="high"]) body[data-current-view="workspace"] .editor-panel {
+    border-color: var(--k-editor-head-edge);
+    box-shadow: 0 0 0 1px var(--k-editor-head-edge);
+  }
+  :root[data-palette="kiddy"]:not([data-start-view="home"]):not([data-contrast="high"]) body[data-current-view="workspace"] .learning-panel {
+    border-color: var(--k-learn-head-edge);
+    box-shadow: 0 0 0 1px var(--k-learn-head-edge);
+  }
+
+  /* Actions: Explain green, Run blue, Stop keeps its danger colour. */
+  :root[data-palette="kiddy"]:not([data-start-view="home"]):not([data-contrast="high"]) body:not([data-current-view="home"]) .explain-btn {
+    background: var(--k-explain);
+    border-color: var(--k-explain-edge);
+    box-shadow: inset 0 0 0 1px var(--k-explain-edge);
+    color: var(--k-explain-ink);
+    font-weight: 650;
+  }
+  :root[data-palette="kiddy"]:not([data-start-view="home"]):not([data-contrast="high"]) body:not([data-current-view="home"]) .explain-btn:hover {
+    background: var(--k-explain-hover);
+  }
+  :root[data-palette="kiddy"]:not([data-start-view="home"]):not([data-contrast="high"]) body:not([data-current-view="home"]) .run-btn:not(.is-running) {
+    background: var(--k-run);
+    border-color: var(--k-run);
+    color: var(--k-run-ink);
+  }
+  :root[data-palette="kiddy"]:not([data-start-view="home"]):not([data-contrast="high"]) body:not([data-current-view="home"]) .run-btn:not(.is-running):hover {
+    background: var(--k-run-hover);
+    border-color: var(--k-run-hover);
+  }
+
+  /* The tutorial offer: a sunshine box. Start tutorial is the green
+     primary action, Not now a plain light button. */
+  :root[data-palette="kiddy"]:not([data-start-view="home"]):not([data-contrast="high"]) body:not([data-current-view="home"]) .tour-offer {
+    background: var(--k-tour);
+    border-color: var(--k-tour-edge);
+    box-shadow: inset 0 0 0 1px var(--k-tour-edge);
+    color: var(--k-tour-ink);
+  }
+  :root[data-palette="kiddy"]:not([data-start-view="home"]):not([data-contrast="high"]) body:not([data-current-view="home"]) .tour-offer .primary-btn {
+    border-color: var(--k-explain-edge);
+    box-shadow: inset 0 0 0 1px var(--k-explain-edge);
+  }
+  :root[data-palette="kiddy"]:not([data-start-view="home"]):not([data-contrast="high"]) body:not([data-current-view="home"]) .tour-offer .secondary-btn {
+    background: var(--k-tool);
+    border-color: var(--k-tool-edge);
+    color: var(--text);
+  }
+
+  /* Document tabs: the active one sky-tinted with a blue bar on top. */
+  :root[data-palette="kiddy"]:not([data-start-view="home"]):not([data-contrast="high"]) body[data-current-view="workspace"] .doc-item.is-active {
+    background: var(--ws-tab-active);
+    border-color: var(--border-strong);
+    box-shadow: inset 0 4px 0 var(--k-doc-indicator);
+  }
+
+  /* The explanation heading: leaf green. Its body stays plain. */
+  :root[data-palette="kiddy"]:not([data-start-view="home"]):not([data-contrast="high"]) body[data-current-view="workspace"] .learning-panel .panel-header {
+    background: var(--k-learn-head);
+    color: var(--k-learn-head-ink);
+    box-shadow: inset 0 -3px 0 var(--k-learn-head-edge);
+  }
+  :root[data-palette="kiddy"]:not([data-start-view="home"]):not([data-contrast="high"]) body[data-current-view="workspace"] .learning-panel .panel-header .panel-title {
+    color: var(--k-learn-head-ink);
+  }
+  :root[data-palette="kiddy"]:not([data-start-view="home"]):not([data-contrast="high"]) body[data-current-view="workspace"] .learning-panel .panel-header .secondary-btn {
+    background: var(--k-tool);
+    border-color: var(--k-tool-edge);
+    color: var(--text);
+  }
+
+  /* Live meaning / Walkthrough: the selected tab filled green, keeping its
+     bold label and its bar. */
+  :root[data-palette="kiddy"]:not([data-start-view="home"]):not([data-contrast="high"]) body[data-current-view="workspace"] .view-tab {
+    color: var(--text);
+  }
+  :root[data-palette="kiddy"]:not([data-start-view="home"]):not([data-contrast="high"]) body[data-current-view="workspace"] .view-tab[aria-selected="true"] {
+    background: var(--k-view-tab);
+  }
+  :root[data-palette="kiddy"]:not([data-start-view="home"]):not([data-contrast="high"]) body[data-current-view="workspace"] .view-tab[aria-selected="true"]::after {
+    height: 4px;
+    background: var(--k-view-indicator);
+  }
+
+  /* The Output heading: lavender. Program output stays on the plain
+     surface below it. */
+  :root[data-palette="kiddy"]:not([data-start-view="home"]):not([data-contrast="high"]) body[data-current-view="workspace"] .drawer-head {
+    background: var(--k-output-head);
+    color: var(--k-output-head-ink);
+    box-shadow: inset 0 3px 0 var(--k-output-edge);
+  }
+  :root[data-palette="kiddy"]:not([data-start-view="home"]):not([data-contrast="high"]) body[data-current-view="workspace"] .drawer-head .drawer-toggle,
+  :root[data-palette="kiddy"]:not([data-start-view="home"]):not([data-contrast="high"]) body[data-current-view="workspace"] .drawer-head .drawer-summary,
+  :root[data-palette="kiddy"]:not([data-start-view="home"]):not([data-contrast="high"]) body[data-current-view="workspace"] .drawer-head .link-btn {
+    color: var(--k-output-head-ink);
+  }
+
+  /* Small explanation accents: yellow for the line, coral for the
+     construct. */
   :root[data-palette="kiddy"]:not([data-start-view="home"]):not([data-contrast="high"]) body[data-current-view="workspace"] .live-lines {
-    background: var(--kid-yellow);
-    color: var(--kid-yellow-ink);
+    background: var(--k-yellow);
+    border-color: var(--k-yellow-ink);
+    color: var(--k-yellow-ink);
   }
   :root[data-palette="kiddy"]:not([data-start-view="home"]):not([data-contrast="high"]) body[data-current-view="workspace"] .live-construct {
-    background: var(--kid-coral-soft);
-    color: var(--kid-coral);
+    background: var(--k-coral-soft);
+    border-color: var(--k-coral-edge);
+    color: var(--k-coral-ink);
   }
 }

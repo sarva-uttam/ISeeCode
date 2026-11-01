@@ -23,7 +23,7 @@ merging, deployment or subsequent stages.
 | Stage | Deliverable | Current status |
 | --- | --- | --- |
 | K0 | Withdraw the conflicting preview and record the corrected direction | Completed in `da8b4f2` |
-| K1 | Palette on the real workspace; explicit preview access | Implemented; browser-verified 2 November 2026 (one enlarged-text header fix); owner visual approval pending |
+| K1 | Palette on the real workspace; explicit preview access | First design rejected by the owner (too pale); revised, much more colourful palette implemented 2 November 2026; awaiting owner visual review |
 | K2 | Real-code teaching plan and child-friendly explanation content | Proposed package ready for owner review (2 November 2026); not implemented |
 | K3 | One complete guided real-code lesson using the existing workspace | Planned only |
 | K4 | Recorded teacher–student audio, captions and lesson synchronisation | Planned only; recordings not supplied |
@@ -38,10 +38,14 @@ Entry: header Modes → Kid → Palette preview, or
 replacing code. The preview is carried by the URL, not a new local-storage key.
 The saved theme and all document/storage rules stay unchanged.
 
-Light: cream environment, milky-white work surfaces, sky-blue editor heading,
-pale-green explanation heading, green Explain, blue Run, yellow current-line
-and small coral construct accents. Dark: navy surfaces with readable blue,
-green, yellow and coral counterparts. High contrast and forced colours take
+Revised after the owner rejected the pale first version (2 November 2026).
+
+- **Light:** a sunshine-yellow header, a sky-blue editor toolbar, a
+  leaf-green explanation heading, a lavender Output heading and a yellow
+  tutorial offer, on a warm cream page. Code, explanations and Output stay
+  on milky-white surfaces. Explain is green and Run deep blue, and the label
+  and badges are coral and yellow.
+- **Dark:** navy, with deeper versions of the same colours. High contrast and forced colours take
 priority. Home retains its existing colours and artwork. The palette also
 follows the user through the existing Lessons, Help and Settings surfaces.
 
@@ -71,7 +75,7 @@ See [K1-PALETTE.md](K1-PALETTE.md) for implementation and actual validation.
 | K3 implementation handoff | [K3-HANDOFF.md](K3-HANDOFF.md) |
 | Proposed learning progression | [CURRICULUM.md](CURRICULUM.md) |
 | Teaching roles and casting decisions | [characters/README.md](characters/README.md#teaching-roles-k2-proposed) |
-| K1 verification record and screenshots | [K1-PALETTE.md](K1-PALETTE.md#verification-in-the-complete-environment-2-november-2026) |
+| K1 verification record and screenshots | [K1-PALETTE.md](K1-PALETTE.md#revised-palette-2-november-2026) |
 
 Regenerate with `node scripts/kiddy-content.mjs`. The checks are
 `Tests/unit/kiddy-content.test.mjs` and `Tests/e2e/kiddy-pilot-run.spec.mjs`.

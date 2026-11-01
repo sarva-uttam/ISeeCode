@@ -1,168 +1,65 @@
-# Pilot lesson: "Make your code say hello" (Python)
+# Pilot lesson: "Let's make Python say hello!" (Python)
 
-Status: **proposed authored sequence, awaiting owner review.** Stage K2,
-2 November 2026. Not implemented (that is K3), not recorded (K4), no
-characters (K5), not accepted, not tried with families.
+Status: **built as a development preview for owner review** (2 November
+2026, the Chat workspace checkpoint, [../../K3-CHAT-WORKSPACE.md](../../K3-CHAT-WORKSPACE.md)).
+Captions only: nothing is recorded. Not accepted and not tried with
+families. It replaces the K2 draft's sequence (schema
+`iseecode.kiddy-lesson/1`, in Git history); the K2 code snapshots and
+mistake analysis are kept.
 
 | Part | Where |
 |---|---|
-| This specification: goals, flow, recognition and decisions | this file |
-| Every step's full record (objective, prerequisite, source, highlight, explanation, lines, event, progress condition, controls, recovery) and every code snapshot with its verified result | [STEPS.md](STEPS.md) (generated) |
-| The teacher–student dialogue on its own | [SCRIPT.md](SCRIPT.md) (generated) |
+| This summary | this file |
+| Every step: teaching question, attention state, focus target, tutorial, instruction, expected action, completion, recovery, and every code snapshot with its verified result | [STEPS.md](STEPS.md) (generated) |
+| The dialogue on its own | [SCRIPT.md](SCRIPT.md) (generated) |
 | The recording inventory | [RECORDINGS.md](RECORDINGS.md) (generated) |
-| The single source of all of the above | [lesson.en.json](lesson.en.json) |
-| The Kiddy explanation wording it uses | [../../explanations/en/PYTHON-PILOT.md](../../explanations/en/PYTHON-PILOT.md) |
-| How K3 should build it | [../../K3-HANDOFF.md](../../K3-HANDOFF.md) |
+| The single source of all of the above, and of the app's copy (`ui/js/kiddy/content.js`) | [lesson.en.json](lesson.en.json) |
+| The contextual tutorials it uses | [../../tutorials/TUTORIALS.md](../../tutorials/TUTORIALS.md) |
+| The cast | [../../characters/cast.json](../../characters/cast.json) |
 
-Edit only `lesson.en.json`, then run `node scripts/kiddy-content.mjs`.
-`Tests/unit/kiddy-content.test.mjs` fails if the generated files are out
-of date, an ID is duplicated or dangling, a highlight no longer resolves
-on its code, or a code example stops giving its documented result.
+Edit only the JSON sources, then run `node scripts/kiddy-content.mjs`.
+`Tests/unit/kiddy-content.test.mjs` fails if anything generated is out of
+date or a content rule is broken.
 
-## 1. What the child will learn
+## What the child does
 
-In Python, using the real ISeeCode workspace:
+Mr. Bwoo (teacher) and Ms. Bloo (curious learner) talk in Chat. The child
+works in the real editor and presses the real Run.
 
-1. **Code gives the computer instructions.**
-2. **`print(...)` writes something in Output.**
-3. **The quoted text is the message** in this example.
-4. **Changing the message changes what appears** when the program runs.
-5. **Explain describes code; Run executes it.**
+1. **What is it? Why?** Bloo: "Python? Is that a snake?" Bwoo explains that
+   Python is a language for giving the computer instructions, which it
+   follows exactly.
+2. **Where?** The editor is introduced with a tip pointing at it.
+3. **How?** The child types `print("Hello!")`, or presses **Write it for me**
+   (one undoable edit). Bwoo explains `print`, the message in quotes and the
+   round brackets, each spotlit in the child's own code. Bloo asks whether
+   print needs paper.
+4. **When?** The child guesses the result, then Run is introduced with a tip
+   on the real button. The lesson waits for a real successful run and
+   quotes the real output.
+5. **What if I change it?** The child changes the message (Bloo suggests
+   "Bwoo likes bananas!", but any new message counts) and runs it.
+6. **Can I try it myself?** The child makes Python say something of their
+   own, with Help on request.
+7. Bwoo: "You wrote an instruction, ran it, and saw your message in
+   Output." **Finish lesson** ends it; the code and Output stay.
 
-The working program is one line, `print("Hello!")`. Run in the app's
-own Python (Pyodide 314.0.7, CPython 3.14.2), it writes `Hello!` and a
-new line; CPython 3.14.4 gives the same.
+Nothing in it claims mastery, gives scores or praises a button press.
 
-**Why Python:** it runs in the real workspace with no setup, and the
-smallest output program is one line with no semicolon, braces, `main`
-or `console.` prefix to explain. No incompatibility was found. Run needs
-the Python runtime (about 14 MB) the first time; the lesson says so
-rather than hiding it (`system.loading`).
+## Counts
 
-**Not taught here:** variables, loops, input, defining functions, other
-`print` arguments (`sep=`, `end=`, several values), escape characters
-and string operations. `print` is named accurately as a built-in
-function, without explaining functions further.
+55 lines and 661 words in all; the main path is 33 lines and 292 words. The
+rest are help, recovery and system lines that appear only on their
+condition.
 
-**False shortcuts the wording avoids** (checked in the unit test where a
-pattern can catch them):
+## What it recognises
 
-- "Quotes always mean something appears." The teacher limits the claim to
-  "in this line", and the adult detail gives `name = "Sam"` as a
-  counterexample.
-- "Explain runs the program." Explain is shown leaving Output empty
-  (`demo.explain`), and the child predicts and checks that Explain doesn't
-  change Output (`predict.explain`).
-- "Any coloured line is correct." No line points at colour as a sign of
-  correctness. The highlight colours mark the subject, never a verdict.
-- "The character knows what every program will do." For anything outside
-  the recognised shapes, the teacher says "I can't tell what it will do",
-  and Python's own result is the authority (`fix.unknown-shape`).
-
-## 2. The flow
-
-The lesson runs inside the existing workspace, in its own document
-called "Say hello". The editor, Explain, Run, Output, Live meaning and
-Walkthrough are the ones Normal Mode uses. Only a compact lesson strip
-is added (K3).
-
-| Phase | Steps | What happens |
-|---|---|---|
-| A. Arrival | `arrive.welcome`, `arrive.editor-output`, `arrive.explain-panel`, `arrive.lesson-controls` | What we will make. The editor, Output and the explanation panel, with the explanation panel told apart from Output. The lesson's own controls are taught before Next is first needed. |
-| B. Demonstration | `demo.type`, `demo.print`, `demo.message`, `demo.brackets`, `demo.explain`, `demo.run`, `demo.connect` | The teacher writes `print("Hello!")` in the real editor. Each part is spotlit and explained: `print`, the message, the brackets. The teacher presses Explain, and Output stays empty. Then the teacher presses Run, and the real Output shows `Hello!`. Source and result are connected. |
-| C. Guided practice | `guided.change`, `guided.run`, `guided.result` (or `guided.result-other`) | The child changes only the words between the quotes and runs the program. The teacher talks about the result. The term *string* is introduced only here, after the child has made and run a change. |
-| D. Prediction | `predict.message`, `predict.check`, `predict.explain`, `predict.explain-check` | The teacher changes the message to "I like cats!" and reads it aloud. The child says what Output will show (aloud, or to the grown-up), then runs it to check. The child then predicts whether Explain changes Output, and checks. |
-| E. On their own | `own.task`, `own.result` | The child makes the computer say an animal's sound, and any message is accepted. Then: try another, or finish. |
-| G. Finish | `finish.recap`, `finish.next` | A recap in simple words. Keep coding, Start again or Leave. No score, reward or mastery claim. |
-| F. Recovery | `fix.*`, `system.*`, `help.*`, `demo.explain-had-output` | These play only when their condition occurs (section 3). |
-
-**Prediction without reading or spelling.** The new message is read
-aloud, and the child answers aloud or to the grown-up. The app records
-nothing about the answer. The teacher then gives the reason whatever was
-said ("Python wrote the words between the quote marks") and doesn't
-claim the child was right.
-
-**Typing.** A grown-up may help with typing. The idea being learned is
-choosing and changing a message, so spelling is never checked.
-
-**Progress waits for real events:** Next, a real edit, the real
-Walkthrough appearing, or the real run result for the current revision.
-Nothing advances on a blind timer except a line finishing. Successful
-practice is described as what happened in Output. It is never treated
-as proof of understanding.
-
-## 3. What the lesson can and cannot recognise
-
-The lesson never interprets arbitrary code. It recognises a few
-situations through information the app already has: the analysis results
-and tokens of the existing Python catalogue, and the real run result.
-Everything else gets the honest general response, with Python's own
-message in Output.
-
-| Situation | Example snapshot | How it is recognised | Reliability | Step |
-|---|---|---|---|---|
-| A valid program that writes the old message | `hello` after the child runs it unchanged | The run succeeded with the same output as the demonstration | Reliable | `fix.same-output` |
-| A valid program with a new message | `child-name`, `animal-sound` | The analysis shows one recognised `print` with one string, and the run succeeded | Reliable. The teacher says "your new message" only when Output is exactly the quoted text and a new line | `guided.result` |
-| A valid program whose output isn't simply the quoted text | `escape` | The run succeeded, but the output doesn't equal the string's text | Reliable. The teacher only says "look at Output" | `guided.result-other` |
-| Single quotes | `single-quotes` | The same as a new message | Reliable. Accepted as correct Python | — |
-| An empty editor | `empty` | The analysis reports the source as empty. A run finishes with no output | Reliable | `fix.empty` |
-| Missing closing quote | `no-end-quote` | A string token marked unterminated by the existing tokenizer | Reliable. **The standard wording names the bracket instead (catalogue gap)** | `fix.no-end-quote` |
-| Missing closing bracket | `no-close-paren` | `python.print` is incomplete and every string is closed | Reliable | `fix.no-close-paren` |
-| No quotes around the message | `no-quotes`, `no-quotes-word` | Lesson shape only: `print`'s brackets hold no string token | Reliable inside this lesson. **The standard wording treats it as recognised (catalogue gap)**. Python reports SyntaxError or NameError | `fix.no-quotes` |
-| Curly quotes (common on tablets) | `curly-quotes` | U+201C, U+201D, U+2018 or U+2019 in the line | Reliable. **Not flagged by the standard wording (catalogue gap)** | `fix.curly-quotes` |
-| `print` without brackets | `no-parens` | `python.print` is malformed | Reliable | `fix.no-parens` |
-| `Print` with a capital letter | `capital-print` | A `python.call` whose name, lower-cased, is `print` | Reliable | `fix.capital-print` |
-| Anything else: an extra bracket, other misspellings, later topics | `extra-paren`, `outside-scope` | Not recognised | **No diagnosis.** A general helpful line, Python's own message in Output, and Bring back my code | `fix.unknown-shape` |
-| The runtime is still downloading or starting | — | The runner reports loading, starting or preparing | Reliable. Not a mistake | `system.loading` |
-| The runtime couldn't load | — | Run result `load-failure` | Reliable. Not the child's mistake | `system.load-failed` |
-| An execution failure of the runner itself | — | `internal-error`, `sandbox-violation`, or "the sandbox stopped responding" | Reliable. Python errors such as SyntaxError are **not** in this group | `system.run-failed` |
-| Another program is running | — | The run coordinator refused the run | Reliable | `system.busy` |
-| The child wants help, a replay, or to leave | — | Lesson controls | — | `help.ask`, `help.show-me`, Hear again, `help.leave` |
-
-Child mistakes (`fix.*`) and system failures (`system.*`) never share
-wording. A system line always says it wasn't the child's mistake. A
-mistake line names what to change, never who is at fault.
-
-**Catalogue gaps found.** Three cases are recorded for the Normal Mode
-catalogue, which is unchanged in this checkpoint: the missing closing
-quote, a message without quotes, and curly quotes. Fixing them in
-Normal is a separate decision. Kiddy wording uses its own lesson-scoped
-checks instead.
-
-## 4. Controls and lifecycle
-
-The lesson adds a strip with Next, Hear again, Pause/Resume, Help and
-Leave, plus Bring back my code in recovery steps only. Each is
-introduced the first time it matters (`arrive.lesson-controls`, and the
-recovery lines themselves). Run and Explain are the workspace's own
-buttons. Each is demonstrated before the child is asked to use it.
-
-- **Pause** stops speech and highlight animation and keeps the code,
-  Output and the explanation. A run already started is not paused. Stop
-  stops it, as usual.
-- **Hear again** replays the current step's lines.
-- **Leave** ends the lesson at once. Nothing more is spoken. The "Say
-  hello" document stays open with its code, as an ordinary document.
-- **Start again** asks before replacing the lesson document's code.
-
-Details for implementation are in [../../K3-HANDOFF.md](../../K3-HANDOFF.md).
-
-## 5. Owner decisions needed
-
-1. **Approve or change the script.** Its tone, length (78 lines, 990
-   words in total; the main path without recovery is 58 lines and 641
-   words, roughly five minutes of speech) and
-   the animal-sound task.
-2. **Casting.** Which character is `teacher` and which is `student`.
-   The script uses role IDs only, so casting can change without
-   rewriting it.
-3. **Voices and pronunciation:** "Python" (PIE-thon) and "parentheses"
-   (puh-REN-thuh-seez). Both characters' names are already confirmed in
-   [../../characters/README.md](../../characters/README.md). Their spoken
-   pronunciation is undecided, and the script never says them.
-4. **Words:** "round brackets" with "parentheses" introduced once (as
-   now), or "parentheses" only.
-5. **The term "string":** introduced after the first successful change
-   (as now), or left for a later lesson.
-6. **Catalogue gaps:** whether to fix the three Normal Mode wording gaps
-   (section 3) in a separate checkpoint.
+From the existing analysis only (token types, parts, states;
+`ui/js/kiddy/lessonShape.js`): a missing closing quote, a missing closing
+round bracket, a message without quotes, curly quotes typed by a device
+(only outside strings: curly marks or apostrophes inside a valid message
+are message text), print without brackets and `Print` with a capital.
+Valid code beyond the lesson runs normally and is described as being from
+a later lesson. Anything else gets an honest "I can't tell exactly", with
+Python's own message in Output. A runtime that can't load, a stopped run
+or an internal failure is never presented as the child's mistake.

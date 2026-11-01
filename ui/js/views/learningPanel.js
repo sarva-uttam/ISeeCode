@@ -61,7 +61,7 @@ function stateGuidance(state, result) {
 }
 
 export function createLearningPanel({ root, onExplain, onBackToLive, onOpenLesson, onShowConstruct, onLinkTokens }) {
-  const live = root.querySelector("#liveView");
+  const live = root.querySelector("#liveBody");
   const detail = root.querySelector("#detailView");
   const detailBody = root.querySelector("#detailBody");
   const staleBanner = root.querySelector("#staleBanner");

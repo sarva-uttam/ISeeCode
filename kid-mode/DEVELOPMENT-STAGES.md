@@ -25,7 +25,7 @@ merging, deployment or subsequent stages.
 | K0 | Withdraw the conflicting preview and record the corrected direction | Completed in `da8b4f2` |
 | K1 | Palette on the real workspace; explicit preview access | First design rejected by the owner (too pale); revised, much more colourful palette implemented 2 November 2026; awaiting owner visual review |
 | K2 | Real-code teaching plan and child-friendly explanation content | Proposed package ready for owner review (2 November 2026); not implemented |
-| K3 | First guided real-code lesson | Implemented version rejected by owner and withdrawn; development paused pending redesign |
+| K3 | First guided real-code lesson | First version rejected and withdrawn; revised Chat workspace and Python pilot built 2 November 2026 for owner review ([K3-CHAT-WORKSPACE.md](K3-CHAT-WORKSPACE.md)); includes owner-directed character presentation from K5's scope |
 | K4 | Recorded teacher–student audio, captions and lesson synchronisation | Planned only; recordings not supplied |
 | K5 | Mr. Bwoo, Ms. Bloo and purposeful concept-chibi integration | Planned only; excluded from K1 |
 | K6 | Expand reviewed lessons and language coverage | Planned only |
@@ -108,7 +108,13 @@ connected to real source and understandable when read aloud. Predict/change/
 explain tasks check the concept rather than only completion. Review the complete
 pilot script before broad implementation or recording.
 
-## K3 — withdrawn; redesign required
+## K3 — revised: the Chat workspace
+
+Built 2 November 2026 from the owner's revised direction:
+[K3-CHAT-WORKSPACE.md](K3-CHAT-WORKSPACE.md). Evidence:
+[review/k3-chat](review/k3-chat/README.md). Not approved.
+
+### The first K3 (withdrawn)
 
 The owner asked to undo K3 because the implemented version is not the version
 they want. The implementation is removed and its execution prompt/brief are

@@ -41,6 +41,10 @@ import { createCSharpRunner } from "./run/csharpRunner.js";
 import { createRunCoordinator } from "./run/runCoordinator.js";
 import { checkProgramInput, PROGRAM_INPUT_MAX_BYTES } from "./run/programInput.js";
 import { interactiveInputSupported } from "./run/runtimeManifest.js";
+import { createLessonEngine } from "./kiddy/lessonEngine.js";
+import { createChatView } from "./kiddy/chatView.js";
+import { createAttention } from "./kiddy/attention.js";
+import { CONTENT } from "./kiddy/content.js";
 
 const MAX_UPLOAD_BYTES = 256 * 1024;
 // Below this width the workspace stacks and the detailed walkthrough becomes
@@ -110,6 +114,13 @@ function initApp() {
   let announceTimer = null;
   let lastAnnouncedFocus = null;
 
+  // Kiddy Mode: what a guided lesson listens to (kiddy/lessonEngine.js): the
+  // workspace's own source, document, Explain and run events, each with the
+  // document and revision it belongs to. Set up with the lesson, below.
+  let emitLesson = () => {};
+  // The editor tokens a lesson step points at.
+  let lessonSpot = [];
+
   function announce(message) {
     announcer.textContent = "";
     requestAnimationFrame(() => {
@@ -157,6 +168,7 @@ function initApp() {
       if (from === "home" && to !== "home") home.hide();
     },
     onView: (view, { initial, history: how } = {}) => {
+      emitLesson({ type: "view", view });
       if (view === "workspace") {
         requestAnimationFrame(() => editor.restoreView(savedEditorView, { focus: false }));
         tour.showOffer();
@@ -223,17 +235,22 @@ function initApp() {
     onMode: (id) => {
       if (id === "kiddy") {
         palette.set(true);
+        modeChanged();
         if (nav.current !== "workspace") nav.show("workspace");
         editor.textarea.focus({ preventScroll: true });
         return;
       }
       if (id === "normal" && palette.enabled) {
         palette.set(false);
+        modeChanged();
         if (nav.current !== "workspace") nav.show("workspace");
         editor.textarea.focus({ preventScroll: true });
         return;
       }
-      palette.set(false);
+      if (palette.enabled) {
+        palette.set(false);
+        modeChanged();
+      }
       if (nav.current !== "home") nav.show("home");
       home.openMode(id);
     },
@@ -303,6 +320,9 @@ function initApp() {
     storage,
     getLanguageId: () => store.getState().languageId,
     isWorkspace: () => nav.current === "workspace",
+    // The workspace tutorial and the lesson never run at once.
+    onStart: () => emitLesson({ type: "tour" }),
+    onClose: () => emitLesson({ type: "tour-closed" }),
   });
   for (const link of document.querySelectorAll("[data-tour-start]")) {
     link.addEventListener("click", () => {
@@ -374,6 +394,7 @@ function initApp() {
     sessionOf(docs.activeId).walk = { analysis: fresh, focusIndex, source: state.source, languageId: state.languageId };
     setDetailed(true);
     announce(`Detailed explanation ready: ${fresh.results.length} constructs.`);
+    emitLesson({ type: "explain", docId: docs.activeId, revision: state.revision });
   }
 
   function setDetailed(on) {
@@ -490,7 +511,9 @@ function initApp() {
       return;
     }
 
-    const programmatic = !["typing", "paste", "keyboard"].includes(change.origin);
+    // A lesson demonstration went through the editor's own undoable insert
+    // (editor.insertAs): the editor already shows it.
+    const programmatic = !["typing", "paste", "keyboard", "lesson-demo"].includes(change.origin);
     if (change.type === "load" || (change.type === "source" && programmatic)) {
       editor.setValue(state.source, state.caret);
     }
@@ -542,6 +565,7 @@ function initApp() {
     clearTimeout(draftTimer);
     draftTimer = setTimeout(saveDocumentsNow, change.origin === "typing" ? 400 : 0);
     updateEmptyPrompt();
+    emitLesson({ type: "source", docId: docs.activeId, revision: state.revision, origin: change.origin, changeType: change.type, languageId: state.languageId });
   });
 
   // --- Draft ------------------------------------------------------------------------
@@ -954,6 +978,7 @@ function initApp() {
     } else {
       savedEditorView = view;
     }
+    emitLesson({ type: "document", docId: doc.id });
   }
 
   function switchDocument(id) {
@@ -1030,6 +1055,7 @@ function initApp() {
     if (hadFocus || wasActive) docTabs.querySelector(".doc-tab[aria-current]")?.focus();
     saveDocumentsNow();
     announce(`Closed ${doc.name}.`);
+    emitLesson({ type: "closed", docId: id });
   }
 
   document.getElementById("newDocBtn").addEventListener("click", newDocument);
@@ -1233,6 +1259,7 @@ function initApp() {
   const csharpRunner = createCSharpRunner();
   const runners = { quickjs: jsRunner, pyodide: pythonRunner, dotnet: csharpRunner };
   let shownRun = null; // { revision, languageId, runtimeId } of the output on screen
+  let runSerial = 0; // identifies each workspace run in the lesson's events
 
   // One learner program at a time, across the workspace and the lessons'
   // inline practice (R6, runCoordinator.js). The workspace's own runs have
@@ -1314,11 +1341,18 @@ function initApp() {
     const interactive = takesInput(snapshot.languageId) && !usesAdvanceInput(snapshot.languageId);
     const input = usesAdvanceInput(snapshot.languageId) ? inputBox.value : null;
     const current = { revision: snapshot.revision, source: snapshot.source, languageId: snapshot.languageId, runtimeId, input, finished: false };
+    const docId = docs.activeId;
+    const runId = ++runSerial;
     shownRun = current;
     output.start({ runtimeId });
+    emitLesson({ type: "run-start", docId, revision: snapshot.revision, runId, source: snapshot.source });
     const started = coordinator.start(WORKSPACE, runtimeId, snapshot.source, {
       ...(input !== null ? { input } : interactive ? { input: null } : {}),
-      onState: (state, info) => shownRun === current && output.state(state, info),
+      onState: (state, info) => {
+        if (shownRun !== current) return;
+        output.state(state, info);
+        emitLesson({ type: "run-state", docId, runId, state });
+      },
       onOutput: (stream, text) => shownRun === current && output.append(stream, text),
       onInputRequest: (question) => {
         if (shownRun !== current) return;
@@ -1341,6 +1375,7 @@ function initApp() {
       if (shownRun === current) {
         shownRun = null;
         output.notRun("Another program is still running. Press Run again in a moment.");
+        emitLesson({ type: "run-result", docId, revision: snapshot.revision, runId, result: { status: "not-run", output: [] } });
       }
       updateRunButton();
       return;
@@ -1358,18 +1393,27 @@ function initApp() {
     if (result.preparing && pythonRunner.lifecycle !== "preparing") output.lifecycle(pythonRunner.lifecycle);
     updateRunButton();
     announce(document.getElementById("runStatus")?.textContent || "");
+    emitLesson({ type: "run-result", docId, revision: snapshot.revision, runId, result });
   }
 
-  runBtn.addEventListener("click", async () => {
+  runBtn.addEventListener("click", () => {
     if (workspaceBusy()) {
       cancelRuns();
       return;
     }
+    requestRun();
+  });
+
+  // Run, as the Run button does when nothing of the workspace's is running
+  // (the Kiddy lesson's demonstration presses it the same way). Resolves
+  // true once a run has started, false when it didn't.
+  async function requestRun() {
+    if (workspaceBusy()) return false;
     // A lesson example is running: only one program runs at a time.
     if (coordinator.owner) {
-      if (!window.confirm(`${coordinator.owner.label} is running in Lessons. Running this program will stop it. Stop it and run this program?`)) return;
+      if (!window.confirm(`${coordinator.owner.label} is running in Lessons. Running this program will stop it. Stop it and run this program?`)) return false;
       await coordinator.stopOthers(WORKSPACE.id);
-      if (coordinator.owner) return;
+      if (coordinator.owner) return false;
     }
     setDrawer(true);
     const run = runAvailability(store.getState().languageId);
@@ -1378,7 +1422,7 @@ function initApp() {
       output.unavailable(run.message);
       updateRunButton();
       announce(run.message);
-      return;
+      return false;
     }
     // Input that can't be given to the program in full isn't cut down: the
     // program isn't run.
@@ -1388,10 +1432,11 @@ function initApp() {
       output.notRun(problem);
       updateRunButton();
       announce(`Not run. ${problem}`);
-      return;
+      return false;
     }
     runProgram();
-  });
+    return true;
+  }
 
   // Empties the editor (Clear code, New snippet), once the learner agreed.
   function emptyEditor() {
@@ -1566,6 +1611,126 @@ function initApp() {
     if (detailed) setDetailed(true);
   });
 
+  // --- Kiddy Mode: Chat, contextual guidance and the guided lesson ------------
+  // Kid mode (palette.enabled) presents the workspace as code on the left
+  // and Chat on the right (kiddy-chat.css). Chat offers the lesson; starting
+  // it opens its own Python document through openDocument, so no code is
+  // replaced. The lesson's place lives only in memory (kiddy/lessonEngine.js),
+  // and its characters exist only while it is active.
+
+  const kiddyChat = document.getElementById("kiddyChat");
+  const tourBtn = document.getElementById("tourBtn");
+  const lessonListeners = new Set();
+  emitLesson = (event) => {
+    for (const listener of [...lessonListeners]) listener(event);
+  };
+  const LESSON_LIMIT = `${MAX_DOCUMENTS} documents are open, the most ISeeCode allows. Close one, then start the lesson again.`;
+  const ENDED = {
+    finished: (name) => `Lesson finished. Your code and Output are still in the “${name}” tab.`,
+    exit: (name) => `Lesson closed. Your code is still in the “${name}” tab.`,
+    navigated: (name) => `The lesson ended when you left the workspace. Your code is still in the “${name}” tab.`,
+    mode: (name) => `The lesson ended when you left Kid mode. Your code is still in the “${name}” tab.`,
+    closed: () => "The lesson ended because its tab was closed.",
+  };
+
+  // Labels that differ in Kid mode; Normal keeps the page's own.
+  const NORMAL_LABELS = { liveTab: liveTab.textContent };
+
+  function modeChanged() {
+    const kiddy = palette.enabled;
+    liveTab.textContent = kiddy ? "Chat" : NORMAL_LABELS.liveTab;
+    kiddyChat.hidden = !kiddy;
+    chat.setEnabled(kiddy);
+    // Kid mode has no Tutorial button or first-visit offer: Mr. Bwoo and
+    // Ms. Bloo introduce each tool when a lesson needs it. Hiding the
+    // offer records no answer, so Normal still offers it.
+    tourBtn.classList.toggle("is-kiddy-hidden", kiddy);
+    tour.setSuppressed(kiddy);
+    if (kiddy && tour.open) tour.close({ quiet: true });
+    emitLesson({ type: "mode", kiddy });
+  }
+
+  // "Say hello", or "Say hello 2" and so on when that name is open.
+  function lessonDocumentName(base) {
+    const used = new Set(docs.list.map((d) => d.name));
+    if (!used.has(base)) return base;
+    let n = 2;
+    while (used.has(`${base} ${n}`)) n += 1;
+    return `${base} ${n}`;
+  }
+
+  function startLesson() {
+    if (lesson.active) return;
+    syncActive();
+    const problem = (message) => {
+      chat.say(message);
+      announce(message);
+    };
+    if (!canOpen()) return problem(LESSON_LIMIT);
+    // Opening another tab stops a program running in this one (one runs at a
+    // time, in the tab on screen): ask first; Cancel changes nothing.
+    if (!reusable() && workspaceBusy() && !window.confirm(`A program is running in “${docs.active().name}”. The lesson opens its own tab, which stops that program. Stop it and start the lesson?`)) return;
+    if (!openDocument({ name: lessonDocumentName(CONTENT.lesson.document.name), source: "", languageId: CONTENT.lesson.languageId, origin: "lesson" })) return problem(LESSON_LIMIT);
+    if (detailed) backToLive({ focus: false });
+    lesson.start(docs.activeId);
+    announce(`Lesson started in the “${docs.active().name}” tab.`);
+  }
+
+  function setLessonSpot(tokens) {
+    if (tokens.join() === lessonSpot.join()) return;
+    lessonSpot = tokens;
+    editor.setSpotlight(tokens);
+  }
+
+  const attention = createAttention({
+    // On a phone Chat is below the code: the tip offers the way back.
+    onBackToChat: () => document.getElementById("kiddyLesson")?.scrollIntoView({ block: "start" }),
+  });
+  const chat = createChatView({ root: kiddyChat, onAction: (id) => lesson.act(id), onStart: () => startLesson() });
+  const lesson = createLessonEngine({
+    view: chat,
+    attention,
+    host: {
+      state: () => {
+        const { source, revision, languageId } = store.getState();
+        return { docId: docs.activeId, source, revision, languageId };
+      },
+      analyze: (source) => analyzeSource({ languageId: "python", source }),
+      documentName: (id) => docs.get(id)?.name || "",
+      // The example goes only into the lesson's own document, on screen, as
+      // one undoable step that the store hears as "lesson-demo".
+      insertExample: (start, end, text) => {
+        if (docs.activeId !== lesson.docId || nav.current !== "workspace") return false;
+        editor.insertAs("lesson-demo", start, end, text);
+        return true;
+      },
+      switchTo: (id) => {
+        if (id === docs.activeId || !docs.get(id)) return;
+        if (workspaceBusy() && !window.confirm(`A program is running in “${docs.active().name}”. Going back to the lesson's tab stops it. Stop it and go back?`)) return;
+        switchDocument(id);
+      },
+      spotlight: setLessonSpot,
+      confirm: (message) => window.confirm(message),
+      motionReduced: () => document.documentElement.dataset.motion !== "allow",
+      tourOpen: () => tour.open,
+      ended: (reason, docId) => {
+        const message = ENDED[reason]?.(docs.get(docId)?.name || "") || "";
+        if (message) {
+          chat.say(message);
+          announce(message);
+        }
+        // Focus that was in the lesson's controls goes to the invitation.
+        if (!document.activeElement || document.activeElement === document.body) chat.startButton.focus({ preventScroll: true });
+      },
+    },
+  });
+  lessonListeners.add((event) => lesson.handle(event));
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") emitLesson({ type: "hidden" });
+  });
+  // Back or Forward can add or remove ?palette=kiddy.
+  window.addEventListener("popstate", () => requestAnimationFrame(modeChanged));
+
   // --- Start --------------------------------------------------------------------
 
   applySettings();
@@ -1581,6 +1746,7 @@ function initApp() {
   if (pendingDraft !== null) saveDocumentsNow();
   updateEmptyPrompt();
   nav.start();
+  modeChanged();
   // Diagnostics for tests and measurements (runners: lifecycle and stats).
   window.__iseecode = { store, documents: docs, preferences, runners: { javascript: jsRunner, python: pythonRunner, csharp: csharpRunner }, coordinator, get analysis() { return analysis; } };
 }

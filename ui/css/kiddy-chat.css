@@ -1,0 +1,580 @@
+/* Kiddy Mode workspace (kid-mode/K3-CHAT-WORKSPACE.md). Everything here
+   applies only with ?palette=kiddy; Normal Mode's layout and look are
+   unchanged. Chat (the right panel) is the teaching space: about 65% of the
+   width on desktop, with the code, documents, editor and Output in the
+   left 35%. The lesson's characters, bubbles and controls live in Chat; the
+   attention layer and its tip are fixed over the page. */
+
+:root {
+  --kc-teacher-bg: #e6f7d9;
+  --kc-teacher-edge: #4f9a1f;
+  --kc-student-bg: #e3f1ff;
+  --kc-student-edge: #2f7fc8;
+  --kc-shade: rgba(16, 24, 40, 0.42);
+  --kc-ring: #172b4d;
+  --kc-tip-bg: #fffefa;
+  --kc-tip-edge: #172b4d;
+  --kc-spot-bg: #fff0a6;
+  --kc-spot: #b5470b;
+  --kchar-h: clamp(7.5rem, 29vh, 15rem);
+}
+
+:root[data-theme="dark"] {
+  --kc-teacher-bg: #1f3a14;
+  --kc-teacher-edge: #80d941;
+  --kc-student-bg: #15304d;
+  --kc-student-edge: #62b4ff;
+  --kc-shade: rgba(0, 0, 0, 0.55);
+  --kc-ring: #ffdc46;
+  --kc-tip-bg: #1d2e50;
+  --kc-tip-edge: #ffdc46;
+  --kc-spot-bg: #4a3d08;
+  --kc-spot: #ffdc46;
+}
+
+:root[data-contrast="high"] {
+  --kc-teacher-bg: var(--surface);
+  --kc-teacher-edge: var(--text);
+  --kc-student-bg: var(--surface);
+  --kc-student-edge: var(--text);
+  --kc-ring: var(--focus);
+  --kc-tip-bg: var(--surface);
+  --kc-tip-edge: var(--text);
+}
+
+/* --- Layout: code 35%, Chat 65% on wide screens ---------------------------- */
+
+@media (min-width: 1024px) {
+  :root[data-palette="kiddy"]:not([data-start-view="home"]) body[data-current-view="workspace"] .workspace {
+    grid-template-columns: minmax(min(21rem, 100%), 35fr) minmax(0, 65fr);
+  }
+}
+
+/* The narrow code column: its toolbar wraps under the heading instead of
+   squeezing, with Explain and Run kept together. */
+:root[data-palette="kiddy"]:not([data-start-view="home"]) .editor-head {
+  row-gap: 0.45rem;
+}
+
+:root[data-palette="kiddy"]:not([data-start-view="home"]) .editor-toolbar {
+  flex-wrap: wrap;
+  row-gap: 0.45rem;
+}
+
+/* Kid mode has no Tutorial button (each lesson introduces tools as it needs
+   them) and no first-visit offer above the editor. */
+.topbar #tourBtn.is-kiddy-hidden {
+  display: none;
+}
+
+:root[data-palette="kiddy"]:not([data-start-view="home"]) #tourOffer {
+  display: none;
+}
+
+/* Chat has no visible heading band: the panel keeps its accessible name
+   ("Understand your code") for assistive technology. On narrow screens the
+   band returns while it holds Back to editing. */
+:root[data-palette="kiddy"]:not([data-start-view="home"]) .learning-panel {
+  position: relative;
+}
+
+:root[data-palette="kiddy"]:not([data-start-view="home"]) .learning-panel > .panel-header:not(:has(#backToLiveBtn:not([hidden]))) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+:root[data-palette="kiddy"]:not([data-start-view="home"]) .learning-panel > .view-tabs {
+  border-radius: calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0;
+}
+
+/* Child-facing explanations in a clear sans-serif. */
+:root[data-palette="kiddy"]:not([data-start-view="home"]) .live-view p,
+:root[data-palette="kiddy"]:not([data-start-view="home"]) .live-meaning,
+:root[data-palette="kiddy"]:not([data-start-view="home"]) .component-detail,
+:root[data-palette="kiddy"]:not([data-start-view="home"]) .walk-item p,
+:root[data-palette="kiddy"]:not([data-start-view="home"]) .detail-body p {
+  font-family: var(--sans);
+}
+
+/* While a lesson is on, Chat is the lesson: the line explanation waits in
+   Walkthrough (Explain) and returns when the lesson ends. */
+.kiddy-chat:has(.klesson) + .live-body {
+  display: none;
+}
+
+/* --- The invitation (no lesson) -------------------------------------------- */
+
+.kiddy-chat {
+  font-family: var(--sans);
+}
+
+.kinvite {
+  display: flex;
+  gap: 0.9rem;
+  align-items: flex-start;
+  margin-bottom: 1.1rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--k-yellow-soft, var(--surface-2));
+}
+
+.kinvite[hidden] {
+  display: none;
+}
+
+.kinvite-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.8rem;
+  background: var(--k-editor-head, var(--primary));
+  color: var(--k-editor-head-ink, var(--primary-ink));
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.kinvite-title {
+  margin: 0;
+  font-size: 1.3rem;
+  line-height: 1.25;
+}
+
+.kiddy-chat .kinvite-sub {
+  margin: 0.25rem 0 0.7rem;
+  font-family: var(--sans);
+}
+
+.kinvite-start {
+  min-height: 3rem;
+  padding-inline: 1.2rem;
+  font-size: 1.05rem;
+}
+
+.kiddy-chat .kinvite-status:empty {
+  display: none;
+}
+
+.kiddy-chat .kinvite-status {
+  margin: 0.6rem 0 0;
+  font-family: var(--sans);
+  font-weight: 600;
+}
+
+/* --- The lesson ------------------------------------------------------------ */
+
+.klesson {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.klesson-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15rem 0.8rem;
+}
+
+.klesson-title {
+  margin: 0;
+  font-size: 1.35rem;
+  line-height: 1.25;
+}
+
+.kiddy-chat .klesson-sub,
+.kiddy-chat .klesson-note {
+  margin: 0;
+  font-family: var(--sans);
+}
+
+.kiddy-chat .klesson-note {
+  flex-basis: 100%;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+/* Bwoo on the left, Bloo on the right, the exchange between them. */
+.klesson-stage {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "teacher talk student";
+  align-items: end;
+  gap: 0.75rem;
+  padding: 0.75rem 0.75rem 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.kchar--left {
+  grid-area: teacher;
+}
+
+.kchar--right {
+  grid-area: student;
+}
+
+.kbubbles {
+  grid-area: talk;
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  min-width: 0;
+  padding-block: 0.25rem 0.9rem;
+}
+
+.kchar {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Waist-up: the whole figure is drawn at one scale for both characters, in
+   a frame that ends at the waist line (250 of 352 source pixels). */
+.kchar-frame {
+  position: relative;
+  overflow: hidden;
+  height: var(--kchar-h);
+  width: calc(var(--kchar-h) * var(--kchar-w) / 250);
+}
+
+.kchar-still,
+.kchar-clip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: calc(var(--kchar-h) * 352 / 250);
+  max-width: none;
+  object-fit: contain;
+  object-position: top center;
+}
+
+.kchar-clip[hidden] {
+  display: none;
+}
+
+.kchar-name {
+  margin: 0.2rem 0 0.35rem;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+
+/* Media that didn't load: the name alone. */
+.kchar.is-missing .kchar-frame {
+  display: none;
+}
+
+:root[data-theme="dark"] .kchar-still,
+:root[data-theme="dark"] .kchar-clip {
+  filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.55));
+}
+
+.kbubble {
+  position: relative;
+  max-width: 34rem;
+  margin: 0;
+  padding: 0.65rem 0.9rem;
+  border: 2px solid;
+  border-radius: 1rem;
+  font-family: var(--sans);
+  font-size: 1.1rem;
+  font-weight: 550;
+  line-height: 1.45;
+}
+
+.kbubble--teacher {
+  align-self: flex-start;
+  border-color: var(--kc-teacher-edge);
+  background: var(--kc-teacher-bg);
+  border-bottom-left-radius: 0.25rem;
+}
+
+.kbubble--student {
+  align-self: flex-end;
+  border-color: var(--kc-student-edge);
+  background: var(--kc-student-bg);
+  border-bottom-right-radius: 0.25rem;
+}
+
+/* A small tail toward the speaker. */
+.kbubble::after {
+  content: "";
+  position: absolute;
+  bottom: -2px;
+  width: 0.9rem;
+  height: 0.9rem;
+  border: 2px solid;
+  border-color: inherit;
+  background: inherit;
+}
+
+.kbubble--teacher::after {
+  left: -0.55rem;
+  border-width: 0 0 2px 2px;
+  clip-path: polygon(0 100%, 100% 0, 100% 100%);
+}
+
+.kbubble--student::after {
+  right: -0.55rem;
+  border-width: 0 2px 2px 0;
+  clip-path: polygon(0 0, 100% 100%, 0 100%);
+}
+
+.kbubble-name {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.kbubble code,
+.klesson-history code {
+  padding: 0.05rem 0.3rem;
+  border-radius: 0.3rem;
+  background: var(--code-bg, var(--surface));
+  border: 1px solid var(--border);
+  font-family: var(--mono);
+  font-size: 0.92em;
+  font-weight: 500;
+  white-space: pre-wrap;
+}
+
+.kbubble-output {
+  outline: 2px solid var(--k-output-edge, var(--border-strong));
+}
+
+.kiddy-chat .klesson-paused,
+.kiddy-chat .klesson-task {
+  margin: 0;
+  padding: 0.6rem 0.85rem;
+  border-left: 4px solid var(--kc-ring);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--surface-2);
+  font-family: var(--sans);
+  font-size: 1.05rem;
+}
+
+.klesson-task:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.klesson-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.klesson-btn {
+  min-height: 2.75rem;
+  font-size: 0.95rem;
+}
+
+.klesson-primary {
+  order: 10;
+  margin-left: auto;
+  min-height: 3.5rem;
+  padding-inline: 1.4rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.klesson-btn[hidden] {
+  display: none;
+}
+
+.klesson-history summary {
+  cursor: pointer;
+  min-height: 2.75rem;
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+}
+
+.klesson-history-list {
+  margin: 0;
+  padding-left: 1.4rem;
+  display: grid;
+  gap: 0.35rem;
+  font-family: var(--sans);
+}
+
+/* A narrow Chat (phone, or a tall-text window): the characters sit side by
+   side above the exchange, smaller, so the text keeps the room. */
+@container (max-width: 34rem) {
+  .klesson-stage {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas: "teacher student" "talk talk";
+    --kchar-h: 5.5rem;
+  }
+  .kchar--left {
+    justify-self: start;
+  }
+  .kchar--right {
+    justify-self: end;
+  }
+  .kbubble {
+    font-size: 1.02rem;
+  }
+  .klesson-primary {
+    flex-basis: 100%;
+    margin-left: 0;
+  }
+}
+
+/* --- The token a step points at -------------------------------------------- */
+
+.tok.is-lesson-spot {
+  outline: 2px solid var(--kc-spot);
+  outline-offset: 1px;
+  border-radius: 2px;
+  background: var(--kc-spot-bg);
+}
+
+/* --- Attention: dimming, outline and tip ----------------------------------- */
+
+.kattn {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  pointer-events: none;
+}
+
+.kattn[hidden] {
+  display: none;
+}
+
+.kattn-svg {
+  display: block;
+}
+
+.kattn-shade {
+  fill: var(--kc-shade);
+}
+
+.kattn-ring {
+  fill: none;
+  stroke: var(--kc-ring);
+  stroke-width: 3;
+}
+
+.kattn-ring.is-soft {
+  stroke-width: 2;
+  stroke-dasharray: 7 5;
+}
+
+.ktip {
+  position: fixed;
+  z-index: 17;
+  max-width: min(19rem, calc(100vw - 24px));
+  padding: 0.7rem 0.85rem 0.5rem;
+  border: 2px solid var(--kc-tip-edge);
+  border-radius: 0.8rem;
+  background: var(--kc-tip-bg);
+  color: var(--text);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+  font-family: var(--sans);
+}
+
+.ktip[hidden] {
+  display: none;
+}
+
+.ktip-body {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.ktip-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.ktip-actions .link-btn {
+  min-height: 2.75rem;
+}
+
+@media (min-width: 1024px) {
+  .ktip-chat {
+    display: none;
+  }
+}
+
+.ktip-arrow {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  background: var(--kc-tip-bg);
+  border: 2px solid var(--kc-tip-edge);
+  transform: rotate(45deg);
+}
+
+.ktip[data-side="below"] .ktip-arrow {
+  top: -9px;
+  left: calc(var(--ktip-arrow) - 7px);
+  border-right: 0;
+  border-bottom: 0;
+}
+
+.ktip[data-side="above"] .ktip-arrow {
+  bottom: -9px;
+  left: calc(var(--ktip-arrow) - 7px);
+  border-left: 0;
+  border-top: 0;
+}
+
+.ktip[data-side="right"] .ktip-arrow {
+  left: -9px;
+  top: calc(var(--ktip-arrow) - 7px);
+  border-right: 0;
+  border-top: 0;
+}
+
+.ktip[data-side="inside"] .ktip-arrow {
+  display: none;
+}
+
+/* Forced colours: no dimming (system colours replace it); the target and
+   the tip keep visible system-coloured boundaries. */
+@media (forced-colors: active) {
+  .kattn {
+    display: none;
+  }
+  .kiddy-target {
+    outline: 3px solid Highlight;
+    outline-offset: 3px;
+  }
+  .ktip,
+  .ktip-arrow,
+  .kbubble,
+  .kinvite,
+  .klesson-stage {
+    border-color: CanvasText;
+  }
+  .tok.is-lesson-spot {
+    outline-color: Highlight;
+    background: Canvas;
+  }
+}

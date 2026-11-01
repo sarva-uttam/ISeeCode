@@ -1,3 +1,20 @@
+> **Kiddy Chat workspace and Python pilot (revised K3) — 2 November 2026:**
+> - **Built for owner review** from the owner's revised direction: in Kid
+>   mode, code 35% and Chat 65%; "Live meaning" → Chat without the heading
+>   band; no Tutorial button (lesson-driven tips on the real editor, Run and
+>   Output instead); Mr. Bwoo and Ms. Bloo shown only while a lesson is
+>   active; a dimming layer that never blocks controls; the pilot "Let's
+>   make Python say hello!" with real Python, mistake help and honest system
+>   states. Captions only. Normal Mode unchanged; no new storage.
+> - **Records:** [K3-CHAT-WORKSPACE.md](../../kid-mode/K3-CHAT-WORKSPACE.md),
+>   [review evidence](../../kid-mode/review/k3-chat/README.md).
+> - **Tests:** unit 736 (714 passed, 0 failed, 22 skipped); native passed;
+>   full monitored browser suite 1176 passed, 0 failed, 0 flaky, 2 skipped
+>   (45.4 min).
+> - **Not done:** owner approval, recordings, inward-facing/talking poses,
+>   Bloo's thinking pose, real screen readers and devices, family trials,
+>   further lessons, merge or deployment.
+
 > **Owner-directed K3 undo:** the owner rejected the implemented version and
 > requested its removal. K3 commit `adff7c7` is reverted with a forward commit;
 > the existing workspace, K1 palette and K2 teaching files are restored to their

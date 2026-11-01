@@ -17,17 +17,16 @@ are retained for reuse.
 activity behaviour and acceptance checks are superseded by
 [the corrected brief](../README.md).
 
-## Teaching roles (K2, proposed)
+## Teaching roles and presentation (revised K3, 2 November 2026)
 
-Lesson scripts use **role IDs**, `teacher` and `student`, never character
-names, so casting can change without rewriting lessons
-([lessons/say-hello/SCRIPT.md](../lessons/say-hello/SCRIPT.md)).
+Lesson lines use **role IDs**, `teacher` and `student`; each lesson's `cast`
+maps them to characters ([cast.json](cast.json) holds names, prepared poses
+and the waist-up presentation).
 
-| Character | Confirmed | Proposed role | Owner decision still needed |
+| Character | Confirmed | Role in the say-hello pilot (owner direction) | Still needed |
 |---|---|---|---|
-| Mr. Bwoo | Name and design | Not cast | Teacher or student; voice; spoken pronunciation of the name |
-| Ms. Bloo | Name and design | Not cast | Teacher or student; voice; spoken pronunciation of the name |
+| Mr. Bwoo | Name and design | Teacher | Voice; spoken pronunciation of the name; inward-facing and talking poses |
+| Ms. Bloo | Name and design | Curious learner | Voice; spoken pronunciation of the name; a thinking pose; inward-facing and talking poses |
 
-The pilot script never speaks either name, so it can be reviewed and
-recorded before the pronunciation is settled. No character appears in
-the workspace until K5.
+They appear in Chat **only while a lesson is active**, waist-up, Bwoo left
+and Bloo right ([../K3-CHAT-WORKSPACE.md](../K3-CHAT-WORKSPACE.md#3-characters-only-while-a-lesson-is-active)).

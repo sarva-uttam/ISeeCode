@@ -9,18 +9,22 @@ awaiting review ([K1-PALETTE.md](K1-PALETTE.md)). **K2's
 teaching package is proposed for review**: the pilot lesson
 [lessons/say-hello](lessons/say-hello/README.md), the Kiddy explanation
 approach [K2-EXPLANATIONS.md](K2-EXPLANATIONS.md), the
-[K3 handoff](K3-HANDOFF.md) and the [curriculum](CURRICULUM.md). No lesson
-runs in the app yet, nothing is recorded, and chibis are not integrated. The
+[K3 handoff](K3-HANDOFF.md) and the [curriculum](CURRICULUM.md). The
 stages are in [DEVELOPMENT-STAGES.md](DEVELOPMENT-STAGES.md).
 
 
-## Development paused
+## Current stage: the Chat workspace (K3, revised)
 
-The owner rejected the implemented K3 version and asked to undo it. Its runtime,
-entry UI and review files are removed; pre-K3 workspace behaviour and the K2
-teaching package are restored. K1's vivid palette and all character media are
-retained. Do not restart K3 or proceed to K4/K5 until a revised direction is
-explicitly requested. See [K3-WITHDRAWAL.md](K3-WITHDRAWAL.md).
+The first K3 was rejected and withdrawn ([K3-WITHDRAWAL.md](K3-WITHDRAWAL.md)).
+Following the owner's revised direction, **the Chat workspace and one Python
+pilot are built as a development preview for review** (2 November 2026):
+code on the left (35%), Chat as the teaching space on the right (65%),
+Mr. Bwoo and Ms. Bloo shown only while a lesson is active, lesson-driven
+dimming and tips instead of the Tutorial button, and "Let's make Python say
+hello!" with real Python. Captions only; nothing recorded; nothing approved.
+See [K3-CHAT-WORKSPACE.md](K3-CHAT-WORKSPACE.md) and the
+[review evidence](review/k3-chat/README.md). Further lessons, recordings and
+other stages wait for the owner.
 
 ## The product
 

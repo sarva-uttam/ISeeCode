@@ -42,4 +42,8 @@ is recoverable in Git history. No merge or deployment is performed. This remote
 change does not stop or alter any uncommitted Claude work or local server on
 the owner's computer; any running agent should stop and synchronise safely.
 
-Development is paused until the owner requests a new K3 direction.
+Development was paused until the owner requested a new K3 direction. That
+direction (2 November 2026) is built as the Chat workspace:
+[K3-CHAT-WORKSPACE.md](K3-CHAT-WORKSPACE.md). It reuses only the withdrawn
+version's low-level plumbing (the undoable lesson insert, the workspace's run
+and document events), not its presentation.

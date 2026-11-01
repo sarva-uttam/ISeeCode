@@ -147,7 +147,8 @@ test("switching keeps documents, the caret and selection, Live meaning and stora
     docs: [...document.querySelectorAll(".doc-item")].map((d) => d.textContent.trim()),
     value: document.getElementById("codeInput").value,
     selection: [document.getElementById("codeInput").selectionStart, document.getElementById("codeInput").selectionEnd],
-    live: document.getElementById("liveView").textContent,
+    // The line explanation (Kid mode adds its lesson invitation above it).
+    live: document.getElementById("liveBody").textContent,
   }));
   const before = await state();
   const stored = await allStorage(page);
@@ -260,14 +261,16 @@ test.describe("automated checks on the palette", () => {
   }
 });
 
-// Revision (2 November 2026): colour fills whole regions, and the layout is
-// exactly Normal's.
-const REGIONS = [".topbar", ".editor-head", ".tour-offer", ".doc-item.is-active", ".learning-panel .panel-header", ".view-tab[aria-selected='true']", ".drawer-head", "#codeInput", "#learningPanel", ".editor-panel"];
+// Revision (2 November 2026): colour fills whole regions. Since the Chat
+// workspace (kid-mode/K3-CHAT-WORKSPACE.md) Kiddy has its own 35/65 layout,
+// no explanation heading band and no tutorial offer (kiddy-chat.spec.mjs
+// checks those); the header keeps Normal's exact box.
+const REGIONS = [".topbar", ".editor-head", ".doc-item.is-active", ".view-tab[aria-selected='true']", ".drawer-head", "#codeInput", "#learningPanel", ".editor-panel"];
 for (const [theme, expected] of [
-  ["light", { ".topbar": "rgb(255, 220, 70)", ".editor-head": "rgb(56, 182, 255)", ".learning-panel .panel-header": "rgb(128, 217, 65)", ".drawer-head": "rgb(228, 212, 255)", ".tour-offer": "rgb(255, 220, 70)" }],
-  ["dark", { ".topbar": "rgb(29, 46, 80)", ".editor-head": "rgb(23, 78, 122)", ".learning-panel .panel-header": "rgb(37, 87, 22)", ".drawer-head": "rgb(53, 42, 99)", ".tour-offer": "rgb(58, 50, 20)" }],
+  ["light", { ".topbar": "rgb(255, 220, 70)", ".editor-head": "rgb(56, 182, 255)", ".drawer-head": "rgb(228, 212, 255)" }],
+  ["dark", { ".topbar": "rgb(29, 46, 80)", ".editor-head": "rgb(23, 78, 122)", ".drawer-head": "rgb(53, 42, 99)" }],
 ]) {
-  test(`${theme}: the header, editor, explanation, Output and tutorial offer carry their colours, in Normal's exact layout`, async ({ page }) => {
+  test(`${theme}: the header, editor and Output carry their colours; the header keeps Normal's box`, async ({ page }) => {
     await page.addInitScript((theme) => {
       if (window.top !== window || sessionStorage.getItem("__seeded")) return;
       localStorage.clear();
@@ -290,7 +293,10 @@ for (const [theme, expected] of [
     await expect(page.locator("#codeInput")).toBeFocused();
     const kiddy = await measure();
     // The label shown in Kiddy only takes room in the header's right group.
-    for (const s of REGIONS) expect(kiddy[s].box, s).toEqual(normal[s].box);
+    expect(kiddy[".topbar"].box).toEqual(normal[".topbar"].box);
+    // Chat is the wider panel in Kiddy.
+    expect(kiddy["#learningPanel"].box[2]).toBeGreaterThan(kiddy[".editor-panel"].box[2]);
+    expect(normal["#learningPanel"].box[2]).toBeLessThan(normal[".editor-panel"].box[2]);
     for (const [s, colour] of Object.entries(expected)) {
       expect(kiddy[s].bg, s).toBe(colour);
       expect(normal[s].bg, s).not.toBe(colour);

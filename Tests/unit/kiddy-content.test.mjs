@@ -1,76 +1,89 @@
-// Kiddy K2: the say-hello pilot's content stays consistent with itself, with
-// the real analyser and with real Python. The generated documents must be up
-// to date (scripts/kiddy-content.mjs), so the script, step records and
-// recording inventory cannot drift apart.
+// Kiddy content: the say-hello pilot, the contextual tutorials and the cast
+// stay consistent with themselves, with the real analyser, with real Python
+// and with the app's runtime copy. The generated documents and
+// ui/js/kiddy/content.js must be up to date (scripts/kiddy-content.mjs), so
+// the lesson the app plays, its script, step records and recording
+// inventory cannot drift apart.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { lesson, explanations, lines, sourceById, analyze, resolveHighlight, allExplanations, REGIONS, GENERATED } from "../../scripts/kiddy-content.mjs";
+import { lesson, tutorials, cast, explanations, lines, mainSteps, sourceById, analyze, resolveSpotlight, validate, GENERATED, RUNNABLE, KINDS } from "../../scripts/kiddy-content.mjs";
+import { CONDITIONS, classifyLessonSource, lessonShaped } from "../../ui/js/kiddy/lessonShape.js";
+import { LANGUAGES, runAvailability } from "../../ui/js/catalogues/index.js";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
-const stepIds = new Set(lesson.steps.map((s) => s.id));
 
-test("the generated step records, script, recording inventory and mappings are up to date", () => {
+test("the generated documents and the app's content module are up to date", () => {
   for (const [path, make] of Object.entries(GENERATED)) {
     assert.equal(readFileSync(join(ROOT, path), "utf8"), make(), `${path} is out of date: run node scripts/kiddy-content.mjs`);
   }
 });
 
-test("IDs are unique and every reference resolves", () => {
-  assert.equal(stepIds.size, lesson.steps.length, "duplicate step id");
-  const sourceIds = lesson.sources.map((s) => s.id);
-  assert.equal(new Set(sourceIds).size, sourceIds.length, "duplicate source id");
-  const explanationIds = allExplanations().map((e) => e.id);
-  assert.equal(new Set(explanationIds).size, explanationIds.length, "duplicate explanation id");
-  const ids = lines().map((l) => l.id);
-  assert.equal(new Set(ids).size, ids.length, "duplicate line id");
-  for (const step of lesson.steps) {
-    for (const ref of [...step.prerequisites, ...step.recovery]) assert.ok(stepIds.has(ref), `${step.id} refers to missing step ${ref}`);
-    if (step.source) assert.ok(sourceById(step.source), `${step.id}: missing source ${step.source}`);
-    if (step.explanation) assert.ok(explanationIds.includes(step.explanation), `${step.id}: missing explanation ${step.explanation}`);
-    assert.match(step.phase, /^[A-G]$/);
-  }
-  for (const e of explanations.python.entries) if (e.example) assert.ok(sourceById(e.example), `${e.id}: missing example ${e.example}`);
+test("the lesson, tutorials and cast pass every content rule", () => {
+  assert.deepEqual(validate(), []);
 });
 
-test("the recording inventory counts every line once", () => {
-  const all = lines();
-  const inventory = readFileSync(join(ROOT, "kid-mode/lessons/say-hello/RECORDINGS.md"), "utf8");
-  const rows = inventory.split("\n").filter((row) => /^\| \d+ \| `say-hello\./.test(row));
-  assert.equal(rows.length, all.length);
-  const teacher = all.filter((l) => l.role === "teacher").length;
-  assert.match(inventory, new RegExp(`\\*\\*${all.length} lines\\*\\*: ${teacher} teacher, ${all.length - teacher} student`));
+test("the runnable-language list matches the catalogue registry (C++ is Explain-only)", () => {
+  assert.deepEqual(LANGUAGES.filter((l) => runAvailability(l.id).available).map((l) => l.id).sort(), [...RUNNABLE].sort());
+  assert.equal(RUNNABLE.includes("cpp"), false);
 });
 
-test("lines use role IDs, plain teaching language and honest claims", () => {
-  const names = /\b(Bwoo|Bloo)\b/i;
+test("the main path follows the seven teaching questions in order and ends with a finish", () => {
+  const order = ["what", "why", "where", "how", "when", "change", "try"];
+  const asked = mainSteps().map((s) => s.question).filter(Boolean);
+  assert.deepEqual([...new Set(asked)], order);
+  for (let i = 1; i < asked.length; i += 1) assert.ok(order.indexOf(asked[i]) >= order.indexOf(asked[i - 1]), `question order at ${i}`);
+  assert.equal(mainSteps().at(-1).expects.action, "finish");
+});
+
+test("the owner's opening exchange, editor introduction and print dialogue are present word for word", () => {
+  const caption = (id) => lines().find((l) => l.id === id).caption;
+  assert.equal(caption("open.snake.1"), "Python? Is that a snake?");
+  assert.equal(caption("open.snake.2"), "This Python is a language. We use it to give the computer instructions!");
+  assert.equal(caption("editor.where.1"), "Where do we put the instructions?");
+  assert.equal(caption("editor.where.2"), "In this box on the left. This is our code editor.");
+  assert.equal(caption("code.print.2"), "Does print need paper?");
+  assert.equal(caption("code.print.3"), "Not here! It puts our message on the screen.");
+  assert.equal(caption("close.recap.1"), "You wrote an instruction, ran it, and saw your message in Output.");
+  // The cast: Bwoo teaches, Bloo is the curious learner.
+  assert.deepEqual(lesson.cast, { teacher: "bwoo", student: "bloo" });
+  assert.equal(cast.characters.bwoo.name, "Mr. Bwoo");
+  assert.equal(cast.characters.bloo.name, "Ms. Bloo");
+});
+
+test("every required action is taught before it is needed, and only Run tutorials ask for Run", () => {
+  const steps = mainSteps();
+  const runAt = steps.findIndex((s) => s.expects.action === "run");
+  assert.equal(steps[runAt].tutorial, "run", "the first Run task introduces Run itself");
+  assert.ok(steps.findIndex((s) => s.tutorial === "editor") < steps.findIndex((s) => s.expects.action === "example"), "the editor is introduced before anything is written in it");
+  // A prediction is asked before the first run.
+  assert.ok(steps.slice(0, runAt).some((s) => /guess/i.test(s.lines.map((l) => l.caption).join(" "))));
+  // Every task keeps an instruction in Chat and has help.
+  for (const s of steps.filter((x) => x.kind === "task")) assert.ok(s.task && s.help.length, s.id);
+});
+
+test("lines are short, honest and free of praise, scores and mastery claims", () => {
   const forbidden = [
     [/explain (runs|ran|will run|makes .* run)/i, "Explain does not run code"],
     [/\b(well done|great job|good job|amazing|awesome|perfect|genius)\b/i, "no empty praise"],
     [/\b(score|points|stars?|streak|reward|level up|master(ed|y)?)\b/i, "no scores, rewards or mastery claims"],
+    [/\b(hear|listen)\b/i, "no audio exists: nothing may suggest it"],
     [/quotes? always/i, "no false shortcut about quotes"],
     [/\bmagic/i, "no magical explanations"],
   ];
   for (const l of lines()) {
-    assert.ok(["teacher", "student"].includes(l.role), `${l.id}: role ${l.role}`);
-    assert.ok(l.spoken.trim() && l.caption.trim(), `${l.id}: spoken and caption are required`);
-    assert.doesNotMatch(`${l.spoken} ${l.caption} ${l.adult || ""}`, names, `${l.id}: character names belong in the character records, not the script`);
-    for (const [pattern, why] of forbidden) assert.doesNotMatch(`${l.spoken} ${l.caption}`, pattern, `${l.id}: ${why}`);
-    // Short sentences: no spoken sentence over 22 words.
-    for (const sentence of l.spoken.split(/(?<=[.!?])\s+/)) assert.ok(sentence.split(/\s+/).length <= 22, `${l.id}: long sentence "${sentence}"`);
+    for (const [pattern, why] of forbidden) assert.doesNotMatch(l.caption, pattern, `${l.id}: ${why}`);
+    for (const sentence of l.caption.split(/(?<=[.!?])\s+/)) assert.ok(sentence.split(/\s+/).length <= 22, `${l.id}: long sentence "${sentence}"`);
   }
-  for (const e of allExplanations()) assert.doesNotMatch(e.text, names);
+  for (const t of tutorials.tutorials) assert.doesNotMatch(t.text, /\b(hear|listen)\b/i);
 });
 
-test("the pilot's objectives stay within print and one string message", () => {
-  const spoken = lines().map((l) => l.spoken).join(" ");
-  for (const word of ["variable", "loop", "input(", "def ", "return"]) assert.ok(!spoken.includes(word), `untaught idea in the dialogue: ${word}`);
-  // The term string is introduced once the learner has run a change.
-  const first = lines().find((l) => /\bstring\b/.test(l.spoken));
-  assert.equal(first.step.id, "guided.result");
+test("the pilot stays within print and one string message", () => {
+  const all = lines().map((l) => l.caption).join(" ");
+  for (const word of ["variable", "loop", "input(", "def ", "return", "string"]) assert.ok(!all.includes(word), `untaught idea in the dialogue: ${word}`);
 });
 
 test("every source snapshot gives the documented analysis", () => {
@@ -83,48 +96,49 @@ test("every source snapshot gives the documented analysis", () => {
     const first = a.results[0];
     assert.equal(first.entryId, source.analysis.entryId, `${source.id}: entry`);
     assert.equal(first.state, source.analysis.state, `${source.id}: state`);
-    if (source.analysis.unterminatedString) assert.ok(a.tokens.some((t) => t.type === "string" && t.unterminated), `${source.id}: unterminated string token`);
   }
 });
 
-test("every part highlight resolves on its snapshot, and every region exists in the workspace", () => {
-  const html = readFileSync(join(ROOT, "index.html"), "utf8");
-  for (const step of lesson.steps) {
-    const h = step.highlight;
-    if (!h) continue;
-    if (h.kind === "region") {
-      for (const name of [h.region, h.then].filter(Boolean)) {
-        assert.ok(REGIONS[name], `${step.id}: unknown region ${name}`);
-        if (REGIONS[name].selector) assert.ok(html.includes(`id="${REGIONS[name].selector.slice(1)}"`), `${step.id}: ${name} not in index.html`);
-      }
-      continue;
-    }
-    if (!step.source) continue;
-    const r = resolveHighlight(step);
-    assert.ok(r, `${step.id}: highlight ${h.label} not found`);
+test("every spotlight resolves on its snapshot, and every target exists in the workspace", () => {
+  for (const step of lesson.steps.filter((s) => s.spotlight)) {
+    const r = resolveSpotlight(step);
+    assert.ok(r, `${step.id}: spotlight ${step.spotlight.part} not found`);
     const code = sourceById(step.source).code;
     assert.equal(r.ranges.map(([s, e]) => code.slice(s, e)).join(" "), r.text);
   }
 });
 
-// Reference definitions of the conditions the Kiddy mappings use, written
-// only against the existing analysis output (results, parts, tokens), to
-// show each is observable without another interpreter. K3 implements them.
-const CONDITIONS = {
-  singleStringArgument: (a) => { const args = a.results[0].parts.filter((p) => p.label === "Argument"); return args.length === 1 && /^["']/.test(args[0].text); },
-  partIsString: (a, part) => /^["']/.test(part.text),
-  stringsTerminated: (a) => a.tokens.every((t) => t.type !== "string" || !t.unterminated),
-  hasOpenParenthesis: (a) => a.tokens.some((t) => t.text === "("),
-  unterminatedString: (a) => a.tokens.some((t) => t.type === "string" && t.unterminated),
-  noParenthesis: (a) => !a.tokens.some((t) => t.text === "("),
-  lessonExpectsString: () => true,
-  noStringArgument: (a) => !a.tokens.some((t) => t.type === "string"),
-  noCurlyQuotes: (a) => !/[\u201c\u201d\u2018\u2019]/.test(a.source),
-  curlyQuotes: (a) => /[“”‘’]/.test(a.source),
-  calleeLowercaseIsPrint: (a) => { const name = a.results[0].parts.find((p) => p.label === "Function name"); return Boolean(name) && name.text !== "print" && name.text.toLowerCase() === "print"; },
-};
+test("the lesson recognises its mistakes from token roles, never punctuation inside a message", () => {
+  const expected = {
+    hello: null,
+    cats: null,
+    "child-name": null,
+    "animal-sound": null,
+    bananas: null,
+    "single-quotes": null,
+    apostrophe: null,
+    "curly-inside": null,
+    empty: "fix.empty",
+    "no-end-quote": "fix.no-end-quote",
+    "no-close-paren": "fix.no-close-paren",
+    "no-quotes": "fix.no-quotes",
+    "curly-quotes": "fix.curly-quotes",
+    "no-parens": "fix.no-parens",
+    "capital-print": "fix.capital-print",
+    "extra-paren": "fix.unknown-shape",
+  };
+  for (const [id, problem] of Object.entries(expected)) assert.equal(classifyLessonSource(analyze(sourceById(id).code)), problem, id);
+  // Valid code outside the lesson's scope is not a mistake once Python ran it.
+  assert.equal(classifyLessonSource(analyze(sourceById("outside-scope").code), { ran: "succeeded" }), "fix.outside-scope");
+  // The curly-quote condition looks only outside strings and comments.
+  assert.equal(CONDITIONS.curlyQuotes(analyze('print("Bloo said “hi”")')), false);
+  assert.equal(CONDITIONS.curlyQuotes(analyze("print(“Hello!”)")), true);
+  assert.equal(lessonShaped(analyze('print("It\'s my turn!")')), true);
+  // Every recovery a step names exists, and every classification has a step.
+  for (const id of new Set(Object.values(expected).filter(Boolean).concat("fix.outside-scope", "fix.same-output"))) assert.ok(lesson.steps.some((s) => s.id === id && KINDS[s.kind] === "condition"), id);
+});
 
-test("each Kiddy mapping matches its example through the existing analysis, and no other pilot snapshot", () => {
+test("each Kiddy wording mapping (K2, proposed) matches its example through the production conditions", () => {
   const matches = (entry, a) => {
     const r = a.results[0];
     if (!r) return false;
@@ -135,30 +149,19 @@ test("each Kiddy mapping matches its example through the existing analysis, and 
     if (m.part && !part) return false;
     return (m.when || []).every((name) => {
       assert.ok(CONDITIONS[name], `unknown condition ${name}`);
-      return CONDITIONS[name](a, part);
+      return CONDITIONS[name](a, r, part, { lessonExpectsString: true });
     });
   };
   for (const entry of explanations.python.entries) {
     if (!entry.example) continue;
-    const a = analyze(sourceById(entry.example).code);
-    assert.ok(matches(entry, a), `${entry.id} does not match its example`);
+    assert.ok(matches(entry, analyze(sourceById(entry.example).code)), `${entry.id} does not match its example`);
   }
-  // Mistake snapshots must each get a specific mapping, or none (fallback);
-  // never two competing ones.
-  for (const source of lesson.sources.filter((s) => s.kind === "mistake")) {
-    const a = analyze(source.code);
-    const whole = explanations.python.entries.filter((e) => !e.match.part && matches(e, a));
-    assert.ok(whole.length <= 1, `${source.id} matches ${whole.map((e) => e.id).join(", ")}`);
-  }
-  // The valid pilot line gets the line wording, not a mistake's.
-  const hello = analyze(sourceById("hello").code);
-  assert.deepEqual(explanations.python.entries.filter((e) => !e.match.part && !(e.match.when || []).includes("lessonExpectsString") && matches(e, hello)).map((e) => e.id), ["python.print.line"]);
 });
 
 const python = spawnSync("python3", ["--version"], { encoding: "utf8" });
 test("every example gives the documented result in CPython", { skip: python.status !== 0 ? "python3 is not installed" : false }, () => {
   for (const source of lesson.sources) {
-    const run = spawnSync("python3", ["-I", "-c", source.code], { encoding: "utf8" });
+    const run = spawnSync("python3", ["-I", "-c", source.code], { encoding: "utf8", env: { ...process.env, PYTHONIOENCODING: "utf-8" } });
     if (source.run.status === "succeeded") {
       assert.equal(run.status, 0, `${source.id}: ${run.stderr}`);
       assert.equal(run.stdout, source.run.output, source.id);
@@ -167,6 +170,15 @@ test("every example gives the documented result in CPython", { skip: python.stat
       assert.match(run.stderr, new RegExp(`${source.run.errorName}: .*${source.run.messageIncludes.replace(/[()']/g, "\\$&")}`), source.id);
     }
   }
+});
+
+test("the cast's media exist and the poses a line uses are prepared or recorded as missing", () => {
+  for (const character of Object.values(cast.characters)) {
+    for (const media of Object.values(character.poses)) for (const file of [media.still, media.clip].filter(Boolean)) assert.ok(existsSync(join(ROOT, file)), file);
+  }
+  const used = new Set(lines().map((l) => `${lesson.cast[l.speaker]}.${l.pose}`));
+  assert.ok(used.has("bloo.think"), "Bloo's missing think pose is used, and recorded as missing");
+  assert.ok(cast.characters.bloo.missing.some((m) => m.startsWith("think:")));
 });
 
 // Relative links in the Kiddy documents and the status record lead to files.
@@ -193,10 +205,10 @@ test("internal links in the Kiddy documents resolve", () => {
 
 test("the lesson README states the generated line counts", () => {
   const all = lines();
-  const count = (ls) => ls.reduce((n, l) => n + l.spoken.split(/\s+/).filter(Boolean).length, 0);
-  const main = all.filter((l) => l.step.phase !== "F" && l.step.id !== "guided.result-other");
+  const words = (ls) => ls.reduce((n, l) => n + l.caption.replace(/`/g, "").split(/\s+/).filter(Boolean).length, 0);
+  const main = all.filter((l) => KINDS[l.step.kind] === "main" && !l.help);
   const readme = readFileSync(join(ROOT, "kid-mode/lessons/say-hello/README.md"), "utf8").replace(/\s+/g, " ");
-  assert.ok(readme.includes(`(${all.length} lines, ${count(all)} words in total; the main path without recovery is ${main.length} lines and ${count(main)} words`), "README counts are out of date");
+  assert.ok(readme.includes(`${all.length} lines and ${words(all)} words in all; the main path is ${main.length} lines and ${words(main)} words`), "README counts are out of date");
 });
 
 // Every example in the progression is real Python the analyser recognises.

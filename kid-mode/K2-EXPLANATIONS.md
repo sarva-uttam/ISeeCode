@@ -140,6 +140,13 @@ mappings. K3 implements them once, in the Kiddy presentation module
 
 ## 5. Integration points (for K3 and later; not built now)
 
+> **Revised K3 (2 November 2026):** the conditions are implemented once, in
+> `ui/js/kiddy/lessonShape.js`, and the pilot lesson uses them to recognise
+> mistakes (curly quotes only outside strings). The Kiddy wording layer
+> below is **still not wired into the panel**: outside a lesson, Chat shows
+> the standard explanation in a sans-serif. See
+> [K3-CHAT-WORKSPACE.md](K3-CHAT-WORKSPACE.md).
+
 - **A pure module, `ui/js/kiddy/explanations.js`:**
   `kiddyWording(analysis, resultIndex, { focusIndex, lesson })` returns
   `{ id, text, label, reviewed, standard }`. It loads the JSON content

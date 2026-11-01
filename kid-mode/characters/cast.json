@@ -1,0 +1,30 @@
+{
+  "schema": "iseecode.kiddy-cast/1",
+  "status": "Names and designs confirmed by the owner (30 October 2026). Poses below are the prepared transparent stills and clips in assets/kid/; nothing here is a new or redrawn design.",
+  "presentation": {
+    "crop": "Waist-up: each figure is drawn at one shared scale and shown through a frame cut at the waist line. The files are never cropped or edited.",
+    "waistLine": 250,
+    "sourceHeight": 352
+  },
+  "characters": {
+    "bwoo": {
+      "name": "Mr. Bwoo",
+      "description": "Tousled black hair, brown eyes, full black beard and moustache, charcoal suit, open-collar white shirt, no tie.",
+      "width": 232,
+      "poses": {
+        "idle": { "still": "assets/kid/walker/idle.png", "clip": "assets/kid/walker/idle.webm", "loop": true },
+        "think": { "still": "assets/kid/walker/think.png" }
+      },
+      "missing": []
+    },
+    "bloo": {
+      "name": "Ms. Bloo",
+      "description": "Straight black hair with a fringe, round glasses, brown eyes, navy hooded jacket with a light lining, black quilted inner vest.",
+      "width": 240,
+      "poses": {
+        "idle": { "still": "assets/kid/friend/rest.png", "clip": "assets/kid/friend/rest.webm", "loop": true }
+      },
+      "missing": ["think: no prepared still of her thinking; her idle still is shown instead"]
+    }
+  }
+}

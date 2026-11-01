@@ -1,60 +1,73 @@
-// Kiddy K2: generates the say-hello pilot's readable documents from its one
-// source (kid-mode/lessons/say-hello/lesson.en.json) and the proposed Kiddy
-// explanation wording (kid-mode/explanations/en/*.json), so the step
-// records, script, recording inventory and mapping table cannot drift from
-// each other. Highlights and mapping examples are resolved against the real
-// analyser (ui/js/analysis), never restated by hand.
+// Kiddy Mode content: generates the say-hello pilot's readable documents and
+// the app's runtime content module from their single sources, and checks
+// them, so the lesson the app plays, its script, step records, recording
+// inventory and tutorial list cannot drift from each other.
+//   kid-mode/lessons/say-hello/lesson.en.json   the lesson (schema iseecode.kiddy-lesson/2)
+//   kid-mode/tutorials/workspace.en.json        contextual tutorials
+//   kid-mode/characters/cast.json               names and prepared poses
+//   kid-mode/explanations/en/*.json             the proposed K2 Kiddy wording
+// Highlights and examples are resolved against the real analyser
+// (ui/js/analysis), never restated by hand.
 //   node scripts/kiddy-content.mjs          write the generated files
-//   node scripts/kiddy-content.mjs --check  exit 1 if any is out of date
-import { readFileSync, writeFileSync } from "node:fs";
+//   node scripts/kiddy-content.mjs --check  exit 1 if any is out of date or invalid
+import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { analyzeSource } from "../ui/js/analysis/analyze.js";
 import { toPlainText } from "../ui/js/catalogues/shared/text.js";
+import { TARGETS, ATTENTION } from "../ui/js/kiddy/targets.js";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const read = (path) => JSON.parse(readFileSync(`${ROOT}${path}`, "utf8"));
 const LESSON_DIR = "kid-mode/lessons/say-hello";
 
 export const lesson = read(`${LESSON_DIR}/lesson.en.json`);
+export const tutorials = read("kid-mode/tutorials/workspace.en.json");
+export const cast = read("kid-mode/characters/cast.json");
 export const explanations = { python: read("kid-mode/explanations/en/python.json"), shared: read("kid-mode/explanations/en/shared.json") };
 
-// Workspace regions a step may spotlight: the existing element, or (planned)
-// one K3 adds.
-export const REGIONS = {
-  editor: { selector: "#editorRoot" },
-  output: { selector: "#outputDrawer" },
-  learningPanel: { selector: "#learningPanel" },
-  runButton: { selector: "#runBtn" },
-  explainButton: { selector: "#explainBtn" },
-  lessonStrip: { selector: null, planned: "K3: the compact lesson strip (Next, Hear again, Pause, Help, Leave)" },
+// Languages whose code ISeeCode can run (ui/js/catalogues/index.js; C++ is
+// explain-only). A lesson in any other language may not ask for Run or
+// point at Run or Output. Tests/unit/kiddy-content.test.mjs checks this
+// list against the catalogue registry.
+export const RUNNABLE = ["python", "javascript", "csharp"];
+
+export const KINDS = { talk: "main", task: "main", finish: "main", recovery: "condition", system: "condition" };
+export const ACTIONS = { continue: "Continue: the learner reads on", example: "Show me: the lesson writes the example as one undoable edit, or the learner types it", run: "The learner presses the real Run", finish: "The learner finishes the lesson" };
+export const UNTIL = {
+  "lesson-shaped": "The lesson document holds one `print` with one message in quotes (typed, pasted or written by Show me).",
+  "run-succeeded": "A real run of the lesson document, of the code on screen, succeeds with a lesson-shaped program.",
+  "run-new-message": "A real run of the lesson document succeeds with a lesson-shaped program, and its output differs from the previous accepted run's.",
 };
+export const QUESTIONS = { what: "What is it?", why: "Why do I need it?", where: "Where do I put it?", how: "How do I use it?", when: "When does it happen?", change: "What happens if I change it?", try: "Can I try it myself?" };
 
-// One id per line, in step order: say-hello.<step>.<nn>.
-export function lines() {
-  return lesson.steps.flatMap((step) =>
-    step.lines.map((line, i) => ({ ...line, step, id: `${lesson.id}.${step.id}.${String(i + 1).padStart(2, "0")}` }))
-  );
-}
-
+export const mainSteps = () => lesson.steps.filter((s) => KINDS[s.kind] === "main");
 export const sourceById = (id) => lesson.sources.find((s) => s.id === id) || null;
+export const tutorialById = (id) => tutorials.tutorials.find((t) => t.id === id) || null;
+export const speakerName = (speaker) => cast.characters[lesson.cast[speaker]]?.name || speaker;
+
+// Every line, in step order, with its step; help lines too.
+export function lines() {
+  return lesson.steps.flatMap((step) => [
+    ...step.lines.map((line) => ({ ...line, step, help: false })),
+    ...(step.help || []).map((line) => ({ ...line, step, help: true })),
+  ]);
+}
 
 export function analyze(code) {
   return analyzeSource({ languageId: lesson.languageId, source: code });
 }
 
-// A part highlight resolved on the step's source: { start, end, text } or
-// null. part-inner is the text between a string part's quotes.
-export function resolveHighlight(step) {
-  const h = step.highlight;
-  if (!h || (h.kind !== "part" && h.kind !== "part-inner")) return null;
-  const source = sourceById(step.source);
+// A step's token spotlight resolved on its source: { ranges, text } or null.
+// inner: the text between a string part's quotes.
+export function resolveSpotlight(step) {
+  const s = step.spotlight;
+  const source = s && sourceById(step.source);
   if (!source) return null;
   const a = analyze(source.code);
-  const part = a.results.flatMap((r) => r.parts).find((p) => p.label === h.label && (h.text === undefined || p.text === h.text));
+  const part = a.results.flatMap((r) => r.parts).find((p) => p.label === s.part);
   if (!part) return null;
-  // A part may be several tokens apart (the two parentheses): one range each.
-  if (h.kind === "part") return { ranges: part.tokens.map((i) => [a.tokens[i].start, a.tokens[i].end]), text: part.text };
-  return { ranges: [[part.start + 1, part.end - 1]], text: source.code.slice(part.start + 1, part.end - 1) };
+  if (s.inner) return { ranges: [[part.start + 1, part.end - 1]], text: source.code.slice(part.start + 1, part.end - 1) };
+  return { ranges: part.tokens.map((i) => [a.tokens[i].start, a.tokens[i].end]), text: part.text };
 }
 
 export const allExplanations = () => [...explanations.python.entries, ...explanations.shared.entries];
@@ -72,33 +85,108 @@ export function standardWording(entry) {
   return toPlainText(result.quick);
 }
 
-const filename = (line) => `${line.id.replace(/^[^.]+\./, "").replace(/\./g, "-")}--${line.role}.wav`;
-const cell = (text) => String(text ?? "").replace(/\|/g, "\\|").replace(/\n/g, " ");
-const codeCell = (text) => (text ? `\`${text.replace(/\n/g, "⏎")}\`` : "(empty)");
-const PHASES = { A: "Arrival and orientation", B: "Demonstration", C: "Guided practice", D: "Prediction", E: "Independent variation", F: "Recovery, help and system states", G: "Finish" };
-const HEADER = (what) => `<!-- Generated by scripts/kiddy-content.mjs from ${LESSON_DIR}/lesson.en.json${what}. Do not edit by hand. -->\n`;
-
-function highlightText(step) {
-  const h = step.highlight;
-  if (!h) return "None";
-  if (h.kind === "region") {
-    const at = (name) => (REGIONS[name].selector ? `${name} (\`${REGIONS[name].selector}\`)` : `${name} (planned)`);
-    return h.then ? `${at(h.region)}, then ${at(h.then)}` : at(h.region);
+// Every rule the app relies on. Returns a list of problems (empty: valid).
+export function validate() {
+  const problems = [];
+  const fail = (message) => problems.push(message);
+  const html = readFileSync(`${ROOT}index.html`, "utf8");
+  if (lesson.schema !== "iseecode.kiddy-lesson/2") fail(`lesson schema ${lesson.schema}`);
+  const stepIds = lesson.steps.map((s) => s.id);
+  if (new Set(stepIds).size !== stepIds.length) fail("duplicate step id");
+  const lineIds = lines().map((l) => l.id);
+  if (new Set(lineIds).size !== lineIds.length) fail("duplicate line id");
+  const sourceIds = lesson.sources.map((s) => s.id);
+  if (new Set(sourceIds).size !== sourceIds.length) fail("duplicate source id");
+  for (const role of ["teacher", "student"]) if (!cast.characters[lesson.cast[role]]) fail(`cast: no character for ${role}`);
+  for (const [id, character] of Object.entries(cast.characters)) {
+    if (!character.poses.idle) fail(`${id}: an idle pose is required (the fallback for every other pose)`);
+    for (const [pose, media] of Object.entries(character.poses)) {
+      for (const file of [media.still, media.clip].filter(Boolean)) if (!existsSync(`${ROOT}${file}`)) fail(`${id}.${pose}: missing ${file}`);
+    }
   }
-  const r = resolveHighlight(step);
-  const span = r ? `\`${r.text}\`, offsets ${r.ranges.map(([s, e]) => `${s}–${e}`).join(" and ")}` : step.source ? "(not found)" : "found in the learner's current code when the step plays";
-  return `${h.kind === "part-inner" ? "Inside the quotes of the" : "The"} "${h.label}" part: ${span}${h.then ? `, then ${h.then}` : ""}`;
+  const tutorialIds = tutorials.tutorials.map((t) => t.id);
+  if (new Set(tutorialIds).size !== tutorialIds.length) fail("duplicate tutorial id");
+  for (const t of tutorials.tutorials) {
+    if (!TARGETS[t.target]) fail(`tutorial ${t.id}: unknown target ${t.target}`);
+    if (!t.title || !t.text) fail(`tutorial ${t.id}: title and text are required`);
+  }
+  for (const [name, target] of Object.entries(TARGETS)) {
+    const sel = target.selector;
+    const ok = sel.startsWith("#") ? html.includes(`id="${sel.slice(1)}"`) : sel.split(/[\s:]+/).filter((p) => p.startsWith(".")).every((c) => html.includes(c.slice(1)));
+    if (!ok) fail(`target ${name}: ${sel} is not in index.html`);
+  }
+  const runnable = RUNNABLE.includes(lesson.languageId);
+  const main = mainSteps();
+  if (main.at(-1)?.expects?.action !== "finish") fail("the main path must end with a finish step");
+  for (const step of lesson.steps) {
+    const where = `step ${step.id}`;
+    if (!KINDS[step.kind]) fail(`${where}: kind ${step.kind}`);
+    if (step.question && !QUESTIONS[step.question]) fail(`${where}: question ${step.question}`);
+    if (!ATTENTION.includes(step.attention)) fail(`${where}: attention ${step.attention}`);
+    if (step.focus && !TARGETS[step.focus]) fail(`${where}: unknown focus ${step.focus}`);
+    if (step.attention !== "conversation" && !step.focus) fail(`${where}: ${step.attention} needs a focus target`);
+    if (step.tutorial) {
+      const t = tutorialById(step.tutorial);
+      if (!t) fail(`${where}: unknown tutorial ${step.tutorial}`);
+      else if (t.target !== step.focus) fail(`${where}: tutorial ${t.id} points at ${t.target}, the step at ${step.focus}`);
+      if (step.attention !== "feature") fail(`${where}: a tutorial is shown only in the feature state`);
+      if (t?.runnableOnly && !runnable) fail(`${where}: ${t.id} needs Run, which ${lesson.languageId} doesn't have`);
+    }
+    if (step.source && !sourceById(step.source)) fail(`${where}: missing source ${step.source}`);
+    if (step.spotlight) {
+      const r = resolveSpotlight(step);
+      if (!r) fail(`${where}: spotlight ${step.spotlight.part} not found on ${step.source}`);
+    }
+    if (KINDS[step.kind] === "main") {
+      if (!step.expects || !ACTIONS[step.expects.action]) fail(`${where}: expects.action`);
+      if (step.expects?.until && !UNTIL[step.expects.until]) fail(`${where}: until ${step.expects.until}`);
+      if (step.kind === "task" && !step.task) fail(`${where}: a task needs its instruction (task)`);
+      if (step.kind === "task" && !(step.help || []).length) fail(`${where}: a task needs help`);
+      if (step.expects?.action === "run" && !runnable) fail(`${where}: ${lesson.languageId} can't be run (Explain only)`);
+      if (step.expects?.action === "example" && !sourceById(step.expects.example)) fail(`${where}: example ${step.expects.example}`);
+      // Every required action is taught before it is needed: Run's own tip
+      // plays before any later step asks for a run.
+      if (step.expects?.action === "run" && step.tutorial !== "run" && !main.slice(0, main.indexOf(step)).some((s) => s.tutorial === "run")) fail(`${where}: asks for Run before Run is introduced`);
+    } else if (step.expects) fail(`${where}: recovery and system steps don't advance the lesson`);
+    for (const ref of step.recovery || []) {
+      const r = lesson.steps.find((s) => s.id === ref);
+      if (!r || KINDS[r.kind] !== "condition") fail(`${where}: recovery ${ref}`);
+    }
+    if (["run", "output"].includes(step.focus) && !runnable) fail(`${where}: points at ${step.focus} in an explain-only language`);
+    for (const line of [...step.lines, ...(step.help || [])]) {
+      if (!line.id.startsWith(`${step.id}.`)) fail(`${line.id}: line ids start with their step id`);
+      if (!lesson.cast[line.speaker]) fail(`${line.id}: speaker ${line.speaker}`);
+      const character = cast.characters[lesson.cast[line.speaker]];
+      if (character && !character.poses[line.pose] && !character.missing.some((m) => m.startsWith(`${line.pose}:`))) fail(`${line.id}: pose ${line.pose} is neither prepared nor recorded as missing`);
+      if (!line.caption?.trim()) fail(`${line.id}: caption`);
+      if ((line.caption.match(/`/g) || []).length % 2) fail(`${line.id}: unbalanced code marks`);
+      for (const [, slot] of line.caption.matchAll(/\{(\w+)\}/g)) if (slot !== "output") fail(`${line.id}: unknown slot {${slot}}`);
+      if (/\{output\}/.test(line.caption) && !(step.focus === "output")) fail(`${line.id}: {output} only where Output is shown`);
+    }
+  }
+  for (const e of explanations.python.entries) if (e.example && !sourceById(e.example)) fail(`${e.id}: missing example ${e.example}`);
+  return problems;
 }
 
-function explanationText(id) {
-  if (!id) return "None";
-  const entry = allExplanations().find((e) => e.id === id);
-  return entry ? `\`${id}\`: ${entry.text}` : `\`${id}\` (missing)`;
+// --- Generated files ---------------------------------------------------------
+
+const cell = (text) => String(text ?? "").replace(/\|/g, "\\|").replace(/\n/g, " ");
+const codeCell = (text) => (text ? `\`${text.replace(/\n/g, "⏎")}\`` : "(empty)");
+const HEADER = (from) => `<!-- Generated by scripts/kiddy-content.mjs from ${from}. Do not edit by hand. -->\n`;
+const words = (ls) => ls.reduce((n, l) => n + l.caption.replace(/`/g, "").split(/\s+/).filter(Boolean).length, 0);
+const recordingId = (line) => `${lesson.id}.${line.id}`;
+const filename = (line) => `${line.id.replace(/\./g, "-")}--${lesson.cast[line.speaker]}.wav`;
+
+function targetText(step) {
+  if (!step.focus) return "Chat only";
+  const t = TARGETS[step.focus];
+  const spot = step.spotlight ? resolveSpotlight(step) : null;
+  return `${t.name} (\`${t.selector}\`)${spot ? `; in the code: ${step.spotlight.inner ? "inside the quotes of " : ""}the "${step.spotlight.part}" part, \`${spot.text}\` at ${spot.ranges.map(([s, e]) => `${s}–${e}`).join(" and ")}` : ""}`;
 }
 
 export function stepsMarkdown() {
-  const out = [HEADER(""), `# ${lesson.title}: every step\n`, `Status: ${lesson.status}.\n`, "The lesson specification is [README.md](README.md); the dialogue on its own is [SCRIPT.md](SCRIPT.md); the recordings are [RECORDINGS.md](RECORDINGS.md). Each line's ID is also its proposed audio ID.\n"];
-  out.push("## Code snapshots\n", "Every snapshot is checked by `Tests/unit/kiddy-content.test.mjs` (the analyser and CPython) and `Tests/e2e/kiddy-pilot-run.spec.mjs` (the app's own Pyodide). *Valid* programs run; *mistake* examples are kept to show recovery and are never offered as working code.\n", "| ID | Kind | Code | Analysis now | Real run | Note |", "|---|---|---|---|---|---|");
+  const out = [HEADER(`${LESSON_DIR}/lesson.en.json`), `# ${lesson.title} — every step\n`, `Status: ${lesson.status}.\n`, "The lesson specification is [README.md](README.md); the dialogue on its own is [SCRIPT.md](SCRIPT.md); the recordings are [RECORDINGS.md](RECORDINGS.md). The rules every step follows (attention states, tutorials, completion) are in [../../K3-CHAT-WORKSPACE.md](../../K3-CHAT-WORKSPACE.md).\n"];
+  out.push("## Code snapshots\n", "Every snapshot is checked by `Tests/unit/kiddy-content.test.mjs` (the analyser and CPython) and `Tests/e2e/kiddy-pilot-run.spec.mjs` (the app's own Pyodide). *Valid* programs run; *mistake* examples show recovery and are never offered as working code.\n", "| ID | Kind | Code | Analysis now | Real run | Note |", "|---|---|---|---|---|---|");
   for (const s of lesson.sources) {
     const a = analyze(s.code);
     const first = a.results[0];
@@ -107,90 +195,78 @@ export function stepsMarkdown() {
     out.push(`| \`${s.id}\` | ${s.kind} | ${codeCell(s.code)} | ${analysis} | ${run} | ${cell(s.note || "")} |`);
   }
   out.push("");
-  let phase = null;
-  const all = lines();
-  for (const step of lesson.steps) {
-    if (step.phase !== phase) {
-      phase = step.phase;
-      out.push(`## ${phase}. ${PHASES[phase]}\n`);
+  const section = (title, list) => {
+    out.push(`## ${title}\n`);
+    for (const step of list) {
+      out.push(`### \`${step.id}\`\n`, "| Field | Value |\n|---|---|");
+      out.push(`| Kind | ${step.kind} |`);
+      if (step.question) out.push(`| Teaching question | ${QUESTIONS[step.question]} |`);
+      out.push(`| Attention | ${step.attention} |`);
+      out.push(`| Focus target | ${cell(targetText(step))} |`);
+      if (step.tutorial) out.push(`| Contextual tutorial | \`${step.tutorial}\`: ${cell(tutorialById(step.tutorial).text)} |`);
+      if (step.task) out.push(`| Instruction kept in Chat | ${cell(step.task)} |`);
+      if (step.expects) out.push(`| Expected action | ${cell(ACTIONS[step.expects.action])}${step.expects.label ? ` (button: "${step.expects.label}")` : ""} |`);
+      if (step.expects?.until) out.push(`| Completes when | ${cell(UNTIL[step.expects.until])} |`);
+      if (step.recovery?.length) out.push(`| Recovery | ${step.recovery.map((r) => `\`${r}\``).join(", ")} |`);
+      out.push("");
+      out.push("| Message ID | Speaker | Pose | Caption |\n|---|---|---|---|");
+      for (const l of step.lines) out.push(`| \`${l.id}\` | ${speakerName(l.speaker)} | ${l.pose} | ${cell(l.caption)} |`);
+      for (const l of step.help || []) out.push(`| \`${l.id}\` (Help) | ${speakerName(l.speaker)} | ${l.pose} | ${cell(l.caption)} |`);
+      out.push("");
     }
-    const source = sourceById(step.source);
-    out.push(`### \`${step.id}\`\n`);
-    out.push("| Field | Value |\n|---|---|");
-    out.push(`| Objective | ${cell(step.objective)} |`);
-    out.push(`| Prerequisites | ${step.prerequisites.length ? step.prerequisites.map((p) => `\`${p}\``).join(", ") : "None"} |`);
-    out.push(`| Source snapshot | ${source ? `\`${source.id}\` (${source.kind}): ${codeCell(source.code)}` : "The learner's current code"} |`);
-    out.push(`| Highlight | ${cell(highlightText(step))} |`);
-    out.push(`| Kiddy explanation | ${cell(explanationText(step.explanation))} |`);
-    out.push(`| Required action or event | \`${step.action}\` |`);
-    out.push(`| Progresses when | ${cell(step.advance)} |`);
-    out.push(`| Pause, replay, exit | ${cell(step.controls)} |`);
-    out.push(`| Recovery | ${step.recovery.length ? step.recovery.map((r) => `\`${r}\``).join(", ") : "None"} |\n`);
-    const own = all.filter((l) => l.step === step);
-    if (!own.length) {
-      out.push("No recorded lines.\n");
-      continue;
-    }
-    out.push("| Audio ID | Role | Spoken | Caption | Adult detail |\n|---|---|---|---|---|");
-    for (const l of own) out.push(`| \`${l.id}\` | ${l.role} | ${cell(l.spoken)} | ${l.caption === l.spoken ? "Same as spoken" : cell(l.caption)} | ${cell(l.adult || "")} |`);
-    out.push("");
-  }
+  };
+  section("Main path", mainSteps());
+  section("Recovery and system states (only when their condition occurs)", lesson.steps.filter((s) => KINDS[s.kind] === "condition"));
   return out.join("\n");
 }
 
 export function scriptMarkdown() {
-  const out = [HEADER(""), `# ${lesson.title}: teacher–student script\n`, `Status: ${lesson.status}. Roles are \`teacher\` and \`student\`; casting is an owner decision (see [../../characters/README.md](../../characters/README.md)).\n`, "Phases A–E and G play in order. Phase F's steps play only when their condition occurs (see [STEPS.md](STEPS.md)). *Italics* are adult detail: shown in the Grown-ups note, never spoken.\n"];
-  let phase = null;
-  const all = lines();
-  for (const step of lesson.steps) {
-    if (step.phase !== phase) {
-      phase = step.phase;
-      out.push(`## ${phase}. ${PHASES[phase]}\n`);
-    }
-    const own = all.filter((l) => l.step === step);
-    out.push(`### \`${step.id}\`\n`);
-    const source = sourceById(step.source);
-    if (source) out.push(`Code: ${codeCell(source.code)}\n`);
-    if (!own.length) out.push(`*${step.advance}*\n`);
-    for (const l of own) {
-      out.push(`**${l.role === "teacher" ? "Teacher" : "Student"}:** ${l.spoken}  `);
-      if (l.adult) out.push(`*${l.adult}*  `);
-    }
+  const out = [HEADER(`${LESSON_DIR}/lesson.en.json`), `# ${lesson.title} — script\n`, `Status: ${lesson.status}.\n`, `Cast for this lesson: the teacher is ${speakerName("teacher")} and the curious learner is ${speakerName("student")} (\`cast\` in the lesson source; the characters are in [../../characters/cast.json](../../characters/cast.json)). Each block is one exchange shown together in Chat. *Italic* lines are what the step waits for.\n`];
+  const block = (step) => {
+    out.push(`### \`${step.id}\`${step.question ? ` — ${QUESTIONS[step.question]}` : ""}\n`);
+    for (const l of step.lines) out.push(`**${speakerName(l.speaker)}:** ${l.caption}  `);
+    if (step.task) out.push(`*Waits: ${step.task}*  `);
+    else if (step.expects) out.push(`*${step.expects.label ? `Button: ${step.expects.label}` : ACTIONS[step.expects.action]}*  `);
+    for (const l of step.help || []) out.push(`*Help — ${speakerName(l.speaker)}:* ${l.caption}  `);
     out.push("");
-  }
+  };
+  out.push("## Main path\n");
+  mainSteps().forEach(block);
+  out.push("## Recovery and system states\n");
+  lesson.steps.filter((s) => KINDS[s.kind] === "condition").forEach(block);
   return out.join("\n");
 }
 
 export function recordingsMarkdown() {
   const all = lines();
-  const by = (role) => all.filter((l) => l.role === role).length;
-  const count = (ls) => ls.reduce((n, l) => n + l.spoken.split(/\s+/).filter(Boolean).length, 0);
-  const words = count(all);
-  const main = all.filter((l) => l.step.phase !== "F" && l.step.id !== "guided.result-other");
+  const main = all.filter((l) => KINDS[l.step.kind] === "main" && !l.help);
+  const by = (speaker) => all.filter((l) => l.speaker === speaker).length;
   const out = [
-    HEADER(""),
-    `# ${lesson.title}: recording inventory\n`,
-    `Status: proposed; **no recordings exist**. Not to be recorded until the owner approves the script, casting, voices and pronunciation. Nothing here reuses the withdrawn KM1–KM3 lists.\n`,
-    `**${all.length} lines**: ${by("teacher")} teacher, ${by("student")} student; ${words} spoken words. The main path (phases A–E and G) is ${main.length} lines and ${count(main)} words; the rest play only on their condition. Counts are generated from the lesson source and checked by \`Tests/unit/kiddy-content.test.mjs\`.\n`,
-    "For every line:\n",
-    "- **Interruptible:** yes. Pause stops it (Resume replays the line from its start), Leave and Start again cancel it, and Help replaces it with the clue. In steps waiting for a learner edit or run, the learner starting to type or pressing Run cancels it. No line ever plays over another.",
-    "- **Replay:** Hear again replays the current step's lines from the first; a recovery line replays only itself.",
-    "- **Missing recording:** the caption is shown with the speaker's role and a \"No recording yet\" note for its reading time (0.4 s per word, at least 3 s), then the lesson continues on the same events. No synthetic or browser speech is used.",
-    "- **Suggested filename:** under `kid-mode/audio/en/say-hello/` (delivery format decided in K4).\n",
-    "| # | Audio ID | Role | Spoken words | Caption | Step (trigger) | Source or explanation target | Pronunciation | Suggested file |",
-    "|---|---|---|---|---|---|---|---|---|",
+    HEADER(`${LESSON_DIR}/lesson.en.json`),
+    `# ${lesson.title} — recording inventory\n`,
+    "Status: **no recordings exist**. Captions stand in for them, and Chat offers Read again, never a control that suggests working audio. Nothing is to be recorded until the owner approves the script, voices and the pronunciation of the names. No synthetic or browser speech is used.\n",
+    `**${all.length} lines**: ${by("teacher")} for ${speakerName("teacher")}, ${by("student")} for ${speakerName("student")}; ${words(all)} words. The main path is ${main.length} lines and ${words(main)} words; the rest play only on their condition or when Help is pressed. \`{output}\` is the real program output, filled in when the line is shown; a recording would stop before it. Counts are generated from the lesson source and checked by \`Tests/unit/kiddy-content.test.mjs\`.\n`,
+    "| # | Recording ID | Speaker | Pose | Caption | Step | Suggested file |",
+    "|---|---|---|---|---|---|---|",
   ];
-  all.forEach((l, i) => {
-    const target = [l.step.highlight ? highlightText(l.step) : "", l.step.explanation ? `\`${l.step.explanation}\`` : ""].filter(Boolean).join("; ") || "None";
-    out.push(`| ${i + 1} | \`${l.id}\` | ${l.role} | ${cell(l.spoken)} | ${l.caption === l.spoken ? "Same" : cell(l.caption)} | \`${l.step.id}\` (\`${l.step.action}\`) | ${cell(target)} | ${cell(l.pronunciation || "")} | \`${filename(l)}\` |`);
-  });
+  all.forEach((l, i) => out.push(`| ${i + 1} | \`${recordingId(l)}\` | ${speakerName(l.speaker)} | ${l.pose} | ${cell(l.caption)} | \`${l.step.id}\`${l.help ? " (Help)" : ""} | \`${filename(l)}\` |`));
+  out.push("");
+  return out.join("\n");
+}
+
+export function tutorialsMarkdown() {
+  const out = [HEADER("kid-mode/tutorials/workspace.en.json"), "# Kiddy contextual tutorials\n", `Status: ${tutorials.status}.\n`, "Each tutorial is a small tip anchored to a real control. A lesson step names one with `tutorial`; it appears only when that step plays, or when the learner presses Show me where. Escape hides it without changing the lesson. Normal Mode's Tutorial is unchanged.\n", "| ID | Target | Title | Text | Used by |", "|---|---|---|---|---|"];
+  for (const t of tutorials.tutorials) {
+    const used = lesson.steps.filter((s) => s.tutorial === t.id).map((s) => `\`${lesson.id}/${s.id}\``).join(", ") || "Not used yet";
+    out.push(`| \`${t.id}\` | ${TARGETS[t.target].name} (\`${TARGETS[t.target].selector}\`) | ${t.title} | ${cell(t.text)}${t.runnableOnly ? " *(runnable languages only)*" : ""} | ${used} |`);
+  }
   out.push("");
   return out.join("\n");
 }
 
 export function mappingsMarkdown() {
   const out = [
-    HEADER(" and kid-mode/explanations/en/*.json"),
+    HEADER(`${LESSON_DIR}/lesson.en.json and kid-mode/explanations/en/*.json`),
     "# Kiddy explanation mappings: say-hello pilot (Python)\n",
     `Status: ${explanations.python.status}. The approach, schema, conditions and fallback rules are in [../../K2-EXPLANATIONS.md](../../K2-EXPLANATIONS.md). \"Standard wording now\" is what the current catalogue (${explanations.python.catalogueVersion}) produces for the example; it is computed, not copied.\n`,
     "## Python\n",
@@ -208,15 +284,32 @@ export function mappingsMarkdown() {
   return out.join("\n");
 }
 
+// The app's copy of the content: only what it plays (no review notes).
+export function runtimeModule() {
+  const steps = lesson.steps.map(({ id, kind, attention, focus, tutorial, spotlight, task, expects, recovery, lines: ls, help }) => ({ id, kind, attention, focus: focus || null, tutorial: tutorial || null, spotlight: spotlight || null, task: task || null, expects: expects || null, recovery: recovery || [], lines: ls.map(({ id: lid, speaker, pose, caption }) => ({ id: lid, speaker, pose, caption })), help: (help || []).map(({ id: lid, speaker, pose, caption }) => ({ id: lid, speaker, pose, caption })) }));
+  const examples = Object.fromEntries(steps.filter((s) => s.expects?.example).map((s) => [s.expects.example, sourceById(s.expects.example).code]));
+  const content = {
+    lesson: { id: lesson.id, title: lesson.title, subtitle: lesson.subtitle, languageId: lesson.languageId, catalogueVersion: lesson.catalogueVersion, cast: lesson.cast, document: lesson.document, examples, steps },
+    tutorials: Object.fromEntries(tutorials.tutorials.map(({ id, target, title, text }) => [id, { id, target, title, text }])),
+    cast: Object.fromEntries(Object.entries(cast.characters).map(([id, c]) => [id, { id, name: c.name, width: c.width, poses: c.poses }])),
+    crop: { waistLine: cast.presentation.waistLine, sourceHeight: cast.presentation.sourceHeight },
+  };
+  return `// Generated by scripts/kiddy-content.mjs from kid-mode/ (lesson, tutorials, cast). Do not edit by hand.\nexport const CONTENT = ${JSON.stringify(content, null, 1)};\n`;
+}
+
 export const GENERATED = {
   [`${LESSON_DIR}/STEPS.md`]: stepsMarkdown,
   [`${LESSON_DIR}/SCRIPT.md`]: scriptMarkdown,
   [`${LESSON_DIR}/RECORDINGS.md`]: recordingsMarkdown,
+  "kid-mode/tutorials/TUTORIALS.md": tutorialsMarkdown,
   "kid-mode/explanations/en/PYTHON-PILOT.md": mappingsMarkdown,
+  "ui/js/kiddy/content.js": runtimeModule,
 };
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const check = process.argv.includes("--check");
+  const problems = validate();
+  for (const p of problems) console.error(`invalid: ${p}`);
   let stale = 0;
   for (const [path, make] of Object.entries(GENERATED)) {
     const text = make();
@@ -233,5 +326,5 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       console.log(`wrote ${path}`);
     }
   }
-  if (stale) process.exit(1);
+  if (stale || problems.length) process.exit(1);
 }

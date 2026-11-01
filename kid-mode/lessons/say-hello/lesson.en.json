@@ -1,437 +1,1029 @@
 {
-  "schema": "iseecode.kiddy-lesson/1",
+  "schema": "iseecode.kiddy-lesson/2",
   "id": "say-hello",
-  "title": "Make your code say hello",
-  "status": "proposed: authored sequence awaiting owner review; not implemented, not recorded, not accepted",
+  "title": "Let's make Python say hello!",
+  "subtitle": "A little code. A big hello.",
+  "status": "development preview for owner review: working draft, captions only (no recordings), not accepted",
   "locale": "en",
   "languageId": "python",
   "catalogueVersion": "python-1.1.0",
+  "cast": {
+    "teacher": "bwoo",
+    "student": "bloo"
+  },
+  "document": {
+    "name": "Say hello"
+  },
   "roles": {
-    "teacher": "Explains accurately in short sentences and connects every answer to the real code.",
-    "student": "A peer learner who asks the questions a child might ask. Never the one who decides whether code is right."
+    "teacher": "Explains accurately in short sentences and connects every answer to the real code and the real interface.",
+    "student": "A curious peer who asks the questions a child might ask. Never foolish, and never the one who decides whether code is right."
   },
   "objectives": [
-    "Code gives the computer instructions.",
+    "Code gives the computer instructions, and Python is a language for writing them.",
     "print(...) writes something in Output.",
-    "The quoted text is the message in this example.",
-    "Changing that message changes what appears when the program runs.",
-    "Explain describes code; Run executes it."
+    "The quoted text is the message; the round brackets hold what we give to print.",
+    "Run makes Python follow the code; Output shows what really happened.",
+    "Changing the message changes what Output shows."
   ],
   "sources": [
-    { "id": "hello", "kind": "valid", "code": "print(\"Hello!\")", "analysis": { "entryId": "python.print", "state": "recognized" }, "run": { "status": "succeeded", "output": "Hello!\n" } },
-    { "id": "cats", "kind": "valid", "code": "print(\"I like cats!\")", "analysis": { "entryId": "python.print", "state": "recognized" }, "run": { "status": "succeeded", "output": "I like cats!\n" } },
-    { "id": "child-name", "kind": "valid", "note": "An example of a guided-practice change.", "code": "print(\"Hi, I am Sam!\")", "analysis": { "entryId": "python.print", "state": "recognized" }, "run": { "status": "succeeded", "output": "Hi, I am Sam!\n" } },
-    { "id": "animal-sound", "kind": "valid", "note": "An example answer to the independent task; any non-empty message is accepted.", "code": "print(\"Woof woof!\")", "analysis": { "entryId": "python.print", "state": "recognized" }, "run": { "status": "succeeded", "output": "Woof woof!\n" } },
-    { "id": "single-quotes", "kind": "valid", "note": "Also correct Python; accepted although the lesson shows double quotes.", "code": "print('Hello!')", "analysis": { "entryId": "python.print", "state": "recognized" }, "run": { "status": "succeeded", "output": "Hello!\n" } },
-    { "id": "empty", "kind": "valid", "note": "An empty program runs and prints nothing.", "code": "", "analysis": { "isEmpty": true }, "run": { "status": "succeeded", "output": "" } },
-    { "id": "escape", "kind": "valid", "note": "Valid, but Output is not the quoted text character for character (\\n is a new line). Outside the pilot: the lesson describes the real Output, not the quotes.", "code": "print(\"Hi\\nthere\")", "analysis": { "entryId": "python.print", "state": "recognized" }, "run": { "status": "succeeded", "output": "Hi\nthere\n" } },
-    { "id": "outside-scope", "kind": "valid", "note": "Valid Python using a later idea (a name). Kiddy wording falls back honestly.", "code": "name = \"Sam\"\nprint(name)", "analysis": { "entryId": "python.assignment", "state": "recognized" }, "run": { "status": "succeeded", "output": "Sam\n" } },
-    { "id": "no-close-paren", "kind": "mistake", "code": "print(\"Hello!\"", "analysis": { "entryId": "python.print", "state": "incomplete" }, "run": { "status": "syntax", "errorName": "SyntaxError", "messageIncludes": "was never closed" } },
-    { "id": "no-end-quote", "kind": "mistake", "code": "print(\"Hello!)", "analysis": { "entryId": "python.print", "state": "incomplete", "unterminatedString": true }, "run": { "status": "syntax", "errorName": "SyntaxError", "messageIncludes": "unterminated string literal" } },
-    { "id": "no-quotes", "kind": "mistake", "code": "print(Hello!)", "analysis": { "entryId": "python.print", "state": "recognized" }, "run": { "status": "syntax", "errorName": "SyntaxError", "messageIncludes": "invalid syntax" } },
-    { "id": "no-quotes-word", "kind": "mistake", "code": "print(Hello)", "analysis": { "entryId": "python.print", "state": "recognized" }, "run": { "status": "runtime", "errorName": "NameError", "messageIncludes": "name 'Hello' is not defined" } },
-    { "id": "curly-quotes", "kind": "mistake", "code": "print(“Hello!”)", "analysis": { "entryId": "python.print", "state": "recognized" }, "run": { "status": "syntax", "errorName": "SyntaxError", "messageIncludes": "invalid character" } },
-    { "id": "no-parens", "kind": "mistake", "code": "print \"Hello!\"", "analysis": { "entryId": "python.print", "state": "malformed" }, "run": { "status": "syntax", "errorName": "SyntaxError", "messageIncludes": "Missing parentheses" } },
-    { "id": "extra-paren", "kind": "mistake", "code": "print(\"Hello!\"))", "analysis": { "entryId": null, "state": "unsupported" }, "run": { "status": "syntax", "errorName": "SyntaxError", "messageIncludes": "unmatched ')'" } },
-    { "id": "capital-print", "kind": "mistake", "code": "Print(\"Hello!\")", "analysis": { "entryId": "python.call", "state": "recognized" }, "run": { "status": "runtime", "errorName": "NameError", "messageIncludes": "name 'Print' is not defined" } }
+    {
+      "id": "hello",
+      "kind": "valid",
+      "code": "print(\"Hello!\")",
+      "analysis": {
+        "entryId": "python.print",
+        "state": "recognized"
+      },
+      "run": {
+        "status": "succeeded",
+        "output": "Hello!\n"
+      }
+    },
+    {
+      "id": "cats",
+      "kind": "valid",
+      "code": "print(\"I like cats!\")",
+      "analysis": {
+        "entryId": "python.print",
+        "state": "recognized"
+      },
+      "run": {
+        "status": "succeeded",
+        "output": "I like cats!\n"
+      }
+    },
+    {
+      "id": "child-name",
+      "kind": "valid",
+      "note": "An example of a guided-practice change.",
+      "code": "print(\"Hi, I am Sam!\")",
+      "analysis": {
+        "entryId": "python.print",
+        "state": "recognized"
+      },
+      "run": {
+        "status": "succeeded",
+        "output": "Hi, I am Sam!\n"
+      }
+    },
+    {
+      "id": "animal-sound",
+      "kind": "valid",
+      "note": "An example answer to the independent task; any non-empty message is accepted.",
+      "code": "print(\"Woof woof!\")",
+      "analysis": {
+        "entryId": "python.print",
+        "state": "recognized"
+      },
+      "run": {
+        "status": "succeeded",
+        "output": "Woof woof!\n"
+      }
+    },
+    {
+      "id": "single-quotes",
+      "kind": "valid",
+      "note": "Also correct Python; accepted although the lesson shows double quotes.",
+      "code": "print('Hello!')",
+      "analysis": {
+        "entryId": "python.print",
+        "state": "recognized"
+      },
+      "run": {
+        "status": "succeeded",
+        "output": "Hello!\n"
+      }
+    },
+    {
+      "id": "empty",
+      "kind": "valid",
+      "note": "An empty program runs and prints nothing.",
+      "code": "",
+      "analysis": {
+        "isEmpty": true
+      },
+      "run": {
+        "status": "succeeded",
+        "output": ""
+      }
+    },
+    {
+      "id": "escape",
+      "kind": "valid",
+      "note": "Valid, but Output is not the quoted text character for character (\\n is a new line). Outside the pilot: the lesson describes the real Output, not the quotes.",
+      "code": "print(\"Hi\\nthere\")",
+      "analysis": {
+        "entryId": "python.print",
+        "state": "recognized"
+      },
+      "run": {
+        "status": "succeeded",
+        "output": "Hi\nthere\n"
+      }
+    },
+    {
+      "id": "outside-scope",
+      "kind": "valid",
+      "note": "Valid Python using a later idea (a name). Kiddy wording falls back honestly.",
+      "code": "name = \"Sam\"\nprint(name)",
+      "analysis": {
+        "entryId": "python.assignment",
+        "state": "recognized"
+      },
+      "run": {
+        "status": "succeeded",
+        "output": "Sam\n"
+      }
+    },
+    {
+      "id": "no-close-paren",
+      "kind": "mistake",
+      "code": "print(\"Hello!\"",
+      "analysis": {
+        "entryId": "python.print",
+        "state": "incomplete"
+      },
+      "run": {
+        "status": "syntax",
+        "errorName": "SyntaxError",
+        "messageIncludes": "was never closed"
+      }
+    },
+    {
+      "id": "no-end-quote",
+      "kind": "mistake",
+      "code": "print(\"Hello!)",
+      "analysis": {
+        "entryId": "python.print",
+        "state": "incomplete",
+        "unterminatedString": true
+      },
+      "run": {
+        "status": "syntax",
+        "errorName": "SyntaxError",
+        "messageIncludes": "unterminated string literal"
+      }
+    },
+    {
+      "id": "no-quotes",
+      "kind": "mistake",
+      "code": "print(Hello!)",
+      "analysis": {
+        "entryId": "python.print",
+        "state": "recognized"
+      },
+      "run": {
+        "status": "syntax",
+        "errorName": "SyntaxError",
+        "messageIncludes": "invalid syntax"
+      }
+    },
+    {
+      "id": "no-quotes-word",
+      "kind": "mistake",
+      "code": "print(Hello)",
+      "analysis": {
+        "entryId": "python.print",
+        "state": "recognized"
+      },
+      "run": {
+        "status": "runtime",
+        "errorName": "NameError",
+        "messageIncludes": "name 'Hello' is not defined"
+      }
+    },
+    {
+      "id": "curly-quotes",
+      "kind": "mistake",
+      "code": "print(“Hello!”)",
+      "analysis": {
+        "entryId": "python.print",
+        "state": "recognized"
+      },
+      "run": {
+        "status": "syntax",
+        "errorName": "SyntaxError",
+        "messageIncludes": "invalid character"
+      }
+    },
+    {
+      "id": "no-parens",
+      "kind": "mistake",
+      "code": "print \"Hello!\"",
+      "analysis": {
+        "entryId": "python.print",
+        "state": "malformed"
+      },
+      "run": {
+        "status": "syntax",
+        "errorName": "SyntaxError",
+        "messageIncludes": "Missing parentheses"
+      }
+    },
+    {
+      "id": "extra-paren",
+      "kind": "mistake",
+      "code": "print(\"Hello!\"))",
+      "analysis": {
+        "entryId": null,
+        "state": "unsupported"
+      },
+      "run": {
+        "status": "syntax",
+        "errorName": "SyntaxError",
+        "messageIncludes": "unmatched ')'"
+      }
+    },
+    {
+      "id": "capital-print",
+      "kind": "mistake",
+      "code": "Print(\"Hello!\")",
+      "analysis": {
+        "entryId": "python.call",
+        "state": "recognized"
+      },
+      "run": {
+        "status": "runtime",
+        "errorName": "NameError",
+        "messageIncludes": "name 'Print' is not defined"
+      }
+    },
+    {
+      "id": "bananas",
+      "kind": "valid",
+      "note": "The changed message suggested in the dialogue; other messages are accepted.",
+      "code": "print(\"Bwoo likes bananas!\")",
+      "analysis": {
+        "entryId": "python.print",
+        "state": "recognized"
+      },
+      "run": {
+        "status": "succeeded",
+        "output": "Bwoo likes bananas!\n"
+      }
+    },
+    {
+      "id": "apostrophe",
+      "kind": "valid",
+      "note": "An apostrophe inside a double-quoted message is message text, not a broken quote.",
+      "code": "print(\"It's my turn!\")",
+      "analysis": {
+        "entryId": "python.print",
+        "state": "recognized"
+      },
+      "run": {
+        "status": "succeeded",
+        "output": "It's my turn!\n"
+      }
+    },
+    {
+      "id": "curly-inside",
+      "kind": "valid",
+      "note": "Curly quotation marks inside a straight-quoted message are message text, not a mistake.",
+      "code": "print(\"Bloo said “hi”\")",
+      "analysis": {
+        "entryId": "python.print",
+        "state": "recognized"
+      },
+      "run": {
+        "status": "succeeded",
+        "output": "Bloo said “hi”\n"
+      }
+    }
   ],
   "steps": [
     {
-      "id": "arrive.welcome", "phase": "A", "objective": "Know what we are about to make: a real program that makes the computer say hello.",
-      "prerequisites": [], "source": null, "highlight": null, "explanation": null,
+      "id": "open.snake",
+      "kind": "talk",
+      "question": "what",
+      "attention": "conversation",
+      "focus": null,
       "lines": [
-        { "role": "teacher", "spoken": "Today we will make the computer say hello. We will write real code.", "caption": "Today we will make the computer say hello. We will write real code." },
-        { "role": "student", "spoken": "Real code? Like grown-up coders write?", "caption": "Real code? Like grown-up coders write?" },
-        { "role": "teacher", "spoken": "Yes. We will use a coding language called Python.", "caption": "Yes. We will use a coding language called Python.", "adult": "The lesson opens its own document (\"Say hello\", Python) through the normal document controls. Existing documents are not changed.", "pronunciation": "Python: PIE-thon." }
+        {
+          "id": "open.snake.1",
+          "speaker": "student",
+          "pose": "think",
+          "caption": "Python? Is that a snake?"
+        },
+        {
+          "id": "open.snake.2",
+          "speaker": "teacher",
+          "pose": "idle",
+          "caption": "This Python is a language. We use it to give the computer instructions!"
+        }
       ],
-      "action": "none", "advance": "The lines finish, then the lesson moves on by itself (nothing to do yet).",
-      "controls": "Pause, Hear again and Leave are available from the first line.", "recovery": ["help.leave"]
+      "expects": {
+        "action": "continue",
+        "label": "Tell me more"
+      }
     },
     {
-      "id": "arrive.editor-output", "phase": "A", "objective": "Recognise the editor (where code is written) and Output (what the program really writes).",
-      "prerequisites": [], "source": null, "highlight": { "kind": "region", "region": "editor", "then": "output" }, "explanation": null,
+      "id": "open.why",
+      "kind": "talk",
+      "question": "why",
+      "attention": "conversation",
+      "focus": null,
       "lines": [
-        { "role": "teacher", "spoken": "This big box is the editor. We write code here.", "caption": "This big box is the editor. We write code here." },
-        { "role": "student", "spoken": "Where will the computer show what it does?", "caption": "Where will the computer show what it does?" },
-        { "role": "teacher", "spoken": "Down here, in Output. Output shows what the program really writes when it runs.", "caption": "Down here, in Output. Output shows what the program really writes when it runs." }
+        {
+          "id": "open.why.1",
+          "speaker": "student",
+          "pose": "think",
+          "caption": "Why does the computer need instructions?"
+        },
+        {
+          "id": "open.why.2",
+          "speaker": "teacher",
+          "pose": "idle",
+          "caption": "A computer can't guess what we want. It follows our instructions exactly, one at a time."
+        }
       ],
-      "action": "none", "advance": "The lines finish.",
-      "controls": "Pause stops the line and keeps the highlight; Hear again replays this step's lines.", "recovery": ["help.leave"]
+      "expects": {
+        "action": "continue",
+        "label": "Continue"
+      }
     },
     {
-      "id": "arrive.explain-panel", "phase": "A", "objective": "Tell the explanation panel apart from Output: one explains, the other shows what happened.",
-      "prerequisites": ["arrive.editor-output"], "source": null, "highlight": { "kind": "region", "region": "learningPanel" }, "explanation": null,
+      "id": "editor.where",
+      "kind": "talk",
+      "question": "where",
+      "attention": "feature",
+      "focus": "editor",
+      "tutorial": "editor",
       "lines": [
-        { "role": "teacher", "spoken": "This side helps us understand code. It tells us what the code means.", "caption": "This side helps us understand code. It tells us what the code means." },
-        { "role": "student", "spoken": "Does it make the code work?", "caption": "Does it make the code work?" },
-        { "role": "teacher", "spoken": "No. It only explains. Output shows what really happened.", "caption": "No. It only explains. Output shows what really happened." }
+        {
+          "id": "editor.where.1",
+          "speaker": "student",
+          "pose": "think",
+          "caption": "Where do we put the instructions?"
+        },
+        {
+          "id": "editor.where.2",
+          "speaker": "teacher",
+          "pose": "idle",
+          "caption": "In this box on the left. This is our code editor."
+        }
       ],
-      "action": "none", "advance": "The lines finish.",
-      "controls": "As before.", "recovery": ["help.leave"]
+      "expects": {
+        "action": "continue",
+        "label": "Continue"
+      }
     },
     {
-      "id": "arrive.lesson-controls", "phase": "A", "objective": "Know the lesson's own controls before any of them is needed: Next, Hear again, Pause, Help and Leave.",
-      "prerequisites": [], "source": null, "highlight": { "kind": "region", "region": "lessonStrip" }, "explanation": null,
+      "id": "code.write",
+      "kind": "task",
+      "question": "how",
+      "attention": "action",
+      "focus": "editor",
+      "source": "hello",
       "lines": [
-        { "role": "teacher", "spoken": "These buttons are for our lesson. Hear again says it one more time. Pause waits. Help gives a clue. Leave stops the lesson.", "caption": "These buttons are for our lesson. Hear again says it one more time. Pause waits. Help gives a clue. Leave stops the lesson." },
-        { "role": "teacher", "spoken": "When you are ready to go on, press Next.", "caption": "When you are ready to go on, press Next." }
+        {
+          "id": "code.write.1",
+          "speaker": "teacher",
+          "pose": "idle",
+          "caption": "Here is our first instruction: `print(\"Hello!\")`"
+        },
+        {
+          "id": "code.write.2",
+          "speaker": "teacher",
+          "pose": "idle",
+          "caption": "Type it in the editor, or press Write it for me."
+        }
       ],
-      "action": "next", "advance": "The learner presses Next (the first control the learner uses; introduced in this step).",
-      "controls": "Each control is spotlit as it is named; reduced motion shows a still outline.", "recovery": ["help.ask", "help.leave"]
+      "task": "Type `print(\"Hello!\")` in the editor, or press Write it for me.",
+      "expects": {
+        "action": "example",
+        "label": "Write it for me",
+        "example": "hello",
+        "until": "lesson-shaped"
+      },
+      "help": [
+        {
+          "id": "code.write.help.1",
+          "speaker": "teacher",
+          "pose": "idle",
+          "caption": "Copy it exactly: the word print, a round bracket, a quote, Hello!, a quote, and a round bracket."
+        }
+      ]
     },
     {
-      "id": "demo.type", "phase": "B", "objective": "See real code being written in the real editor.",
-      "prerequisites": ["arrive.editor-output"], "source": "hello", "highlight": { "kind": "region", "region": "editor" }, "explanation": null,
+      "id": "code.print",
+      "kind": "talk",
+      "question": "how",
+      "attention": "feature",
+      "focus": "editor",
+      "spotlight": {
+        "part": "Built-in function"
+      },
+      "source": "hello",
       "lines": [
-        { "role": "teacher", "spoken": "Watch me write one line of code.", "caption": "Watch me write one line of code." },
-        { "role": "teacher", "spoken": "That is our whole program. Just one line.", "caption": "That is our whole program. Just one line.", "adult": "Demonstration edit: the lesson inserts print(\"Hello!\") into its own document through the editor's undoable insert path, letter by letter only when motion is allowed (otherwise at once)." }
+        {
+          "id": "code.print.1",
+          "speaker": "teacher",
+          "pose": "idle",
+          "caption": "`print` writes something in Output."
+        },
+        {
+          "id": "code.print.2",
+          "speaker": "student",
+          "pose": "think",
+          "caption": "Does print need paper?"
+        },
+        {
+          "id": "code.print.3",
+          "speaker": "teacher",
+          "pose": "idle",
+          "caption": "Not here! It puts our message on the screen."
+        }
       ],
-      "action": "demo:type", "advance": "The demonstration edit is in the editor and the lines finish.",
-      "controls": "Pause during typing finishes the edit at once and waits. Leave keeps whatever is in the document.", "recovery": ["help.leave"]
+      "expects": {
+        "action": "continue",
+        "label": "Continue"
+      }
     },
     {
-      "id": "demo.print", "phase": "B", "objective": "print is the instruction that writes something in Output.",
-      "prerequisites": ["demo.type"], "source": "hello", "highlight": { "kind": "part", "label": "Built-in function", "text": "print" }, "explanation": "python.print.part.function",
+      "id": "code.message",
+      "kind": "talk",
+      "question": "how",
+      "attention": "feature",
+      "focus": "editor",
+      "spotlight": {
+        "part": "Argument"
+      },
+      "source": "hello",
       "lines": [
-        { "role": "teacher", "spoken": "This word is print. In Python, print means: write something in Output.", "caption": "This word is print. In Python, print means: write something in Output." },
-        { "role": "student", "spoken": "Does print use a printer? With paper?", "caption": "Does print use a printer? With paper?" },
-        { "role": "teacher", "spoken": "Not here. Here, print writes on the screen, in Output.", "caption": "Not here. Here, print writes on the screen, in Output.", "adult": "print is a built-in function. Its arguments are converted to text and written to standard output, which ISeeCode shows in Output." }
+        {
+          "id": "code.message.1",
+          "speaker": "teacher",
+          "pose": "idle",
+          "caption": "The words inside the quotes are the message."
+        },
+        {
+          "id": "code.message.2",
+          "speaker": "student",
+          "pose": "think",
+          "caption": "So the quotes go around the words?"
+        },
+        {
+          "id": "code.message.3",
+          "speaker": "teacher",
+          "pose": "idle",
+          "caption": "Yes. One quote at the start, and one at the end."
+        }
       ],
-      "action": "none", "advance": "The lines finish.",
-      "controls": "As before.", "recovery": ["help.leave"]
+      "expects": {
+        "action": "continue",
+        "label": "Continue"
+      }
     },
     {
-      "id": "demo.message", "phase": "B", "objective": "The quoted text is the message in this example; the quote marks show where it starts and stops.",
-      "prerequisites": ["demo.print"], "source": "hello", "highlight": { "kind": "part", "label": "Argument", "text": "\"Hello!\"" }, "explanation": "python.print.part.string",
+      "id": "code.brackets",
+      "kind": "talk",
+      "question": "how",
+      "attention": "feature",
+      "focus": "editor",
+      "spotlight": {
+        "part": "Arguments"
+      },
+      "source": "hello",
       "lines": [
-        { "role": "teacher", "spoken": "The words inside the quote marks are our message. Hello!", "caption": "The words inside the quote marks are our message: Hello!" },
-        { "role": "student", "spoken": "Why are there little marks at each end?", "caption": "Why are there little marks at each end?" },
-        { "role": "teacher", "spoken": "They show where the message starts and stops. In this line, print writes the words between them. It does not write the quote marks.", "caption": "They show where the message starts and stops. In this line, print writes the words between them. It does not write the quote marks.", "adult": "Accurate for this example only. Quotes make a string; they do not always mean something appears on screen (name = \"Sam\" stores text without printing it)." }
+        {
+          "id": "code.brackets.1",
+          "speaker": "teacher",
+          "pose": "idle",
+          "caption": "The round brackets hold what we give to print."
+        },
+        {
+          "id": "code.brackets.2",
+          "speaker": "student",
+          "pose": "idle",
+          "caption": "One opens, and one closes!"
+        }
       ],
-      "action": "none", "advance": "The lines finish.",
-      "controls": "As before.", "recovery": ["help.leave"]
+      "expects": {
+        "action": "continue",
+        "label": "Continue"
+      }
     },
     {
-      "id": "demo.brackets", "phase": "B", "objective": "The round brackets hold what we give to print; both are needed.",
-      "prerequisites": ["demo.message"], "source": "hello", "highlight": { "kind": "part", "label": "Arguments", "text": "( )" }, "explanation": "python.print.part.parentheses",
+      "id": "run.predict",
+      "kind": "talk",
+      "question": "when",
+      "attention": "conversation",
+      "focus": null,
       "lines": [
-        { "role": "teacher", "spoken": "These round brackets hold the message we give to print. One opens. One closes.", "caption": "These round brackets hold the message we give to print. One opens. One closes." },
-        { "role": "student", "spoken": "Like a hug around the message?", "caption": "Like a hug around the message?" },
-        { "role": "teacher", "spoken": "Yes, they go all the way around it. Coders call them parentheses. We need both.", "caption": "Yes, they go all the way around it. Coders call them parentheses. We need both.", "pronunciation": "parentheses: puh-REN-thuh-seez." }
+        {
+          "id": "run.predict.1",
+          "speaker": "student",
+          "pose": "think",
+          "caption": "When does Python follow our code?"
+        },
+        {
+          "id": "run.predict.2",
+          "speaker": "teacher",
+          "pose": "think",
+          "caption": "When we run it. First, a guess: what do you think Python will show?"
+        }
       ],
-      "action": "none", "advance": "The lines finish.",
-      "controls": "As before.", "recovery": ["help.leave"]
+      "expects": {
+        "action": "continue",
+        "label": "I have my guess"
+      }
     },
     {
-      "id": "demo.explain", "phase": "B", "objective": "Explain describes the code; it does not run it, so Output stays empty.",
-      "prerequisites": ["arrive.explain-panel", "demo.message"], "source": "hello", "highlight": { "kind": "region", "region": "explainButton", "then": "learningPanel" }, "explanation": "python.print.line",
+      "id": "run.press",
+      "kind": "task",
+      "question": "when",
+      "attention": "feature",
+      "focus": "runButton",
+      "tutorial": "run",
       "lines": [
-        { "role": "teacher", "spoken": "Now I press Explain. Explain reads our code and tells us what it means.", "caption": "Now I press Explain. Explain reads our code and tells us what it means." },
-        { "role": "teacher", "spoken": "It says this line will write our message in Output. But look: Output is still empty. Explain did not run the code.", "caption": "It says this line will write our message in Output. But look: Output is still empty. Explain did not run the code.", "adult": "True only while the lesson document has no run result. The controller checks Output before this line and uses demo.explain-had-output instead if a result is shown." }
+        {
+          "id": "run.press.1",
+          "speaker": "teacher",
+          "pose": "idle",
+          "caption": "This is Run. Press it to tell Python to follow your code."
+        }
       ],
-      "action": "demo:explain", "advance": "The real Walkthrough for this revision is shown and the lines finish.",
-      "controls": "As before.", "recovery": ["help.leave"]
+      "task": "Press Run, above your code.",
+      "expects": {
+        "action": "run",
+        "until": "run-succeeded"
+      },
+      "help": [
+        {
+          "id": "run.press.help.1",
+          "speaker": "teacher",
+          "pose": "idle",
+          "caption": "Look above your code, at the top of the left panel. Press the button called Run."
+        }
+      ],
+      "recovery": [
+        "fix.curly-quotes",
+        "fix.no-end-quote",
+        "fix.no-close-paren",
+        "fix.no-quotes",
+        "fix.no-parens",
+        "fix.capital-print",
+        "fix.unknown-shape",
+        "fix.outside-scope",
+        "fix.empty"
+      ]
     },
     {
-      "id": "demo.run", "phase": "B", "objective": "Run makes the computer follow the code; the real result appears in Output.",
-      "prerequisites": ["demo.explain"], "source": "hello", "highlight": { "kind": "region", "region": "runButton", "then": "output" }, "explanation": null,
+      "id": "run.output",
+      "kind": "talk",
+      "question": "when",
+      "attention": "feature",
+      "focus": "output",
+      "tutorial": "output",
       "lines": [
-        { "role": "teacher", "spoken": "Now I press Run. Run makes the computer follow our code.", "caption": "Now I press Run. Run makes the computer follow our code." },
-        { "role": "teacher", "spoken": "Look at Output. It says Hello!", "caption": "Look at Output. It says Hello!", "adult": "Spoken only after the real run of this revision succeeded with exactly Hello! and a new line. Otherwise the matching system step plays." },
-        { "role": "student", "spoken": "It did what the code said!", "caption": "It did what the code said!" }
+        {
+          "id": "run.output.1",
+          "speaker": "teacher",
+          "pose": "idle",
+          "caption": "Look at Output, under your code. Python printed: {output}"
+        },
+        {
+          "id": "run.output.2",
+          "speaker": "student",
+          "pose": "idle",
+          "caption": "It printed the message, but not the quotes around it!"
+        }
       ],
-      "action": "demo:run", "advance": "The real run of this revision finishes with status succeeded and output exactly \"Hello!\\n\".",
-      "controls": "Pause waits; the run itself is not paused (Python runs in about a second). Leave does not stop a run that has started; Stop does.", "recovery": ["system.loading", "system.load-failed", "system.run-failed", "system.busy"]
+      "expects": {
+        "action": "continue",
+        "label": "Continue"
+      }
     },
     {
-      "id": "demo.connect", "phase": "B", "objective": "Connect the source to the result: code is instructions, Output shows what happened.",
-      "prerequisites": ["demo.run"], "source": "hello", "highlight": { "kind": "part-inner", "label": "Argument", "then": "output" }, "explanation": null,
+      "id": "change.task",
+      "kind": "task",
+      "question": "change",
+      "attention": "action",
+      "focus": "editor",
+      "spotlight": {
+        "part": "Argument",
+        "inner": true
+      },
       "lines": [
-        { "role": "teacher", "spoken": "Hello! in our code. Hello! in Output.", "caption": "Hello! in our code. Hello! in Output." },
-        { "role": "student", "spoken": "So the code told the computer what to do?", "caption": "So the code told the computer what to do?" },
-        { "role": "teacher", "spoken": "Yes. Code is instructions for the computer. Output shows what happened when it followed them.", "caption": "Yes. Code is instructions for the computer. Output shows what happened when it followed them." }
+        {
+          "id": "change.task.1",
+          "speaker": "teacher",
+          "pose": "idle",
+          "caption": "Now change the words inside the quotes. Keep the quotes and the brackets."
+        },
+        {
+          "id": "change.task.2",
+          "speaker": "student",
+          "pose": "idle",
+          "caption": "I would make it say: Bwoo likes bananas!"
+        },
+        {
+          "id": "change.task.3",
+          "speaker": "teacher",
+          "pose": "idle",
+          "caption": "Choose any words you like. Guess what Python will show, then press Run."
+        }
       ],
-      "action": "none", "advance": "The lines finish.",
-      "controls": "As before.", "recovery": ["help.leave"]
+      "task": "Change the words inside the quotes. Then press Run.",
+      "expects": {
+        "action": "run",
+        "until": "run-new-message"
+      },
+      "help": [
+        {
+          "id": "change.task.help.1",
+          "speaker": "teacher",
+          "pose": "idle",
+          "caption": "Click between the two quotes. Change the words there, then press Run."
+        }
+      ],
+      "recovery": [
+        "fix.same-output",
+        "fix.curly-quotes",
+        "fix.no-end-quote",
+        "fix.no-close-paren",
+        "fix.no-quotes",
+        "fix.no-parens",
+        "fix.capital-print",
+        "fix.unknown-shape",
+        "fix.outside-scope",
+        "fix.empty"
+      ],
+      "source": "hello"
     },
     {
-      "id": "guided.change", "phase": "C", "objective": "Change only the message inside the quote marks, keeping print, the brackets and both quote marks.",
-      "prerequisites": ["demo.connect"], "source": "hello", "highlight": { "kind": "part-inner", "label": "Argument" }, "explanation": "python.print.part.string",
+      "id": "change.result",
+      "kind": "talk",
+      "question": "change",
+      "attention": "review",
+      "focus": "output",
       "lines": [
-        { "role": "student", "spoken": "Can I make it say something different?", "caption": "Can I make it say something different?" },
-        { "role": "teacher", "spoken": "Yes. Let's change the message. Change only the words between the quote marks.", "caption": "Yes. Let's change the message. Change only the words between the quote marks." },
-        { "role": "teacher", "spoken": "Keep print. Keep the round brackets. Keep both quote marks. You could write your name, or Hi there.", "caption": "Keep print, the round brackets and both quote marks. You could write your name, or Hi there.", "adult": "A grown-up may help with typing. Spelling does not matter here; the idea is choosing a new message. The edit is the learner's own and stays in the document's undo history." }
+        {
+          "id": "change.result.1",
+          "speaker": "teacher",
+          "pose": "idle",
+          "caption": "Python printed your new message: {output}"
+        },
+        {
+          "id": "change.result.2",
+          "speaker": "student",
+          "pose": "idle",
+          "caption": "We changed the message, so Output changed too!"
+        },
+        {
+          "id": "change.result.3",
+          "speaker": "teacher",
+          "pose": "idle",
+          "caption": "Yes. Python prints the message we give it."
+        }
       ],
-      "action": "learner:edit", "advance": "The source changes and is still lesson-shaped: one recognised print with one string argument whose text differs from the demonstration. Then guided.run.",
-      "controls": "While the learner edits, no line plays over typing; prompts wait until the editor has been still for 2 seconds. Help gives the next clue.", "recovery": ["fix.empty", "fix.no-end-quote", "fix.no-close-paren", "fix.no-quotes", "fix.curly-quotes", "fix.no-parens", "fix.capital-print", "fix.unknown-shape", "help.ask"]
+      "expects": {
+        "action": "continue",
+        "label": "Continue"
+      }
     },
     {
-      "id": "guided.run", "phase": "C", "objective": "Run the learner's own edited program.",
-      "prerequisites": ["guided.change", "demo.run"], "source": null, "highlight": { "kind": "region", "region": "runButton" }, "explanation": null,
+      "id": "own.task",
+      "kind": "task",
+      "question": "try",
+      "attention": "action",
+      "focus": "editor",
       "lines": [
-        { "role": "teacher", "spoken": "Now press Run, and watch Output.", "caption": "Now press Run, and watch Output." }
+        {
+          "id": "own.task.1",
+          "speaker": "teacher",
+          "pose": "idle",
+          "caption": "Your turn. Make Python say something of your own."
+        },
+        {
+          "id": "own.task.2",
+          "speaker": "student",
+          "pose": "idle",
+          "caption": "I'll watch. You choose the words!"
+        }
       ],
-      "action": "learner:run", "advance": "A real run of the current revision finishes. Succeeded: guided.result. Same output as before: fix.same-output. Syntax or runtime error: the matching fix step. System status: the matching system step.",
-      "controls": "As before.", "recovery": ["fix.same-output", "fix.no-end-quote", "fix.no-close-paren", "fix.no-quotes", "fix.curly-quotes", "fix.no-parens", "fix.capital-print", "fix.unknown-shape", "system.loading", "system.load-failed", "system.run-failed", "system.busy"]
+      "task": "Make Python say something new. Then press Run.",
+      "expects": {
+        "action": "run",
+        "until": "run-new-message"
+      },
+      "help": [
+        {
+          "id": "own.task.help.1",
+          "speaker": "teacher",
+          "pose": "idle",
+          "caption": "Write any words between the quotes, like the sound your favourite animal makes. Then press Run."
+        }
+      ],
+      "recovery": [
+        "fix.same-output",
+        "fix.curly-quotes",
+        "fix.no-end-quote",
+        "fix.no-close-paren",
+        "fix.no-quotes",
+        "fix.no-parens",
+        "fix.capital-print",
+        "fix.unknown-shape",
+        "fix.outside-scope",
+        "fix.empty"
+      ]
     },
     {
-      "id": "guided.result", "phase": "C", "objective": "Changing the message in the code changed what appeared when the program ran.",
-      "prerequisites": ["guided.run"], "source": null, "highlight": { "kind": "part-inner", "label": "Argument", "then": "output" }, "explanation": null,
+      "id": "own.result",
+      "kind": "talk",
+      "question": "try",
+      "attention": "review",
+      "focus": "output",
       "lines": [
-        { "role": "teacher", "spoken": "Look at Output. It shows your new message.", "caption": "Look at Output. It shows your new message.", "adult": "Spoken only when the run succeeded and its output is the quoted text followed by a new line. Otherwise (for example a backslash in the message) guided.result-other plays." },
-        { "role": "student", "spoken": "It changed because we changed the code!", "caption": "It changed because we changed the code!" },
-        { "role": "teacher", "spoken": "Yes. New message in the code, new message in Output.", "caption": "Yes. New message in the code, new message in Output." },
-        { "role": "teacher", "spoken": "Your message is text. In Python, text like this is called a string.", "caption": "Your message is text. In Python, text like this is called a string.", "adult": "First use of the term string, after the learner has made and run a change. It is named, not tested." }
+        {
+          "id": "own.result.1",
+          "speaker": "teacher",
+          "pose": "idle",
+          "caption": "Python printed: {output}"
+        },
+        {
+          "id": "own.result.2",
+          "speaker": "student",
+          "pose": "idle",
+          "caption": "You can change it and run it again whenever you like."
+        }
       ],
-      "action": "none", "advance": "The lines finish.",
-      "controls": "As before.", "recovery": ["help.leave"]
+      "expects": {
+        "action": "continue",
+        "label": "Continue"
+      }
     },
     {
-      "id": "guided.result-other", "phase": "C", "objective": "Describe a successful run whose output is not simply the quoted text, without guessing.",
-      "prerequisites": ["guided.run"], "source": null, "highlight": { "kind": "region", "region": "output" }, "explanation": null,
+      "id": "close.recap",
+      "kind": "finish",
+      "question": null,
+      "attention": "conversation",
+      "focus": null,
       "lines": [
-        { "role": "teacher", "spoken": "Your program ran. Look at Output to see exactly what it wrote.", "caption": "Your program ran. Look at Output to see exactly what it wrote." }
+        {
+          "id": "close.recap.1",
+          "speaker": "teacher",
+          "pose": "idle",
+          "caption": "You wrote an instruction, ran it, and saw your message in Output."
+        },
+        {
+          "id": "close.recap.2",
+          "speaker": "student",
+          "pose": "idle",
+          "caption": "And our code stays here, so we can keep playing with it."
+        }
       ],
-      "action": "none", "advance": "The lines finish; then guided.result's string line, then predict.message.",
-      "controls": "As before.", "recovery": ["help.ask"]
+      "expects": {
+        "action": "finish",
+        "label": "Finish lesson"
+      }
     },
     {
-      "id": "predict.message", "phase": "D", "objective": "Predict what a new message will make Output show, before running it.",
-      "prerequisites": ["guided.result"], "source": "cats", "highlight": { "kind": "part", "label": "Argument", "text": "\"I like cats!\"" }, "explanation": "python.print.line",
+      "id": "fix.no-end-quote",
+      "kind": "recovery",
+      "attention": "action",
+      "focus": "editor",
+      "source": "no-end-quote",
       "lines": [
-        { "role": "teacher", "spoken": "Now I will change the message to: I like cats.", "caption": "Now I will change the message to: I like cats!", "adult": "Demonstration edit (one revision). The learner's previous version stays in undo history. The message is read aloud, so no reading is required." },
-        { "role": "teacher", "spoken": "Before we press Run, what do you think Output will show? Say it out loud, or tell your grown-up.", "caption": "Before we press Run, what do you think Output will show? Say it out loud, or tell your grown-up.", "adult": "Expected reasoning: print writes the message inside the quote marks, so Output shows I like cats! Acceptable answers: \"I like cats\" in any wording. Useful misconceptions to listen for: the whole line including print and quote marks, or nothing at all. The app does not record or judge the answer." },
-        { "role": "teacher", "spoken": "Now press Run to find out.", "caption": "Now press Run to find out." }
-      ],
-      "action": "learner:run", "advance": "A real run of this revision finishes (succeeded with \"I like cats!\\n\": predict.check). If the learner edits first, the step follows the edited code instead: guided.run's rules apply.",
-      "controls": "There is no time limit for thinking; Next is not shown, so nothing hurries the answer.", "recovery": ["system.loading", "system.load-failed", "system.run-failed", "system.busy", "help.ask"]
+        {
+          "id": "fix.no-end-quote.1",
+          "speaker": "teacher",
+          "pose": "think",
+          "caption": "The message has a quote at the start, but not at the end. Add `\"` after the last word, before the `)`."
+        }
+      ]
     },
     {
-      "id": "predict.check", "phase": "D", "objective": "Compare the prediction with the real result and give the reason.",
-      "prerequisites": ["predict.message"], "source": "cats", "highlight": { "kind": "part-inner", "label": "Argument", "then": "output" }, "explanation": null,
+      "id": "fix.no-close-paren",
+      "kind": "recovery",
+      "attention": "action",
+      "focus": "editor",
+      "source": "no-close-paren",
       "lines": [
-        { "role": "teacher", "spoken": "Output says I like cats! Python wrote the words between the quote marks.", "caption": "Output says: I like cats! Python wrote the words between the quote marks." },
-        { "role": "student", "spoken": "It didn't write print, or the quote marks.", "caption": "It didn't write print, or the quote marks." },
-        { "role": "teacher", "spoken": "That's right. print is the instruction. The words in the quote marks are the message.", "caption": "That's right. print is the instruction. The words in the quote marks are the message." }
-      ],
-      "action": "none", "advance": "The lines finish.",
-      "controls": "As before.", "recovery": ["help.leave"]
+        {
+          "id": "fix.no-close-paren.1",
+          "speaker": "teacher",
+          "pose": "think",
+          "caption": "There is an opening round bracket, but no closing one. Add `)` at the end."
+        }
+      ]
     },
     {
-      "id": "predict.explain", "phase": "D", "objective": "Predict that Explain will not change Output, then check.",
-      "prerequisites": ["demo.explain", "predict.check"], "source": "cats", "highlight": { "kind": "region", "region": "explainButton" }, "explanation": "shared.explain-does-not-run",
+      "id": "fix.no-quotes",
+      "kind": "recovery",
+      "attention": "action",
+      "focus": "editor",
+      "source": "no-quotes",
       "lines": [
-        { "role": "student", "spoken": "What if we press Explain now? Will Output change?", "caption": "What if we press Explain now? Will Output change?" },
-        { "role": "teacher", "spoken": "What do you think? Press Explain, then look at Output.", "caption": "What do you think? Press Explain, then look at Output." }
-      ],
-      "action": "learner:explain", "advance": "The learner presses Explain and the Walkthrough for this revision is shown.",
-      "controls": "As before.", "recovery": ["help.ask"]
+        {
+          "id": "fix.no-quotes.1",
+          "speaker": "teacher",
+          "pose": "think",
+          "caption": "The message needs quotes: one at the start and one at the end. Without them, Python doesn't know it is a message."
+        }
+      ]
     },
     {
-      "id": "predict.explain-check", "phase": "D", "objective": "Explain describes code; only Run makes it happen.",
-      "prerequisites": ["predict.explain"], "source": "cats", "highlight": { "kind": "region", "region": "output", "then": "learningPanel" }, "explanation": "shared.explain-does-not-run",
+      "id": "fix.curly-quotes",
+      "kind": "recovery",
+      "attention": "action",
+      "focus": "editor",
+      "source": "curly-quotes",
       "lines": [
-        { "role": "teacher", "spoken": "Output did not change. Explain tells us what the code means. Only Run makes the code happen.", "caption": "Output did not change. Explain tells us what the code means. Only Run makes the code happen.", "adult": "The controller confirms Output's run result is the same object before and after Explain before this line plays." }
-      ],
-      "action": "none", "advance": "The lines finish.",
-      "controls": "As before.", "recovery": ["help.leave"]
+        {
+          "id": "fix.curly-quotes.1",
+          "speaker": "teacher",
+          "pose": "think",
+          "caption": "These quotes are curly, like “ ”. Some keyboards make them by themselves. Python needs straight quotes, like \" \"."
+        }
+      ]
     },
     {
-      "id": "own.task", "phase": "E", "objective": "Use the same idea in a familiar but different task, with the learner's own choice of message.",
-      "prerequisites": ["guided.result", "predict.check"], "source": null, "highlight": { "kind": "region", "region": "editor" }, "explanation": null,
+      "id": "fix.no-parens",
+      "kind": "recovery",
+      "attention": "action",
+      "focus": "editor",
+      "source": "no-parens",
       "lines": [
-        { "role": "teacher", "spoken": "Your turn to choose. Make the computer say the sound your favourite animal makes. Then press Run.", "caption": "Your turn to choose. Make the computer say the sound your favourite animal makes. Then press Run.", "adult": "Any non-empty message is accepted, including another greeting. A grown-up may help with typing. No new syntax or control is needed." },
-        { "role": "student", "spoken": "Can it be any animal?", "caption": "Can it be any animal?" },
-        { "role": "teacher", "spoken": "Any animal you like. You choose the words.", "caption": "Any animal you like. You choose the words." }
-      ],
-      "action": "learner:run", "advance": "A real run of the learner's revision succeeds and the source is lesson-shaped (one or more recognised print lines, each with string messages). Then own.result. Errors and system states follow guided.run's recovery.",
-      "controls": "No prompts play while the learner types; Help is available.", "recovery": ["fix.empty", "fix.no-end-quote", "fix.no-close-paren", "fix.no-quotes", "fix.curly-quotes", "fix.no-parens", "fix.capital-print", "fix.unknown-shape", "system.loading", "system.load-failed", "system.run-failed", "system.busy", "help.ask"]
+        {
+          "id": "fix.no-parens.1",
+          "speaker": "teacher",
+          "pose": "think",
+          "caption": "In Python, print's message goes inside round brackets, like this: `print(\"Hello!\")`"
+        }
+      ]
     },
     {
-      "id": "own.result", "phase": "E", "objective": "Notice the learner's own instruction produced the result, and offer another try.",
-      "prerequisites": ["own.task"], "source": null, "highlight": { "kind": "region", "region": "output" }, "explanation": null,
+      "id": "fix.capital-print",
+      "kind": "recovery",
+      "attention": "action",
+      "focus": "editor",
+      "source": "capital-print",
       "lines": [
-        { "role": "teacher", "spoken": "Output shows the message from your code.", "caption": "Output shows the message from your code." },
-        { "role": "student", "spoken": "Can I try a different animal?", "caption": "Can I try a different animal?" },
-        { "role": "teacher", "spoken": "Yes. Change the words, then press Run again. When you are ready to finish, press Next.", "caption": "Yes. Change the words, then press Run again. When you are ready to finish, press Next." }
-      ],
-      "action": "next", "advance": "The learner presses Next. Further edits and runs before that are ordinary workspace use; recovery lines still apply to them.",
-      "controls": "As before.", "recovery": ["help.ask", "help.leave"]
+        {
+          "id": "fix.capital-print.1",
+          "speaker": "teacher",
+          "pose": "think",
+          "caption": "Python is very exact about names. `print` is written with small letters only."
+        }
+      ]
     },
     {
-      "id": "finish.recap", "phase": "G", "objective": "Recap what was learned in simple words.",
-      "prerequisites": ["own.result"], "source": null, "highlight": null, "explanation": null,
+      "id": "fix.unknown-shape",
+      "kind": "recovery",
+      "attention": "review",
+      "focus": "output",
+      "source": "extra-paren",
       "lines": [
-        { "role": "teacher", "spoken": "Today you wrote real Python code. Code gives the computer instructions.", "caption": "Today you wrote real Python code. Code gives the computer instructions." },
-        { "role": "student", "spoken": "And print writes a message in Output!", "caption": "And print writes a message in Output!" },
-        { "role": "teacher", "spoken": "Yes. The message goes between the quote marks. It is a string. Change it, press Run, and Output changes too.", "caption": "Yes. The message goes between the quote marks. It is a string. Change it, press Run, and Output changes too." },
-        { "role": "teacher", "spoken": "Explain tells us what code means. Run makes it happen.", "caption": "Explain tells us what code means. Run makes it happen." }
-      ],
-      "action": "none", "advance": "The lines finish.",
-      "controls": "As before.", "recovery": ["help.leave"]
+        {
+          "id": "fix.unknown-shape.1",
+          "speaker": "teacher",
+          "pose": "think",
+          "caption": "This code looks different from our lesson, so I can't tell exactly what is wrong. Python's own message is in Output."
+        },
+        {
+          "id": "fix.unknown-shape.2",
+          "speaker": "teacher",
+          "pose": "idle",
+          "caption": "Check print, both round brackets and both quotes. Then press Run again."
+        }
+      ]
     },
     {
-      "id": "finish.next", "phase": "G", "objective": "Offer a meaningful next change or a replay; no scores, streaks or rewards.",
-      "prerequisites": ["finish.recap"], "source": null, "highlight": { "kind": "region", "region": "lessonStrip" }, "explanation": null,
+      "id": "fix.outside-scope",
+      "kind": "recovery",
+      "attention": "review",
+      "focus": "output",
+      "source": "outside-scope",
       "lines": [
-        { "role": "teacher", "spoken": "You can keep changing your message, or watch the lesson again from the start.", "caption": "You can keep changing your message, or watch the lesson again from the start.", "adult": "Choices: Keep coding (the lesson closes; the document and code stay), Start again (asks before replacing the lesson document's code), Leave. Nothing is scored or stored about the learner." }
-      ],
-      "action": "choice", "advance": "The learner chooses Keep coding, Start again or Leave.",
-      "controls": "Leave and Keep coding end the lesson and cancel any line still playing.", "recovery": []
+        {
+          "id": "fix.outside-scope.1",
+          "speaker": "teacher",
+          "pose": "idle",
+          "caption": "Python ran your code, and Output shows what it printed. It uses ideas from a later lesson, so I can't explain it here."
+        },
+        {
+          "id": "fix.outside-scope.2",
+          "speaker": "teacher",
+          "pose": "idle",
+          "caption": "For this lesson, use print with one message in quotes, then press Run."
+        }
+      ]
     },
     {
-      "id": "demo.explain-had-output", "phase": "F", "objective": "Keep demo.explain truthful when Output already shows a result.",
-      "prerequisites": [], "source": "hello", "highlight": { "kind": "region", "region": "output" }, "explanation": "shared.explain-does-not-run",
+      "id": "fix.same-output",
+      "kind": "recovery",
+      "attention": "action",
+      "focus": "editor",
+      "source": "hello",
       "lines": [
-        { "role": "teacher", "spoken": "It says this line will write our message in Output. Explain did not run the code. Output still shows the last run, from before.", "caption": "It says this line will write our message in Output. Explain did not run the code. Output still shows the last run, from before." }
-      ],
-      "action": "none", "advance": "The lines finish; the lesson continues with demo.run.",
-      "controls": "As before.", "recovery": []
+        {
+          "id": "fix.same-output.1",
+          "speaker": "teacher",
+          "pose": "think",
+          "caption": "Python printed the same message as before. Change the words inside the quotes, then press Run again."
+        }
+      ]
     },
     {
-      "id": "fix.same-output", "phase": "F", "objective": "A valid program that still writes the old message: the code was not changed in the way asked.",
-      "prerequisites": [], "source": "hello", "highlight": { "kind": "part-inner", "label": "Argument" }, "explanation": null,
+      "id": "fix.empty",
+      "kind": "recovery",
+      "attention": "action",
+      "focus": "editor",
+      "source": "empty",
       "lines": [
-        { "role": "teacher", "spoken": "Output still says Hello! Our code still has the message Hello! Change the words between the quote marks, then press Run again.", "caption": "Output still says Hello! Our code still has the message Hello! Change the words between the quote marks, then press Run again.", "adult": "Recognised reliably: the run succeeded and its output equals the previous run's output for the demonstration message." }
-      ],
-      "action": "learner:edit", "advance": "As guided.change.",
-      "controls": "As before.", "recovery": ["help.ask"]
+        {
+          "id": "fix.empty.1",
+          "speaker": "teacher",
+          "pose": "think",
+          "caption": "The editor is empty, so there are no instructions to follow. Write print and a message, or press Undo (Ctrl+Z) to bring your code back."
+        }
+      ]
     },
     {
-      "id": "fix.empty", "phase": "F", "objective": "An empty editor has no instructions to follow.",
-      "prerequisites": [], "source": "empty", "highlight": { "kind": "region", "region": "editor" }, "explanation": "shared.empty",
+      "id": "system.loading",
+      "kind": "system",
+      "attention": "review",
+      "focus": "output",
       "lines": [
-        { "role": "teacher", "spoken": "The editor is empty, so there are no instructions for the computer. If you run it, Output stays empty too.", "caption": "The editor is empty, so there are no instructions for the computer. If you run it, Output stays empty too." },
-        { "role": "teacher", "spoken": "To get our code back, press Bring back my code. Or write print and a message yourself.", "caption": "To get our code back, press Bring back my code. Or write print and a message yourself.", "adult": "Recognised reliably (the analysis reports isEmpty). A real run of empty code finishes with no output; the lesson says so rather than calling it a mistake. Bring back my code appears only in recovery steps; it restores the last lesson-shaped revision as one undoable edit (Ctrl+Z also works)." }
-      ],
-      "action": "learner:edit", "advance": "The source is no longer empty; the step that was interrupted resumes.",
-      "controls": "As before.", "recovery": ["help.ask"]
+        {
+          "id": "system.loading.1",
+          "speaker": "teacher",
+          "pose": "idle",
+          "caption": "Python is getting ready. The first time can take a few seconds."
+        }
+      ]
     },
     {
-      "id": "fix.no-end-quote", "phase": "F", "objective": "A message needs a quote mark at the start and at the end.",
-      "prerequisites": ["demo.message"], "source": "no-end-quote", "highlight": { "kind": "part", "label": "Argument", "text": "\"Hello!)" }, "explanation": "python.print.unterminated-string",
+      "id": "system.load-failed",
+      "kind": "system",
+      "attention": "conversation",
+      "focus": null,
       "lines": [
-        { "role": "teacher", "spoken": "The message has a quote mark at the start, but not at the end. Add one after the last word, before the round bracket.", "caption": "The message has a quote mark at the start, but not at the end. Add one after the last word, before the round bracket.", "adult": "Recognised reliably from the existing tokens (a string token marked unterminated). The standard explanation currently says to close the parentheses, which is not the real cause here; Python reports an unterminated string literal." }
-      ],
-      "action": "learner:edit", "advance": "The string token is terminated; the interrupted step resumes.",
-      "controls": "As before.", "recovery": ["help.ask"]
+        {
+          "id": "system.load-failed.1",
+          "speaker": "teacher",
+          "pose": "idle",
+          "caption": "Python could not start this time. That is not your mistake, and your code is safe. Press Run to try again."
+        }
+      ]
     },
     {
-      "id": "fix.no-close-paren", "phase": "F", "objective": "The round brackets come in a pair.",
-      "prerequisites": ["demo.brackets"], "source": "no-close-paren", "highlight": { "kind": "part", "label": "Arguments", "text": "(" }, "explanation": "python.print.incomplete",
+      "id": "system.run-failed",
+      "kind": "system",
+      "attention": "conversation",
+      "focus": null,
       "lines": [
-        { "role": "teacher", "spoken": "There is an opening round bracket, but no closing one. Add a closing bracket at the end.", "caption": "There is an opening round bracket, but no closing one. Add ) at the end.", "adult": "Recognised reliably: the analysis reports python.print incomplete with every string terminated." }
-      ],
-      "action": "learner:edit", "advance": "The analysis reports python.print recognised; the interrupted step resumes.",
-      "controls": "As before.", "recovery": ["help.ask"]
+        {
+          "id": "system.run-failed.1",
+          "speaker": "teacher",
+          "pose": "idle",
+          "caption": "Something went wrong inside the computer while it was running. It was not your code. Press Run to try again."
+        }
+      ]
     },
     {
-      "id": "fix.no-quotes", "phase": "F", "objective": "In this lesson, the message goes between quote marks.",
-      "prerequisites": ["demo.message"], "source": "no-quotes", "highlight": { "kind": "region", "region": "editor" }, "explanation": "python.print.no-string-argument",
+      "id": "system.busy",
+      "kind": "system",
+      "attention": "conversation",
+      "focus": null,
       "lines": [
-        { "role": "teacher", "spoken": "Our message needs quote marks, one at the start and one at the end. Without them, Python does not know it is a message.", "caption": "Our message needs quote marks: one at the start and one at the end. Without them, Python doesn't know it is a message.", "adult": "Lesson-shape check only: print's argument contains no string token. The standard explanation currently treats print(Hello!) as recognised; the real run reports SyntaxError (print(Hello) runs and reports NameError). Python's own message stays visible in Output." }
-      ],
-      "action": "learner:edit", "advance": "print has one string argument again; the interrupted step resumes.",
-      "controls": "As before.", "recovery": ["help.ask"]
+        {
+          "id": "system.busy.1",
+          "speaker": "teacher",
+          "pose": "idle",
+          "caption": "Another program is still running. When it has finished, press Run again."
+        }
+      ]
     },
     {
-      "id": "fix.curly-quotes", "phase": "F", "objective": "Python needs straight quote marks.",
-      "prerequisites": ["demo.message"], "source": "curly-quotes", "highlight": { "kind": "region", "region": "editor" }, "explanation": "python.print.curly-quotes",
+      "id": "system.stopped",
+      "kind": "system",
+      "attention": "conversation",
+      "focus": null,
       "lines": [
-        { "role": "teacher", "spoken": "These quote marks are curly. Python needs straight quote marks, like the ones in our first line.", "caption": "These quote marks are curly (“ ”). Python needs straight quote marks (\" \").", "adult": "Recognised reliably: the line contains U+201C, U+201D, U+2018 or U+2019 outside a string. Tablets and phones often insert curly quotes automatically. The real run reports SyntaxError: invalid character." }
-      ],
-      "action": "learner:edit", "advance": "No curly quote remains outside a string; the interrupted step resumes.",
-      "controls": "As before.", "recovery": ["help.ask"]
+        {
+          "id": "system.stopped.1",
+          "speaker": "teacher",
+          "pose": "idle",
+          "caption": "The program stopped before it finished. Press Run when you are ready."
+        }
+      ]
     },
     {
-      "id": "fix.no-parens", "phase": "F", "objective": "print's message goes inside round brackets.",
-      "prerequisites": ["demo.brackets"], "source": "no-parens", "highlight": { "kind": "part", "label": "Built-in function", "text": "print" }, "explanation": "python.print.malformed",
+      "id": "system.changed",
+      "kind": "system",
+      "attention": "conversation",
+      "focus": null,
       "lines": [
-        { "role": "teacher", "spoken": "In Python, print's message goes inside round brackets. Put one bracket before the message and one after it.", "caption": "In Python, print's message goes inside round brackets: print(\"Hello!\").", "adult": "Recognised reliably: the analysis reports python.print malformed (the Python 2 form)." }
-      ],
-      "action": "learner:edit", "advance": "The analysis reports python.print recognised; the interrupted step resumes.",
-      "controls": "As before.", "recovery": ["help.ask"]
-    },
-    {
-      "id": "fix.capital-print", "phase": "F", "objective": "Python's names are exact: print is all small letters.",
-      "prerequisites": ["demo.print"], "source": "capital-print", "highlight": { "kind": "part", "label": "Function name", "text": "Print" }, "explanation": "python.print.capital",
-      "lines": [
-        { "role": "teacher", "spoken": "Python is very exact about names. print is written with small letters only.", "caption": "Python is very exact about names. print is written with small letters only: print", "adult": "Recognised reliably: python.call whose name, lower-cased, is print. Other misspellings (prnt) use fix.unknown-shape; Python's own NameError suggestion appears in Output after a run." }
-      ],
-      "action": "learner:edit", "advance": "The analysis reports python.print; the interrupted step resumes.",
-      "controls": "As before.", "recovery": ["help.ask"]
-    },
-    {
-      "id": "fix.unknown-shape", "phase": "F", "objective": "An honest general response when the lesson cannot tell what is wrong.",
-      "prerequisites": [], "source": "extra-paren", "highlight": { "kind": "region", "region": "output" }, "explanation": "shared.not-in-kiddy-words",
-      "lines": [
-        { "role": "teacher", "spoken": "Hmm. This code looks different from our lesson, and I can't tell what it will do. Let's look at it together.", "caption": "This code looks different from our lesson, and I can't tell what it will do. Let's look at it together." },
-        { "role": "teacher", "spoken": "Check that print, both round brackets and both quote marks are there. You can press Run to see what Python says, or press Bring back my code.", "caption": "Check print, both round brackets and both quote marks. You can press Run to see what Python says, or press Bring back my code.", "adult": "Used when no specific check applies (for example an extra bracket, a misspelt name or code from a later topic). After a run, Python's own message in Output is the authority; the lesson does not interpret it beyond the checks listed in the lesson specification." }
-      ],
-      "action": "learner:edit", "advance": "The source becomes lesson-shaped again, or the learner runs it (the run result is shown as it is).",
-      "controls": "As before.", "recovery": ["help.ask"]
-    },
-    {
-      "id": "system.loading", "phase": "F", "objective": "A runtime that is still downloading or starting is not a mistake.",
-      "prerequisites": [], "source": null, "highlight": { "kind": "region", "region": "output" }, "explanation": null,
-      "lines": [
-        { "role": "teacher", "spoken": "Python is getting ready. The first time can take a few seconds.", "caption": "Python is getting ready. The first time can take a few seconds.", "adult": "Played once per run while the runner reports loading, starting or preparing for more than 1.5 seconds. The lesson waits for the real result; nothing advances on a timer." }
-      ],
-      "action": "run:result", "advance": "The real run result arrives; the step that started the run handles it.",
-      "controls": "Pause and Leave stay available; Stop cancels the run as usual.", "recovery": ["system.load-failed"]
-    },
-    {
-      "id": "system.load-failed", "phase": "F", "objective": "A runtime that could not start is a system failure, not the learner's mistake.",
-      "prerequisites": [], "source": null, "highlight": { "kind": "region", "region": "output" }, "explanation": null,
-      "lines": [
-        { "role": "teacher", "spoken": "Python could not start this time. That is not your mistake, and your code is safe. A grown-up can press Run to try again.", "caption": "Python could not start this time. That is not your mistake, and your code is safe. A grown-up can press Run to try again.", "adult": "Run result status load-failure. Output shows the real reason. The lesson stays on the same step." }
-      ],
-      "action": "learner:run", "advance": "A later real run succeeds or fails; the waiting step handles it.",
-      "controls": "As before.", "recovery": ["help.leave"]
-    },
-    {
-      "id": "system.run-failed", "phase": "F", "objective": "A failure of the runner itself is not the learner's mistake.",
-      "prerequisites": [], "source": null, "highlight": { "kind": "region", "region": "output" }, "explanation": null,
-      "lines": [
-        { "role": "teacher", "spoken": "Something went wrong inside the computer while it was running. It was not your code. Let's press Run and try again.", "caption": "Something went wrong inside the computer while it was running. It was not your code. Press Run to try again.", "adult": "Only for run statuses internal-error, sandbox-violation or a timeout reported as \"the sandbox stopped responding\". SyntaxError, NameError and every other Python error are the code's result and use the fix steps." }
-      ],
-      "action": "learner:run", "advance": "As system.load-failed.",
-      "controls": "As before.", "recovery": ["help.leave"]
-    },
-    {
-      "id": "system.busy", "phase": "F", "objective": "Only one program runs at a time.",
-      "prerequisites": [], "source": null, "highlight": { "kind": "region", "region": "runButton" }, "explanation": null,
-      "lines": [
-        { "role": "teacher", "spoken": "Another program is still running. Let's wait for it to finish, then press Run.", "caption": "Another program is still running. Wait for it to finish, then press Run.", "adult": "The run coordinator refused the start (another owner was running) or the workspace asked to stop a Lessons example. The lesson never stops another program without the existing confirmation." }
-      ],
-      "action": "learner:run", "advance": "As system.load-failed.",
-      "controls": "As before.", "recovery": []
-    },
-    {
-      "id": "help.ask", "phase": "F", "objective": "Help gives the next clue for the current step, one rung at a time, never the score of a click.",
-      "prerequisites": ["arrive.lesson-controls"], "source": null, "highlight": null, "explanation": null,
-      "lines": [
-        { "role": "teacher", "spoken": "Here is a clue. Listen to what this step asks.", "caption": "Here is a clue. Listen to what this step asks.", "adult": "Rung 1: replay the current step's teacher instruction. Rung 2: spotlight the source part or region the step names. Rung 3: Show me (help.show-me)." }
-      ],
-      "action": "none", "advance": "The clue finishes; the current step continues.",
-      "controls": "Help does not stack: a second press while a clue plays is ignored.", "recovery": []
-    },
-    {
-      "id": "help.show-me", "phase": "F", "objective": "Show me demonstrates on the learner's own code, then hands control back.",
-      "prerequisites": ["help.ask"], "source": null, "highlight": { "kind": "region", "region": "editor" }, "explanation": null,
-      "lines": [
-        { "role": "teacher", "spoken": "Let me show you. Watch the code.", "caption": "Let me show you. Watch the code.", "adult": "The lesson makes the smallest demonstration edit that turns the current code into a lesson-shaped print (keeping the learner's message when one can be found), as one revision the learner can undo." },
-        { "role": "teacher", "spoken": "Now it's your turn again.", "caption": "Now it's your turn again." }
-      ],
-      "action": "demo:type", "advance": "The demonstration edit is applied and the lines finish.",
-      "controls": "Show me can be paused or left like any step.", "recovery": []
-    },
-    {
-      "id": "help.leave", "phase": "F", "objective": "Leaving is always allowed and loses nothing.",
-      "prerequisites": [], "source": null, "highlight": null, "explanation": null,
-      "lines": [],
-      "action": "leave", "advance": "Leave ends the lesson at once: speech stops, highlights clear, the lesson document stays open as an ordinary document with its code. A caption-only notice says: Your code is still in the Say hello tab.",
-      "controls": "No recorded line plays after Leave.", "recovery": []
+        {
+          "id": "system.changed.1",
+          "speaker": "teacher",
+          "pose": "idle",
+          "caption": "The code changed while Python was running it. Press Run again to run the new code."
+        }
+      ]
     }
   ]
 }

@@ -41,7 +41,7 @@
           <div class="nav-dropdown" id="navModesMenu" hidden>
             <ul class="nav-dropdown-list" aria-label="Modes">
               <li><a class="nav-dropdown-item" href="./" data-nav-mode="normal"><span class="nav-dropdown-name">Normal</span><span class="nav-dropdown-note">Plain-English explanations</span></a></li>
-              <li><a class="nav-dropdown-item" href="?palette=kiddy#/workspace" data-nav-mode="kiddy"><span class="nav-dropdown-name">Kid</span><span class="nav-dropdown-note">Palette preview</span></a></li>
+              <li><a class="nav-dropdown-item" href="?palette=kiddy#/workspace" data-nav-mode="kiddy"><span class="nav-dropdown-name">Kid</span><span class="nav-dropdown-note">Development preview</span></a></li>
               <li><a class="nav-dropdown-item" href="./" data-nav-mode="pro"><span class="nav-dropdown-name">Pro</span><span class="nav-dropdown-note">Not built yet</span></a></li>
             </ul>
           </div>
@@ -57,7 +57,7 @@
     </nav>
 
     <div class="topbar-utilities">
-      <span id="kiddyPaletteLabel" class="kiddy-palette-label" hidden>Kiddy · Palette preview</span>
+      <span id="kiddyPaletteLabel" class="kiddy-palette-label" hidden>Kiddy · Development preview</span>
       <!-- Tutorial (R5.4, renamed from Quick tour): shown in the workspace
            only; replays the tutorial. -->
       <button type="button" class="tool-btn tour-btn" id="tourBtn" aria-haspopup="dialog">Tutorial</button>
@@ -398,7 +398,13 @@
           <button type="button" class="view-tab" role="tab" id="liveTab" aria-selected="true" aria-controls="liveView">Live meaning</button>
           <button type="button" class="view-tab" role="tab" id="walkTab" aria-selected="false" aria-controls="detailView" tabindex="-1">Walkthrough</button>
         </div>
-        <div class="live-view" id="liveView" role="tabpanel" aria-labelledby="liveTab"></div>
+        <!-- In Kiddy Mode this tab is Chat: a lesson invitation, or the
+             active lesson's conversation (ui/js/kiddy/chatView.js), above
+             the same line explanation (#liveBody). Hidden in Normal. -->
+        <div class="live-view" id="liveView" role="tabpanel" aria-labelledby="liveTab">
+          <div class="kiddy-chat" id="kiddyChat" hidden></div>
+          <div class="live-body" id="liveBody"></div>
+        </div>
         <div class="detail-view" id="detailView" role="tabpanel" aria-labelledby="walkTab" hidden>
           <div class="stale-banner" id="staleBanner" role="status" hidden>
             <span><strong>Code changed.</strong> This walkthrough describes the earlier code.</span>

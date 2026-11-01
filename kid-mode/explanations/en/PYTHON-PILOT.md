@@ -2,7 +2,7 @@
 
 # Kiddy explanation mappings: say-hello pilot (Python)
 
-Status: working draft: wording for the say-hello pilot only, shown in the K3 development preview labelled Draft wording; awaiting owner review. The approach, schema, conditions and fallback rules are in [../../K2-EXPLANATIONS.md](../../K2-EXPLANATIONS.md). "Standard wording now" is what the current catalogue (python-1.1.0) produces for the example; it is computed, not copied.
+Status: proposed: wording for the say-hello pilot only, awaiting owner review; not shown in the app. The approach, schema, conditions and fallback rules are in [../../K2-EXPLANATIONS.md](../../K2-EXPLANATIONS.md). "Standard wording now" is what the current catalogue (python-1.1.0) produces for the example; it is computed, not copied.
 
 ## Python
 

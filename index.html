@@ -21,8 +21,7 @@
        (WORKSPACE palette checkpoint; the separate control at the right
        was removed). Modes and
        Languages (HOME-JOURNEY) each open a short list (headerMenus.js):
-       Kid opens the workspace's Kiddy development preview (palette, Kiddy
-       wording and the optional guided lesson, K1–K3); Normal exits it;
+       Kid opens a palette-only workspace preview; Normal exits it;
        otherwise Normal/Pro show their Home details. A
        language opens the workspace with it, never replacing code. The logo
        goes Home (R5); About, Privacy and Terms are linked from Home only
@@ -42,7 +41,7 @@
           <div class="nav-dropdown" id="navModesMenu" hidden>
             <ul class="nav-dropdown-list" aria-label="Modes">
               <li><a class="nav-dropdown-item" href="./" data-nav-mode="normal"><span class="nav-dropdown-name">Normal</span><span class="nav-dropdown-note">Plain-English explanations</span></a></li>
-              <li><a class="nav-dropdown-item" href="?palette=kiddy#/workspace" data-nav-mode="kiddy"><span class="nav-dropdown-name">Kid</span><span class="nav-dropdown-note">Development preview</span></a></li>
+              <li><a class="nav-dropdown-item" href="?palette=kiddy#/workspace" data-nav-mode="kiddy"><span class="nav-dropdown-name">Kid</span><span class="nav-dropdown-note">Palette preview</span></a></li>
               <li><a class="nav-dropdown-item" href="./" data-nav-mode="pro"><span class="nav-dropdown-name">Pro</span><span class="nav-dropdown-note">Not built yet</span></a></li>
             </ul>
           </div>
@@ -58,7 +57,7 @@
     </nav>
 
     <div class="topbar-utilities">
-      <span id="kiddyPaletteLabel" class="kiddy-palette-label" hidden>Kiddy · Development preview</span>
+      <span id="kiddyPaletteLabel" class="kiddy-palette-label" hidden>Kiddy · Palette preview</span>
       <!-- Tutorial (R5.4, renamed from Quick tour): shown in the workspace
            only; replays the tutorial. -->
       <button type="button" class="tool-btn tour-btn" id="tourBtn" aria-haspopup="dialog">Tutorial</button>
@@ -266,10 +265,6 @@
     </div>
 
     <!-- Workspace: editor and learning guidance side by side; output separate. -->
-    <!-- Kiddy K3: the guided lesson's strip (kiddy/lessonStrip.js), above
-         both panels so it stays in view when narrow screens show one panel.
-         Shown only in Kid mode on the workspace while a lesson is open. -->
-    <section class="guide-strip" id="lessonStrip" aria-labelledby="lessonStripTitle" hidden></section>
     <div class="workspace" id="workspace" data-view="workspace">
       <section class="panel editor-panel" aria-labelledby="editorTitle">
         <!-- The panel heading, then one compact toolbar (FRONTEND-FINAL-A):
@@ -312,22 +307,6 @@
           </div>
         </section>
 
-        <!-- Kiddy K3: an optional first lesson, offered in Kid mode. It never
-             takes focus or starts by itself; Keep coding hides it for this
-             page. Starting it opens its own Python document. -->
-        <section class="kiddy-invite" id="kiddyInvite" aria-labelledby="kiddyInviteTitle" hidden>
-          <div class="kiddy-invite-text">
-            <h2 class="kiddy-invite-title" id="kiddyInviteTitle">Start your first lesson: Make Python say hello</h2>
-            <p>Write one line of real Python, press Run and see what it does. The lesson opens its own “Say hello” tab, so your other code stays as it is.</p>
-            <p class="kiddy-invite-note">Development preview: captions only, no sound yet. New to the workspace itself? <button type="button" class="link-btn" id="kiddyTourBtn">Show me the workspace</button> (the tutorial, not the lesson).</p>
-          </div>
-          <div class="kiddy-invite-actions">
-            <button type="button" class="primary-btn" id="kiddyStartBtn">Start the lesson</button>
-            <button type="button" class="secondary-btn" id="kiddyKeepCodingBtn">Keep coding</button>
-          </div>
-          <p class="kiddy-invite-status" id="kiddyInviteStatus" role="status"></p>
-        </section>
-
         <!-- Documents (R4): a tab for each open document; Left and Right
              arrows move between them. Each keeps its own code, language,
              walkthrough and output. A right-click, Shift+F10 or the active
@@ -361,8 +340,6 @@
         </div>
         <!-- While the editor is empty: where examples are. Outside the code. -->
         <p class="empty-note" id="emptyNote">Need an example? Choose one in <a href="#/lessons" data-nav-view="lessons">Lessons</a>.</p>
-        <!-- Kid mode's empty editor: what the editor is for, and the lesson. -->
-        <p class="empty-note kiddy-empty-note" id="kiddyEmptyNote" hidden><span id="kiddyEmptyText"></span> <button type="button" class="link-btn" id="kiddyEmptyStartBtn">Start the lesson: Make Python say hello</button></p>
         <p class="sr-only" id="editorHelp">Control plus Enter: explain your code. Escape, then Tab: move out of the editor. Tab inserts spaces.</p>
         <div class="editor-footer">
           <p class="key-hint" id="editorKeyHint" aria-live="polite"></p>

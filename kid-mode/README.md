@@ -9,24 +9,18 @@ awaiting review ([K1-PALETTE.md](K1-PALETTE.md)). **K2's
 teaching package is proposed for review**: the pilot lesson
 [lessons/say-hello](lessons/say-hello/README.md), the Kiddy explanation
 approach [K2-EXPLANATIONS.md](K2-EXPLANATIONS.md), the
-[K3 handoff](K3-HANDOFF.md) and the [curriculum](CURRICULUM.md). **K3's
-caption-only development preview is built for review** (1 November 2026):
-in Kid mode the pilot "Make Python say hello" runs in the real workspace with
-real Python ([K3-DEV-PREVIEW.md](K3-DEV-PREVIEW.md), evidence in
-[review/k3-lesson](review/k3-lesson/README.md)). Nothing is recorded, chibis
-are not integrated, and nothing is approved. The stages are in
-[DEVELOPMENT-STAGES.md](DEVELOPMENT-STAGES.md).
+[K3 handoff](K3-HANDOFF.md) and the [curriculum](CURRICULUM.md). No lesson
+runs in the app yet, nothing is recorded, and chibis are not integrated. The
+stages are in [DEVELOPMENT-STAGES.md](DEVELOPMENT-STAGES.md).
 
 
-## Current stage
+## Development paused
 
-**K3 is built and awaiting owner review.** It followed
-[K3-IMPLEMENTATION-BRIEF.md](K3-IMPLEMENTATION-BRIEF.md) and the
-[Claude execution prompt](K3-CLAUDE-PROMPT.md), applying the
-[attention/design review](RESEARCH-AND-VALIDATION.md). Owner decisions are
-listed in [K3-DEV-PREVIEW.md](K3-DEV-PREVIEW.md#7-results-and-remaining-gaps).
-Recorded audio (K4) and chibis (K5) are not started; nothing beyond K3 begins
-without the owner's instruction.
+The owner rejected the implemented K3 version and asked to undo it. Its runtime,
+entry UI and review files are removed; pre-K3 workspace behaviour and the K2
+teaching package are restored. K1's vivid palette and all character media are
+retained. Do not restart K3 or proceed to K4/K5 until a revised direction is
+explicitly requested. See [K3-WITHDRAWAL.md](K3-WITHDRAWAL.md).
 
 ## The product
 

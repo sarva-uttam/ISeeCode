@@ -31,9 +31,7 @@ export function createSourceStore({ languageId, source = "" }) {
     },
 
     // origin: "typing" | "paste" | "upload" | "example" | "lesson" |
-    //         "draft" | "saved" | "clear" | "keyboard" | "lesson-demo"
-    //         (a Kiddy lesson's demonstration, made through the editor's
-    //         undoable insert: the editor already shows it)
+    //         "draft" | "saved" | "clear" | "keyboard"
     setSource(source, { origin = "typing", caret = null } = {}) {
       const text = String(source ?? "");
       if (text === state.source && origin === "typing") {

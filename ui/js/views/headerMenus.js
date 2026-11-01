@@ -1,7 +1,7 @@
 // The header's Modes and Languages (HOME-JOURNEY): each a navigation
 // disclosure, a button that shows or hides a short list below it (not an
 // application menu: Tab moves through the list as through any links).
-// - Modes: Kid opens the real workspace's Kiddy development preview (K1–K3). Normal exits
+// - Modes: Kid opens the real workspace's palette preview. Normal exits
 //   that preview (otherwise opens Home's Normal details); Pro opens Home's
 //   Pro details. onMode in app.js owns this behaviour.
 // - Languages: the four languages, each its logo and name (what each

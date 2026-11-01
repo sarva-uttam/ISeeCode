@@ -24,8 +24,8 @@ merging, deployment or subsequent stages.
 | --- | --- | --- |
 | K0 | Withdraw the conflicting preview and record the corrected direction | Completed in `da8b4f2` |
 | K1 | Palette on the real workspace; explicit preview access | First design rejected by the owner (too pale); revised, much more colourful palette implemented 2 November 2026; awaiting owner visual review |
-| K2 | Real-code teaching plan and child-friendly explanation content | Package proposed for owner review (2 November 2026); used as the working draft by K3; not approved |
-| K3 | One complete guided real-code lesson using the existing workspace | Built 1 November 2026 as a caption-only development preview for owner review ([K3-DEV-PREVIEW.md](K3-DEV-PREVIEW.md)); not approved |
+| K2 | Real-code teaching plan and child-friendly explanation content | Proposed package ready for owner review (2 November 2026); not implemented |
+| K3 | First guided real-code lesson | Implemented version rejected by owner and withdrawn; development paused pending redesign |
 | K4 | Recorded teacher–student audio, captions and lesson synchronisation | Planned only; recordings not supplied |
 | K5 | Mr. Bwoo, Ms. Bloo and purposeful concept-chibi integration | Planned only; excluded from K1 |
 | K6 | Expand reviewed lessons and language coverage | Planned only |
@@ -33,7 +33,7 @@ merging, deployment or subsequent stages.
 
 ## K1 — palette foundation
 
-Entry: header Modes → Kid (labelled "Development preview" since K3), or
+Entry: header Modes → Kid → Palette preview, or
 `?palette=kiddy#/workspace`. Normal in the header exits the preview without
 replacing code. The preview is carried by the URL, not a new local-storage key.
 The saved theme and all document/storage rules stay unchanged.
@@ -108,44 +108,16 @@ connected to real source and understandable when read aloud. Predict/change/
 explain tasks check the concept rather than only completion. Review the complete
 pilot script before broad implementation or recording.
 
-## K3 — guided tutorial inside the real workspace
+## K3 — withdrawn; redesign required
 
-**Built for review (1 November 2026):** see [K3-DEV-PREVIEW.md](K3-DEV-PREVIEW.md)
-for what exists, the content changes, the verification and the remaining gaps.
-Not approved; no recordings or characters; K4 and K5 are not started.
+The owner asked to undo K3 because the implemented version is not the version
+they want. The implementation is removed and its execution prompt/brief are
+withdrawn. Do not treat earlier implementation permission as current authority
+to rebuild it. K2 remains a proposed teaching package, not an accepted lesson.
 
-**Authorised checkpoint.** Apply the [attention/design findings](RESEARCH-AND-VALIDATION.md)
-and [current implementation brief](K3-IMPLEMENTATION-BRIEF.md). The executable
-handoff is [K3-CLAUDE-PROMPT.md](K3-CLAUDE-PROMPT.md). This permission is to build
-and submit a preview for review, not final approval of K1/K2, recordings, chibis,
-merge or deployment. Readable caption groups are learner-paced; the lesson must
-not advance from a guessed reading time or equate Continue with understanding.
-
-
-Build one end-to-end pilot before more lessons. Reuse the existing editor,
-explanation views and real Python runner. Keep the familiar interface; add a
-compact lesson strip and guidance where needed, not a separate practice game.
-
-An authored lesson controller coordinates demonstrations, real editor edits,
-selected-line highlights, explanation focus, supported runtime runs and prompts.
-Teach each unfamiliar control before asking the child to use it. Demonstrate
-first, practise together, then let the learner change or write actual code.
-Allow pause, replay, help and exit. Automatic progression waits for actual
-events/results, not a blind timer or simulated success. No live chatbot needed.
-
-Use a dedicated lesson document through the existing document API and its normal
-limit handling; never silently replace existing work. Decide and document how
-lesson documents are named, retained and closed before implementation. Respect
-the existing run coordinator when another program is active. Editing or changing
-language invalidates guidance tied to the old code. Leaving, restarting or
-replaying cancels obsolete highlights/actions. System failure is not a child
-mistake. Keep real output separate from explanatory examples.
-
-Acceptance: the complete lesson works using actual source and runtime output;
-normal documents, saved work, undo, input and explanation freshness are safe.
-The independent variation allows more than one reasonable solution. Keyboard,
-touch, reduced motion, phone and enlarged-text flows work. At this stage captions
-may stand in for missing recordings, explicitly described as incomplete audio.
+Preserve K1, K2, Normal Mode and supplied assets. A replacement K3 requires a
+new owner-directed design before development resumes. See
+[K3-WITHDRAWAL.md](K3-WITHDRAWAL.md).
 
 ## K4 — recorded conversation and audio controls
 

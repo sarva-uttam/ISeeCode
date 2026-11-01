@@ -6,11 +6,6 @@ and too close to Normal Mode. **A revised palette is implemented for review**
 (2 November 2026; section "Revised palette" below) and is **not approved**.
 No chibis, recordings or replacement lessons are part of K1.
 
-K3 (1 November 2026, [K3-DEV-PREVIEW.md](K3-DEV-PREVIEW.md)) builds the guided
-lesson on this palette, unchanged. Since K3 the label reads "Kiddy ·
-Development preview" and the Modes list's note "Development preview"; the
-K1 text and screenshots below show the earlier "Palette preview" wording.
-
 ## Access and scope
 
 Choose header **Modes → Kid → Palette preview**, or append

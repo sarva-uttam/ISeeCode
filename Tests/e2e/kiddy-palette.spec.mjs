@@ -153,9 +153,7 @@ test("switching keeps documents, the caret and selection, Live meaning and stora
   const stored = await allStorage(page);
   const requests = [];
   page.on("request", (r) => requests.push(r.url()));
-  // K3: Kid mode words the explanations its own way, so the comparison is
-  // made back in Normal.
-  for (const m of ["kiddy", "normal", "kiddy", "normal"]) {
+  for (const m of ["kiddy", "normal", "kiddy"]) {
     await mode(page, m);
     await page.waitForTimeout(200);
   }
@@ -289,11 +287,6 @@ for (const [theme, expected] of [
     const normal = await measure();
     await mode(page, "kiddy");
     await expect(page.locator("html")).toHaveAttribute("data-palette", "kiddy");
-    // K3 offers the lesson first; with it put aside (Keep coding, which
-    // returns to the editor) the tutorial offer is back and the layout is
-    // the palette's alone.
-    await page.locator("#kiddyKeepCodingBtn").click();
-    await expect(page.locator("#tourOffer")).toBeVisible();
     await expect(page.locator("#codeInput")).toBeFocused();
     const kiddy = await measure();
     // The label shown in Kiddy only takes room in the header's right group.

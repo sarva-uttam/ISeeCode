@@ -1,6 +1,6 @@
 {
   "schema": "iseecode.kiddy-explanations/1",
-  "status": "working draft: shown in the K3 development preview with its labels; awaiting owner review",
+  "status": "proposed: wording awaiting owner review; not shown in the app",
   "locale": "en",
   "languageId": null,
   "scope": "States and fallbacks that do not depend on a programming language. {language} is the language's label.",

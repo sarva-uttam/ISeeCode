@@ -48,14 +48,10 @@ function stepsFor(languageId) {
   ].filter(Boolean);
 }
 
-// onStart, onClose: told when the tutorial opens and closes (Kid mode's
-// lesson pauses for it).
-export function createTour({ root, storage, getLanguageId, isWorkspace, onStart = () => {}, onClose = () => {} }) {
+export function createTour({ root, storage, getLanguageId, isWorkspace }) {
   const button = document.getElementById("tourBtn");
   const offer = document.getElementById("tourOffer");
   let answered = storage.loadTourOffer();
-  // Kid mode's lesson offer or lesson is showing: the offer waits, unanswered.
-  let suppressed = false;
   let steps = [];
   let at = -1;
   let target = null;
@@ -179,7 +175,6 @@ export function createTour({ root, storage, getLanguageId, isWorkspace, onStart 
     offer.hidden = true;
     returnTo = document.activeElement && document.activeElement !== document.body && !offer.contains(document.activeElement) ? document.activeElement : button;
     steps = stepsFor(getLanguageId());
-    onStart();
     show(0, 1, { focusTitle: true });
   }
 
@@ -195,7 +190,6 @@ export function createTour({ root, storage, getLanguageId, isWorkspace, onStart 
     target = null;
     at = -1;
     if (!quiet) (visible(returnTo) ? returnTo : button).focus();
-    onClose();
   }
 
   button.addEventListener("click", () => (pop.hidden ? start() : close()));
@@ -238,13 +232,7 @@ export function createTour({ root, storage, getLanguageId, isWorkspace, onStart 
     // Entering the workspace: the offer, until it has been answered. It
     // takes no focus, so typing carries on undisturbed.
     showOffer() {
-      offer.hidden = Boolean(answered) || suppressed;
-    },
-    // Hides the offer without answering it, or shows it again.
-    setSuppressed(on) {
-      suppressed = on;
-      if (on) offer.hidden = true;
-      else if (isWorkspace()) offer.hidden = Boolean(answered);
+      offer.hidden = Boolean(answered);
     },
     // Leaving the workspace closes the tour and hides the offer.
     leave() {

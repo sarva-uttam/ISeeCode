@@ -4,13 +4,13 @@
 
 Status: proposed; **no recordings exist**. Not to be recorded until the owner approves the script, casting, voices and pronunciation. Nothing here reuses the withdrawn KM1–KM3 lists.
 
-**78 lines**: 63 teacher, 15 student; 992 spoken words. The main path (phases A–E and G) is 58 lines and 642 words; the rest play only on their condition. Counts are generated from the lesson source and checked by `Tests/unit/kiddy-content.test.mjs`.
+**78 lines**: 63 teacher, 15 student; 990 spoken words. The main path (phases A–E and G) is 58 lines and 641 words; the rest play only on their condition. Counts are generated from the lesson source and checked by `Tests/unit/kiddy-content.test.mjs`.
 
 For every line:
 
-- **Interruptible:** yes. Pause holds the lesson (Resume shows the current caption group again), Leave and Start again end it, and Help adds a clue beside it. No line ever plays over another.
-- **Replay:** Read again shows the current caption group again; it never edits or runs code. (K4 may add a Hear again control once recordings exist.)
-- **Missing recording (the K3 preview):** lines are shown as captions with the speaker's role, grouped into short sections, under a "Captions only, no recordings yet" note. A group stays until the learner presses Continue or does the requested action; there is no reading timer. No synthetic or browser speech is used.
+- **Interruptible:** yes. Pause stops it (Resume replays the line from its start), Leave and Start again cancel it, and Help replaces it with the clue. In steps waiting for a learner edit or run, the learner starting to type or pressing Run cancels it. No line ever plays over another.
+- **Replay:** Hear again replays the current step's lines from the first; a recovery line replays only itself.
+- **Missing recording:** the caption is shown with the speaker's role and a "No recording yet" note for its reading time (0.4 s per word, at least 3 s), then the lesson continues on the same events. No synthetic or browser speech is used.
 - **Suggested filename:** under `kid-mode/audio/en/say-hello/` (delivery format decided in K4).
 
 | # | Audio ID | Role | Spoken words | Caption | Step (trigger) | Source or explanation target | Pronunciation | Suggested file |
@@ -24,8 +24,8 @@ For every line:
 | 7 | `say-hello.arrive.explain-panel.01` | teacher | This side helps us understand code. It tells us what the code means. | Same | `arrive.explain-panel` (`none`) | learningPanel (`#learningPanel`) |  | `arrive-explain-panel-01--teacher.wav` |
 | 8 | `say-hello.arrive.explain-panel.02` | student | Does it make the code work? | Same | `arrive.explain-panel` (`none`) | learningPanel (`#learningPanel`) |  | `arrive-explain-panel-02--student.wav` |
 | 9 | `say-hello.arrive.explain-panel.03` | teacher | No. It only explains. Output shows what really happened. | Same | `arrive.explain-panel` (`none`) | learningPanel (`#learningPanel`) |  | `arrive-explain-panel-03--teacher.wav` |
-| 10 | `say-hello.arrive.lesson-controls.01` | teacher | These buttons are for our lesson. Read again shows the words one more time. Pause waits. Help gives a clue. Leave stops the lesson. | Same | `arrive.lesson-controls` (`next`) | lessonStrip (`#lessonStrip`) |  | `arrive-lesson-controls-01--teacher.wav` |
-| 11 | `say-hello.arrive.lesson-controls.02` | teacher | When you are ready to go on, press Continue. | Same | `arrive.lesson-controls` (`next`) | lessonStrip (`#lessonStrip`) |  | `arrive-lesson-controls-02--teacher.wav` |
+| 10 | `say-hello.arrive.lesson-controls.01` | teacher | These buttons are for our lesson. Hear again says it one more time. Pause waits. Help gives a clue. Leave stops the lesson. | Same | `arrive.lesson-controls` (`next`) | lessonStrip (planned) |  | `arrive-lesson-controls-01--teacher.wav` |
+| 11 | `say-hello.arrive.lesson-controls.02` | teacher | When you are ready to go on, press Next. | Same | `arrive.lesson-controls` (`next`) | lessonStrip (planned) |  | `arrive-lesson-controls-02--teacher.wav` |
 | 12 | `say-hello.demo.type.01` | teacher | Watch me write one line of code. | Same | `demo.type` (`demo:type`) | editor (`#editorRoot`) |  | `demo-type-01--teacher.wav` |
 | 13 | `say-hello.demo.type.02` | teacher | That is our whole program. Just one line. | Same | `demo.type` (`demo:type`) | editor (`#editorRoot`) |  | `demo-type-02--teacher.wav` |
 | 14 | `say-hello.demo.print.01` | teacher | This word is print. In Python, print means: write something in Output. | Same | `demo.print` (`none`) | The "Built-in function" part: `print`, offsets 0–5; `python.print.part.function` |  | `demo-print-01--teacher.wav` |
@@ -68,12 +68,12 @@ For every line:
 | 51 | `say-hello.own.task.03` | teacher | Any animal you like. You choose the words. | Same | `own.task` (`learner:run`) | editor (`#editorRoot`) |  | `own-task-03--teacher.wav` |
 | 52 | `say-hello.own.result.01` | teacher | Output shows the message from your code. | Same | `own.result` (`next`) | output (`#outputDrawer`) |  | `own-result-01--teacher.wav` |
 | 53 | `say-hello.own.result.02` | student | Can I try a different animal? | Same | `own.result` (`next`) | output (`#outputDrawer`) |  | `own-result-02--student.wav` |
-| 54 | `say-hello.own.result.03` | teacher | Yes. Change the words, then press Run again. When you are ready to finish, press Continue. | Same | `own.result` (`next`) | output (`#outputDrawer`) |  | `own-result-03--teacher.wav` |
+| 54 | `say-hello.own.result.03` | teacher | Yes. Change the words, then press Run again. When you are ready to finish, press Next. | Same | `own.result` (`next`) | output (`#outputDrawer`) |  | `own-result-03--teacher.wav` |
 | 55 | `say-hello.finish.recap.01` | teacher | Today you wrote real Python code. Code gives the computer instructions. | Same | `finish.recap` (`none`) | None |  | `finish-recap-01--teacher.wav` |
 | 56 | `say-hello.finish.recap.02` | student | And print writes a message in Output! | Same | `finish.recap` (`none`) | None |  | `finish-recap-02--student.wav` |
 | 57 | `say-hello.finish.recap.03` | teacher | Yes. The message goes between the quote marks. It is a string. Change it, press Run, and Output changes too. | Same | `finish.recap` (`none`) | None |  | `finish-recap-03--teacher.wav` |
 | 58 | `say-hello.finish.recap.04` | teacher | Explain tells us what code means. Run makes it happen. | Same | `finish.recap` (`none`) | None |  | `finish-recap-04--teacher.wav` |
-| 59 | `say-hello.finish.next.01` | teacher | You can keep changing your message, or watch the lesson again from the start. | Same | `finish.next` (`choice`) | lessonStrip (`#lessonStrip`) |  | `finish-next-01--teacher.wav` |
+| 59 | `say-hello.finish.next.01` | teacher | You can keep changing your message, or watch the lesson again from the start. | Same | `finish.next` (`choice`) | lessonStrip (planned) |  | `finish-next-01--teacher.wav` |
 | 60 | `say-hello.demo.explain-had-output.01` | teacher | It says this line will write our message in Output. Explain did not run the code. Output still shows the last run, from before. | Same | `demo.explain-had-output` (`none`) | output (`#outputDrawer`); `shared.explain-does-not-run` |  | `demo-explain-had-output-01--teacher.wav` |
 | 61 | `say-hello.fix.same-output.01` | teacher | Output still says Hello! Our code still has the message Hello! Change the words between the quote marks, then press Run again. | Same | `fix.same-output` (`learner:edit`) | Inside the quotes of the "Argument" part: `Hello!`, offsets 7–13 |  | `fix-same-output-01--teacher.wav` |
 | 62 | `say-hello.fix.empty.01` | teacher | The editor is empty, so there are no instructions for the computer. If you run it, Output stays empty too. | Same | `fix.empty` (`learner:edit`) | editor (`#editorRoot`); `shared.empty` |  | `fix-empty-01--teacher.wav` |
@@ -90,6 +90,6 @@ For every line:
 | 73 | `say-hello.system.load-failed.01` | teacher | Python could not start this time. That is not your mistake, and your code is safe. A grown-up can press Run to try again. | Same | `system.load-failed` (`learner:run`) | output (`#outputDrawer`) |  | `system-load-failed-01--teacher.wav` |
 | 74 | `say-hello.system.run-failed.01` | teacher | Something went wrong inside the computer while it was running. It was not your code. Let's press Run and try again. | Something went wrong inside the computer while it was running. It was not your code. Press Run to try again. | `system.run-failed` (`learner:run`) | output (`#outputDrawer`) |  | `system-run-failed-01--teacher.wav` |
 | 75 | `say-hello.system.busy.01` | teacher | Another program is still running. Let's wait for it to finish, then press Run. | Another program is still running. Wait for it to finish, then press Run. | `system.busy` (`learner:run`) | runButton (`#runBtn`) |  | `system-busy-01--teacher.wav` |
-| 76 | `say-hello.help.ask.01` | teacher | Here is a clue. Look again at what this step asks. | Same | `help.ask` (`none`) | None |  | `help-ask-01--teacher.wav` |
+| 76 | `say-hello.help.ask.01` | teacher | Here is a clue. Listen to what this step asks. | Same | `help.ask` (`none`) | None |  | `help-ask-01--teacher.wav` |
 | 77 | `say-hello.help.show-me.01` | teacher | Let me show you. Watch the code. | Same | `help.show-me` (`demo:type`) | editor (`#editorRoot`) |  | `help-show-me-01--teacher.wav` |
 | 78 | `say-hello.help.show-me.02` | teacher | Now it's your turn again. | Same | `help.show-me` (`demo:type`) | editor (`#editorRoot`) |  | `help-show-me-02--teacher.wav` |

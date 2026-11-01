@@ -91,12 +91,10 @@ collection proposal needs a separately defined scope.
 Family trials, screen-reader checks, real devices and final owner visual review
 remain unperformed unless an actual subsequent record documents them.
 
-## Next stage
+## Development status
 
-The owner authorised progression to **K3 implementation for review**.
-This authorises building a development pilot, not final acceptance of K1,
-every K2 line, a recorded voice, character casting, merging or deployment.
-
-Follow [K3-IMPLEMENTATION-BRIEF.md](K3-IMPLEMENTATION-BRIEF.md) and the existing
-[K3-HANDOFF.md](K3-HANDOFF.md). Where earlier timing/cancellation suggestions
-conflict, the implementation brief controls.
+The owner subsequently rejected the implemented K3 version and asked to undo it.
+The findings above remain available for a future redesign; they are not a
+current instruction to implement the withdrawn version. Development is paused.
+See [K3-WITHDRAWAL.md](K3-WITHDRAWAL.md). No final acceptance, merging or
+deployment is authorised.

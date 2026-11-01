@@ -88,3 +88,9 @@ Do not resume KM4 or recreate the withdrawn activities. The next implementation
 must follow this workspace-based direction. No merge, deployment or acceptance
 is authorised by this reset.
 
+
+## New Chat-first catalogue preparation
+
+The owner's revised direction places lesson conversations in a wide right-hand Chat panel, with a narrower code panel on the left. Bwoo and Bloo appear only during an active lesson. Contextual tool introductions are driven by their teaching steps. This is the current design direction for future integration; the withdrawn K3 implementation is not reinstated.
+
+The [new teaching catalogue](catalogue/README.md) maps all 32 existing language/topic combinations, defines the beginner teaching voice, and contains a fully authored first Python script. Remaining scripts are explicitly unfinished. This content checkpoint changes no application behaviour and does not record owner approval.

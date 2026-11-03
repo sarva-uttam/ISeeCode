@@ -1,8 +1,8 @@
 // Kiddy Mode: what the Chat tab shows above the line explanations. With no
-// lesson, a short invitation (no characters). During a lesson, Mr. Bwoo and
-// Ms. Bloo waist-up on either side of the current exchange, the step's
-// instruction while it waits for the learner, the lesson's controls and the
-// earlier dialogue. The characters exist only while a lesson is active: the
+// lesson, a short invitation (no characters). During a lesson, a header
+// with Replay, Pause/Resume and Exit icons, and a conversation filling the
+// panel: the thread of messages, revealed one per tap, between Mr. Bwoo
+// (left) and Ms. Bloo (right), with a footer that says what happens next. The characters exist only while a lesson is active: the
 // whole lesson section is built on start and removed on end, which stops
 // and releases any playing clip.
 //
@@ -12,7 +12,7 @@
 // media leaves the name, and the lesson works without any picture.
 
 import { CONTENT } from "./content.js";
-import { h, clear } from "../views/render.js";
+import { h } from "../views/render.js";
 
 // Caption text: `code` in backticks becomes code; {output} parts are the
 // program's real output.
@@ -37,7 +37,6 @@ export function createChatView({ root, content = CONTENT, onAction, onStart }) {
   const lesson = content.lesson;
   let section = null;
   let parts = null;
-  let lastKey = "";
   let still = true;
 
   // --- The invitation (no lesson) ---------------------------------------------
@@ -109,45 +108,155 @@ export function createChatView({ root, content = CONTENT, onAction, onStart }) {
   }
 
   // --- The lesson section -----------------------------------------------------
+  // A header (lesson identifier, title, subtitle, status, and the Replay,
+  // Pause/Resume and Exit icons), then the conversation filling the rest of
+  // the panel: the thread of messages scrolling between the two characters,
+  // and a footer that says what happens next (tap for the next message, or
+  // the learner's task).
 
-  function button(id, label, cls = "secondary-btn") {
+  const ICONS = {
+    replay: "M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4.5v4h4",
+    pause: "M8.5 5.5v13M15.5 5.5v13",
+    resume: "M8 5.5v13l10-6.5z",
+    exit: "M14 4.5h4.5v15H14M10 8l-4 4 4 4M6 12h9",
+  };
+
+  function icon(name) {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("focusable", "false");
+    svg.setAttribute("class", "kicon-svg");
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", ICONS[name]);
+    svg.append(path);
+    return svg;
+  }
+
+  // A compact icon button with its name as a tooltip on hover and focus.
+  function iconButton(id, label, name) {
+    const tipEl = h("span", { class: "kicon-tip", "aria-hidden": "true", text: label });
+    const el = h("button", { type: "button", class: "kicon", id: `kiddy-${id}`, "aria-label": label, dataset: { action: id }, onclick: (event) => onAction(event.currentTarget.dataset.action) }, icon(name), tipEl);
+    return {
+      el,
+      set(action, text, iconName) {
+        el.dataset.action = action;
+        el.setAttribute("aria-label", text);
+        tipEl.textContent = text;
+        el.querySelector("path").setAttribute("d", ICONS[iconName]);
+      },
+    };
+  }
+
+  function smallButton(id, label, cls = "secondary-btn") {
     return h("button", { type: "button", class: `${cls} klesson-btn`, id: `kiddy-${id}`, dataset: { action: id }, onclick: (event) => onAction(event.currentTarget.dataset.action) }, label);
   }
 
   function build() {
     const teacher = figure(lesson.cast.teacher, "left");
     const student = figure(lesson.cast.student, "right");
-    const bubbles = h("div", { class: "kbubbles", id: "kiddyBubbles", "aria-live": "polite" });
-    const paused = h("p", { class: "klesson-paused", role: "status", hidden: true });
-    const task = h("p", { class: "klesson-task", id: "kiddyTask", tabindex: "-1", hidden: true }, h("strong", { text: "Your turn: " }), h("span", { class: "klesson-task-text" }));
-    const historyList = h("ol", { class: "klesson-history-list" });
-    const historyCount = h("span");
-    const history = h("details", { class: "klesson-history", hidden: true }, h("summary", {}, "Earlier in this lesson (", historyCount, ")"), historyList);
+    // The thread is not a live region (it would repeat the history); each
+    // new message is announced once through the region below.
+    const thread = h("ol", { class: "kthread-list", "aria-label": "Conversation so far" });
+    const scroller = h("div", { class: "kthread", id: "kiddyThread" }, thread);
+    const latestBtn = h("button", { type: "button", class: "klatest", hidden: true, text: "Latest message ↓", onclick: () => toLatest() });
+    const announcer = h("p", { class: "sr-only", id: "kiddySay", "aria-live": "polite" });
+    const cueText = h("span", { class: "kcue-text", id: "kiddyCueText" });
+    const exampleBtn = smallButton("example", "Write it for me", "primary-btn kcue-example");
+    const helpBtn = smallButton("help", "Help");
+    const whereBtn = smallButton("show-where", "Show me where");
+    const cue = h("div", { class: "kcue", id: "kiddyCue", role: "status" }, h("span", { class: "kcue-mark", "aria-hidden": "true" }), cueText, h("span", { class: "kcue-actions" }, exampleBtn, helpBtn, whereBtn));
+    // The surface a tap (or Enter/Space when it has focus) reveals the next
+    // message on. It holds no controls of its own except the footer's,
+    // which are excluded below.
+    const surface = h(
+      "div",
+      { class: "kconv", id: "kiddyConversation", tabindex: "0", role: "group", "aria-label": "Lesson conversation", "aria-describedby": "kiddyCueText" },
+      teacher.el,
+      h("div", { class: "kconv-main" }, scroller, latestBtn, cue),
+      student.el
+    );
     const controls = {
-      primary: button("continue", "Continue", "primary-btn klesson-primary"),
-      readAgain: button("read-again", "Read again"),
-      pause: button("pause", "Pause"),
-      help: button("help", "Help"),
-      showWhere: button("show-where", "Show me where"),
-      exit: button("exit", "Exit lesson"),
+      replay: iconButton("replay", "Replay this part", "replay"),
+      pause: iconButton("pause", "Pause lesson", "pause"),
+      exit: iconButton("exit", "Exit lesson", "exit"),
     };
     const el = h(
       "section",
       { class: "klesson", id: "kiddyLesson", "aria-labelledby": "kiddyLessonTitle" },
       h(
-        "div",
+        "header",
         { class: "klesson-head" },
-        h("h3", { class: "klesson-title", id: "kiddyLessonTitle", text: lesson.title }),
-        h("p", { class: "klesson-sub", text: lesson.subtitle }),
-        h("p", { class: "klesson-note", text: "Development preview · captions only, no recordings yet" })
+        h(
+          "div",
+          { class: "klesson-heading" },
+          h("p", { class: "klesson-eyebrow", text: lesson.eyebrow || "" }),
+          h("h3", { class: "klesson-title", id: "kiddyLessonTitle", text: lesson.title }),
+          h("p", { class: "klesson-sub", text: lesson.subtitle }),
+          h("p", { class: "klesson-note", text: "Development preview · captions only, no recordings yet" })
+        ),
+        h("div", { class: "klesson-icons", role: "group", "aria-label": "Lesson controls" }, controls.replay.el, controls.pause.el, controls.exit.el)
       ),
-      h("div", { class: "klesson-stage" }, teacher.el, bubbles, student.el),
-      paused,
-      task,
-      h("div", { class: "klesson-controls", role: "group", "aria-label": "Lesson controls" }, controls.primary, controls.readAgain, controls.pause, controls.help, controls.showWhere, controls.exit),
-      history
+      surface,
+      announcer
     );
-    return { el, teacher, student, bubbles, paused, task, history, historyList, historyCount, controls };
+    surface.addEventListener("click", onSurfaceClick);
+    surface.addEventListener("keydown", onSurfaceKey);
+    // pinned: the learner is reading the newest messages, so new ones (and
+    // a footer that grows) keep them in view; scrolled up, nothing moves.
+    scroller.addEventListener("scroll", () => {
+      pinned = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 48;
+      if (pinned) latestBtn.hidden = true;
+    }, { passive: true });
+    new ResizeObserver(() => pinned && parts && toLatest()).observe(scroller);
+    return { el, teacher, student, thread, scroller, latestBtn, announcer, cue, cueText, exampleBtn, helpBtn, whereBtn, surface, controls };
+  }
+
+  // --- Tapping the conversation -----------------------------------------------
+
+  // One activation per deliberate tap: a touch produces one click (no
+  // touch handler is added), and a second activation within this time is
+  // the same gesture, not a new request.
+  const SAME_GESTURE_MS = 300;
+  let lastActivation = 0;
+  let canTap = false;
+
+  function activate() {
+    const now = performance.now();
+    if (!canTap || now - lastActivation < SAME_GESTURE_MS) return;
+    lastActivation = now;
+    onAction("advance");
+  }
+
+  function onSurfaceClick(event) {
+    // Controls, links, tabs and code keep their own meaning.
+    if (event.target.closest("button, a, input, textarea, select, summary, code, pre, [role='button'], [tabindex]:not(#kiddyConversation)")) return;
+    // Selecting text is reading, not asking for more.
+    if (String(window.getSelection?.() || "").trim()) return;
+    // A click on the thread's scrollbar.
+    const r = parts.scroller.getBoundingClientRect();
+    if (parts.scroller.contains(event.target) && (event.clientX > r.left + parts.scroller.clientWidth || event.clientY > r.top + parts.scroller.clientHeight)) return;
+    activate();
+  }
+
+  function onSurfaceKey(event) {
+    // Only when the conversation itself has focus, never while typing
+    // elsewhere or using one of its controls.
+    if (event.target !== parts.surface || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      if (!event.repeat) activate();
+    }
+  }
+
+  // --- Scrolling ----------------------------------------------------------------
+
+  let pinned = true;
+
+  function toLatest() {
+    parts.scroller.scrollTop = parts.scroller.scrollHeight;
+    parts.latestBtn.hidden = true;
+    pinned = true;
   }
 
   function destroy() {
@@ -157,15 +266,15 @@ export function createChatView({ root, content = CONTENT, onAction, onStart }) {
     section.remove();
     section = null;
     parts = null;
-    lastKey = "";
+    canTap = false;
+    pinned = true;
   }
 
   function bubble(line) {
     return h(
-      "p",
-      { class: `kbubble kbubble--${line.speaker}`, dataset: { speaker: line.speaker, line: line.id } },
-      h("span", { class: "kbubble-name", text: `${line.name}:` }),
-      " ",
+      "li",
+      { class: `kbubble kbubble--${line.speaker}`, dataset: { speaker: line.speaker, line: line.id, key: line.key } },
+      h("span", { class: "kbubble-name", text: line.name }),
       h("span", { class: "kbubble-text" }, captionNodes(line.parts))
     );
   }
@@ -183,59 +292,59 @@ export function createChatView({ root, content = CONTENT, onAction, onStart }) {
       section = parts.el;
       root.append(section);
     }
-    const focused = document.activeElement;
     still = model.still;
     section.classList.toggle("is-still", still);
     section.classList.toggle("is-paused", Boolean(model.paused));
     parts.teacher.show(model.poses.teacher);
     parts.student.show(model.poses.student);
 
-    // Only a new exchange (or Read again) replaces the bubbles, so the live
-    // region announces each exchange once, never the history.
-    const key = `${model.beat.id}|${model.beat.lines.map((l) => plain(l.parts)).join("|")}`;
-    if (key !== lastKey || model.announce) {
-      lastKey = key;
-      clear(parts.bubbles);
-      // The new nodes are added a frame later, so a repeated exchange is
-      // announced again.
-      const nodes = model.beat.lines.map(bubble);
-      if (model.announce) requestAnimationFrame(() => parts && parts.bubbles.append(...nodes));
-      else parts.bubbles.append(...nodes);
-      parts.bubbles.dataset.beat = model.beat.id;
+    // The thread: remove messages no longer in it (a replayed beat), add
+    // new ones at the end. Existing messages are never rebuilt.
+    const wanted = new Set(model.thread.map((m) => m.key));
+    for (const li of [...parts.thread.children]) if (!wanted.has(li.dataset.key)) li.remove();
+    const have = new Set([...parts.thread.children].map((li) => li.dataset.key));
+    const stick = pinned;
+    const added = [];
+    for (const message of model.thread) {
+      if (have.has(message.key)) continue;
+      const li = bubble(message);
+      parts.thread.append(li);
+      added.push(message);
+    }
+    parts.thread.dataset.beat = model.beat.id;
+    parts.thread.dataset.shown = String(model.beat.shown);
+    parts.thread.dataset.total = String(model.beat.total);
+    if (added.length) {
+      if (!stick) parts.latestBtn.hidden = false;
+      // Each new message is announced once, with its speaker.
+      const last = added.at(-1);
+      parts.announcer.textContent = "";
+      requestAnimationFrame(() => parts && (parts.announcer.textContent = `${last.name}: ${plain(last.parts)}`));
     }
 
-    parts.paused.hidden = !model.paused;
-    parts.paused.textContent = model.paused?.message || "";
-    parts.task.hidden = !model.task;
-    parts.task.querySelector(".klesson-task-text").textContent = (model.task || "").replace(/`/g, "");
+    // The footer: the next tap, the learner's task, or the pause message.
+    const cue = model.cue;
+    canTap = cue.kind === "tap";
+    parts.surface.classList.toggle("is-tappable", canTap);
+    parts.cue.dataset.kind = cue.kind;
+    parts.cueText.textContent = cue.kind === "task" ? `Your turn: ${(cue.text || "").replace(/`/g, "")}` : cue.text;
+    parts.exampleBtn.hidden = !(cue.kind === "task" && cue.example);
+    if (cue.example) parts.exampleBtn.textContent = cue.example;
+    parts.helpBtn.hidden = !(cue.kind === "task" && model.help);
+    parts.whereBtn.hidden = !model.showWhere || cue.kind === "paused";
+
+    if (stick) toLatest();
 
     const c = parts.controls;
-    c.primary.hidden = !model.primary || Boolean(model.paused);
-    if (model.primary) {
-      c.primary.textContent = model.primary.label;
-      c.primary.dataset.action = model.primary.id;
-    }
-    c.pause.textContent = model.paused ? "Resume" : "Pause";
-    c.pause.dataset.action = model.paused ? "resume" : "pause";
-    c.pause.disabled = Boolean(model.paused) && !model.paused.canResume;
-    c.readAgain.disabled = Boolean(model.paused);
-    c.help.hidden = !model.help;
-    c.help.disabled = Boolean(model.paused);
-    c.showWhere.hidden = !model.showWhere;
-    c.showWhere.disabled = Boolean(model.paused);
+    if (model.paused) c.pause.set("resume", "Resume lesson", "resume");
+    else c.pause.set("pause", "Pause lesson", "pause");
+    c.pause.el.disabled = Boolean(model.paused) && !model.paused.canResume;
+    c.replay.el.disabled = Boolean(model.paused);
 
-    parts.history.hidden = model.history.length === 0;
-    parts.historyCount.textContent = String(model.history.length);
-    if (parts.historyList.children.length !== model.history.length) {
-      clear(parts.historyList);
-      for (const line of model.history) parts.historyList.append(h("li", { class: `klesson-history-item is-${line.speaker}` }, h("strong", { text: `${line.name}: ` }), captionNodes(line.parts)));
-    }
-
-    // A pressed control that has just gone (Continue into a task) hands
-    // focus to the instruction, so it is read next; otherwise focus stays.
-    if (focused && section.contains(focused) && (focused.hidden || focused.disabled)) {
-      (model.task ? parts.task : c.readAgain).focus({ preventScroll: true });
-    }
+    // A footer button that has just gone (Write it for me, once used) hands
+    // focus to the conversation, so keyboard users carry on from there.
+    const focused = document.activeElement;
+    if (focused && parts.cue.contains(focused) && focused.hidden) parts.surface.focus({ preventScroll: true });
   }
 
   return {

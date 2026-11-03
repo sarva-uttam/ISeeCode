@@ -2,6 +2,7 @@
   "schema": "iseecode.kiddy-lesson/2",
   "id": "say-hello",
   "title": "Let's make Python say hello!",
+  "eyebrow": "Python · Lesson 1",
   "subtitle": "A little code. A big hello.",
   "status": "development preview for owner review: working draft, captions only (no recordings), not accepted",
   "locale": "en",
@@ -313,8 +314,7 @@
         }
       ],
       "expects": {
-        "action": "continue",
-        "label": "Tell me more"
+        "action": "continue"
       }
     },
     {
@@ -338,8 +338,7 @@
         }
       ],
       "expects": {
-        "action": "continue",
-        "label": "Continue"
+        "action": "continue"
       }
     },
     {
@@ -364,8 +363,7 @@
         }
       ],
       "expects": {
-        "action": "continue",
-        "label": "Continue"
+        "action": "continue"
       }
     },
     {
@@ -436,8 +434,7 @@
         }
       ],
       "expects": {
-        "action": "continue",
-        "label": "Continue"
+        "action": "continue"
       }
     },
     {
@@ -471,8 +468,7 @@
         }
       ],
       "expects": {
-        "action": "continue",
-        "label": "Continue"
+        "action": "continue"
       }
     },
     {
@@ -500,8 +496,7 @@
         }
       ],
       "expects": {
-        "action": "continue",
-        "label": "Continue"
+        "action": "continue"
       }
     },
     {
@@ -526,7 +521,7 @@
       ],
       "expects": {
         "action": "continue",
-        "label": "I have my guess"
+        "cue": "Tap here when you have your guess"
       }
     },
     {
@@ -591,8 +586,7 @@
         }
       ],
       "expects": {
-        "action": "continue",
-        "label": "Continue"
+        "action": "continue"
       }
     },
     {
@@ -679,8 +673,7 @@
         }
       ],
       "expects": {
-        "action": "continue",
-        "label": "Continue"
+        "action": "continue"
       }
     },
     {
@@ -750,8 +743,7 @@
         }
       ],
       "expects": {
-        "action": "continue",
-        "label": "Continue"
+        "action": "continue"
       }
     },
     {
@@ -776,7 +768,7 @@
       ],
       "expects": {
         "action": "finish",
-        "label": "Finish lesson"
+        "cue": "Tap here to finish the lesson"
       }
     },
     {

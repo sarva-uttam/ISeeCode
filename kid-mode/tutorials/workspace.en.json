@@ -4,14 +4,61 @@
   "locale": "en",
   "note": "Contextual tutorials for Kiddy Mode. A lesson step names one by id; it is shown only when that step plays (or when the learner asks to see it again). Targets are the known workspace regions listed in ui/js/kiddy/targets.js.",
   "tutorials": [
-    { "id": "editor", "target": "editor", "title": "Code editor", "text": "Write your instructions here. Python reads them from the top." },
-    { "id": "run", "target": "runButton", "title": "Run", "text": "Press Run to make Python follow your code.", "runnableOnly": true },
-    { "id": "output", "target": "output", "title": "Output", "text": "Output shows what your program really printed when it ran.", "runnableOnly": true },
-    { "id": "explain", "target": "explainButton", "title": "Explain", "text": "Explain tells you what your code means. It does not run it." },
-    { "id": "chat", "target": "chatTab", "title": "Chat", "text": "Lessons happen here. With no lesson on, Chat explains the line your cursor is on." },
-    { "id": "walkthrough", "target": "walkthroughTab", "title": "Walkthrough", "text": "After you press Explain, Walkthrough explains all of your code, part by part." },
-    { "id": "documents", "target": "documents", "title": "Documents", "text": "Each tab holds different code. Press + to start a new one. Your other tabs stay as they are." },
-    { "id": "file-save", "target": "fileSave", "title": "File and Save", "text": "Save keeps a copy in this browser. File has more, such as Download code." },
-    { "id": "language", "target": "languages", "title": "Languages", "text": "Choose the language you want to write. Your code stays where it is." }
+    {
+      "id": "editor",
+      "target": "editor",
+      "title": "Code editor",
+      "text": "Write your instructions here. Python reads them from the top."
+    },
+    {
+      "id": "run",
+      "target": "runButton",
+      "title": "Run",
+      "text": "Press Run to make Python follow your code.",
+      "runnableOnly": true
+    },
+    {
+      "id": "output",
+      "target": "output",
+      "title": "Output",
+      "text": "Output shows what your program really printed when it ran.",
+      "runnableOnly": true
+    },
+    {
+      "id": "explain",
+      "target": "explainButton",
+      "title": "Explain",
+      "text": "Explain tells you what your code means. It does not run it."
+    },
+    {
+      "id": "chat",
+      "target": "chatTab",
+      "title": "Chat",
+      "text": "Lessons happen here: tap the conversation to read the next message. With no lesson on, Chat explains the line your cursor is on."
+    },
+    {
+      "id": "walkthrough",
+      "target": "walkthroughTab",
+      "title": "Summary",
+      "text": "After you press Explain, Summary explains all of your code, part by part. It describes the code; it does not run it."
+    },
+    {
+      "id": "documents",
+      "target": "documents",
+      "title": "Documents",
+      "text": "Each tab holds different code. Press + to start a new one. Your other tabs stay as they are."
+    },
+    {
+      "id": "file-save",
+      "target": "fileSave",
+      "title": "File and Save",
+      "text": "Save keeps a copy in this browser. File has more, such as Download code."
+    },
+    {
+      "id": "language",
+      "target": "languages",
+      "title": "Languages",
+      "text": "Choose the language you want to write. Your code stays where it is."
+    }
   ]
 }

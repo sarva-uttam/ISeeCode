@@ -1,5 +1,9 @@
 # Review evidence: Kiddy Chat workspace and Python pilot
 
+> Superseded on 3 November 2026 by the conversation-thread layout:
+> [../k3-chat-thread](../k3-chat-thread/README.md). Kept as the record of the
+> 2 November version.
+
 Real screenshots of the running app (Chromium, 1366 × 768 unless stated),
 captured by `node scripts/kiddy-chat-screens.mjs kid-mode/review/k3-chat`
 on 2 November 2026. Every output shown is the app's real Python (Pyodide).

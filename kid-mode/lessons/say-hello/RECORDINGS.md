@@ -2,7 +2,7 @@
 
 # Let's make Python say hello! — recording inventory
 
-Status: **no recordings exist**. Captions stand in for them, and Chat offers Read again, never a control that suggests working audio. Nothing is to be recorded until the owner approves the script, voices and the pronunciation of the names. No synthetic or browser speech is used.
+Status: **no recordings exist**. Captions stand in for them, and Chat offers Replay (the beat's messages again), never a control that suggests working audio. Nothing is to be recorded until the owner approves the script, voices and the pronunciation of the names. No synthetic or browser speech is used.
 
 **55 lines**: 42 for Mr. Bwoo, 13 for Ms. Bloo; 661 words. The main path is 33 lines and 292 words; the rest play only on their condition or when Help is pressed. `{output}` is the real program output, filled in when the line is shown; a recording would stop before it. Counts are generated from the lesson source and checked by `Tests/unit/kiddy-content.test.mjs`.
 

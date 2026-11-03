@@ -23,8 +23,9 @@ date or a content rule is broken.
 
 ## What the child does
 
-Mr. Bwoo (teacher) and Ms. Bloo (curious learner) talk in Chat. The child
-works in the real editor and presses the real Run.
+Mr. Bwoo (teacher) and Ms. Bloo (curious learner) talk in Chat, one
+message per tap on the conversation. The child works in the real editor
+and presses the real Run; a tap never skips those.
 
 1. **What is it? Why?** Bloo: "Python? Is that a snake?" Bwoo explains that
    Python is a language for giving the computer instructions, which it
@@ -42,7 +43,7 @@ works in the real editor and presses the real Run.
 6. **Can I try it myself?** The child makes Python say something of their
    own, with Help on request.
 7. Bwoo: "You wrote an instruction, ran it, and saw your message in
-   Output." **Finish lesson** ends it; the code and Output stay.
+   Output." The last tap ends the lesson; the code and Output stay.
 
 Nothing in it claims mastery, gives scores or praises a button press.
 

@@ -73,7 +73,9 @@ function setup({ source = "", confirm = true } = {}) {
       } else if (step === "own.task") {
         edit('print("Moo!")');
         run()(ok("Moo!\n"));
-      } else engine.act("continue");
+      } else engine.act("advance");
+      // Reading steps take one tap per message, then one for the next beat.
+      if (engine.stepId === step && !["code.write", "run.press", "change.task", "own.task"].includes(step)) continue;
       assert.notEqual(engine.stepId, step, `stuck at ${step}`);
     }
   };
@@ -81,28 +83,68 @@ function setup({ source = "", confirm = true } = {}) {
   return { engine, state, calls, renders, attn, edit, run, ok, last, goTo };
 }
 
-test("the lesson starts with the owner's opening exchange in Chat, conversation attention and no tip", () => {
+const texts = (m) => m.thread.map((l) => [l.name, l.parts.map((p) => p.output ?? p.text).join("")]);
+
+test("the lesson starts with the owner's first message alone, conversation attention and a tap cue", () => {
   const { engine, last, attn } = setup();
   assert.equal(engine.stepId, "open.snake");
   const m = last();
   assert.equal(m.active, true);
-  assert.deepEqual(m.beat.lines.map((l) => [l.name, l.parts[0].text]), [["Ms. Bloo", "Python? Is that a snake?"], ["Mr. Bwoo", "This Python is a language. We use it to give the computer instructions!"]]);
-  assert.deepEqual(m.primary, { id: "continue", label: "Tell me more" });
+  assert.deepEqual(texts(m), [["Ms. Bloo", "Python? Is that a snake?"]]);
+  assert.deepEqual(m.cue, { kind: "tap", text: "Tap here to continue" });
   assert.deepEqual(attn.log.at(-1), ["set", "conversation", "", null]);
 });
 
-test("Continue walks the main path; Read again repeats text without moving, editing or running", () => {
-  const { engine, calls, last, attn } = setup();
-  engine.act("continue");
-  engine.act("continue");
+test("each tap reveals exactly one message, in order, and earlier messages stay in the thread", () => {
+  const { engine, last } = setup();
+  engine.act("advance");
+  assert.deepEqual(texts(last()), [["Ms. Bloo", "Python? Is that a snake?"], ["Mr. Bwoo", "This Python is a language. We use it to give the computer instructions!"]]);
+  assert.equal(engine.stepId, "open.snake");
+  engine.act("advance");
+  assert.equal(engine.stepId, "open.why");
+  assert.equal(last().thread.length, 3);
+  assert.equal(last().thread[2].parts[0].text, "Why does the computer need instructions?");
+  // Every message has a stable, unique key.
+  engine.act("advance");
+  const keys = last().thread.map((m) => m.key);
+  assert.equal(new Set(keys).size, keys.length);
+  assert.deepEqual(last().thread.map((m) => m.id), ["open.snake.1", "open.snake.2", "open.why.1", "open.why.2"]);
+});
+
+test("Replay shows the current beat again from its first message, without copies, edits or movement", () => {
+  const { engine, calls, last, attn, goTo } = setup();
+  goTo("editor.where");
+  engine.act("advance");
+  const before = last().thread.map((m) => m.id);
+  const inserts = calls.inserts.length;
+  for (let i = 0; i < 3; i += 1) engine.act("replay");
   assert.equal(engine.stepId, "editor.where");
-  assert.deepEqual(attn.log.at(-1), ["set", "feature", "editor", "Code editor"]);
-  const before = calls.inserts.length;
-  for (let i = 0; i < 3; i += 1) engine.act("read-again");
-  assert.equal(engine.stepId, "editor.where");
-  assert.equal(calls.inserts.length, before);
-  assert.equal(last().announce, true);
+  // The beat's second message is gone again, and nothing is duplicated.
+  assert.deepEqual(last().thread.map((m) => m.id), before.slice(0, -1));
+  assert.equal(last().beat.shown, 1);
+  engine.act("advance");
+  assert.deepEqual(last().thread.map((m) => m.id), before);
+  assert.equal(calls.inserts.length, inserts);
   assert.equal(attn.log.at(-1)[0], "showTip");
+});
+
+test("taps never complete a task: the cue becomes the instruction and the lesson waits for the real action", () => {
+  const { engine, goTo, last, run, ok } = setup();
+  goTo("run.press");
+  for (let i = 0; i < 10; i += 1) engine.act("advance");
+  assert.equal(engine.stepId, "run.press");
+  assert.equal(last().cue.kind, "task");
+  assert.match(last().cue.text, /Press Run/);
+  run()(ok("Hello!\n"));
+  assert.equal(engine.stepId, "run.output");
+  // A task's instruction appears only after its messages; the real action
+  // still counts if it comes sooner.
+  const t = setup();
+  t.goTo("change.task");
+  assert.equal(t.last().cue.kind, "tap");
+  t.edit('print("Moo!")');
+  t.run()(t.ok("Moo!\n"));
+  assert.equal(t.engine.stepId, "change.result");
 });
 
 test("Write it for me writes the example once, as one edit, and the lesson moves on; typing it works too", () => {
@@ -115,7 +157,7 @@ test("Write it for me writes the example once, as one edit, and the lesson moves
   // Pause and Read again later never write it again.
   engine.act("pause");
   engine.act("resume");
-  engine.act("read-again");
+  engine.act("replay");
   assert.deepEqual(calls.inserts, ['print("Hello!")']);
 
   const typed = setup();
@@ -158,7 +200,7 @@ test("only a successful run of the lesson's document, of the code on screen, com
   // Run again, of the code on screen.
   run()(ok("Hello!\n"));
   assert.equal(engine.stepId, "run.output");
-  assert.deepEqual(last().beat.lines[0].parts.map((p) => p.output ?? p.text), ["Look at Output, under your code. Python printed: ", "Hello!"]);
+  assert.deepEqual(last().thread.at(-1).parts.map((p) => p.output ?? p.text), ["Look at Output, under your code. Python printed: ", "Hello!"]);
 });
 
 test("Pause stops pending progression: a run finishing while paused doesn't move the lesson; Resume restores attention", () => {
@@ -170,7 +212,7 @@ test("Pause stops pending progression: a run finishing while paused doesn't move
   assert.equal(last().paused.reason, "learner");
   assert.equal(last().still, true);
   finish(ok("Hello!\n"));
-  engine.act("continue");
+  engine.act("advance");
   assert.equal(engine.stepId, "run.press");
   // A run started while paused doesn't count either.
   run()(ok("Hello!\n"));
@@ -217,7 +259,7 @@ test("the change task accepts any new message, not one exact sentence, and says 
     edit(`print("${message}")`);
     run()(ok(`${message}\n`));
     assert.equal(engine.stepId, "change.result", message);
-    assert.equal(last().beat.lines[0].parts[1].output, message);
+    assert.equal(last().thread.at(-1).parts[1].output, message);
   }
 });
 
@@ -227,13 +269,14 @@ test("Help shows the task's help without moving on; the instruction stays in Cha
   engine.act("help");
   assert.equal(engine.stepId, "own.task.help");
   assert.match(last().task, /Make Python say something new/);
-  engine.act("continue");
+  engine.act("advance");
   assert.equal(engine.stepId, "own.task.help");
 });
 
 test("finishing, exiting, leaving the workspace, leaving Kid mode and closing the tab end the lesson and clear attention", () => {
   for (const [how, reason] of [
-    [(t) => (t.goTo("close.recap"), t.engine.act("finish")), "finished"],
+    // Finishing is a tap after the recap's last message.
+    [(t) => { t.goTo("close.recap"); for (let i = 0; i < 3 && t.engine.active; i += 1) t.engine.act("advance"); }, "finished"],
     [(t) => t.engine.act("exit"), "exit"],
     [(t) => t.engine.handle({ type: "view", view: "help" }), "navigated"],
     [(t) => t.engine.handle({ type: "mode", kiddy: false }), "mode"],
@@ -262,7 +305,7 @@ test("another tab, a hidden page and a language change pause; Resume needs the l
 
   t.engine.handle({ type: "hidden" });
   assert.equal(t.engine.paused, "hidden");
-  t.engine.act("continue");
+  t.engine.act("advance");
   assert.equal(t.engine.stepId, "code.print");
   t.engine.act("resume");
 

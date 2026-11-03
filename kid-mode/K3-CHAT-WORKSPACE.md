@@ -15,7 +15,7 @@ unchanged.
 | | Kiddy (≥ 1024 px) | Normal |
 |---|---|---|
 | Left: code toolbar, documents, editor, Output, status | about 35% | about 65% |
-| Right: Chat and Walkthrough | about 65% | about 35% |
+| Right: Chat and Summary (Normal: Live meaning and Walkthrough) | about 65% | about 35% |
 
 The gap, outer spacing and full-height panels are Normal's. The narrow
 code toolbar wraps under "Your code" (no control covers another). Below
@@ -29,7 +29,12 @@ sideways at 390 px. Styles: `ui/css/kiddy-chat.css`, all scoped to
   "Understand your code" heading band is removed visually. The panel keeps
   "Understand your code" as its accessible name. On narrow screens the band
   returns only while it holds Back to editing.
-- **Walkthrough** is unchanged: Explain builds it, edits mark it stale.
+- **Walkthrough is called Summary in Kiddy** (tab, heading, empty state,
+  stale notice "This summary describes the earlier code.", the hint and
+  the tutorial). It is the same view: Explain builds it, edits mark it
+  stale, and it still says nothing was run. Normal keeps "Walkthrough";
+  internal ids (`walkTab`, `detailView`) are unchanged. The Help page still
+  says Walkthrough (it serves both modes).
 - **No lesson:** a short invitation ("Let's make Python say hello!", Start
   the lesson) above the real line explanation. No characters, no
   conversation.
@@ -100,7 +105,7 @@ a system-coloured outline instead. No animation, flashing or pulsing.
 ## 5. Contextual tutorials instead of the Tutorial button
 
 [tutorials/workspace.en.json](tutorials/workspace.en.json) defines tips
-for the editor, Run, Output, Explain, Chat, Walkthrough, documents, File
+for the editor, Run, Output, Explain, Chat, Summary (Walkthrough), documents, File
 and Save, and Languages ([generated list](tutorials/TUTORIALS.md)). A
 lesson step names one with `tutorial`; it appears only when that step
 plays, or when the child presses Show me where. The pilot uses editor, Run
@@ -116,11 +121,11 @@ What / Why / Where / How / When / What if I change it / Can I try it,
 starting with the owner's "Python? Is that a snake?" exchange and ending
 with "You wrote an instruction, ran it, and saw your message in Output."
 
-- One exchange at a time, prominent; earlier dialogue in **Earlier in this
-  lesson**. Controls in Chat: Continue (wording per step: Tell me more, I
-  have my guess, Finish lesson…), Read again, Pause/Resume, Help (on
-  tasks), Show me where, Exit lesson. No reading timer: text stays until
-  the child continues or does the requested action.
+- A message thread revealed one message per tap (section 6a). Controls:
+  Replay, Pause/Resume and Exit as icons in the lesson header; Write it for
+  me, Help (on tasks) and Show me where in the conversation's footer. No
+  reading timer: text stays until the child taps or does the requested
+  action.
 - Completion comes only from real events: the lesson-shaped code in the
   lesson's document, or a real successful run of the lesson's document,
   of the code on screen, by the run the step was waiting for. Any new
@@ -139,6 +144,78 @@ with "You wrote an instruction, ran it, and saw your message in Output."
 - State lives in page memory only. No new storage key, no progress or
   answers stored, nothing sent. (The existing settings entry already
   records the active document's language.)
+
+## 6a. The conversation (revised 3 November 2026)
+
+**Layout.** Under the tabs, the lesson header, then the conversation, which
+takes the rest of the panel's height down to its bottom edge (flex with
+`min-height: 0`; no fixed card height). Only the thread scrolls; the
+header, the icons and the footer stay in view. Bwoo has his own column on
+the left and Bloo on the right, at the bottom of the conversation, so they
+never cover a message. In a narrow Chat (a phone, or very large text) they
+shrink to small figures side by side above the thread. Below 1024 px the
+lesson takes a fixed share of the window (at most 46 rem) so the thread
+still scrolls inside it.
+
+**Header.** "PYTHON · LESSON 1" (the lesson's `eyebrow`), the title as a
+heading (`h3`, under the panel's hidden `h2`), the subtitle on its own
+line, and the development status, smaller. Top right, a separate group of
+three 44 px icon buttons, left to right: **Replay** (circular arrow),
+**Pause / Resume** (bars / play), **Exit lesson** (door arrow). Each has an
+accessible name, a tooltip on hover and keyboard focus, and a focus ring.
+
+**Messages.** A thread, oldest first: Bwoo's messages on the left, Bloo's
+on the right, each headed by the speaker's name (not colour alone), short
+messages staying compact. Nothing pretends to be a messaging service: no
+composer, timestamps, delivery marks or online status. Earlier messages
+stay so the child can scroll back.
+
+**One message per tap.** The engine keeps, separately: the lesson step,
+the revealed-message position within the current beat, the thread
+(history), pause and the spotlight target. A tap on the conversation
+reveals the next message; after a beat's last message, a tap moves to the
+next beat only if the step asks for reading. The footer says "Tap here to
+continue" (or the step's `cue`, such as "Tap here when you have your
+guess" and "Tap here to finish the lesson"). Rules:
+
+- Only a `click` on the conversation counts (one per touch tap; no touch
+  handler), and a second activation within 300 ms is the same gesture.
+  Nothing is queued.
+- Clicks on buttons, links, code, the scrollbar, the tabs, the editor or
+  anywhere outside the conversation do nothing; nor does a click that ends
+  a text selection. Scrolling never advances.
+- Keyboard: the conversation is focusable; Enter or Space on it (only when
+  it has focus itself) reveals one message. Keys typed elsewhere are never
+  taken.
+- **A tap never completes a task.** When the step waits for the child
+  (type the code, press Run, change the message), the cue becomes the
+  instruction ("Your turn: …") with Write it for me, Help and Show me where,
+  and taps do nothing until the real event arrives. A real action that
+  comes before the last message still counts.
+- New messages enter with a 180 ms fade (none with reduced motion); there
+  is no typing indicator and no wait.
+- Scrolling: while the child reads the newest messages, new ones stay in
+  view; scrolled up, nothing moves and a **Latest message** button appears,
+  which scrolls back without advancing.
+- Each new message is announced once ("Ms. Bloo: …") through a separate
+  polite live region; the thread is not a live region.
+
+**Replay** shows the current beat again from its first message, removing
+its later messages from the thread so nothing is duplicated; it never
+edits, runs, clears Output or moves the lesson. **Pause** stops taps,
+removes the dimming and tip, stills the characters and keeps the place;
+**Resume** continues from the same message. **Exit** ends the lesson with
+no confirmation (the code stays in its tab), removing the characters,
+dimming, tip and the conversation with its listeners; starting again builds
+a fresh one.
+
+**Content changes for this checkpoint** (no caption text changed, so the
+recording inventory's lines are unchanged): reading steps lost their
+button labels ("Tell me more", "Continue", "I have my guess", "Finish
+lesson"); `run.predict` and `close.recap` gained tap cues; the lesson gained
+`eyebrow: "Python · Lesson 1"`; the `walkthrough` tutorial is titled
+Summary and the `chat` tutorial mentions tapping. The content check now
+refuses a button label on a reading step.
 
 ## 7. Content format and catalogue expansion
 
@@ -177,14 +254,18 @@ lesson today; selecting among several, and per-language recognisers like
 
 ## 8. Differences from the supplied mockup
 
-- **Hear again → Read again**: no recordings exist.
-- **"Let's try!" →** the step's own wording, and no primary button while
-  the child must act (the instruction says what to do instead).
+- **Hear again → Replay** (text only): no recordings exist.
+- **No primary button for reading** (revised 3 November): the child taps
+  the conversation; when the child must act, the footer gives the
+  instruction instead.
 - **No Python logo**: a neutral "Py" mark (no trademark artwork supplied).
 - **Characters face the viewer**, not inward (no such pose exists), and are
   not redrawn; the code panel is dimmed only during the lesson.
-- **Read again, Pause, Help, Show me where, Exit lesson and the history**
-  are added for the brief's control and accessibility requirements.
+- **Replay, Pause/Resume and Exit** are header icons; Help, Show me where
+  and Latest message are added for the brief's accessibility requirements.
+- **The revised messenger mockup was not among the attached files** for
+  the 3 November checkpoint; the layout follows the marked screenshot and
+  the written direction.
 
 ## 9. Audio and what remains
 
@@ -259,3 +340,32 @@ The first full run found one real regression, fixed before the run above:
 in Normal, the hidden Kiddy invitation's text was part of the Live meaning
 panel's text (`frontend.spec.mjs`, both engines). The invitation is now in
 the page only in Kid mode.
+
+### Conversation-thread checkpoint (3 November 2026)
+
+Evidence: [review/k3-chat-thread/README.md](review/k3-chat-thread/README.md).
+
+| Check | Result |
+|---|---|
+| Unit | 738 tests: 716 passed, 0 failed, 22 skipped |
+| Native | All passed |
+| Content check | Up to date, no rule broken |
+| Kiddy specs, both engines (`kiddy-chat`, `kiddy-chat-run`, `kiddy-palette`, `responsive`) after the last fix | All passed (1 skip: forced colours in Firefox) |
+| Full monitored browser suite (51.7 min) | 1183 passed, **5 failed**, 0 flaky, 2 skipped |
+
+**The five failures are not resolved and were not rerun** (the session's
+usage limit was reached). Four are Firefox Home-journey animation tests
+(`home-journey.spec.mjs` lines 352, 374, 709, 825); one is
+`python-interactive.spec.mjs:110` in Chromium. None of those pages or
+runners is touched by this checkpoint, and the Home test is the documented
+intermittent Firefox Home failure; the sampler recorded swapping and up to
+28 runnable threads during the run (machine pressure). That is a likely
+explanation, not a verified one: they need a rerun before this checkpoint
+is considered clean.
+
+New tests: one message per tap, double click and touch tap, scrolling,
+text selection, controls, tabs and the editor not advancing, keyboard on
+the conversation only, taps never completing a task, Latest message,
+repeated start/exit leaving one handler, pause/resume keeping the place,
+replay without copies or side effects, the full-height layout and header,
+and Summary with its freshness in Kiddy only.

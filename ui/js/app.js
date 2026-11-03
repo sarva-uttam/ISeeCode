@@ -149,6 +149,8 @@ function initApp() {
       editor.moveCaretTo(item.start);
     },
     onLinkTokens: (tokens) => editor.setLinked(tokens),
+    // Kid mode calls the walkthrough "Summary".
+    walkName: () => (palette.enabled ? "Summary" : "Walkthrough"),
   });
 
   // The header's Modes and Languages lists (created below, once Home is).
@@ -1634,11 +1636,23 @@ function initApp() {
   };
 
   // Labels that differ in Kid mode; Normal keeps the page's own.
-  const NORMAL_LABELS = { liveTab: liveTab.textContent };
+  const staleText = document.querySelector("#staleBanner span");
+  const NORMAL_LABELS = { liveTab: liveTab.textContent, walkTab: walkTab.textContent, stale: staleText.innerHTML };
 
   function modeChanged() {
     const kiddy = palette.enabled;
     liveTab.textContent = kiddy ? "Chat" : NORMAL_LABELS.liveTab;
+    walkTab.textContent = kiddy ? "Summary" : NORMAL_LABELS.walkTab;
+    staleText.innerHTML = kiddy ? "<strong>Code changed.</strong> This summary describes the earlier code." : NORMAL_LABELS.stale;
+    // The panel's own wording follows the mode; a kept walkthrough keeps
+    // its freshness.
+    paint();
+    const walk = learning.snapshot && sessionOf(docs.activeId).walk;
+    if (walk) {
+      const stale = learning.snapshot.revision !== store.getState().revision;
+      learning.buildDetailed({ analysis: walk.analysis, focusIndex: walk.focusIndex, key: learning.snapshot });
+      learning.markStale(stale);
+    } else if (!learning.snapshot) learning.showPlaceholder();
     kiddyChat.hidden = !kiddy;
     chat.setEnabled(kiddy);
     // Kid mode has no Tutorial button or first-visit offer: Mr. Bwoo and

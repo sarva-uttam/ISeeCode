@@ -16,7 +16,7 @@
   --kc-tip-edge: #172b4d;
   --kc-spot-bg: #fff0a6;
   --kc-spot: #b5470b;
-  --kchar-h: clamp(7.5rem, 29vh, 15rem);
+  --kchar-h: clamp(6rem, 20vh, 10.5rem);
 }
 
 :root[data-theme="dark"] {
@@ -76,6 +76,21 @@
    band returns while it holds Back to editing. */
 :root[data-palette="kiddy"]:not([data-start-view="home"]) .learning-panel {
   position: relative;
+}
+
+/* (Back to editing exists only below 1024 px; wider, the band never
+   returns.) */
+@media (min-width: 1024px) {
+  :root[data-palette="kiddy"]:not([data-start-view="home"]) .learning-panel > .panel-header {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    min-height: 0;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
 :root[data-palette="kiddy"]:not([data-start-view="home"]) .learning-panel > .panel-header:not(:has(#backToLiveBtn:not([hidden]))) {
@@ -172,50 +187,188 @@
 
 /* --- The lesson ------------------------------------------------------------ */
 
-.klesson {
-  container-type: inline-size;
+/* During a lesson the Chat tab is one column: the header, then the
+   conversation taking every remaining pixel down to the panel's bottom;
+   only the thread scrolls. */
+.live-view:has(.klesson) {
   display: flex;
   flex-direction: column;
-  gap: 0.8rem;
+  overflow: hidden;
+  padding-bottom: 0.75rem;
 }
 
-.klesson-head {
+.live-view:has(.klesson) > .kiddy-chat {
+  flex: 1 1 auto;
+  min-height: 0;
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.15rem 0.8rem;
+  flex-direction: column;
+}
+
+.klesson {
+  container-type: inline-size;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+/* Stacked layouts have no fixed panel height: the lesson gets one, so the
+   thread still scrolls inside it and the header stays in view. */
+@media (max-width: 1023px) {
+  .klesson {
+    height: min(86dvh, 46rem);
+    min-height: 24rem;
+  }
+}
+
+/* Header: identifier, title, subtitle and status on the left; the three
+   icons, a separate group, at the top right. */
+.klesson-head {
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem 1rem;
+}
+
+.klesson-heading {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.kiddy-chat .klesson-eyebrow {
+  margin: 0 0 0.15rem;
+  font-family: var(--sans);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--primary-text, var(--text-soft));
 }
 
 .klesson-title {
   margin: 0;
-  font-size: 1.35rem;
-  line-height: 1.25;
+  font-size: clamp(1.35rem, 1.1rem + 0.9vw, 1.85rem);
+  font-weight: 800;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
 }
 
-.kiddy-chat .klesson-sub,
-.kiddy-chat .klesson-note {
-  margin: 0;
+.kiddy-chat .klesson-sub {
+  margin: 0.25rem 0 0;
   font-family: var(--sans);
+  font-size: 1rem;
+  color: var(--text-soft);
 }
 
 .kiddy-chat .klesson-note {
-  flex-basis: 100%;
+  margin: 0.2rem 0 0;
+  font-family: var(--sans);
+  font-size: 0.75rem;
   color: var(--muted);
-  font-size: 0.8rem;
 }
 
-/* Bwoo on the left, Bloo on the right, the exchange between them. */
-.klesson-stage {
+.klesson-icons {
+  flex: none;
+  display: flex;
+  gap: 0.4rem;
+  padding: 0.25rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+
+.kicon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.kicon:hover:not(:disabled) {
+  background: var(--menu-hover, var(--surface-2));
+}
+
+.kicon:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.kicon:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.kicon-svg {
+  width: 1.35rem;
+  height: 1.35rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.kicon[data-action="resume"] .kicon-svg {
+  fill: currentColor;
+}
+
+/* The name, on hover and keyboard focus (assistive technology reads
+   aria-label). */
+.kicon-tip {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  right: 0;
+  z-index: 18;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.4rem;
+  background: var(--text);
+  color: var(--surface);
+  font-family: var(--sans);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+}
+
+.kicon:hover .kicon-tip,
+.kicon:focus-visible .kicon-tip {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* The conversation: Bwoo's column, the thread, Bloo's column. The
+   characters sit at the bottom of their own columns, never over text. */
+.kconv {
+  flex: 1 1 auto;
+  min-height: 0;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-areas: "teacher talk student";
+  grid-template-areas: "teacher main student";
   align-items: end;
-  gap: 0.75rem;
-  padding: 0.75rem 0.75rem 0;
+  gap: 0.5rem;
+  padding: 0.6rem 0.6rem 0;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
-  overflow: hidden;
+}
+
+.kconv:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.kconv.is-tappable {
+  cursor: pointer;
 }
 
 .kchar--left {
@@ -226,14 +379,32 @@
   grid-area: student;
 }
 
-.kbubbles {
-  grid-area: talk;
-  align-self: center;
+.kconv-main {
+  grid-area: main;
+  position: relative;
+  align-self: stretch;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.7rem;
-  min-width: 0;
-  padding-block: 0.25rem 0.9rem;
+}
+
+.kthread {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.25rem 0.35rem 0.5rem;
+}
+
+.kthread-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  min-height: 100%;
+  justify-content: flex-end;
 }
 
 .kchar {
@@ -241,6 +412,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  padding-bottom: 0.5rem;
 }
 
 /* Waist-up: the whole figure is drawn at one scale for both characters, in
@@ -269,7 +441,7 @@
 }
 
 .kchar-name {
-  margin: 0.2rem 0 0.35rem;
+  margin: 0.2rem 0 0;
   padding: 0.1rem 0.55rem;
   border-radius: 999px;
   background: var(--surface-2);
@@ -288,66 +460,64 @@
   filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.55));
 }
 
+/* Messages: Bwoo's on the left, Bloo's on the right, each with its name.
+   A short message stays compact. */
 .kbubble {
-  position: relative;
-  max-width: 34rem;
-  margin: 0;
-  padding: 0.65rem 0.9rem;
+  max-width: min(32rem, 86%);
+  padding: 0.5rem 0.85rem 0.6rem;
   border: 2px solid;
-  border-radius: 1rem;
+  border-radius: 1.1rem;
   font-family: var(--sans);
-  font-size: 1.1rem;
-  font-weight: 550;
+  font-size: 1.08rem;
+  font-weight: 500;
   line-height: 1.45;
+  overflow-wrap: anywhere;
 }
 
 .kbubble--teacher {
   align-self: flex-start;
   border-color: var(--kc-teacher-edge);
   background: var(--kc-teacher-bg);
-  border-bottom-left-radius: 0.25rem;
+  border-bottom-left-radius: 0.3rem;
 }
 
 .kbubble--student {
   align-self: flex-end;
   border-color: var(--kc-student-edge);
   background: var(--kc-student-bg);
-  border-bottom-right-radius: 0.25rem;
-}
-
-/* A small tail toward the speaker. */
-.kbubble::after {
-  content: "";
-  position: absolute;
-  bottom: -2px;
-  width: 0.9rem;
-  height: 0.9rem;
-  border: 2px solid;
-  border-color: inherit;
-  background: inherit;
-}
-
-.kbubble--teacher::after {
-  left: -0.55rem;
-  border-width: 0 0 2px 2px;
-  clip-path: polygon(0 100%, 100% 0, 100% 100%);
-}
-
-.kbubble--student::after {
-  right: -0.55rem;
-  border-width: 0 2px 2px 0;
-  clip-path: polygon(0 0, 100% 100%, 0 100%);
+  border-bottom-right-radius: 0.3rem;
+  text-align: left;
 }
 
 .kbubble-name {
   display: block;
-  font-size: 0.8rem;
-  font-weight: 700;
+  margin-bottom: 0.1rem;
+  font-size: 0.78rem;
+  font-weight: 750;
   letter-spacing: 0.01em;
 }
 
-.kbubble code,
-.klesson-history code {
+.kbubble--student .kbubble-name {
+  text-align: right;
+}
+
+/* A short entrance for a new message; none with reduced motion. */
+:root[data-motion="allow"] .kbubble:last-child {
+  animation: kbubble-in 180ms ease-out;
+}
+
+@keyframes kbubble-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.kbubble code {
   padding: 0.05rem 0.3rem;
   border-radius: 0.3rem;
   background: var(--code-bg, var(--surface));
@@ -356,89 +526,125 @@
   font-size: 0.92em;
   font-weight: 500;
   white-space: pre-wrap;
+  cursor: text;
 }
 
 .kbubble-output {
   outline: 2px solid var(--k-output-edge, var(--border-strong));
 }
 
-.kiddy-chat .klesson-paused,
-.kiddy-chat .klesson-task {
-  margin: 0;
-  padding: 0.6rem 0.85rem;
-  border-left: 4px solid var(--kc-ring);
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-  background: var(--surface-2);
+.klatest {
+  position: absolute;
+  bottom: 4.2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  min-height: 2.25rem;
+  padding: 0.2rem 0.9rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
   font-family: var(--sans);
-  font-size: 1.05rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
 }
 
-.klesson-task:focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: 2px;
+.klatest[hidden] {
+  display: none;
 }
 
-.klesson-controls {
+/* The footer: a quiet "Tap here to continue", or the learner's task. */
+.kcue {
+  flex: none;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
   align-items: center;
+  gap: 0.4rem 0.6rem;
+  margin: 0 0 0.6rem;
+  padding: 0.45rem 0.75rem;
+  border-radius: var(--radius-sm);
+  font-family: var(--sans);
+}
+
+.kcue[data-kind="tap"] {
+  justify-content: center;
+  color: var(--text-soft);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.kcue[data-kind="tap"] .kcue-mark::before {
+  content: "›";
+  display: inline-grid;
+  place-items: center;
+  width: 1.3rem;
+  height: 1.3rem;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.kcue[data-kind="task"],
+.kcue[data-kind="paused"] {
+  border-left: 4px solid var(--kc-ring);
+  background: var(--surface-2);
+  font-size: 1.02rem;
+  cursor: auto;
+}
+
+.kcue[data-kind="task"] .kcue-text {
+  font-weight: 600;
+}
+
+.kcue-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-left: auto;
+}
+
+.kcue[data-kind="tap"] .kcue-actions:not(:has(button:not([hidden]))) {
+  display: none;
 }
 
 .klesson-btn {
   min-height: 2.75rem;
-  font-size: 0.95rem;
-}
-
-.klesson-primary {
-  order: 10;
-  margin-left: auto;
-  min-height: 3.5rem;
-  padding-inline: 1.4rem;
-  font-size: 1.1rem;
-  font-weight: 700;
+  font-size: 0.92rem;
 }
 
 .klesson-btn[hidden] {
   display: none;
 }
 
-.klesson-history summary {
-  cursor: pointer;
-  min-height: 2.75rem;
-  display: flex;
-  align-items: center;
-  font-weight: 600;
-}
-
-.klesson-history-list {
-  margin: 0;
-  padding-left: 1.4rem;
-  display: grid;
-  gap: 0.35rem;
-  font-family: var(--sans);
-}
-
-/* A narrow Chat (phone, or a tall-text window): the characters sit side by
-   side above the exchange, smaller, so the text keeps the room. */
+/* A narrow Chat (phone, or a tall-text window): smaller characters side by
+   side above the thread, so the messages keep the room. */
 @container (max-width: 34rem) {
-  .klesson-stage {
+  .kconv {
     grid-template-columns: 1fr 1fr;
-    grid-template-areas: "teacher student" "talk talk";
-    --kchar-h: 5.5rem;
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas: "teacher student" "main main";
+    --kchar-h: 4.25rem;
+  }
+  .kchar {
+    flex-direction: row;
+    gap: 0.4rem;
+    padding-bottom: 0;
   }
   .kchar--left {
     justify-self: start;
   }
   .kchar--right {
     justify-self: end;
+    flex-direction: row-reverse;
   }
   .kbubble {
-    font-size: 1.02rem;
+    max-width: 92%;
+    font-size: 1rem;
   }
-  .klesson-primary {
-    flex-basis: 100%;
-    margin-left: 0;
+  .klesson-head {
+    flex-wrap: wrap;
   }
 }
 
@@ -570,7 +776,8 @@
   .ktip-arrow,
   .kbubble,
   .kinvite,
-  .klesson-stage {
+  .kconv,
+  .kicon {
     border-color: CanvasText;
   }
   .tok.is-lesson-spot {

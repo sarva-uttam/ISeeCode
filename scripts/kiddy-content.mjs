@@ -32,7 +32,7 @@ export const explanations = { python: read("kid-mode/explanations/en/python.json
 export const RUNNABLE = ["python", "javascript", "csharp"];
 
 export const KINDS = { talk: "main", task: "main", finish: "main", recovery: "condition", system: "condition" };
-export const ACTIONS = { continue: "Continue: the learner reads on", example: "Show me: the lesson writes the example as one undoable edit, or the learner types it", run: "The learner presses the real Run", finish: "The learner finishes the lesson" };
+export const ACTIONS = { continue: "The learner taps the conversation (or presses Enter on it) for each message, then for the next beat", example: "Show me: the lesson writes the example as one undoable edit, or the learner types it", run: "The learner presses the real Run", finish: "The learner taps the conversation to finish the lesson" };
 export const UNTIL = {
   "lesson-shaped": "The lesson document holds one `print` with one message in quotes (typed, pasted or written by Show me).",
   "run-succeeded": "A real run of the lesson document, of the code on screen, succeeds with a lesson-shaped program.",
@@ -143,7 +143,9 @@ export function validate() {
       if (step.kind === "task" && !step.task) fail(`${where}: a task needs its instruction (task)`);
       if (step.kind === "task" && !(step.help || []).length) fail(`${where}: a task needs help`);
       if (step.expects?.action === "run" && !runnable) fail(`${where}: ${lesson.languageId} can't be run (Explain only)`);
-      if (step.expects?.action === "example" && !sourceById(step.expects.example)) fail(`${where}: example ${step.expects.example}`);
+      if (step.expects?.action === "example" && (!sourceById(step.expects.example) || !step.expects.label)) fail(`${where}: example ${step.expects.example} needs its source and a button label`);
+      // Reading is advanced by tapping the conversation, not by a button.
+      if (["continue", "finish"].includes(step.expects?.action) && step.expects.label) fail(`${where}: reading steps have a cue, not a button label`);
       // Every required action is taught before it is needed: Run's own tip
       // plays before any later step asks for a run.
       if (step.expects?.action === "run" && step.tutorial !== "run" && !main.slice(0, main.indexOf(step)).some((s) => s.tutorial === "run")) fail(`${where}: asks for Run before Run is introduced`);
@@ -205,7 +207,7 @@ export function stepsMarkdown() {
       out.push(`| Focus target | ${cell(targetText(step))} |`);
       if (step.tutorial) out.push(`| Contextual tutorial | \`${step.tutorial}\`: ${cell(tutorialById(step.tutorial).text)} |`);
       if (step.task) out.push(`| Instruction kept in Chat | ${cell(step.task)} |`);
-      if (step.expects) out.push(`| Expected action | ${cell(ACTIONS[step.expects.action])}${step.expects.label ? ` (button: "${step.expects.label}")` : ""} |`);
+      if (step.expects) out.push(`| Expected action | ${cell(ACTIONS[step.expects.action])}${step.expects.label ? ` (button: "${step.expects.label}")` : ""}${step.expects.cue ? ` (cue: "${step.expects.cue}")` : ""} |`);
       if (step.expects?.until) out.push(`| Completes when | ${cell(UNTIL[step.expects.until])} |`);
       if (step.recovery?.length) out.push(`| Recovery | ${step.recovery.map((r) => `\`${r}\``).join(", ")} |`);
       out.push("");
@@ -221,12 +223,12 @@ export function stepsMarkdown() {
 }
 
 export function scriptMarkdown() {
-  const out = [HEADER(`${LESSON_DIR}/lesson.en.json`), `# ${lesson.title} — script\n`, `Status: ${lesson.status}.\n`, `Cast for this lesson: the teacher is ${speakerName("teacher")} and the curious learner is ${speakerName("student")} (\`cast\` in the lesson source; the characters are in [../../characters/cast.json](../../characters/cast.json)). Each block is one exchange shown together in Chat. *Italic* lines are what the step waits for.\n`];
+  const out = [HEADER(`${LESSON_DIR}/lesson.en.json`), `# ${lesson.title} — script\n`, `Status: ${lesson.status}.\n`, `Cast for this lesson: the teacher is ${speakerName("teacher")} and the curious learner is ${speakerName("student")} (\`cast\` in the lesson source; the characters are in [../../characters/cast.json](../../characters/cast.json)). Each block is one teaching beat; Chat reveals its messages one at a time, each on the learner's tap. *Italic* lines are the cue or what the step waits for.\n`];
   const block = (step) => {
     out.push(`### \`${step.id}\`${step.question ? ` — ${QUESTIONS[step.question]}` : ""}\n`);
     for (const l of step.lines) out.push(`**${speakerName(l.speaker)}:** ${l.caption}  `);
     if (step.task) out.push(`*Waits: ${step.task}*  `);
-    else if (step.expects) out.push(`*${step.expects.label ? `Button: ${step.expects.label}` : ACTIONS[step.expects.action]}*  `);
+    else if (step.expects) out.push(`*${step.expects.cue ? `Cue: ${step.expects.cue}` : "Cue: Tap here to continue"}*  `);
     for (const l of step.help || []) out.push(`*Help — ${speakerName(l.speaker)}:* ${l.caption}  `);
     out.push("");
   };
@@ -244,7 +246,7 @@ export function recordingsMarkdown() {
   const out = [
     HEADER(`${LESSON_DIR}/lesson.en.json`),
     `# ${lesson.title} — recording inventory\n`,
-    "Status: **no recordings exist**. Captions stand in for them, and Chat offers Read again, never a control that suggests working audio. Nothing is to be recorded until the owner approves the script, voices and the pronunciation of the names. No synthetic or browser speech is used.\n",
+    "Status: **no recordings exist**. Captions stand in for them, and Chat offers Replay (the beat's messages again), never a control that suggests working audio. Nothing is to be recorded until the owner approves the script, voices and the pronunciation of the names. No synthetic or browser speech is used.\n",
     `**${all.length} lines**: ${by("teacher")} for ${speakerName("teacher")}, ${by("student")} for ${speakerName("student")}; ${words(all)} words. The main path is ${main.length} lines and ${words(main)} words; the rest play only on their condition or when Help is pressed. \`{output}\` is the real program output, filled in when the line is shown; a recording would stop before it. Counts are generated from the lesson source and checked by \`Tests/unit/kiddy-content.test.mjs\`.\n`,
     "| # | Recording ID | Speaker | Pose | Caption | Step | Suggested file |",
     "|---|---|---|---|---|---|---|",
@@ -289,7 +291,7 @@ export function runtimeModule() {
   const steps = lesson.steps.map(({ id, kind, attention, focus, tutorial, spotlight, task, expects, recovery, lines: ls, help }) => ({ id, kind, attention, focus: focus || null, tutorial: tutorial || null, spotlight: spotlight || null, task: task || null, expects: expects || null, recovery: recovery || [], lines: ls.map(({ id: lid, speaker, pose, caption }) => ({ id: lid, speaker, pose, caption })), help: (help || []).map(({ id: lid, speaker, pose, caption }) => ({ id: lid, speaker, pose, caption })) }));
   const examples = Object.fromEntries(steps.filter((s) => s.expects?.example).map((s) => [s.expects.example, sourceById(s.expects.example).code]));
   const content = {
-    lesson: { id: lesson.id, title: lesson.title, subtitle: lesson.subtitle, languageId: lesson.languageId, catalogueVersion: lesson.catalogueVersion, cast: lesson.cast, document: lesson.document, examples, steps },
+    lesson: { id: lesson.id, eyebrow: lesson.eyebrow, title: lesson.title, subtitle: lesson.subtitle, languageId: lesson.languageId, catalogueVersion: lesson.catalogueVersion, cast: lesson.cast, document: lesson.document, examples, steps },
     tutorials: Object.fromEntries(tutorials.tutorials.map(({ id, target, title, text }) => [id, { id, target, title, text }])),
     cast: Object.fromEntries(Object.entries(cast.characters).map(([id, c]) => [id, { id, name: c.name, width: c.width, poses: c.poses }])),
     crop: { waistLine: cast.presentation.waistLine, sourceHeight: cast.presentation.sourceHeight },

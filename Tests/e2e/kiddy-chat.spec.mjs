@@ -4,7 +4,7 @@
 // lifecycle. These steps need no program run; the real-Python lesson is in
 // kiddy-chat-run.spec.mjs.
 import { test, expect } from "@playwright/test";
-import { openKiddy, startLesson, advance, atStep, bubbles, lessonEl, control, characters, layer, tip, isBright, brightHoles, allStorage, STORED_TOUR } from "./kiddy-chat-helpers.mjs";
+import { openKiddy, startLesson, advance, atStep, tap, bubbles, messages, conversation, cue, lessonEl, control, characters, layer, tip, isBright, brightHoles, allStorage, STORED_TOUR } from "./kiddy-chat-helpers.mjs";
 
 const columns = (page) =>
   page.evaluate(() => {
@@ -161,7 +161,7 @@ test("attention: conversation, feature with a tip on the real target, and the le
   });
   expect(near).toBe(true);
   // Escape hides the tip; the lesson and its dimming stay.
-  await control(page, "continue").focus();
+  await conversation(page).focus();
   await page.keyboard.press("Escape");
   await expect(tip(page)).toBeHidden();
   await atStep(page, "editor.where");
@@ -174,7 +174,8 @@ test("attention: conversation, feature with a tip on the real target, and the le
   await advance(page, "code.write");
   await expect(tip(page)).toBeHidden();
   expect(await isBright(page, "#editorRoot")).toBe(true);
-  await expect(page.locator("#kiddyTask")).toContainText('print("Hello!")');
+  await expect(cue(page)).toHaveAttribute("data-kind", "task");
+  await expect(page.locator("#kiddyCueText")).toContainText('print("Hello!")');
   await expect(lessonEl(page)).toHaveClass(/is-still/);
   await page.locator("#editorRoot").click();
   await page.keyboard.type('print("Hi!")');
@@ -193,7 +194,7 @@ test("dimmed controls stay usable and focus is never trapped", async ({ page }) 
   await expect(page.locator("#fileMenu")).toBeHidden();
   await atStep(page, "open.snake");
   // Shift+Tab moves from Chat's controls back into the dimmed page.
-  await control(page, "continue").focus();
+  await control(page, "replay").focus();
   for (let i = 0; i < 40; i += 1) {
     await page.keyboard.press("Shift+Tab");
     if (await page.evaluate(() => !document.getElementById("learningPanel").contains(document.activeElement))) break;
@@ -202,54 +203,67 @@ test("dimmed controls stay usable and focus is never trapped", async ({ page }) 
   expect(await page.evaluate(() => [...document.querySelectorAll("[inert]")].length)).toBe(0);
 });
 
-test("keyboard: start, continue and pause from the keyboard; focus stays on the pressed control, never jumps per line", async ({ page }) => {
+test("keyboard: Enter on the focused conversation reveals one message; Enter in the editor or on a control does not", async ({ page }) => {
   await openKiddy(page);
   await page.locator("#kiddyStartBtn").focus();
   await page.keyboard.press("Enter");
   await atStep(page, "open.snake");
-  await control(page, "continue").focus();
+  await conversation(page).focus();
   await page.keyboard.press("Enter");
+  await expect(messages(page)).toHaveCount(2);
+  await page.waitForTimeout(350);
+  await page.keyboard.press(" ");
   await atStep(page, "open.why");
-  await expect(control(page, "continue")).toBeFocused();
+  await expect(messages(page)).toHaveCount(3);
+  await expect(conversation(page)).toBeFocused();
+  // Enter on a control does that control's job, and nothing more.
+  await page.waitForTimeout(350);
+  await control(page, "replay").focus();
   await page.keyboard.press("Enter");
-  await atStep(page, "editor.where");
-  await expect(control(page, "continue")).toBeFocused();
-  // Into the learner's turn: the button goes, focus moves to the instruction.
+  await expect(messages(page)).toHaveCount(3);
+  await atStep(page, "open.why");
+  // Typing in the editor never moves the conversation.
+  await page.locator("#codeInput").click();
+  await page.keyboard.type("x = 1");
   await page.keyboard.press("Enter");
-  await atStep(page, "code.write");
-  await control(page, "example").focus();
-  await page.keyboard.press("Enter");
-  await atStep(page, "code.print");
-  // The same button now reads Continue, and keeps focus.
-  await expect(control(page, "continue")).toBeFocused();
+  await page.keyboard.press(" ");
+  await expect(messages(page)).toHaveCount(3);
   await control(page, "pause").focus();
   await page.keyboard.press("Enter");
   await expect(control(page, "resume")).toBeFocused();
-  await expect(page.locator(".klesson-paused")).toContainText("Paused");
-  // Speaker names reach assistive technology with each line; the history
-  // is not in the live region.
-  await expect(bubbles(page)).toHaveAttribute("aria-live", "polite");
-  await expect(bubbles(page).locator(".kbubble-name").first()).toHaveText(/Mr\. Bwoo:|Ms\. Bloo:/);
-  expect(await page.evaluate(() => document.querySelector(".klesson-history").closest("[aria-live]"))).toBeNull();
+  await expect(cue(page)).toHaveAttribute("data-kind", "paused");
+  // Each new message is announced once, with its speaker; the thread
+  // itself is not a live region.
+  await expect(page.locator("#kiddySay")).toHaveAttribute("aria-live", "polite");
+  await expect(page.locator("#kiddySay")).toContainText("Ms. Bloo:");
+  expect(await page.evaluate(() => document.getElementById("kiddyThread").closest("[aria-live]"))).toBeNull();
 });
 
-test("Pause removes the attention layer and keeps still characters; Resume restores; Pause, Resume and Read again repeat no edit", async ({ page }) => {
+test("Pause removes the attention layer, stops taps and keeps still characters; Resume keeps the place; Replay repeats no edit", async ({ page }) => {
   await openKiddy(page);
   await startLesson(page);
   await advance(page, "code.write");
   await control(page, "example").click();
   await atStep(page, "code.print");
   await expect(page.locator("#codeInput")).toHaveValue('print("Hello!")');
+  await tap(page);
+  const count = await messages(page).count();
   await control(page, "pause").click();
   await expect(layer(page)).toBeHidden();
   await expect(tip(page)).toBeHidden();
   await expect(characters(page)).toHaveCount(2);
   await expect(lessonEl(page)).toHaveClass(/is-still/);
-  await expect(control(page, "continue")).toBeHidden();
+  await page.locator("#kiddyCueText").click();
+  await page.waitForTimeout(350);
+  await expect(messages(page)).toHaveCount(count);
   await control(page, "resume").click();
   await expect(layer(page)).toBeVisible();
-  for (let i = 0; i < 3; i += 1) await control(page, "read-again").click();
+  await expect(messages(page)).toHaveCount(count);
+  await expect(bubbles(page)).toHaveAttribute("data-shown", "2");
+  for (let i = 0; i < 3; i += 1) await control(page, "replay").click();
   await atStep(page, "code.print");
+  await expect(bubbles(page)).toHaveAttribute("data-shown", "1");
+  await expect(messages(page)).toHaveCount(count - 1);
   await expect(page.locator("#codeInput")).toHaveValue('print("Hello!")');
   // The example was one undoable edit.
   await page.locator("#codeInput").focus();
@@ -257,6 +271,146 @@ test("Pause removes the attention layer and keeps still characters; Resume resto
   await expect(page.locator("#codeInput")).toHaveValue("");
   await page.keyboard.press("ControlOrMeta+Shift+z");
   await expect(page.locator("#codeInput")).toHaveValue('print("Hello!")');
+});
+
+test("the conversation fills the right panel; the header keeps its title, subtitle and three icons apart; no old text buttons", async ({ page }) => {
+  await openKiddy(page);
+  await startLesson(page);
+  await expect(page.locator("#liveTab")).toHaveText("Chat");
+  await expect(page.locator("#walkTab")).toHaveText("Summary");
+  const box = await page.evaluate(() => {
+    const r = (s) => document.querySelector(s).getBoundingClientRect();
+    return { panel: r("#learningPanel"), conv: r("#kiddyConversation"), title: r("#kiddyLessonTitle"), sub: r(".klesson-sub"), icons: r(".klesson-icons") };
+  });
+  expect(box.panel.bottom - box.conv.bottom).toBeLessThan(28);
+  expect(box.conv.height / box.panel.height).toBeGreaterThan(0.55);
+  expect(box.sub.top).toBeGreaterThanOrEqual(box.title.bottom - 2);
+  expect(box.icons.left).toBeGreaterThanOrEqual(box.title.right - 1);
+  await expect(page.getByRole("heading", { name: "Let's make Python say hello!" })).toBeVisible();
+  await expect(page.locator(".klesson-eyebrow")).toHaveText(/Python · Lesson 1/i);
+  for (const [id, name] of [["replay", "Replay this part"], ["pause", "Pause lesson"], ["exit", "Exit lesson"]]) {
+    const button = control(page, id);
+    await expect(button).toHaveAttribute("aria-label", name);
+    const b = await button.boundingBox();
+    expect(b.width).toBeGreaterThanOrEqual(44);
+    expect(b.height).toBeGreaterThanOrEqual(44);
+  }
+  // The icons are in that order, left to right; the name shows on focus.
+  const order = await page.locator(".klesson-icons .kicon").evaluateAll((els) => els.map((el) => el.dataset.action));
+  expect(order).toEqual(["replay", "pause", "exit"]);
+  await control(page, "pause").focus();
+  await page.keyboard.press("Tab");
+  await expect(control(page, "exit")).toBeFocused();
+  await expect(control(page, "exit").locator(".kicon-tip")).toBeVisible();
+  for (const text of ["Read again", "Tell me more", "Continue", "Earlier in this lesson"]) await expect(page.locator("#kiddyLesson").getByText(text, { exact: true })).toHaveCount(0);
+});
+
+test("one message per deliberate tap; a double click, scrolling, selecting text, controls, tabs and the editor never advance", async ({ page }) => {
+  await openKiddy(page);
+  await startLesson(page);
+  await expect(messages(page)).toHaveCount(1);
+  await cue(page).dblclick();
+  await page.waitForTimeout(350);
+  await expect(messages(page)).toHaveCount(2);
+  // Several messages, oldest first.
+  for (let i = 0; i < 4; i += 1) await tap(page);
+  const ids = await messages(page).evaluateAll((els) => els.map((el) => el.dataset.line));
+  expect(ids).toEqual(["open.snake.1", "open.snake.2", "open.why.1", "open.why.2", "editor.where.1", "editor.where.2"].slice(0, ids.length));
+  const n = await messages(page).count();
+  // Scrolling the thread (wheel) does not advance.
+  await page.locator("#kiddyThread").hover();
+  await page.mouse.wheel(0, -400);
+  await page.waitForTimeout(350);
+  await expect(messages(page)).toHaveCount(n);
+  // Selecting a message's text does not advance.
+  const bubble = await messages(page).first().boundingBox();
+  await page.mouse.move(bubble.x + 10, bubble.y + bubble.height - 12);
+  await page.mouse.down();
+  await page.mouse.move(bubble.x + bubble.width - 10, bubble.y + bubble.height - 12, { steps: 5 });
+  await page.mouse.up();
+  await page.waitForTimeout(350);
+  await expect(messages(page)).toHaveCount(n);
+  await page.evaluate(() => window.getSelection().removeAllRanges());
+  // Controls, tabs, code and the editor keep their own meaning.
+  await page.locator("#walkTab").click();
+  await page.locator("#liveTab").click();
+  await page.locator("#editorRoot").click();
+  await page.locator(".kchar-name").first().click();
+  await page.waitForTimeout(350);
+  // The character's name tag is part of the conversation surface: one tap.
+  await expect(messages(page)).toHaveCount(n + 1);
+});
+
+test("a touch tap reveals exactly one message", async ({ browser }) => {
+  const context = await browser.newContext({ hasTouch: true, viewport: { width: 1180, height: 820 } });
+  const page = await context.newPage();
+  await openKiddy(page);
+  await page.locator("#kiddyStartBtn").tap();
+  await atStep(page, "open.snake");
+  await page.locator("#kiddyCueText").tap();
+  await page.waitForTimeout(400);
+  await expect(messages(page)).toHaveCount(2);
+  await page.locator("#kiddyCueText").tap();
+  await page.waitForTimeout(400);
+  await expect(messages(page)).toHaveCount(3);
+  await context.close();
+});
+
+test("scrolled up, a new message doesn't pull the reader down; Latest message returns without advancing", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 560 });
+  await openKiddy(page);
+  await startLesson(page);
+  for (let i = 0; i < 5; i += 1) await tap(page);
+  const scroller = page.locator("#kiddyThread");
+  expect(await scroller.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
+  await scroller.evaluate((el) => (el.scrollTop = 0));
+  await page.waitForTimeout(100);
+  await tap(page);
+  expect(await scroller.evaluate((el) => el.scrollTop)).toBeLessThan(5);
+  const latest = page.locator(".klatest");
+  await expect(latest).toBeVisible();
+  const n = await messages(page).count();
+  await latest.click();
+  await page.waitForTimeout(350);
+  await expect(messages(page)).toHaveCount(n);
+  expect(await scroller.evaluate((el) => el.scrollHeight - el.scrollTop - el.clientHeight)).toBeLessThan(48);
+  await expect(latest).toBeHidden();
+});
+
+test("repeated start and exit leave one conversation handler: one tap is still one message", async ({ page }) => {
+  await openKiddy(page);
+  for (let i = 0; i < 4; i += 1) {
+    await startLesson(page);
+    await tap(page);
+    await control(page, "exit").click();
+    await expect(characters(page)).toHaveCount(0);
+    await expect(layer(page)).toBeHidden();
+    await expect(page.locator("#kiddyConversation")).toHaveCount(0);
+  }
+  await startLesson(page);
+  await page.locator("#kiddyCueText").click();
+  await page.waitForTimeout(400);
+  await expect(messages(page)).toHaveCount(2);
+});
+
+test("Summary in Kiddy keeps the walkthrough's freshness rules; Normal still says Walkthrough", async ({ page }) => {
+  await openKiddy(page);
+  await page.locator("#codeInput").fill('print("Hi")');
+  await page.locator("#explainBtn").click();
+  await expect(page.locator("#walkTab")).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator("#walkTitle")).toHaveText("Summary");
+  // No heading band comes back with Summary on a wide screen.
+  expect((await page.locator("#learningPanel > .panel-header").boundingBox()).height).toBeLessThanOrEqual(1);
+  await expect(page.locator("#detailBody")).toContainText("Nothing has been run");
+  await page.locator("#codeInput").fill('print("Hi there")');
+  await expect(page.locator("#staleBanner")).toBeVisible();
+  await expect(page.locator("#staleBanner")).toContainText("This summary describes the earlier code.");
+  await page.locator("#navModesBtn").click();
+  await page.locator('[data-nav-mode="normal"]').click();
+  await expect(page.locator("#walkTab")).toHaveText("Walkthrough");
+  await expect(page.locator("#walkTitle")).toHaveText("Walkthrough");
+  await expect(page.locator("#staleBanner")).toBeVisible();
+  await expect(page.locator("#staleBanner")).toContainText("This walkthrough describes the earlier code.");
 });
 
 test("starting and exiting keep every existing document; the lesson's tab is named uniquely; the limit is explained", async ({ page }) => {
@@ -312,7 +466,7 @@ test("phone: no sideways scroll; Chat and the editor are both reachable; Show me
   await advance(page, "editor.where");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
   // Characters are smaller than the text column on a phone.
-  const sizes = await page.evaluate(() => ({ char: document.querySelector(".kchar-frame").getBoundingClientRect().height, text: document.querySelector(".kbubbles").getBoundingClientRect().width }));
+  const sizes = await page.evaluate(() => ({ char: document.querySelector(".kchar-frame").getBoundingClientRect().height, text: document.querySelector("#kiddyThread").getBoundingClientRect().width }));
   expect(sizes.char).toBeLessThan(110);
   await lessonEl(page).scrollIntoViewIfNeeded();
   await control(page, "show-where").click();
@@ -321,7 +475,7 @@ test("phone: no sideways scroll; Chat and the editor are both reachable; Show me
   // The tip leads back to Chat.
   await page.locator(".ktip-chat").click();
   await expect(lessonEl(page)).toBeInViewport({ ratio: 0.1 });
-  for (const button of ["continue", "read-again", "pause", "exit"]) {
+  for (const button of ["replay", "pause", "exit"]) {
     const box = await control(page, button).boundingBox();
     expect(box.height, button).toBeGreaterThanOrEqual(44);
   }
@@ -334,7 +488,10 @@ test("enlarged text: the lesson wraps without sideways scrolling and keeps its c
   await startLesson(page);
   await advance(page, "code.write");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
-  for (const id of ["example", "read-again", "pause", "help", "exit"]) await expect(control(page, id)).toBeVisible();
+  for (const id of ["example", "replay", "pause", "help", "exit"]) await expect(control(page, id)).toBeVisible();
+  // The title and the icons don't overlap at this size.
+  const [t, ic] = await page.evaluate(() => ["#kiddyLessonTitle", ".klesson-icons"].map((s) => document.querySelector(s).getBoundingClientRect().toJSON()));
+  expect(t.right <= ic.left + 1 || t.bottom <= ic.top + 1 || ic.bottom <= t.top + 1).toBe(true);
 });
 
 test("motion: reduced motion shows stills only; otherwise only the idle clip moves, during conversation", async ({ page }) => {

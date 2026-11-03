@@ -47,32 +47,47 @@ export function createLessonEngine({ host, view, attention, content = CONTENT })
     return caption.split("{output}").flatMap((piece, i) => (i ? [{ output: out === "" ? "(an empty line)" : out }, { text: piece }] : [{ text: piece }])).filter((p) => p.output !== undefined || p.text);
   }
 
-  const present = (line) => ({ id: line.id, speaker: line.speaker, character: lesson.cast[line.speaker], name: cast(line.speaker).name, pose: line.pose, parts: fill(line.caption) });
+  // One message of the thread. key identifies this showing of it: the beat
+  // it belongs to (seq) and how many times that beat was replayed.
+  const present = (line, key) => ({ key, id: line.id, speaker: line.speaker, character: lesson.cast[line.speaker], name: cast(line.speaker).name, pose: line.pose, parts: fill(line.caption) });
+  const keyOf = (line) => `${s.seq}.${s.replay}:${line.id}`;
+  const revealed = () => beat().lines.slice(0, s.shown);
+
+  // What the conversation footer asks for: another message (a tap), the
+  // learner's task (a real action; tapping does nothing), or nothing while
+  // paused.
+  function cue() {
+    const st = step();
+    const ex = st.expects;
+    if (s.paused) return { kind: "paused", text: PAUSED[s.paused] };
+    if (s.shown < beat().lines.length) return { kind: "tap", text: "Tap here to continue" };
+    if (s.interject || st.kind === "task") return { kind: "task", text: st.task, example: ex.action === "example" && !s.exampleWritten ? ex.label : null };
+    if (ex.action === "finish") return { kind: "tap", text: ex.cue || "Tap here to finish the lesson" };
+    return { kind: "tap", text: ex.cue || "Tap here to continue" };
+  }
 
   function model({ announce = false } = {}) {
     if (!s) return { active: false };
     const b = beat();
     const st = step();
-    const waiting = st.kind === "task";
-    const ex = st.expects;
-    let primary = null;
-    if (ex.action === "continue") primary = { id: "continue", label: ex.label };
-    else if (ex.action === "finish") primary = { id: "finish", label: ex.label };
-    else if (ex.action === "example" && !s.exampleWritten) primary = { id: "example", label: ex.label };
+    const shown = revealed().map((line) => present(line, keyOf(line)));
     const poses = {};
-    for (const line of b.lines) poses[line.speaker] = line.pose;
+    for (const line of shown) poses[line.speaker] = line.pose;
     return {
       active: true,
       title: lesson.title,
       subtitle: lesson.subtitle,
-      beat: { id: b.id, kind: b.kind, lines: b.lines.map(present) },
-      task: waiting ? st.task : null,
-      waitingFor: waiting && ex.action === "run" ? "run" : waiting ? "edit" : null,
-      history: s.history,
+      eyebrow: lesson.eyebrow,
+      beat: { id: b.id, kind: b.kind, shown: s.shown, total: b.lines.length },
+      // The whole conversation so far, oldest first: earlier beats, then the
+      // current beat's revealed messages.
+      thread: [...s.history, ...shown],
+      latest: shown.at(-1)?.key || null,
+      cue: cue(),
+      task: st.kind === "task" ? st.task : null,
       paused: s.paused ? { reason: s.paused, message: PAUSED[s.paused], canResume: canResume() } : null,
-      primary,
-      help: waiting,
-      showWhere: Boolean(b.focus),
+      help: st.kind === "task" && !s.paused,
+      showWhere: Boolean(b.focus) && !s.paused,
       poses: { teacher: poses.teacher || "idle", student: poses.student || "idle" },
       // The characters settle (still poses) while the learner works, while
       // paused, and always with reduced motion.
@@ -116,10 +131,29 @@ export function createLessonEngine({ host, view, attention, content = CONTENT })
     host.spotlight(spotTokens(b));
   }
 
-  // The earlier dialogue, for the history (not "getting ready" notes).
+  // The messages shown so far stay in the thread (not "getting ready"
+  // notes); a new beat starts with its first message.
   function remember() {
-    if (beat().id === "system.loading") return;
-    for (const line of beat().lines) s.history.push(present(line));
+    if (beat().id !== "system.loading") for (const line of revealed()) s.history.push(present(line, keyOf(line)));
+    s.seq += 1;
+    s.replay = 0;
+    s.shown = 1;
+  }
+
+  // A tap or Enter on the conversation: the next message of this beat, or,
+  // after its last, the next beat when the step only asks for reading. A
+  // task's real action is never skipped this way.
+  function advance() {
+    if (s.paused) return;
+    if (s.shown < beat().lines.length) {
+      s.shown += 1;
+      render({ announce: true });
+      return;
+    }
+    const ex = step().expects;
+    if (s.interject || step().kind === "task") return;
+    if (ex.action === "continue") forward();
+    else if (ex.action === "finish") end("finished");
   }
 
   function enter(index) {
@@ -270,21 +304,22 @@ export function createLessonEngine({ host, view, attention, content = CONTENT })
   function act(id) {
     if (!s) return;
     switch (id) {
-      case "continue":
-        if (!s.paused && step().expects.action === "continue") forward();
-        return;
+      case "advance":
+        return advance();
       case "example":
         return writeExample();
-      case "finish":
-        if (step().expects.action === "finish") end("finished");
-        return;
-      case "read-again":
-        // Text only: no edit, no run, no movement.
+      case "replay":
+        // The current beat again from its first message: text only, no
+        // edit, no run, no movement, and no copy left in the thread.
+        if (s.paused) return;
+        s.replay += 1;
+        s.shown = 1;
         render({ announce: true });
-        if (!s.paused) attention.showTip();
+        attention.showTip();
         return;
       case "help":
         if (s.paused || step().kind !== "task") return;
+        if (s.interject?.kind === "help") return;
         remember();
         s.interject = { ...beatOf(step()), id: `${step().id}.help`, kind: "help", lines: step().help, tutorial: null };
         render({ announce: true });
@@ -307,7 +342,7 @@ export function createLessonEngine({ host, view, attention, content = CONTENT })
     // Starts the lesson on its document (already open and active).
     start(docId) {
       if (s) end("restart");
-      s = { docId, index: 0, interject: null, paused: null, history: [], output: "", pendingRun: null, exampleWritten: false };
+      s = { docId, index: 0, interject: null, paused: null, history: [], seq: 0, replay: 0, shown: 1, output: "", pendingRun: null, exampleWritten: false };
       render({ announce: true });
       applyAttention();
     },

@@ -2,6 +2,7 @@
 export const CONTENT = {
  "lesson": {
   "id": "say-hello",
+  "eyebrow": "Python · Lesson 1",
   "title": "Let's make Python say hello!",
   "subtitle": "A little code. A big hello.",
   "languageId": "python",
@@ -26,8 +27,7 @@ export const CONTENT = {
     "spotlight": null,
     "task": null,
     "expects": {
-     "action": "continue",
-     "label": "Tell me more"
+     "action": "continue"
     },
     "recovery": [],
     "lines": [
@@ -55,8 +55,7 @@ export const CONTENT = {
     "spotlight": null,
     "task": null,
     "expects": {
-     "action": "continue",
-     "label": "Continue"
+     "action": "continue"
     },
     "recovery": [],
     "lines": [
@@ -84,8 +83,7 @@ export const CONTENT = {
     "spotlight": null,
     "task": null,
     "expects": {
-     "action": "continue",
-     "label": "Continue"
+     "action": "continue"
     },
     "recovery": [],
     "lines": [
@@ -153,8 +151,7 @@ export const CONTENT = {
     },
     "task": null,
     "expects": {
-     "action": "continue",
-     "label": "Continue"
+     "action": "continue"
     },
     "recovery": [],
     "lines": [
@@ -190,8 +187,7 @@ export const CONTENT = {
     },
     "task": null,
     "expects": {
-     "action": "continue",
-     "label": "Continue"
+     "action": "continue"
     },
     "recovery": [],
     "lines": [
@@ -227,8 +223,7 @@ export const CONTENT = {
     },
     "task": null,
     "expects": {
-     "action": "continue",
-     "label": "Continue"
+     "action": "continue"
     },
     "recovery": [],
     "lines": [
@@ -257,7 +252,7 @@ export const CONTENT = {
     "task": null,
     "expects": {
      "action": "continue",
-     "label": "I have my guess"
+     "cue": "Tap here when you have your guess"
     },
     "recovery": [],
     "lines": [
@@ -325,8 +320,7 @@ export const CONTENT = {
     "spotlight": null,
     "task": null,
     "expects": {
-     "action": "continue",
-     "label": "Continue"
+     "action": "continue"
     },
     "recovery": [],
     "lines": [
@@ -410,8 +404,7 @@ export const CONTENT = {
     "spotlight": null,
     "task": null,
     "expects": {
-     "action": "continue",
-     "label": "Continue"
+     "action": "continue"
     },
     "recovery": [],
     "lines": [
@@ -492,8 +485,7 @@ export const CONTENT = {
     "spotlight": null,
     "task": null,
     "expects": {
-     "action": "continue",
-     "label": "Continue"
+     "action": "continue"
     },
     "recovery": [],
     "lines": [
@@ -522,7 +514,7 @@ export const CONTENT = {
     "task": null,
     "expects": {
      "action": "finish",
-     "label": "Finish lesson"
+     "cue": "Tap here to finish the lesson"
     },
     "recovery": [],
     "lines": [
@@ -904,13 +896,13 @@ export const CONTENT = {
    "id": "chat",
    "target": "chatTab",
    "title": "Chat",
-   "text": "Lessons happen here. With no lesson on, Chat explains the line your cursor is on."
+   "text": "Lessons happen here: tap the conversation to read the next message. With no lesson on, Chat explains the line your cursor is on."
   },
   "walkthrough": {
    "id": "walkthrough",
    "target": "walkthroughTab",
-   "title": "Walkthrough",
-   "text": "After you press Explain, Walkthrough explains all of your code, part by part."
+   "title": "Summary",
+   "text": "After you press Explain, Summary explains all of your code, part by part. It describes the code; it does not run it."
   },
   "documents": {
    "id": "documents",

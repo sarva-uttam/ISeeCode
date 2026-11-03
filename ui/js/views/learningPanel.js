@@ -60,7 +60,10 @@ function stateGuidance(state, result) {
   return result.quick;
 }
 
-export function createLearningPanel({ root, onExplain, onBackToLive, onOpenLesson, onShowConstruct, onLinkTokens }) {
+// walkName: what the detailed view is called ("Walkthrough"; Kid mode calls
+// it "Summary"). Only the visible wording changes.
+export function createLearningPanel({ root, onExplain, onBackToLive, onOpenLesson, onShowConstruct, onLinkTokens, walkName = () => "Walkthrough" }) {
+  const walkWord = () => walkName().toLowerCase();
   const live = root.querySelector("#liveBody");
   const detail = root.querySelector("#detailView");
   const detailBody = root.querySelector("#detailBody");
@@ -141,7 +144,7 @@ export function createLearningPanel({ root, onExplain, onBackToLive, onOpenLesso
       live.append(h("p", { class: "muted small", text: "Help lists what ISeeCode explains in each language." }));
     }
     if (result.coverageNote) live.append(h("p", { class: "muted small", text: "This form is only briefly covered so far." }));
-    live.append(h("p", { class: "live-hint muted small", text: "For a walkthrough of all your code, press Explain (Ctrl+Enter)." }));
+    live.append(h("p", { class: "live-hint muted small", text: `For a ${walkWord()} of all your code, press Explain (Ctrl+Enter).` }));
   }
 
   // --- Detailed --------------------------------------------------------------
@@ -167,7 +170,7 @@ export function createLearningPanel({ root, onExplain, onBackToLive, onOpenLesso
     if (counts.malformed) notes.push(`${counts.malformed} to check`);
     if (counts.unsupported) notes.push(`${counts.unsupported} not covered yet`);
     if (notes.length) section.append(h("p", { class: "muted", text: `Needs attention: ${notes.join(", ")}. They are listed at the end.` }));
-    section.append(h("p", { class: "muted small", text: "Nothing has been run: Explain reads the code without running it, so this walkthrough shows no printed output and no values from a run." }));
+    section.append(h("p", { class: "muted small", text: `Nothing has been run: Explain reads the code without running it, so this ${walkWord()} shows no printed output and no values from a run.` }));
     return section;
   }
 
@@ -318,7 +321,7 @@ export function createLearningPanel({ root, onExplain, onBackToLive, onOpenLesso
       return;
     }
     detailBody.append(overview(analysis));
-    const walk = h("ol", { class: "walkthrough", "aria-label": "Walkthrough in source order" });
+    const walk = h("ol", { class: "walkthrough", "aria-label": `${walkName()} in source order` });
     let prevEnd = 0;
     analysis.results.forEach((result, index) => {
       const blank = blankLinesBetween(analysis, prevEnd, result.item.startLine);
@@ -328,7 +331,7 @@ export function createLearningPanel({ root, onExplain, onBackToLive, onOpenLesso
       if (ends && ends.length) walk.append(h("li", { class: "walk-blank" }, ends));
       prevEnd = result.item.endLine;
     });
-    detailBody.append(h("section", { class: "detail-section", "aria-labelledby": "walkTitle" }, h("h3", { id: "walkTitle", text: "Walkthrough" }), walk));
+    detailBody.append(h("section", { class: "detail-section", "aria-labelledby": "walkTitle" }, h("h3", { id: "walkTitle", text: walkName() }), walk));
     const attention = attentionSection(analysis, focusIndex);
     if (attention) detailBody.append(attention);
     detailBody.querySelector(".walk-item.is-focus")?.scrollIntoView({ block: "nearest" });
@@ -365,8 +368,8 @@ export function createLearningPanel({ root, onExplain, onBackToLive, onOpenLesso
       h(
         "div",
         { class: "panel-empty" },
-        h("p", { class: "panel-empty-title", text: "No walkthrough yet" }),
-        h("p", { text: "Explain reads all of your code and writes a step-by-step walkthrough: what each part is called, how it fits together, theory and common mistakes. It doesn't run the code." }),
+        h("p", { class: "panel-empty-title", text: `No ${walkWord()} yet` }),
+        h("p", { text: `Explain reads all of your code and writes a step-by-step ${walkWord()}: what each part is called, how it fits together, theory and common mistakes. It doesn't run the code.` }),
         h("button", { type: "button", class: "primary-btn", id: "walkExplainBtn", onclick: () => onExplain(), text: "Explain code" })
       )
     );

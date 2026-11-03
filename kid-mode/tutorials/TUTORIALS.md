@@ -12,8 +12,8 @@ Each tutorial is a small tip anchored to a real control. A lesson step names one
 | `run` | Run (`#runBtn`) | Run | Press Run to make Python follow your code. *(runnable languages only)* | `say-hello/run.press` |
 | `output` | Output (`#outputDrawer`) | Output | Output shows what your program really printed when it ran. *(runnable languages only)* | `say-hello/run.output` |
 | `explain` | Explain (`#explainBtn`) | Explain | Explain tells you what your code means. It does not run it. | Not used yet |
-| `chat` | the Chat tab (`#liveTab`) | Chat | Lessons happen here. With no lesson on, Chat explains the line your cursor is on. | Not used yet |
-| `walkthrough` | the Walkthrough tab (`#walkTab`) | Walkthrough | After you press Explain, Walkthrough explains all of your code, part by part. | Not used yet |
+| `chat` | the Chat tab (`#liveTab`) | Chat | Lessons happen here: tap the conversation to read the next message. With no lesson on, Chat explains the line your cursor is on. | Not used yet |
+| `walkthrough` | the Walkthrough tab (`#walkTab`) | Summary | After you press Explain, Summary explains all of your code, part by part. It describes the code; it does not run it. | Not used yet |
 | `documents` | the document tabs (`.doc-strip`) | Documents | Each tab holds different code. Press + to start a new one. Your other tabs stay as they are. | Not used yet |
 | `file-save` | File and Save (`.editor-toolbar .toolbar-group:first-child`) | File and Save | Save keeps a copy in this browser. File has more, such as Download code. | Not used yet |
 | `language` | Languages (`#navLanguagesBtn`) | Languages | Choose the language you want to write. Your code stays where it is. | Not used yet |

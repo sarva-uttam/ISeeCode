@@ -4,7 +4,7 @@
 
 Status: development preview for owner review: working draft, captions only (no recordings), not accepted.
 
-Cast for this lesson: the teacher is Mr. Bwoo and the curious learner is Ms. Bloo (`cast` in the lesson source; the characters are in [../../characters/cast.json](../../characters/cast.json)). Each block is one exchange shown together in Chat. *Italic* lines are what the step waits for.
+Cast for this lesson: the teacher is Mr. Bwoo and the curious learner is Ms. Bloo (`cast` in the lesson source; the characters are in [../../characters/cast.json](../../characters/cast.json)). Each block is one teaching beat; Chat reveals its messages one at a time, each on the learner's tap. *Italic* lines are the cue or what the step waits for.
 
 ## Main path
 
@@ -12,19 +12,19 @@ Cast for this lesson: the teacher is Mr. Bwoo and the curious learner is Ms. Blo
 
 **Ms. Bloo:** Python? Is that a snake?  
 **Mr. Bwoo:** This Python is a language. We use it to give the computer instructions!  
-*Button: Tell me more*  
+*Cue: Tap here to continue*  
 
 ### `open.why` — Why do I need it?
 
 **Ms. Bloo:** Why does the computer need instructions?  
 **Mr. Bwoo:** A computer can't guess what we want. It follows our instructions exactly, one at a time.  
-*Button: Continue*  
+*Cue: Tap here to continue*  
 
 ### `editor.where` — Where do I put it?
 
 **Ms. Bloo:** Where do we put the instructions?  
 **Mr. Bwoo:** In this box on the left. This is our code editor.  
-*Button: Continue*  
+*Cue: Tap here to continue*  
 
 ### `code.write` — How do I use it?
 
@@ -38,26 +38,26 @@ Cast for this lesson: the teacher is Mr. Bwoo and the curious learner is Ms. Blo
 **Mr. Bwoo:** `print` writes something in Output.  
 **Ms. Bloo:** Does print need paper?  
 **Mr. Bwoo:** Not here! It puts our message on the screen.  
-*Button: Continue*  
+*Cue: Tap here to continue*  
 
 ### `code.message` — How do I use it?
 
 **Mr. Bwoo:** The words inside the quotes are the message.  
 **Ms. Bloo:** So the quotes go around the words?  
 **Mr. Bwoo:** Yes. One quote at the start, and one at the end.  
-*Button: Continue*  
+*Cue: Tap here to continue*  
 
 ### `code.brackets` — How do I use it?
 
 **Mr. Bwoo:** The round brackets hold what we give to print.  
 **Ms. Bloo:** One opens, and one closes!  
-*Button: Continue*  
+*Cue: Tap here to continue*  
 
 ### `run.predict` — When does it happen?
 
 **Ms. Bloo:** When does Python follow our code?  
 **Mr. Bwoo:** When we run it. First, a guess: what do you think Python will show?  
-*Button: I have my guess*  
+*Cue: Tap here when you have your guess*  
 
 ### `run.press` — When does it happen?
 
@@ -69,7 +69,7 @@ Cast for this lesson: the teacher is Mr. Bwoo and the curious learner is Ms. Blo
 
 **Mr. Bwoo:** Look at Output, under your code. Python printed: {output}  
 **Ms. Bloo:** It printed the message, but not the quotes around it!  
-*Button: Continue*  
+*Cue: Tap here to continue*  
 
 ### `change.task` — What happens if I change it?
 
@@ -84,7 +84,7 @@ Cast for this lesson: the teacher is Mr. Bwoo and the curious learner is Ms. Blo
 **Mr. Bwoo:** Python printed your new message: {output}  
 **Ms. Bloo:** We changed the message, so Output changed too!  
 **Mr. Bwoo:** Yes. Python prints the message we give it.  
-*Button: Continue*  
+*Cue: Tap here to continue*  
 
 ### `own.task` — Can I try it myself?
 
@@ -97,13 +97,13 @@ Cast for this lesson: the teacher is Mr. Bwoo and the curious learner is Ms. Blo
 
 **Mr. Bwoo:** Python printed: {output}  
 **Ms. Bloo:** You can change it and run it again whenever you like.  
-*Button: Continue*  
+*Cue: Tap here to continue*  
 
 ### `close.recap`
 
 **Mr. Bwoo:** You wrote an instruction, ran it, and saw your message in Output.  
 **Ms. Bloo:** And our code stays here, so we can keep playing with it.  
-*Button: Finish lesson*  
+*Cue: Tap here to finish the lesson*  
 
 ## Recovery and system states
 

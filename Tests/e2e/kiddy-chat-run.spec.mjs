@@ -3,12 +3,11 @@
 // real output, mistakes and their recovery, a real runtime download
 // failure, and Pause during a run. Listed in RUNTIME_SPECS.
 import { test, expect } from "@playwright/test";
-import { openKiddy, startLesson, advance, atStep, bubbles, control, characters, layer, tip, isBright, FINAL } from "./kiddy-chat-helpers.mjs";
+import { openKiddy, startLesson, advance, atStep, tap, bubbles, cue, control, characters, layer, tip, isBright, FINAL } from "./kiddy-chat-helpers.mjs";
 
 test.describe.configure({ mode: "default", timeout: 300000 });
 
 const output = (page) => page.locator("#runOutput");
-const bubbleText = (page) => bubbles(page).innerText();
 
 async function toRunStep(page) {
   await openKiddy(page);
@@ -48,19 +47,24 @@ test("the whole pilot with real Python: introduction, Run, real Output, a change
   await run(page);
   await atStep(page, "change.result");
   await expect(output(page)).toHaveText("Woof woof!");
-  await expect(bubbles(page).locator(".kbubble-output")).toHaveText("Woof woof!");
+  await expect(bubbles(page).locator(".kbubble-output").last()).toHaveText("Woof woof!");
 
   // The learner's own turn: another message, with an apostrophe and curly
   // quotation marks inside it (message text, not mistakes).
   await advance(page, "own.task");
-  await expect(control(page, "continue")).toBeHidden();
+  // The learner's turn: tapping the conversation can't skip it.
+  for (let i = 0; i < 3; i += 1) await page.locator("#kiddyCueText").click();
+  await expect(cue(page)).toHaveAttribute("data-kind", "task");
+  await atStep(page, "own.task");
   await page.locator("#codeInput").fill("print(\"It's Bloo's “turn”!\")");
   await run(page);
   await atStep(page, "own.result");
   await expect(output(page)).toHaveText("It's Bloo's “turn”!");
   await advance(page, "close.recap");
   await expect(bubbles(page)).toContainText("You wrote an instruction, ran it, and saw your message in Output.");
-  await control(page, "finish").click();
+  // The last tap of the recap finishes the lesson.
+  await expect(cue(page)).toContainText("Tap here to finish the lesson");
+  await tap(page);
   // The lesson is over: no characters or dimming; the code and the real
   // output stay.
   await expect(characters(page)).toHaveCount(0);

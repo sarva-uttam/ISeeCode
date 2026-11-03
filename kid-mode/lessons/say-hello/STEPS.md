@@ -42,7 +42,7 @@ Every snapshot is checked by `Tests/unit/kiddy-content.test.mjs` (the analyser a
 | Teaching question | What is it? |
 | Attention | conversation |
 | Focus target | Chat only |
-| Expected action | Continue: the learner reads on (button: "Tell me more") |
+| Expected action | The learner taps the conversation (or presses Enter on it) for each message, then for the next beat |
 
 | Message ID | Speaker | Pose | Caption |
 |---|---|---|---|
@@ -57,7 +57,7 @@ Every snapshot is checked by `Tests/unit/kiddy-content.test.mjs` (the analyser a
 | Teaching question | Why do I need it? |
 | Attention | conversation |
 | Focus target | Chat only |
-| Expected action | Continue: the learner reads on (button: "Continue") |
+| Expected action | The learner taps the conversation (or presses Enter on it) for each message, then for the next beat |
 
 | Message ID | Speaker | Pose | Caption |
 |---|---|---|---|
@@ -73,7 +73,7 @@ Every snapshot is checked by `Tests/unit/kiddy-content.test.mjs` (the analyser a
 | Attention | feature |
 | Focus target | the code editor (`#editorRoot`) |
 | Contextual tutorial | `editor`: Write your instructions here. Python reads them from the top. |
-| Expected action | Continue: the learner reads on (button: "Continue") |
+| Expected action | The learner taps the conversation (or presses Enter on it) for each message, then for the next beat |
 
 | Message ID | Speaker | Pose | Caption |
 |---|---|---|---|
@@ -106,7 +106,7 @@ Every snapshot is checked by `Tests/unit/kiddy-content.test.mjs` (the analyser a
 | Teaching question | How do I use it? |
 | Attention | feature |
 | Focus target | the code editor (`#editorRoot`); in the code: the "Built-in function" part, `print` at 0–5 |
-| Expected action | Continue: the learner reads on (button: "Continue") |
+| Expected action | The learner taps the conversation (or presses Enter on it) for each message, then for the next beat |
 
 | Message ID | Speaker | Pose | Caption |
 |---|---|---|---|
@@ -122,7 +122,7 @@ Every snapshot is checked by `Tests/unit/kiddy-content.test.mjs` (the analyser a
 | Teaching question | How do I use it? |
 | Attention | feature |
 | Focus target | the code editor (`#editorRoot`); in the code: the "Argument" part, `"Hello!"` at 6–14 |
-| Expected action | Continue: the learner reads on (button: "Continue") |
+| Expected action | The learner taps the conversation (or presses Enter on it) for each message, then for the next beat |
 
 | Message ID | Speaker | Pose | Caption |
 |---|---|---|---|
@@ -138,7 +138,7 @@ Every snapshot is checked by `Tests/unit/kiddy-content.test.mjs` (the analyser a
 | Teaching question | How do I use it? |
 | Attention | feature |
 | Focus target | the code editor (`#editorRoot`); in the code: the "Arguments" part, `( )` at 5–6 and 14–15 |
-| Expected action | Continue: the learner reads on (button: "Continue") |
+| Expected action | The learner taps the conversation (or presses Enter on it) for each message, then for the next beat |
 
 | Message ID | Speaker | Pose | Caption |
 |---|---|---|---|
@@ -153,7 +153,7 @@ Every snapshot is checked by `Tests/unit/kiddy-content.test.mjs` (the analyser a
 | Teaching question | When does it happen? |
 | Attention | conversation |
 | Focus target | Chat only |
-| Expected action | Continue: the learner reads on (button: "I have my guess") |
+| Expected action | The learner taps the conversation (or presses Enter on it) for each message, then for the next beat (cue: "Tap here when you have your guess") |
 
 | Message ID | Speaker | Pose | Caption |
 |---|---|---|---|
@@ -188,7 +188,7 @@ Every snapshot is checked by `Tests/unit/kiddy-content.test.mjs` (the analyser a
 | Attention | feature |
 | Focus target | Output (`#outputDrawer`) |
 | Contextual tutorial | `output`: Output shows what your program really printed when it ran. |
-| Expected action | Continue: the learner reads on (button: "Continue") |
+| Expected action | The learner taps the conversation (or presses Enter on it) for each message, then for the next beat |
 
 | Message ID | Speaker | Pose | Caption |
 |---|---|---|---|
@@ -223,7 +223,7 @@ Every snapshot is checked by `Tests/unit/kiddy-content.test.mjs` (the analyser a
 | Teaching question | What happens if I change it? |
 | Attention | review |
 | Focus target | Output (`#outputDrawer`) |
-| Expected action | Continue: the learner reads on (button: "Continue") |
+| Expected action | The learner taps the conversation (or presses Enter on it) for each message, then for the next beat |
 
 | Message ID | Speaker | Pose | Caption |
 |---|---|---|---|
@@ -258,7 +258,7 @@ Every snapshot is checked by `Tests/unit/kiddy-content.test.mjs` (the analyser a
 | Teaching question | Can I try it myself? |
 | Attention | review |
 | Focus target | Output (`#outputDrawer`) |
-| Expected action | Continue: the learner reads on (button: "Continue") |
+| Expected action | The learner taps the conversation (or presses Enter on it) for each message, then for the next beat |
 
 | Message ID | Speaker | Pose | Caption |
 |---|---|---|---|
@@ -272,7 +272,7 @@ Every snapshot is checked by `Tests/unit/kiddy-content.test.mjs` (the analyser a
 | Kind | finish |
 | Attention | conversation |
 | Focus target | Chat only |
-| Expected action | The learner finishes the lesson (button: "Finish lesson") |
+| Expected action | The learner taps the conversation to finish the lesson (cue: "Tap here to finish the lesson") |
 
 | Message ID | Speaker | Pose | Caption |
 |---|---|---|---|

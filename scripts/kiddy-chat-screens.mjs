@@ -1,6 +1,8 @@
 // Kiddy Chat workspace review evidence: real screenshots of the running app
-// and one real-speed recording (start → conversation → contextual guidance
-// → edit → real run → exit). Needs a running server (node scripts/serve.mjs).
+// and one real-speed recording of the conversation thread (start → one
+// message per tap → scrolling history without advancing → pause and resume
+// → replay → a real lesson tool → exit). Needs a running server
+// (node scripts/serve.mjs).
 //   node scripts/kiddy-chat-screens.mjs <out-dir> [base-url]
 // FFMPEG=<path> re-encodes the recording smaller (VP9); CHROMIUM_PATH picks
 // the browser.
@@ -30,157 +32,139 @@ async function open({ theme = "light", contrast = "standard", motion = "reduce",
   return { context, page };
 }
 
-const beat = (page, id) => page.waitForSelector(`#kiddyBubbles[data-beat="${id}"] .kbubble`, { timeout: 120000 });
-async function next(page, to) {
-  await page.click("#kiddyLesson .klesson-primary:not([hidden])");
-  await beat(page, to);
-  await page.waitForTimeout(250);
-}
-async function runAndWait(page, to) {
-  await page.click("#runBtn");
-  await beat(page, to);
-  await page.waitForTimeout(400);
-}
+const list = (page) => page.locator("#kiddyThread .kthread-list");
+const beat = (page) => list(page).getAttribute("data-beat");
 const shot = (page, name) => page.screenshot({ path: join(out, `${name}.png`) });
 
-// Desktop, light: the main sequence.
-{
-  const { context, page } = await open();
-  await shot(page, "01-kiddy-workspace-before-lesson-no-characters");
+async function start(page) {
   await page.click("#kiddyStartBtn");
-  await beat(page, "open.snake");
+  await page.waitForSelector("#kiddyThread .kbubble");
   await page.waitForTimeout(300);
-  await shot(page, "02-opening-conversation-chat-bright-rest-dimmed");
-  await next(page, "open.why");
-  await next(page, "editor.where");
-  await shot(page, "03-editor-introduction-tip-on-real-editor");
-  await next(page, "code.write");
-  await next(page, "code.print");
-  await shot(page, "03b-print-spotlit-in-the-code");
-  await next(page, "code.message");
-  await next(page, "code.brackets");
-  await next(page, "run.predict");
-  await next(page, "run.press");
-  await shot(page, "04-run-spotlight-and-callout");
-  await runAndWait(page, "run.output");
-  await shot(page, "06-real-output-being-discussed");
-  await next(page, "change.task");
-  await page.locator("#codeInput").click();
-  await page.keyboard.press("End");
-  for (let i = 0; i < 'Hello!")'.length; i += 1) await page.keyboard.press("Backspace");
-  await page.keyboard.type('Bwoo likes bananas!")');
-  await page.waitForTimeout(300);
-  await shot(page, "05-child-editing-characters-settled");
-  await runAndWait(page, "change.result");
-  await shot(page, "06b-changed-message-real-output");
-  await next(page, "own.task");
-  await page.locator("#codeInput").fill('print("Moo moo!")');
-  await runAndWait(page, "own.result");
-  await next(page, "close.recap");
-  await page.click('#kiddyLesson [data-action="finish"]');
-  await page.waitForTimeout(400);
-  await shot(page, "07-finished-characters-gone-code-and-output-kept");
-  await context.close();
 }
 
-// A recognised mistake, with Python's real error kept in Output.
+// One tap on the conversation's cue line.
+async function tap(page, wait = 360) {
+  await page.click("#kiddyCueText");
+  await page.waitForTimeout(wait);
+}
+
+// Taps until the step is reached with all of its messages shown.
+async function reach(page, id, wait = 360) {
+  for (let i = 0; i < 60; i += 1) {
+    const l = list(page);
+    if ((await beat(page)) === id && (await l.getAttribute("data-shown")) === (await l.getAttribute("data-total"))) return;
+    await tap(page, wait);
+  }
+  throw new Error(`did not reach ${id}`);
+}
+
+// Desktop, light.
 {
   const { context, page } = await open();
-  await page.click("#kiddyStartBtn");
-  await beat(page, "open.snake");
-  for (const to of ["open.why", "editor.where", "code.write"]) await next(page, to);
+  await start(page);
+  await page.locator("#kiddyLesson .klesson-head").screenshot({ path: join(out, "01-header-title-subtitle-and-icons.png") });
+  await shot(page, "02-first-message-alone");
+  await reach(page, "editor.where");
+  await shot(page, "03-several-messages-in-order");
+  await reach(page, "code.write");
+  for (let i = 0; i < 4; i += 1) await page.click("#kiddyCueText");
+  await page.waitForTimeout(300);
+  await shot(page, "04-coding-task-taps-cannot-skip");
   await page.click('#kiddyLesson [data-action="example"]');
-  await beat(page, "code.print");
-  for (const to of ["code.message", "code.brackets", "run.predict", "run.press"]) await next(page, to);
-  await page.locator("#codeInput").fill('print("Hello!)');
-  await runAndWait(page, "fix.no-end-quote");
-  await shot(page, "06c-mistake-missing-quote-real-error");
+  await page.waitForTimeout(400);
   await page.click('#kiddyLesson [data-action="pause"]');
   await page.waitForTimeout(300);
-  await shot(page, "06d-paused-no-dimming-still-characters");
+  await shot(page, "05-paused");
+  await page.click('#kiddyLesson [data-action="resume"]');
+  await page.click("#explainBtn");
+  await page.waitForTimeout(500);
+  await shot(page, "06-summary-tab");
+  await page.click("#liveTab");
+  await page.waitForTimeout(200);
+  await page.click('#kiddyLesson [data-action="exit"]');
+  await page.waitForTimeout(400);
+  await shot(page, "09-exited-characters-gone-code-kept");
   await context.close();
 }
 
 // Phone.
 {
   const { context, page } = await open({ width: 390, height: 844 });
-  await page.click("#kiddyStartBtn");
-  await beat(page, "open.snake");
+  await start(page);
+  await reach(page, "open.why");
   await page.locator("#kiddyLesson").scrollIntoViewIfNeeded();
   await page.waitForTimeout(300);
-  await shot(page, "08a-phone-conversation");
-  for (const to of ["open.why", "editor.where"]) await next(page, to);
-  await page.waitForTimeout(300);
-  await shot(page, "08b-phone-editor-tip-scrolled-into-view");
+  await shot(page, "07-phone");
   await context.close();
 }
 
-// Dark; high contrast with reduced motion; enlarged text.
-for (const [name, opts] of [
-  ["09-dark-run-spotlight", { theme: "dark" }],
-  ["10a-high-contrast-light-reduced-motion", { contrast: "high", motion: "reduce" }],
-  ["10b-high-contrast-dark-reduced-motion", { theme: "dark", contrast: "high", motion: "reduce" }],
-]) {
+// Dark; high contrast.
+for (const [name, opts] of [["08-dark", { theme: "dark" }], ["08b-high-contrast", { contrast: "high" }]]) {
   const { context, page } = await open(opts);
-  await page.click("#kiddyStartBtn");
-  await beat(page, "open.snake");
-  for (const to of ["open.why", "editor.where", "code.write"]) await next(page, to);
+  await start(page);
+  await reach(page, "code.write");
   await page.click('#kiddyLesson [data-action="example"]');
-  await beat(page, "code.print");
-  for (const to of ["code.message", "code.brackets", "run.predict", "run.press"]) await next(page, to);
+  await page.waitForTimeout(400);
+  await tap(page);
   await shot(page, name);
-  await context.close();
-}
-{
-  const { context, page } = await open({ width: 1280, height: 800 });
-  await page.evaluate(() => (document.documentElement.style.fontSize = "32px"));
-  await page.click("#kiddyStartBtn");
-  await beat(page, "open.snake");
-  await page.waitForTimeout(300);
-  await shot(page, "11-enlarged-text-conversation");
   await context.close();
 }
 
 // The real-speed recording, with motion allowed.
 {
   const dir = join(out, "recording", "raw");
-  const { context, page } = await open({ motion: "allow", video: dir });
+  const { context, page } = await open({ motion: "allow", video: dir, height: 720 });
   const pause = (ms) => page.waitForTimeout(ms);
   await pause(1500);
-  await page.click("#kiddyStartBtn");
-  await beat(page, "open.snake");
-  await pause(3500);
-  for (const to of ["open.why", "editor.where"]) {
-    await next(page, to);
-    await pause(3500);
+  await start(page);
+  await pause(2500);
+  // One message per tap.
+  for (let i = 0; i < 5; i += 1) {
+    await tap(page);
+    await pause(2200);
   }
-  await next(page, "code.write");
+  // Scrolling the history does not advance.
+  await page.locator("#kiddyThread").hover();
+  for (let i = 0; i < 4; i += 1) {
+    await page.mouse.wheel(0, -120);
+    await pause(250);
+  }
+  await pause(1500);
+  for (let i = 0; i < 4; i += 1) {
+    await page.mouse.wheel(0, 120);
+    await pause(250);
+  }
+  await pause(1200);
+  // Pause and resume.
+  await page.click('#kiddyLesson [data-action="pause"]');
+  await pause(2500);
+  await page.click('#kiddyLesson [data-action="resume"]');
+  await pause(1500);
+  // Replay the current beat.
+  await tap(page);
+  await pause(1500);
+  await page.click('#kiddyLesson [data-action="replay"]');
+  await pause(1500);
+  await tap(page);
   await pause(2000);
+  // A real lesson tool: write the code, then the real Run.
+  await reach(page, "code.write", 1800);
   await page.locator("#codeInput").click();
   await page.keyboard.type('print("Hello!")', { delay: 120 });
-  await beat(page, "code.print");
-  await pause(3500);
-  for (const to of ["code.message", "code.brackets", "run.predict", "run.press"]) {
-    await next(page, to);
-    await pause(3000);
-  }
-  await runAndWait(page, "run.output");
-  await pause(4000);
-  await next(page, "change.task");
-  await pause(2500);
-  await page.locator("#codeInput").click();
-  await page.keyboard.press("End");
-  for (let i = 0; i < 'Hello!")'.length; i += 1) await page.keyboard.press("Backspace", { delay: 60 });
-  await page.keyboard.type('Bwoo likes bananas!")', { delay: 110 });
-  await pause(1000);
-  await runAndWait(page, "change.result");
-  await pause(4000);
-  await page.click('#kiddyLesson [data-action="exit"]');
+  await pause(2000);
+  await reach(page, "run.press", 1800);
+  await pause(1500);
+  await page.click("#runBtn");
+  await page.waitForFunction(() => document.querySelector("#kiddyThread .kthread-list")?.dataset.beat === "run.output", null, { timeout: 120000 });
   await pause(3000);
+  await tap(page);
+  await pause(2000);
+  await page.click('#kiddyLesson [data-action="exit"]');
+  await pause(2500);
   const video = page.video();
   await context.close();
   const raw = await video.path();
-  const target = join(out, "recording", "kiddy-chat-say-hello-real-speed.webm");
+  const target = join(out, "recording", "kiddy-chat-thread-real-speed.webm");
   if (process.env.FFMPEG) {
     const r = spawnSync(process.env.FFMPEG, ["-y", "-i", raw, "-c:v", "libvpx-vp9", "-crf", "45", "-b:v", "0", "-an", target], { stdio: "ignore" });
     if (r.status !== 0) renameSync(raw, target);

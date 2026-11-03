@@ -1,0 +1,2208 @@
+{
+  "schema": "iseecode.kiddy-glossary/1",
+  "status": "draft; all audio pending",
+  "languages": {
+    "python": {
+      "code": [
+        {
+          "definition": "Instructions written for a computer.",
+          "category": "programming concept",
+          "firstUse": "PY.C01.M01",
+          "recordingId": "PY.C01.M01.WORD.01"
+        }
+      ],
+      "editor": [
+        {
+          "definition": "The place where we write code.",
+          "category": "programming concept",
+          "firstUse": "PY.C01.M02",
+          "recordingId": "PY.C01.M02.WORD.01"
+        }
+      ],
+      "cursor": [
+        {
+          "definition": "The marker for the typing position.",
+          "category": "programming concept",
+          "firstUse": "PY.C01.M02",
+          "recordingId": "PY.C01.M02.WORD.02"
+        }
+      ],
+      "print": [
+        {
+          "definition": "A built-in function that writes values to standard output.",
+          "category": "built-in function",
+          "firstUse": "PY.C01.M03",
+          "recordingId": "PY.C01.M03.WORD.OUTPUT"
+        }
+      ],
+      "quotes": [
+        {
+          "definition": "Marks surrounding text in this example.",
+          "category": "programming concept",
+          "firstUse": "PY.C01.M03",
+          "recordingId": "PY.C01.M03.WORD.02"
+        }
+      ],
+      "string": [
+        {
+          "definition": "A value made of text.",
+          "category": "programming concept",
+          "firstUse": "PY.C01.M03",
+          "recordingId": "PY.C01.M03.WORD.03"
+        }
+      ],
+      "output": [
+        {
+          "definition": "The place that displays what this program writes.",
+          "category": "programming concept",
+          "firstUse": "PY.C01.M03",
+          "recordingId": "PY.C01.M03.WORD.04"
+        }
+      ],
+      "error": [
+        {
+          "definition": "A problem reported while preparing or running code.",
+          "category": "programming concept",
+          "firstUse": "PY.C01.M04",
+          "recordingId": "PY.C01.M04.WORD.01"
+        }
+      ],
+      "debugging": [
+        {
+          "definition": "Finding and fixing a problem in code.",
+          "category": "programming concept",
+          "firstUse": "PY.C01.M04",
+          "recordingId": "PY.C01.M04.WORD.02"
+        },
+        {
+          "definition": "Finding and fixing a problem in code.",
+          "category": "programming concept",
+          "firstUse": "PY.C10.M04",
+          "recordingId": "PY.C10.M04.WORD.01"
+        }
+      ],
+      "Run": [
+        {
+          "definition": "The control that starts actual execution.",
+          "category": "programming concept",
+          "firstUse": "PY.C01.M05",
+          "recordingId": "PY.C01.M05.WORD.01"
+        }
+      ],
+      "sequence": [
+        {
+          "definition": "An order of steps.",
+          "category": "programming concept",
+          "firstUse": "PY.C02.M01",
+          "recordingId": "PY.C02.M01.WORD.01"
+        }
+      ],
+      "statement": [
+        {
+          "definition": "An instruction that forms part of a program.",
+          "category": "programming concept",
+          "firstUse": "PY.C02.M02",
+          "recordingId": "PY.C02.M02.WORD.01"
+        }
+      ],
+      "comment": [
+        {
+          "definition": "A note in code that is not executed.",
+          "category": "programming concept",
+          "firstUse": "PY.C02.M03",
+          "recordingId": "PY.C02.M03.WORD.01"
+        }
+      ],
+      "expression": [
+        {
+          "definition": "Code that works out a value.",
+          "category": "programming concept",
+          "firstUse": "PY.C02.M04",
+          "recordingId": "PY.C02.M04.WORD.01"
+        }
+      ],
+      "punctuation": [
+        {
+          "definition": "Marks that help give code its structure.",
+          "category": "programming concept",
+          "firstUse": "PY.C02.M05",
+          "recordingId": "PY.C02.M05.WORD.01"
+        }
+      ],
+      "variable": [
+        {
+          "definition": "A name used to reach a value in this program.",
+          "category": "programming concept",
+          "firstUse": "PY.C03.M01",
+          "recordingId": "PY.C03.M01.WORD.01"
+        },
+        {
+          "definition": "A name used to reach a value in this program.",
+          "category": "programming concept",
+          "firstUse": "PY.C10.M02",
+          "recordingId": "PY.C10.M02.WORD.01"
+        }
+      ],
+      "value": [
+        {
+          "definition": "A piece of information a program uses.",
+          "category": "programming concept",
+          "firstUse": "PY.C03.M01",
+          "recordingId": "PY.C03.M01.WORD.02"
+        }
+      ],
+      "identifier": [
+        {
+          "definition": "A name written in code.",
+          "category": "programming concept",
+          "firstUse": "PY.C03.M02",
+          "recordingId": "PY.C03.M02.WORD.01"
+        }
+      ],
+      "literal": [
+        {
+          "definition": "A value written directly in code.",
+          "category": "programming concept",
+          "firstUse": "PY.C03.M03",
+          "recordingId": "PY.C03.M03.WORD.01"
+        }
+      ],
+      "whole number": [
+        {
+          "definition": "A number such as zero, one or two, without a fraction.",
+          "category": "programming concept",
+          "firstUse": "PY.C03.M04",
+          "recordingId": "PY.C03.M04.WORD.01"
+        }
+      ],
+      "type": [
+        {
+          "definition": "The kind of a value.",
+          "category": "programming concept",
+          "firstUse": "PY.C03.M05",
+          "recordingId": "PY.C03.M05.WORD.01"
+        }
+      ],
+      "assignment": [
+        {
+          "definition": "Giving a variable a value.",
+          "category": "programming concept",
+          "firstUse": "PY.C04.M01",
+          "recordingId": "PY.C04.M01.WORD.01"
+        }
+      ],
+      "current value": [
+        {
+          "definition": "The value reached at this point in the run.",
+          "category": "programming concept",
+          "firstUse": "PY.C04.M02",
+          "recordingId": "PY.C04.M02.WORD.01"
+        }
+      ],
+      "operator": [
+        {
+          "definition": "A mark that performs an operation, such as plus.",
+          "category": "programming concept",
+          "firstUse": "PY.C04.M03",
+          "recordingId": "PY.C04.M03.WORD.01"
+        }
+      ],
+      "declaration": [
+        {
+          "definition": "Introducing a variable in languages that use declarations.",
+          "category": "programming concept",
+          "firstUse": "PY.C04.M04",
+          "recordingId": "PY.C04.M04.WORD.01"
+        }
+      ],
+      "bug": [
+        {
+          "definition": "A problem in code that makes it behave differently from what we intend.",
+          "category": "programming concept",
+          "firstUse": "PY.C04.M05",
+          "recordingId": "PY.C04.M05.WORD.01"
+        }
+      ],
+      "comparison": [
+        {
+          "definition": "Code that checks how values relate.",
+          "category": "programming concept",
+          "firstUse": "PY.C05.M01",
+          "recordingId": "PY.C05.M01.WORD.01"
+        }
+      ],
+      "Boolean": [
+        {
+          "definition": "A true-or-false value.",
+          "category": "programming concept",
+          "firstUse": "PY.C05.M01",
+          "recordingId": "PY.C05.M01.WORD.02"
+        }
+      ],
+      "condition": [
+        {
+          "definition": "A check used to decide what happens.",
+          "category": "programming concept",
+          "firstUse": "PY.C05.M02",
+          "recordingId": "PY.C05.M02.WORD.01"
+        },
+        {
+          "definition": "A check used to decide what happens.",
+          "category": "programming concept",
+          "firstUse": "PY.C10.M03",
+          "recordingId": "PY.C10.M03.WORD.01"
+        }
+      ],
+      "if": [
+        {
+          "definition": "A keyword that introduces a conditional choice.",
+          "category": "programming concept",
+          "firstUse": "PY.C05.M02",
+          "recordingId": "PY.C05.M02.WORD.02"
+        }
+      ],
+      "else": [
+        {
+          "definition": "A keyword introducing the alternative branch.",
+          "category": "programming concept",
+          "firstUse": "PY.C05.M03",
+          "recordingId": "PY.C05.M03.WORD.01"
+        }
+      ],
+      "greater than": [
+        {
+          "definition": "Bigger than, written with > in this example.",
+          "category": "programming concept",
+          "firstUse": "PY.C05.M04",
+          "recordingId": "PY.C05.M04.WORD.01"
+        }
+      ],
+      "branch": [
+        {
+          "definition": "One possible path through a choice.",
+          "category": "programming concept",
+          "firstUse": "PY.C05.M05",
+          "recordingId": "PY.C05.M05.WORD.01"
+        }
+      ],
+      "loop": [
+        {
+          "definition": "Code that repeats a group of instructions.",
+          "category": "programming concept",
+          "firstUse": "PY.C06.M01",
+          "recordingId": "PY.C06.M01.WORD.01"
+        }
+      ],
+      "iteration": [
+        {
+          "definition": "One pass through a loop body.",
+          "category": "programming concept",
+          "firstUse": "PY.C06.M02",
+          "recordingId": "PY.C06.M02.WORD.01"
+        }
+      ],
+      "index": [
+        {
+          "definition": "A position number; many sequence positions start at zero.",
+          "category": "programming concept",
+          "firstUse": "PY.C06.M03",
+          "recordingId": "PY.C06.M03.WORD.01"
+        }
+      ],
+      "item": [
+        {
+          "definition": "One value in a collection.",
+          "category": "programming concept",
+          "firstUse": "PY.C06.M04",
+          "recordingId": "PY.C06.M04.WORD.01"
+        }
+      ],
+      "while": [
+        {
+          "definition": "A keyword for repeating while a condition stays true.",
+          "category": "programming concept",
+          "firstUse": "PY.C06.M05",
+          "recordingId": "PY.C06.M05.WORD.01"
+        }
+      ],
+      "collection": [
+        {
+          "definition": "Several values kept together in an organised way.",
+          "category": "programming concept",
+          "firstUse": "PY.C07.M01",
+          "recordingId": "PY.C07.M01.WORD.01"
+        }
+      ],
+      "position": [
+        {
+          "definition": "A numbered place in this sequence.",
+          "category": "programming concept",
+          "firstUse": "PY.C07.M02",
+          "recordingId": "PY.C07.M02.WORD.01"
+        }
+      ],
+      "element": [
+        {
+          "definition": "Another word for an item in a collection.",
+          "category": "programming concept",
+          "firstUse": "PY.C07.M03",
+          "recordingId": "PY.C07.M03.WORD.01"
+        }
+      ],
+      "method": [
+        {
+          "definition": "A function used through an object or value in this example.",
+          "category": "programming concept",
+          "firstUse": "PY.C07.M04",
+          "recordingId": "PY.C07.M04.WORD.01"
+        }
+      ],
+      "length": [
+        {
+          "definition": "The number of items in this collection.",
+          "category": "programming concept",
+          "firstUse": "PY.C07.M05",
+          "recordingId": "PY.C07.M05.WORD.01"
+        }
+      ],
+      "function": [
+        {
+          "definition": "A named piece of code we can use.",
+          "category": "programming concept",
+          "firstUse": "PY.C08.M01",
+          "recordingId": "PY.C08.M01.WORD.01"
+        }
+      ],
+      "call": [
+        {
+          "definition": "Code that asks a function to run.",
+          "category": "programming concept",
+          "firstUse": "PY.C08.M02",
+          "recordingId": "PY.C08.M02.WORD.01"
+        }
+      ],
+      "parameter": [
+        {
+          "definition": "A name in a function definition for an incoming value.",
+          "category": "programming concept",
+          "firstUse": "PY.C08.M03",
+          "recordingId": "PY.C08.M03.WORD.01"
+        }
+      ],
+      "argument": [
+        {
+          "definition": "A value or expression supplied in a call.",
+          "category": "programming concept",
+          "firstUse": "PY.C08.M03",
+          "recordingId": "PY.C08.M03.WORD.02"
+        }
+      ],
+      "return": [
+        {
+          "definition": "A keyword that ends this call and gives back a result when one is specified.",
+          "category": "programming concept",
+          "firstUse": "PY.C08.M04",
+          "recordingId": "PY.C08.M04.WORD.01"
+        }
+      ],
+      "local": [
+        {
+          "definition": "Belonging to a limited part of the program.",
+          "category": "programming concept",
+          "firstUse": "PY.C08.M05",
+          "recordingId": "PY.C08.M05.WORD.01"
+        }
+      ],
+      "definition": [
+        {
+          "definition": "Code that describes a named thing, such as a function.",
+          "category": "programming concept",
+          "firstUse": "PY.C09.M01",
+          "recordingId": "PY.C09.M01.WORD.01"
+        }
+      ],
+      "entry point": [
+        {
+          "definition": "Where execution begins in this program form.",
+          "category": "programming concept",
+          "firstUse": "PY.C09.M02",
+          "recordingId": "PY.C09.M02.WORD.01"
+        }
+      ],
+      "block": [
+        {
+          "definition": "A group of instructions treated together.",
+          "category": "programming concept",
+          "firstUse": "PY.C09.M03",
+          "recordingId": "PY.C09.M03.WORD.01"
+        }
+      ],
+      "token": [
+        {
+          "definition": "A small meaningful piece of code.",
+          "category": "programming concept",
+          "firstUse": "PY.C09.M04",
+          "recordingId": "PY.C09.M04.WORD.01"
+        }
+      ],
+      "keyword": [
+        {
+          "definition": "A reserved word with a language meaning.",
+          "category": "programming concept",
+          "firstUse": "PY.C09.M04",
+          "recordingId": "PY.C09.M04.WORD.02"
+        }
+      ],
+      "trace": [
+        {
+          "definition": "Following the steps of an example to explain its behaviour.",
+          "category": "programming concept",
+          "firstUse": "PY.C09.M05",
+          "recordingId": "PY.C09.M05.WORD.01"
+        }
+      ],
+      "goal": [
+        {
+          "definition": "What we want this program to do.",
+          "category": "programming concept",
+          "firstUse": "PY.C10.M01",
+          "recordingId": "PY.C10.M01.WORD.01"
+        }
+      ],
+      "review": [
+        {
+          "definition": "Looking again at what we made and what happened.",
+          "category": "programming concept",
+          "firstUse": "PY.C10.M05",
+          "recordingId": "PY.C10.M05.WORD.01"
+        }
+      ],
+      "input": [
+        {
+          "definition": "Text a program reads.",
+          "category": "programming concept",
+          "firstUse": "PY.C11.M01",
+          "recordingId": "PY.C11.M01.WORD.01"
+        },
+        {
+          "definition": "Text a program reads.",
+          "category": "programming concept",
+          "firstUse": "PY.C11.M05",
+          "recordingId": "PY.C11.M05.WORD.01"
+        }
+      ],
+      "standard input": [
+        {
+          "definition": "The prepared stream of text this program reads.",
+          "category": "programming concept",
+          "firstUse": "PY.C11.M01",
+          "recordingId": "PY.C11.M01.WORD.02"
+        }
+      ],
+      "prompt": [
+        {
+          "definition": "A message asking for information.",
+          "category": "programming concept",
+          "firstUse": "PY.C11.M02",
+          "recordingId": "PY.C11.M02.WORD.01"
+        }
+      ],
+      "input line": [
+        {
+          "definition": "One line in the prepared input stream.",
+          "category": "programming concept",
+          "firstUse": "PY.C11.M03",
+          "recordingId": "PY.C11.M03.WORD.01"
+        }
+      ],
+      "EOFError": [
+        {
+          "definition": "The Python error raised here when input has no next line.",
+          "category": "programming concept",
+          "firstUse": "PY.C11.M04",
+          "recordingId": "PY.C11.M04.WORD.01"
+        }
+      ]
+    },
+    "javascript": {
+      "code": [
+        {
+          "definition": "Instructions written for a computer.",
+          "category": "programming concept",
+          "firstUse": "JS.C01.M01",
+          "recordingId": "JS.C01.M01.WORD.01"
+        }
+      ],
+      "editor": [
+        {
+          "definition": "The place where we write code.",
+          "category": "programming concept",
+          "firstUse": "JS.C01.M02",
+          "recordingId": "JS.C01.M02.WORD.01"
+        }
+      ],
+      "cursor": [
+        {
+          "definition": "The marker for the typing position.",
+          "category": "programming concept",
+          "firstUse": "JS.C01.M02",
+          "recordingId": "JS.C01.M02.WORD.02"
+        }
+      ],
+      "console.log": [
+        {
+          "definition": "The method this runner provides to write messages.",
+          "category": "host-provided method",
+          "firstUse": "JS.C01.M03",
+          "recordingId": "JS.C01.M03.WORD.OUTPUT"
+        }
+      ],
+      "quotes": [
+        {
+          "definition": "Marks surrounding text in this example.",
+          "category": "programming concept",
+          "firstUse": "JS.C01.M03",
+          "recordingId": "JS.C01.M03.WORD.02"
+        }
+      ],
+      "string": [
+        {
+          "definition": "A value made of text.",
+          "category": "programming concept",
+          "firstUse": "JS.C01.M03",
+          "recordingId": "JS.C01.M03.WORD.03"
+        }
+      ],
+      "output": [
+        {
+          "definition": "The place that displays what this program writes.",
+          "category": "programming concept",
+          "firstUse": "JS.C01.M03",
+          "recordingId": "JS.C01.M03.WORD.04"
+        }
+      ],
+      "error": [
+        {
+          "definition": "A problem reported while preparing or running code.",
+          "category": "programming concept",
+          "firstUse": "JS.C01.M04",
+          "recordingId": "JS.C01.M04.WORD.01"
+        }
+      ],
+      "debugging": [
+        {
+          "definition": "Finding and fixing a problem in code.",
+          "category": "programming concept",
+          "firstUse": "JS.C01.M04",
+          "recordingId": "JS.C01.M04.WORD.02"
+        },
+        {
+          "definition": "Finding and fixing a problem in code.",
+          "category": "programming concept",
+          "firstUse": "JS.C10.M04",
+          "recordingId": "JS.C10.M04.WORD.01"
+        }
+      ],
+      "Run": [
+        {
+          "definition": "The control that starts actual execution.",
+          "category": "programming concept",
+          "firstUse": "JS.C01.M05",
+          "recordingId": "JS.C01.M05.WORD.01"
+        }
+      ],
+      "sequence": [
+        {
+          "definition": "An order of steps.",
+          "category": "programming concept",
+          "firstUse": "JS.C02.M01",
+          "recordingId": "JS.C02.M01.WORD.01"
+        }
+      ],
+      "statement": [
+        {
+          "definition": "An instruction that forms part of a program.",
+          "category": "programming concept",
+          "firstUse": "JS.C02.M02",
+          "recordingId": "JS.C02.M02.WORD.01"
+        }
+      ],
+      "comment": [
+        {
+          "definition": "A note in code that is not executed.",
+          "category": "programming concept",
+          "firstUse": "JS.C02.M03",
+          "recordingId": "JS.C02.M03.WORD.01"
+        }
+      ],
+      "expression": [
+        {
+          "definition": "Code that works out a value.",
+          "category": "programming concept",
+          "firstUse": "JS.C02.M04",
+          "recordingId": "JS.C02.M04.WORD.01"
+        }
+      ],
+      "punctuation": [
+        {
+          "definition": "Marks that help give code its structure.",
+          "category": "programming concept",
+          "firstUse": "JS.C02.M05",
+          "recordingId": "JS.C02.M05.WORD.01"
+        }
+      ],
+      "variable": [
+        {
+          "definition": "A name used to reach a value in this program.",
+          "category": "programming concept",
+          "firstUse": "JS.C03.M01",
+          "recordingId": "JS.C03.M01.WORD.01"
+        },
+        {
+          "definition": "A name used to reach a value in this program.",
+          "category": "programming concept",
+          "firstUse": "JS.C10.M02",
+          "recordingId": "JS.C10.M02.WORD.01"
+        }
+      ],
+      "value": [
+        {
+          "definition": "A piece of information a program uses.",
+          "category": "programming concept",
+          "firstUse": "JS.C03.M01",
+          "recordingId": "JS.C03.M01.WORD.02"
+        }
+      ],
+      "identifier": [
+        {
+          "definition": "A name written in code.",
+          "category": "programming concept",
+          "firstUse": "JS.C03.M02",
+          "recordingId": "JS.C03.M02.WORD.01"
+        }
+      ],
+      "literal": [
+        {
+          "definition": "A value written directly in code.",
+          "category": "programming concept",
+          "firstUse": "JS.C03.M03",
+          "recordingId": "JS.C03.M03.WORD.01"
+        }
+      ],
+      "whole number": [
+        {
+          "definition": "A number such as zero, one or two, without a fraction.",
+          "category": "programming concept",
+          "firstUse": "JS.C03.M04",
+          "recordingId": "JS.C03.M04.WORD.01"
+        }
+      ],
+      "type": [
+        {
+          "definition": "The kind of a value.",
+          "category": "programming concept",
+          "firstUse": "JS.C03.M05",
+          "recordingId": "JS.C03.M05.WORD.01"
+        }
+      ],
+      "assignment": [
+        {
+          "definition": "Giving a variable a value.",
+          "category": "programming concept",
+          "firstUse": "JS.C04.M01",
+          "recordingId": "JS.C04.M01.WORD.01"
+        }
+      ],
+      "current value": [
+        {
+          "definition": "The value reached at this point in the run.",
+          "category": "programming concept",
+          "firstUse": "JS.C04.M02",
+          "recordingId": "JS.C04.M02.WORD.01"
+        }
+      ],
+      "operator": [
+        {
+          "definition": "A mark that performs an operation, such as plus.",
+          "category": "programming concept",
+          "firstUse": "JS.C04.M03",
+          "recordingId": "JS.C04.M03.WORD.01"
+        }
+      ],
+      "declaration": [
+        {
+          "definition": "Introducing a variable in languages that use declarations.",
+          "category": "programming concept",
+          "firstUse": "JS.C04.M04",
+          "recordingId": "JS.C04.M04.WORD.01"
+        }
+      ],
+      "bug": [
+        {
+          "definition": "A problem in code that makes it behave differently from what we intend.",
+          "category": "programming concept",
+          "firstUse": "JS.C04.M05",
+          "recordingId": "JS.C04.M05.WORD.01"
+        }
+      ],
+      "comparison": [
+        {
+          "definition": "Code that checks how values relate.",
+          "category": "programming concept",
+          "firstUse": "JS.C05.M01",
+          "recordingId": "JS.C05.M01.WORD.01"
+        }
+      ],
+      "Boolean": [
+        {
+          "definition": "A true-or-false value.",
+          "category": "programming concept",
+          "firstUse": "JS.C05.M01",
+          "recordingId": "JS.C05.M01.WORD.02"
+        }
+      ],
+      "condition": [
+        {
+          "definition": "A check used to decide what happens.",
+          "category": "programming concept",
+          "firstUse": "JS.C05.M02",
+          "recordingId": "JS.C05.M02.WORD.01"
+        },
+        {
+          "definition": "A check used to decide what happens.",
+          "category": "programming concept",
+          "firstUse": "JS.C10.M03",
+          "recordingId": "JS.C10.M03.WORD.01"
+        }
+      ],
+      "if": [
+        {
+          "definition": "A keyword that introduces a conditional choice.",
+          "category": "programming concept",
+          "firstUse": "JS.C05.M02",
+          "recordingId": "JS.C05.M02.WORD.02"
+        }
+      ],
+      "else": [
+        {
+          "definition": "A keyword introducing the alternative branch.",
+          "category": "programming concept",
+          "firstUse": "JS.C05.M03",
+          "recordingId": "JS.C05.M03.WORD.01"
+        }
+      ],
+      "greater than": [
+        {
+          "definition": "Bigger than, written with > in this example.",
+          "category": "programming concept",
+          "firstUse": "JS.C05.M04",
+          "recordingId": "JS.C05.M04.WORD.01"
+        }
+      ],
+      "branch": [
+        {
+          "definition": "One possible path through a choice.",
+          "category": "programming concept",
+          "firstUse": "JS.C05.M05",
+          "recordingId": "JS.C05.M05.WORD.01"
+        }
+      ],
+      "loop": [
+        {
+          "definition": "Code that repeats a group of instructions.",
+          "category": "programming concept",
+          "firstUse": "JS.C06.M01",
+          "recordingId": "JS.C06.M01.WORD.01"
+        }
+      ],
+      "iteration": [
+        {
+          "definition": "One pass through a loop body.",
+          "category": "programming concept",
+          "firstUse": "JS.C06.M02",
+          "recordingId": "JS.C06.M02.WORD.01"
+        }
+      ],
+      "index": [
+        {
+          "definition": "A position number; many sequence positions start at zero.",
+          "category": "programming concept",
+          "firstUse": "JS.C06.M03",
+          "recordingId": "JS.C06.M03.WORD.01"
+        }
+      ],
+      "item": [
+        {
+          "definition": "One value in a collection.",
+          "category": "programming concept",
+          "firstUse": "JS.C06.M04",
+          "recordingId": "JS.C06.M04.WORD.01"
+        }
+      ],
+      "while": [
+        {
+          "definition": "A keyword for repeating while a condition stays true.",
+          "category": "programming concept",
+          "firstUse": "JS.C06.M05",
+          "recordingId": "JS.C06.M05.WORD.01"
+        }
+      ],
+      "collection": [
+        {
+          "definition": "Several values kept together in an organised way.",
+          "category": "programming concept",
+          "firstUse": "JS.C07.M01",
+          "recordingId": "JS.C07.M01.WORD.01"
+        }
+      ],
+      "position": [
+        {
+          "definition": "A numbered place in this sequence.",
+          "category": "programming concept",
+          "firstUse": "JS.C07.M02",
+          "recordingId": "JS.C07.M02.WORD.01"
+        }
+      ],
+      "element": [
+        {
+          "definition": "Another word for an item in a collection.",
+          "category": "programming concept",
+          "firstUse": "JS.C07.M03",
+          "recordingId": "JS.C07.M03.WORD.01"
+        },
+        {
+          "definition": "A part of a webpage, such as this button.",
+          "category": "programming concept",
+          "firstUse": "JS.C12.M01",
+          "recordingId": "JS.C12.M01.WORD.01"
+        }
+      ],
+      "method": [
+        {
+          "definition": "A function used through an object or value in this example.",
+          "category": "programming concept",
+          "firstUse": "JS.C07.M04",
+          "recordingId": "JS.C07.M04.WORD.01"
+        }
+      ],
+      "length": [
+        {
+          "definition": "The number of items in this collection.",
+          "category": "programming concept",
+          "firstUse": "JS.C07.M05",
+          "recordingId": "JS.C07.M05.WORD.01"
+        }
+      ],
+      "function": [
+        {
+          "definition": "A named piece of code we can use.",
+          "category": "programming concept",
+          "firstUse": "JS.C08.M01",
+          "recordingId": "JS.C08.M01.WORD.01"
+        }
+      ],
+      "call": [
+        {
+          "definition": "Code that asks a function to run.",
+          "category": "programming concept",
+          "firstUse": "JS.C08.M02",
+          "recordingId": "JS.C08.M02.WORD.01"
+        }
+      ],
+      "parameter": [
+        {
+          "definition": "A name in a function definition for an incoming value.",
+          "category": "programming concept",
+          "firstUse": "JS.C08.M03",
+          "recordingId": "JS.C08.M03.WORD.01"
+        }
+      ],
+      "argument": [
+        {
+          "definition": "A value or expression supplied in a call.",
+          "category": "programming concept",
+          "firstUse": "JS.C08.M03",
+          "recordingId": "JS.C08.M03.WORD.02"
+        }
+      ],
+      "return": [
+        {
+          "definition": "A keyword that ends this call and gives back a result when one is specified.",
+          "category": "programming concept",
+          "firstUse": "JS.C08.M04",
+          "recordingId": "JS.C08.M04.WORD.01"
+        }
+      ],
+      "local": [
+        {
+          "definition": "Belonging to a limited part of the program.",
+          "category": "programming concept",
+          "firstUse": "JS.C08.M05",
+          "recordingId": "JS.C08.M05.WORD.01"
+        }
+      ],
+      "definition": [
+        {
+          "definition": "Code that describes a named thing, such as a function.",
+          "category": "programming concept",
+          "firstUse": "JS.C09.M01",
+          "recordingId": "JS.C09.M01.WORD.01"
+        }
+      ],
+      "entry point": [
+        {
+          "definition": "Where execution begins in this program form.",
+          "category": "programming concept",
+          "firstUse": "JS.C09.M02",
+          "recordingId": "JS.C09.M02.WORD.01"
+        }
+      ],
+      "block": [
+        {
+          "definition": "A group of instructions treated together.",
+          "category": "programming concept",
+          "firstUse": "JS.C09.M03",
+          "recordingId": "JS.C09.M03.WORD.01"
+        }
+      ],
+      "token": [
+        {
+          "definition": "A small meaningful piece of code.",
+          "category": "programming concept",
+          "firstUse": "JS.C09.M04",
+          "recordingId": "JS.C09.M04.WORD.01"
+        }
+      ],
+      "keyword": [
+        {
+          "definition": "A reserved word with a language meaning.",
+          "category": "programming concept",
+          "firstUse": "JS.C09.M04",
+          "recordingId": "JS.C09.M04.WORD.02"
+        }
+      ],
+      "trace": [
+        {
+          "definition": "Following the steps of an example to explain its behaviour.",
+          "category": "programming concept",
+          "firstUse": "JS.C09.M05",
+          "recordingId": "JS.C09.M05.WORD.01"
+        }
+      ],
+      "goal": [
+        {
+          "definition": "What we want this program to do.",
+          "category": "programming concept",
+          "firstUse": "JS.C10.M01",
+          "recordingId": "JS.C10.M01.WORD.01"
+        }
+      ],
+      "review": [
+        {
+          "definition": "Looking again at what we made and what happened.",
+          "category": "programming concept",
+          "firstUse": "JS.C10.M05",
+          "recordingId": "JS.C10.M05.WORD.01"
+        }
+      ],
+      "object": [
+        {
+          "definition": "A value with named properties in this example.",
+          "category": "programming concept",
+          "firstUse": "JS.C11.M01",
+          "recordingId": "JS.C11.M01.WORD.01"
+        }
+      ],
+      "property": [
+        {
+          "definition": "A named part of this object.",
+          "category": "programming concept",
+          "firstUse": "JS.C11.M01",
+          "recordingId": "JS.C11.M01.WORD.02"
+        }
+      ],
+      "property access": [
+        {
+          "definition": "Reading a named part of an object.",
+          "category": "programming concept",
+          "firstUse": "JS.C11.M02",
+          "recordingId": "JS.C11.M02.WORD.01"
+        }
+      ],
+      "property assignment": [
+        {
+          "definition": "Giving one property a new value.",
+          "category": "programming concept",
+          "firstUse": "JS.C11.M03",
+          "recordingId": "JS.C11.M03.WORD.01"
+        }
+      ],
+      "reference": [
+        {
+          "definition": "A value referring to an object; assignment here shares the object.",
+          "category": "programming concept",
+          "firstUse": "JS.C11.M04",
+          "recordingId": "JS.C11.M04.WORD.01"
+        }
+      ],
+      "object literal": [
+        {
+          "definition": "An object written directly using braces and property values.",
+          "category": "programming concept",
+          "firstUse": "JS.C11.M05",
+          "recordingId": "JS.C11.M05.WORD.01"
+        }
+      ],
+      "DOM": [
+        {
+          "definition": "The browser representation of a webpage that page scripts can use.",
+          "category": "programming concept",
+          "firstUse": "JS.C12.M02",
+          "recordingId": "JS.C12.M02.WORD.01"
+        }
+      ],
+      "event listener": [
+        {
+          "definition": "A function registered to respond to an event.",
+          "category": "programming concept",
+          "firstUse": "JS.C12.M03",
+          "recordingId": "JS.C12.M03.WORD.01"
+        }
+      ],
+      "callback": [
+        {
+          "definition": "A function supplied for other code to call later.",
+          "category": "programming concept",
+          "firstUse": "JS.C12.M03",
+          "recordingId": "JS.C12.M03.WORD.02"
+        }
+      ],
+      "event": [
+        {
+          "definition": "Something such as a click that page code can respond to.",
+          "category": "programming concept",
+          "firstUse": "JS.C12.M04",
+          "recordingId": "JS.C12.M04.WORD.01"
+        }
+      ],
+      "event handler": [
+        {
+          "definition": "The function responding to this event.",
+          "category": "programming concept",
+          "firstUse": "JS.C12.M05",
+          "recordingId": "JS.C12.M05.WORD.01"
+        }
+      ]
+    },
+    "csharp": {
+      "code": [
+        {
+          "definition": "Instructions written for a computer.",
+          "category": "programming concept",
+          "firstUse": "CS.C01.M01",
+          "recordingId": "CS.C01.M01.WORD.01"
+        }
+      ],
+      "editor": [
+        {
+          "definition": "The place where we write code.",
+          "category": "programming concept",
+          "firstUse": "CS.C01.M02",
+          "recordingId": "CS.C01.M02.WORD.01"
+        }
+      ],
+      "cursor": [
+        {
+          "definition": "The marker for the typing position.",
+          "category": "programming concept",
+          "firstUse": "CS.C01.M02",
+          "recordingId": "CS.C01.M02.WORD.02"
+        }
+      ],
+      "Console.WriteLine": [
+        {
+          "definition": "A method that writes a value and ends the output line.",
+          "category": "static method",
+          "firstUse": "CS.C01.M03",
+          "recordingId": "CS.C01.M03.WORD.OUTPUT"
+        }
+      ],
+      "quotes": [
+        {
+          "definition": "Marks surrounding text in this example.",
+          "category": "programming concept",
+          "firstUse": "CS.C01.M03",
+          "recordingId": "CS.C01.M03.WORD.02"
+        }
+      ],
+      "string": [
+        {
+          "definition": "A value made of text.",
+          "category": "programming concept",
+          "firstUse": "CS.C01.M03",
+          "recordingId": "CS.C01.M03.WORD.03"
+        }
+      ],
+      "output": [
+        {
+          "definition": "The place that displays what this program writes.",
+          "category": "programming concept",
+          "firstUse": "CS.C01.M03",
+          "recordingId": "CS.C01.M03.WORD.04"
+        }
+      ],
+      "error": [
+        {
+          "definition": "A problem reported while preparing or running code.",
+          "category": "programming concept",
+          "firstUse": "CS.C01.M04",
+          "recordingId": "CS.C01.M04.WORD.01"
+        }
+      ],
+      "debugging": [
+        {
+          "definition": "Finding and fixing a problem in code.",
+          "category": "programming concept",
+          "firstUse": "CS.C01.M04",
+          "recordingId": "CS.C01.M04.WORD.02"
+        },
+        {
+          "definition": "Finding and fixing a problem in code.",
+          "category": "programming concept",
+          "firstUse": "CS.C10.M04",
+          "recordingId": "CS.C10.M04.WORD.01"
+        }
+      ],
+      "Run": [
+        {
+          "definition": "The control that starts actual execution.",
+          "category": "programming concept",
+          "firstUse": "CS.C01.M05",
+          "recordingId": "CS.C01.M05.WORD.01"
+        }
+      ],
+      "sequence": [
+        {
+          "definition": "An order of steps.",
+          "category": "programming concept",
+          "firstUse": "CS.C02.M01",
+          "recordingId": "CS.C02.M01.WORD.01"
+        }
+      ],
+      "statement": [
+        {
+          "definition": "An instruction that forms part of a program.",
+          "category": "programming concept",
+          "firstUse": "CS.C02.M02",
+          "recordingId": "CS.C02.M02.WORD.01"
+        }
+      ],
+      "comment": [
+        {
+          "definition": "A note in code that is not executed.",
+          "category": "programming concept",
+          "firstUse": "CS.C02.M03",
+          "recordingId": "CS.C02.M03.WORD.01"
+        }
+      ],
+      "expression": [
+        {
+          "definition": "Code that works out a value.",
+          "category": "programming concept",
+          "firstUse": "CS.C02.M04",
+          "recordingId": "CS.C02.M04.WORD.01"
+        }
+      ],
+      "punctuation": [
+        {
+          "definition": "Marks that help give code its structure.",
+          "category": "programming concept",
+          "firstUse": "CS.C02.M05",
+          "recordingId": "CS.C02.M05.WORD.01"
+        }
+      ],
+      "variable": [
+        {
+          "definition": "A name used to reach a value in this program.",
+          "category": "programming concept",
+          "firstUse": "CS.C03.M01",
+          "recordingId": "CS.C03.M01.WORD.01"
+        },
+        {
+          "definition": "A name used to reach a value in this program.",
+          "category": "programming concept",
+          "firstUse": "CS.C10.M02",
+          "recordingId": "CS.C10.M02.WORD.01"
+        }
+      ],
+      "value": [
+        {
+          "definition": "A piece of information a program uses.",
+          "category": "programming concept",
+          "firstUse": "CS.C03.M01",
+          "recordingId": "CS.C03.M01.WORD.02"
+        }
+      ],
+      "identifier": [
+        {
+          "definition": "A name written in code.",
+          "category": "programming concept",
+          "firstUse": "CS.C03.M02",
+          "recordingId": "CS.C03.M02.WORD.01"
+        }
+      ],
+      "literal": [
+        {
+          "definition": "A value written directly in code.",
+          "category": "programming concept",
+          "firstUse": "CS.C03.M03",
+          "recordingId": "CS.C03.M03.WORD.01"
+        }
+      ],
+      "whole number": [
+        {
+          "definition": "A number such as zero, one or two, without a fraction.",
+          "category": "programming concept",
+          "firstUse": "CS.C03.M04",
+          "recordingId": "CS.C03.M04.WORD.01"
+        }
+      ],
+      "type": [
+        {
+          "definition": "The kind of a value.",
+          "category": "programming concept",
+          "firstUse": "CS.C03.M05",
+          "recordingId": "CS.C03.M05.WORD.01"
+        }
+      ],
+      "assignment": [
+        {
+          "definition": "Giving a variable a value.",
+          "category": "programming concept",
+          "firstUse": "CS.C04.M01",
+          "recordingId": "CS.C04.M01.WORD.01"
+        }
+      ],
+      "current value": [
+        {
+          "definition": "The value reached at this point in the run.",
+          "category": "programming concept",
+          "firstUse": "CS.C04.M02",
+          "recordingId": "CS.C04.M02.WORD.01"
+        }
+      ],
+      "operator": [
+        {
+          "definition": "A mark that performs an operation, such as plus.",
+          "category": "programming concept",
+          "firstUse": "CS.C04.M03",
+          "recordingId": "CS.C04.M03.WORD.01"
+        }
+      ],
+      "declaration": [
+        {
+          "definition": "Introducing a variable in languages that use declarations.",
+          "category": "programming concept",
+          "firstUse": "CS.C04.M04",
+          "recordingId": "CS.C04.M04.WORD.01"
+        }
+      ],
+      "bug": [
+        {
+          "definition": "A problem in code that makes it behave differently from what we intend.",
+          "category": "programming concept",
+          "firstUse": "CS.C04.M05",
+          "recordingId": "CS.C04.M05.WORD.01"
+        }
+      ],
+      "comparison": [
+        {
+          "definition": "Code that checks how values relate.",
+          "category": "programming concept",
+          "firstUse": "CS.C05.M01",
+          "recordingId": "CS.C05.M01.WORD.01"
+        }
+      ],
+      "Boolean": [
+        {
+          "definition": "A true-or-false value.",
+          "category": "programming concept",
+          "firstUse": "CS.C05.M01",
+          "recordingId": "CS.C05.M01.WORD.02"
+        }
+      ],
+      "condition": [
+        {
+          "definition": "A check used to decide what happens.",
+          "category": "programming concept",
+          "firstUse": "CS.C05.M02",
+          "recordingId": "CS.C05.M02.WORD.01"
+        },
+        {
+          "definition": "A check used to decide what happens.",
+          "category": "programming concept",
+          "firstUse": "CS.C10.M03",
+          "recordingId": "CS.C10.M03.WORD.01"
+        }
+      ],
+      "if": [
+        {
+          "definition": "A keyword that introduces a conditional choice.",
+          "category": "programming concept",
+          "firstUse": "CS.C05.M02",
+          "recordingId": "CS.C05.M02.WORD.02"
+        }
+      ],
+      "else": [
+        {
+          "definition": "A keyword introducing the alternative branch.",
+          "category": "programming concept",
+          "firstUse": "CS.C05.M03",
+          "recordingId": "CS.C05.M03.WORD.01"
+        }
+      ],
+      "greater than": [
+        {
+          "definition": "Bigger than, written with > in this example.",
+          "category": "programming concept",
+          "firstUse": "CS.C05.M04",
+          "recordingId": "CS.C05.M04.WORD.01"
+        }
+      ],
+      "branch": [
+        {
+          "definition": "One possible path through a choice.",
+          "category": "programming concept",
+          "firstUse": "CS.C05.M05",
+          "recordingId": "CS.C05.M05.WORD.01"
+        }
+      ],
+      "loop": [
+        {
+          "definition": "Code that repeats a group of instructions.",
+          "category": "programming concept",
+          "firstUse": "CS.C06.M01",
+          "recordingId": "CS.C06.M01.WORD.01"
+        }
+      ],
+      "iteration": [
+        {
+          "definition": "One pass through a loop body.",
+          "category": "programming concept",
+          "firstUse": "CS.C06.M02",
+          "recordingId": "CS.C06.M02.WORD.01"
+        }
+      ],
+      "index": [
+        {
+          "definition": "A position number; many sequence positions start at zero.",
+          "category": "programming concept",
+          "firstUse": "CS.C06.M03",
+          "recordingId": "CS.C06.M03.WORD.01"
+        }
+      ],
+      "item": [
+        {
+          "definition": "One value in a collection.",
+          "category": "programming concept",
+          "firstUse": "CS.C06.M04",
+          "recordingId": "CS.C06.M04.WORD.01"
+        }
+      ],
+      "while": [
+        {
+          "definition": "A keyword for repeating while a condition stays true.",
+          "category": "programming concept",
+          "firstUse": "CS.C06.M05",
+          "recordingId": "CS.C06.M05.WORD.01"
+        }
+      ],
+      "collection": [
+        {
+          "definition": "Several values kept together in an organised way.",
+          "category": "programming concept",
+          "firstUse": "CS.C07.M01",
+          "recordingId": "CS.C07.M01.WORD.01"
+        }
+      ],
+      "position": [
+        {
+          "definition": "A numbered place in this sequence.",
+          "category": "programming concept",
+          "firstUse": "CS.C07.M02",
+          "recordingId": "CS.C07.M02.WORD.01"
+        }
+      ],
+      "element": [
+        {
+          "definition": "Another word for an item in a collection.",
+          "category": "programming concept",
+          "firstUse": "CS.C07.M03",
+          "recordingId": "CS.C07.M03.WORD.01"
+        }
+      ],
+      "method": [
+        {
+          "definition": "A function used through an object or value in this example.",
+          "category": "programming concept",
+          "firstUse": "CS.C07.M04",
+          "recordingId": "CS.C07.M04.WORD.01"
+        }
+      ],
+      "length": [
+        {
+          "definition": "The number of items in this collection.",
+          "category": "programming concept",
+          "firstUse": "CS.C07.M05",
+          "recordingId": "CS.C07.M05.WORD.01"
+        }
+      ],
+      "function": [
+        {
+          "definition": "A named piece of code we can use.",
+          "category": "programming concept",
+          "firstUse": "CS.C08.M01",
+          "recordingId": "CS.C08.M01.WORD.01"
+        }
+      ],
+      "call": [
+        {
+          "definition": "Code that asks a function to run.",
+          "category": "programming concept",
+          "firstUse": "CS.C08.M02",
+          "recordingId": "CS.C08.M02.WORD.01"
+        }
+      ],
+      "parameter": [
+        {
+          "definition": "A name in a function definition for an incoming value.",
+          "category": "programming concept",
+          "firstUse": "CS.C08.M03",
+          "recordingId": "CS.C08.M03.WORD.01"
+        }
+      ],
+      "argument": [
+        {
+          "definition": "A value or expression supplied in a call.",
+          "category": "programming concept",
+          "firstUse": "CS.C08.M03",
+          "recordingId": "CS.C08.M03.WORD.02"
+        }
+      ],
+      "return": [
+        {
+          "definition": "A keyword that ends this call and gives back a result when one is specified.",
+          "category": "programming concept",
+          "firstUse": "CS.C08.M04",
+          "recordingId": "CS.C08.M04.WORD.01"
+        }
+      ],
+      "local": [
+        {
+          "definition": "Belonging to a limited part of the program.",
+          "category": "programming concept",
+          "firstUse": "CS.C08.M05",
+          "recordingId": "CS.C08.M05.WORD.01"
+        }
+      ],
+      "definition": [
+        {
+          "definition": "Code that describes a named thing, such as a function.",
+          "category": "programming concept",
+          "firstUse": "CS.C09.M01",
+          "recordingId": "CS.C09.M01.WORD.01"
+        }
+      ],
+      "entry point": [
+        {
+          "definition": "Where execution begins in this program form.",
+          "category": "programming concept",
+          "firstUse": "CS.C09.M02",
+          "recordingId": "CS.C09.M02.WORD.01"
+        }
+      ],
+      "block": [
+        {
+          "definition": "A group of instructions treated together.",
+          "category": "programming concept",
+          "firstUse": "CS.C09.M03",
+          "recordingId": "CS.C09.M03.WORD.01"
+        }
+      ],
+      "token": [
+        {
+          "definition": "A small meaningful piece of code.",
+          "category": "programming concept",
+          "firstUse": "CS.C09.M04",
+          "recordingId": "CS.C09.M04.WORD.01"
+        }
+      ],
+      "keyword": [
+        {
+          "definition": "A reserved word with a language meaning.",
+          "category": "programming concept",
+          "firstUse": "CS.C09.M04",
+          "recordingId": "CS.C09.M04.WORD.02"
+        }
+      ],
+      "trace": [
+        {
+          "definition": "Following the steps of an example to explain its behaviour.",
+          "category": "programming concept",
+          "firstUse": "CS.C09.M05",
+          "recordingId": "CS.C09.M05.WORD.01"
+        }
+      ],
+      "goal": [
+        {
+          "definition": "What we want this program to do.",
+          "category": "programming concept",
+          "firstUse": "CS.C10.M01",
+          "recordingId": "CS.C10.M01.WORD.01"
+        }
+      ],
+      "review": [
+        {
+          "definition": "Looking again at what we made and what happened.",
+          "category": "programming concept",
+          "firstUse": "CS.C10.M05",
+          "recordingId": "CS.C10.M05.WORD.01"
+        }
+      ],
+      "input": [
+        {
+          "definition": "Text a program reads.",
+          "category": "programming concept",
+          "firstUse": "CS.C11.M01",
+          "recordingId": "CS.C11.M01.WORD.01"
+        },
+        {
+          "definition": "Text a program reads.",
+          "category": "programming concept",
+          "firstUse": "CS.C11.M05",
+          "recordingId": "CS.C11.M05.WORD.01"
+        }
+      ],
+      "standard input": [
+        {
+          "definition": "The prepared stream of text this program reads.",
+          "category": "programming concept",
+          "firstUse": "CS.C11.M01",
+          "recordingId": "CS.C11.M01.WORD.02"
+        }
+      ],
+      "prompt": [
+        {
+          "definition": "A message asking for information.",
+          "category": "programming concept",
+          "firstUse": "CS.C11.M02",
+          "recordingId": "CS.C11.M02.WORD.01"
+        }
+      ],
+      "input line": [
+        {
+          "definition": "One line in the prepared input stream.",
+          "category": "programming concept",
+          "firstUse": "CS.C11.M03",
+          "recordingId": "CS.C11.M03.WORD.01"
+        }
+      ],
+      "null": [
+        {
+          "definition": "A value representing no object or no available result in this example.",
+          "category": "programming concept",
+          "firstUse": "CS.C11.M04",
+          "recordingId": "CS.C11.M04.WORD.01"
+        }
+      ],
+      "nullable": [
+        {
+          "definition": "Allowed to have null as well as a value of the stated type.",
+          "category": "programming concept",
+          "firstUse": "CS.C11.M04",
+          "recordingId": "CS.C11.M04.WORD.02"
+        }
+      ],
+      "class": [
+        {
+          "definition": "A definition of an object type.",
+          "category": "programming concept",
+          "firstUse": "CS.C12.M01",
+          "recordingId": "CS.C12.M01.WORD.01"
+        }
+      ],
+      "field": [
+        {
+          "definition": "A named piece of data belonging to an instance here.",
+          "category": "programming concept",
+          "firstUse": "CS.C12.M01",
+          "recordingId": "CS.C12.M01.WORD.02"
+        }
+      ],
+      "object": [
+        {
+          "definition": "An instance created from a type in this example.",
+          "category": "programming concept",
+          "firstUse": "CS.C12.M02",
+          "recordingId": "CS.C12.M02.WORD.01"
+        }
+      ],
+      "new": [
+        {
+          "definition": "The keyword used here to create an object.",
+          "category": "programming concept",
+          "firstUse": "CS.C12.M02",
+          "recordingId": "CS.C12.M02.WORD.02"
+        }
+      ],
+      "instance": [
+        {
+          "definition": "An individual object created from a type.",
+          "category": "programming concept",
+          "firstUse": "CS.C12.M03",
+          "recordingId": "CS.C12.M03.WORD.01"
+        }
+      ],
+      "reference": [
+        {
+          "definition": "A value that refers to an object, not a separate copy of that object.",
+          "category": "programming concept",
+          "firstUse": "CS.C12.M04",
+          "recordingId": "CS.C12.M04.WORD.01"
+        }
+      ],
+      "instance method": [
+        {
+          "definition": "A method called on an object and able to use its instance data.",
+          "category": "programming concept",
+          "firstUse": "CS.C12.M05",
+          "recordingId": "CS.C12.M05.WORD.01"
+        }
+      ]
+    },
+    "cpp": {
+      "code": [
+        {
+          "definition": "Instructions written for a computer.",
+          "category": "programming concept",
+          "firstUse": "CPP.C01.M01",
+          "recordingId": "CPP.C01.M01.WORD.01"
+        }
+      ],
+      "editor": [
+        {
+          "definition": "The place where we write code.",
+          "category": "programming concept",
+          "firstUse": "CPP.C01.M02",
+          "recordingId": "CPP.C01.M02.WORD.01"
+        }
+      ],
+      "cursor": [
+        {
+          "definition": "The marker for the typing position.",
+          "category": "programming concept",
+          "firstUse": "CPP.C01.M02",
+          "recordingId": "CPP.C01.M02.WORD.02"
+        }
+      ],
+      "std::cout": [
+        {
+          "definition": "The standard output stream used by this example.",
+          "category": "output stream",
+          "firstUse": "CPP.C01.M03",
+          "recordingId": "CPP.C01.M03.WORD.OUTPUT"
+        }
+      ],
+      "quotes": [
+        {
+          "definition": "Marks surrounding text in this example.",
+          "category": "programming concept",
+          "firstUse": "CPP.C01.M03",
+          "recordingId": "CPP.C01.M03.WORD.02"
+        }
+      ],
+      "string": [
+        {
+          "definition": "A value made of text.",
+          "category": "programming concept",
+          "firstUse": "CPP.C01.M03",
+          "recordingId": "CPP.C01.M03.WORD.03"
+        }
+      ],
+      "output": [
+        {
+          "definition": "The place that displays what this program writes.",
+          "category": "programming concept",
+          "firstUse": "CPP.C01.M03",
+          "recordingId": "CPP.C01.M03.WORD.04"
+        }
+      ],
+      "error": [
+        {
+          "definition": "A problem reported while preparing or running code.",
+          "category": "programming concept",
+          "firstUse": "CPP.C01.M04",
+          "recordingId": "CPP.C01.M04.WORD.01"
+        }
+      ],
+      "debugging": [
+        {
+          "definition": "Finding and fixing a problem in code.",
+          "category": "programming concept",
+          "firstUse": "CPP.C01.M04",
+          "recordingId": "CPP.C01.M04.WORD.02"
+        },
+        {
+          "definition": "Finding and fixing a problem in code.",
+          "category": "programming concept",
+          "firstUse": "CPP.C10.M04",
+          "recordingId": "CPP.C10.M04.WORD.01"
+        }
+      ],
+      "Run": [
+        {
+          "definition": "The control that starts actual execution.",
+          "category": "programming concept",
+          "firstUse": "CPP.C01.M05",
+          "recordingId": "CPP.C01.M05.WORD.01"
+        }
+      ],
+      "sequence": [
+        {
+          "definition": "An order of steps.",
+          "category": "programming concept",
+          "firstUse": "CPP.C02.M01",
+          "recordingId": "CPP.C02.M01.WORD.01"
+        }
+      ],
+      "statement": [
+        {
+          "definition": "An instruction that forms part of a program.",
+          "category": "programming concept",
+          "firstUse": "CPP.C02.M02",
+          "recordingId": "CPP.C02.M02.WORD.01"
+        }
+      ],
+      "comment": [
+        {
+          "definition": "A note in code that is not executed.",
+          "category": "programming concept",
+          "firstUse": "CPP.C02.M03",
+          "recordingId": "CPP.C02.M03.WORD.01"
+        }
+      ],
+      "expression": [
+        {
+          "definition": "Code that works out a value.",
+          "category": "programming concept",
+          "firstUse": "CPP.C02.M04",
+          "recordingId": "CPP.C02.M04.WORD.01"
+        }
+      ],
+      "punctuation": [
+        {
+          "definition": "Marks that help give code its structure.",
+          "category": "programming concept",
+          "firstUse": "CPP.C02.M05",
+          "recordingId": "CPP.C02.M05.WORD.01"
+        }
+      ],
+      "variable": [
+        {
+          "definition": "A name used to reach a value in this program.",
+          "category": "programming concept",
+          "firstUse": "CPP.C03.M01",
+          "recordingId": "CPP.C03.M01.WORD.01"
+        },
+        {
+          "definition": "A name used to reach a value in this program.",
+          "category": "programming concept",
+          "firstUse": "CPP.C10.M02",
+          "recordingId": "CPP.C10.M02.WORD.01"
+        }
+      ],
+      "value": [
+        {
+          "definition": "A piece of information a program uses.",
+          "category": "programming concept",
+          "firstUse": "CPP.C03.M01",
+          "recordingId": "CPP.C03.M01.WORD.02"
+        }
+      ],
+      "identifier": [
+        {
+          "definition": "A name written in code.",
+          "category": "programming concept",
+          "firstUse": "CPP.C03.M02",
+          "recordingId": "CPP.C03.M02.WORD.01"
+        }
+      ],
+      "literal": [
+        {
+          "definition": "A value written directly in code.",
+          "category": "programming concept",
+          "firstUse": "CPP.C03.M03",
+          "recordingId": "CPP.C03.M03.WORD.01"
+        }
+      ],
+      "whole number": [
+        {
+          "definition": "A number such as zero, one or two, without a fraction.",
+          "category": "programming concept",
+          "firstUse": "CPP.C03.M04",
+          "recordingId": "CPP.C03.M04.WORD.01"
+        }
+      ],
+      "type": [
+        {
+          "definition": "The kind of a value.",
+          "category": "programming concept",
+          "firstUse": "CPP.C03.M05",
+          "recordingId": "CPP.C03.M05.WORD.01"
+        }
+      ],
+      "assignment": [
+        {
+          "definition": "Giving a variable a value.",
+          "category": "programming concept",
+          "firstUse": "CPP.C04.M01",
+          "recordingId": "CPP.C04.M01.WORD.01"
+        }
+      ],
+      "current value": [
+        {
+          "definition": "The value reached at this point in the run.",
+          "category": "programming concept",
+          "firstUse": "CPP.C04.M02",
+          "recordingId": "CPP.C04.M02.WORD.01"
+        }
+      ],
+      "operator": [
+        {
+          "definition": "A mark that performs an operation, such as plus.",
+          "category": "programming concept",
+          "firstUse": "CPP.C04.M03",
+          "recordingId": "CPP.C04.M03.WORD.01"
+        }
+      ],
+      "declaration": [
+        {
+          "definition": "Introducing a variable in languages that use declarations.",
+          "category": "programming concept",
+          "firstUse": "CPP.C04.M04",
+          "recordingId": "CPP.C04.M04.WORD.01"
+        }
+      ],
+      "bug": [
+        {
+          "definition": "A problem in code that makes it behave differently from what we intend.",
+          "category": "programming concept",
+          "firstUse": "CPP.C04.M05",
+          "recordingId": "CPP.C04.M05.WORD.01"
+        }
+      ],
+      "comparison": [
+        {
+          "definition": "Code that checks how values relate.",
+          "category": "programming concept",
+          "firstUse": "CPP.C05.M01",
+          "recordingId": "CPP.C05.M01.WORD.01"
+        }
+      ],
+      "Boolean": [
+        {
+          "definition": "A true-or-false value.",
+          "category": "programming concept",
+          "firstUse": "CPP.C05.M01",
+          "recordingId": "CPP.C05.M01.WORD.02"
+        }
+      ],
+      "condition": [
+        {
+          "definition": "A check used to decide what happens.",
+          "category": "programming concept",
+          "firstUse": "CPP.C05.M02",
+          "recordingId": "CPP.C05.M02.WORD.01"
+        },
+        {
+          "definition": "A check used to decide what happens.",
+          "category": "programming concept",
+          "firstUse": "CPP.C10.M03",
+          "recordingId": "CPP.C10.M03.WORD.01"
+        }
+      ],
+      "if": [
+        {
+          "definition": "A keyword that introduces a conditional choice.",
+          "category": "programming concept",
+          "firstUse": "CPP.C05.M02",
+          "recordingId": "CPP.C05.M02.WORD.02"
+        }
+      ],
+      "else": [
+        {
+          "definition": "A keyword introducing the alternative branch.",
+          "category": "programming concept",
+          "firstUse": "CPP.C05.M03",
+          "recordingId": "CPP.C05.M03.WORD.01"
+        }
+      ],
+      "greater than": [
+        {
+          "definition": "Bigger than, written with > in this example.",
+          "category": "programming concept",
+          "firstUse": "CPP.C05.M04",
+          "recordingId": "CPP.C05.M04.WORD.01"
+        }
+      ],
+      "branch": [
+        {
+          "definition": "One possible path through a choice.",
+          "category": "programming concept",
+          "firstUse": "CPP.C05.M05",
+          "recordingId": "CPP.C05.M05.WORD.01"
+        }
+      ],
+      "loop": [
+        {
+          "definition": "Code that repeats a group of instructions.",
+          "category": "programming concept",
+          "firstUse": "CPP.C06.M01",
+          "recordingId": "CPP.C06.M01.WORD.01"
+        }
+      ],
+      "iteration": [
+        {
+          "definition": "One pass through a loop body.",
+          "category": "programming concept",
+          "firstUse": "CPP.C06.M02",
+          "recordingId": "CPP.C06.M02.WORD.01"
+        }
+      ],
+      "index": [
+        {
+          "definition": "A position number; many sequence positions start at zero.",
+          "category": "programming concept",
+          "firstUse": "CPP.C06.M03",
+          "recordingId": "CPP.C06.M03.WORD.01"
+        }
+      ],
+      "item": [
+        {
+          "definition": "One value in a collection.",
+          "category": "programming concept",
+          "firstUse": "CPP.C06.M04",
+          "recordingId": "CPP.C06.M04.WORD.01"
+        }
+      ],
+      "while": [
+        {
+          "definition": "A keyword for repeating while a condition stays true.",
+          "category": "programming concept",
+          "firstUse": "CPP.C06.M05",
+          "recordingId": "CPP.C06.M05.WORD.01"
+        }
+      ],
+      "collection": [
+        {
+          "definition": "Several values kept together in an organised way.",
+          "category": "programming concept",
+          "firstUse": "CPP.C07.M01",
+          "recordingId": "CPP.C07.M01.WORD.01"
+        }
+      ],
+      "position": [
+        {
+          "definition": "A numbered place in this sequence.",
+          "category": "programming concept",
+          "firstUse": "CPP.C07.M02",
+          "recordingId": "CPP.C07.M02.WORD.01"
+        }
+      ],
+      "element": [
+        {
+          "definition": "Another word for an item in a collection.",
+          "category": "programming concept",
+          "firstUse": "CPP.C07.M03",
+          "recordingId": "CPP.C07.M03.WORD.01"
+        }
+      ],
+      "method": [
+        {
+          "definition": "A function used through an object or value in this example.",
+          "category": "programming concept",
+          "firstUse": "CPP.C07.M04",
+          "recordingId": "CPP.C07.M04.WORD.01"
+        }
+      ],
+      "length": [
+        {
+          "definition": "The number of items in this collection.",
+          "category": "programming concept",
+          "firstUse": "CPP.C07.M05",
+          "recordingId": "CPP.C07.M05.WORD.01"
+        }
+      ],
+      "function": [
+        {
+          "definition": "A named piece of code we can use.",
+          "category": "programming concept",
+          "firstUse": "CPP.C08.M01",
+          "recordingId": "CPP.C08.M01.WORD.01"
+        }
+      ],
+      "call": [
+        {
+          "definition": "Code that asks a function to run.",
+          "category": "programming concept",
+          "firstUse": "CPP.C08.M02",
+          "recordingId": "CPP.C08.M02.WORD.01"
+        }
+      ],
+      "parameter": [
+        {
+          "definition": "A name in a function definition for an incoming value.",
+          "category": "programming concept",
+          "firstUse": "CPP.C08.M03",
+          "recordingId": "CPP.C08.M03.WORD.01"
+        }
+      ],
+      "argument": [
+        {
+          "definition": "A value or expression supplied in a call.",
+          "category": "programming concept",
+          "firstUse": "CPP.C08.M03",
+          "recordingId": "CPP.C08.M03.WORD.02"
+        }
+      ],
+      "return": [
+        {
+          "definition": "A keyword that ends this call and gives back a result when one is specified.",
+          "category": "programming concept",
+          "firstUse": "CPP.C08.M04",
+          "recordingId": "CPP.C08.M04.WORD.01"
+        }
+      ],
+      "local": [
+        {
+          "definition": "Belonging to a limited part of the program.",
+          "category": "programming concept",
+          "firstUse": "CPP.C08.M05",
+          "recordingId": "CPP.C08.M05.WORD.01"
+        }
+      ],
+      "definition": [
+        {
+          "definition": "Code that describes a named thing, such as a function.",
+          "category": "programming concept",
+          "firstUse": "CPP.C09.M01",
+          "recordingId": "CPP.C09.M01.WORD.01"
+        }
+      ],
+      "entry point": [
+        {
+          "definition": "Where execution begins in this program form.",
+          "category": "programming concept",
+          "firstUse": "CPP.C09.M02",
+          "recordingId": "CPP.C09.M02.WORD.01"
+        }
+      ],
+      "block": [
+        {
+          "definition": "A group of instructions treated together.",
+          "category": "programming concept",
+          "firstUse": "CPP.C09.M03",
+          "recordingId": "CPP.C09.M03.WORD.01"
+        }
+      ],
+      "token": [
+        {
+          "definition": "A small meaningful piece of code.",
+          "category": "programming concept",
+          "firstUse": "CPP.C09.M04",
+          "recordingId": "CPP.C09.M04.WORD.01"
+        }
+      ],
+      "keyword": [
+        {
+          "definition": "A reserved word with a language meaning.",
+          "category": "programming concept",
+          "firstUse": "CPP.C09.M04",
+          "recordingId": "CPP.C09.M04.WORD.02"
+        }
+      ],
+      "trace": [
+        {
+          "definition": "Following the steps of an example to explain its behaviour.",
+          "category": "programming concept",
+          "firstUse": "CPP.C09.M05",
+          "recordingId": "CPP.C09.M05.WORD.01"
+        }
+      ],
+      "goal": [
+        {
+          "definition": "What we want this program to do.",
+          "category": "programming concept",
+          "firstUse": "CPP.C10.M01",
+          "recordingId": "CPP.C10.M01.WORD.01"
+        }
+      ],
+      "review": [
+        {
+          "definition": "Looking again at what we made and what happened.",
+          "category": "programming concept",
+          "firstUse": "CPP.C10.M05",
+          "recordingId": "CPP.C10.M05.WORD.01"
+        }
+      ],
+      "address": [
+        {
+          "definition": "A location used to reach an object in memory.",
+          "category": "programming concept",
+          "firstUse": "CPP.C11.M01",
+          "recordingId": "CPP.C11.M01.WORD.01"
+        }
+      ],
+      "pointer": [
+        {
+          "definition": "A value holding an address or a null pointer value.",
+          "category": "programming concept",
+          "firstUse": "CPP.C11.M02",
+          "recordingId": "CPP.C11.M02.WORD.01"
+        }
+      ],
+      "address-of": [
+        {
+          "definition": "The & operation used here to get an object address.",
+          "category": "programming concept",
+          "firstUse": "CPP.C11.M02",
+          "recordingId": "CPP.C11.M02.WORD.02"
+        }
+      ],
+      "dereference": [
+        {
+          "definition": "Following a valid pointer to reach its target object.",
+          "category": "programming concept",
+          "firstUse": "CPP.C11.M03",
+          "recordingId": "CPP.C11.M03.WORD.01"
+        }
+      ],
+      "indirect assignment": [
+        {
+          "definition": "Assigning to the object reached through a pointer.",
+          "category": "programming concept",
+          "firstUse": "CPP.C11.M04",
+          "recordingId": "CPP.C11.M04.WORD.01"
+        }
+      ],
+      "nullptr": [
+        {
+          "definition": "The C++ null pointer literal, representing no target here.",
+          "category": "programming concept",
+          "firstUse": "CPP.C11.M05",
+          "recordingId": "CPP.C11.M05.WORD.01"
+        }
+      ]
+    }
+  }
+}

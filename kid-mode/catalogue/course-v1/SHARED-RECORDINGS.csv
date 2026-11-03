@@ -1,0 +1,17 @@
+recording_id,speaker,caption,status
+KID.UI.next,Interface,Next,pending
+KID.UI.tap,Interface,Tap here to continue,pending
+KID.UI.turn,Interface,Your turn,pending
+KID.UI.replay,Interface,Read again,pending
+KID.UI.pause,Interface,Pause lesson,pending
+KID.UI.resume,Interface,Keep going,pending
+KID.UI.exit,Interface,Leave lesson,pending
+KID.UI.keep,Interface,Your code will stay here.,pending
+KID.UI.ready,Interface,The coding tool is getting ready. You can wait or leave.,pending
+KID.UI.details,Interface,Technical details,pending
+KID.UI.again,Interface,Play again,pending
+KID.UI.grownup,Interface,Show a grown-up,pending
+KID.UI.finish,Interface,Finish,pending
+KID.UI.review,Interface,Today I met,pending
+KID.UI.latest,Interface,Latest message,pending
+KID.UI.skip,Interface,Leave this step for later,pending

@@ -1,0 +1,1324 @@
+recording_id,speaker,caption,chapter,micro_lesson,status
+CS.C01.OPEN.01,Bwoo,Let’s try C# together.,CS.C01,chapter,pending
+CS.C01.OPEN.02,Bloo,What can we make the computer do?,CS.C01,chapter,pending
+CS.C01.OPEN.03,Bwoo,Show a message with one real instruction.,CS.C01,chapter,pending
+CS.C01.OPEN.04,Bloo,Can we look at a little example?,CS.C01,chapter,pending
+CS.C01.OPEN.05,Bwoo,Yes. We can pause whenever you want.,CS.C01,chapter,pending
+CS.C01.CLOSE.01,Bwoo,Keep your code and its result together. You can show them to a grown-up.,CS.C01,chapter,pending
+CS.C01.CLOSE.02,Bloo,Can we look again another time?,CS.C01,chapter,pending
+CS.C01.CLOSE.03,Bwoo,Yes. You can replay this chapter when you want.,CS.C01,chapter,pending
+CS.C01.M01.001,Bloo,What can we make the computer do?,CS.C01,CS.C01.M01,pending
+CS.C01.M01.002,Bwoo,We can write an instruction that shows a message.,CS.C01,CS.C01.M01,pending
+CS.C01.M01.003,Bwoo,That is a small program.,CS.C01,CS.C01.M01,pending
+CS.C01.M01.004,Bloo,Why do the big letters matter?,CS.C01,CS.C01.M01,pending
+CS.C01.M01.005,Bwoo,Console.WriteLine has that exact spelling. It is a method that writes a line.,CS.C01,CS.C01.M01,pending
+CS.C01.M01.006,Bwoo,The dot reaches WriteLine. The semicolon ends this instruction.,CS.C01,CS.C01.M01,pending
+CS.C01.M01.007,Bwoo,Look at the language name. Say or point to the message you want to show.,CS.C01,CS.C01.M01,pending
+CS.C01.M01.008,Bwoo,"You can point, say it aloud, or ask a grown-up to help.",CS.C01,CS.C01.M01,pending
+CS.C01.M01.009,Bloo,What should I look for?,CS.C01,CS.C01.M01,pending
+CS.C01.M01.010,Bwoo,We chose a message to aim for. We have not run any code yet.,CS.C01,CS.C01.M01,pending
+CS.C01.M01.011,Bwoo,Keep the example and tell a grown-up what you hope to see.,CS.C01,CS.C01.M01,pending
+CS.C01.M01.012,Bloo,A program follows instructions.,CS.C01,CS.C01.M01,pending
+CS.C01.M01.013,Bwoo,We can inspect the result.,CS.C01,CS.C01.M01,pending
+CS.C01.M01.ECHO,Bwoo,We chose a message to aim for. We have not run any code yet.,CS.C01,CS.C01.M01,pending
+CS.C01.M01.HELP.01,Bwoo,Look at the highlighted source and the goal.,CS.C01,CS.C01.M01,pending
+CS.C01.M01.HELP.02,Bwoo,Compare the current code with the worked example.,CS.C01,CS.C01.M01,pending
+CS.C01.M01.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CS.C01,CS.C01.M01,pending
+CS.C01.M01.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,CS.C01,CS.C01.M01,pending
+CS.C01.M01.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CS.C01,CS.C01.M01,pending
+CS.C01.M01.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CS.C01,CS.C01.M01,pending
+CS.C01.M01.HELP.07,Interface,You stopped the program. You can try again when you are ready.,CS.C01,CS.C01.M01,pending
+CS.C01.M01.WORD.01,Bwoo,code. Instructions written for a computer.,CS.C01,CS.C01.M01,pending
+CS.C01.M02.001,Bloo,Where do our instructions go?,CS.C01,CS.C01.M02,pending
+CS.C01.M02.002,Bwoo,We write them in the code editor.,CS.C01,CS.C01.M02,pending
+CS.C01.M02.003,Bwoo,The cursor marks where typing will go.,CS.C01,CS.C01.M02,pending
+CS.C01.M02.004,Bwoo,Focus the real editor. Find the cursor without changing another document.,CS.C01,CS.C01.M02,pending
+CS.C01.M02.005,Bwoo,"You can point, say it aloud, or ask a grown-up to help.",CS.C01,CS.C01.M02,pending
+CS.C01.M02.006,Bloo,What should I look for?,CS.C01,CS.C01.M02,pending
+CS.C01.M02.007,Bwoo,"The editor has focus. That tells us where typing would go, not whether the code is correct.",CS.C01,CS.C01.M02,pending
+CS.C01.M02.008,Bwoo,Focus the editor using touch or keyboard. No typing test is required.,CS.C01,CS.C01.M02,pending
+CS.C01.M02.009,Bloo,The editor holds our code.,CS.C01,CS.C01.M02,pending
+CS.C01.M02.010,Bwoo,The cursor marks the typing place.,CS.C01,CS.C01.M02,pending
+CS.C01.M02.ECHO,Bwoo,"The editor has focus. That tells us where typing would go, not whether the code is correct.",CS.C01,CS.C01.M02,pending
+CS.C01.M02.HELP.01,Bwoo,Look at the highlighted source and the goal.,CS.C01,CS.C01.M02,pending
+CS.C01.M02.HELP.02,Bwoo,Compare the current code with the worked example.,CS.C01,CS.C01.M02,pending
+CS.C01.M02.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CS.C01,CS.C01.M02,pending
+CS.C01.M02.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,CS.C01,CS.C01.M02,pending
+CS.C01.M02.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CS.C01,CS.C01.M02,pending
+CS.C01.M02.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CS.C01,CS.C01.M02,pending
+CS.C01.M02.HELP.07,Interface,You stopped the program. You can try again when you are ready.,CS.C01,CS.C01.M02,pending
+CS.C01.M02.WORD.01,Bwoo,editor. The place where we write code.,CS.C01,CS.C01.M02,pending
+CS.C01.M02.WORD.02,Bwoo,cursor. The marker for the typing position.,CS.C01,CS.C01.M02,pending
+CS.C01.M03.001,Bloo,How does our message reach the screen?,CS.C01,CS.C01.M03,pending
+CS.C01.M03.002,Bwoo,This output instruction shows the text in quotes.,CS.C01,CS.C01.M03,pending
+CS.C01.M03.003,Bwoo,We will use Run and inspect Output.,CS.C01,CS.C01.M03,pending
+CS.C01.M03.004,Bloo,Why do the big letters matter?,CS.C01,CS.C01.M03,pending
+CS.C01.M03.005,Bwoo,Console.WriteLine has that exact spelling. It is a method that writes a line.,CS.C01,CS.C01.M03,pending
+CS.C01.M03.006,Bwoo,The dot reaches WriteLine. The semicolon ends this instruction.,CS.C01,CS.C01.M03,pending
+CS.C01.M03.007,Bwoo,"Predict the message, then use the real Run control.",CS.C01,CS.C01.M03,pending
+CS.C01.M03.008,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",CS.C01,CS.C01.M03,pending
+CS.C01.M03.009,Bloo,What should I look for?,CS.C01,CS.C01.M03,pending
+CS.C01.M03.010,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",CS.C01,CS.C01.M03,pending
+CS.C01.M03.011,Bwoo,Run the same message again if you want. Look for the same result.,CS.C01,CS.C01.M03,pending
+CS.C01.M03.012,Bloo,We asked for a message.,CS.C01,CS.C01.M03,pending
+CS.C01.M03.013,Bwoo,Output shows what happened.,CS.C01,CS.C01.M03,pending
+CS.C01.M03.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,CS.C01,CS.C01.M03,pending
+CS.C01.M03.HELP.01,Bwoo,Look at the highlighted source and the goal.,CS.C01,CS.C01.M03,pending
+CS.C01.M03.HELP.02,Bwoo,Compare the current code with the worked example.,CS.C01,CS.C01.M03,pending
+CS.C01.M03.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CS.C01,CS.C01.M03,pending
+CS.C01.M03.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,CS.C01,CS.C01.M03,pending
+CS.C01.M03.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CS.C01,CS.C01.M03,pending
+CS.C01.M03.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CS.C01,CS.C01.M03,pending
+CS.C01.M03.HELP.07,Interface,You stopped the program. You can try again when you are ready.,CS.C01,CS.C01.M03,pending
+CS.C01.M03.WORD.OUTPUT,Bwoo,Console.WriteLine. A method that writes a value and ends the output line.,CS.C01,CS.C01.M03,pending
+CS.C01.M03.WORD.02,Bwoo,quotes. Marks surrounding text in this example.,CS.C01,CS.C01.M03,pending
+CS.C01.M03.WORD.03,Bwoo,string. A value made of text.,CS.C01,CS.C01.M03,pending
+CS.C01.M03.WORD.04,Bwoo,output. The place that displays what this program writes.,CS.C01,CS.C01.M03,pending
+CS.C01.M04.001,Bloo,What if a quote mark is missing?,CS.C01,CS.C01.M04,pending
+CS.C01.M04.002,Bwoo,The message needs its closing quote.,CS.C01,CS.C01.M04,pending
+CS.C01.M04.003,Bwoo,We will try a separate broken example and repair one mark.,CS.C01,CS.C01.M04,pending
+CS.C01.M04.004,Bwoo,"Try the separate broken practice example, inspect its real error, insert the missing quote, then run the repaired source.",CS.C01,CS.C01.M04,pending
+CS.C01.M04.005,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",CS.C01,CS.C01.M04,pending
+CS.C01.M04.006,Bloo,What should I look for?,CS.C01,CS.C01.M04,pending
+CS.C01.M04.007,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",CS.C01,CS.C01.M04,pending
+CS.C01.M04.008,Bwoo,Use the repaired example. Keep the actual error available in Technical details.,CS.C01,CS.C01.M04,pending
+CS.C01.M04.009,Bloo,A missing mark stopped this example.,CS.C01,CS.C01.M04,pending
+CS.C01.M04.010,Bwoo,Adding it let the message appear.,CS.C01,CS.C01.M04,pending
+CS.C01.M04.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,CS.C01,CS.C01.M04,pending
+CS.C01.M04.HELP.01,Bwoo,Look at the highlighted source and the goal.,CS.C01,CS.C01.M04,pending
+CS.C01.M04.HELP.02,Bwoo,Compare the current code with the worked example.,CS.C01,CS.C01.M04,pending
+CS.C01.M04.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CS.C01,CS.C01.M04,pending
+CS.C01.M04.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,CS.C01,CS.C01.M04,pending
+CS.C01.M04.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CS.C01,CS.C01.M04,pending
+CS.C01.M04.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CS.C01,CS.C01.M04,pending
+CS.C01.M04.HELP.07,Interface,You stopped the program. You can try again when you are ready.,CS.C01,CS.C01.M04,pending
+CS.C01.M04.REPAIR.01,Bwoo,Our message needs a quote mark at each end. Let’s look for the missing one.,CS.C01,CS.C01.M04,pending
+CS.C01.M04.WORD.01,Bwoo,error. A problem reported while preparing or running code.,CS.C01,CS.C01.M04,pending
+CS.C01.M04.WORD.02,Bwoo,debugging. Finding and fixing a problem in code.,CS.C01,CS.C01.M04,pending
+CS.C01.M05.001,Bloo,Can the message be mine?,CS.C01,CS.C01.M05,pending
+CS.C01.M05.002,Bwoo,Yes.,CS.C01,CS.C01.M05,pending
+CS.C01.M05.003,Bwoo,Change the text between the quotes.,CS.C01,CS.C01.M05,pending
+CS.C01.M05.004,Bwoo,Keep the instruction and its marks.,CS.C01,CS.C01.M05,pending
+CS.C01.M05.005,Bwoo,"Choose a message, predict it, then edit and run.",CS.C01,CS.C01.M05,pending
+CS.C01.M05.006,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",CS.C01,CS.C01.M05,pending
+CS.C01.M05.007,Bloo,What should I look for?,CS.C01,CS.C01.M05,pending
+CS.C01.M05.008,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",CS.C01,CS.C01.M05,pending
+CS.C01.M05.009,Bwoo,Use any short message. Empty text is valid too; inspect the blank line rather than rejecting it.,CS.C01,CS.C01.M05,pending
+CS.C01.M05.010,Bloo,The words changed.,CS.C01,CS.C01.M05,pending
+CS.C01.M05.011,Bwoo,The message in Output changed too.,CS.C01,CS.C01.M05,pending
+CS.C01.M05.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,CS.C01,CS.C01.M05,pending
+CS.C01.M05.HELP.01,Bwoo,Look at the highlighted source and the goal.,CS.C01,CS.C01.M05,pending
+CS.C01.M05.HELP.02,Bwoo,Compare the current code with the worked example.,CS.C01,CS.C01.M05,pending
+CS.C01.M05.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CS.C01,CS.C01.M05,pending
+CS.C01.M05.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,CS.C01,CS.C01.M05,pending
+CS.C01.M05.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CS.C01,CS.C01.M05,pending
+CS.C01.M05.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CS.C01,CS.C01.M05,pending
+CS.C01.M05.HELP.07,Interface,You stopped the program. You can try again when you are ready.,CS.C01,CS.C01.M05,pending
+CS.C01.M05.WORD.01,Bwoo,Run. The control that starts actual execution.,CS.C01,CS.C01.M05,pending
+CS.C02.OPEN.01,Bwoo,Let’s try C# together.,CS.C02,chapter,pending
+CS.C02.OPEN.02,Bloo,Which message will we see first?,CS.C02,chapter,pending
+CS.C02.OPEN.03,Bwoo,Follow the order of two instructions.,CS.C02,chapter,pending
+CS.C02.OPEN.04,Bloo,Can we look at a little example?,CS.C02,chapter,pending
+CS.C02.OPEN.05,Bwoo,Yes. We can pause whenever you want.,CS.C02,chapter,pending
+CS.C02.CLOSE.01,Bwoo,Keep your code and its result together. You can show them to a grown-up.,CS.C02,chapter,pending
+CS.C02.CLOSE.02,Bloo,Can we look again another time?,CS.C02,chapter,pending
+CS.C02.CLOSE.03,Bwoo,Yes. You can replay this chapter when you want.,CS.C02,chapter,pending
+CS.C02.M01.001,Bloo,Which message will we see first?,CS.C02,CS.C02.M01,pending
+CS.C02.M01.002,Bwoo,These two output instructions run in order.,CS.C02,CS.C02.M01,pending
+CS.C02.M01.003,Bwoo,Look from the first instruction to the next.,CS.C02,CS.C02.M01,pending
+CS.C02.M01.004,Bwoo,"Predict both messages in order, then run.",CS.C02,CS.C02.M01,pending
+CS.C02.M01.005,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",CS.C02,CS.C02.M01,pending
+CS.C02.M01.006,Bloo,What should I look for?,CS.C02,CS.C02.M01,pending
+CS.C02.M01.007,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",CS.C02,CS.C02.M01,pending
+CS.C02.M01.008,Bwoo,Choose two different greetings and keep their order.,CS.C02,CS.C02.M01,pending
+CS.C02.M01.009,Bloo,The first instruction showed its message first.,CS.C02,CS.C02.M01,pending
+CS.C02.M01.010,Bwoo,The next came after it.,CS.C02,CS.C02.M01,pending
+CS.C02.M01.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,CS.C02,CS.C02.M01,pending
+CS.C02.M01.HELP.01,Bwoo,Look at the highlighted source and the goal.,CS.C02,CS.C02.M01,pending
+CS.C02.M01.HELP.02,Bwoo,Compare the current code with the worked example.,CS.C02,CS.C02.M01,pending
+CS.C02.M01.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CS.C02,CS.C02.M01,pending
+CS.C02.M01.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,CS.C02,CS.C02.M01,pending
+CS.C02.M01.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CS.C02,CS.C02.M01,pending
+CS.C02.M01.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CS.C02,CS.C02.M01,pending
+CS.C02.M01.HELP.07,Interface,You stopped the program. You can try again when you are ready.,CS.C02,CS.C02.M01,pending
+CS.C02.M01.WORD.01,Bwoo,sequence. An order of steps.,CS.C02,CS.C02.M01,pending
+CS.C02.M02.001,Bloo,What if we move this instruction?,CS.C02,CS.C02.M02,pending
+CS.C02.M02.002,Bwoo,Moving an instruction can change when its message appears.,CS.C02,CS.C02.M02,pending
+CS.C02.M02.003,Bwoo,Keep each instruction complete.,CS.C02,CS.C02.M02,pending
+CS.C02.M02.004,Bwoo,"Swap the two output instructions, predict, then run.",CS.C02,CS.C02.M02,pending
+CS.C02.M02.005,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",CS.C02,CS.C02.M02,pending
+CS.C02.M02.006,Bloo,What should I look for?,CS.C02,CS.C02.M02,pending
+CS.C02.M02.007,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",CS.C02,CS.C02.M02,pending
+CS.C02.M02.008,Bwoo,Any two messages are fine. Compare the order before and after.,CS.C02,CS.C02.M02,pending
+CS.C02.M02.009,Bloo,The same messages can appear in a different order.,CS.C02,CS.C02.M02,pending
+CS.C02.M02.010,Bwoo,Their instruction order matters.,CS.C02,CS.C02.M02,pending
+CS.C02.M02.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,CS.C02,CS.C02.M02,pending
+CS.C02.M02.HELP.01,Bwoo,Look at the highlighted source and the goal.,CS.C02,CS.C02.M02,pending
+CS.C02.M02.HELP.02,Bwoo,Compare the current code with the worked example.,CS.C02,CS.C02.M02,pending
+CS.C02.M02.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CS.C02,CS.C02.M02,pending
+CS.C02.M02.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,CS.C02,CS.C02.M02,pending
+CS.C02.M02.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CS.C02,CS.C02.M02,pending
+CS.C02.M02.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CS.C02,CS.C02.M02,pending
+CS.C02.M02.HELP.07,Interface,You stopped the program. You can try again when you are ready.,CS.C02,CS.C02.M02,pending
+CS.C02.M02.WORD.01,Bwoo,statement. An instruction that forms part of a program.,CS.C02,CS.C02.M02,pending
+CS.C02.M03.001,Bloo,Can I leave myself a note?,CS.C02,CS.C02.M03,pending
+CS.C02.M03.002,Bwoo,A comment is a note in the code.,CS.C02,CS.C02.M03,pending
+CS.C02.M03.003,Bwoo,This comment does not show a message in Output.,CS.C02,CS.C02.M03,pending
+CS.C02.M03.004,Bwoo,"Find the comment, change its words, then run.",CS.C02,CS.C02.M03,pending
+CS.C02.M03.005,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",CS.C02,CS.C02.M03,pending
+CS.C02.M03.006,Bloo,What should I look for?,CS.C02,CS.C02.M03,pending
+CS.C02.M03.007,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",CS.C02,CS.C02.M03,pending
+CS.C02.M03.008,Bwoo,Write a different note. The displayed message should stay the same.,CS.C02,CS.C02.M03,pending
+CS.C02.M03.009,Bloo,People can read the note.,CS.C02,CS.C02.M03,pending
+CS.C02.M03.010,Bwoo,This program does not run it as an instruction.,CS.C02,CS.C02.M03,pending
+CS.C02.M03.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,CS.C02,CS.C02.M03,pending
+CS.C02.M03.HELP.01,Bwoo,Look at the highlighted source and the goal.,CS.C02,CS.C02.M03,pending
+CS.C02.M03.HELP.02,Bwoo,Compare the current code with the worked example.,CS.C02,CS.C02.M03,pending
+CS.C02.M03.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CS.C02,CS.C02.M03,pending
+CS.C02.M03.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,CS.C02,CS.C02.M03,pending
+CS.C02.M03.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CS.C02,CS.C02.M03,pending
+CS.C02.M03.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CS.C02,CS.C02.M03,pending
+CS.C02.M03.HELP.07,Interface,You stopped the program. You can try again when you are ready.,CS.C02,CS.C02.M03,pending
+CS.C02.M03.WORD.01,Bwoo,comment. A note in code that is not executed.,CS.C02,CS.C02.M03,pending
+CS.C02.M04.001,Bloo,Can it show a number?,CS.C02,CS.C02.M04,pending
+CS.C02.M04.002,Bwoo,This example adds two small numbers before showing the result.,CS.C02,CS.C02.M04,pending
+CS.C02.M04.003,Bwoo,The plus sign asks for addition.,CS.C02,CS.C02.M04,pending
+CS.C02.M04.004,Bwoo,"Predict two plus one, then run.",CS.C02,CS.C02.M04,pending
+CS.C02.M04.005,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",CS.C02,CS.C02.M04,pending
+CS.C02.M04.006,Bloo,What should I look for?,CS.C02,CS.C02.M04,pending
+CS.C02.M04.007,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",CS.C02,CS.C02.M04,pending
+CS.C02.M04.008,Bwoo,Change one number to another from zero to five and predict again.,CS.C02,CS.C02.M04,pending
+CS.C02.M04.009,Bloo,The calculation made a value.,CS.C02,CS.C02.M04,pending
+CS.C02.M04.010,Bwoo,The output instruction showed it.,CS.C02,CS.C02.M04,pending
+CS.C02.M04.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,CS.C02,CS.C02.M04,pending
+CS.C02.M04.HELP.01,Bwoo,Look at the highlighted source and the goal.,CS.C02,CS.C02.M04,pending
+CS.C02.M04.HELP.02,Bwoo,Compare the current code with the worked example.,CS.C02,CS.C02.M04,pending
+CS.C02.M04.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CS.C02,CS.C02.M04,pending
+CS.C02.M04.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,CS.C02,CS.C02.M04,pending
+CS.C02.M04.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CS.C02,CS.C02.M04,pending
+CS.C02.M04.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CS.C02,CS.C02.M04,pending
+CS.C02.M04.HELP.07,Interface,You stopped the program. You can try again when you are ready.,CS.C02,CS.C02.M04,pending
+CS.C02.M04.WORD.01,Bwoo,expression. Code that works out a value.,CS.C02,CS.C02.M04,pending
+CS.C02.M05.001,Bloo,Does every new line mean a new instruction?,CS.C02,CS.C02.M05,pending
+CS.C02.M05.002,Bwoo,Not always.,CS.C02,CS.C02.M05,pending
+CS.C02.M05.003,Bwoo,In this course we usually put one simple instruction on each line so it is easier to read.,CS.C02,CS.C02.M05,pending
+CS.C02.M05.004,Bloo,Why do the big letters matter?,CS.C02,CS.C02.M05,pending
+CS.C02.M05.005,Bwoo,Console.WriteLine has that exact spelling. It is a method that writes a line.,CS.C02,CS.C02.M05,pending
+CS.C02.M05.006,Bwoo,The dot reaches WriteLine. The semicolon ends this instruction.,CS.C02,CS.C02.M05,pending
+CS.C02.M05.007,Bwoo,"Point to the whole output instruction, then run the complete example.",CS.C02,CS.C02.M05,pending
+CS.C02.M05.008,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",CS.C02,CS.C02.M05,pending
+CS.C02.M05.009,Bloo,What should I look for?,CS.C02,CS.C02.M05,pending
+CS.C02.M05.010,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",CS.C02,CS.C02.M05,pending
+CS.C02.M05.011,Bwoo,Keep the punctuation. Change only the message.,CS.C02,CS.C02.M05,pending
+CS.C02.M05.012,Bloo,A line helps us read.,CS.C02,CS.C02.M05,pending
+CS.C02.M05.013,Bwoo,The language rules decide where an instruction ends.,CS.C02,CS.C02.M05,pending
+CS.C02.M05.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,CS.C02,CS.C02.M05,pending
+CS.C02.M05.HELP.01,Bwoo,Look at the highlighted source and the goal.,CS.C02,CS.C02.M05,pending
+CS.C02.M05.HELP.02,Bwoo,Compare the current code with the worked example.,CS.C02,CS.C02.M05,pending
+CS.C02.M05.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CS.C02,CS.C02.M05,pending
+CS.C02.M05.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,CS.C02,CS.C02.M05,pending
+CS.C02.M05.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CS.C02,CS.C02.M05,pending
+CS.C02.M05.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CS.C02,CS.C02.M05,pending
+CS.C02.M05.HELP.07,Interface,You stopped the program. You can try again when you are ready.,CS.C02,CS.C02.M05,pending
+CS.C02.M05.WORD.01,Bwoo,punctuation. Marks that help give code its structure.,CS.C02,CS.C02.M05,pending
+CS.C03.OPEN.01,Bwoo,Let’s try C# together.,CS.C03,chapter,pending
+CS.C03.OPEN.02,Bloo,Can we keep the word cat for later?,CS.C03,chapter,pending
+CS.C03.OPEN.03,Bwoo,Use a name to refer to a value.,CS.C03,chapter,pending
+CS.C03.OPEN.04,Bloo,Can we look at a little example?,CS.C03,chapter,pending
+CS.C03.OPEN.05,Bwoo,Yes. We can pause whenever you want.,CS.C03,chapter,pending
+CS.C03.CLOSE.01,Bwoo,Keep your code and its result together. You can show them to a grown-up.,CS.C03,chapter,pending
+CS.C03.CLOSE.02,Bloo,Can we look again another time?,CS.C03,chapter,pending
+CS.C03.CLOSE.03,Bwoo,Yes. You can replay this chapter when you want.,CS.C03,chapter,pending
+CS.C03.M01.001,Bloo,Can we keep the word cat for later?,CS.C03,CS.C03.M01,pending
+CS.C03.M01.002,Bwoo,We can give the value a name.,CS.C03,CS.C03.M01,pending
+CS.C03.M01.003,Bwoo,This example uses pet to reach the text cat.,CS.C03,CS.C03.M01,pending
+CS.C03.M01.004,Bloo,Why is there a word before the name?,CS.C03,CS.C03.M01,pending
+CS.C03.M01.005,Bwoo,It tells C# the kind of value this variable holds. string is text and int is a whole number.,CS.C03,CS.C03.M01,pending
+CS.C03.M01.006,Bwoo,"Predict what displaying pet will show, then run.",CS.C03,CS.C03.M01,pending
+CS.C03.M01.007,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",CS.C03,CS.C03.M01,pending
+CS.C03.M01.008,Bloo,What should I look for?,CS.C03,CS.C03.M01,pending
+CS.C03.M01.009,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",CS.C03,CS.C03.M01,pending
+CS.C03.M01.010,Bwoo,Change cat to another animal. Keep the name pet.,CS.C03,CS.C03.M01,pending
+CS.C03.M01.011,Bloo,pet refers to a value.,CS.C03,CS.C03.M01,pending
+CS.C03.M01.012,Bwoo,Showing pet shows that value.,CS.C03,CS.C03.M01,pending
+CS.C03.M01.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,CS.C03,CS.C03.M01,pending
+CS.C03.M01.HELP.01,Bwoo,Look at the highlighted source and the goal.,CS.C03,CS.C03.M01,pending
+CS.C03.M01.HELP.02,Bwoo,Compare the current code with the worked example.,CS.C03,CS.C03.M01,pending
+CS.C03.M01.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CS.C03,CS.C03.M01,pending
+CS.C03.M01.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,CS.C03,CS.C03.M01,pending
+CS.C03.M01.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CS.C03,CS.C03.M01,pending
+CS.C03.M01.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CS.C03,CS.C03.M01,pending
+CS.C03.M01.HELP.07,Interface,You stopped the program. You can try again when you are ready.,CS.C03,CS.C03.M01,pending
+CS.C03.M01.WORD.01,Bwoo,variable. A name used to reach a value in this program.,CS.C03,CS.C03.M01,pending
+CS.C03.M01.WORD.02,Bwoo,value. A piece of information a program uses.,CS.C03,CS.C03.M01,pending
+CS.C03.M02.001,Bloo,Do I type the animal again?,CS.C03,CS.C03.M02,pending
+CS.C03.M02.002,Bwoo,No.,CS.C03,CS.C03.M02,pending
+CS.C03.M02.003,Bwoo,Use pet without quotes when you want its value.,CS.C03,CS.C03.M02,pending
+CS.C03.M02.004,Bwoo,Use the same spelling each time.,CS.C03,CS.C03.M02,pending
+CS.C03.M02.005,Bloo,Why is there a word before the name?,CS.C03,CS.C03.M02,pending
+CS.C03.M02.006,Bwoo,It tells C# the kind of value this variable holds. string is text and int is a whole number.,CS.C03,CS.C03.M02,pending
+CS.C03.M02.007,Bwoo,Find where pet is introduced and where its value is read. Run.,CS.C03,CS.C03.M02,pending
+CS.C03.M02.008,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",CS.C03,CS.C03.M02,pending
+CS.C03.M02.009,Bloo,What should I look for?,CS.C03,CS.C03.M02,pending
+CS.C03.M02.010,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",CS.C03,CS.C03.M02,pending
+CS.C03.M02.011,Bwoo,"Rename pet to animal in both places, then run.",CS.C03,CS.C03.M02,pending
+CS.C03.M02.012,Bloo,One spelling connects these uses.,CS.C03,CS.C03.M02,pending
+CS.C03.M02.013,Bwoo,The output instruction reads the named value.,CS.C03,CS.C03.M02,pending
+CS.C03.M02.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,CS.C03,CS.C03.M02,pending
+CS.C03.M02.HELP.01,Bwoo,Look at the highlighted source and the goal.,CS.C03,CS.C03.M02,pending
+CS.C03.M02.HELP.02,Bwoo,Compare the current code with the worked example.,CS.C03,CS.C03.M02,pending
+CS.C03.M02.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CS.C03,CS.C03.M02,pending
+CS.C03.M02.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,CS.C03,CS.C03.M02,pending
+CS.C03.M02.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CS.C03,CS.C03.M02,pending
+CS.C03.M02.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CS.C03,CS.C03.M02,pending
+CS.C03.M02.HELP.07,Interface,You stopped the program. You can try again when you are ready.,CS.C03,CS.C03.M02,pending
+CS.C03.M02.WORD.01,Bwoo,identifier. A name written in code.,CS.C03,CS.C03.M02,pending
+CS.C03.M03.001,Bloo,Why does this one show pet?,CS.C03,CS.C03.M03,pending
+CS.C03.M03.002,Bwoo,Quotes make the written text pet.,CS.C03,CS.C03.M03,pending
+CS.C03.M03.003,Bwoo,"Without quotes, pet asks for the value reached by that name.",CS.C03,CS.C03.M03,pending
+CS.C03.M03.004,Bwoo,"Predict the two different output lines, then run.",CS.C03,CS.C03.M03,pending
+CS.C03.M03.005,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",CS.C03,CS.C03.M03,pending
+CS.C03.M03.006,Bloo,What should I look for?,CS.C03,CS.C03.M03,pending
+CS.C03.M03.007,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",CS.C03,CS.C03.M03,pending
+CS.C03.M03.008,Bwoo,Choose a new value and compare the two outputs again.,CS.C03,CS.C03.M03,pending
+CS.C03.M03.009,Bloo,Quoted text stays written text.,CS.C03,CS.C03.M03,pending
+CS.C03.M03.010,Bwoo,An unquoted name is used to reach its value.,CS.C03,CS.C03.M03,pending
+CS.C03.M03.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,CS.C03,CS.C03.M03,pending
+CS.C03.M03.HELP.01,Bwoo,Look at the highlighted source and the goal.,CS.C03,CS.C03.M03,pending
+CS.C03.M03.HELP.02,Bwoo,Compare the current code with the worked example.,CS.C03,CS.C03.M03,pending
+CS.C03.M03.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CS.C03,CS.C03.M03,pending
+CS.C03.M03.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,CS.C03,CS.C03.M03,pending
+CS.C03.M03.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CS.C03,CS.C03.M03,pending
+CS.C03.M03.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CS.C03,CS.C03.M03,pending
+CS.C03.M03.HELP.07,Interface,You stopped the program. You can try again when you are ready.,CS.C03,CS.C03.M03,pending
+CS.C03.M03.WORD.01,Bwoo,literal. A value written directly in code.,CS.C03,CS.C03.M03,pending
+CS.C03.M04.001,Bloo,Can a name refer to a number?,CS.C03,CS.C03.M04,pending
+CS.C03.M04.002,Bwoo,Yes.,CS.C03,CS.C03.M04,pending
+CS.C03.M04.003,Bwoo,This example gives count the whole number three.,CS.C03,CS.C03.M04,pending
+CS.C03.M04.004,Bwoo,It displays the number without quotes.,CS.C03,CS.C03.M04,pending
+CS.C03.M04.005,Bloo,Why is there a word before the name?,CS.C03,CS.C03.M04,pending
+CS.C03.M04.006,Bwoo,It tells C# the kind of value this variable holds. string is text and int is a whole number.,CS.C03,CS.C03.M04,pending
+CS.C03.M04.007,Bwoo,"Predict count, then run.",CS.C03,CS.C03.M04,pending
+CS.C03.M04.008,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",CS.C03,CS.C03.M04,pending
+CS.C03.M04.009,Bloo,What should I look for?,CS.C03,CS.C03.M04,pending
+CS.C03.M04.010,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",CS.C03,CS.C03.M04,pending
+CS.C03.M04.011,Bwoo,Choose another whole number from zero to five.,CS.C03,CS.C03.M04,pending
+CS.C03.M04.012,Bloo,A value can be text or a number.,CS.C03,CS.C03.M04,pending
+CS.C03.M04.013,Bwoo,This count is a number.,CS.C03,CS.C03.M04,pending
+CS.C03.M04.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,CS.C03,CS.C03.M04,pending
+CS.C03.M04.HELP.01,Bwoo,Look at the highlighted source and the goal.,CS.C03,CS.C03.M04,pending
+CS.C03.M04.HELP.02,Bwoo,Compare the current code with the worked example.,CS.C03,CS.C03.M04,pending
+CS.C03.M04.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CS.C03,CS.C03.M04,pending
+CS.C03.M04.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,CS.C03,CS.C03.M04,pending
+CS.C03.M04.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CS.C03,CS.C03.M04,pending
+CS.C03.M04.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CS.C03,CS.C03.M04,pending
+CS.C03.M04.HELP.07,Interface,You stopped the program. You can try again when you are ready.,CS.C03,CS.C03.M04,pending
+CS.C03.M04.WORD.01,Bwoo,"whole number. A number such as zero, one or two, without a fraction.",CS.C03,CS.C03.M04,pending
+CS.C03.M05.001,Bloo,Are these two threes the same kind?,CS.C03,CS.C03.M05,pending
+CS.C03.M05.002,Bwoo,One is the number three.,CS.C03,CS.C03.M05,pending
+CS.C03.M05.003,Bwoo,The other is the text character three.,CS.C03,CS.C03.M05,pending
+CS.C03.M05.004,Bwoo,They can look the same when shown.,CS.C03,CS.C03.M05,pending
+CS.C03.M05.005,Bloo,Why is there a word before the name?,CS.C03,CS.C03.M05,pending
+CS.C03.M05.006,Bwoo,It tells C# the kind of value this variable holds. string is text and int is a whole number.,CS.C03,CS.C03.M05,pending
+CS.C03.M05.007,Bwoo,"Find the quotes and the number. Run, then point to which value is text.",CS.C03,CS.C03.M05,pending
+CS.C03.M05.008,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",CS.C03,CS.C03.M05,pending
+CS.C03.M05.009,Bloo,What should I look for?,CS.C03,CS.C03.M05,pending
+CS.C03.M05.010,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",CS.C03,CS.C03.M05,pending
+CS.C03.M05.011,Bwoo,Try the number four and the text four. Output alone does not prove their kinds.,CS.C03,CS.C03.M05,pending
+CS.C03.M05.012,Bloo,Two outputs can look alike.,CS.C03,CS.C03.M05,pending
+CS.C03.M05.013,Bwoo,Their values can have different kinds.,CS.C03,CS.C03.M05,pending
+CS.C03.M05.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,CS.C03,CS.C03.M05,pending
+CS.C03.M05.HELP.01,Bwoo,Look at the highlighted source and the goal.,CS.C03,CS.C03.M05,pending
+CS.C03.M05.HELP.02,Bwoo,Compare the current code with the worked example.,CS.C03,CS.C03.M05,pending
+CS.C03.M05.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CS.C03,CS.C03.M05,pending
+CS.C03.M05.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,CS.C03,CS.C03.M05,pending
+CS.C03.M05.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CS.C03,CS.C03.M05,pending
+CS.C03.M05.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CS.C03,CS.C03.M05,pending
+CS.C03.M05.HELP.07,Interface,You stopped the program. You can try again when you are ready.,CS.C03,CS.C03.M05,pending
+CS.C03.M05.WORD.01,Bwoo,type. The kind of a value.,CS.C03,CS.C03.M05,pending
+CS.C04.OPEN.01,Bwoo,Let’s try C# together.,CS.C04,chapter,pending
+CS.C04.OPEN.02,Bloo,Can pet refer to dog now?,CS.C04,chapter,pending
+CS.C04.OPEN.03,Bwoo,Follow a name before and after assignment.,CS.C04,chapter,pending
+CS.C04.OPEN.04,Bloo,Can we look at a little example?,CS.C04,chapter,pending
+CS.C04.OPEN.05,Bwoo,Yes. We can pause whenever you want.,CS.C04,chapter,pending
+CS.C04.CLOSE.01,Bwoo,Keep your code and its result together. You can show them to a grown-up.,CS.C04,chapter,pending
+CS.C04.CLOSE.02,Bloo,Can we look again another time?,CS.C04,chapter,pending
+CS.C04.CLOSE.03,Bwoo,Yes. You can replay this chapter when you want.,CS.C04,chapter,pending
+CS.C04.M01.001,Bloo,Can pet refer to dog now?,CS.C04,CS.C04.M01,pending
+CS.C04.M01.002,Bwoo,Yes.,CS.C04,CS.C04.M01,pending
+CS.C04.M01.003,Bwoo,The later assignment changes the value we use through pet.,CS.C04,CS.C04.M01,pending
+CS.C04.M01.004,Bwoo,It does not change the word cat everywhere.,CS.C04,CS.C04.M01,pending
+CS.C04.M01.005,Bloo,Why is there a word before the name?,CS.C04,CS.C04.M01,pending
+CS.C04.M01.006,Bwoo,It tells C# the kind of value this variable holds. string is text and int is a whole number.,CS.C04,CS.C04.M01,pending
+CS.C04.M01.007,Bwoo,"Predict the final message, then run.",CS.C04,CS.C04.M01,pending
+CS.C04.M01.008,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",CS.C04,CS.C04.M01,pending
+CS.C04.M01.009,Bloo,What should I look for?,CS.C04,CS.C04.M01,pending
+CS.C04.M01.010,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",CS.C04,CS.C04.M01,pending
+CS.C04.M01.011,Bwoo,Replace dog with another animal and run again.,CS.C04,CS.C04.M01,pending
+CS.C04.M01.012,Bloo,The later assignment changed pet.,CS.C04,CS.C04.M01,pending
+CS.C04.M01.013,Bwoo,We saw its later value.,CS.C04,CS.C04.M01,pending
+CS.C04.M01.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,CS.C04,CS.C04.M01,pending
+CS.C04.M01.HELP.01,Bwoo,Look at the highlighted source and the goal.,CS.C04,CS.C04.M01,pending
+CS.C04.M01.HELP.02,Bwoo,Compare the current code with the worked example.,CS.C04,CS.C04.M01,pending
+CS.C04.M01.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CS.C04,CS.C04.M01,pending
+CS.C04.M01.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,CS.C04,CS.C04.M01,pending
+CS.C04.M01.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CS.C04,CS.C04.M01,pending
+CS.C04.M01.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CS.C04,CS.C04.M01,pending
+CS.C04.M01.HELP.07,Interface,You stopped the program. You can try again when you are ready.,CS.C04,CS.C04.M01,pending
+CS.C04.M01.WORD.01,Bwoo,assignment. Giving a variable a value.,CS.C04,CS.C04.M01,pending
+CS.C04.M02.001,Bloo,Will the first message change too?,CS.C04,CS.C04.M02,pending
+CS.C04.M02.002,Bwoo,No.,CS.C04,CS.C04.M02,pending
+CS.C04.M02.003,Bwoo,The first output happens before the change.,CS.C04,CS.C04.M02,pending
+CS.C04.M02.004,Bwoo,A later assignment does not rewrite an earlier result.,CS.C04,CS.C04.M02,pending
+CS.C04.M02.005,Bwoo,"Predict both outputs, then run.",CS.C04,CS.C04.M02,pending
+CS.C04.M02.006,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",CS.C04,CS.C04.M02,pending
+CS.C04.M02.007,Bloo,What should I look for?,CS.C04,CS.C04.M02,pending
+CS.C04.M02.008,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",CS.C04,CS.C04.M02,pending
+CS.C04.M02.009,Bwoo,Choose two values and inspect which one each output used.,CS.C04,CS.C04.M02,pending
+CS.C04.M02.010,Bloo,The first output used the first value.,CS.C04,CS.C04.M02,pending
+CS.C04.M02.011,Bwoo,The later output used the changed value.,CS.C04,CS.C04.M02,pending
+CS.C04.M02.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,CS.C04,CS.C04.M02,pending
+CS.C04.M02.HELP.01,Bwoo,Look at the highlighted source and the goal.,CS.C04,CS.C04.M02,pending
+CS.C04.M02.HELP.02,Bwoo,Compare the current code with the worked example.,CS.C04,CS.C04.M02,pending
+CS.C04.M02.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CS.C04,CS.C04.M02,pending
+CS.C04.M02.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,CS.C04,CS.C04.M02,pending
+CS.C04.M02.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CS.C04,CS.C04.M02,pending
+CS.C04.M02.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CS.C04,CS.C04.M02,pending
+CS.C04.M02.HELP.07,Interface,You stopped the program. You can try again when you are ready.,CS.C04,CS.C04.M02,pending
+CS.C04.M02.WORD.01,Bwoo,current value. The value reached at this point in the run.,CS.C04,CS.C04.M02,pending
+CS.C04.M03.001,Bloo,How can two become three?,CS.C04,CS.C04.M03,pending
+CS.C04.M03.002,Bwoo,"Read the old number, add one, then assign the result.",CS.C04,CS.C04.M03,pending
+CS.C04.M03.003,Bwoo,The old value helps make the new one.,CS.C04,CS.C04.M03,pending
+CS.C04.M03.004,Bwoo,"Predict the new count, then run.",CS.C04,CS.C04.M03,pending
+CS.C04.M03.005,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",CS.C04,CS.C04.M03,pending
+CS.C04.M03.006,Bloo,What should I look for?,CS.C04,CS.C04.M03,pending
+CS.C04.M03.007,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",CS.C04,CS.C04.M03,pending
+CS.C04.M03.008,Bwoo,Start at three instead of two. Keep adding one.,CS.C04,CS.C04.M03,pending
+CS.C04.M03.009,Bloo,We read the old count first.,CS.C04,CS.C04.M03,pending
+CS.C04.M03.010,Bwoo,The result became the new count.,CS.C04,CS.C04.M03,pending
+CS.C04.M03.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,CS.C04,CS.C04.M03,pending
+CS.C04.M03.HELP.01,Bwoo,Look at the highlighted source and the goal.,CS.C04,CS.C04.M03,pending
+CS.C04.M03.HELP.02,Bwoo,Compare the current code with the worked example.,CS.C04,CS.C04.M03,pending
+CS.C04.M03.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CS.C04,CS.C04.M03,pending
+CS.C04.M03.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,CS.C04,CS.C04.M03,pending
+CS.C04.M03.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CS.C04,CS.C04.M03,pending
+CS.C04.M03.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CS.C04,CS.C04.M03,pending
+CS.C04.M03.HELP.07,Interface,You stopped the program. You can try again when you are ready.,CS.C04,CS.C04.M03,pending
+CS.C04.M03.WORD.01,Bwoo,"operator. A mark that performs an operation, such as plus.",CS.C04,CS.C04.M03,pending
+CS.C04.M04.001,Bloo,Does changing apples change pears?,CS.C04,CS.C04.M04,pending
+CS.C04.M04.002,Bwoo,These are two separate small number variables.,CS.C04,CS.C04.M04,pending
+CS.C04.M04.003,Bwoo,Changing apples does not assign a new number to pears.,CS.C04,CS.C04.M04,pending
+CS.C04.M04.004,Bwoo,"Predict both counts, then run.",CS.C04,CS.C04.M04,pending
+CS.C04.M04.005,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",CS.C04,CS.C04.M04,pending
+CS.C04.M04.006,Bloo,What should I look for?,CS.C04,CS.C04.M04,pending
+CS.C04.M04.007,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",CS.C04,CS.C04.M04,pending
+CS.C04.M04.008,Bwoo,Change only pears and inspect which output changes.,CS.C04,CS.C04.M04,pending
+CS.C04.M04.009,Bloo,Different names can track separate information.,CS.C04,CS.C04.M04,pending
+CS.C04.M04.010,Bwoo,We changed only one here.,CS.C04,CS.C04.M04,pending
+CS.C04.M04.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,CS.C04,CS.C04.M04,pending
+CS.C04.M04.HELP.01,Bwoo,Look at the highlighted source and the goal.,CS.C04,CS.C04.M04,pending
+CS.C04.M04.HELP.02,Bwoo,Compare the current code with the worked example.,CS.C04,CS.C04.M04,pending
+CS.C04.M04.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CS.C04,CS.C04.M04,pending
+CS.C04.M04.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,CS.C04,CS.C04.M04,pending
+CS.C04.M04.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CS.C04,CS.C04.M04,pending
+CS.C04.M04.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CS.C04,CS.C04.M04,pending
+CS.C04.M04.HELP.07,Interface,You stopped the program. You can try again when you are ready.,CS.C04,CS.C04.M04,pending
+CS.C04.M04.WORD.01,Bwoo,declaration. Introducing a variable in languages that use declarations.,CS.C04,CS.C04.M04,pending
+CS.C04.M05.001,Bloo,Why did our pet stay a cat?,CS.C04,CS.C04.M05,pending
+CS.C04.M05.002,Bwoo,The changed value went to another name.,CS.C04,CS.C04.M05,pending
+CS.C04.M05.003,Bwoo,Read the spelling at each assignment before changing anything.,CS.C04,CS.C04.M05,pending
+CS.C04.M05.004,Bwoo,"Run the valid example. Change the second assignment to pet, then run again.",CS.C04,CS.C04.M05,pending
+CS.C04.M05.005,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",CS.C04,CS.C04.M05,pending
+CS.C04.M05.006,Bloo,What should I look for?,CS.C04,CS.C04.M05,pending
+CS.C04.M05.007,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",CS.C04,CS.C04.M05,pending
+CS.C04.M05.008,Bwoo,Keep two names if that is your intention; explain which name each output reads.,CS.C04,CS.C04.M05,pending
+CS.C04.M05.009,Bloo,This program ran but surprised us.,CS.C04,CS.C04.M05,pending
+CS.C04.M05.010,Bwoo,Reading the names helped explain why.,CS.C04,CS.C04.M05,pending
+CS.C04.M05.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,CS.C04,CS.C04.M05,pending
+CS.C04.M05.HELP.01,Bwoo,Look at the highlighted source and the goal.,CS.C04,CS.C04.M05,pending
+CS.C04.M05.HELP.02,Bwoo,Compare the current code with the worked example.,CS.C04,CS.C04.M05,pending
+CS.C04.M05.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CS.C04,CS.C04.M05,pending
+CS.C04.M05.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,CS.C04,CS.C04.M05,pending
+CS.C04.M05.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CS.C04,CS.C04.M05,pending
+CS.C04.M05.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CS.C04,CS.C04.M05,pending
+CS.C04.M05.HELP.07,Interface,You stopped the program. You can try again when you are ready.,CS.C04,CS.C04.M05,pending
+CS.C04.M05.WORD.01,Bwoo,bug. A problem in code that makes it behave differently from what we intend.,CS.C04,CS.C04.M05,pending
+CS.C05.OPEN.01,Bwoo,Let’s try C# together.,CS.C05,chapter,pending
+CS.C05.OPEN.02,Bloo,How can the program check our pet?,CS.C05,chapter,pending
+CS.C05.OPEN.03,Bwoo,Use a true-or-false check to choose a path.,CS.C05,chapter,pending
+CS.C05.OPEN.04,Bloo,Can we look at a little example?,CS.C05,chapter,pending
+CS.C05.OPEN.05,Bwoo,Yes. We can pause whenever you want.,CS.C05,chapter,pending
+CS.C05.CLOSE.01,Bwoo,Keep your code and its result together. You can show them to a grown-up.,CS.C05,chapter,pending
+CS.C05.CLOSE.02,Bloo,Can we look again another time?,CS.C05,chapter,pending
+CS.C05.CLOSE.03,Bwoo,Yes. You can replay this chapter when you want.,CS.C05,chapter,pending
+CS.C05.M01.001,Bloo,How can the program check our pet?,CS.C05,CS.C05.M01,pending
+CS.C05.M01.002,Bwoo,This comparison checks whether pet has the text cat.,CS.C05,CS.C05.M01,pending
+CS.C05.M01.003,Bwoo,Its answer is true or false.,CS.C05,CS.C05.M01,pending
+CS.C05.M01.004,Bwoo,"Predict the check, then run.",CS.C05,CS.C05.M01,pending
+CS.C05.M01.005,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",CS.C05,CS.C05.M01,pending
+CS.C05.M01.006,Bloo,What should I look for?,CS.C05,CS.C05.M01,pending
+CS.C05.M01.007,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",CS.C05,CS.C05.M01,pending
+CS.C05.M01.008,Bwoo,Change cat to dog in one place only. Predict the check again.,CS.C05,CS.C05.M01,pending
+CS.C05.M01.009,Bloo,A comparison asks a question.,CS.C05,CS.C05.M01,pending
+CS.C05.M01.010,Bwoo,Its answer is a true-or-false value.,CS.C05,CS.C05.M01,pending
+CS.C05.M01.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,CS.C05,CS.C05.M01,pending
+CS.C05.M01.HELP.01,Bwoo,Look at the highlighted source and the goal.,CS.C05,CS.C05.M01,pending
+CS.C05.M01.HELP.02,Bwoo,Compare the current code with the worked example.,CS.C05,CS.C05.M01,pending
+CS.C05.M01.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CS.C05,CS.C05.M01,pending
+CS.C05.M01.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,CS.C05,CS.C05.M01,pending
+CS.C05.M01.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CS.C05,CS.C05.M01,pending
+CS.C05.M01.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CS.C05,CS.C05.M01,pending
+CS.C05.M01.HELP.07,Interface,You stopped the program. You can try again when you are ready.,CS.C05,CS.C05.M01,pending
+CS.C05.M01.WORD.01,Bwoo,comparison. Code that checks how values relate.,CS.C05,CS.C05.M01,pending
+CS.C05.M01.WORD.02,Bwoo,Boolean. A true-or-false value.,CS.C05,CS.C05.M01,pending
+CS.C05.M02.001,Bloo,Can a message wait for a check?,CS.C05,CS.C05.M02,pending
+CS.C05.M02.002,Bwoo,The if instruction runs its grouped message only when this check is true.,CS.C05,CS.C05.M02,pending
+CS.C05.M02.003,Bwoo,"Predict whether Meow appears, then run.",CS.C05,CS.C05.M02,pending
+CS.C05.M02.004,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",CS.C05,CS.C05.M02,pending
+CS.C05.M02.005,Bloo,What should I look for?,CS.C05,CS.C05.M02,pending
+CS.C05.M02.006,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",CS.C05,CS.C05.M02,pending
+CS.C05.M02.007,Bwoo,Change pet to dog. No message from this if is a valid result.,CS.C05,CS.C05.M02,pending
+CS.C05.M02.008,Bloo,The check controls this group.,CS.C05,CS.C05.M02,pending
+CS.C05.M02.009,Bwoo,A false check skips it.,CS.C05,CS.C05.M02,pending
+CS.C05.M02.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,CS.C05,CS.C05.M02,pending
+CS.C05.M02.HELP.01,Bwoo,Look at the highlighted source and the goal.,CS.C05,CS.C05.M02,pending
+CS.C05.M02.HELP.02,Bwoo,Compare the current code with the worked example.,CS.C05,CS.C05.M02,pending
+CS.C05.M02.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CS.C05,CS.C05.M02,pending
+CS.C05.M02.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,CS.C05,CS.C05.M02,pending
+CS.C05.M02.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CS.C05,CS.C05.M02,pending
+CS.C05.M02.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CS.C05,CS.C05.M02,pending
+CS.C05.M02.HELP.07,Interface,You stopped the program. You can try again when you are ready.,CS.C05,CS.C05.M02,pending
+CS.C05.M02.WORD.01,Bwoo,condition. A check used to decide what happens.,CS.C05,CS.C05.M02,pending
+CS.C05.M02.WORD.02,Bwoo,if. A keyword that introduces a conditional choice.,CS.C05,CS.C05.M02,pending
+CS.C05.M03.001,Bloo,What happens when the check is false?,CS.C05,CS.C05.M03,pending
+CS.C05.M03.002,Bwoo,The else group gives the other path.,CS.C05,CS.C05.M03,pending
+CS.C05.M03.003,Bwoo,"In this example, one of the two messages runs.",CS.C05,CS.C05.M03,pending
+CS.C05.M03.004,Bwoo,"Predict which message appears, then run.",CS.C05,CS.C05.M03,pending
+CS.C05.M03.005,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",CS.C05,CS.C05.M03,pending
+CS.C05.M03.006,Bloo,What should I look for?,CS.C05,CS.C05.M03,pending
+CS.C05.M03.007,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",CS.C05,CS.C05.M03,pending
+CS.C05.M03.008,Bwoo,Choose cat or dog and predict the matching branch.,CS.C05,CS.C05.M03,pending
+CS.C05.M03.009,Bloo,One check chose between two groups.,CS.C05,CS.C05.M03,pending
+CS.C05.M03.010,Bwoo,Only the chosen message appeared.,CS.C05,CS.C05.M03,pending
+CS.C05.M03.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,CS.C05,CS.C05.M03,pending
+CS.C05.M03.HELP.01,Bwoo,Look at the highlighted source and the goal.,CS.C05,CS.C05.M03,pending
+CS.C05.M03.HELP.02,Bwoo,Compare the current code with the worked example.,CS.C05,CS.C05.M03,pending
+CS.C05.M03.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CS.C05,CS.C05.M03,pending
+CS.C05.M03.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,CS.C05,CS.C05.M03,pending
+CS.C05.M03.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CS.C05,CS.C05.M03,pending
+CS.C05.M03.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CS.C05,CS.C05.M03,pending
+CS.C05.M03.HELP.07,Interface,You stopped the program. You can try again when you are ready.,CS.C05,CS.C05.M03,pending
+CS.C05.M03.WORD.01,Bwoo,else. A keyword introducing the alternative branch.,CS.C05,CS.C05.M03,pending
+CS.C05.M04.001,Bloo,Can we check a number too?,CS.C05,CS.C05.M04,pending
+CS.C05.M04.002,Bwoo,The greater-than sign asks whether apples is bigger than two.,CS.C05,CS.C05.M04,pending
+CS.C05.M04.003,Bwoo,It is not an assignment.,CS.C05,CS.C05.M04,pending
+CS.C05.M04.004,Bwoo,"Predict the branch for three apples, then run.",CS.C05,CS.C05.M04,pending
+CS.C05.M04.005,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",CS.C05,CS.C05.M04,pending
+CS.C05.M04.006,Bloo,What should I look for?,CS.C05,CS.C05.M04,pending
+CS.C05.M04.007,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",CS.C05,CS.C05.M04,pending
+CS.C05.M04.008,Bwoo,"Try one, two and three separately. Equality with two is not greater than two.",CS.C05,CS.C05.M04,pending
+CS.C05.M04.009,Bloo,The number changed the comparison.,CS.C05,CS.C05.M04,pending
+CS.C05.M04.010,Bwoo,The comparison chose the message.,CS.C05,CS.C05.M04,pending
+CS.C05.M04.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,CS.C05,CS.C05.M04,pending
+CS.C05.M04.HELP.01,Bwoo,Look at the highlighted source and the goal.,CS.C05,CS.C05.M04,pending
+CS.C05.M04.HELP.02,Bwoo,Compare the current code with the worked example.,CS.C05,CS.C05.M04,pending
+CS.C05.M04.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CS.C05,CS.C05.M04,pending
+CS.C05.M04.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,CS.C05,CS.C05.M04,pending
+CS.C05.M04.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CS.C05,CS.C05.M04,pending
+CS.C05.M04.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CS.C05,CS.C05.M04,pending
+CS.C05.M04.HELP.07,Interface,You stopped the program. You can try again when you are ready.,CS.C05,CS.C05.M04,pending
+CS.C05.M04.WORD.01,Bwoo,"greater than. Bigger than, written with > in this example.",CS.C05,CS.C05.M04,pending
+CS.C05.M05.001,Bloo,Why did it choose that message?,CS.C05,CS.C05.M05,pending
+CS.C05.M05.002,Bwoo,A valid comparison may ask a different question from the one we wanted.,CS.C05,CS.C05.M05,pending
+CS.C05.M05.003,Bwoo,Read the value being compared.,CS.C05,CS.C05.M05,pending
+CS.C05.M05.004,Bwoo,"Run, then change the compared text from dog to cat and run again.",CS.C05,CS.C05.M05,pending
+CS.C05.M05.005,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",CS.C05,CS.C05.M05,pending
+CS.C05.M05.006,Bloo,What should I look for?,CS.C05,CS.C05.M05,pending
+CS.C05.M05.007,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",CS.C05,CS.C05.M05,pending
+CS.C05.M05.008,Bwoo,Choose a different animal and update the intended check.,CS.C05,CS.C05.M05,pending
+CS.C05.M05.009,Bloo,This was a valid program.,CS.C05,CS.C05.M05,pending
+CS.C05.M05.010,Bwoo,We changed its question to match our intention.,CS.C05,CS.C05.M05,pending
+CS.C05.M05.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,CS.C05,CS.C05.M05,pending
+CS.C05.M05.HELP.01,Bwoo,Look at the highlighted source and the goal.,CS.C05,CS.C05.M05,pending
+CS.C05.M05.HELP.02,Bwoo,Compare the current code with the worked example.,CS.C05,CS.C05.M05,pending
+CS.C05.M05.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CS.C05,CS.C05.M05,pending
+CS.C05.M05.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,CS.C05,CS.C05.M05,pending
+CS.C05.M05.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CS.C05,CS.C05.M05,pending
+CS.C05.M05.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CS.C05,CS.C05.M05,pending
+CS.C05.M05.HELP.07,Interface,You stopped the program. You can try again when you are ready.,CS.C05,CS.C05.M05,pending
+CS.C05.M05.WORD.01,Bwoo,branch. One possible path through a choice.,CS.C05,CS.C05.M05,pending
+CS.C06.OPEN.01,Bwoo,Let’s try C# together.,CS.C06,chapter,pending
+CS.C06.OPEN.02,Bloo,Must I write the same message three times?,CS.C06,chapter,pending
+CS.C06.OPEN.03,Bwoo,Recognise each repeated action separately.,CS.C06,chapter,pending
+CS.C06.OPEN.04,Bloo,Can we look at a little example?,CS.C06,chapter,pending
+CS.C06.OPEN.05,Bwoo,Yes. We can pause whenever you want.,CS.C06,chapter,pending
+CS.C06.CLOSE.01,Bwoo,Keep your code and its result together. You can show them to a grown-up.,CS.C06,chapter,pending
+CS.C06.CLOSE.02,Bloo,Can we look again another time?,CS.C06,chapter,pending
+CS.C06.CLOSE.03,Bwoo,Yes. You can replay this chapter when you want.,CS.C06,chapter,pending
+CS.C06.M01.001,Bloo,Must I write the same message three times?,CS.C06,CS.C06.M01,pending
+CS.C06.M01.002,Bwoo,A loop can repeat the same instruction.,CS.C06,CS.C06.M01,pending
+CS.C06.M01.003,Bwoo,This loop is set up to show Hop three times.,CS.C06,CS.C06.M01,pending
+CS.C06.M01.004,Bloo,What happens before each turn?,CS.C06,CS.C06.M01,pending
+CS.C06.M01.005,Bwoo,"The check asks whether i is less than three. After each body, the update adds one.",CS.C06,CS.C06.M01,pending
+CS.C06.M01.006,Bwoo,"Predict the number of lines, then run.",CS.C06,CS.C06.M01,pending
+CS.C06.M01.007,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",CS.C06,CS.C06.M01,pending
+CS.C06.M01.008,Bloo,What should I look for?,CS.C06,CS.C06.M01,pending
+CS.C06.M01.009,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",CS.C06,CS.C06.M01,pending
+CS.C06.M01.010,Bwoo,Change the repeat count to two. Count the actual output lines.,CS.C06,CS.C06.M01,pending
+CS.C06.M01.011,Bloo,One body ran several times.,CS.C06,CS.C06.M01,pending
+CS.C06.M01.012,Bwoo,Each run produced one message.,CS.C06,CS.C06.M01,pending
+CS.C06.M01.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,CS.C06,CS.C06.M01,pending
+CS.C06.M01.HELP.01,Bwoo,Look at the highlighted source and the goal.,CS.C06,CS.C06.M01,pending
+CS.C06.M01.HELP.02,Bwoo,Compare the current code with the worked example.,CS.C06,CS.C06.M01,pending
+CS.C06.M01.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CS.C06,CS.C06.M01,pending
+CS.C06.M01.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,CS.C06,CS.C06.M01,pending
+CS.C06.M01.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CS.C06,CS.C06.M01,pending
+CS.C06.M01.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CS.C06,CS.C06.M01,pending
+CS.C06.M01.HELP.07,Interface,You stopped the program. You can try again when you are ready.,CS.C06,CS.C06.M01,pending
+CS.C06.M01.WORD.01,Bwoo,loop. Code that repeats a group of instructions.,CS.C06,CS.C06.M01,pending
+CS.C06.M02.001,Bloo,What if we want only two?,CS.C06,CS.C06.M02,pending
+CS.C06.M02.002,Bwoo,The repeat count controls how often this body runs.,CS.C06,CS.C06.M02,pending
+CS.C06.M02.003,Bwoo,Change only that count first.,CS.C06,CS.C06.M02,pending
+CS.C06.M02.004,Bloo,What happens before each turn?,CS.C06,CS.C06.M02,pending
+CS.C06.M02.005,Bwoo,"The check asks whether i is less than three. After each body, the update adds one.",CS.C06,CS.C06.M02,pending
+CS.C06.M02.006,Bwoo,"Change three to two in the loop limit, predict, then run.",CS.C06,CS.C06.M02,pending
+CS.C06.M02.007,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",CS.C06,CS.C06.M02,pending
+CS.C06.M02.008,Bloo,What should I look for?,CS.C06,CS.C06.M02,pending
+CS.C06.M02.009,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",CS.C06,CS.C06.M02,pending
+CS.C06.M02.010,Bwoo,Try one or zero. Zero repeats produce no Hop lines.,CS.C06,CS.C06.M02,pending
+CS.C06.M02.011,Bloo,Changing the count changed the repetitions.,CS.C06,CS.C06.M02,pending
+CS.C06.M02.012,Bwoo,Zero repeats can be intentional.,CS.C06,CS.C06.M02,pending
+CS.C06.M02.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,CS.C06,CS.C06.M02,pending
+CS.C06.M02.HELP.01,Bwoo,Look at the highlighted source and the goal.,CS.C06,CS.C06.M02,pending
+CS.C06.M02.HELP.02,Bwoo,Compare the current code with the worked example.,CS.C06,CS.C06.M02,pending
+CS.C06.M02.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CS.C06,CS.C06.M02,pending
+CS.C06.M02.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,CS.C06,CS.C06.M02,pending
+CS.C06.M02.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CS.C06,CS.C06.M02,pending
+CS.C06.M02.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CS.C06,CS.C06.M02,pending
+CS.C06.M02.HELP.07,Interface,You stopped the program. You can try again when you are ready.,CS.C06,CS.C06.M02,pending
+CS.C06.M02.WORD.01,Bwoo,iteration. One pass through a loop body.,CS.C06,CS.C06.M02,pending
+CS.C06.M03.001,Bloo,Why does it start with zero?,CS.C06,CS.C06.M03,pending
+CS.C06.M03.002,Bwoo,This loop counts from zero.,CS.C06,CS.C06.M03,pending
+CS.C06.M03.003,Bwoo,"With a limit of three, it uses zero, one and two.",CS.C06,CS.C06.M03,pending
+CS.C06.M03.004,Bloo,What happens before each turn?,CS.C06,CS.C06.M03,pending
+CS.C06.M03.005,Bwoo,"The check asks whether i is less than three. After each body, the update adds one.",CS.C06,CS.C06.M03,pending
+CS.C06.M03.006,Bwoo,"Predict all three numbers, then run.",CS.C06,CS.C06.M03,pending
+CS.C06.M03.007,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",CS.C06,CS.C06.M03,pending
+CS.C06.M03.008,Bloo,What should I look for?,CS.C06,CS.C06.M03,pending
+CS.C06.M03.009,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",CS.C06,CS.C06.M03,pending
+CS.C06.M03.010,Bwoo,"Change the limit to two. Look for zero and one, not two.",CS.C06,CS.C06.M03,pending
+CS.C06.M03.011,Bloo,The starting number was zero.,CS.C06,CS.C06.M03,pending
+CS.C06.M03.012,Bwoo,The stopping limit was not included.,CS.C06,CS.C06.M03,pending
+CS.C06.M03.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,CS.C06,CS.C06.M03,pending
+CS.C06.M03.HELP.01,Bwoo,Look at the highlighted source and the goal.,CS.C06,CS.C06.M03,pending
+CS.C06.M03.HELP.02,Bwoo,Compare the current code with the worked example.,CS.C06,CS.C06.M03,pending
+CS.C06.M03.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CS.C06,CS.C06.M03,pending
+CS.C06.M03.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,CS.C06,CS.C06.M03,pending
+CS.C06.M03.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CS.C06,CS.C06.M03,pending
+CS.C06.M03.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CS.C06,CS.C06.M03,pending
+CS.C06.M03.HELP.07,Interface,You stopped the program. You can try again when you are ready.,CS.C06,CS.C06.M03,pending
+CS.C06.M03.WORD.01,Bwoo,index. A position number; many sequence positions start at zero.,CS.C06,CS.C06.M03,pending
+CS.C06.M04.001,Bloo,Can a loop visit different animals?,CS.C06,CS.C06.M04,pending
+CS.C06.M04.002,Bwoo,This loop visits each item in a small collection.,CS.C06,CS.C06.M04,pending
+CS.C06.M04.003,Bwoo,The pet name reaches one item at a time.,CS.C06,CS.C06.M04,pending
+CS.C06.M04.004,Bloo,What does this longer list name mean?,CS.C06,CS.C06.M04,pending
+CS.C06.M04.005,Bwoo,List<string> is a growable list of text. new creates this list.,CS.C06,CS.C06.M04,pending
+CS.C06.M04.006,Bwoo,The angle brackets say what kind of item goes in it. var lets C# work out this variable type.,CS.C06,CS.C06.M04,pending
+CS.C06.M04.007,Bwoo,"Predict the two animal lines, then run.",CS.C06,CS.C06.M04,pending
+CS.C06.M04.008,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",CS.C06,CS.C06.M04,pending
+CS.C06.M04.009,Bloo,What should I look for?,CS.C06,CS.C06.M04,pending
+CS.C06.M04.010,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",CS.C06,CS.C06.M04,pending
+CS.C06.M04.011,Bwoo,Swap the two items. Predict their new visiting order.,CS.C06,CS.C06.M04,pending
+CS.C06.M04.012,Bloo,The loop visited the items in order.,CS.C06,CS.C06.M04,pending
+CS.C06.M04.013,Bwoo,Each visit showed one value.,CS.C06,CS.C06.M04,pending
+CS.C06.M04.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,CS.C06,CS.C06.M04,pending
+CS.C06.M04.HELP.01,Bwoo,Look at the highlighted source and the goal.,CS.C06,CS.C06.M04,pending
+CS.C06.M04.HELP.02,Bwoo,Compare the current code with the worked example.,CS.C06,CS.C06.M04,pending
+CS.C06.M04.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CS.C06,CS.C06.M04,pending
+CS.C06.M04.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,CS.C06,CS.C06.M04,pending
+CS.C06.M04.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CS.C06,CS.C06.M04,pending
+CS.C06.M04.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CS.C06,CS.C06.M04,pending
+CS.C06.M04.HELP.07,Interface,You stopped the program. You can try again when you are ready.,CS.C06,CS.C06.M04,pending
+CS.C06.M04.WORD.01,Bwoo,item. One value in a collection.,CS.C06,CS.C06.M04,pending
+CS.C06.M05.001,Bloo,How does this loop know when to stop?,CS.C06,CS.C06.M05,pending
+CS.C06.M05.002,Bwoo,A while loop checks before each turn.,CS.C06,CS.C06.M05,pending
+CS.C06.M05.003,Bwoo,This body increases the count so the check eventually becomes false.,CS.C06,CS.C06.M05,pending
+CS.C06.M05.004,Bwoo,"Trace zero and one, then run the bounded example.",CS.C06,CS.C06.M05,pending
+CS.C06.M05.005,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",CS.C06,CS.C06.M05,pending
+CS.C06.M05.006,Bloo,What should I look for?,CS.C06,CS.C06.M05,pending
+CS.C06.M05.007,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",CS.C06,CS.C06.M05,pending
+CS.C06.M05.008,Bwoo,Change the limit from two to three; keep the update. Do not remove it.,CS.C06,CS.C06.M05,pending
+CS.C06.M05.009,Bloo,The check happened before each turn.,CS.C06,CS.C06.M05,pending
+CS.C06.M05.010,Bwoo,The update let the loop finish.,CS.C06,CS.C06.M05,pending
+CS.C06.M05.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,CS.C06,CS.C06.M05,pending
+CS.C06.M05.HELP.01,Bwoo,Look at the highlighted source and the goal.,CS.C06,CS.C06.M05,pending
+CS.C06.M05.HELP.02,Bwoo,Compare the current code with the worked example.,CS.C06,CS.C06.M05,pending
+CS.C06.M05.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CS.C06,CS.C06.M05,pending
+CS.C06.M05.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,CS.C06,CS.C06.M05,pending
+CS.C06.M05.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CS.C06,CS.C06.M05,pending
+CS.C06.M05.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CS.C06,CS.C06.M05,pending
+CS.C06.M05.HELP.07,Interface,You stopped the program. You can try again when you are ready.,CS.C06,CS.C06.M05,pending
+CS.C06.M05.WORD.01,Bwoo,while. A keyword for repeating while a condition stays true.,CS.C06,CS.C06.M05,pending
+CS.C07.OPEN.01,Bwoo,Let’s try C# together.,CS.C07,chapter,pending
+CS.C07.OPEN.02,Bloo,Can one collection keep both animals?,CS.C07,chapter,pending
+CS.C07.OPEN.03,Bwoo,Use positions to read and change several values.,CS.C07,chapter,pending
+CS.C07.OPEN.04,Bloo,Can we look at a little example?,CS.C07,chapter,pending
+CS.C07.OPEN.05,Bwoo,Yes. We can pause whenever you want.,CS.C07,chapter,pending
+CS.C07.CLOSE.01,Bwoo,Keep your code and its result together. You can show them to a grown-up.,CS.C07,chapter,pending
+CS.C07.CLOSE.02,Bloo,Can we look again another time?,CS.C07,chapter,pending
+CS.C07.CLOSE.03,Bwoo,Yes. You can replay this chapter when you want.,CS.C07,chapter,pending
+CS.C07.M01.001,Bloo,Can one collection keep both animals?,CS.C07,CS.C07.M01,pending
+CS.C07.M01.002,Bwoo,This collection keeps cat and dog in order.,CS.C07,CS.C07.M01,pending
+CS.C07.M01.003,Bwoo,We can reach its first item by position zero.,CS.C07,CS.C07.M01,pending
+CS.C07.M01.004,Bloo,What does this longer list name mean?,CS.C07,CS.C07.M01,pending
+CS.C07.M01.005,Bwoo,List<string> is a growable list of text. new creates this list.,CS.C07,CS.C07.M01,pending
+CS.C07.M01.006,Bwoo,The angle brackets say what kind of item goes in it. var lets C# work out this variable type.,CS.C07,CS.C07.M01,pending
+CS.C07.M01.007,Bwoo,"Predict the item at zero, then run.",CS.C07,CS.C07.M01,pending
+CS.C07.M01.008,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",CS.C07,CS.C07.M01,pending
+CS.C07.M01.009,Bloo,What should I look for?,CS.C07,CS.C07.M01,pending
+CS.C07.M01.010,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",CS.C07,CS.C07.M01,pending
+CS.C07.M01.011,Bwoo,Change the first animal and inspect position zero again.,CS.C07,CS.C07.M01,pending
+CS.C07.M01.012,Bloo,One collection kept two values.,CS.C07,CS.C07.M01,pending
+CS.C07.M01.013,Bwoo,Position zero reached the first one.,CS.C07,CS.C07.M01,pending
+CS.C07.M01.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,CS.C07,CS.C07.M01,pending
+CS.C07.M01.HELP.01,Bwoo,Look at the highlighted source and the goal.,CS.C07,CS.C07.M01,pending
+CS.C07.M01.HELP.02,Bwoo,Compare the current code with the worked example.,CS.C07,CS.C07.M01,pending
+CS.C07.M01.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CS.C07,CS.C07.M01,pending
+CS.C07.M01.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,CS.C07,CS.C07.M01,pending
+CS.C07.M01.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CS.C07,CS.C07.M01,pending
+CS.C07.M01.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CS.C07,CS.C07.M01,pending
+CS.C07.M01.HELP.07,Interface,You stopped the program. You can try again when you are ready.,CS.C07,CS.C07.M01,pending
+CS.C07.M01.WORD.01,Bwoo,collection. Several values kept together in an organised way.,CS.C07,CS.C07.M01,pending
+CS.C07.M02.001,Bloo,Is the second position two?,CS.C07,CS.C07.M02,pending
+CS.C07.M02.002,Bwoo,"In this sequence, positions start at zero.",CS.C07,CS.C07.M02,pending
+CS.C07.M02.003,Bwoo,The second item is at position one.,CS.C07,CS.C07.M02,pending
+CS.C07.M02.004,Bloo,What does this longer list name mean?,CS.C07,CS.C07.M02,pending
+CS.C07.M02.005,Bwoo,List<string> is a growable list of text. new creates this list.,CS.C07,CS.C07.M02,pending
+CS.C07.M02.006,Bwoo,The angle brackets say what kind of item goes in it. var lets C# work out this variable type.,CS.C07,CS.C07.M02,pending
+CS.C07.M02.007,Bwoo,"Predict position one, then run.",CS.C07,CS.C07.M02,pending
+CS.C07.M02.008,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",CS.C07,CS.C07.M02,pending
+CS.C07.M02.009,Bloo,What should I look for?,CS.C07,CS.C07.M02,pending
+CS.C07.M02.010,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",CS.C07,CS.C07.M02,pending
+CS.C07.M02.011,Bwoo,Swap the items and predict positions zero and one.,CS.C07,CS.C07.M02,pending
+CS.C07.M02.012,Bloo,Position one reached the second item.,CS.C07,CS.C07.M02,pending
+CS.C07.M02.013,Bwoo,Position numbers start at zero here.,CS.C07,CS.C07.M02,pending
+CS.C07.M02.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,CS.C07,CS.C07.M02,pending
+CS.C07.M02.HELP.01,Bwoo,Look at the highlighted source and the goal.,CS.C07,CS.C07.M02,pending
+CS.C07.M02.HELP.02,Bwoo,Compare the current code with the worked example.,CS.C07,CS.C07.M02,pending
+CS.C07.M02.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CS.C07,CS.C07.M02,pending
+CS.C07.M02.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,CS.C07,CS.C07.M02,pending
+CS.C07.M02.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CS.C07,CS.C07.M02,pending
+CS.C07.M02.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CS.C07,CS.C07.M02,pending
+CS.C07.M02.HELP.07,Interface,You stopped the program. You can try again when you are ready.,CS.C07,CS.C07.M02,pending
+CS.C07.M02.WORD.01,Bwoo,position. A numbered place in this sequence.,CS.C07,CS.C07.M02,pending
+CS.C07.M03.001,Bloo,Can cat become fox without changing dog?,CS.C07,CS.C07.M03,pending
+CS.C07.M03.002,Bwoo,Assign a new value at position zero.,CS.C07,CS.C07.M03,pending
+CS.C07.M03.003,Bwoo,This changes that item in this collection.,CS.C07,CS.C07.M03,pending
+CS.C07.M03.004,Bwoo,"Predict both items after the assignment, then run.",CS.C07,CS.C07.M03,pending
+CS.C07.M03.005,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",CS.C07,CS.C07.M03,pending
+CS.C07.M03.006,Bloo,What should I look for?,CS.C07,CS.C07.M03,pending
+CS.C07.M03.007,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",CS.C07,CS.C07.M03,pending
+CS.C07.M03.008,Bwoo,Change position one instead. Keep both positions in range.,CS.C07,CS.C07.M03,pending
+CS.C07.M03.009,Bloo,One position got a new value.,CS.C07,CS.C07.M03,pending
+CS.C07.M03.010,Bwoo,The other item stayed the same.,CS.C07,CS.C07.M03,pending
+CS.C07.M03.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,CS.C07,CS.C07.M03,pending
+CS.C07.M03.HELP.01,Bwoo,Look at the highlighted source and the goal.,CS.C07,CS.C07.M03,pending
+CS.C07.M03.HELP.02,Bwoo,Compare the current code with the worked example.,CS.C07,CS.C07.M03,pending
+CS.C07.M03.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CS.C07,CS.C07.M03,pending
+CS.C07.M03.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,CS.C07,CS.C07.M03,pending
+CS.C07.M03.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CS.C07,CS.C07.M03,pending
+CS.C07.M03.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CS.C07,CS.C07.M03,pending
+CS.C07.M03.HELP.07,Interface,You stopped the program. You can try again when you are ready.,CS.C07,CS.C07.M03,pending
+CS.C07.M03.WORD.01,Bwoo,element. Another word for an item in a collection.,CS.C07,CS.C07.M03,pending
+CS.C07.M04.001,Bloo,Can the collection grow?,CS.C07,CS.C07.M04,pending
+CS.C07.M04.002,Bwoo,This growable collection has an operation that adds an item at the end.,CS.C07,CS.C07.M04,pending
+CS.C07.M04.003,Bwoo,Existing items keep their order.,CS.C07,CS.C07.M04,pending
+CS.C07.M04.004,Bloo,What does this longer list name mean?,CS.C07,CS.C07.M04,pending
+CS.C07.M04.005,Bwoo,List<string> is a growable list of text. new creates this list.,CS.C07,CS.C07.M04,pending
+CS.C07.M04.006,Bwoo,The angle brackets say what kind of item goes in it. var lets C# work out this variable type.,CS.C07,CS.C07.M04,pending
+CS.C07.M04.007,Bwoo,"Predict the new last animal, then run.",CS.C07,CS.C07.M04,pending
+CS.C07.M04.008,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",CS.C07,CS.C07.M04,pending
+CS.C07.M04.009,Bloo,What should I look for?,CS.C07,CS.C07.M04,pending
+CS.C07.M04.010,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",CS.C07,CS.C07.M04,pending
+CS.C07.M04.011,Bwoo,Add a different animal at the end and show its position.,CS.C07,CS.C07.M04,pending
+CS.C07.M04.012,Bloo,An item was added at the end.,CS.C07,CS.C07.M04,pending
+CS.C07.M04.013,Bwoo,Earlier items kept their positions.,CS.C07,CS.C07.M04,pending
+CS.C07.M04.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,CS.C07,CS.C07.M04,pending
+CS.C07.M04.HELP.01,Bwoo,Look at the highlighted source and the goal.,CS.C07,CS.C07.M04,pending
+CS.C07.M04.HELP.02,Bwoo,Compare the current code with the worked example.,CS.C07,CS.C07.M04,pending
+CS.C07.M04.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CS.C07,CS.C07.M04,pending
+CS.C07.M04.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,CS.C07,CS.C07.M04,pending
+CS.C07.M04.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CS.C07,CS.C07.M04,pending
+CS.C07.M04.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CS.C07,CS.C07.M04,pending
+CS.C07.M04.HELP.07,Interface,You stopped the program. You can try again when you are ready.,CS.C07,CS.C07.M04,pending
+CS.C07.M04.WORD.01,Bwoo,method. A function used through an object or value in this example.,CS.C07,CS.C07.M04,pending
+CS.C07.M05.001,Bloo,Does the last position tell us the count?,CS.C07,CS.C07.M05,pending
+CS.C07.M05.002,Bwoo,Not directly.,CS.C07,CS.C07.M05,pending
+CS.C07.M05.003,Bwoo,A two-item sequence has positions zero and one.,CS.C07,CS.C07.M05,pending
+CS.C07.M05.004,Bwoo,Use the collection size operation to count items.,CS.C07,CS.C07.M05,pending
+CS.C07.M05.005,Bloo,What does this longer list name mean?,CS.C07,CS.C07.M05,pending
+CS.C07.M05.006,Bwoo,List<string> is a growable list of text. new creates this list.,CS.C07,CS.C07.M05,pending
+CS.C07.M05.007,Bwoo,The angle brackets say what kind of item goes in it. var lets C# work out this variable type.,CS.C07,CS.C07.M05,pending
+CS.C07.M05.008,Bwoo,"Predict the count, then run.",CS.C07,CS.C07.M05,pending
+CS.C07.M05.009,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",CS.C07,CS.C07.M05,pending
+CS.C07.M05.010,Bloo,What should I look for?,CS.C07,CS.C07.M05,pending
+CS.C07.M05.011,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",CS.C07,CS.C07.M05,pending
+CS.C07.M05.012,Bwoo,Add one item and check the size again.,CS.C07,CS.C07.M05,pending
+CS.C07.M05.013,Bloo,The count tells how many items.,CS.C07,CS.C07.M05,pending
+CS.C07.M05.014,Bwoo,It is different from the last position.,CS.C07,CS.C07.M05,pending
+CS.C07.M05.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,CS.C07,CS.C07.M05,pending
+CS.C07.M05.HELP.01,Bwoo,Look at the highlighted source and the goal.,CS.C07,CS.C07.M05,pending
+CS.C07.M05.HELP.02,Bwoo,Compare the current code with the worked example.,CS.C07,CS.C07.M05,pending
+CS.C07.M05.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CS.C07,CS.C07.M05,pending
+CS.C07.M05.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,CS.C07,CS.C07.M05,pending
+CS.C07.M05.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CS.C07,CS.C07.M05,pending
+CS.C07.M05.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CS.C07,CS.C07.M05,pending
+CS.C07.M05.HELP.07,Interface,You stopped the program. You can try again when you are ready.,CS.C07,CS.C07.M05,pending
+CS.C07.M05.WORD.01,Bwoo,length. The number of items in this collection.,CS.C07,CS.C07.M05,pending
+CS.C08.OPEN.01,Bwoo,Let’s try C# together.,CS.C08,chapter,pending
+CS.C08.OPEN.02,Bloo,Why is our greeting quiet?,CS.C08,chapter,pending
+CS.C08.OPEN.03,Bwoo,"Define, call, pass a value and return a result in separate steps.",CS.C08,chapter,pending
+CS.C08.OPEN.04,Bloo,Can we look at a little example?,CS.C08,chapter,pending
+CS.C08.OPEN.05,Bwoo,Yes. We can pause whenever you want.,CS.C08,chapter,pending
+CS.C08.CLOSE.01,Bwoo,Keep your code and its result together. You can show them to a grown-up.,CS.C08,chapter,pending
+CS.C08.CLOSE.02,Bloo,Can we look again another time?,CS.C08,chapter,pending
+CS.C08.CLOSE.03,Bwoo,Yes. You can replay this chapter when you want.,CS.C08,chapter,pending
+CS.C08.M01.001,Bloo,Why is our greeting quiet?,CS.C08,CS.C08.M01,pending
+CS.C08.M01.002,Bwoo,A function definition says what a helper will do.,CS.C08,CS.C08.M01,pending
+CS.C08.M01.003,Bwoo,Defining this helper does not call it.,CS.C08,CS.C08.M01,pending
+CS.C08.M01.004,Bwoo,void means this helper gives no result value back. Its braces group the body.,CS.C08,CS.C08.M01,pending
+CS.C08.M01.005,Bwoo,"Predict the empty output, then run the definition-only program.",CS.C08,CS.C08.M01,pending
+CS.C08.M01.006,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",CS.C08,CS.C08.M01,pending
+CS.C08.M01.007,Bloo,What should I look for?,CS.C08,CS.C08.M01,pending
+CS.C08.M01.008,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",CS.C08,CS.C08.M01,pending
+CS.C08.M01.009,Bwoo,Change the message inside the helper. It still needs a call.,CS.C08,CS.C08.M01,pending
+CS.C08.M01.010,Bloo,The helper was defined.,CS.C08,CS.C08.M01,pending
+CS.C08.M01.011,Bwoo,Its body did not run yet.,CS.C08,CS.C08.M01,pending
+CS.C08.M01.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,CS.C08,CS.C08.M01,pending
+CS.C08.M01.HELP.01,Bwoo,Look at the highlighted source and the goal.,CS.C08,CS.C08.M01,pending
+CS.C08.M01.HELP.02,Bwoo,Compare the current code with the worked example.,CS.C08,CS.C08.M01,pending
+CS.C08.M01.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CS.C08,CS.C08.M01,pending
+CS.C08.M01.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,CS.C08,CS.C08.M01,pending
+CS.C08.M01.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CS.C08,CS.C08.M01,pending
+CS.C08.M01.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CS.C08,CS.C08.M01,pending
+CS.C08.M01.HELP.07,Interface,You stopped the program. You can try again when you are ready.,CS.C08,CS.C08.M01,pending
+CS.C08.M01.WORD.01,Bwoo,function. A named piece of code we can use.,CS.C08,CS.C08.M01,pending
+CS.C08.M02.001,Bloo,How do we ask it to greet us?,CS.C08,CS.C08.M02,pending
+CS.C08.M02.002,Bwoo,A call asks the helper to run.,CS.C08,CS.C08.M02,pending
+CS.C08.M02.003,Bwoo,Two calls run its body twice.,CS.C08,CS.C08.M02,pending
+CS.C08.M02.004,Bwoo,"Predict the number of greetings, then run.",CS.C08,CS.C08.M02,pending
+CS.C08.M02.005,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",CS.C08,CS.C08.M02,pending
+CS.C08.M02.006,Bloo,What should I look for?,CS.C08,CS.C08.M02,pending
+CS.C08.M02.007,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",CS.C08,CS.C08.M02,pending
+CS.C08.M02.008,Bwoo,Remove one call. Keep the definition.,CS.C08,CS.C08.M02,pending
+CS.C08.M02.009,Bloo,The definition described the work.,CS.C08,CS.C08.M02,pending
+CS.C08.M02.010,Bwoo,Each call asked for that work.,CS.C08,CS.C08.M02,pending
+CS.C08.M02.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,CS.C08,CS.C08.M02,pending
+CS.C08.M02.HELP.01,Bwoo,Look at the highlighted source and the goal.,CS.C08,CS.C08.M02,pending
+CS.C08.M02.HELP.02,Bwoo,Compare the current code with the worked example.,CS.C08,CS.C08.M02,pending
+CS.C08.M02.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CS.C08,CS.C08.M02,pending
+CS.C08.M02.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,CS.C08,CS.C08.M02,pending
+CS.C08.M02.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CS.C08,CS.C08.M02,pending
+CS.C08.M02.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CS.C08,CS.C08.M02,pending
+CS.C08.M02.HELP.07,Interface,You stopped the program. You can try again when you are ready.,CS.C08,CS.C08.M02,pending
+CS.C08.M02.WORD.01,Bwoo,call. Code that asks a function to run.,CS.C08,CS.C08.M02,pending
+CS.C08.M03.001,Bloo,Can the same helper greet different people?,CS.C08,CS.C08.M03,pending
+CS.C08.M03.002,Bwoo,The parameter is a name inside the helper.,CS.C08,CS.C08.M03,pending
+CS.C08.M03.003,Bwoo,Each call supplies the value it will use.,CS.C08,CS.C08.M03,pending
+CS.C08.M03.004,Bwoo,"Match Bloo to the first call and Bwoo to the second, then run.",CS.C08,CS.C08.M03,pending
+CS.C08.M03.005,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",CS.C08,CS.C08.M03,pending
+CS.C08.M03.006,Bloo,What should I look for?,CS.C08,CS.C08.M03,pending
+CS.C08.M03.007,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",CS.C08,CS.C08.M03,pending
+CS.C08.M03.008,Bwoo,Change one supplied name. Keep the helper definition.,CS.C08,CS.C08.M03,pending
+CS.C08.M03.009,Bloo,The same body used different supplied values.,CS.C08,CS.C08.M03,pending
+CS.C08.M03.010,Bwoo,Each call gave one value.,CS.C08,CS.C08.M03,pending
+CS.C08.M03.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,CS.C08,CS.C08.M03,pending
+CS.C08.M03.HELP.01,Bwoo,Look at the highlighted source and the goal.,CS.C08,CS.C08.M03,pending
+CS.C08.M03.HELP.02,Bwoo,Compare the current code with the worked example.,CS.C08,CS.C08.M03,pending
+CS.C08.M03.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CS.C08,CS.C08.M03,pending
+CS.C08.M03.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,CS.C08,CS.C08.M03,pending
+CS.C08.M03.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CS.C08,CS.C08.M03,pending
+CS.C08.M03.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CS.C08,CS.C08.M03,pending
+CS.C08.M03.HELP.07,Interface,You stopped the program. You can try again when you are ready.,CS.C08,CS.C08.M03,pending
+CS.C08.M03.WORD.01,Bwoo,parameter. A name in a function definition for an incoming value.,CS.C08,CS.C08.M03,pending
+CS.C08.M03.WORD.02,Bwoo,argument. A value or expression supplied in a call.,CS.C08,CS.C08.M03,pending
+CS.C08.M04.001,Bloo,Does returning a number show it?,CS.C08,CS.C08.M04,pending
+CS.C08.M04.002,Bwoo,No.,CS.C08,CS.C08.M04,pending
+CS.C08.M04.003,Bwoo,return gives a result back to the caller.,CS.C08,CS.C08.M04,pending
+CS.C08.M04.004,Bwoo,A separate output instruction shows that result here.,CS.C08,CS.C08.M04,pending
+CS.C08.M04.005,Bwoo,"Predict the returned number and the displayed line, then run.",CS.C08,CS.C08.M04,pending
+CS.C08.M04.006,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",CS.C08,CS.C08.M04,pending
+CS.C08.M04.007,Bloo,What should I look for?,CS.C08,CS.C08.M04,pending
+CS.C08.M04.008,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",CS.C08,CS.C08.M04,pending
+CS.C08.M04.009,Bwoo,Change two plus one to two plus two inside the helper.,CS.C08,CS.C08.M04,pending
+CS.C08.M04.010,Bloo,The helper returned a value.,CS.C08,CS.C08.M04,pending
+CS.C08.M04.011,Bwoo,The caller chose to display it.,CS.C08,CS.C08.M04,pending
+CS.C08.M04.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,CS.C08,CS.C08.M04,pending
+CS.C08.M04.HELP.01,Bwoo,Look at the highlighted source and the goal.,CS.C08,CS.C08.M04,pending
+CS.C08.M04.HELP.02,Bwoo,Compare the current code with the worked example.,CS.C08,CS.C08.M04,pending
+CS.C08.M04.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CS.C08,CS.C08.M04,pending
+CS.C08.M04.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,CS.C08,CS.C08.M04,pending
+CS.C08.M04.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CS.C08,CS.C08.M04,pending
+CS.C08.M04.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CS.C08,CS.C08.M04,pending
+CS.C08.M04.HELP.07,Interface,You stopped the program. You can try again when you are ready.,CS.C08,CS.C08.M04,pending
+CS.C08.M04.WORD.01,Bwoo,return. A keyword that ends this call and gives back a result when one is specified.,CS.C08,CS.C08.M04,pending
+CS.C08.M05.001,Bloo,Can every part of the program use this name?,CS.C08,CS.C08.M05,pending
+CS.C08.M05.002,Bwoo,This local name belongs inside the helper.,CS.C08,CS.C08.M05,pending
+CS.C08.M05.003,Bwoo,"It is used there, not as a new global name.",CS.C08,CS.C08.M05,pending
+CS.C08.M05.004,Bwoo,"Find the local name, then run the valid helper call.",CS.C08,CS.C08.M05,pending
+CS.C08.M05.005,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",CS.C08,CS.C08.M05,pending
+CS.C08.M05.006,Bloo,What should I look for?,CS.C08,CS.C08.M05,pending
+CS.C08.M05.007,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",CS.C08,CS.C08.M05,pending
+CS.C08.M05.008,Bwoo,"Rename the local name in its definition and use, without changing the caller.",CS.C08,CS.C08.M05,pending
+CS.C08.M05.009,Bloo,The local name stayed inside its helper.,CS.C08,CS.C08.M05,pending
+CS.C08.M05.010,Bwoo,The output came from that helper.,CS.C08,CS.C08.M05,pending
+CS.C08.M05.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,CS.C08,CS.C08.M05,pending
+CS.C08.M05.HELP.01,Bwoo,Look at the highlighted source and the goal.,CS.C08,CS.C08.M05,pending
+CS.C08.M05.HELP.02,Bwoo,Compare the current code with the worked example.,CS.C08,CS.C08.M05,pending
+CS.C08.M05.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CS.C08,CS.C08.M05,pending
+CS.C08.M05.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,CS.C08,CS.C08.M05,pending
+CS.C08.M05.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CS.C08,CS.C08.M05,pending
+CS.C08.M05.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CS.C08,CS.C08.M05,pending
+CS.C08.M05.HELP.07,Interface,You stopped the program. You can try again when you are ready.,CS.C08,CS.C08.M05,pending
+CS.C08.M05.WORD.01,Bwoo,local. Belonging to a limited part of the program.,CS.C08,CS.C08.M05,pending
+CS.C09.OPEN.01,Bwoo,Let’s try C# together.,CS.C09,chapter,pending
+CS.C09.OPEN.02,Bloo,Which part prepares our helper?,CS.C09,chapter,pending
+CS.C09.OPEN.03,Bwoo,Connect source arrangement to execution order.,CS.C09,chapter,pending
+CS.C09.OPEN.04,Bloo,Can we look at a little example?,CS.C09,chapter,pending
+CS.C09.OPEN.05,Bwoo,Yes. We can pause whenever you want.,CS.C09,chapter,pending
+CS.C09.CLOSE.01,Bwoo,Keep your code and its result together. You can show them to a grown-up.,CS.C09,chapter,pending
+CS.C09.CLOSE.02,Bloo,Can we look again another time?,CS.C09,chapter,pending
+CS.C09.CLOSE.03,Bwoo,Yes. You can replay this chapter when you want.,CS.C09,chapter,pending
+CS.C09.M01.001,Bloo,Which part prepares our helper?,CS.C09,CS.C09.M01,pending
+CS.C09.M01.002,Bwoo,"A complete example can contain setup, a helper definition and the instructions that use it.",CS.C09,CS.C09.M01,pending
+CS.C09.M01.003,Bwoo,They have different jobs.,CS.C09,CS.C09.M01,pending
+CS.C09.M01.004,Bloo,Do we need to write Main here?,CS.C09,CS.C09.M01,pending
+CS.C09.M01.005,Bwoo,Not in this program form. C# follows these top-level instructions.,CS.C09,CS.C09.M01,pending
+CS.C09.M01.006,Bwoo,using System lets us write Console. It does not show a message by itself.,CS.C09,CS.C09.M01,pending
+CS.C09.M01.007,Bwoo,"Point to each part, then run or inspect the complete example.",CS.C09,CS.C09.M01,pending
+CS.C09.M01.008,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",CS.C09,CS.C09.M01,pending
+CS.C09.M01.009,Bloo,What should I look for?,CS.C09,CS.C09.M01,pending
+CS.C09.M01.010,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",CS.C09,CS.C09.M01,pending
+CS.C09.M01.011,Bwoo,"Change the message in the helper, keeping the program structure.",CS.C09,CS.C09.M01,pending
+CS.C09.M01.012,Bloo,Different parts have different jobs.,CS.C09,CS.C09.M01,pending
+CS.C09.M01.013,Bwoo,We can find each part in the code.,CS.C09,CS.C09.M01,pending
+CS.C09.M01.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,CS.C09,CS.C09.M01,pending
+CS.C09.M01.HELP.01,Bwoo,Look at the highlighted source and the goal.,CS.C09,CS.C09.M01,pending
+CS.C09.M01.HELP.02,Bwoo,Compare the current code with the worked example.,CS.C09,CS.C09.M01,pending
+CS.C09.M01.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CS.C09,CS.C09.M01,pending
+CS.C09.M01.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,CS.C09,CS.C09.M01,pending
+CS.C09.M01.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CS.C09,CS.C09.M01,pending
+CS.C09.M01.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CS.C09,CS.C09.M01,pending
+CS.C09.M01.HELP.07,Interface,You stopped the program. You can try again when you are ready.,CS.C09,CS.C09.M01,pending
+CS.C09.M01.WORD.01,Bwoo,"definition. Code that describes a named thing, such as a function.",CS.C09,CS.C09.M01,pending
+CS.C09.M02.001,Bloo,Does every first line run first?,CS.C09,CS.C09.M02,pending
+CS.C09.M02.002,Bwoo,Source arrangement is not always execution order.,CS.C09,CS.C09.M02,pending
+CS.C09.M02.003,Bwoo,Follow the highlighted starting instruction for this language.,CS.C09,CS.C09.M02,pending
+CS.C09.M02.004,Bloo,Do we need to write Main here?,CS.C09,CS.C09.M02,pending
+CS.C09.M02.005,Bwoo,Not in this program form. C# follows these top-level instructions.,CS.C09,CS.C09.M02,pending
+CS.C09.M02.006,Bwoo,using System lets us write Console. It does not show a message by itself.,CS.C09,CS.C09.M02,pending
+CS.C09.M02.007,Bwoo,"Predict Start then Hi, then run or inspect.",CS.C09,CS.C09.M02,pending
+CS.C09.M02.008,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",CS.C09,CS.C09.M02,pending
+CS.C09.M02.009,Bloo,What should I look for?,CS.C09,CS.C09.M02,pending
+CS.C09.M02.010,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",CS.C09,CS.C09.M02,pending
+CS.C09.M02.011,Bwoo,Change Start to Ready. Keep the helper call after it.,CS.C09,CS.C09.M02,pending
+CS.C09.M02.012,Bloo,We found the starting work.,CS.C09,CS.C09.M02,pending
+CS.C09.M02.013,Bwoo,The helper body ran when called.,CS.C09,CS.C09.M02,pending
+CS.C09.M02.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,CS.C09,CS.C09.M02,pending
+CS.C09.M02.HELP.01,Bwoo,Look at the highlighted source and the goal.,CS.C09,CS.C09.M02,pending
+CS.C09.M02.HELP.02,Bwoo,Compare the current code with the worked example.,CS.C09,CS.C09.M02,pending
+CS.C09.M02.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CS.C09,CS.C09.M02,pending
+CS.C09.M02.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,CS.C09,CS.C09.M02,pending
+CS.C09.M02.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CS.C09,CS.C09.M02,pending
+CS.C09.M02.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CS.C09,CS.C09.M02,pending
+CS.C09.M02.HELP.07,Interface,You stopped the program. You can try again when you are ready.,CS.C09,CS.C09.M02,pending
+CS.C09.M02.WORD.01,Bwoo,entry point. Where execution begins in this program form.,CS.C09,CS.C09.M02,pending
+CS.C09.M03.001,Bloo,How do we know what belongs to if?,CS.C09,CS.C09.M03,pending
+CS.C09.M03.002,Bwoo,A block groups instructions.,CS.C09,CS.C09.M03,pending
+CS.C09.M03.003,Bwoo,This language uses indentation or braces to show that group.,CS.C09,CS.C09.M03,pending
+CS.C09.M03.004,Bwoo,Find the two grouped messages and the message after the group. Run.,CS.C09,CS.C09.M03,pending
+CS.C09.M03.005,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",CS.C09,CS.C09.M03,pending
+CS.C09.M03.006,Bloo,What should I look for?,CS.C09,CS.C09.M03,pending
+CS.C09.M03.007,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",CS.C09,CS.C09.M03,pending
+CS.C09.M03.008,Bwoo,Make the condition false. The message after the group still appears.,CS.C09,CS.C09.M03,pending
+CS.C09.M03.009,Bloo,The group belonged to the choice.,CS.C09,CS.C09.M03,pending
+CS.C09.M03.010,Bwoo,The later instruction was outside it.,CS.C09,CS.C09.M03,pending
+CS.C09.M03.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,CS.C09,CS.C09.M03,pending
+CS.C09.M03.HELP.01,Bwoo,Look at the highlighted source and the goal.,CS.C09,CS.C09.M03,pending
+CS.C09.M03.HELP.02,Bwoo,Compare the current code with the worked example.,CS.C09,CS.C09.M03,pending
+CS.C09.M03.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CS.C09,CS.C09.M03,pending
+CS.C09.M03.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,CS.C09,CS.C09.M03,pending
+CS.C09.M03.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CS.C09,CS.C09.M03,pending
+CS.C09.M03.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CS.C09,CS.C09.M03,pending
+CS.C09.M03.HELP.07,Interface,You stopped the program. You can try again when you are ready.,CS.C09,CS.C09.M03,pending
+CS.C09.M03.WORD.01,Bwoo,block. A group of instructions treated together.,CS.C09,CS.C09.M03,pending
+CS.C09.M04.001,Bloo,Are all these words the same kind?,CS.C09,CS.C09.M04,pending
+CS.C09.M04.002,Bwoo,No.,CS.C09,CS.C09.M04,pending
+CS.C09.M04.003,Bwoo,"A name, a written value and an operator have different jobs.",CS.C09,CS.C09.M04,pending
+CS.C09.M04.004,Bwoo,Keywords are reserved words with language meanings.,CS.C09,CS.C09.M04,pending
+CS.C09.M04.005,Bloo,Why is there a word before the name?,CS.C09,CS.C09.M04,pending
+CS.C09.M04.006,Bwoo,It tells C# the kind of value this variable holds. string is text and int is a whole number.,CS.C09,CS.C09.M04,pending
+CS.C09.M04.007,Bwoo,"Point to the name, number and assignment mark. Run the example.",CS.C09,CS.C09.M04,pending
+CS.C09.M04.008,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",CS.C09,CS.C09.M04,pending
+CS.C09.M04.009,Bloo,What should I look for?,CS.C09,CS.C09.M04,pending
+CS.C09.M04.010,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",CS.C09,CS.C09.M04,pending
+CS.C09.M04.011,Bwoo,Choose a different name and update every use. Do not use a reserved keyword.,CS.C09,CS.C09.M04,pending
+CS.C09.M04.012,Bloo,The pieces had different jobs.,CS.C09,CS.C09.M04,pending
+CS.C09.M04.013,Bwoo,Together they formed an instruction.,CS.C09,CS.C09.M04,pending
+CS.C09.M04.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,CS.C09,CS.C09.M04,pending
+CS.C09.M04.HELP.01,Bwoo,Look at the highlighted source and the goal.,CS.C09,CS.C09.M04,pending
+CS.C09.M04.HELP.02,Bwoo,Compare the current code with the worked example.,CS.C09,CS.C09.M04,pending
+CS.C09.M04.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CS.C09,CS.C09.M04,pending
+CS.C09.M04.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,CS.C09,CS.C09.M04,pending
+CS.C09.M04.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CS.C09,CS.C09.M04,pending
+CS.C09.M04.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CS.C09,CS.C09.M04,pending
+CS.C09.M04.HELP.07,Interface,You stopped the program. You can try again when you are ready.,CS.C09,CS.C09.M04,pending
+CS.C09.M04.WORD.01,Bwoo,token. A small meaningful piece of code.,CS.C09,CS.C09.M04,pending
+CS.C09.M04.WORD.02,Bwoo,keyword. A reserved word with a language meaning.,CS.C09,CS.C09.M04,pending
+CS.C09.M05.001,Bloo,Where do we go after the helper?,CS.C09,CS.C09.M05,pending
+CS.C09.M05.002,Bwoo,"At a call, follow the helper body.",CS.C09,CS.C09.M05,pending
+CS.C09.M05.003,Bwoo,"When it finishes, continue after the call.",CS.C09,CS.C09.M05,pending
+CS.C09.M05.004,Bwoo,"This is a teaching trace, not a recorded debugger.",CS.C09,CS.C09.M05,pending
+CS.C09.M05.005,Bloo,Do we need to write Main here?,CS.C09,CS.C09.M05,pending
+CS.C09.M05.006,Bwoo,Not in this program form. C# follows these top-level instructions.,CS.C09,CS.C09.M05,pending
+CS.C09.M05.007,Bwoo,using System lets us write Console. It does not show a message by itself.,CS.C09,CS.C09.M05,pending
+CS.C09.M05.008,Bwoo,"Predict Before, Hi, After. Run or inspect and compare.",CS.C09,CS.C09.M05,pending
+CS.C09.M05.009,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",CS.C09,CS.C09.M05,pending
+CS.C09.M05.010,Bloo,What should I look for?,CS.C09,CS.C09.M05,pending
+CS.C09.M05.011,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",CS.C09,CS.C09.M05,pending
+CS.C09.M05.012,Bwoo,Move the call after After and predict the order.,CS.C09,CS.C09.M05,pending
+CS.C09.M05.013,Bloo,The call visited the helper.,CS.C09,CS.C09.M05,pending
+CS.C09.M05.014,Bwoo,Then execution continued in the caller.,CS.C09,CS.C09.M05,pending
+CS.C09.M05.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,CS.C09,CS.C09.M05,pending
+CS.C09.M05.HELP.01,Bwoo,Look at the highlighted source and the goal.,CS.C09,CS.C09.M05,pending
+CS.C09.M05.HELP.02,Bwoo,Compare the current code with the worked example.,CS.C09,CS.C09.M05,pending
+CS.C09.M05.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CS.C09,CS.C09.M05,pending
+CS.C09.M05.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,CS.C09,CS.C09.M05,pending
+CS.C09.M05.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CS.C09,CS.C09.M05,pending
+CS.C09.M05.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CS.C09,CS.C09.M05,pending
+CS.C09.M05.HELP.07,Interface,You stopped the program. You can try again when you are ready.,CS.C09,CS.C09.M05,pending
+CS.C09.M05.WORD.01,Bwoo,trace. Following the steps of an example to explain its behaviour.,CS.C09,CS.C09.M05,pending
+CS.C10.OPEN.01,Bwoo,Let’s try C# together.,CS.C10,chapter,pending
+CS.C10.OPEN.02,Bloo,What shall our program do?,CS.C10,chapter,pending
+CS.C10.OPEN.03,Bwoo,Combine familiar code into one personal small program.,CS.C10,chapter,pending
+CS.C10.OPEN.04,Bloo,Can we look at a little example?,CS.C10,chapter,pending
+CS.C10.OPEN.05,Bwoo,Yes. We can pause whenever you want.,CS.C10,chapter,pending
+CS.C10.CLOSE.01,Bwoo,Keep your code and its result together. You can show them to a grown-up.,CS.C10,chapter,pending
+CS.C10.CLOSE.02,Bloo,Can we look again another time?,CS.C10,chapter,pending
+CS.C10.CLOSE.03,Bwoo,Yes. You can replay this chapter when you want.,CS.C10,chapter,pending
+CS.C10.M01.001,Bloo,What shall our program do?,CS.C10,CS.C10.M01,pending
+CS.C10.M01.002,Bwoo,Let us make a greeting for a pet.,CS.C10,CS.C10.M01,pending
+CS.C10.M01.003,Bwoo,First choose a message you want it to show.,CS.C10,CS.C10.M01,pending
+CS.C10.M01.004,Bwoo,"Say or select a short greeting goal, then inspect the starter.",CS.C10,CS.C10.M01,pending
+CS.C10.M01.005,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",CS.C10,CS.C10.M01,pending
+CS.C10.M01.006,Bloo,What should I look for?,CS.C10,CS.C10.M01,pending
+CS.C10.M01.007,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",CS.C10,CS.C10.M01,pending
+CS.C10.M01.008,Bwoo,Choose a fictional pet. You do not need to enter personal information.,CS.C10,CS.C10.M01,pending
+CS.C10.M01.009,Bloo,We chose an intended result.,CS.C10,CS.C10.M01,pending
+CS.C10.M01.010,Bwoo,Now we can check code against it.,CS.C10,CS.C10.M01,pending
+CS.C10.M01.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,CS.C10,CS.C10.M01,pending
+CS.C10.M01.HELP.01,Bwoo,Look at the highlighted source and the goal.,CS.C10,CS.C10.M01,pending
+CS.C10.M01.HELP.02,Bwoo,Compare the current code with the worked example.,CS.C10,CS.C10.M01,pending
+CS.C10.M01.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CS.C10,CS.C10.M01,pending
+CS.C10.M01.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,CS.C10,CS.C10.M01,pending
+CS.C10.M01.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CS.C10,CS.C10.M01,pending
+CS.C10.M01.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CS.C10,CS.C10.M01,pending
+CS.C10.M01.HELP.07,Interface,You stopped the program. You can try again when you are ready.,CS.C10,CS.C10.M01,pending
+CS.C10.M01.WORD.01,Bwoo,goal. What we want this program to do.,CS.C10,CS.C10.M01,pending
+CS.C10.M02.001,Bloo,Where can we keep our pet choice?,CS.C10,CS.C10.M02,pending
+CS.C10.M02.002,Bwoo,Use a variable for the pet text.,CS.C10,CS.C10.M02,pending
+CS.C10.M02.003,Bwoo,Show its value so we can check it before adding a choice.,CS.C10,CS.C10.M02,pending
+CS.C10.M02.004,Bwoo,"Edit the pet value, predict, then run.",CS.C10,CS.C10.M02,pending
+CS.C10.M02.005,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",CS.C10,CS.C10.M02,pending
+CS.C10.M02.006,Bloo,What should I look for?,CS.C10,CS.C10.M02,pending
+CS.C10.M02.007,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",CS.C10,CS.C10.M02,pending
+CS.C10.M02.008,Bwoo,Any short animal name is accepted. Keep a text value.,CS.C10,CS.C10.M02,pending
+CS.C10.M02.009,Bloo,We stored a choice using a name.,CS.C10,CS.C10.M02,pending
+CS.C10.M02.010,Bwoo,Output helped us inspect it.,CS.C10,CS.C10.M02,pending
+CS.C10.M02.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,CS.C10,CS.C10.M02,pending
+CS.C10.M02.HELP.01,Bwoo,Look at the highlighted source and the goal.,CS.C10,CS.C10.M02,pending
+CS.C10.M02.HELP.02,Bwoo,Compare the current code with the worked example.,CS.C10,CS.C10.M02,pending
+CS.C10.M02.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CS.C10,CS.C10.M02,pending
+CS.C10.M02.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,CS.C10,CS.C10.M02,pending
+CS.C10.M02.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CS.C10,CS.C10.M02,pending
+CS.C10.M02.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CS.C10,CS.C10.M02,pending
+CS.C10.M02.HELP.07,Interface,You stopped the program. You can try again when you are ready.,CS.C10,CS.C10.M02,pending
+CS.C10.M02.WORD.01,Bwoo,variable. A name used to reach a value in this program.,CS.C10,CS.C10.M02,pending
+CS.C10.M03.001,Bloo,Can cat and dog get different greetings?,CS.C10,CS.C10.M03,pending
+CS.C10.M03.002,Bwoo,Use a comparison and two branches.,CS.C10,CS.C10.M03,pending
+CS.C10.M03.003,Bwoo,Read which value makes the first branch run.,CS.C10,CS.C10.M03,pending
+CS.C10.M03.004,Bwoo,"Predict the greeting for the selected pet, then run.",CS.C10,CS.C10.M03,pending
+CS.C10.M03.005,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",CS.C10,CS.C10.M03,pending
+CS.C10.M03.006,Bloo,What should I look for?,CS.C10,CS.C10.M03,pending
+CS.C10.M03.007,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",CS.C10,CS.C10.M03,pending
+CS.C10.M03.008,Bwoo,Change the pet. A non-cat value uses the other branch in this example.,CS.C10,CS.C10.M03,pending
+CS.C10.M03.009,Bloo,The pet value shaped the check.,CS.C10,CS.C10.M03,pending
+CS.C10.M03.010,Bwoo,The check selected the greeting.,CS.C10,CS.C10.M03,pending
+CS.C10.M03.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,CS.C10,CS.C10.M03,pending
+CS.C10.M03.HELP.01,Bwoo,Look at the highlighted source and the goal.,CS.C10,CS.C10.M03,pending
+CS.C10.M03.HELP.02,Bwoo,Compare the current code with the worked example.,CS.C10,CS.C10.M03,pending
+CS.C10.M03.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CS.C10,CS.C10.M03,pending
+CS.C10.M03.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,CS.C10,CS.C10.M03,pending
+CS.C10.M03.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CS.C10,CS.C10.M03,pending
+CS.C10.M03.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CS.C10,CS.C10.M03,pending
+CS.C10.M03.HELP.07,Interface,You stopped the program. You can try again when you are ready.,CS.C10,CS.C10.M03,pending
+CS.C10.M03.WORD.01,Bwoo,condition. A check used to decide what happens.,CS.C10,CS.C10.M03,pending
+CS.C10.M04.001,Bloo,What if the greeting surprises us?,CS.C10,CS.C10.M04,pending
+CS.C10.M04.002,Bwoo,Keep the code and compare its check with our goal.,CS.C10,CS.C10.M04,pending
+CS.C10.M04.003,Bwoo,One changed value can explain a surprising branch.,CS.C10,CS.C10.M04,pending
+CS.C10.M04.004,Bwoo,"Run the valid example, then repair the compared animal to match the stated cat goal.",CS.C10,CS.C10.M04,pending
+CS.C10.M04.005,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",CS.C10,CS.C10.M04,pending
+CS.C10.M04.006,Bloo,What should I look for?,CS.C10,CS.C10.M04,pending
+CS.C10.M04.007,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",CS.C10,CS.C10.M04,pending
+CS.C10.M04.008,Bwoo,A different goal can justify keeping the original comparison. Explain the intended result.,CS.C10,CS.C10.M04,pending
+CS.C10.M04.009,Bloo,The program ran.,CS.C10,CS.C10.M04,pending
+CS.C10.M04.010,Bwoo,We checked whether its behaviour matched our goal.,CS.C10,CS.C10.M04,pending
+CS.C10.M04.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,CS.C10,CS.C10.M04,pending
+CS.C10.M04.HELP.01,Bwoo,Look at the highlighted source and the goal.,CS.C10,CS.C10.M04,pending
+CS.C10.M04.HELP.02,Bwoo,Compare the current code with the worked example.,CS.C10,CS.C10.M04,pending
+CS.C10.M04.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CS.C10,CS.C10.M04,pending
+CS.C10.M04.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,CS.C10,CS.C10.M04,pending
+CS.C10.M04.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CS.C10,CS.C10.M04,pending
+CS.C10.M04.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CS.C10,CS.C10.M04,pending
+CS.C10.M04.HELP.07,Interface,You stopped the program. You can try again when you are ready.,CS.C10,CS.C10.M04,pending
+CS.C10.M04.WORD.01,Bwoo,debugging. Finding and fixing a problem in code.,CS.C10,CS.C10.M04,pending
+CS.C10.M05.001,Bloo,Can I choose both messages?,CS.C10,CS.C10.M05,pending
+CS.C10.M05.002,Bwoo,Yes.,CS.C10,CS.C10.M05,pending
+CS.C10.M05.003,Bwoo,Keep the structure and change the pet text and greeting messages.,CS.C10,CS.C10.M05,pending
+CS.C10.M05.004,Bwoo,Predict before trying.,CS.C10,CS.C10.M05,pending
+CS.C10.M05.005,Bwoo,"Edit, predict, run and inspect your own small program.",CS.C10,CS.C10.M05,pending
+CS.C10.M05.006,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",CS.C10,CS.C10.M05,pending
+CS.C10.M05.007,Bloo,What should I look for?,CS.C10,CS.C10.M05,pending
+CS.C10.M05.008,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",CS.C10,CS.C10.M05,pending
+CS.C10.M05.009,Bwoo,Any short text choices are fine. Exact sample words are not required.,CS.C10,CS.C10.M05,pending
+CS.C10.M05.010,Bloo,You changed code and inspected its result.,CS.C10,CS.C10.M05,pending
+CS.C10.M05.011,Bwoo,Your code and output can be shown together.,CS.C10,CS.C10.M05,pending
+CS.C10.M05.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,CS.C10,CS.C10.M05,pending
+CS.C10.M05.HELP.01,Bwoo,Look at the highlighted source and the goal.,CS.C10,CS.C10.M05,pending
+CS.C10.M05.HELP.02,Bwoo,Compare the current code with the worked example.,CS.C10,CS.C10.M05,pending
+CS.C10.M05.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CS.C10,CS.C10.M05,pending
+CS.C10.M05.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,CS.C10,CS.C10.M05,pending
+CS.C10.M05.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CS.C10,CS.C10.M05,pending
+CS.C10.M05.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CS.C10,CS.C10.M05,pending
+CS.C10.M05.HELP.07,Interface,You stopped the program. You can try again when you are ready.,CS.C10,CS.C10.M05,pending
+CS.C10.M05.WORD.01,Bwoo,review. Looking again at what we made and what happened.,CS.C10,CS.C10.M05,pending
+CS.C11.OPEN.01,Bwoo,Let’s try C# together.,CS.C11,chapter,pending
+CS.C11.OPEN.02,Bloo,Does it read what I type during the run?,CS.C11,chapter,pending
+CS.C11.OPEN.03,Bwoo,Read Program input with Console.ReadLine and handle the end of input.,CS.C11,chapter,pending
+CS.C11.OPEN.04,Bloo,Can we look at a little example?,CS.C11,chapter,pending
+CS.C11.OPEN.05,Bwoo,Yes. We can pause whenever you want.,CS.C11,chapter,pending
+CS.C11.CLOSE.01,Bwoo,Keep your code and its result together. You can show them to a grown-up.,CS.C11,chapter,pending
+CS.C11.CLOSE.02,Bloo,Can we look again another time?,CS.C11,chapter,pending
+CS.C11.CLOSE.03,Bwoo,Yes. You can replay this chapter when you want.,CS.C11,chapter,pending
+CS.C11.M01.001,Bloo,Does it read what I type during the run?,CS.C11,CS.C11.M01,pending
+CS.C11.M01.002,Bwoo,Here we prepare Program input before Run.,CS.C11,CS.C11.M01,pending
+CS.C11.M01.003,Bwoo,ReadLine reads the next line from that prepared text.,CS.C11,CS.C11.M01,pending
+CS.C11.M01.004,Bloo,What do the two question marks do?,CS.C11,CS.C11.M01,pending
+CS.C11.M01.005,Bwoo,"If there is no line, this example chooses empty text. Otherwise it keeps the line it read.",CS.C11,CS.C11.M01,pending
+CS.C11.M01.006,Bwoo,"Enter Bloo on one input line, then predict and run.",CS.C11,CS.C11.M01,pending
+CS.C11.M01.007,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",CS.C11,CS.C11.M01,pending
+CS.C11.M01.008,Bloo,What should I look for?,CS.C11,CS.C11.M01,pending
+CS.C11.M01.009,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",CS.C11,CS.C11.M01,pending
+CS.C11.M01.010,Bwoo,"Try a fictional name. Explain ?? """" as the chosen empty-text fallback for no line.",CS.C11,CS.C11.M01,pending
+CS.C11.M01.011,Bloo,We prepared text before starting.,CS.C11,CS.C11.M01,pending
+CS.C11.M01.012,Bwoo,The read operation took its next line.,CS.C11,CS.C11.M01,pending
+CS.C11.M01.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,CS.C11,CS.C11.M01,pending
+CS.C11.M01.HELP.01,Bwoo,Look at the highlighted source and the goal.,CS.C11,CS.C11.M01,pending
+CS.C11.M01.HELP.02,Bwoo,Compare the current code with the worked example.,CS.C11,CS.C11.M01,pending
+CS.C11.M01.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CS.C11,CS.C11.M01,pending
+CS.C11.M01.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,CS.C11,CS.C11.M01,pending
+CS.C11.M01.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CS.C11,CS.C11.M01,pending
+CS.C11.M01.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CS.C11,CS.C11.M01,pending
+CS.C11.M01.HELP.07,Interface,You stopped the program. You can try again when you are ready.,CS.C11,CS.C11.M01,pending
+CS.C11.M01.WORD.01,Bwoo,input. Text a program reads.,CS.C11,CS.C11.M01,pending
+CS.C11.M01.WORD.02,Bwoo,standard input. The prepared stream of text this program reads.,CS.C11,CS.C11.M01,pending
+CS.C11.M02.001,Bloo,How will we see our question?,CS.C11,CS.C11.M02,pending
+CS.C11.M02.002,Bwoo,WriteLine shows the question.,CS.C11,CS.C11.M02,pending
+CS.C11.M02.003,Bwoo,ReadLine then reads the next prepared answer.,CS.C11,CS.C11.M02,pending
+CS.C11.M02.004,Bwoo,"Prepare cat, predict the two output lines and run.",CS.C11,CS.C11.M02,pending
+CS.C11.M02.005,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",CS.C11,CS.C11.M02,pending
+CS.C11.M02.006,Bloo,What should I look for?,CS.C11,CS.C11.M02,pending
+CS.C11.M02.007,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",CS.C11,CS.C11.M02,pending
+CS.C11.M02.008,Bwoo,Change the question and answer together.,CS.C11,CS.C11.M02,pending
+CS.C11.M02.009,Bloo,The prompt was output.,CS.C11,CS.C11.M02,pending
+CS.C11.M02.010,Bwoo,The answer came from prepared input.,CS.C11,CS.C11.M02,pending
+CS.C11.M02.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,CS.C11,CS.C11.M02,pending
+CS.C11.M02.HELP.01,Bwoo,Look at the highlighted source and the goal.,CS.C11,CS.C11.M02,pending
+CS.C11.M02.HELP.02,Bwoo,Compare the current code with the worked example.,CS.C11,CS.C11.M02,pending
+CS.C11.M02.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CS.C11,CS.C11.M02,pending
+CS.C11.M02.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,CS.C11,CS.C11.M02,pending
+CS.C11.M02.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CS.C11,CS.C11.M02,pending
+CS.C11.M02.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CS.C11,CS.C11.M02,pending
+CS.C11.M02.HELP.07,Interface,You stopped the program. You can try again when you are ready.,CS.C11,CS.C11.M02,pending
+CS.C11.M02.WORD.01,Bwoo,prompt. A message asking for information.,CS.C11,CS.C11.M02,pending
+CS.C11.M03.001,Bloo,Which answer comes next?,CS.C11,CS.C11.M03,pending
+CS.C11.M03.002,Bwoo,Each ReadLine call moves to the next prepared line.,CS.C11,CS.C11.M03,pending
+CS.C11.M03.003,Bwoo,The order of calls matters.,CS.C11,CS.C11.M03,pending
+CS.C11.M03.004,Bwoo,Prepare two input lines and run.,CS.C11,CS.C11.M03,pending
+CS.C11.M03.005,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",CS.C11,CS.C11.M03,pending
+CS.C11.M03.006,Bloo,What should I look for?,CS.C11,CS.C11.M03,pending
+CS.C11.M03.007,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",CS.C11,CS.C11.M03,pending
+CS.C11.M03.008,Bwoo,Swap the supplied lines and predict again.,CS.C11,CS.C11.M03,pending
+CS.C11.M03.009,Bloo,Two calls read two lines in order.,CS.C11,CS.C11.M03,pending
+CS.C11.M03.010,Bwoo,We supplied both before starting.,CS.C11,CS.C11.M03,pending
+CS.C11.M03.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,CS.C11,CS.C11.M03,pending
+CS.C11.M03.HELP.01,Bwoo,Look at the highlighted source and the goal.,CS.C11,CS.C11.M03,pending
+CS.C11.M03.HELP.02,Bwoo,Compare the current code with the worked example.,CS.C11,CS.C11.M03,pending
+CS.C11.M03.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CS.C11,CS.C11.M03,pending
+CS.C11.M03.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,CS.C11,CS.C11.M03,pending
+CS.C11.M03.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CS.C11,CS.C11.M03,pending
+CS.C11.M03.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CS.C11,CS.C11.M03,pending
+CS.C11.M03.HELP.07,Interface,You stopped the program. You can try again when you are ready.,CS.C11,CS.C11.M03,pending
+CS.C11.M03.WORD.01,Bwoo,input line. One line in the prepared input stream.,CS.C11,CS.C11.M03,pending
+CS.C11.M04.001,Bloo,Is no line the same as blank text?,CS.C11,CS.C11.M04,pending
+CS.C11.M04.002,Bwoo,No.,CS.C11,CS.C11.M04,pending
+CS.C11.M04.003,Bwoo,ReadLine returns null when no line remains.,CS.C11,CS.C11.M04,pending
+CS.C11.M04.004,Bwoo,This check chooses a message for that case.,CS.C11,CS.C11.M04,pending
+CS.C11.M04.005,Bloo,Why does string have a question mark?,CS.C11,CS.C11.M04,pending
+CS.C11.M04.006,Bwoo,string? allows null as well as text. null means no line was available here.,CS.C11,CS.C11.M04,pending
+CS.C11.M04.007,Bwoo,Run with no supplied input. Inspect the branch.,CS.C11,CS.C11.M04,pending
+CS.C11.M04.008,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",CS.C11,CS.C11.M04,pending
+CS.C11.M04.009,Bloo,What should I look for?,CS.C11,CS.C11.M04,pending
+CS.C11.M04.010,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",CS.C11,CS.C11.M04,pending
+CS.C11.M04.011,Bwoo,Then supply one word and predict the other branch. Explain string? and null before using this example.,CS.C11,CS.C11.M04,pending
+CS.C11.M04.012,Bloo,ReadLine can return null.,CS.C11,CS.C11.M04,pending
+CS.C11.M04.013,Bwoo,Our check handled that case.,CS.C11,CS.C11.M04,pending
+CS.C11.M04.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,CS.C11,CS.C11.M04,pending
+CS.C11.M04.HELP.01,Bwoo,Look at the highlighted source and the goal.,CS.C11,CS.C11.M04,pending
+CS.C11.M04.HELP.02,Bwoo,Compare the current code with the worked example.,CS.C11,CS.C11.M04,pending
+CS.C11.M04.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CS.C11,CS.C11.M04,pending
+CS.C11.M04.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,CS.C11,CS.C11.M04,pending
+CS.C11.M04.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CS.C11,CS.C11.M04,pending
+CS.C11.M04.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CS.C11,CS.C11.M04,pending
+CS.C11.M04.HELP.07,Interface,You stopped the program. You can try again when you are ready.,CS.C11,CS.C11.M04,pending
+CS.C11.M04.WORD.01,Bwoo,null. A value representing no object or no available result in this example.,CS.C11,CS.C11.M04,pending
+CS.C11.M04.WORD.02,Bwoo,nullable. Allowed to have null as well as a value of the stated type.,CS.C11,CS.C11.M04,pending
+CS.C11.M05.001,Bloo,Can our program show my choice?,CS.C11,CS.C11.M05,pending
+CS.C11.M05.002,Bwoo,It can read your prepared word and show it after a heading.,CS.C11,CS.C11.M05,pending
+CS.C11.M05.003,Bwoo,No name or personal information is needed.,CS.C11,CS.C11.M05,pending
+CS.C11.M05.004,Bwoo,"Choose a word, predict, prepare input and run.",CS.C11,CS.C11.M05,pending
+CS.C11.M05.005,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",CS.C11,CS.C11.M05,pending
+CS.C11.M05.006,Bloo,What should I look for?,CS.C11,CS.C11.M05,pending
+CS.C11.M05.007,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",CS.C11,CS.C11.M05,pending
+CS.C11.M05.008,Bwoo,Accept any short text. Do not parse a number in this first input chapter.,CS.C11,CS.C11.M05,pending
+CS.C11.M05.009,Bloo,We chose the input.,CS.C11,CS.C11.M05,pending
+CS.C11.M05.010,Bwoo,The program read it and showed it.,CS.C11,CS.C11.M05,pending
+CS.C11.M05.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,CS.C11,CS.C11.M05,pending
+CS.C11.M05.HELP.01,Bwoo,Look at the highlighted source and the goal.,CS.C11,CS.C11.M05,pending
+CS.C11.M05.HELP.02,Bwoo,Compare the current code with the worked example.,CS.C11,CS.C11.M05,pending
+CS.C11.M05.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CS.C11,CS.C11.M05,pending
+CS.C11.M05.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,CS.C11,CS.C11.M05,pending
+CS.C11.M05.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CS.C11,CS.C11.M05,pending
+CS.C11.M05.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CS.C11,CS.C11.M05,pending
+CS.C11.M05.HELP.07,Interface,You stopped the program. You can try again when you are ready.,CS.C11,CS.C11.M05,pending
+CS.C11.M05.WORD.01,Bwoo,input. Text a program reads.,CS.C11,CS.C11.M05,pending
+CS.C12.OPEN.01,Bwoo,Let’s try C# together.,CS.C12,chapter,pending
+CS.C12.OPEN.02,Bloo,Is this already our pet?,CS.C12,chapter,pending
+CS.C12.OPEN.03,Bwoo,Distinguish a class description from its separate objects.,CS.C12,chapter,pending
+CS.C12.OPEN.04,Bloo,Can we look at a little example?,CS.C12,chapter,pending
+CS.C12.OPEN.05,Bwoo,Yes. We can pause whenever you want.,CS.C12,chapter,pending
+CS.C12.CLOSE.01,Bwoo,Keep your code and its result together. You can show them to a grown-up.,CS.C12,chapter,pending
+CS.C12.CLOSE.02,Bloo,Can we look again another time?,CS.C12,chapter,pending
+CS.C12.CLOSE.03,Bwoo,Yes. You can replay this chapter when you want.,CS.C12,chapter,pending
+CS.C12.M01.001,Bloo,Is this already our pet?,CS.C12,CS.C12.M01,pending
+CS.C12.M01.002,Bwoo,A class describes a kind of object.,CS.C12,CS.C12.M01,pending
+CS.C12.M01.003,Bwoo,"This definition gives Pet a Name field, but creates no pet yet.",CS.C12,CS.C12.M01,pending
+CS.C12.M01.004,Bloo,What does public mean on this field?,CS.C12,CS.C12.M01,pending
+CS.C12.M01.005,Bwoo,It allows the calling code outside this class to reach the field. It does not put anything on the internet.,CS.C12,CS.C12.M01,pending
+CS.C12.M01.006,Bwoo,The braces group the class description. string says the field holds text.,CS.C12,CS.C12.M01,pending
+CS.C12.M01.007,Bwoo,"Find class, Pet and the field. Predict no output and run.",CS.C12,CS.C12.M01,pending
+CS.C12.M01.008,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",CS.C12,CS.C12.M01,pending
+CS.C12.M01.009,Bloo,What should I look for?,CS.C12,CS.C12.M01,pending
+CS.C12.M01.010,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",CS.C12,CS.C12.M01,pending
+CS.C12.M01.011,Bwoo,Change the starting field text. Still no object is created.,CS.C12,CS.C12.M01,pending
+CS.C12.M01.012,Bloo,A class described an object type.,CS.C12,CS.C12.M01,pending
+CS.C12.M01.013,Bwoo,It did not create an instance.,CS.C12,CS.C12.M01,pending
+CS.C12.M01.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,CS.C12,CS.C12.M01,pending
+CS.C12.M01.HELP.01,Bwoo,Look at the highlighted source and the goal.,CS.C12,CS.C12.M01,pending
+CS.C12.M01.HELP.02,Bwoo,Compare the current code with the worked example.,CS.C12,CS.C12.M01,pending
+CS.C12.M01.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CS.C12,CS.C12.M01,pending
+CS.C12.M01.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,CS.C12,CS.C12.M01,pending
+CS.C12.M01.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CS.C12,CS.C12.M01,pending
+CS.C12.M01.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CS.C12,CS.C12.M01,pending
+CS.C12.M01.HELP.07,Interface,You stopped the program. You can try again when you are ready.,CS.C12,CS.C12.M01,pending
+CS.C12.M01.WORD.01,Bwoo,class. A definition of an object type.,CS.C12,CS.C12.M01,pending
+CS.C12.M01.WORD.02,Bwoo,field. A named piece of data belonging to an instance here.,CS.C12,CS.C12.M01,pending
+CS.C12.M02.001,Bloo,How do we get a pet object?,CS.C12,CS.C12.M02,pending
+CS.C12.M02.002,Bwoo,new Pet() creates one object.,CS.C12,CS.C12.M02,pending
+CS.C12.M02.003,Bwoo,The variable pet refers to that object.,CS.C12,CS.C12.M02,pending
+CS.C12.M02.004,Bloo,What does the dot reach now?,CS.C12,CS.C12.M02,pending
+CS.C12.M02.005,Bwoo,pet.Name reaches the Name field on this pet object. The dot does not create another pet.,CS.C12,CS.C12.M02,pending
+CS.C12.M02.006,Bwoo,"Predict the field, then run.",CS.C12,CS.C12.M02,pending
+CS.C12.M02.007,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",CS.C12,CS.C12.M02,pending
+CS.C12.M02.008,Bloo,What should I look for?,CS.C12,CS.C12.M02,pending
+CS.C12.M02.009,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",CS.C12,CS.C12.M02,pending
+CS.C12.M02.010,Bwoo,Change the field value in the class and run again.,CS.C12,CS.C12.M02,pending
+CS.C12.M02.011,Bloo,new created an object.,CS.C12,CS.C12.M02,pending
+CS.C12.M02.012,Bwoo,We read one field from it.,CS.C12,CS.C12.M02,pending
+CS.C12.M02.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,CS.C12,CS.C12.M02,pending
+CS.C12.M02.HELP.01,Bwoo,Look at the highlighted source and the goal.,CS.C12,CS.C12.M02,pending
+CS.C12.M02.HELP.02,Bwoo,Compare the current code with the worked example.,CS.C12,CS.C12.M02,pending
+CS.C12.M02.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CS.C12,CS.C12.M02,pending
+CS.C12.M02.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,CS.C12,CS.C12.M02,pending
+CS.C12.M02.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CS.C12,CS.C12.M02,pending
+CS.C12.M02.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CS.C12,CS.C12.M02,pending
+CS.C12.M02.HELP.07,Interface,You stopped the program. You can try again when you are ready.,CS.C12,CS.C12.M02,pending
+CS.C12.M02.WORD.01,Bwoo,object. An instance created from a type in this example.,CS.C12,CS.C12.M02,pending
+CS.C12.M02.WORD.02,Bwoo,new. The keyword used here to create an object.,CS.C12,CS.C12.M02,pending
+CS.C12.M03.001,Bloo,Will changing one change both?,CS.C12,CS.C12.M03,pending
+CS.C12.M03.002,Bwoo,These two new calls create separate objects.,CS.C12,CS.C12.M03,pending
+CS.C12.M03.003,Bwoo,Changing the first Name field does not change the second one.,CS.C12,CS.C12.M03,pending
+CS.C12.M03.004,Bwoo,"Predict both names, then run.",CS.C12,CS.C12.M03,pending
+CS.C12.M03.005,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",CS.C12,CS.C12.M03,pending
+CS.C12.M03.006,Bloo,What should I look for?,CS.C12,CS.C12.M03,pending
+CS.C12.M03.007,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",CS.C12,CS.C12.M03,pending
+CS.C12.M03.008,Bwoo,Change second.Name instead. Keep two separate new calls.,CS.C12,CS.C12.M03,pending
+CS.C12.M03.009,Bloo,Two new calls made separate objects.,CS.C12,CS.C12.M03,pending
+CS.C12.M03.010,Bwoo,One field change affected only one object.,CS.C12,CS.C12.M03,pending
+CS.C12.M03.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,CS.C12,CS.C12.M03,pending
+CS.C12.M03.HELP.01,Bwoo,Look at the highlighted source and the goal.,CS.C12,CS.C12.M03,pending
+CS.C12.M03.HELP.02,Bwoo,Compare the current code with the worked example.,CS.C12,CS.C12.M03,pending
+CS.C12.M03.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CS.C12,CS.C12.M03,pending
+CS.C12.M03.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,CS.C12,CS.C12.M03,pending
+CS.C12.M03.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CS.C12,CS.C12.M03,pending
+CS.C12.M03.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CS.C12,CS.C12.M03,pending
+CS.C12.M03.HELP.07,Interface,You stopped the program. You can try again when you are ready.,CS.C12,CS.C12.M03,pending
+CS.C12.M03.WORD.01,Bwoo,instance. An individual object created from a type.,CS.C12,CS.C12.M03,pending
+CS.C12.M04.001,Bloo,Why did the other name see fox?,CS.C12,CS.C12.M04,pending
+CS.C12.M04.002,Bwoo,Here second receives the same object reference as first.,CS.C12,CS.C12.M04,pending
+CS.C12.M04.003,Bwoo,We did not create another object.,CS.C12,CS.C12.M04,pending
+CS.C12.M04.004,Bwoo,"Compare this assignment with new Pet(), then run.",CS.C12,CS.C12.M04,pending
+CS.C12.M04.005,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",CS.C12,CS.C12.M04,pending
+CS.C12.M04.006,Bloo,What should I look for?,CS.C12,CS.C12.M04,pending
+CS.C12.M04.007,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",CS.C12,CS.C12.M04,pending
+CS.C12.M04.008,Bwoo,Try a different field value. Do not describe reference assignment as copying the whole pet.,CS.C12,CS.C12.M04,pending
+CS.C12.M04.009,Bloo,Two variables referred to one object.,CS.C12,CS.C12.M04,pending
+CS.C12.M04.010,Bwoo,Both could reach its changed field.,CS.C12,CS.C12.M04,pending
+CS.C12.M04.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,CS.C12,CS.C12.M04,pending
+CS.C12.M04.HELP.01,Bwoo,Look at the highlighted source and the goal.,CS.C12,CS.C12.M04,pending
+CS.C12.M04.HELP.02,Bwoo,Compare the current code with the worked example.,CS.C12,CS.C12.M04,pending
+CS.C12.M04.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CS.C12,CS.C12.M04,pending
+CS.C12.M04.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,CS.C12,CS.C12.M04,pending
+CS.C12.M04.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CS.C12,CS.C12.M04,pending
+CS.C12.M04.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CS.C12,CS.C12.M04,pending
+CS.C12.M04.HELP.07,Interface,You stopped the program. You can try again when you are ready.,CS.C12,CS.C12.M04,pending
+CS.C12.M04.WORD.01,Bwoo,"reference. A value that refers to an object, not a separate copy of that object.",CS.C12,CS.C12.M04,pending
+CS.C12.M05.001,Bloo,Can the object have an action too?,CS.C12,CS.C12.M05,pending
+CS.C12.M05.002,Bwoo,This instance method reads the Name field of the object it is called on.,CS.C12,CS.C12.M05,pending
+CS.C12.M05.003,Bwoo,The class description contains the method.,CS.C12,CS.C12.M05,pending
+CS.C12.M05.004,Bwoo,Predict the greeting and call the actual method through Run.,CS.C12,CS.C12.M05,pending
+CS.C12.M05.005,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",CS.C12,CS.C12.M05,pending
+CS.C12.M05.006,Bloo,What should I look for?,CS.C12,CS.C12.M05,pending
+CS.C12.M05.007,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",CS.C12,CS.C12.M05,pending
+CS.C12.M05.008,Bwoo,"Change pet.Name before calling Greet. Explain public as access allowed from this calling code, not a networking feature.",CS.C12,CS.C12.M05,pending
+CS.C12.M05.009,Bloo,We called a method on an object.,CS.C12,CS.C12.M05,pending
+CS.C12.M05.010,Bwoo,It used that object’s field.,CS.C12,CS.C12.M05,pending
+CS.C12.M05.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,CS.C12,CS.C12.M05,pending
+CS.C12.M05.HELP.01,Bwoo,Look at the highlighted source and the goal.,CS.C12,CS.C12.M05,pending
+CS.C12.M05.HELP.02,Bwoo,Compare the current code with the worked example.,CS.C12,CS.C12.M05,pending
+CS.C12.M05.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CS.C12,CS.C12.M05,pending
+CS.C12.M05.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,CS.C12,CS.C12.M05,pending
+CS.C12.M05.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CS.C12,CS.C12.M05,pending
+CS.C12.M05.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CS.C12,CS.C12.M05,pending
+CS.C12.M05.HELP.07,Interface,You stopped the program. You can try again when you are ready.,CS.C12,CS.C12.M05,pending
+CS.C12.M05.WORD.01,Bwoo,instance method. A method called on an object and able to use its instance data.,CS.C12,CS.C12.M05,pending

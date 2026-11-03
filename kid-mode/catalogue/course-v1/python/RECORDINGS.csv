@@ -1,0 +1,1203 @@
+recording_id,speaker,caption,chapter,micro_lesson,status
+PY.C01.OPEN.01,Bwoo,Let’s try Python together.,PY.C01,chapter,pending
+PY.C01.OPEN.02,Bloo,What can we make the computer do?,PY.C01,chapter,pending
+PY.C01.OPEN.03,Bwoo,Show a message with one real instruction.,PY.C01,chapter,pending
+PY.C01.OPEN.04,Bloo,Can we look at a little example?,PY.C01,chapter,pending
+PY.C01.OPEN.05,Bwoo,Yes. We can pause whenever you want.,PY.C01,chapter,pending
+PY.C01.CLOSE.01,Bwoo,Keep your code and its result together. You can show them to a grown-up.,PY.C01,chapter,pending
+PY.C01.CLOSE.02,Bloo,Can we look again another time?,PY.C01,chapter,pending
+PY.C01.CLOSE.03,Bwoo,Yes. You can replay this chapter when you want.,PY.C01,chapter,pending
+PY.C01.M01.001,Bloo,What can we make the computer do?,PY.C01,PY.C01.M01,pending
+PY.C01.M01.002,Bwoo,We can write an instruction that shows a message.,PY.C01,PY.C01.M01,pending
+PY.C01.M01.003,Bwoo,That is a small program.,PY.C01,PY.C01.M01,pending
+PY.C01.M01.004,Bloo,Is print a special word?,PY.C01,PY.C01.M01,pending
+PY.C01.M01.005,Bwoo,It is a function Python already provides. A function is named code we can use.,PY.C01,PY.C01.M01,pending
+PY.C01.M01.006,Bwoo,This one shows our message in Output.,PY.C01,PY.C01.M01,pending
+PY.C01.M01.007,Bwoo,Look at the language name. Say or point to the message you want to show.,PY.C01,PY.C01.M01,pending
+PY.C01.M01.008,Bwoo,"You can point, say it aloud, or ask a grown-up to help.",PY.C01,PY.C01.M01,pending
+PY.C01.M01.009,Bloo,What should I look for?,PY.C01,PY.C01.M01,pending
+PY.C01.M01.010,Bwoo,We chose a message to aim for. We have not run any code yet.,PY.C01,PY.C01.M01,pending
+PY.C01.M01.011,Bwoo,Keep the example and tell a grown-up what you hope to see.,PY.C01,PY.C01.M01,pending
+PY.C01.M01.012,Bloo,A program follows instructions.,PY.C01,PY.C01.M01,pending
+PY.C01.M01.013,Bwoo,We can inspect the result.,PY.C01,PY.C01.M01,pending
+PY.C01.M01.ECHO,Bwoo,We chose a message to aim for. We have not run any code yet.,PY.C01,PY.C01.M01,pending
+PY.C01.M01.HELP.01,Bwoo,Look at the highlighted source and the goal.,PY.C01,PY.C01.M01,pending
+PY.C01.M01.HELP.02,Bwoo,Compare the current code with the worked example.,PY.C01,PY.C01.M01,pending
+PY.C01.M01.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,PY.C01,PY.C01.M01,pending
+PY.C01.M01.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,PY.C01,PY.C01.M01,pending
+PY.C01.M01.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,PY.C01,PY.C01.M01,pending
+PY.C01.M01.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C01,PY.C01.M01,pending
+PY.C01.M01.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C01,PY.C01.M01,pending
+PY.C01.M01.WORD.01,Bwoo,code. Instructions written for a computer.,PY.C01,PY.C01.M01,pending
+PY.C01.M02.001,Bloo,Where do our instructions go?,PY.C01,PY.C01.M02,pending
+PY.C01.M02.002,Bwoo,We write them in the code editor.,PY.C01,PY.C01.M02,pending
+PY.C01.M02.003,Bwoo,The cursor marks where typing will go.,PY.C01,PY.C01.M02,pending
+PY.C01.M02.004,Bwoo,Focus the real editor. Find the cursor without changing another document.,PY.C01,PY.C01.M02,pending
+PY.C01.M02.005,Bwoo,"You can point, say it aloud, or ask a grown-up to help.",PY.C01,PY.C01.M02,pending
+PY.C01.M02.006,Bloo,What should I look for?,PY.C01,PY.C01.M02,pending
+PY.C01.M02.007,Bwoo,"The editor has focus. That tells us where typing would go, not whether the code is correct.",PY.C01,PY.C01.M02,pending
+PY.C01.M02.008,Bwoo,Focus the editor using touch or keyboard. No typing test is required.,PY.C01,PY.C01.M02,pending
+PY.C01.M02.009,Bloo,The editor holds our code.,PY.C01,PY.C01.M02,pending
+PY.C01.M02.010,Bwoo,The cursor marks the typing place.,PY.C01,PY.C01.M02,pending
+PY.C01.M02.ECHO,Bwoo,"The editor has focus. That tells us where typing would go, not whether the code is correct.",PY.C01,PY.C01.M02,pending
+PY.C01.M02.HELP.01,Bwoo,Look at the highlighted source and the goal.,PY.C01,PY.C01.M02,pending
+PY.C01.M02.HELP.02,Bwoo,Compare the current code with the worked example.,PY.C01,PY.C01.M02,pending
+PY.C01.M02.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,PY.C01,PY.C01.M02,pending
+PY.C01.M02.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,PY.C01,PY.C01.M02,pending
+PY.C01.M02.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,PY.C01,PY.C01.M02,pending
+PY.C01.M02.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C01,PY.C01.M02,pending
+PY.C01.M02.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C01,PY.C01.M02,pending
+PY.C01.M02.WORD.01,Bwoo,editor. The place where we write code.,PY.C01,PY.C01.M02,pending
+PY.C01.M02.WORD.02,Bwoo,cursor. The marker for the typing position.,PY.C01,PY.C01.M02,pending
+PY.C01.M03.001,Bloo,How does our message reach the screen?,PY.C01,PY.C01.M03,pending
+PY.C01.M03.002,Bwoo,This output instruction shows the text in quotes.,PY.C01,PY.C01.M03,pending
+PY.C01.M03.003,Bwoo,We will use Run and inspect Output.,PY.C01,PY.C01.M03,pending
+PY.C01.M03.004,Bloo,Is print a special word?,PY.C01,PY.C01.M03,pending
+PY.C01.M03.005,Bwoo,It is a function Python already provides. A function is named code we can use.,PY.C01,PY.C01.M03,pending
+PY.C01.M03.006,Bwoo,This one shows our message in Output.,PY.C01,PY.C01.M03,pending
+PY.C01.M03.007,Bwoo,"Predict the message, then use the real Run control.",PY.C01,PY.C01.M03,pending
+PY.C01.M03.008,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",PY.C01,PY.C01.M03,pending
+PY.C01.M03.009,Bloo,What should I look for?,PY.C01,PY.C01.M03,pending
+PY.C01.M03.010,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",PY.C01,PY.C01.M03,pending
+PY.C01.M03.011,Bwoo,Run the same message again if you want. Look for the same result.,PY.C01,PY.C01.M03,pending
+PY.C01.M03.012,Bloo,We asked for a message.,PY.C01,PY.C01.M03,pending
+PY.C01.M03.013,Bwoo,Output shows what happened.,PY.C01,PY.C01.M03,pending
+PY.C01.M03.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,PY.C01,PY.C01.M03,pending
+PY.C01.M03.HELP.01,Bwoo,Look at the highlighted source and the goal.,PY.C01,PY.C01.M03,pending
+PY.C01.M03.HELP.02,Bwoo,Compare the current code with the worked example.,PY.C01,PY.C01.M03,pending
+PY.C01.M03.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,PY.C01,PY.C01.M03,pending
+PY.C01.M03.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,PY.C01,PY.C01.M03,pending
+PY.C01.M03.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,PY.C01,PY.C01.M03,pending
+PY.C01.M03.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C01,PY.C01.M03,pending
+PY.C01.M03.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C01,PY.C01.M03,pending
+PY.C01.M03.WORD.OUTPUT,Bwoo,print. A built-in function that writes values to standard output.,PY.C01,PY.C01.M03,pending
+PY.C01.M03.WORD.02,Bwoo,quotes. Marks surrounding text in this example.,PY.C01,PY.C01.M03,pending
+PY.C01.M03.WORD.03,Bwoo,string. A value made of text.,PY.C01,PY.C01.M03,pending
+PY.C01.M03.WORD.04,Bwoo,output. The place that displays what this program writes.,PY.C01,PY.C01.M03,pending
+PY.C01.M04.001,Bloo,What if a quote mark is missing?,PY.C01,PY.C01.M04,pending
+PY.C01.M04.002,Bwoo,The message needs its closing quote.,PY.C01,PY.C01.M04,pending
+PY.C01.M04.003,Bwoo,We will try a separate broken example and repair one mark.,PY.C01,PY.C01.M04,pending
+PY.C01.M04.004,Bwoo,"Try the separate broken practice example, inspect its real error, insert the missing quote, then run the repaired source.",PY.C01,PY.C01.M04,pending
+PY.C01.M04.005,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",PY.C01,PY.C01.M04,pending
+PY.C01.M04.006,Bloo,What should I look for?,PY.C01,PY.C01.M04,pending
+PY.C01.M04.007,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",PY.C01,PY.C01.M04,pending
+PY.C01.M04.008,Bwoo,Use the repaired example. Keep the actual error available in Technical details.,PY.C01,PY.C01.M04,pending
+PY.C01.M04.009,Bloo,A missing mark stopped this example.,PY.C01,PY.C01.M04,pending
+PY.C01.M04.010,Bwoo,Adding it let the message appear.,PY.C01,PY.C01.M04,pending
+PY.C01.M04.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,PY.C01,PY.C01.M04,pending
+PY.C01.M04.HELP.01,Bwoo,Look at the highlighted source and the goal.,PY.C01,PY.C01.M04,pending
+PY.C01.M04.HELP.02,Bwoo,Compare the current code with the worked example.,PY.C01,PY.C01.M04,pending
+PY.C01.M04.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,PY.C01,PY.C01.M04,pending
+PY.C01.M04.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,PY.C01,PY.C01.M04,pending
+PY.C01.M04.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,PY.C01,PY.C01.M04,pending
+PY.C01.M04.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C01,PY.C01.M04,pending
+PY.C01.M04.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C01,PY.C01.M04,pending
+PY.C01.M04.REPAIR.01,Bwoo,Our message needs a quote mark at each end. Let’s look for the missing one.,PY.C01,PY.C01.M04,pending
+PY.C01.M04.WORD.01,Bwoo,error. A problem reported while preparing or running code.,PY.C01,PY.C01.M04,pending
+PY.C01.M04.WORD.02,Bwoo,debugging. Finding and fixing a problem in code.,PY.C01,PY.C01.M04,pending
+PY.C01.M05.001,Bloo,Can the message be mine?,PY.C01,PY.C01.M05,pending
+PY.C01.M05.002,Bwoo,Yes.,PY.C01,PY.C01.M05,pending
+PY.C01.M05.003,Bwoo,Change the text between the quotes.,PY.C01,PY.C01.M05,pending
+PY.C01.M05.004,Bwoo,Keep the instruction and its marks.,PY.C01,PY.C01.M05,pending
+PY.C01.M05.005,Bwoo,"Choose a message, predict it, then edit and run.",PY.C01,PY.C01.M05,pending
+PY.C01.M05.006,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",PY.C01,PY.C01.M05,pending
+PY.C01.M05.007,Bloo,What should I look for?,PY.C01,PY.C01.M05,pending
+PY.C01.M05.008,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",PY.C01,PY.C01.M05,pending
+PY.C01.M05.009,Bwoo,Use any short message. Empty text is valid too; inspect the blank line rather than rejecting it.,PY.C01,PY.C01.M05,pending
+PY.C01.M05.010,Bloo,The words changed.,PY.C01,PY.C01.M05,pending
+PY.C01.M05.011,Bwoo,The message in Output changed too.,PY.C01,PY.C01.M05,pending
+PY.C01.M05.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,PY.C01,PY.C01.M05,pending
+PY.C01.M05.HELP.01,Bwoo,Look at the highlighted source and the goal.,PY.C01,PY.C01.M05,pending
+PY.C01.M05.HELP.02,Bwoo,Compare the current code with the worked example.,PY.C01,PY.C01.M05,pending
+PY.C01.M05.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,PY.C01,PY.C01.M05,pending
+PY.C01.M05.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,PY.C01,PY.C01.M05,pending
+PY.C01.M05.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,PY.C01,PY.C01.M05,pending
+PY.C01.M05.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C01,PY.C01.M05,pending
+PY.C01.M05.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C01,PY.C01.M05,pending
+PY.C01.M05.WORD.01,Bwoo,Run. The control that starts actual execution.,PY.C01,PY.C01.M05,pending
+PY.C02.OPEN.01,Bwoo,Let’s try Python together.,PY.C02,chapter,pending
+PY.C02.OPEN.02,Bloo,Which message will we see first?,PY.C02,chapter,pending
+PY.C02.OPEN.03,Bwoo,Follow the order of two instructions.,PY.C02,chapter,pending
+PY.C02.OPEN.04,Bloo,Can we look at a little example?,PY.C02,chapter,pending
+PY.C02.OPEN.05,Bwoo,Yes. We can pause whenever you want.,PY.C02,chapter,pending
+PY.C02.CLOSE.01,Bwoo,Keep your code and its result together. You can show them to a grown-up.,PY.C02,chapter,pending
+PY.C02.CLOSE.02,Bloo,Can we look again another time?,PY.C02,chapter,pending
+PY.C02.CLOSE.03,Bwoo,Yes. You can replay this chapter when you want.,PY.C02,chapter,pending
+PY.C02.M01.001,Bloo,Which message will we see first?,PY.C02,PY.C02.M01,pending
+PY.C02.M01.002,Bwoo,These two output instructions run in order.,PY.C02,PY.C02.M01,pending
+PY.C02.M01.003,Bwoo,Look from the first instruction to the next.,PY.C02,PY.C02.M01,pending
+PY.C02.M01.004,Bwoo,"Predict both messages in order, then run.",PY.C02,PY.C02.M01,pending
+PY.C02.M01.005,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",PY.C02,PY.C02.M01,pending
+PY.C02.M01.006,Bloo,What should I look for?,PY.C02,PY.C02.M01,pending
+PY.C02.M01.007,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",PY.C02,PY.C02.M01,pending
+PY.C02.M01.008,Bwoo,Choose two different greetings and keep their order.,PY.C02,PY.C02.M01,pending
+PY.C02.M01.009,Bloo,The first instruction showed its message first.,PY.C02,PY.C02.M01,pending
+PY.C02.M01.010,Bwoo,The next came after it.,PY.C02,PY.C02.M01,pending
+PY.C02.M01.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,PY.C02,PY.C02.M01,pending
+PY.C02.M01.HELP.01,Bwoo,Look at the highlighted source and the goal.,PY.C02,PY.C02.M01,pending
+PY.C02.M01.HELP.02,Bwoo,Compare the current code with the worked example.,PY.C02,PY.C02.M01,pending
+PY.C02.M01.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,PY.C02,PY.C02.M01,pending
+PY.C02.M01.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,PY.C02,PY.C02.M01,pending
+PY.C02.M01.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,PY.C02,PY.C02.M01,pending
+PY.C02.M01.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C02,PY.C02.M01,pending
+PY.C02.M01.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C02,PY.C02.M01,pending
+PY.C02.M01.WORD.01,Bwoo,sequence. An order of steps.,PY.C02,PY.C02.M01,pending
+PY.C02.M02.001,Bloo,What if we move this instruction?,PY.C02,PY.C02.M02,pending
+PY.C02.M02.002,Bwoo,Moving an instruction can change when its message appears.,PY.C02,PY.C02.M02,pending
+PY.C02.M02.003,Bwoo,Keep each instruction complete.,PY.C02,PY.C02.M02,pending
+PY.C02.M02.004,Bwoo,"Swap the two output instructions, predict, then run.",PY.C02,PY.C02.M02,pending
+PY.C02.M02.005,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",PY.C02,PY.C02.M02,pending
+PY.C02.M02.006,Bloo,What should I look for?,PY.C02,PY.C02.M02,pending
+PY.C02.M02.007,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",PY.C02,PY.C02.M02,pending
+PY.C02.M02.008,Bwoo,Any two messages are fine. Compare the order before and after.,PY.C02,PY.C02.M02,pending
+PY.C02.M02.009,Bloo,The same messages can appear in a different order.,PY.C02,PY.C02.M02,pending
+PY.C02.M02.010,Bwoo,Their instruction order matters.,PY.C02,PY.C02.M02,pending
+PY.C02.M02.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,PY.C02,PY.C02.M02,pending
+PY.C02.M02.HELP.01,Bwoo,Look at the highlighted source and the goal.,PY.C02,PY.C02.M02,pending
+PY.C02.M02.HELP.02,Bwoo,Compare the current code with the worked example.,PY.C02,PY.C02.M02,pending
+PY.C02.M02.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,PY.C02,PY.C02.M02,pending
+PY.C02.M02.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,PY.C02,PY.C02.M02,pending
+PY.C02.M02.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,PY.C02,PY.C02.M02,pending
+PY.C02.M02.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C02,PY.C02.M02,pending
+PY.C02.M02.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C02,PY.C02.M02,pending
+PY.C02.M02.WORD.01,Bwoo,statement. An instruction that forms part of a program.,PY.C02,PY.C02.M02,pending
+PY.C02.M03.001,Bloo,Can I leave myself a note?,PY.C02,PY.C02.M03,pending
+PY.C02.M03.002,Bwoo,A comment is a note in the code.,PY.C02,PY.C02.M03,pending
+PY.C02.M03.003,Bwoo,This comment does not show a message in Output.,PY.C02,PY.C02.M03,pending
+PY.C02.M03.004,Bwoo,"Find the comment, change its words, then run.",PY.C02,PY.C02.M03,pending
+PY.C02.M03.005,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",PY.C02,PY.C02.M03,pending
+PY.C02.M03.006,Bloo,What should I look for?,PY.C02,PY.C02.M03,pending
+PY.C02.M03.007,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",PY.C02,PY.C02.M03,pending
+PY.C02.M03.008,Bwoo,Write a different note. The displayed message should stay the same.,PY.C02,PY.C02.M03,pending
+PY.C02.M03.009,Bloo,People can read the note.,PY.C02,PY.C02.M03,pending
+PY.C02.M03.010,Bwoo,This program does not run it as an instruction.,PY.C02,PY.C02.M03,pending
+PY.C02.M03.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,PY.C02,PY.C02.M03,pending
+PY.C02.M03.HELP.01,Bwoo,Look at the highlighted source and the goal.,PY.C02,PY.C02.M03,pending
+PY.C02.M03.HELP.02,Bwoo,Compare the current code with the worked example.,PY.C02,PY.C02.M03,pending
+PY.C02.M03.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,PY.C02,PY.C02.M03,pending
+PY.C02.M03.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,PY.C02,PY.C02.M03,pending
+PY.C02.M03.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,PY.C02,PY.C02.M03,pending
+PY.C02.M03.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C02,PY.C02.M03,pending
+PY.C02.M03.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C02,PY.C02.M03,pending
+PY.C02.M03.WORD.01,Bwoo,comment. A note in code that is not executed.,PY.C02,PY.C02.M03,pending
+PY.C02.M04.001,Bloo,Can it show a number?,PY.C02,PY.C02.M04,pending
+PY.C02.M04.002,Bwoo,This example adds two small numbers before showing the result.,PY.C02,PY.C02.M04,pending
+PY.C02.M04.003,Bwoo,The plus sign asks for addition.,PY.C02,PY.C02.M04,pending
+PY.C02.M04.004,Bwoo,"Predict two plus one, then run.",PY.C02,PY.C02.M04,pending
+PY.C02.M04.005,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",PY.C02,PY.C02.M04,pending
+PY.C02.M04.006,Bloo,What should I look for?,PY.C02,PY.C02.M04,pending
+PY.C02.M04.007,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",PY.C02,PY.C02.M04,pending
+PY.C02.M04.008,Bwoo,Change one number to another from zero to five and predict again.,PY.C02,PY.C02.M04,pending
+PY.C02.M04.009,Bloo,The calculation made a value.,PY.C02,PY.C02.M04,pending
+PY.C02.M04.010,Bwoo,The output instruction showed it.,PY.C02,PY.C02.M04,pending
+PY.C02.M04.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,PY.C02,PY.C02.M04,pending
+PY.C02.M04.HELP.01,Bwoo,Look at the highlighted source and the goal.,PY.C02,PY.C02.M04,pending
+PY.C02.M04.HELP.02,Bwoo,Compare the current code with the worked example.,PY.C02,PY.C02.M04,pending
+PY.C02.M04.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,PY.C02,PY.C02.M04,pending
+PY.C02.M04.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,PY.C02,PY.C02.M04,pending
+PY.C02.M04.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,PY.C02,PY.C02.M04,pending
+PY.C02.M04.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C02,PY.C02.M04,pending
+PY.C02.M04.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C02,PY.C02.M04,pending
+PY.C02.M04.WORD.01,Bwoo,expression. Code that works out a value.,PY.C02,PY.C02.M04,pending
+PY.C02.M05.001,Bloo,Does every new line mean a new instruction?,PY.C02,PY.C02.M05,pending
+PY.C02.M05.002,Bwoo,Not always.,PY.C02,PY.C02.M05,pending
+PY.C02.M05.003,Bwoo,In this course we usually put one simple instruction on each line so it is easier to read.,PY.C02,PY.C02.M05,pending
+PY.C02.M05.004,Bloo,Is print a special word?,PY.C02,PY.C02.M05,pending
+PY.C02.M05.005,Bwoo,It is a function Python already provides. A function is named code we can use.,PY.C02,PY.C02.M05,pending
+PY.C02.M05.006,Bwoo,This one shows our message in Output.,PY.C02,PY.C02.M05,pending
+PY.C02.M05.007,Bwoo,"Point to the whole output instruction, then run the complete example.",PY.C02,PY.C02.M05,pending
+PY.C02.M05.008,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",PY.C02,PY.C02.M05,pending
+PY.C02.M05.009,Bloo,What should I look for?,PY.C02,PY.C02.M05,pending
+PY.C02.M05.010,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",PY.C02,PY.C02.M05,pending
+PY.C02.M05.011,Bwoo,Keep the punctuation. Change only the message.,PY.C02,PY.C02.M05,pending
+PY.C02.M05.012,Bloo,A line helps us read.,PY.C02,PY.C02.M05,pending
+PY.C02.M05.013,Bwoo,The language rules decide where an instruction ends.,PY.C02,PY.C02.M05,pending
+PY.C02.M05.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,PY.C02,PY.C02.M05,pending
+PY.C02.M05.HELP.01,Bwoo,Look at the highlighted source and the goal.,PY.C02,PY.C02.M05,pending
+PY.C02.M05.HELP.02,Bwoo,Compare the current code with the worked example.,PY.C02,PY.C02.M05,pending
+PY.C02.M05.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,PY.C02,PY.C02.M05,pending
+PY.C02.M05.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,PY.C02,PY.C02.M05,pending
+PY.C02.M05.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,PY.C02,PY.C02.M05,pending
+PY.C02.M05.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C02,PY.C02.M05,pending
+PY.C02.M05.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C02,PY.C02.M05,pending
+PY.C02.M05.WORD.01,Bwoo,punctuation. Marks that help give code its structure.,PY.C02,PY.C02.M05,pending
+PY.C03.OPEN.01,Bwoo,Let’s try Python together.,PY.C03,chapter,pending
+PY.C03.OPEN.02,Bloo,Can we keep the word cat for later?,PY.C03,chapter,pending
+PY.C03.OPEN.03,Bwoo,Use a name to refer to a value.,PY.C03,chapter,pending
+PY.C03.OPEN.04,Bloo,Can we look at a little example?,PY.C03,chapter,pending
+PY.C03.OPEN.05,Bwoo,Yes. We can pause whenever you want.,PY.C03,chapter,pending
+PY.C03.CLOSE.01,Bwoo,Keep your code and its result together. You can show them to a grown-up.,PY.C03,chapter,pending
+PY.C03.CLOSE.02,Bloo,Can we look again another time?,PY.C03,chapter,pending
+PY.C03.CLOSE.03,Bwoo,Yes. You can replay this chapter when you want.,PY.C03,chapter,pending
+PY.C03.M01.001,Bloo,Can we keep the word cat for later?,PY.C03,PY.C03.M01,pending
+PY.C03.M01.002,Bwoo,We can give the value a name.,PY.C03,PY.C03.M01,pending
+PY.C03.M01.003,Bwoo,This example uses pet to reach the text cat.,PY.C03,PY.C03.M01,pending
+PY.C03.M01.004,Bloo,What does the equals sign do here?,PY.C03,PY.C03.M01,pending
+PY.C03.M01.005,Bwoo,"Here it gives the name a value to refer to. It is an assignment, not a question.",PY.C03,PY.C03.M01,pending
+PY.C03.M01.006,Bwoo,"Predict what displaying pet will show, then run.",PY.C03,PY.C03.M01,pending
+PY.C03.M01.007,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",PY.C03,PY.C03.M01,pending
+PY.C03.M01.008,Bloo,What should I look for?,PY.C03,PY.C03.M01,pending
+PY.C03.M01.009,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",PY.C03,PY.C03.M01,pending
+PY.C03.M01.010,Bwoo,Change cat to another animal. Keep the name pet.,PY.C03,PY.C03.M01,pending
+PY.C03.M01.011,Bloo,pet refers to a value.,PY.C03,PY.C03.M01,pending
+PY.C03.M01.012,Bwoo,Showing pet shows that value.,PY.C03,PY.C03.M01,pending
+PY.C03.M01.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,PY.C03,PY.C03.M01,pending
+PY.C03.M01.HELP.01,Bwoo,Look at the highlighted source and the goal.,PY.C03,PY.C03.M01,pending
+PY.C03.M01.HELP.02,Bwoo,Compare the current code with the worked example.,PY.C03,PY.C03.M01,pending
+PY.C03.M01.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,PY.C03,PY.C03.M01,pending
+PY.C03.M01.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,PY.C03,PY.C03.M01,pending
+PY.C03.M01.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,PY.C03,PY.C03.M01,pending
+PY.C03.M01.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C03,PY.C03.M01,pending
+PY.C03.M01.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C03,PY.C03.M01,pending
+PY.C03.M01.WORD.01,Bwoo,variable. A name used to reach a value in this program.,PY.C03,PY.C03.M01,pending
+PY.C03.M01.WORD.02,Bwoo,value. A piece of information a program uses.,PY.C03,PY.C03.M01,pending
+PY.C03.M02.001,Bloo,Do I type the animal again?,PY.C03,PY.C03.M02,pending
+PY.C03.M02.002,Bwoo,No.,PY.C03,PY.C03.M02,pending
+PY.C03.M02.003,Bwoo,Use pet without quotes when you want its value.,PY.C03,PY.C03.M02,pending
+PY.C03.M02.004,Bwoo,Use the same spelling each time.,PY.C03,PY.C03.M02,pending
+PY.C03.M02.005,Bloo,What does the equals sign do here?,PY.C03,PY.C03.M02,pending
+PY.C03.M02.006,Bwoo,"Here it gives the name a value to refer to. It is an assignment, not a question.",PY.C03,PY.C03.M02,pending
+PY.C03.M02.007,Bwoo,Find where pet is introduced and where its value is read. Run.,PY.C03,PY.C03.M02,pending
+PY.C03.M02.008,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",PY.C03,PY.C03.M02,pending
+PY.C03.M02.009,Bloo,What should I look for?,PY.C03,PY.C03.M02,pending
+PY.C03.M02.010,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",PY.C03,PY.C03.M02,pending
+PY.C03.M02.011,Bwoo,"Rename pet to animal in both places, then run.",PY.C03,PY.C03.M02,pending
+PY.C03.M02.012,Bloo,One spelling connects these uses.,PY.C03,PY.C03.M02,pending
+PY.C03.M02.013,Bwoo,The output instruction reads the named value.,PY.C03,PY.C03.M02,pending
+PY.C03.M02.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,PY.C03,PY.C03.M02,pending
+PY.C03.M02.HELP.01,Bwoo,Look at the highlighted source and the goal.,PY.C03,PY.C03.M02,pending
+PY.C03.M02.HELP.02,Bwoo,Compare the current code with the worked example.,PY.C03,PY.C03.M02,pending
+PY.C03.M02.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,PY.C03,PY.C03.M02,pending
+PY.C03.M02.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,PY.C03,PY.C03.M02,pending
+PY.C03.M02.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,PY.C03,PY.C03.M02,pending
+PY.C03.M02.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C03,PY.C03.M02,pending
+PY.C03.M02.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C03,PY.C03.M02,pending
+PY.C03.M02.WORD.01,Bwoo,identifier. A name written in code.,PY.C03,PY.C03.M02,pending
+PY.C03.M03.001,Bloo,Why does this one show pet?,PY.C03,PY.C03.M03,pending
+PY.C03.M03.002,Bwoo,Quotes make the written text pet.,PY.C03,PY.C03.M03,pending
+PY.C03.M03.003,Bwoo,"Without quotes, pet asks for the value reached by that name.",PY.C03,PY.C03.M03,pending
+PY.C03.M03.004,Bwoo,"Predict the two different output lines, then run.",PY.C03,PY.C03.M03,pending
+PY.C03.M03.005,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",PY.C03,PY.C03.M03,pending
+PY.C03.M03.006,Bloo,What should I look for?,PY.C03,PY.C03.M03,pending
+PY.C03.M03.007,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",PY.C03,PY.C03.M03,pending
+PY.C03.M03.008,Bwoo,Choose a new value and compare the two outputs again.,PY.C03,PY.C03.M03,pending
+PY.C03.M03.009,Bloo,Quoted text stays written text.,PY.C03,PY.C03.M03,pending
+PY.C03.M03.010,Bwoo,An unquoted name is used to reach its value.,PY.C03,PY.C03.M03,pending
+PY.C03.M03.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,PY.C03,PY.C03.M03,pending
+PY.C03.M03.HELP.01,Bwoo,Look at the highlighted source and the goal.,PY.C03,PY.C03.M03,pending
+PY.C03.M03.HELP.02,Bwoo,Compare the current code with the worked example.,PY.C03,PY.C03.M03,pending
+PY.C03.M03.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,PY.C03,PY.C03.M03,pending
+PY.C03.M03.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,PY.C03,PY.C03.M03,pending
+PY.C03.M03.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,PY.C03,PY.C03.M03,pending
+PY.C03.M03.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C03,PY.C03.M03,pending
+PY.C03.M03.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C03,PY.C03.M03,pending
+PY.C03.M03.WORD.01,Bwoo,literal. A value written directly in code.,PY.C03,PY.C03.M03,pending
+PY.C03.M04.001,Bloo,Can a name refer to a number?,PY.C03,PY.C03.M04,pending
+PY.C03.M04.002,Bwoo,Yes.,PY.C03,PY.C03.M04,pending
+PY.C03.M04.003,Bwoo,This example gives count the whole number three.,PY.C03,PY.C03.M04,pending
+PY.C03.M04.004,Bwoo,It displays the number without quotes.,PY.C03,PY.C03.M04,pending
+PY.C03.M04.005,Bloo,What does the equals sign do here?,PY.C03,PY.C03.M04,pending
+PY.C03.M04.006,Bwoo,"Here it gives the name a value to refer to. It is an assignment, not a question.",PY.C03,PY.C03.M04,pending
+PY.C03.M04.007,Bwoo,"Predict count, then run.",PY.C03,PY.C03.M04,pending
+PY.C03.M04.008,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",PY.C03,PY.C03.M04,pending
+PY.C03.M04.009,Bloo,What should I look for?,PY.C03,PY.C03.M04,pending
+PY.C03.M04.010,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",PY.C03,PY.C03.M04,pending
+PY.C03.M04.011,Bwoo,Choose another whole number from zero to five.,PY.C03,PY.C03.M04,pending
+PY.C03.M04.012,Bloo,A value can be text or a number.,PY.C03,PY.C03.M04,pending
+PY.C03.M04.013,Bwoo,This count is a number.,PY.C03,PY.C03.M04,pending
+PY.C03.M04.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,PY.C03,PY.C03.M04,pending
+PY.C03.M04.HELP.01,Bwoo,Look at the highlighted source and the goal.,PY.C03,PY.C03.M04,pending
+PY.C03.M04.HELP.02,Bwoo,Compare the current code with the worked example.,PY.C03,PY.C03.M04,pending
+PY.C03.M04.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,PY.C03,PY.C03.M04,pending
+PY.C03.M04.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,PY.C03,PY.C03.M04,pending
+PY.C03.M04.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,PY.C03,PY.C03.M04,pending
+PY.C03.M04.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C03,PY.C03.M04,pending
+PY.C03.M04.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C03,PY.C03.M04,pending
+PY.C03.M04.WORD.01,Bwoo,"whole number. A number such as zero, one or two, without a fraction.",PY.C03,PY.C03.M04,pending
+PY.C03.M05.001,Bloo,Are these two threes the same kind?,PY.C03,PY.C03.M05,pending
+PY.C03.M05.002,Bwoo,One is the number three.,PY.C03,PY.C03.M05,pending
+PY.C03.M05.003,Bwoo,The other is the text character three.,PY.C03,PY.C03.M05,pending
+PY.C03.M05.004,Bwoo,They can look the same when shown.,PY.C03,PY.C03.M05,pending
+PY.C03.M05.005,Bloo,What does the equals sign do here?,PY.C03,PY.C03.M05,pending
+PY.C03.M05.006,Bwoo,"Here it gives the name a value to refer to. It is an assignment, not a question.",PY.C03,PY.C03.M05,pending
+PY.C03.M05.007,Bwoo,"Find the quotes and the number. Run, then point to which value is text.",PY.C03,PY.C03.M05,pending
+PY.C03.M05.008,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",PY.C03,PY.C03.M05,pending
+PY.C03.M05.009,Bloo,What should I look for?,PY.C03,PY.C03.M05,pending
+PY.C03.M05.010,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",PY.C03,PY.C03.M05,pending
+PY.C03.M05.011,Bwoo,Try the number four and the text four. Output alone does not prove their kinds.,PY.C03,PY.C03.M05,pending
+PY.C03.M05.012,Bloo,Two outputs can look alike.,PY.C03,PY.C03.M05,pending
+PY.C03.M05.013,Bwoo,Their values can have different kinds.,PY.C03,PY.C03.M05,pending
+PY.C03.M05.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,PY.C03,PY.C03.M05,pending
+PY.C03.M05.HELP.01,Bwoo,Look at the highlighted source and the goal.,PY.C03,PY.C03.M05,pending
+PY.C03.M05.HELP.02,Bwoo,Compare the current code with the worked example.,PY.C03,PY.C03.M05,pending
+PY.C03.M05.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,PY.C03,PY.C03.M05,pending
+PY.C03.M05.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,PY.C03,PY.C03.M05,pending
+PY.C03.M05.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,PY.C03,PY.C03.M05,pending
+PY.C03.M05.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C03,PY.C03.M05,pending
+PY.C03.M05.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C03,PY.C03.M05,pending
+PY.C03.M05.WORD.01,Bwoo,type. The kind of a value.,PY.C03,PY.C03.M05,pending
+PY.C04.OPEN.01,Bwoo,Let’s try Python together.,PY.C04,chapter,pending
+PY.C04.OPEN.02,Bloo,Can pet refer to dog now?,PY.C04,chapter,pending
+PY.C04.OPEN.03,Bwoo,Follow a name before and after assignment.,PY.C04,chapter,pending
+PY.C04.OPEN.04,Bloo,Can we look at a little example?,PY.C04,chapter,pending
+PY.C04.OPEN.05,Bwoo,Yes. We can pause whenever you want.,PY.C04,chapter,pending
+PY.C04.CLOSE.01,Bwoo,Keep your code and its result together. You can show them to a grown-up.,PY.C04,chapter,pending
+PY.C04.CLOSE.02,Bloo,Can we look again another time?,PY.C04,chapter,pending
+PY.C04.CLOSE.03,Bwoo,Yes. You can replay this chapter when you want.,PY.C04,chapter,pending
+PY.C04.M01.001,Bloo,Can pet refer to dog now?,PY.C04,PY.C04.M01,pending
+PY.C04.M01.002,Bwoo,Yes.,PY.C04,PY.C04.M01,pending
+PY.C04.M01.003,Bwoo,The later assignment changes the value we use through pet.,PY.C04,PY.C04.M01,pending
+PY.C04.M01.004,Bwoo,It does not change the word cat everywhere.,PY.C04,PY.C04.M01,pending
+PY.C04.M01.005,Bloo,What does the equals sign do here?,PY.C04,PY.C04.M01,pending
+PY.C04.M01.006,Bwoo,"Here it gives the name a value to refer to. It is an assignment, not a question.",PY.C04,PY.C04.M01,pending
+PY.C04.M01.007,Bwoo,"Predict the final message, then run.",PY.C04,PY.C04.M01,pending
+PY.C04.M01.008,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",PY.C04,PY.C04.M01,pending
+PY.C04.M01.009,Bloo,What should I look for?,PY.C04,PY.C04.M01,pending
+PY.C04.M01.010,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",PY.C04,PY.C04.M01,pending
+PY.C04.M01.011,Bwoo,Replace dog with another animal and run again.,PY.C04,PY.C04.M01,pending
+PY.C04.M01.012,Bloo,The later assignment changed pet.,PY.C04,PY.C04.M01,pending
+PY.C04.M01.013,Bwoo,We saw its later value.,PY.C04,PY.C04.M01,pending
+PY.C04.M01.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,PY.C04,PY.C04.M01,pending
+PY.C04.M01.HELP.01,Bwoo,Look at the highlighted source and the goal.,PY.C04,PY.C04.M01,pending
+PY.C04.M01.HELP.02,Bwoo,Compare the current code with the worked example.,PY.C04,PY.C04.M01,pending
+PY.C04.M01.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,PY.C04,PY.C04.M01,pending
+PY.C04.M01.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,PY.C04,PY.C04.M01,pending
+PY.C04.M01.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,PY.C04,PY.C04.M01,pending
+PY.C04.M01.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C04,PY.C04.M01,pending
+PY.C04.M01.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C04,PY.C04.M01,pending
+PY.C04.M01.WORD.01,Bwoo,assignment. Giving a variable a value.,PY.C04,PY.C04.M01,pending
+PY.C04.M02.001,Bloo,Will the first message change too?,PY.C04,PY.C04.M02,pending
+PY.C04.M02.002,Bwoo,No.,PY.C04,PY.C04.M02,pending
+PY.C04.M02.003,Bwoo,The first output happens before the change.,PY.C04,PY.C04.M02,pending
+PY.C04.M02.004,Bwoo,A later assignment does not rewrite an earlier result.,PY.C04,PY.C04.M02,pending
+PY.C04.M02.005,Bwoo,"Predict both outputs, then run.",PY.C04,PY.C04.M02,pending
+PY.C04.M02.006,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",PY.C04,PY.C04.M02,pending
+PY.C04.M02.007,Bloo,What should I look for?,PY.C04,PY.C04.M02,pending
+PY.C04.M02.008,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",PY.C04,PY.C04.M02,pending
+PY.C04.M02.009,Bwoo,Choose two values and inspect which one each output used.,PY.C04,PY.C04.M02,pending
+PY.C04.M02.010,Bloo,The first output used the first value.,PY.C04,PY.C04.M02,pending
+PY.C04.M02.011,Bwoo,The later output used the changed value.,PY.C04,PY.C04.M02,pending
+PY.C04.M02.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,PY.C04,PY.C04.M02,pending
+PY.C04.M02.HELP.01,Bwoo,Look at the highlighted source and the goal.,PY.C04,PY.C04.M02,pending
+PY.C04.M02.HELP.02,Bwoo,Compare the current code with the worked example.,PY.C04,PY.C04.M02,pending
+PY.C04.M02.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,PY.C04,PY.C04.M02,pending
+PY.C04.M02.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,PY.C04,PY.C04.M02,pending
+PY.C04.M02.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,PY.C04,PY.C04.M02,pending
+PY.C04.M02.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C04,PY.C04.M02,pending
+PY.C04.M02.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C04,PY.C04.M02,pending
+PY.C04.M02.WORD.01,Bwoo,current value. The value reached at this point in the run.,PY.C04,PY.C04.M02,pending
+PY.C04.M03.001,Bloo,How can two become three?,PY.C04,PY.C04.M03,pending
+PY.C04.M03.002,Bwoo,"Read the old number, add one, then assign the result.",PY.C04,PY.C04.M03,pending
+PY.C04.M03.003,Bwoo,The old value helps make the new one.,PY.C04,PY.C04.M03,pending
+PY.C04.M03.004,Bwoo,"Predict the new count, then run.",PY.C04,PY.C04.M03,pending
+PY.C04.M03.005,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",PY.C04,PY.C04.M03,pending
+PY.C04.M03.006,Bloo,What should I look for?,PY.C04,PY.C04.M03,pending
+PY.C04.M03.007,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",PY.C04,PY.C04.M03,pending
+PY.C04.M03.008,Bwoo,Start at three instead of two. Keep adding one.,PY.C04,PY.C04.M03,pending
+PY.C04.M03.009,Bloo,We read the old count first.,PY.C04,PY.C04.M03,pending
+PY.C04.M03.010,Bwoo,The result became the new count.,PY.C04,PY.C04.M03,pending
+PY.C04.M03.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,PY.C04,PY.C04.M03,pending
+PY.C04.M03.HELP.01,Bwoo,Look at the highlighted source and the goal.,PY.C04,PY.C04.M03,pending
+PY.C04.M03.HELP.02,Bwoo,Compare the current code with the worked example.,PY.C04,PY.C04.M03,pending
+PY.C04.M03.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,PY.C04,PY.C04.M03,pending
+PY.C04.M03.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,PY.C04,PY.C04.M03,pending
+PY.C04.M03.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,PY.C04,PY.C04.M03,pending
+PY.C04.M03.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C04,PY.C04.M03,pending
+PY.C04.M03.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C04,PY.C04.M03,pending
+PY.C04.M03.WORD.01,Bwoo,"operator. A mark that performs an operation, such as plus.",PY.C04,PY.C04.M03,pending
+PY.C04.M04.001,Bloo,Does changing apples change pears?,PY.C04,PY.C04.M04,pending
+PY.C04.M04.002,Bwoo,These are two separate small number variables.,PY.C04,PY.C04.M04,pending
+PY.C04.M04.003,Bwoo,Changing apples does not assign a new number to pears.,PY.C04,PY.C04.M04,pending
+PY.C04.M04.004,Bwoo,"Predict both counts, then run.",PY.C04,PY.C04.M04,pending
+PY.C04.M04.005,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",PY.C04,PY.C04.M04,pending
+PY.C04.M04.006,Bloo,What should I look for?,PY.C04,PY.C04.M04,pending
+PY.C04.M04.007,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",PY.C04,PY.C04.M04,pending
+PY.C04.M04.008,Bwoo,Change only pears and inspect which output changes.,PY.C04,PY.C04.M04,pending
+PY.C04.M04.009,Bloo,Different names can track separate information.,PY.C04,PY.C04.M04,pending
+PY.C04.M04.010,Bwoo,We changed only one here.,PY.C04,PY.C04.M04,pending
+PY.C04.M04.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,PY.C04,PY.C04.M04,pending
+PY.C04.M04.HELP.01,Bwoo,Look at the highlighted source and the goal.,PY.C04,PY.C04.M04,pending
+PY.C04.M04.HELP.02,Bwoo,Compare the current code with the worked example.,PY.C04,PY.C04.M04,pending
+PY.C04.M04.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,PY.C04,PY.C04.M04,pending
+PY.C04.M04.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,PY.C04,PY.C04.M04,pending
+PY.C04.M04.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,PY.C04,PY.C04.M04,pending
+PY.C04.M04.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C04,PY.C04.M04,pending
+PY.C04.M04.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C04,PY.C04.M04,pending
+PY.C04.M04.WORD.01,Bwoo,declaration. Introducing a variable in languages that use declarations.,PY.C04,PY.C04.M04,pending
+PY.C04.M05.001,Bloo,Why did our pet stay a cat?,PY.C04,PY.C04.M05,pending
+PY.C04.M05.002,Bwoo,The changed value went to another name.,PY.C04,PY.C04.M05,pending
+PY.C04.M05.003,Bwoo,Read the spelling at each assignment before changing anything.,PY.C04,PY.C04.M05,pending
+PY.C04.M05.004,Bwoo,"Run the valid example. Change the second assignment to pet, then run again.",PY.C04,PY.C04.M05,pending
+PY.C04.M05.005,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",PY.C04,PY.C04.M05,pending
+PY.C04.M05.006,Bloo,What should I look for?,PY.C04,PY.C04.M05,pending
+PY.C04.M05.007,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",PY.C04,PY.C04.M05,pending
+PY.C04.M05.008,Bwoo,Keep two names if that is your intention; explain which name each output reads.,PY.C04,PY.C04.M05,pending
+PY.C04.M05.009,Bloo,This program ran but surprised us.,PY.C04,PY.C04.M05,pending
+PY.C04.M05.010,Bwoo,Reading the names helped explain why.,PY.C04,PY.C04.M05,pending
+PY.C04.M05.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,PY.C04,PY.C04.M05,pending
+PY.C04.M05.HELP.01,Bwoo,Look at the highlighted source and the goal.,PY.C04,PY.C04.M05,pending
+PY.C04.M05.HELP.02,Bwoo,Compare the current code with the worked example.,PY.C04,PY.C04.M05,pending
+PY.C04.M05.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,PY.C04,PY.C04.M05,pending
+PY.C04.M05.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,PY.C04,PY.C04.M05,pending
+PY.C04.M05.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,PY.C04,PY.C04.M05,pending
+PY.C04.M05.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C04,PY.C04.M05,pending
+PY.C04.M05.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C04,PY.C04.M05,pending
+PY.C04.M05.WORD.01,Bwoo,bug. A problem in code that makes it behave differently from what we intend.,PY.C04,PY.C04.M05,pending
+PY.C05.OPEN.01,Bwoo,Let’s try Python together.,PY.C05,chapter,pending
+PY.C05.OPEN.02,Bloo,How can the program check our pet?,PY.C05,chapter,pending
+PY.C05.OPEN.03,Bwoo,Use a true-or-false check to choose a path.,PY.C05,chapter,pending
+PY.C05.OPEN.04,Bloo,Can we look at a little example?,PY.C05,chapter,pending
+PY.C05.OPEN.05,Bwoo,Yes. We can pause whenever you want.,PY.C05,chapter,pending
+PY.C05.CLOSE.01,Bwoo,Keep your code and its result together. You can show them to a grown-up.,PY.C05,chapter,pending
+PY.C05.CLOSE.02,Bloo,Can we look again another time?,PY.C05,chapter,pending
+PY.C05.CLOSE.03,Bwoo,Yes. You can replay this chapter when you want.,PY.C05,chapter,pending
+PY.C05.M01.001,Bloo,How can the program check our pet?,PY.C05,PY.C05.M01,pending
+PY.C05.M01.002,Bwoo,This comparison checks whether pet has the text cat.,PY.C05,PY.C05.M01,pending
+PY.C05.M01.003,Bwoo,Its answer is true or false.,PY.C05,PY.C05.M01,pending
+PY.C05.M01.004,Bwoo,"Predict the check, then run.",PY.C05,PY.C05.M01,pending
+PY.C05.M01.005,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",PY.C05,PY.C05.M01,pending
+PY.C05.M01.006,Bloo,What should I look for?,PY.C05,PY.C05.M01,pending
+PY.C05.M01.007,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",PY.C05,PY.C05.M01,pending
+PY.C05.M01.008,Bwoo,Change cat to dog in one place only. Predict the check again.,PY.C05,PY.C05.M01,pending
+PY.C05.M01.009,Bloo,A comparison asks a question.,PY.C05,PY.C05.M01,pending
+PY.C05.M01.010,Bwoo,Its answer is a true-or-false value.,PY.C05,PY.C05.M01,pending
+PY.C05.M01.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,PY.C05,PY.C05.M01,pending
+PY.C05.M01.HELP.01,Bwoo,Look at the highlighted source and the goal.,PY.C05,PY.C05.M01,pending
+PY.C05.M01.HELP.02,Bwoo,Compare the current code with the worked example.,PY.C05,PY.C05.M01,pending
+PY.C05.M01.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,PY.C05,PY.C05.M01,pending
+PY.C05.M01.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,PY.C05,PY.C05.M01,pending
+PY.C05.M01.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,PY.C05,PY.C05.M01,pending
+PY.C05.M01.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C05,PY.C05.M01,pending
+PY.C05.M01.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C05,PY.C05.M01,pending
+PY.C05.M01.WORD.01,Bwoo,comparison. Code that checks how values relate.,PY.C05,PY.C05.M01,pending
+PY.C05.M01.WORD.02,Bwoo,Boolean. A true-or-false value.,PY.C05,PY.C05.M01,pending
+PY.C05.M02.001,Bloo,Can a message wait for a check?,PY.C05,PY.C05.M02,pending
+PY.C05.M02.002,Bwoo,The if instruction runs its grouped message only when this check is true.,PY.C05,PY.C05.M02,pending
+PY.C05.M02.003,Bwoo,"Predict whether Meow appears, then run.",PY.C05,PY.C05.M02,pending
+PY.C05.M02.004,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",PY.C05,PY.C05.M02,pending
+PY.C05.M02.005,Bloo,What should I look for?,PY.C05,PY.C05.M02,pending
+PY.C05.M02.006,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",PY.C05,PY.C05.M02,pending
+PY.C05.M02.007,Bwoo,Change pet to dog. No message from this if is a valid result.,PY.C05,PY.C05.M02,pending
+PY.C05.M02.008,Bloo,The check controls this group.,PY.C05,PY.C05.M02,pending
+PY.C05.M02.009,Bwoo,A false check skips it.,PY.C05,PY.C05.M02,pending
+PY.C05.M02.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,PY.C05,PY.C05.M02,pending
+PY.C05.M02.HELP.01,Bwoo,Look at the highlighted source and the goal.,PY.C05,PY.C05.M02,pending
+PY.C05.M02.HELP.02,Bwoo,Compare the current code with the worked example.,PY.C05,PY.C05.M02,pending
+PY.C05.M02.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,PY.C05,PY.C05.M02,pending
+PY.C05.M02.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,PY.C05,PY.C05.M02,pending
+PY.C05.M02.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,PY.C05,PY.C05.M02,pending
+PY.C05.M02.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C05,PY.C05.M02,pending
+PY.C05.M02.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C05,PY.C05.M02,pending
+PY.C05.M02.WORD.01,Bwoo,condition. A check used to decide what happens.,PY.C05,PY.C05.M02,pending
+PY.C05.M02.WORD.02,Bwoo,if. A keyword that introduces a conditional choice.,PY.C05,PY.C05.M02,pending
+PY.C05.M03.001,Bloo,What happens when the check is false?,PY.C05,PY.C05.M03,pending
+PY.C05.M03.002,Bwoo,The else group gives the other path.,PY.C05,PY.C05.M03,pending
+PY.C05.M03.003,Bwoo,"In this example, one of the two messages runs.",PY.C05,PY.C05.M03,pending
+PY.C05.M03.004,Bwoo,"Predict which message appears, then run.",PY.C05,PY.C05.M03,pending
+PY.C05.M03.005,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",PY.C05,PY.C05.M03,pending
+PY.C05.M03.006,Bloo,What should I look for?,PY.C05,PY.C05.M03,pending
+PY.C05.M03.007,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",PY.C05,PY.C05.M03,pending
+PY.C05.M03.008,Bwoo,Choose cat or dog and predict the matching branch.,PY.C05,PY.C05.M03,pending
+PY.C05.M03.009,Bloo,One check chose between two groups.,PY.C05,PY.C05.M03,pending
+PY.C05.M03.010,Bwoo,Only the chosen message appeared.,PY.C05,PY.C05.M03,pending
+PY.C05.M03.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,PY.C05,PY.C05.M03,pending
+PY.C05.M03.HELP.01,Bwoo,Look at the highlighted source and the goal.,PY.C05,PY.C05.M03,pending
+PY.C05.M03.HELP.02,Bwoo,Compare the current code with the worked example.,PY.C05,PY.C05.M03,pending
+PY.C05.M03.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,PY.C05,PY.C05.M03,pending
+PY.C05.M03.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,PY.C05,PY.C05.M03,pending
+PY.C05.M03.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,PY.C05,PY.C05.M03,pending
+PY.C05.M03.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C05,PY.C05.M03,pending
+PY.C05.M03.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C05,PY.C05.M03,pending
+PY.C05.M03.WORD.01,Bwoo,else. A keyword introducing the alternative branch.,PY.C05,PY.C05.M03,pending
+PY.C05.M04.001,Bloo,Can we check a number too?,PY.C05,PY.C05.M04,pending
+PY.C05.M04.002,Bwoo,The greater-than sign asks whether apples is bigger than two.,PY.C05,PY.C05.M04,pending
+PY.C05.M04.003,Bwoo,It is not an assignment.,PY.C05,PY.C05.M04,pending
+PY.C05.M04.004,Bwoo,"Predict the branch for three apples, then run.",PY.C05,PY.C05.M04,pending
+PY.C05.M04.005,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",PY.C05,PY.C05.M04,pending
+PY.C05.M04.006,Bloo,What should I look for?,PY.C05,PY.C05.M04,pending
+PY.C05.M04.007,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",PY.C05,PY.C05.M04,pending
+PY.C05.M04.008,Bwoo,"Try one, two and three separately. Equality with two is not greater than two.",PY.C05,PY.C05.M04,pending
+PY.C05.M04.009,Bloo,The number changed the comparison.,PY.C05,PY.C05.M04,pending
+PY.C05.M04.010,Bwoo,The comparison chose the message.,PY.C05,PY.C05.M04,pending
+PY.C05.M04.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,PY.C05,PY.C05.M04,pending
+PY.C05.M04.HELP.01,Bwoo,Look at the highlighted source and the goal.,PY.C05,PY.C05.M04,pending
+PY.C05.M04.HELP.02,Bwoo,Compare the current code with the worked example.,PY.C05,PY.C05.M04,pending
+PY.C05.M04.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,PY.C05,PY.C05.M04,pending
+PY.C05.M04.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,PY.C05,PY.C05.M04,pending
+PY.C05.M04.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,PY.C05,PY.C05.M04,pending
+PY.C05.M04.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C05,PY.C05.M04,pending
+PY.C05.M04.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C05,PY.C05.M04,pending
+PY.C05.M04.WORD.01,Bwoo,"greater than. Bigger than, written with > in this example.",PY.C05,PY.C05.M04,pending
+PY.C05.M05.001,Bloo,Why did it choose that message?,PY.C05,PY.C05.M05,pending
+PY.C05.M05.002,Bwoo,A valid comparison may ask a different question from the one we wanted.,PY.C05,PY.C05.M05,pending
+PY.C05.M05.003,Bwoo,Read the value being compared.,PY.C05,PY.C05.M05,pending
+PY.C05.M05.004,Bwoo,"Run, then change the compared text from dog to cat and run again.",PY.C05,PY.C05.M05,pending
+PY.C05.M05.005,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",PY.C05,PY.C05.M05,pending
+PY.C05.M05.006,Bloo,What should I look for?,PY.C05,PY.C05.M05,pending
+PY.C05.M05.007,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",PY.C05,PY.C05.M05,pending
+PY.C05.M05.008,Bwoo,Choose a different animal and update the intended check.,PY.C05,PY.C05.M05,pending
+PY.C05.M05.009,Bloo,This was a valid program.,PY.C05,PY.C05.M05,pending
+PY.C05.M05.010,Bwoo,We changed its question to match our intention.,PY.C05,PY.C05.M05,pending
+PY.C05.M05.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,PY.C05,PY.C05.M05,pending
+PY.C05.M05.HELP.01,Bwoo,Look at the highlighted source and the goal.,PY.C05,PY.C05.M05,pending
+PY.C05.M05.HELP.02,Bwoo,Compare the current code with the worked example.,PY.C05,PY.C05.M05,pending
+PY.C05.M05.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,PY.C05,PY.C05.M05,pending
+PY.C05.M05.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,PY.C05,PY.C05.M05,pending
+PY.C05.M05.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,PY.C05,PY.C05.M05,pending
+PY.C05.M05.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C05,PY.C05.M05,pending
+PY.C05.M05.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C05,PY.C05.M05,pending
+PY.C05.M05.WORD.01,Bwoo,branch. One possible path through a choice.,PY.C05,PY.C05.M05,pending
+PY.C06.OPEN.01,Bwoo,Let’s try Python together.,PY.C06,chapter,pending
+PY.C06.OPEN.02,Bloo,Must I write the same message three times?,PY.C06,chapter,pending
+PY.C06.OPEN.03,Bwoo,Recognise each repeated action separately.,PY.C06,chapter,pending
+PY.C06.OPEN.04,Bloo,Can we look at a little example?,PY.C06,chapter,pending
+PY.C06.OPEN.05,Bwoo,Yes. We can pause whenever you want.,PY.C06,chapter,pending
+PY.C06.CLOSE.01,Bwoo,Keep your code and its result together. You can show them to a grown-up.,PY.C06,chapter,pending
+PY.C06.CLOSE.02,Bloo,Can we look again another time?,PY.C06,chapter,pending
+PY.C06.CLOSE.03,Bwoo,Yes. You can replay this chapter when you want.,PY.C06,chapter,pending
+PY.C06.M01.001,Bloo,Must I write the same message three times?,PY.C06,PY.C06.M01,pending
+PY.C06.M01.002,Bwoo,A loop can repeat the same instruction.,PY.C06,PY.C06.M01,pending
+PY.C06.M01.003,Bwoo,This loop is set up to show Hop three times.,PY.C06,PY.C06.M01,pending
+PY.C06.M01.004,Bloo,What does range give us?,PY.C06,PY.C06.M01,pending
+PY.C06.M01.005,Bwoo,"With three here, it gives zero, one and two. The indented message runs once for each number.",PY.C06,PY.C06.M01,pending
+PY.C06.M01.006,Bwoo,"Predict the number of lines, then run.",PY.C06,PY.C06.M01,pending
+PY.C06.M01.007,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",PY.C06,PY.C06.M01,pending
+PY.C06.M01.008,Bloo,What should I look for?,PY.C06,PY.C06.M01,pending
+PY.C06.M01.009,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",PY.C06,PY.C06.M01,pending
+PY.C06.M01.010,Bwoo,Change the repeat count to two. Count the actual output lines.,PY.C06,PY.C06.M01,pending
+PY.C06.M01.011,Bloo,One body ran several times.,PY.C06,PY.C06.M01,pending
+PY.C06.M01.012,Bwoo,Each run produced one message.,PY.C06,PY.C06.M01,pending
+PY.C06.M01.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,PY.C06,PY.C06.M01,pending
+PY.C06.M01.HELP.01,Bwoo,Look at the highlighted source and the goal.,PY.C06,PY.C06.M01,pending
+PY.C06.M01.HELP.02,Bwoo,Compare the current code with the worked example.,PY.C06,PY.C06.M01,pending
+PY.C06.M01.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,PY.C06,PY.C06.M01,pending
+PY.C06.M01.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,PY.C06,PY.C06.M01,pending
+PY.C06.M01.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,PY.C06,PY.C06.M01,pending
+PY.C06.M01.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C06,PY.C06.M01,pending
+PY.C06.M01.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C06,PY.C06.M01,pending
+PY.C06.M01.WORD.01,Bwoo,loop. Code that repeats a group of instructions.,PY.C06,PY.C06.M01,pending
+PY.C06.M02.001,Bloo,What if we want only two?,PY.C06,PY.C06.M02,pending
+PY.C06.M02.002,Bwoo,The repeat count controls how often this body runs.,PY.C06,PY.C06.M02,pending
+PY.C06.M02.003,Bwoo,Change only that count first.,PY.C06,PY.C06.M02,pending
+PY.C06.M02.004,Bloo,What does range give us?,PY.C06,PY.C06.M02,pending
+PY.C06.M02.005,Bwoo,"With three here, it gives zero, one and two. The indented message runs once for each number.",PY.C06,PY.C06.M02,pending
+PY.C06.M02.006,Bwoo,"Change three to two in the loop limit, predict, then run.",PY.C06,PY.C06.M02,pending
+PY.C06.M02.007,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",PY.C06,PY.C06.M02,pending
+PY.C06.M02.008,Bloo,What should I look for?,PY.C06,PY.C06.M02,pending
+PY.C06.M02.009,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",PY.C06,PY.C06.M02,pending
+PY.C06.M02.010,Bwoo,Try one or zero. Zero repeats produce no Hop lines.,PY.C06,PY.C06.M02,pending
+PY.C06.M02.011,Bloo,Changing the count changed the repetitions.,PY.C06,PY.C06.M02,pending
+PY.C06.M02.012,Bwoo,Zero repeats can be intentional.,PY.C06,PY.C06.M02,pending
+PY.C06.M02.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,PY.C06,PY.C06.M02,pending
+PY.C06.M02.HELP.01,Bwoo,Look at the highlighted source and the goal.,PY.C06,PY.C06.M02,pending
+PY.C06.M02.HELP.02,Bwoo,Compare the current code with the worked example.,PY.C06,PY.C06.M02,pending
+PY.C06.M02.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,PY.C06,PY.C06.M02,pending
+PY.C06.M02.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,PY.C06,PY.C06.M02,pending
+PY.C06.M02.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,PY.C06,PY.C06.M02,pending
+PY.C06.M02.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C06,PY.C06.M02,pending
+PY.C06.M02.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C06,PY.C06.M02,pending
+PY.C06.M02.WORD.01,Bwoo,iteration. One pass through a loop body.,PY.C06,PY.C06.M02,pending
+PY.C06.M03.001,Bloo,Why does it start with zero?,PY.C06,PY.C06.M03,pending
+PY.C06.M03.002,Bwoo,This loop counts from zero.,PY.C06,PY.C06.M03,pending
+PY.C06.M03.003,Bwoo,"With a limit of three, it uses zero, one and two.",PY.C06,PY.C06.M03,pending
+PY.C06.M03.004,Bloo,What does range give us?,PY.C06,PY.C06.M03,pending
+PY.C06.M03.005,Bwoo,"With three here, it gives zero, one and two. The indented message runs once for each number.",PY.C06,PY.C06.M03,pending
+PY.C06.M03.006,Bwoo,"Predict all three numbers, then run.",PY.C06,PY.C06.M03,pending
+PY.C06.M03.007,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",PY.C06,PY.C06.M03,pending
+PY.C06.M03.008,Bloo,What should I look for?,PY.C06,PY.C06.M03,pending
+PY.C06.M03.009,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",PY.C06,PY.C06.M03,pending
+PY.C06.M03.010,Bwoo,"Change the limit to two. Look for zero and one, not two.",PY.C06,PY.C06.M03,pending
+PY.C06.M03.011,Bloo,The starting number was zero.,PY.C06,PY.C06.M03,pending
+PY.C06.M03.012,Bwoo,The stopping limit was not included.,PY.C06,PY.C06.M03,pending
+PY.C06.M03.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,PY.C06,PY.C06.M03,pending
+PY.C06.M03.HELP.01,Bwoo,Look at the highlighted source and the goal.,PY.C06,PY.C06.M03,pending
+PY.C06.M03.HELP.02,Bwoo,Compare the current code with the worked example.,PY.C06,PY.C06.M03,pending
+PY.C06.M03.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,PY.C06,PY.C06.M03,pending
+PY.C06.M03.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,PY.C06,PY.C06.M03,pending
+PY.C06.M03.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,PY.C06,PY.C06.M03,pending
+PY.C06.M03.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C06,PY.C06.M03,pending
+PY.C06.M03.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C06,PY.C06.M03,pending
+PY.C06.M03.WORD.01,Bwoo,index. A position number; many sequence positions start at zero.,PY.C06,PY.C06.M03,pending
+PY.C06.M04.001,Bloo,Can a loop visit different animals?,PY.C06,PY.C06.M04,pending
+PY.C06.M04.002,Bwoo,This loop visits each item in a small collection.,PY.C06,PY.C06.M04,pending
+PY.C06.M04.003,Bwoo,The pet name reaches one item at a time.,PY.C06,PY.C06.M04,pending
+PY.C06.M04.004,Bloo,What are the square brackets for?,PY.C06,PY.C06.M04,pending
+PY.C06.M04.005,Bwoo,Here they make a list. Later brackets choose an item by its position.,PY.C06,PY.C06.M04,pending
+PY.C06.M04.006,Bwoo,"Predict the two animal lines, then run.",PY.C06,PY.C06.M04,pending
+PY.C06.M04.007,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",PY.C06,PY.C06.M04,pending
+PY.C06.M04.008,Bloo,What should I look for?,PY.C06,PY.C06.M04,pending
+PY.C06.M04.009,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",PY.C06,PY.C06.M04,pending
+PY.C06.M04.010,Bwoo,Swap the two items. Predict their new visiting order.,PY.C06,PY.C06.M04,pending
+PY.C06.M04.011,Bloo,The loop visited the items in order.,PY.C06,PY.C06.M04,pending
+PY.C06.M04.012,Bwoo,Each visit showed one value.,PY.C06,PY.C06.M04,pending
+PY.C06.M04.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,PY.C06,PY.C06.M04,pending
+PY.C06.M04.HELP.01,Bwoo,Look at the highlighted source and the goal.,PY.C06,PY.C06.M04,pending
+PY.C06.M04.HELP.02,Bwoo,Compare the current code with the worked example.,PY.C06,PY.C06.M04,pending
+PY.C06.M04.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,PY.C06,PY.C06.M04,pending
+PY.C06.M04.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,PY.C06,PY.C06.M04,pending
+PY.C06.M04.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,PY.C06,PY.C06.M04,pending
+PY.C06.M04.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C06,PY.C06.M04,pending
+PY.C06.M04.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C06,PY.C06.M04,pending
+PY.C06.M04.WORD.01,Bwoo,item. One value in a collection.,PY.C06,PY.C06.M04,pending
+PY.C06.M05.001,Bloo,How does this loop know when to stop?,PY.C06,PY.C06.M05,pending
+PY.C06.M05.002,Bwoo,A while loop checks before each turn.,PY.C06,PY.C06.M05,pending
+PY.C06.M05.003,Bwoo,This body increases the count so the check eventually becomes false.,PY.C06,PY.C06.M05,pending
+PY.C06.M05.004,Bwoo,"Trace zero and one, then run the bounded example.",PY.C06,PY.C06.M05,pending
+PY.C06.M05.005,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",PY.C06,PY.C06.M05,pending
+PY.C06.M05.006,Bloo,What should I look for?,PY.C06,PY.C06.M05,pending
+PY.C06.M05.007,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",PY.C06,PY.C06.M05,pending
+PY.C06.M05.008,Bwoo,Change the limit from two to three; keep the update. Do not remove it.,PY.C06,PY.C06.M05,pending
+PY.C06.M05.009,Bloo,The check happened before each turn.,PY.C06,PY.C06.M05,pending
+PY.C06.M05.010,Bwoo,The update let the loop finish.,PY.C06,PY.C06.M05,pending
+PY.C06.M05.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,PY.C06,PY.C06.M05,pending
+PY.C06.M05.HELP.01,Bwoo,Look at the highlighted source and the goal.,PY.C06,PY.C06.M05,pending
+PY.C06.M05.HELP.02,Bwoo,Compare the current code with the worked example.,PY.C06,PY.C06.M05,pending
+PY.C06.M05.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,PY.C06,PY.C06.M05,pending
+PY.C06.M05.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,PY.C06,PY.C06.M05,pending
+PY.C06.M05.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,PY.C06,PY.C06.M05,pending
+PY.C06.M05.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C06,PY.C06.M05,pending
+PY.C06.M05.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C06,PY.C06.M05,pending
+PY.C06.M05.WORD.01,Bwoo,while. A keyword for repeating while a condition stays true.,PY.C06,PY.C06.M05,pending
+PY.C07.OPEN.01,Bwoo,Let’s try Python together.,PY.C07,chapter,pending
+PY.C07.OPEN.02,Bloo,Can one collection keep both animals?,PY.C07,chapter,pending
+PY.C07.OPEN.03,Bwoo,Use positions to read and change several values.,PY.C07,chapter,pending
+PY.C07.OPEN.04,Bloo,Can we look at a little example?,PY.C07,chapter,pending
+PY.C07.OPEN.05,Bwoo,Yes. We can pause whenever you want.,PY.C07,chapter,pending
+PY.C07.CLOSE.01,Bwoo,Keep your code and its result together. You can show them to a grown-up.,PY.C07,chapter,pending
+PY.C07.CLOSE.02,Bloo,Can we look again another time?,PY.C07,chapter,pending
+PY.C07.CLOSE.03,Bwoo,Yes. You can replay this chapter when you want.,PY.C07,chapter,pending
+PY.C07.M01.001,Bloo,Can one collection keep both animals?,PY.C07,PY.C07.M01,pending
+PY.C07.M01.002,Bwoo,This collection keeps cat and dog in order.,PY.C07,PY.C07.M01,pending
+PY.C07.M01.003,Bwoo,We can reach its first item by position zero.,PY.C07,PY.C07.M01,pending
+PY.C07.M01.004,Bloo,What are the square brackets for?,PY.C07,PY.C07.M01,pending
+PY.C07.M01.005,Bwoo,Here they make a list. Later brackets choose an item by its position.,PY.C07,PY.C07.M01,pending
+PY.C07.M01.006,Bwoo,"Predict the item at zero, then run.",PY.C07,PY.C07.M01,pending
+PY.C07.M01.007,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",PY.C07,PY.C07.M01,pending
+PY.C07.M01.008,Bloo,What should I look for?,PY.C07,PY.C07.M01,pending
+PY.C07.M01.009,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",PY.C07,PY.C07.M01,pending
+PY.C07.M01.010,Bwoo,Change the first animal and inspect position zero again.,PY.C07,PY.C07.M01,pending
+PY.C07.M01.011,Bloo,One collection kept two values.,PY.C07,PY.C07.M01,pending
+PY.C07.M01.012,Bwoo,Position zero reached the first one.,PY.C07,PY.C07.M01,pending
+PY.C07.M01.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,PY.C07,PY.C07.M01,pending
+PY.C07.M01.HELP.01,Bwoo,Look at the highlighted source and the goal.,PY.C07,PY.C07.M01,pending
+PY.C07.M01.HELP.02,Bwoo,Compare the current code with the worked example.,PY.C07,PY.C07.M01,pending
+PY.C07.M01.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,PY.C07,PY.C07.M01,pending
+PY.C07.M01.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,PY.C07,PY.C07.M01,pending
+PY.C07.M01.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,PY.C07,PY.C07.M01,pending
+PY.C07.M01.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C07,PY.C07.M01,pending
+PY.C07.M01.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C07,PY.C07.M01,pending
+PY.C07.M01.WORD.01,Bwoo,collection. Several values kept together in an organised way.,PY.C07,PY.C07.M01,pending
+PY.C07.M02.001,Bloo,Is the second position two?,PY.C07,PY.C07.M02,pending
+PY.C07.M02.002,Bwoo,"In this sequence, positions start at zero.",PY.C07,PY.C07.M02,pending
+PY.C07.M02.003,Bwoo,The second item is at position one.,PY.C07,PY.C07.M02,pending
+PY.C07.M02.004,Bloo,What are the square brackets for?,PY.C07,PY.C07.M02,pending
+PY.C07.M02.005,Bwoo,Here they make a list. Later brackets choose an item by its position.,PY.C07,PY.C07.M02,pending
+PY.C07.M02.006,Bwoo,"Predict position one, then run.",PY.C07,PY.C07.M02,pending
+PY.C07.M02.007,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",PY.C07,PY.C07.M02,pending
+PY.C07.M02.008,Bloo,What should I look for?,PY.C07,PY.C07.M02,pending
+PY.C07.M02.009,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",PY.C07,PY.C07.M02,pending
+PY.C07.M02.010,Bwoo,Swap the items and predict positions zero and one.,PY.C07,PY.C07.M02,pending
+PY.C07.M02.011,Bloo,Position one reached the second item.,PY.C07,PY.C07.M02,pending
+PY.C07.M02.012,Bwoo,Position numbers start at zero here.,PY.C07,PY.C07.M02,pending
+PY.C07.M02.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,PY.C07,PY.C07.M02,pending
+PY.C07.M02.HELP.01,Bwoo,Look at the highlighted source and the goal.,PY.C07,PY.C07.M02,pending
+PY.C07.M02.HELP.02,Bwoo,Compare the current code with the worked example.,PY.C07,PY.C07.M02,pending
+PY.C07.M02.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,PY.C07,PY.C07.M02,pending
+PY.C07.M02.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,PY.C07,PY.C07.M02,pending
+PY.C07.M02.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,PY.C07,PY.C07.M02,pending
+PY.C07.M02.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C07,PY.C07.M02,pending
+PY.C07.M02.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C07,PY.C07.M02,pending
+PY.C07.M02.WORD.01,Bwoo,position. A numbered place in this sequence.,PY.C07,PY.C07.M02,pending
+PY.C07.M03.001,Bloo,Can cat become fox without changing dog?,PY.C07,PY.C07.M03,pending
+PY.C07.M03.002,Bwoo,Assign a new value at position zero.,PY.C07,PY.C07.M03,pending
+PY.C07.M03.003,Bwoo,This changes that item in this collection.,PY.C07,PY.C07.M03,pending
+PY.C07.M03.004,Bwoo,"Predict both items after the assignment, then run.",PY.C07,PY.C07.M03,pending
+PY.C07.M03.005,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",PY.C07,PY.C07.M03,pending
+PY.C07.M03.006,Bloo,What should I look for?,PY.C07,PY.C07.M03,pending
+PY.C07.M03.007,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",PY.C07,PY.C07.M03,pending
+PY.C07.M03.008,Bwoo,Change position one instead. Keep both positions in range.,PY.C07,PY.C07.M03,pending
+PY.C07.M03.009,Bloo,One position got a new value.,PY.C07,PY.C07.M03,pending
+PY.C07.M03.010,Bwoo,The other item stayed the same.,PY.C07,PY.C07.M03,pending
+PY.C07.M03.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,PY.C07,PY.C07.M03,pending
+PY.C07.M03.HELP.01,Bwoo,Look at the highlighted source and the goal.,PY.C07,PY.C07.M03,pending
+PY.C07.M03.HELP.02,Bwoo,Compare the current code with the worked example.,PY.C07,PY.C07.M03,pending
+PY.C07.M03.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,PY.C07,PY.C07.M03,pending
+PY.C07.M03.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,PY.C07,PY.C07.M03,pending
+PY.C07.M03.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,PY.C07,PY.C07.M03,pending
+PY.C07.M03.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C07,PY.C07.M03,pending
+PY.C07.M03.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C07,PY.C07.M03,pending
+PY.C07.M03.WORD.01,Bwoo,element. Another word for an item in a collection.,PY.C07,PY.C07.M03,pending
+PY.C07.M04.001,Bloo,Can the collection grow?,PY.C07,PY.C07.M04,pending
+PY.C07.M04.002,Bwoo,This growable collection has an operation that adds an item at the end.,PY.C07,PY.C07.M04,pending
+PY.C07.M04.003,Bwoo,Existing items keep their order.,PY.C07,PY.C07.M04,pending
+PY.C07.M04.004,Bloo,What are the square brackets for?,PY.C07,PY.C07.M04,pending
+PY.C07.M04.005,Bwoo,Here they make a list. Later brackets choose an item by its position.,PY.C07,PY.C07.M04,pending
+PY.C07.M04.006,Bwoo,"Predict the new last animal, then run.",PY.C07,PY.C07.M04,pending
+PY.C07.M04.007,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",PY.C07,PY.C07.M04,pending
+PY.C07.M04.008,Bloo,What should I look for?,PY.C07,PY.C07.M04,pending
+PY.C07.M04.009,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",PY.C07,PY.C07.M04,pending
+PY.C07.M04.010,Bwoo,Add a different animal at the end and show its position.,PY.C07,PY.C07.M04,pending
+PY.C07.M04.011,Bloo,An item was added at the end.,PY.C07,PY.C07.M04,pending
+PY.C07.M04.012,Bwoo,Earlier items kept their positions.,PY.C07,PY.C07.M04,pending
+PY.C07.M04.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,PY.C07,PY.C07.M04,pending
+PY.C07.M04.HELP.01,Bwoo,Look at the highlighted source and the goal.,PY.C07,PY.C07.M04,pending
+PY.C07.M04.HELP.02,Bwoo,Compare the current code with the worked example.,PY.C07,PY.C07.M04,pending
+PY.C07.M04.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,PY.C07,PY.C07.M04,pending
+PY.C07.M04.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,PY.C07,PY.C07.M04,pending
+PY.C07.M04.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,PY.C07,PY.C07.M04,pending
+PY.C07.M04.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C07,PY.C07.M04,pending
+PY.C07.M04.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C07,PY.C07.M04,pending
+PY.C07.M04.WORD.01,Bwoo,method. A function used through an object or value in this example.,PY.C07,PY.C07.M04,pending
+PY.C07.M05.001,Bloo,Does the last position tell us the count?,PY.C07,PY.C07.M05,pending
+PY.C07.M05.002,Bwoo,Not directly.,PY.C07,PY.C07.M05,pending
+PY.C07.M05.003,Bwoo,A two-item sequence has positions zero and one.,PY.C07,PY.C07.M05,pending
+PY.C07.M05.004,Bwoo,Use the collection size operation to count items.,PY.C07,PY.C07.M05,pending
+PY.C07.M05.005,Bloo,What are the square brackets for?,PY.C07,PY.C07.M05,pending
+PY.C07.M05.006,Bwoo,Here they make a list. Later brackets choose an item by its position.,PY.C07,PY.C07.M05,pending
+PY.C07.M05.007,Bwoo,"Predict the count, then run.",PY.C07,PY.C07.M05,pending
+PY.C07.M05.008,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",PY.C07,PY.C07.M05,pending
+PY.C07.M05.009,Bloo,What should I look for?,PY.C07,PY.C07.M05,pending
+PY.C07.M05.010,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",PY.C07,PY.C07.M05,pending
+PY.C07.M05.011,Bwoo,Add one item and check the size again.,PY.C07,PY.C07.M05,pending
+PY.C07.M05.012,Bloo,The count tells how many items.,PY.C07,PY.C07.M05,pending
+PY.C07.M05.013,Bwoo,It is different from the last position.,PY.C07,PY.C07.M05,pending
+PY.C07.M05.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,PY.C07,PY.C07.M05,pending
+PY.C07.M05.HELP.01,Bwoo,Look at the highlighted source and the goal.,PY.C07,PY.C07.M05,pending
+PY.C07.M05.HELP.02,Bwoo,Compare the current code with the worked example.,PY.C07,PY.C07.M05,pending
+PY.C07.M05.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,PY.C07,PY.C07.M05,pending
+PY.C07.M05.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,PY.C07,PY.C07.M05,pending
+PY.C07.M05.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,PY.C07,PY.C07.M05,pending
+PY.C07.M05.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C07,PY.C07.M05,pending
+PY.C07.M05.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C07,PY.C07.M05,pending
+PY.C07.M05.WORD.01,Bwoo,length. The number of items in this collection.,PY.C07,PY.C07.M05,pending
+PY.C08.OPEN.01,Bwoo,Let’s try Python together.,PY.C08,chapter,pending
+PY.C08.OPEN.02,Bloo,Why is our greeting quiet?,PY.C08,chapter,pending
+PY.C08.OPEN.03,Bwoo,"Define, call, pass a value and return a result in separate steps.",PY.C08,chapter,pending
+PY.C08.OPEN.04,Bloo,Can we look at a little example?,PY.C08,chapter,pending
+PY.C08.OPEN.05,Bwoo,Yes. We can pause whenever you want.,PY.C08,chapter,pending
+PY.C08.CLOSE.01,Bwoo,Keep your code and its result together. You can show them to a grown-up.,PY.C08,chapter,pending
+PY.C08.CLOSE.02,Bloo,Can we look again another time?,PY.C08,chapter,pending
+PY.C08.CLOSE.03,Bwoo,Yes. You can replay this chapter when you want.,PY.C08,chapter,pending
+PY.C08.M01.001,Bloo,Why is our greeting quiet?,PY.C08,PY.C08.M01,pending
+PY.C08.M01.002,Bwoo,A function definition says what a helper will do.,PY.C08,PY.C08.M01,pending
+PY.C08.M01.003,Bwoo,Defining this helper does not call it.,PY.C08,PY.C08.M01,pending
+PY.C08.M01.004,Bwoo,def begins our function definition. The indented lines are its body.,PY.C08,PY.C08.M01,pending
+PY.C08.M01.005,Bwoo,"Predict the empty output, then run the definition-only program.",PY.C08,PY.C08.M01,pending
+PY.C08.M01.006,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",PY.C08,PY.C08.M01,pending
+PY.C08.M01.007,Bloo,What should I look for?,PY.C08,PY.C08.M01,pending
+PY.C08.M01.008,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",PY.C08,PY.C08.M01,pending
+PY.C08.M01.009,Bwoo,Change the message inside the helper. It still needs a call.,PY.C08,PY.C08.M01,pending
+PY.C08.M01.010,Bloo,The helper was defined.,PY.C08,PY.C08.M01,pending
+PY.C08.M01.011,Bwoo,Its body did not run yet.,PY.C08,PY.C08.M01,pending
+PY.C08.M01.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,PY.C08,PY.C08.M01,pending
+PY.C08.M01.HELP.01,Bwoo,Look at the highlighted source and the goal.,PY.C08,PY.C08.M01,pending
+PY.C08.M01.HELP.02,Bwoo,Compare the current code with the worked example.,PY.C08,PY.C08.M01,pending
+PY.C08.M01.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,PY.C08,PY.C08.M01,pending
+PY.C08.M01.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,PY.C08,PY.C08.M01,pending
+PY.C08.M01.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,PY.C08,PY.C08.M01,pending
+PY.C08.M01.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C08,PY.C08.M01,pending
+PY.C08.M01.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C08,PY.C08.M01,pending
+PY.C08.M01.WORD.01,Bwoo,function. A named piece of code we can use.,PY.C08,PY.C08.M01,pending
+PY.C08.M02.001,Bloo,How do we ask it to greet us?,PY.C08,PY.C08.M02,pending
+PY.C08.M02.002,Bwoo,A call asks the helper to run.,PY.C08,PY.C08.M02,pending
+PY.C08.M02.003,Bwoo,Two calls run its body twice.,PY.C08,PY.C08.M02,pending
+PY.C08.M02.004,Bwoo,"Predict the number of greetings, then run.",PY.C08,PY.C08.M02,pending
+PY.C08.M02.005,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",PY.C08,PY.C08.M02,pending
+PY.C08.M02.006,Bloo,What should I look for?,PY.C08,PY.C08.M02,pending
+PY.C08.M02.007,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",PY.C08,PY.C08.M02,pending
+PY.C08.M02.008,Bwoo,Remove one call. Keep the definition.,PY.C08,PY.C08.M02,pending
+PY.C08.M02.009,Bloo,The definition described the work.,PY.C08,PY.C08.M02,pending
+PY.C08.M02.010,Bwoo,Each call asked for that work.,PY.C08,PY.C08.M02,pending
+PY.C08.M02.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,PY.C08,PY.C08.M02,pending
+PY.C08.M02.HELP.01,Bwoo,Look at the highlighted source and the goal.,PY.C08,PY.C08.M02,pending
+PY.C08.M02.HELP.02,Bwoo,Compare the current code with the worked example.,PY.C08,PY.C08.M02,pending
+PY.C08.M02.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,PY.C08,PY.C08.M02,pending
+PY.C08.M02.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,PY.C08,PY.C08.M02,pending
+PY.C08.M02.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,PY.C08,PY.C08.M02,pending
+PY.C08.M02.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C08,PY.C08.M02,pending
+PY.C08.M02.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C08,PY.C08.M02,pending
+PY.C08.M02.WORD.01,Bwoo,call. Code that asks a function to run.,PY.C08,PY.C08.M02,pending
+PY.C08.M03.001,Bloo,Can the same helper greet different people?,PY.C08,PY.C08.M03,pending
+PY.C08.M03.002,Bwoo,The parameter is a name inside the helper.,PY.C08,PY.C08.M03,pending
+PY.C08.M03.003,Bwoo,Each call supplies the value it will use.,PY.C08,PY.C08.M03,pending
+PY.C08.M03.004,Bwoo,"Match Bloo to the first call and Bwoo to the second, then run.",PY.C08,PY.C08.M03,pending
+PY.C08.M03.005,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",PY.C08,PY.C08.M03,pending
+PY.C08.M03.006,Bloo,What should I look for?,PY.C08,PY.C08.M03,pending
+PY.C08.M03.007,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",PY.C08,PY.C08.M03,pending
+PY.C08.M03.008,Bwoo,Change one supplied name. Keep the helper definition.,PY.C08,PY.C08.M03,pending
+PY.C08.M03.009,Bloo,The same body used different supplied values.,PY.C08,PY.C08.M03,pending
+PY.C08.M03.010,Bwoo,Each call gave one value.,PY.C08,PY.C08.M03,pending
+PY.C08.M03.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,PY.C08,PY.C08.M03,pending
+PY.C08.M03.HELP.01,Bwoo,Look at the highlighted source and the goal.,PY.C08,PY.C08.M03,pending
+PY.C08.M03.HELP.02,Bwoo,Compare the current code with the worked example.,PY.C08,PY.C08.M03,pending
+PY.C08.M03.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,PY.C08,PY.C08.M03,pending
+PY.C08.M03.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,PY.C08,PY.C08.M03,pending
+PY.C08.M03.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,PY.C08,PY.C08.M03,pending
+PY.C08.M03.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C08,PY.C08.M03,pending
+PY.C08.M03.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C08,PY.C08.M03,pending
+PY.C08.M03.WORD.01,Bwoo,parameter. A name in a function definition for an incoming value.,PY.C08,PY.C08.M03,pending
+PY.C08.M03.WORD.02,Bwoo,argument. A value or expression supplied in a call.,PY.C08,PY.C08.M03,pending
+PY.C08.M04.001,Bloo,Does returning a number show it?,PY.C08,PY.C08.M04,pending
+PY.C08.M04.002,Bwoo,No.,PY.C08,PY.C08.M04,pending
+PY.C08.M04.003,Bwoo,return gives a result back to the caller.,PY.C08,PY.C08.M04,pending
+PY.C08.M04.004,Bwoo,A separate output instruction shows that result here.,PY.C08,PY.C08.M04,pending
+PY.C08.M04.005,Bwoo,"Predict the returned number and the displayed line, then run.",PY.C08,PY.C08.M04,pending
+PY.C08.M04.006,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",PY.C08,PY.C08.M04,pending
+PY.C08.M04.007,Bloo,What should I look for?,PY.C08,PY.C08.M04,pending
+PY.C08.M04.008,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",PY.C08,PY.C08.M04,pending
+PY.C08.M04.009,Bwoo,Change two plus one to two plus two inside the helper.,PY.C08,PY.C08.M04,pending
+PY.C08.M04.010,Bloo,The helper returned a value.,PY.C08,PY.C08.M04,pending
+PY.C08.M04.011,Bwoo,The caller chose to display it.,PY.C08,PY.C08.M04,pending
+PY.C08.M04.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,PY.C08,PY.C08.M04,pending
+PY.C08.M04.HELP.01,Bwoo,Look at the highlighted source and the goal.,PY.C08,PY.C08.M04,pending
+PY.C08.M04.HELP.02,Bwoo,Compare the current code with the worked example.,PY.C08,PY.C08.M04,pending
+PY.C08.M04.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,PY.C08,PY.C08.M04,pending
+PY.C08.M04.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,PY.C08,PY.C08.M04,pending
+PY.C08.M04.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,PY.C08,PY.C08.M04,pending
+PY.C08.M04.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C08,PY.C08.M04,pending
+PY.C08.M04.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C08,PY.C08.M04,pending
+PY.C08.M04.WORD.01,Bwoo,return. A keyword that ends this call and gives back a result when one is specified.,PY.C08,PY.C08.M04,pending
+PY.C08.M05.001,Bloo,Can every part of the program use this name?,PY.C08,PY.C08.M05,pending
+PY.C08.M05.002,Bwoo,This local name belongs inside the helper.,PY.C08,PY.C08.M05,pending
+PY.C08.M05.003,Bwoo,"It is used there, not as a new global name.",PY.C08,PY.C08.M05,pending
+PY.C08.M05.004,Bwoo,"Find the local name, then run the valid helper call.",PY.C08,PY.C08.M05,pending
+PY.C08.M05.005,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",PY.C08,PY.C08.M05,pending
+PY.C08.M05.006,Bloo,What should I look for?,PY.C08,PY.C08.M05,pending
+PY.C08.M05.007,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",PY.C08,PY.C08.M05,pending
+PY.C08.M05.008,Bwoo,"Rename the local name in its definition and use, without changing the caller.",PY.C08,PY.C08.M05,pending
+PY.C08.M05.009,Bloo,The local name stayed inside its helper.,PY.C08,PY.C08.M05,pending
+PY.C08.M05.010,Bwoo,The output came from that helper.,PY.C08,PY.C08.M05,pending
+PY.C08.M05.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,PY.C08,PY.C08.M05,pending
+PY.C08.M05.HELP.01,Bwoo,Look at the highlighted source and the goal.,PY.C08,PY.C08.M05,pending
+PY.C08.M05.HELP.02,Bwoo,Compare the current code with the worked example.,PY.C08,PY.C08.M05,pending
+PY.C08.M05.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,PY.C08,PY.C08.M05,pending
+PY.C08.M05.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,PY.C08,PY.C08.M05,pending
+PY.C08.M05.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,PY.C08,PY.C08.M05,pending
+PY.C08.M05.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C08,PY.C08.M05,pending
+PY.C08.M05.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C08,PY.C08.M05,pending
+PY.C08.M05.WORD.01,Bwoo,local. Belonging to a limited part of the program.,PY.C08,PY.C08.M05,pending
+PY.C09.OPEN.01,Bwoo,Let’s try Python together.,PY.C09,chapter,pending
+PY.C09.OPEN.02,Bloo,Which part prepares our helper?,PY.C09,chapter,pending
+PY.C09.OPEN.03,Bwoo,Connect source arrangement to execution order.,PY.C09,chapter,pending
+PY.C09.OPEN.04,Bloo,Can we look at a little example?,PY.C09,chapter,pending
+PY.C09.OPEN.05,Bwoo,Yes. We can pause whenever you want.,PY.C09,chapter,pending
+PY.C09.CLOSE.01,Bwoo,Keep your code and its result together. You can show them to a grown-up.,PY.C09,chapter,pending
+PY.C09.CLOSE.02,Bloo,Can we look again another time?,PY.C09,chapter,pending
+PY.C09.CLOSE.03,Bwoo,Yes. You can replay this chapter when you want.,PY.C09,chapter,pending
+PY.C09.M01.001,Bloo,Which part prepares our helper?,PY.C09,PY.C09.M01,pending
+PY.C09.M01.002,Bwoo,"A complete example can contain setup, a helper definition and the instructions that use it.",PY.C09,PY.C09.M01,pending
+PY.C09.M01.003,Bwoo,They have different jobs.,PY.C09,PY.C09.M01,pending
+PY.C09.M01.004,Bloo,Where do we start reading this run?,PY.C09,PY.C09.M01,pending
+PY.C09.M01.005,Bwoo,Follow the instructions outside the helper from the top. Its body waits for a call.,PY.C09,PY.C09.M01,pending
+PY.C09.M01.006,Bwoo,"Point to each part, then run or inspect the complete example.",PY.C09,PY.C09.M01,pending
+PY.C09.M01.007,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",PY.C09,PY.C09.M01,pending
+PY.C09.M01.008,Bloo,What should I look for?,PY.C09,PY.C09.M01,pending
+PY.C09.M01.009,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",PY.C09,PY.C09.M01,pending
+PY.C09.M01.010,Bwoo,"Change the message in the helper, keeping the program structure.",PY.C09,PY.C09.M01,pending
+PY.C09.M01.011,Bloo,Different parts have different jobs.,PY.C09,PY.C09.M01,pending
+PY.C09.M01.012,Bwoo,We can find each part in the code.,PY.C09,PY.C09.M01,pending
+PY.C09.M01.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,PY.C09,PY.C09.M01,pending
+PY.C09.M01.HELP.01,Bwoo,Look at the highlighted source and the goal.,PY.C09,PY.C09.M01,pending
+PY.C09.M01.HELP.02,Bwoo,Compare the current code with the worked example.,PY.C09,PY.C09.M01,pending
+PY.C09.M01.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,PY.C09,PY.C09.M01,pending
+PY.C09.M01.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,PY.C09,PY.C09.M01,pending
+PY.C09.M01.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,PY.C09,PY.C09.M01,pending
+PY.C09.M01.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C09,PY.C09.M01,pending
+PY.C09.M01.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C09,PY.C09.M01,pending
+PY.C09.M01.WORD.01,Bwoo,"definition. Code that describes a named thing, such as a function.",PY.C09,PY.C09.M01,pending
+PY.C09.M02.001,Bloo,Does every first line run first?,PY.C09,PY.C09.M02,pending
+PY.C09.M02.002,Bwoo,Source arrangement is not always execution order.,PY.C09,PY.C09.M02,pending
+PY.C09.M02.003,Bwoo,Follow the highlighted starting instruction for this language.,PY.C09,PY.C09.M02,pending
+PY.C09.M02.004,Bloo,Where do we start reading this run?,PY.C09,PY.C09.M02,pending
+PY.C09.M02.005,Bwoo,Follow the instructions outside the helper from the top. Its body waits for a call.,PY.C09,PY.C09.M02,pending
+PY.C09.M02.006,Bwoo,"Predict Start then Hi, then run or inspect.",PY.C09,PY.C09.M02,pending
+PY.C09.M02.007,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",PY.C09,PY.C09.M02,pending
+PY.C09.M02.008,Bloo,What should I look for?,PY.C09,PY.C09.M02,pending
+PY.C09.M02.009,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",PY.C09,PY.C09.M02,pending
+PY.C09.M02.010,Bwoo,Change Start to Ready. Keep the helper call after it.,PY.C09,PY.C09.M02,pending
+PY.C09.M02.011,Bloo,We found the starting work.,PY.C09,PY.C09.M02,pending
+PY.C09.M02.012,Bwoo,The helper body ran when called.,PY.C09,PY.C09.M02,pending
+PY.C09.M02.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,PY.C09,PY.C09.M02,pending
+PY.C09.M02.HELP.01,Bwoo,Look at the highlighted source and the goal.,PY.C09,PY.C09.M02,pending
+PY.C09.M02.HELP.02,Bwoo,Compare the current code with the worked example.,PY.C09,PY.C09.M02,pending
+PY.C09.M02.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,PY.C09,PY.C09.M02,pending
+PY.C09.M02.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,PY.C09,PY.C09.M02,pending
+PY.C09.M02.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,PY.C09,PY.C09.M02,pending
+PY.C09.M02.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C09,PY.C09.M02,pending
+PY.C09.M02.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C09,PY.C09.M02,pending
+PY.C09.M02.WORD.01,Bwoo,entry point. Where execution begins in this program form.,PY.C09,PY.C09.M02,pending
+PY.C09.M03.001,Bloo,How do we know what belongs to if?,PY.C09,PY.C09.M03,pending
+PY.C09.M03.002,Bwoo,A block groups instructions.,PY.C09,PY.C09.M03,pending
+PY.C09.M03.003,Bwoo,This language uses indentation or braces to show that group.,PY.C09,PY.C09.M03,pending
+PY.C09.M03.004,Bwoo,Find the two grouped messages and the message after the group. Run.,PY.C09,PY.C09.M03,pending
+PY.C09.M03.005,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",PY.C09,PY.C09.M03,pending
+PY.C09.M03.006,Bloo,What should I look for?,PY.C09,PY.C09.M03,pending
+PY.C09.M03.007,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",PY.C09,PY.C09.M03,pending
+PY.C09.M03.008,Bwoo,Make the condition false. The message after the group still appears.,PY.C09,PY.C09.M03,pending
+PY.C09.M03.009,Bloo,The group belonged to the choice.,PY.C09,PY.C09.M03,pending
+PY.C09.M03.010,Bwoo,The later instruction was outside it.,PY.C09,PY.C09.M03,pending
+PY.C09.M03.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,PY.C09,PY.C09.M03,pending
+PY.C09.M03.HELP.01,Bwoo,Look at the highlighted source and the goal.,PY.C09,PY.C09.M03,pending
+PY.C09.M03.HELP.02,Bwoo,Compare the current code with the worked example.,PY.C09,PY.C09.M03,pending
+PY.C09.M03.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,PY.C09,PY.C09.M03,pending
+PY.C09.M03.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,PY.C09,PY.C09.M03,pending
+PY.C09.M03.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,PY.C09,PY.C09.M03,pending
+PY.C09.M03.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C09,PY.C09.M03,pending
+PY.C09.M03.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C09,PY.C09.M03,pending
+PY.C09.M03.WORD.01,Bwoo,block. A group of instructions treated together.,PY.C09,PY.C09.M03,pending
+PY.C09.M04.001,Bloo,Are all these words the same kind?,PY.C09,PY.C09.M04,pending
+PY.C09.M04.002,Bwoo,No.,PY.C09,PY.C09.M04,pending
+PY.C09.M04.003,Bwoo,"A name, a written value and an operator have different jobs.",PY.C09,PY.C09.M04,pending
+PY.C09.M04.004,Bwoo,Keywords are reserved words with language meanings.,PY.C09,PY.C09.M04,pending
+PY.C09.M04.005,Bloo,What does the equals sign do here?,PY.C09,PY.C09.M04,pending
+PY.C09.M04.006,Bwoo,"Here it gives the name a value to refer to. It is an assignment, not a question.",PY.C09,PY.C09.M04,pending
+PY.C09.M04.007,Bwoo,"Point to the name, number and assignment mark. Run the example.",PY.C09,PY.C09.M04,pending
+PY.C09.M04.008,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",PY.C09,PY.C09.M04,pending
+PY.C09.M04.009,Bloo,What should I look for?,PY.C09,PY.C09.M04,pending
+PY.C09.M04.010,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",PY.C09,PY.C09.M04,pending
+PY.C09.M04.011,Bwoo,Choose a different name and update every use. Do not use a reserved keyword.,PY.C09,PY.C09.M04,pending
+PY.C09.M04.012,Bloo,The pieces had different jobs.,PY.C09,PY.C09.M04,pending
+PY.C09.M04.013,Bwoo,Together they formed an instruction.,PY.C09,PY.C09.M04,pending
+PY.C09.M04.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,PY.C09,PY.C09.M04,pending
+PY.C09.M04.HELP.01,Bwoo,Look at the highlighted source and the goal.,PY.C09,PY.C09.M04,pending
+PY.C09.M04.HELP.02,Bwoo,Compare the current code with the worked example.,PY.C09,PY.C09.M04,pending
+PY.C09.M04.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,PY.C09,PY.C09.M04,pending
+PY.C09.M04.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,PY.C09,PY.C09.M04,pending
+PY.C09.M04.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,PY.C09,PY.C09.M04,pending
+PY.C09.M04.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C09,PY.C09.M04,pending
+PY.C09.M04.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C09,PY.C09.M04,pending
+PY.C09.M04.WORD.01,Bwoo,token. A small meaningful piece of code.,PY.C09,PY.C09.M04,pending
+PY.C09.M04.WORD.02,Bwoo,keyword. A reserved word with a language meaning.,PY.C09,PY.C09.M04,pending
+PY.C09.M05.001,Bloo,Where do we go after the helper?,PY.C09,PY.C09.M05,pending
+PY.C09.M05.002,Bwoo,"At a call, follow the helper body.",PY.C09,PY.C09.M05,pending
+PY.C09.M05.003,Bwoo,"When it finishes, continue after the call.",PY.C09,PY.C09.M05,pending
+PY.C09.M05.004,Bwoo,"This is a teaching trace, not a recorded debugger.",PY.C09,PY.C09.M05,pending
+PY.C09.M05.005,Bloo,Where do we start reading this run?,PY.C09,PY.C09.M05,pending
+PY.C09.M05.006,Bwoo,Follow the instructions outside the helper from the top. Its body waits for a call.,PY.C09,PY.C09.M05,pending
+PY.C09.M05.007,Bwoo,"Predict Before, Hi, After. Run or inspect and compare.",PY.C09,PY.C09.M05,pending
+PY.C09.M05.008,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",PY.C09,PY.C09.M05,pending
+PY.C09.M05.009,Bloo,What should I look for?,PY.C09,PY.C09.M05,pending
+PY.C09.M05.010,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",PY.C09,PY.C09.M05,pending
+PY.C09.M05.011,Bwoo,Move the call after After and predict the order.,PY.C09,PY.C09.M05,pending
+PY.C09.M05.012,Bloo,The call visited the helper.,PY.C09,PY.C09.M05,pending
+PY.C09.M05.013,Bwoo,Then execution continued in the caller.,PY.C09,PY.C09.M05,pending
+PY.C09.M05.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,PY.C09,PY.C09.M05,pending
+PY.C09.M05.HELP.01,Bwoo,Look at the highlighted source and the goal.,PY.C09,PY.C09.M05,pending
+PY.C09.M05.HELP.02,Bwoo,Compare the current code with the worked example.,PY.C09,PY.C09.M05,pending
+PY.C09.M05.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,PY.C09,PY.C09.M05,pending
+PY.C09.M05.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,PY.C09,PY.C09.M05,pending
+PY.C09.M05.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,PY.C09,PY.C09.M05,pending
+PY.C09.M05.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C09,PY.C09.M05,pending
+PY.C09.M05.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C09,PY.C09.M05,pending
+PY.C09.M05.WORD.01,Bwoo,trace. Following the steps of an example to explain its behaviour.,PY.C09,PY.C09.M05,pending
+PY.C10.OPEN.01,Bwoo,Let’s try Python together.,PY.C10,chapter,pending
+PY.C10.OPEN.02,Bloo,What shall our program do?,PY.C10,chapter,pending
+PY.C10.OPEN.03,Bwoo,Combine familiar code into one personal small program.,PY.C10,chapter,pending
+PY.C10.OPEN.04,Bloo,Can we look at a little example?,PY.C10,chapter,pending
+PY.C10.OPEN.05,Bwoo,Yes. We can pause whenever you want.,PY.C10,chapter,pending
+PY.C10.CLOSE.01,Bwoo,Keep your code and its result together. You can show them to a grown-up.,PY.C10,chapter,pending
+PY.C10.CLOSE.02,Bloo,Can we look again another time?,PY.C10,chapter,pending
+PY.C10.CLOSE.03,Bwoo,Yes. You can replay this chapter when you want.,PY.C10,chapter,pending
+PY.C10.M01.001,Bloo,What shall our program do?,PY.C10,PY.C10.M01,pending
+PY.C10.M01.002,Bwoo,Let us make a greeting for a pet.,PY.C10,PY.C10.M01,pending
+PY.C10.M01.003,Bwoo,First choose a message you want it to show.,PY.C10,PY.C10.M01,pending
+PY.C10.M01.004,Bwoo,"Say or select a short greeting goal, then inspect the starter.",PY.C10,PY.C10.M01,pending
+PY.C10.M01.005,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",PY.C10,PY.C10.M01,pending
+PY.C10.M01.006,Bloo,What should I look for?,PY.C10,PY.C10.M01,pending
+PY.C10.M01.007,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",PY.C10,PY.C10.M01,pending
+PY.C10.M01.008,Bwoo,Choose a fictional pet. You do not need to enter personal information.,PY.C10,PY.C10.M01,pending
+PY.C10.M01.009,Bloo,We chose an intended result.,PY.C10,PY.C10.M01,pending
+PY.C10.M01.010,Bwoo,Now we can check code against it.,PY.C10,PY.C10.M01,pending
+PY.C10.M01.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,PY.C10,PY.C10.M01,pending
+PY.C10.M01.HELP.01,Bwoo,Look at the highlighted source and the goal.,PY.C10,PY.C10.M01,pending
+PY.C10.M01.HELP.02,Bwoo,Compare the current code with the worked example.,PY.C10,PY.C10.M01,pending
+PY.C10.M01.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,PY.C10,PY.C10.M01,pending
+PY.C10.M01.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,PY.C10,PY.C10.M01,pending
+PY.C10.M01.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,PY.C10,PY.C10.M01,pending
+PY.C10.M01.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C10,PY.C10.M01,pending
+PY.C10.M01.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C10,PY.C10.M01,pending
+PY.C10.M01.WORD.01,Bwoo,goal. What we want this program to do.,PY.C10,PY.C10.M01,pending
+PY.C10.M02.001,Bloo,Where can we keep our pet choice?,PY.C10,PY.C10.M02,pending
+PY.C10.M02.002,Bwoo,Use a variable for the pet text.,PY.C10,PY.C10.M02,pending
+PY.C10.M02.003,Bwoo,Show its value so we can check it before adding a choice.,PY.C10,PY.C10.M02,pending
+PY.C10.M02.004,Bwoo,"Edit the pet value, predict, then run.",PY.C10,PY.C10.M02,pending
+PY.C10.M02.005,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",PY.C10,PY.C10.M02,pending
+PY.C10.M02.006,Bloo,What should I look for?,PY.C10,PY.C10.M02,pending
+PY.C10.M02.007,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",PY.C10,PY.C10.M02,pending
+PY.C10.M02.008,Bwoo,Any short animal name is accepted. Keep a text value.,PY.C10,PY.C10.M02,pending
+PY.C10.M02.009,Bloo,We stored a choice using a name.,PY.C10,PY.C10.M02,pending
+PY.C10.M02.010,Bwoo,Output helped us inspect it.,PY.C10,PY.C10.M02,pending
+PY.C10.M02.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,PY.C10,PY.C10.M02,pending
+PY.C10.M02.HELP.01,Bwoo,Look at the highlighted source and the goal.,PY.C10,PY.C10.M02,pending
+PY.C10.M02.HELP.02,Bwoo,Compare the current code with the worked example.,PY.C10,PY.C10.M02,pending
+PY.C10.M02.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,PY.C10,PY.C10.M02,pending
+PY.C10.M02.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,PY.C10,PY.C10.M02,pending
+PY.C10.M02.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,PY.C10,PY.C10.M02,pending
+PY.C10.M02.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C10,PY.C10.M02,pending
+PY.C10.M02.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C10,PY.C10.M02,pending
+PY.C10.M02.WORD.01,Bwoo,variable. A name used to reach a value in this program.,PY.C10,PY.C10.M02,pending
+PY.C10.M03.001,Bloo,Can cat and dog get different greetings?,PY.C10,PY.C10.M03,pending
+PY.C10.M03.002,Bwoo,Use a comparison and two branches.,PY.C10,PY.C10.M03,pending
+PY.C10.M03.003,Bwoo,Read which value makes the first branch run.,PY.C10,PY.C10.M03,pending
+PY.C10.M03.004,Bwoo,"Predict the greeting for the selected pet, then run.",PY.C10,PY.C10.M03,pending
+PY.C10.M03.005,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",PY.C10,PY.C10.M03,pending
+PY.C10.M03.006,Bloo,What should I look for?,PY.C10,PY.C10.M03,pending
+PY.C10.M03.007,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",PY.C10,PY.C10.M03,pending
+PY.C10.M03.008,Bwoo,Change the pet. A non-cat value uses the other branch in this example.,PY.C10,PY.C10.M03,pending
+PY.C10.M03.009,Bloo,The pet value shaped the check.,PY.C10,PY.C10.M03,pending
+PY.C10.M03.010,Bwoo,The check selected the greeting.,PY.C10,PY.C10.M03,pending
+PY.C10.M03.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,PY.C10,PY.C10.M03,pending
+PY.C10.M03.HELP.01,Bwoo,Look at the highlighted source and the goal.,PY.C10,PY.C10.M03,pending
+PY.C10.M03.HELP.02,Bwoo,Compare the current code with the worked example.,PY.C10,PY.C10.M03,pending
+PY.C10.M03.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,PY.C10,PY.C10.M03,pending
+PY.C10.M03.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,PY.C10,PY.C10.M03,pending
+PY.C10.M03.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,PY.C10,PY.C10.M03,pending
+PY.C10.M03.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C10,PY.C10.M03,pending
+PY.C10.M03.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C10,PY.C10.M03,pending
+PY.C10.M03.WORD.01,Bwoo,condition. A check used to decide what happens.,PY.C10,PY.C10.M03,pending
+PY.C10.M04.001,Bloo,What if the greeting surprises us?,PY.C10,PY.C10.M04,pending
+PY.C10.M04.002,Bwoo,Keep the code and compare its check with our goal.,PY.C10,PY.C10.M04,pending
+PY.C10.M04.003,Bwoo,One changed value can explain a surprising branch.,PY.C10,PY.C10.M04,pending
+PY.C10.M04.004,Bwoo,"Run the valid example, then repair the compared animal to match the stated cat goal.",PY.C10,PY.C10.M04,pending
+PY.C10.M04.005,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",PY.C10,PY.C10.M04,pending
+PY.C10.M04.006,Bloo,What should I look for?,PY.C10,PY.C10.M04,pending
+PY.C10.M04.007,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",PY.C10,PY.C10.M04,pending
+PY.C10.M04.008,Bwoo,A different goal can justify keeping the original comparison. Explain the intended result.,PY.C10,PY.C10.M04,pending
+PY.C10.M04.009,Bloo,The program ran.,PY.C10,PY.C10.M04,pending
+PY.C10.M04.010,Bwoo,We checked whether its behaviour matched our goal.,PY.C10,PY.C10.M04,pending
+PY.C10.M04.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,PY.C10,PY.C10.M04,pending
+PY.C10.M04.HELP.01,Bwoo,Look at the highlighted source and the goal.,PY.C10,PY.C10.M04,pending
+PY.C10.M04.HELP.02,Bwoo,Compare the current code with the worked example.,PY.C10,PY.C10.M04,pending
+PY.C10.M04.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,PY.C10,PY.C10.M04,pending
+PY.C10.M04.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,PY.C10,PY.C10.M04,pending
+PY.C10.M04.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,PY.C10,PY.C10.M04,pending
+PY.C10.M04.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C10,PY.C10.M04,pending
+PY.C10.M04.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C10,PY.C10.M04,pending
+PY.C10.M04.WORD.01,Bwoo,debugging. Finding and fixing a problem in code.,PY.C10,PY.C10.M04,pending
+PY.C10.M05.001,Bloo,Can I choose both messages?,PY.C10,PY.C10.M05,pending
+PY.C10.M05.002,Bwoo,Yes.,PY.C10,PY.C10.M05,pending
+PY.C10.M05.003,Bwoo,Keep the structure and change the pet text and greeting messages.,PY.C10,PY.C10.M05,pending
+PY.C10.M05.004,Bwoo,Predict before trying.,PY.C10,PY.C10.M05,pending
+PY.C10.M05.005,Bwoo,"Edit, predict, run and inspect your own small program.",PY.C10,PY.C10.M05,pending
+PY.C10.M05.006,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",PY.C10,PY.C10.M05,pending
+PY.C10.M05.007,Bloo,What should I look for?,PY.C10,PY.C10.M05,pending
+PY.C10.M05.008,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",PY.C10,PY.C10.M05,pending
+PY.C10.M05.009,Bwoo,Any short text choices are fine. Exact sample words are not required.,PY.C10,PY.C10.M05,pending
+PY.C10.M05.010,Bloo,You changed code and inspected its result.,PY.C10,PY.C10.M05,pending
+PY.C10.M05.011,Bwoo,Your code and output can be shown together.,PY.C10,PY.C10.M05,pending
+PY.C10.M05.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,PY.C10,PY.C10.M05,pending
+PY.C10.M05.HELP.01,Bwoo,Look at the highlighted source and the goal.,PY.C10,PY.C10.M05,pending
+PY.C10.M05.HELP.02,Bwoo,Compare the current code with the worked example.,PY.C10,PY.C10.M05,pending
+PY.C10.M05.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,PY.C10,PY.C10.M05,pending
+PY.C10.M05.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,PY.C10,PY.C10.M05,pending
+PY.C10.M05.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,PY.C10,PY.C10.M05,pending
+PY.C10.M05.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C10,PY.C10.M05,pending
+PY.C10.M05.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C10,PY.C10.M05,pending
+PY.C10.M05.WORD.01,Bwoo,review. Looking again at what we made and what happened.,PY.C10,PY.C10.M05,pending
+PY.C11.OPEN.01,Bwoo,Let’s try Python together.,PY.C11,chapter,pending
+PY.C11.OPEN.02,Bloo,Does the program wait for me to type here?,PY.C11,chapter,pending
+PY.C11.OPEN.03,Bwoo,Read pre-supplied text without pretending the page is a live conversation.,PY.C11,chapter,pending
+PY.C11.OPEN.04,Bloo,Can we look at a little example?,PY.C11,chapter,pending
+PY.C11.OPEN.05,Bwoo,Yes. We can pause whenever you want.,PY.C11,chapter,pending
+PY.C11.CLOSE.01,Bwoo,Keep your code and its result together. You can show them to a grown-up.,PY.C11,chapter,pending
+PY.C11.CLOSE.02,Bloo,Can we look again another time?,PY.C11,chapter,pending
+PY.C11.CLOSE.03,Bwoo,Yes. You can replay this chapter when you want.,PY.C11,chapter,pending
+PY.C11.M01.001,Bloo,Does the program wait for me to type here?,PY.C11,PY.C11.M01,pending
+PY.C11.M01.002,Bwoo,"For this runner, type your answer in Program input before Run.",PY.C11,PY.C11.M01,pending
+PY.C11.M01.003,Bwoo,The program reads it when it reaches input.,PY.C11,PY.C11.M01,pending
+PY.C11.M01.004,Bloo,Where does the answer go after input reads it?,PY.C11,PY.C11.M01,pending
+PY.C11.M01.005,Bwoo,The assignment gives name the text that input returns. Then print shows that value.,PY.C11,PY.C11.M01,pending
+PY.C11.M01.006,Bwoo,"Find Program input, enter Bloo on one line, predict and run.",PY.C11,PY.C11.M01,pending
+PY.C11.M01.007,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",PY.C11,PY.C11.M01,pending
+PY.C11.M01.008,Bloo,What should I look for?,PY.C11,PY.C11.M01,pending
+PY.C11.M01.009,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",PY.C11,PY.C11.M01,pending
+PY.C11.M01.010,Bwoo,Try a fictional name instead. Do not require personal information.,PY.C11,PY.C11.M01,pending
+PY.C11.M01.011,Bloo,We prepared text before starting.,PY.C11,PY.C11.M01,pending
+PY.C11.M01.012,Bwoo,The read operation took its next line.,PY.C11,PY.C11.M01,pending
+PY.C11.M01.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,PY.C11,PY.C11.M01,pending
+PY.C11.M01.HELP.01,Bwoo,Look at the highlighted source and the goal.,PY.C11,PY.C11.M01,pending
+PY.C11.M01.HELP.02,Bwoo,Compare the current code with the worked example.,PY.C11,PY.C11.M01,pending
+PY.C11.M01.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,PY.C11,PY.C11.M01,pending
+PY.C11.M01.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,PY.C11,PY.C11.M01,pending
+PY.C11.M01.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,PY.C11,PY.C11.M01,pending
+PY.C11.M01.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C11,PY.C11.M01,pending
+PY.C11.M01.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C11,PY.C11.M01,pending
+PY.C11.M01.WORD.01,Bwoo,input. Text a program reads.,PY.C11,PY.C11.M01,pending
+PY.C11.M01.WORD.02,Bwoo,standard input. The prepared stream of text this program reads.,PY.C11,PY.C11.M01,pending
+PY.C11.M02.001,Bloo,Where will the question appear?,PY.C11,PY.C11.M02,pending
+PY.C11.M02.002,Bwoo,The words given to input are a prompt.,PY.C11,PY.C11.M02,pending
+PY.C11.M02.003,Bwoo,They appear in Output before the value is read.,PY.C11,PY.C11.M02,pending
+PY.C11.M02.004,Bwoo,Enter Bloo before Run. Predict the question and answer line.,PY.C11,PY.C11.M02,pending
+PY.C11.M02.005,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",PY.C11,PY.C11.M02,pending
+PY.C11.M02.006,Bloo,What should I look for?,PY.C11,PY.C11.M02,pending
+PY.C11.M02.007,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",PY.C11,PY.C11.M02,pending
+PY.C11.M02.008,Bwoo,Change only the prompt. Keep a supplied answer.,PY.C11,PY.C11.M02,pending
+PY.C11.M02.009,Bloo,The prompt was output.,PY.C11,PY.C11.M02,pending
+PY.C11.M02.010,Bwoo,The answer came from prepared input.,PY.C11,PY.C11.M02,pending
+PY.C11.M02.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,PY.C11,PY.C11.M02,pending
+PY.C11.M02.HELP.01,Bwoo,Look at the highlighted source and the goal.,PY.C11,PY.C11.M02,pending
+PY.C11.M02.HELP.02,Bwoo,Compare the current code with the worked example.,PY.C11,PY.C11.M02,pending
+PY.C11.M02.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,PY.C11,PY.C11.M02,pending
+PY.C11.M02.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,PY.C11,PY.C11.M02,pending
+PY.C11.M02.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,PY.C11,PY.C11.M02,pending
+PY.C11.M02.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C11,PY.C11.M02,pending
+PY.C11.M02.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C11,PY.C11.M02,pending
+PY.C11.M02.WORD.01,Bwoo,prompt. A message asking for information.,PY.C11,PY.C11.M02,pending
+PY.C11.M03.001,Bloo,Which answer will it read first?,PY.C11,PY.C11.M03,pending
+PY.C11.M03.002,Bwoo,Each input call reads the next input line.,PY.C11,PY.C11.M03,pending
+PY.C11.M03.003,Bwoo,Prepare two lines in the same order.,PY.C11,PY.C11.M03,pending
+PY.C11.M03.004,Bwoo,Supply cat then Meow on separate lines and run.,PY.C11,PY.C11.M03,pending
+PY.C11.M03.005,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",PY.C11,PY.C11.M03,pending
+PY.C11.M03.006,Bloo,What should I look for?,PY.C11,PY.C11.M03,pending
+PY.C11.M03.007,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",PY.C11,PY.C11.M03,pending
+PY.C11.M03.008,Bwoo,"Use another animal and sound, still on two lines.",PY.C11,PY.C11.M03,pending
+PY.C11.M03.009,Bloo,Two calls read two lines in order.,PY.C11,PY.C11.M03,pending
+PY.C11.M03.010,Bwoo,We supplied both before starting.,PY.C11,PY.C11.M03,pending
+PY.C11.M03.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,PY.C11,PY.C11.M03,pending
+PY.C11.M03.HELP.01,Bwoo,Look at the highlighted source and the goal.,PY.C11,PY.C11.M03,pending
+PY.C11.M03.HELP.02,Bwoo,Compare the current code with the worked example.,PY.C11,PY.C11.M03,pending
+PY.C11.M03.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,PY.C11,PY.C11.M03,pending
+PY.C11.M03.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,PY.C11,PY.C11.M03,pending
+PY.C11.M03.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,PY.C11,PY.C11.M03,pending
+PY.C11.M03.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C11,PY.C11.M03,pending
+PY.C11.M03.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C11,PY.C11.M03,pending
+PY.C11.M03.WORD.01,Bwoo,input line. One line in the prepared input stream.,PY.C11,PY.C11.M03,pending
+PY.C11.M04.001,Bloo,Why did this run stop?,PY.C11,PY.C11.M04,pending
+PY.C11.M04.002,Bwoo,An empty line is text with no characters.,PY.C11,PY.C11.M04,pending
+PY.C11.M04.003,Bwoo,No available line is different and can raise EOFError.,PY.C11,PY.C11.M04,pending
+PY.C11.M04.004,Bwoo,Run once with one blank input line. Then deliberately clear input in a separate practice run and inspect the real error.,PY.C11,PY.C11.M04,pending
+PY.C11.M04.005,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",PY.C11,PY.C11.M04,pending
+PY.C11.M04.006,Bloo,What should I look for?,PY.C11,PY.C11.M04,pending
+PY.C11.M04.007,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",PY.C11,PY.C11.M04,pending
+PY.C11.M04.008,Bwoo,Restore one line before retrying. No silent default answer is inserted.,PY.C11,PY.C11.M04,pending
+PY.C11.M04.009,Bloo,An empty line still counts as a line.,PY.C11,PY.C11.M04,pending
+PY.C11.M04.010,Bwoo,No line left is different.,PY.C11,PY.C11.M04,pending
+PY.C11.M04.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,PY.C11,PY.C11.M04,pending
+PY.C11.M04.HELP.01,Bwoo,Look at the highlighted source and the goal.,PY.C11,PY.C11.M04,pending
+PY.C11.M04.HELP.02,Bwoo,Compare the current code with the worked example.,PY.C11,PY.C11.M04,pending
+PY.C11.M04.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,PY.C11,PY.C11.M04,pending
+PY.C11.M04.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,PY.C11,PY.C11.M04,pending
+PY.C11.M04.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,PY.C11,PY.C11.M04,pending
+PY.C11.M04.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C11,PY.C11.M04,pending
+PY.C11.M04.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C11,PY.C11.M04,pending
+PY.C11.M04.WORD.01,Bwoo,EOFError. The Python error raised here when input has no next line.,PY.C11,PY.C11.M04,pending
+PY.C11.M05.001,Bloo,Can I choose what it reads?,PY.C11,PY.C11.M05,pending
+PY.C11.M05.002,Bwoo,Yes.,PY.C11,PY.C11.M05,pending
+PY.C11.M05.003,Bwoo,Choose a word in Program input.,PY.C11,PY.C11.M05,pending
+PY.C11.M05.004,Bwoo,This program reads that word and shows it.,PY.C11,PY.C11.M05,pending
+PY.C11.M05.005,Bwoo,"Choose a word, predict all output lines and run.",PY.C11,PY.C11.M05,pending
+PY.C11.M05.006,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",PY.C11,PY.C11.M05,pending
+PY.C11.M05.007,Bloo,What should I look for?,PY.C11,PY.C11.M05,pending
+PY.C11.M05.008,Bwoo,"Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",PY.C11,PY.C11.M05,pending
+PY.C11.M05.009,Bwoo,"Any short line is valid, including an empty one if intentional.",PY.C11,PY.C11.M05,pending
+PY.C11.M05.010,Bloo,We chose the input.,PY.C11,PY.C11.M05,pending
+PY.C11.M05.011,Bwoo,The program read it and showed it.,PY.C11,PY.C11.M05,pending
+PY.C11.M05.ECHO,Bwoo,Your current result came from this version of your code. Look at the highlighted instruction and compare.,PY.C11,PY.C11.M05,pending
+PY.C11.M05.HELP.01,Bwoo,Look at the highlighted source and the goal.,PY.C11,PY.C11.M05,pending
+PY.C11.M05.HELP.02,Bwoo,Compare the current code with the worked example.,PY.C11,PY.C11.M05,pending
+PY.C11.M05.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,PY.C11,PY.C11.M05,pending
+PY.C11.M05.HELP.04,Bwoo,The program ran. Let’s compare the instruction with what you wanted.,PY.C11,PY.C11.M05,pending
+PY.C11.M05.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,PY.C11,PY.C11.M05,pending
+PY.C11.M05.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C11,PY.C11.M05,pending
+PY.C11.M05.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C11,PY.C11.M05,pending
+PY.C11.M05.WORD.01,Bwoo,input. Text a program reads.,PY.C11,PY.C11.M05,pending

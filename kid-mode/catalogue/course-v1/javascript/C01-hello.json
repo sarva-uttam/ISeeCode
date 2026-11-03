@@ -1,0 +1,1576 @@
+{
+  "schema": "iseecode.kiddy-authoring/1",
+  "id": "JS.C01",
+  "revision": 1,
+  "languageId": "javascript",
+  "locale": "en",
+  "title": "Let’s make a message",
+  "subtitle": "Show a message with one real instruction.",
+  "status": "authoring draft; not wired into lesson engine; owner, family and app-runtime review pending",
+  "chapterCard": {
+    "bigIdea": "Show a message with one real instruction.",
+    "repositoryTopics": [
+      "code-structure",
+      "parts-of-code"
+    ],
+    "prerequisites": "No coding prerequisite; grown-up reading or typing help is welcome.",
+    "microLessonCount": 5,
+    "adultPlanningEstimate": "Five small visits, roughly 15–25 minutes total; split across days if useful. Not an attention-span claim or a timer.",
+    "interaction": "predict–run–check",
+    "teacherCheck": "Ask the child to point to the changed source and describe or predict its result. Assistance is allowed. Completion and successful output alone do not establish understanding.",
+    "setup": "This runner follows top-level instructions in order. It has console output, but no website buttons, document, prompt or timers.",
+    "availability": "content only; not a new runtime capability"
+  },
+  "opening": [
+    {
+      "id": "JS.C01.OPEN.01",
+      "speaker": "Bwoo",
+      "caption": "Let’s try JavaScript together.",
+      "recordingId": "JS.C01.OPEN.01",
+      "audioStatus": "pending"
+    },
+    {
+      "id": "JS.C01.OPEN.02",
+      "speaker": "Bloo",
+      "caption": "What can we make the computer do?",
+      "recordingId": "JS.C01.OPEN.02",
+      "audioStatus": "pending"
+    },
+    {
+      "id": "JS.C01.OPEN.03",
+      "speaker": "Bwoo",
+      "caption": "Show a message with one real instruction.",
+      "recordingId": "JS.C01.OPEN.03",
+      "audioStatus": "pending"
+    },
+    {
+      "id": "JS.C01.OPEN.04",
+      "speaker": "Bloo",
+      "caption": "Can we look at a little example?",
+      "recordingId": "JS.C01.OPEN.04",
+      "audioStatus": "pending"
+    },
+    {
+      "id": "JS.C01.OPEN.05",
+      "speaker": "Bwoo",
+      "caption": "Yes. We can pause whenever you want.",
+      "recordingId": "JS.C01.OPEN.05",
+      "audioStatus": "pending"
+    }
+  ],
+  "microLessons": [
+    {
+      "id": "JS.C01.M01",
+      "title": "What is this language?",
+      "adultPlanningEstimate": "3–5 minutes; not a limit, not shown as a timer",
+      "goal": "We can write an instruction that shows a message. That is a small program.",
+      "prerequisites": "Previous micro-lessons in this chapter and chapter prerequisites; revisiting is allowed.",
+      "subsections": [
+        {
+          "id": "JS.C01.M01.S1",
+          "title": "Look and wonder",
+          "messageIds": [
+            "JS.C01.M01.001",
+            "JS.C01.M01.002",
+            "JS.C01.M01.003",
+            "JS.C01.M01.004",
+            "JS.C01.M01.005",
+            "JS.C01.M01.006"
+          ],
+          "focus": "chat",
+          "visual": "Highlight the relevant real source or show its exact text in Chat; no decorative moving scene.",
+          "requiredAction": {
+            "type": "advance-message",
+            "completion": "Deliberate tap or keyboard activation reveals one message; no comprehension inference.",
+            "acceptedAlternatives": "Tap on non-interactive conversation surface, or focused accessible Next control; scrolling and selection never advance."
+          }
+        },
+        {
+          "id": "JS.C01.M01.S2",
+          "title": "Try and check",
+          "messageIds": [
+            "JS.C01.M01.007",
+            "JS.C01.M01.008",
+            "JS.C01.M01.009",
+            "JS.C01.M01.010"
+          ],
+          "focus": "chat",
+          "visual": "Show only the relevant real tool pointer. After execution, focus actual Output.",
+          "requiredAction": {
+            "type": "prediction",
+            "sourceRevisionRequired": true,
+            "completion": "For run: actual settled run for this document/source/input revision; do not accept a stale result. For Explain: actual explanation request for this source plus explicit prediction check. Prediction does not establish comprehension.",
+            "tapCannotBypass": true,
+            "acceptedAlternatives": "Keep the example and tell a grown-up what you hope to see.",
+            "unsupportedValidCode": "Keep the code and offer general help; do not call it wrong or mark the target skill complete automatically."
+          }
+        },
+        {
+          "id": "JS.C01.M01.S3",
+          "title": "Make a small change and look again",
+          "messageIds": [
+            "JS.C01.M01.011",
+            "JS.C01.M01.012",
+            "JS.C01.M01.013"
+          ],
+          "focus": "editor",
+          "visual": "Highlight only the intended change; characters remain still while the child works.",
+          "requiredAction": {
+            "type": "prediction",
+            "acceptedAlternatives": "Keep the example and tell a grown-up what you hope to see.",
+            "tapCannotBypass": false
+          },
+          "acknowledgement": "Show the vocabulary cards introduced here, without score, mastery label or stored collection."
+        }
+      ],
+      "messages": [
+        {
+          "id": "JS.C01.M01.001",
+          "speaker": "Bloo",
+          "caption": "What can we make the computer do?",
+          "phase": "notice",
+          "recordingId": "JS.C01.M01.001",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "JS.C01.M01.002",
+          "speaker": "Bwoo",
+          "caption": "We can write an instruction that shows a message.",
+          "phase": "notice",
+          "recordingId": "JS.C01.M01.002",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "JS.C01.M01.003",
+          "speaker": "Bwoo",
+          "caption": "That is a small program.",
+          "phase": "notice",
+          "recordingId": "JS.C01.M01.003",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "JS.C01.M01.004",
+          "speaker": "Bloo",
+          "caption": "Why is the instruction longer?",
+          "phase": "notice",
+          "recordingId": "JS.C01.M01.004",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "JS.C01.M01.005",
+          "speaker": "Bwoo",
+          "caption": "console.log is the message-showing method here. The dot connects console to log.",
+          "phase": "notice",
+          "recordingId": "JS.C01.M01.005",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "JS.C01.M01.006",
+          "speaker": "Bwoo",
+          "caption": "The message goes inside the round brackets. We finish these example calls with a semicolon.",
+          "phase": "notice",
+          "recordingId": "JS.C01.M01.006",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "JS.C01.M01.007",
+          "speaker": "Bwoo",
+          "caption": "Look at the language name. Say or point to the message you want to show.",
+          "phase": "try",
+          "recordingId": "JS.C01.M01.007",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "JS.C01.M01.008",
+          "speaker": "Bwoo",
+          "caption": "You can point, say it aloud, or ask a grown-up to help.",
+          "phase": "try",
+          "recordingId": "JS.C01.M01.008",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "JS.C01.M01.009",
+          "speaker": "Bloo",
+          "caption": "What should I look for?",
+          "phase": "check",
+          "recordingId": "JS.C01.M01.009",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "JS.C01.M01.010",
+          "speaker": "Bwoo",
+          "caption": "We chose a message to aim for. We have not run any code yet.",
+          "phase": "check",
+          "recordingId": "JS.C01.M01.010",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "JS.C01.M01.011",
+          "speaker": "Bwoo",
+          "caption": "Keep the example and tell a grown-up what you hope to see.",
+          "phase": "personalise",
+          "recordingId": "JS.C01.M01.011",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "JS.C01.M01.012",
+          "speaker": "Bloo",
+          "caption": "A program follows instructions.",
+          "phase": "recap",
+          "recordingId": "JS.C01.M01.012",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "JS.C01.M01.013",
+          "speaker": "Bwoo",
+          "caption": "We can inspect the result.",
+          "phase": "recap",
+          "recordingId": "JS.C01.M01.013",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        }
+      ],
+      "wordCards": [
+        {
+          "id": "JS.C01.M01.WORD.01",
+          "term": "code",
+          "definition": "Instructions written for a computer.",
+          "category": "programming concept",
+          "icon": "existing neutral word-card icon",
+          "recordingId": "JS.C01.M01.WORD.01",
+          "audioStatus": "pending"
+        }
+      ],
+      "example": {
+        "id": "JS.C01.M01.EXAMPLE",
+        "code": "console.log(\"Hello!\");\n",
+        "focusCode": "console.log(\"Hello!\");",
+        "helpers": "",
+        "expectedStdout": "Hello!\n",
+        "stdin": "",
+        "expectedStatus": "succeeded",
+        "expectedOutputLabel": "Predicted from source until current execution completes",
+        "verification": "passed: Native teacher verification; this is not app/browser evidence. Actual stdout 'Hello!\\n'"
+      },
+      "brokenPractice": null,
+      "teacherNotes": [
+        "console.log is a method supplied by this runner. console is the name, the dot reaches log, and parentheses hold the argument. The semicolon is our chosen style, not a universal requirement for every JavaScript statement."
+      ],
+      "recognition": {
+        "policy": "Supported edits must be explicitly recognised; compare current source and actual result. Never execute expressions inside a recogniser.",
+        "range": "Simple task variation described above; arbitrary programs require a fallback, not guessed understanding.",
+        "alternativeSuccess": "Valid alternative syntax is accepted when the target skill can be established. Otherwise preserve work and offer teacher review.",
+        "cannotKnow": [
+          "private prediction",
+          "understanding",
+          "whether an adult typed",
+          "attention"
+        ]
+      },
+      "recovery": {
+        "help": [
+          "Look at the highlighted source and the goal.",
+          "Compare the current code with the worked example.",
+          "Offer a separate example copy; ask before any replacement."
+        ],
+        "validUnexpected": "The program ran. Let’s compare the instruction with what you wanted.",
+        "unmapped": "This lesson cannot explain this change yet. We can keep your code and look together.",
+        "system": "The coding tool could not finish. This is not a mistake in your code.",
+        "stopped": "You stopped the program. You can try again when you are ready."
+      },
+      "resultEcho": {
+        "recordingId": "JS.C01.M01.ECHO",
+        "speaker": "Bwoo",
+        "caption": "We chose a message to aim for. We have not run any code yet.",
+        "audioStatus": "pending",
+        "gate": "After current action completes; on failure use recovery rather than a success echo.",
+        "personalisation": "Show actual output alongside current source through existing safe renderer. Never use expectedStdout as if it were a child result."
+      },
+      "recoveryMessages": [
+        {
+          "id": "JS.C01.M01.HELP.01",
+          "recordingId": "JS.C01.M01.HELP.01",
+          "speaker": "Bwoo",
+          "caption": "Look at the highlighted source and the goal.",
+          "trigger": "help1",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "JS.C01.M01.HELP.02",
+          "recordingId": "JS.C01.M01.HELP.02",
+          "speaker": "Bwoo",
+          "caption": "Compare the current code with the worked example.",
+          "trigger": "help2",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "JS.C01.M01.HELP.03",
+          "recordingId": "JS.C01.M01.HELP.03",
+          "speaker": "Bwoo",
+          "caption": "Offer a separate example copy; ask before any replacement.",
+          "trigger": "example-offer",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "JS.C01.M01.HELP.04",
+          "recordingId": "JS.C01.M01.HELP.04",
+          "speaker": "Bwoo",
+          "caption": "The program ran. Let’s compare the instruction with what you wanted.",
+          "trigger": "validUnexpected",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "JS.C01.M01.HELP.05",
+          "recordingId": "JS.C01.M01.HELP.05",
+          "speaker": "Bwoo",
+          "caption": "This lesson cannot explain this change yet. We can keep your code and look together.",
+          "trigger": "unmapped",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "JS.C01.M01.HELP.06",
+          "recordingId": "JS.C01.M01.HELP.06",
+          "speaker": "Interface",
+          "caption": "The coding tool could not finish. This is not a mistake in your code.",
+          "trigger": "system",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "JS.C01.M01.HELP.07",
+          "recordingId": "JS.C01.M01.HELP.07",
+          "speaker": "Interface",
+          "caption": "You stopped the program. You can try again when you are ready.",
+          "trigger": "stopped",
+          "audioStatus": "pending"
+        }
+      ]
+    },
+    {
+      "id": "JS.C01.M02",
+      "title": "Find our writing place",
+      "adultPlanningEstimate": "3–5 minutes; not a limit, not shown as a timer",
+      "goal": "We write them in the code editor. The cursor marks where typing will go.",
+      "prerequisites": "Previous micro-lessons in this chapter and chapter prerequisites; revisiting is allowed.",
+      "subsections": [
+        {
+          "id": "JS.C01.M02.S1",
+          "title": "Look and wonder",
+          "messageIds": [
+            "JS.C01.M02.001",
+            "JS.C01.M02.002",
+            "JS.C01.M02.003"
+          ],
+          "focus": "editor",
+          "visual": "Highlight the relevant real source or show its exact text in Chat; no decorative moving scene.",
+          "requiredAction": {
+            "type": "advance-message",
+            "completion": "Deliberate tap or keyboard activation reveals one message; no comprehension inference.",
+            "acceptedAlternatives": "Tap on non-interactive conversation surface, or focused accessible Next control; scrolling and selection never advance."
+          }
+        },
+        {
+          "id": "JS.C01.M02.S2",
+          "title": "Try and check",
+          "messageIds": [
+            "JS.C01.M02.004",
+            "JS.C01.M02.005",
+            "JS.C01.M02.006",
+            "JS.C01.M02.007"
+          ],
+          "focus": "editor",
+          "visual": "Show only the relevant real tool pointer. After execution, focus actual Output.",
+          "requiredAction": {
+            "type": "focus-editor",
+            "sourceRevisionRequired": true,
+            "completion": "For run: actual settled run for this document/source/input revision; do not accept a stale result. For Explain: actual explanation request for this source plus explicit prediction check. Prediction does not establish comprehension.",
+            "tapCannotBypass": true,
+            "acceptedAlternatives": "Focus the editor using touch or keyboard. No typing test is required.",
+            "unsupportedValidCode": "Keep the code and offer general help; do not call it wrong or mark the target skill complete automatically."
+          }
+        },
+        {
+          "id": "JS.C01.M02.S3",
+          "title": "Make a small change and look again",
+          "messageIds": [
+            "JS.C01.M02.008",
+            "JS.C01.M02.009",
+            "JS.C01.M02.010"
+          ],
+          "focus": "editor",
+          "visual": "Highlight only the intended change; characters remain still while the child works.",
+          "requiredAction": {
+            "type": "focus-editor",
+            "acceptedAlternatives": "Focus the editor using touch or keyboard. No typing test is required.",
+            "tapCannotBypass": true
+          },
+          "acknowledgement": "Show the vocabulary cards introduced here, without score, mastery label or stored collection."
+        }
+      ],
+      "messages": [
+        {
+          "id": "JS.C01.M02.001",
+          "speaker": "Bloo",
+          "caption": "Where do our instructions go?",
+          "phase": "notice",
+          "recordingId": "JS.C01.M02.001",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "JS.C01.M02.002",
+          "speaker": "Bwoo",
+          "caption": "We write them in the code editor.",
+          "phase": "notice",
+          "recordingId": "JS.C01.M02.002",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "JS.C01.M02.003",
+          "speaker": "Bwoo",
+          "caption": "The cursor marks where typing will go.",
+          "phase": "notice",
+          "recordingId": "JS.C01.M02.003",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "JS.C01.M02.004",
+          "speaker": "Bwoo",
+          "caption": "Focus the real editor. Find the cursor without changing another document.",
+          "phase": "try",
+          "recordingId": "JS.C01.M02.004",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "JS.C01.M02.005",
+          "speaker": "Bwoo",
+          "caption": "You can point, say it aloud, or ask a grown-up to help.",
+          "phase": "try",
+          "recordingId": "JS.C01.M02.005",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "JS.C01.M02.006",
+          "speaker": "Bloo",
+          "caption": "What should I look for?",
+          "phase": "check",
+          "recordingId": "JS.C01.M02.006",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "JS.C01.M02.007",
+          "speaker": "Bwoo",
+          "caption": "The editor has focus. That tells us where typing would go, not whether the code is correct.",
+          "phase": "check",
+          "recordingId": "JS.C01.M02.007",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "JS.C01.M02.008",
+          "speaker": "Bwoo",
+          "caption": "Focus the editor using touch or keyboard. No typing test is required.",
+          "phase": "personalise",
+          "recordingId": "JS.C01.M02.008",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "JS.C01.M02.009",
+          "speaker": "Bloo",
+          "caption": "The editor holds our code.",
+          "phase": "recap",
+          "recordingId": "JS.C01.M02.009",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "JS.C01.M02.010",
+          "speaker": "Bwoo",
+          "caption": "The cursor marks the typing place.",
+          "phase": "recap",
+          "recordingId": "JS.C01.M02.010",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        }
+      ],
+      "wordCards": [
+        {
+          "id": "JS.C01.M02.WORD.01",
+          "term": "editor",
+          "definition": "The place where we write code.",
+          "category": "programming concept",
+          "icon": "existing neutral word-card icon",
+          "recordingId": "JS.C01.M02.WORD.01",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "JS.C01.M02.WORD.02",
+          "term": "cursor",
+          "definition": "The marker for the typing position.",
+          "category": "programming concept",
+          "icon": "existing neutral word-card icon",
+          "recordingId": "JS.C01.M02.WORD.02",
+          "audioStatus": "pending"
+        }
+      ],
+      "example": {
+        "id": "JS.C01.M02.EXAMPLE",
+        "code": "console.log(\"Hello!\");\n",
+        "focusCode": "console.log(\"Hello!\");",
+        "helpers": "",
+        "expectedStdout": "Hello!\n",
+        "stdin": "",
+        "expectedStatus": "succeeded",
+        "expectedOutputLabel": "Predicted from source until current execution completes",
+        "verification": "passed: Native teacher verification; this is not app/browser evidence. Actual stdout 'Hello!\\n'"
+      },
+      "brokenPractice": null,
+      "teacherNotes": [
+        "console.log is a method supplied by this runner. console is the name, the dot reaches log, and parentheses hold the argument. The semicolon is our chosen style, not a universal requirement for every JavaScript statement."
+      ],
+      "recognition": {
+        "policy": "Supported edits must be explicitly recognised; compare current source and actual result. Never execute expressions inside a recogniser.",
+        "range": "Simple task variation described above; arbitrary programs require a fallback, not guessed understanding.",
+        "alternativeSuccess": "Valid alternative syntax is accepted when the target skill can be established. Otherwise preserve work and offer teacher review.",
+        "cannotKnow": [
+          "private prediction",
+          "understanding",
+          "whether an adult typed",
+          "attention"
+        ]
+      },
+      "recovery": {
+        "help": [
+          "Look at the highlighted source and the goal.",
+          "Compare the current code with the worked example.",
+          "Offer a separate example copy; ask before any replacement."
+        ],
+        "validUnexpected": "The program ran. Let’s compare the instruction with what you wanted.",
+        "unmapped": "This lesson cannot explain this change yet. We can keep your code and look together.",
+        "system": "The coding tool could not finish. This is not a mistake in your code.",
+        "stopped": "You stopped the program. You can try again when you are ready."
+      },
+      "resultEcho": {
+        "recordingId": "JS.C01.M02.ECHO",
+        "speaker": "Bwoo",
+        "caption": "The editor has focus. That tells us where typing would go, not whether the code is correct.",
+        "audioStatus": "pending",
+        "gate": "After current action completes; on failure use recovery rather than a success echo.",
+        "personalisation": "Show actual output alongside current source through existing safe renderer. Never use expectedStdout as if it were a child result."
+      },
+      "recoveryMessages": [
+        {
+          "id": "JS.C01.M02.HELP.01",
+          "recordingId": "JS.C01.M02.HELP.01",
+          "speaker": "Bwoo",
+          "caption": "Look at the highlighted source and the goal.",
+          "trigger": "help1",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "JS.C01.M02.HELP.02",
+          "recordingId": "JS.C01.M02.HELP.02",
+          "speaker": "Bwoo",
+          "caption": "Compare the current code with the worked example.",
+          "trigger": "help2",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "JS.C01.M02.HELP.03",
+          "recordingId": "JS.C01.M02.HELP.03",
+          "speaker": "Bwoo",
+          "caption": "Offer a separate example copy; ask before any replacement.",
+          "trigger": "example-offer",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "JS.C01.M02.HELP.04",
+          "recordingId": "JS.C01.M02.HELP.04",
+          "speaker": "Bwoo",
+          "caption": "The program ran. Let’s compare the instruction with what you wanted.",
+          "trigger": "validUnexpected",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "JS.C01.M02.HELP.05",
+          "recordingId": "JS.C01.M02.HELP.05",
+          "speaker": "Bwoo",
+          "caption": "This lesson cannot explain this change yet. We can keep your code and look together.",
+          "trigger": "unmapped",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "JS.C01.M02.HELP.06",
+          "recordingId": "JS.C01.M02.HELP.06",
+          "speaker": "Interface",
+          "caption": "The coding tool could not finish. This is not a mistake in your code.",
+          "trigger": "system",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "JS.C01.M02.HELP.07",
+          "recordingId": "JS.C01.M02.HELP.07",
+          "speaker": "Interface",
+          "caption": "You stopped the program. You can try again when you are ready.",
+          "trigger": "stopped",
+          "audioStatus": "pending"
+        }
+      ]
+    },
+    {
+      "id": "JS.C01.M03",
+      "title": "Show our first message",
+      "adultPlanningEstimate": "3–5 minutes; not a limit, not shown as a timer",
+      "goal": "This output instruction shows the text in quotes. We will use Run and inspect Output.",
+      "prerequisites": "Previous micro-lessons in this chapter and chapter prerequisites; revisiting is allowed.",
+      "subsections": [
+        {
+          "id": "JS.C01.M03.S1",
+          "title": "Look and wonder",
+          "messageIds": [
+            "JS.C01.M03.001",
+            "JS.C01.M03.002",
+            "JS.C01.M03.003",
+            "JS.C01.M03.004",
+            "JS.C01.M03.005",
+            "JS.C01.M03.006"
+          ],
+          "focus": "chat",
+          "visual": "Highlight the relevant real source or show its exact text in Chat; no decorative moving scene.",
+          "requiredAction": {
+            "type": "advance-message",
+            "completion": "Deliberate tap or keyboard activation reveals one message; no comprehension inference.",
+            "acceptedAlternatives": "Tap on non-interactive conversation surface, or focused accessible Next control; scrolling and selection never advance."
+          }
+        },
+        {
+          "id": "JS.C01.M03.S2",
+          "title": "Try and check",
+          "messageIds": [
+            "JS.C01.M03.007",
+            "JS.C01.M03.008",
+            "JS.C01.M03.009",
+            "JS.C01.M03.010"
+          ],
+          "focus": "run",
+          "visual": "Show only the relevant real tool pointer. After execution, focus actual Output.",
+          "requiredAction": {
+            "type": "run",
+            "sourceRevisionRequired": true,
+            "completion": "For run: actual settled run for this document/source/input revision; do not accept a stale result. For Explain: actual explanation request for this source plus explicit prediction check. Prediction does not establish comprehension.",
+            "tapCannotBypass": true,
+            "acceptedAlternatives": "Run the same message again if you want. Look for the same result.",
+            "unsupportedValidCode": "Keep the code and offer general help; do not call it wrong or mark the target skill complete automatically."
+          }
+        },
+        {
+          "id": "JS.C01.M03.S3",
+          "title": "Make a small change and look again",
+          "messageIds": [
+            "JS.C01.M03.011",
+            "JS.C01.M03.012",
+            "JS.C01.M03.013"
+          ],
+          "focus": "editor",
+          "visual": "Highlight only the intended change; characters remain still while the child works.",
+          "requiredAction": {
+            "type": "run",
+            "acceptedAlternatives": "Run the same message again if you want. Look for the same result.",
+            "tapCannotBypass": true
+          },
+          "acknowledgement": "Show the vocabulary cards introduced here, without score, mastery label or stored collection."
+        }
+      ],
+      "messages": [
+        {
+          "id": "JS.C01.M03.001",
+          "speaker": "Bloo",
+          "caption": "How does our message reach the screen?",
+          "phase": "notice",
+          "recordingId": "JS.C01.M03.001",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "JS.C01.M03.002",
+          "speaker": "Bwoo",
+          "caption": "This output instruction shows the text in quotes.",
+          "phase": "notice",
+          "recordingId": "JS.C01.M03.002",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "JS.C01.M03.003",
+          "speaker": "Bwoo",
+          "caption": "We will use Run and inspect Output.",
+          "phase": "notice",
+          "recordingId": "JS.C01.M03.003",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "JS.C01.M03.004",
+          "speaker": "Bloo",
+          "caption": "Why is the instruction longer?",
+          "phase": "notice",
+          "recordingId": "JS.C01.M03.004",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "JS.C01.M03.005",
+          "speaker": "Bwoo",
+          "caption": "console.log is the message-showing method here. The dot connects console to log.",
+          "phase": "notice",
+          "recordingId": "JS.C01.M03.005",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "JS.C01.M03.006",
+          "speaker": "Bwoo",
+          "caption": "The message goes inside the round brackets. We finish these example calls with a semicolon.",
+          "phase": "notice",
+          "recordingId": "JS.C01.M03.006",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "JS.C01.M03.007",
+          "speaker": "Bwoo",
+          "caption": "Predict the message, then use the real Run control.",
+          "phase": "try",
+          "recordingId": "JS.C01.M03.007",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "JS.C01.M03.008",
+          "speaker": "Bwoo",
+          "caption": "Before you press Run, say or think about what you expect. Then look at the actual Output.",
+          "phase": "try",
+          "recordingId": "JS.C01.M03.008",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "JS.C01.M03.009",
+          "speaker": "Bloo",
+          "caption": "What should I look for?",
+          "phase": "check",
+          "recordingId": "JS.C01.M03.009",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "JS.C01.M03.010",
+          "speaker": "Bwoo",
+          "caption": "Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",
+          "phase": "check",
+          "recordingId": "JS.C01.M03.010",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "JS.C01.M03.011",
+          "speaker": "Bwoo",
+          "caption": "Run the same message again if you want. Look for the same result.",
+          "phase": "personalise",
+          "recordingId": "JS.C01.M03.011",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "JS.C01.M03.012",
+          "speaker": "Bloo",
+          "caption": "We asked for a message.",
+          "phase": "recap",
+          "recordingId": "JS.C01.M03.012",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "JS.C01.M03.013",
+          "speaker": "Bwoo",
+          "caption": "Output shows what happened.",
+          "phase": "recap",
+          "recordingId": "JS.C01.M03.013",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        }
+      ],
+      "wordCards": [
+        {
+          "id": "JS.C01.M03.WORD.OUTPUT",
+          "term": "console.log",
+          "definition": "The method this runner provides to write messages.",
+          "category": "host-provided method",
+          "icon": "existing neutral word-card icon",
+          "recordingId": "JS.C01.M03.WORD.OUTPUT",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "JS.C01.M03.WORD.02",
+          "term": "quotes",
+          "definition": "Marks surrounding text in this example.",
+          "category": "programming concept",
+          "icon": "existing neutral word-card icon",
+          "recordingId": "JS.C01.M03.WORD.02",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "JS.C01.M03.WORD.03",
+          "term": "string",
+          "definition": "A value made of text.",
+          "category": "programming concept",
+          "icon": "existing neutral word-card icon",
+          "recordingId": "JS.C01.M03.WORD.03",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "JS.C01.M03.WORD.04",
+          "term": "output",
+          "definition": "The place that displays what this program writes.",
+          "category": "programming concept",
+          "icon": "existing neutral word-card icon",
+          "recordingId": "JS.C01.M03.WORD.04",
+          "audioStatus": "pending"
+        }
+      ],
+      "example": {
+        "id": "JS.C01.M03.EXAMPLE",
+        "code": "console.log(\"Hello!\");\n",
+        "focusCode": "console.log(\"Hello!\");",
+        "helpers": "",
+        "expectedStdout": "Hello!\n",
+        "stdin": "",
+        "expectedStatus": "succeeded",
+        "expectedOutputLabel": "Predicted from source until current execution completes",
+        "verification": "passed: Native teacher verification; this is not app/browser evidence. Actual stdout 'Hello!\\n'"
+      },
+      "brokenPractice": null,
+      "teacherNotes": [
+        "console.log is a method supplied by this runner. console is the name, the dot reaches log, and parentheses hold the argument. The semicolon is our chosen style, not a universal requirement for every JavaScript statement."
+      ],
+      "recognition": {
+        "policy": "Supported edits must be explicitly recognised; compare current source and actual result. Never execute expressions inside a recogniser.",
+        "range": "Simple task variation described above; arbitrary programs require a fallback, not guessed understanding.",
+        "alternativeSuccess": "Valid alternative syntax is accepted when the target skill can be established. Otherwise preserve work and offer teacher review.",
+        "cannotKnow": [
+          "private prediction",
+          "understanding",
+          "whether an adult typed",
+          "attention"
+        ]
+      },
+      "recovery": {
+        "help": [
+          "Look at the highlighted source and the goal.",
+          "Compare the current code with the worked example.",
+          "Offer a separate example copy; ask before any replacement."
+        ],
+        "validUnexpected": "The program ran. Let’s compare the instruction with what you wanted.",
+        "unmapped": "This lesson cannot explain this change yet. We can keep your code and look together.",
+        "system": "The coding tool could not finish. This is not a mistake in your code.",
+        "stopped": "You stopped the program. You can try again when you are ready."
+      },
+      "resultEcho": {
+        "recordingId": "JS.C01.M03.ECHO",
+        "speaker": "Bwoo",
+        "caption": "Your current result came from this version of your code. Look at the highlighted instruction and compare.",
+        "audioStatus": "pending",
+        "gate": "After current action completes; on failure use recovery rather than a success echo.",
+        "personalisation": "Show actual output alongside current source through existing safe renderer. Never use expectedStdout as if it were a child result."
+      },
+      "recoveryMessages": [
+        {
+          "id": "JS.C01.M03.HELP.01",
+          "recordingId": "JS.C01.M03.HELP.01",
+          "speaker": "Bwoo",
+          "caption": "Look at the highlighted source and the goal.",
+          "trigger": "help1",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "JS.C01.M03.HELP.02",
+          "recordingId": "JS.C01.M03.HELP.02",
+          "speaker": "Bwoo",
+          "caption": "Compare the current code with the worked example.",
+          "trigger": "help2",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "JS.C01.M03.HELP.03",
+          "recordingId": "JS.C01.M03.HELP.03",
+          "speaker": "Bwoo",
+          "caption": "Offer a separate example copy; ask before any replacement.",
+          "trigger": "example-offer",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "JS.C01.M03.HELP.04",
+          "recordingId": "JS.C01.M03.HELP.04",
+          "speaker": "Bwoo",
+          "caption": "The program ran. Let’s compare the instruction with what you wanted.",
+          "trigger": "validUnexpected",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "JS.C01.M03.HELP.05",
+          "recordingId": "JS.C01.M03.HELP.05",
+          "speaker": "Bwoo",
+          "caption": "This lesson cannot explain this change yet. We can keep your code and look together.",
+          "trigger": "unmapped",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "JS.C01.M03.HELP.06",
+          "recordingId": "JS.C01.M03.HELP.06",
+          "speaker": "Interface",
+          "caption": "The coding tool could not finish. This is not a mistake in your code.",
+          "trigger": "system",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "JS.C01.M03.HELP.07",
+          "recordingId": "JS.C01.M03.HELP.07",
+          "speaker": "Interface",
+          "caption": "You stopped the program. You can try again when you are ready.",
+          "trigger": "stopped",
+          "audioStatus": "pending"
+        }
+      ]
+    },
+    {
+      "id": "JS.C01.M04",
+      "title": "Find a missing mark",
+      "adultPlanningEstimate": "3–5 minutes; not a limit, not shown as a timer",
+      "goal": "The message needs its closing quote. We will try a separate broken example and repair one mark.",
+      "prerequisites": "Previous micro-lessons in this chapter and chapter prerequisites; revisiting is allowed.",
+      "subsections": [
+        {
+          "id": "JS.C01.M04.S1",
+          "title": "Look and wonder",
+          "messageIds": [
+            "JS.C01.M04.001",
+            "JS.C01.M04.002",
+            "JS.C01.M04.003"
+          ],
+          "focus": "chat",
+          "visual": "Highlight the relevant real source or show its exact text in Chat; no decorative moving scene.",
+          "requiredAction": {
+            "type": "advance-message",
+            "completion": "Deliberate tap or keyboard activation reveals one message; no comprehension inference.",
+            "acceptedAlternatives": "Tap on non-interactive conversation surface, or focused accessible Next control; scrolling and selection never advance."
+          }
+        },
+        {
+          "id": "JS.C01.M04.S2",
+          "title": "Try and check",
+          "messageIds": [
+            "JS.C01.M04.004",
+            "JS.C01.M04.005",
+            "JS.C01.M04.006",
+            "JS.C01.M04.007"
+          ],
+          "focus": "run",
+          "visual": "Show only the relevant real tool pointer. After execution, focus actual Output.",
+          "requiredAction": {
+            "type": "run",
+            "sourceRevisionRequired": true,
+            "completion": "For run: actual settled run for this document/source/input revision; do not accept a stale result. For Explain: actual explanation request for this source plus explicit prediction check. Prediction does not establish comprehension.",
+            "tapCannotBypass": true,
+            "acceptedAlternatives": "Use the repaired example. Keep the actual error available in Technical details.",
+            "unsupportedValidCode": "Keep the code and offer general help; do not call it wrong or mark the target skill complete automatically."
+          }
+        },
+        {
+          "id": "JS.C01.M04.S3",
+          "title": "Make a small change and look again",
+          "messageIds": [
+            "JS.C01.M04.008",
+            "JS.C01.M04.009",
+            "JS.C01.M04.010"
+          ],
+          "focus": "editor",
+          "visual": "Highlight only the intended change; characters remain still while the child works.",
+          "requiredAction": {
+            "type": "run",
+            "acceptedAlternatives": "Use the repaired example. Keep the actual error available in Technical details.",
+            "tapCannotBypass": true
+          },
+          "acknowledgement": "Show the vocabulary cards introduced here, without score, mastery label or stored collection."
+        }
+      ],
+      "messages": [
+        {
+          "id": "JS.C01.M04.001",
+          "speaker": "Bloo",
+          "caption": "What if a quote mark is missing?",
+          "phase": "notice",
+          "recordingId": "JS.C01.M04.001",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "JS.C01.M04.002",
+          "speaker": "Bwoo",
+          "caption": "The message needs its closing quote.",
+          "phase": "notice",
+          "recordingId": "JS.C01.M04.002",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "JS.C01.M04.003",
+          "speaker": "Bwoo",
+          "caption": "We will try a separate broken example and repair one mark.",
+          "phase": "notice",
+          "recordingId": "JS.C01.M04.003",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "JS.C01.M04.004",
+          "speaker": "Bwoo",
+          "caption": "Try the separate broken practice example, inspect its real error, insert the missing quote, then run the repaired source.",
+          "phase": "try",
+          "recordingId": "JS.C01.M04.004",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "JS.C01.M04.005",
+          "speaker": "Bwoo",
+          "caption": "Before you press Run, say or think about what you expect. Then look at the actual Output.",
+          "phase": "try",
+          "recordingId": "JS.C01.M04.005",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "JS.C01.M04.006",
+          "speaker": "Bloo",
+          "caption": "What should I look for?",
+          "phase": "check",
+          "recordingId": "JS.C01.M04.006",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "JS.C01.M04.007",
+          "speaker": "Bwoo",
+          "caption": "Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",
+          "phase": "check",
+          "recordingId": "JS.C01.M04.007",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "JS.C01.M04.008",
+          "speaker": "Bwoo",
+          "caption": "Use the repaired example. Keep the actual error available in Technical details.",
+          "phase": "personalise",
+          "recordingId": "JS.C01.M04.008",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "JS.C01.M04.009",
+          "speaker": "Bloo",
+          "caption": "A missing mark stopped this example.",
+          "phase": "recap",
+          "recordingId": "JS.C01.M04.009",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "JS.C01.M04.010",
+          "speaker": "Bwoo",
+          "caption": "Adding it let the message appear.",
+          "phase": "recap",
+          "recordingId": "JS.C01.M04.010",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        }
+      ],
+      "wordCards": [
+        {
+          "id": "JS.C01.M04.WORD.01",
+          "term": "error",
+          "definition": "A problem reported while preparing or running code.",
+          "category": "programming concept",
+          "icon": "existing neutral word-card icon",
+          "recordingId": "JS.C01.M04.WORD.01",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "JS.C01.M04.WORD.02",
+          "term": "debugging",
+          "definition": "Finding and fixing a problem in code.",
+          "category": "programming concept",
+          "icon": "existing neutral word-card icon",
+          "recordingId": "JS.C01.M04.WORD.02",
+          "audioStatus": "pending"
+        }
+      ],
+      "example": {
+        "id": "JS.C01.M04.EXAMPLE",
+        "code": "console.log(\"Hello!\");\n",
+        "focusCode": "console.log(\"Hello!\");",
+        "helpers": "",
+        "expectedStdout": "Hello!\n",
+        "stdin": "",
+        "expectedStatus": "succeeded",
+        "expectedOutputLabel": "Predicted from source until current execution completes",
+        "verification": "passed: Native teacher verification; this is not app/browser evidence. Actual stdout 'Hello!\\n'"
+      },
+      "brokenPractice": {
+        "id": "JS.C01.M04.BROKEN",
+        "code": "console.log(\"Hello!);\n",
+        "expectedFailure": "syntax or compile error; capture the actual runtime diagnostic",
+        "singleRepair": "Insert a straight double quote immediately after Hello! and before the existing closing punctuation.",
+        "childCaption": "Our message needs a quote mark at each end. Let’s look for the missing one.",
+        "diagnosisGate": "Only use when this supplied source is unchanged or lexical inspection confirms an unterminated string and the actual diagnostic supports it.",
+        "technicalDetails": "Preserve the actual full diagnostic; never substitute a fabricated message."
+      },
+      "teacherNotes": [],
+      "recognition": {
+        "policy": "Supported edits must be explicitly recognised; compare current source and actual result. Never execute expressions inside a recogniser.",
+        "range": "Simple task variation described above; arbitrary programs require a fallback, not guessed understanding.",
+        "alternativeSuccess": "Valid alternative syntax is accepted when the target skill can be established. Otherwise preserve work and offer teacher review.",
+        "cannotKnow": [
+          "private prediction",
+          "understanding",
+          "whether an adult typed",
+          "attention"
+        ]
+      },
+      "recovery": {
+        "help": [
+          "Look at the highlighted source and the goal.",
+          "Compare the current code with the worked example.",
+          "Offer a separate example copy; ask before any replacement."
+        ],
+        "validUnexpected": "The program ran. Let’s compare the instruction with what you wanted.",
+        "unmapped": "This lesson cannot explain this change yet. We can keep your code and look together.",
+        "system": "The coding tool could not finish. This is not a mistake in your code.",
+        "stopped": "You stopped the program. You can try again when you are ready."
+      },
+      "resultEcho": {
+        "recordingId": "JS.C01.M04.ECHO",
+        "speaker": "Bwoo",
+        "caption": "Your current result came from this version of your code. Look at the highlighted instruction and compare.",
+        "audioStatus": "pending",
+        "gate": "After current action completes; on failure use recovery rather than a success echo.",
+        "personalisation": "Show actual output alongside current source through existing safe renderer. Never use expectedStdout as if it were a child result."
+      },
+      "recoveryMessages": [
+        {
+          "id": "JS.C01.M04.HELP.01",
+          "recordingId": "JS.C01.M04.HELP.01",
+          "speaker": "Bwoo",
+          "caption": "Look at the highlighted source and the goal.",
+          "trigger": "help1",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "JS.C01.M04.HELP.02",
+          "recordingId": "JS.C01.M04.HELP.02",
+          "speaker": "Bwoo",
+          "caption": "Compare the current code with the worked example.",
+          "trigger": "help2",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "JS.C01.M04.HELP.03",
+          "recordingId": "JS.C01.M04.HELP.03",
+          "speaker": "Bwoo",
+          "caption": "Offer a separate example copy; ask before any replacement.",
+          "trigger": "example-offer",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "JS.C01.M04.HELP.04",
+          "recordingId": "JS.C01.M04.HELP.04",
+          "speaker": "Bwoo",
+          "caption": "The program ran. Let’s compare the instruction with what you wanted.",
+          "trigger": "validUnexpected",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "JS.C01.M04.HELP.05",
+          "recordingId": "JS.C01.M04.HELP.05",
+          "speaker": "Bwoo",
+          "caption": "This lesson cannot explain this change yet. We can keep your code and look together.",
+          "trigger": "unmapped",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "JS.C01.M04.HELP.06",
+          "recordingId": "JS.C01.M04.HELP.06",
+          "speaker": "Interface",
+          "caption": "The coding tool could not finish. This is not a mistake in your code.",
+          "trigger": "system",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "JS.C01.M04.HELP.07",
+          "recordingId": "JS.C01.M04.HELP.07",
+          "speaker": "Interface",
+          "caption": "You stopped the program. You can try again when you are ready.",
+          "trigger": "stopped",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "JS.C01.M04.REPAIR.01",
+          "recordingId": "JS.C01.M04.REPAIR.01",
+          "speaker": "Bwoo",
+          "caption": "Our message needs a quote mark at each end. Let’s look for the missing one.",
+          "trigger": "confirmed-missing-quote",
+          "audioStatus": "pending"
+        }
+      ]
+    },
+    {
+      "id": "JS.C01.M05",
+      "title": "Choose your own message",
+      "adultPlanningEstimate": "3–5 minutes; not a limit, not shown as a timer",
+      "goal": "Yes. Change the text between the quotes. Keep the instruction and its marks.",
+      "prerequisites": "Previous micro-lessons in this chapter and chapter prerequisites; revisiting is allowed.",
+      "subsections": [
+        {
+          "id": "JS.C01.M05.S1",
+          "title": "Look and wonder",
+          "messageIds": [
+            "JS.C01.M05.001",
+            "JS.C01.M05.002",
+            "JS.C01.M05.003",
+            "JS.C01.M05.004"
+          ],
+          "focus": "chat",
+          "visual": "Highlight the relevant real source or show its exact text in Chat; no decorative moving scene.",
+          "requiredAction": {
+            "type": "advance-message",
+            "completion": "Deliberate tap or keyboard activation reveals one message; no comprehension inference.",
+            "acceptedAlternatives": "Tap on non-interactive conversation surface, or focused accessible Next control; scrolling and selection never advance."
+          }
+        },
+        {
+          "id": "JS.C01.M05.S2",
+          "title": "Try and check",
+          "messageIds": [
+            "JS.C01.M05.005",
+            "JS.C01.M05.006",
+            "JS.C01.M05.007",
+            "JS.C01.M05.008"
+          ],
+          "focus": "run",
+          "visual": "Show only the relevant real tool pointer. After execution, focus actual Output.",
+          "requiredAction": {
+            "type": "run",
+            "sourceRevisionRequired": true,
+            "completion": "For run: actual settled run for this document/source/input revision; do not accept a stale result. For Explain: actual explanation request for this source plus explicit prediction check. Prediction does not establish comprehension.",
+            "tapCannotBypass": true,
+            "acceptedAlternatives": "Use any short message. Empty text is valid too; inspect the blank line rather than rejecting it.",
+            "unsupportedValidCode": "Keep the code and offer general help; do not call it wrong or mark the target skill complete automatically."
+          }
+        },
+        {
+          "id": "JS.C01.M05.S3",
+          "title": "Make a small change and look again",
+          "messageIds": [
+            "JS.C01.M05.009",
+            "JS.C01.M05.010",
+            "JS.C01.M05.011"
+          ],
+          "focus": "editor",
+          "visual": "Highlight only the intended change; characters remain still while the child works.",
+          "requiredAction": {
+            "type": "run",
+            "acceptedAlternatives": "Use any short message. Empty text is valid too; inspect the blank line rather than rejecting it.",
+            "tapCannotBypass": true
+          },
+          "acknowledgement": "Show the vocabulary cards introduced here, without score, mastery label or stored collection."
+        }
+      ],
+      "messages": [
+        {
+          "id": "JS.C01.M05.001",
+          "speaker": "Bloo",
+          "caption": "Can the message be mine?",
+          "phase": "notice",
+          "recordingId": "JS.C01.M05.001",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "JS.C01.M05.002",
+          "speaker": "Bwoo",
+          "caption": "Yes.",
+          "phase": "notice",
+          "recordingId": "JS.C01.M05.002",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "JS.C01.M05.003",
+          "speaker": "Bwoo",
+          "caption": "Change the text between the quotes.",
+          "phase": "notice",
+          "recordingId": "JS.C01.M05.003",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "JS.C01.M05.004",
+          "speaker": "Bwoo",
+          "caption": "Keep the instruction and its marks.",
+          "phase": "notice",
+          "recordingId": "JS.C01.M05.004",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "JS.C01.M05.005",
+          "speaker": "Bwoo",
+          "caption": "Choose a message, predict it, then edit and run.",
+          "phase": "try",
+          "recordingId": "JS.C01.M05.005",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "JS.C01.M05.006",
+          "speaker": "Bwoo",
+          "caption": "Before you press Run, say or think about what you expect. Then look at the actual Output.",
+          "phase": "try",
+          "recordingId": "JS.C01.M05.006",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "JS.C01.M05.007",
+          "speaker": "Bloo",
+          "caption": "What should I look for?",
+          "phase": "check",
+          "recordingId": "JS.C01.M05.007",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "JS.C01.M05.008",
+          "speaker": "Bwoo",
+          "caption": "Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",
+          "phase": "check",
+          "recordingId": "JS.C01.M05.008",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "JS.C01.M05.009",
+          "speaker": "Bwoo",
+          "caption": "Use any short message. Empty text is valid too; inspect the blank line rather than rejecting it.",
+          "phase": "personalise",
+          "recordingId": "JS.C01.M05.009",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "JS.C01.M05.010",
+          "speaker": "Bloo",
+          "caption": "The words changed.",
+          "phase": "recap",
+          "recordingId": "JS.C01.M05.010",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "JS.C01.M05.011",
+          "speaker": "Bwoo",
+          "caption": "The message in Output changed too.",
+          "phase": "recap",
+          "recordingId": "JS.C01.M05.011",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        }
+      ],
+      "wordCards": [
+        {
+          "id": "JS.C01.M05.WORD.01",
+          "term": "Run",
+          "definition": "The control that starts actual execution.",
+          "category": "programming concept",
+          "icon": "existing neutral word-card icon",
+          "recordingId": "JS.C01.M05.WORD.01",
+          "audioStatus": "pending"
+        }
+      ],
+      "example": {
+        "id": "JS.C01.M05.EXAMPLE",
+        "code": "console.log(\"Moo!\");\n",
+        "focusCode": "console.log(\"Moo!\");",
+        "helpers": "",
+        "expectedStdout": "Moo!\n",
+        "stdin": "",
+        "expectedStatus": "succeeded",
+        "expectedOutputLabel": "Predicted from source until current execution completes",
+        "verification": "passed: Native teacher verification; this is not app/browser evidence. Actual stdout 'Moo!\\n'"
+      },
+      "brokenPractice": null,
+      "teacherNotes": [],
+      "recognition": {
+        "policy": "Supported edits must be explicitly recognised; compare current source and actual result. Never execute expressions inside a recogniser.",
+        "range": "Simple task variation described above; arbitrary programs require a fallback, not guessed understanding.",
+        "alternativeSuccess": "Valid alternative syntax is accepted when the target skill can be established. Otherwise preserve work and offer teacher review.",
+        "cannotKnow": [
+          "private prediction",
+          "understanding",
+          "whether an adult typed",
+          "attention"
+        ]
+      },
+      "recovery": {
+        "help": [
+          "Look at the highlighted source and the goal.",
+          "Compare the current code with the worked example.",
+          "Offer a separate example copy; ask before any replacement."
+        ],
+        "validUnexpected": "The program ran. Let’s compare the instruction with what you wanted.",
+        "unmapped": "This lesson cannot explain this change yet. We can keep your code and look together.",
+        "system": "The coding tool could not finish. This is not a mistake in your code.",
+        "stopped": "You stopped the program. You can try again when you are ready."
+      },
+      "resultEcho": {
+        "recordingId": "JS.C01.M05.ECHO",
+        "speaker": "Bwoo",
+        "caption": "Your current result came from this version of your code. Look at the highlighted instruction and compare.",
+        "audioStatus": "pending",
+        "gate": "After current action completes; on failure use recovery rather than a success echo.",
+        "personalisation": "Show actual output alongside current source through existing safe renderer. Never use expectedStdout as if it were a child result."
+      },
+      "recoveryMessages": [
+        {
+          "id": "JS.C01.M05.HELP.01",
+          "recordingId": "JS.C01.M05.HELP.01",
+          "speaker": "Bwoo",
+          "caption": "Look at the highlighted source and the goal.",
+          "trigger": "help1",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "JS.C01.M05.HELP.02",
+          "recordingId": "JS.C01.M05.HELP.02",
+          "speaker": "Bwoo",
+          "caption": "Compare the current code with the worked example.",
+          "trigger": "help2",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "JS.C01.M05.HELP.03",
+          "recordingId": "JS.C01.M05.HELP.03",
+          "speaker": "Bwoo",
+          "caption": "Offer a separate example copy; ask before any replacement.",
+          "trigger": "example-offer",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "JS.C01.M05.HELP.04",
+          "recordingId": "JS.C01.M05.HELP.04",
+          "speaker": "Bwoo",
+          "caption": "The program ran. Let’s compare the instruction with what you wanted.",
+          "trigger": "validUnexpected",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "JS.C01.M05.HELP.05",
+          "recordingId": "JS.C01.M05.HELP.05",
+          "speaker": "Bwoo",
+          "caption": "This lesson cannot explain this change yet. We can keep your code and look together.",
+          "trigger": "unmapped",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "JS.C01.M05.HELP.06",
+          "recordingId": "JS.C01.M05.HELP.06",
+          "speaker": "Interface",
+          "caption": "The coding tool could not finish. This is not a mistake in your code.",
+          "trigger": "system",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "JS.C01.M05.HELP.07",
+          "recordingId": "JS.C01.M05.HELP.07",
+          "speaker": "Interface",
+          "caption": "You stopped the program. You can try again when you are ready.",
+          "trigger": "stopped",
+          "audioStatus": "pending"
+        }
+      ]
+    }
+  ],
+  "closing": [
+    {
+      "id": "JS.C01.CLOSE.01",
+      "speaker": "Bwoo",
+      "caption": "Keep your code and its result together. You can show them to a grown-up.",
+      "recordingId": "JS.C01.CLOSE.01",
+      "audioStatus": "pending"
+    },
+    {
+      "id": "JS.C01.CLOSE.02",
+      "speaker": "Bloo",
+      "caption": "Can we look again another time?",
+      "recordingId": "JS.C01.CLOSE.02",
+      "audioStatus": "pending"
+    },
+    {
+      "id": "JS.C01.CLOSE.03",
+      "speaker": "Bwoo",
+      "caption": "Yes. You can replay this chapter when you want.",
+      "recordingId": "JS.C01.CLOSE.03",
+      "audioStatus": "pending"
+    }
+  ],
+  "reviewCard": {
+    "title": "Today I met",
+    "source": "Snapshot of the child’s actual current source and matching source/input revision result; if stale, label it and offer a fresh run where supported.",
+    "cpp": "Show predicted output labelled as such; do not turn native teacher results into child browser output.",
+    "actions": [
+      "Play again: preserve work; open a separate copy only with consent.",
+      "Show a grown-up: local on-screen review only; no upload, account or external message.",
+      "Next chapter: navigate only when that chapter is actually implemented and available."
+    ],
+    "wordCards": "Vocabulary encountered, not proof of understanding; session-only by default."
+  },
+  "media": {
+    "characters": "Owner-supplied Bwoo and Bloo; waist-up, opposite sides; visible only during active teaching. Idle garden exception is separate.",
+    "audio": "Every utterance has a recording ID. No recordings supplied. Optional TTS is a proposed later implementation, never claimed available.",
+    "motion": "No required sound or celebration; optional gentle acknowledgement only if supplied and motion preference permits."
+  },
+  "lifecycle": {
+    "pause": "Pause progression/media and remove dimming; keep source and message position.",
+    "replay": "Replay current beat captions; never insert, run, reset or create a document again.",
+    "exit": "Remove teaching characters and overlays, preserve work and return idle Chat.",
+    "history": "Keep message order; a tap reveals one message, never bypassing a required action.",
+    "storage": "No accounts, tracking, streaks, stored reward collection or new progress persistence in this content package."
+  }
+}

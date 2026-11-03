@@ -1,0 +1,1613 @@
+{
+  "schema": "iseecode.kiddy-authoring/1",
+  "id": "CPP.C03",
+  "revision": 1,
+  "languageId": "cpp",
+  "locale": "en",
+  "title": "Give a value a name",
+  "subtitle": "Use a name to refer to a value.",
+  "status": "authoring draft; not wired into lesson engine; owner, family and app-runtime review pending",
+  "chapterCard": {
+    "bigIdea": "Use a name to refer to a value.",
+    "repositoryTopics": [
+      "variables",
+      "parts-of-code"
+    ],
+    "prerequisites": "CPP chapters 1–2; revisit earlier examples if the new code feels unfamiliar.",
+    "microLessonCount": 5,
+    "adultPlanningEstimate": "Five small visits, roughly 15–25 minutes total; split across days if useful. Not an attention-span claim or a timer.",
+    "interaction": "predict–explain–check",
+    "teacherCheck": "Ask the child to point to the changed source and describe or predict its result. Assistance is allowed. Completion and successful output alone do not establish understanding.",
+    "setup": "The include makes library declarations available. The program starts in main, not at the first line of the file. main returns 0 to report successful completion; it does not print 0.",
+    "availability": "content only; not a new runtime capability"
+  },
+  "opening": [
+    {
+      "id": "CPP.C03.OPEN.01",
+      "speaker": "Bwoo",
+      "caption": "Let’s try C++ together.",
+      "recordingId": "CPP.C03.OPEN.01",
+      "audioStatus": "pending"
+    },
+    {
+      "id": "CPP.C03.OPEN.02",
+      "speaker": "Bwoo",
+      "caption": "We can inspect C++ here. This page cannot run it yet.",
+      "recordingId": "CPP.C03.OPEN.02",
+      "audioStatus": "pending"
+    },
+    {
+      "id": "CPP.C03.OPEN.03",
+      "speaker": "Bloo",
+      "caption": "Can we keep the word cat for later?",
+      "recordingId": "CPP.C03.OPEN.03",
+      "audioStatus": "pending"
+    },
+    {
+      "id": "CPP.C03.OPEN.04",
+      "speaker": "Bwoo",
+      "caption": "Use a name to refer to a value.",
+      "recordingId": "CPP.C03.OPEN.04",
+      "audioStatus": "pending"
+    },
+    {
+      "id": "CPP.C03.OPEN.05",
+      "speaker": "Bloo",
+      "caption": "Can we look at a little example?",
+      "recordingId": "CPP.C03.OPEN.05",
+      "audioStatus": "pending"
+    },
+    {
+      "id": "CPP.C03.OPEN.06",
+      "speaker": "Bwoo",
+      "caption": "Yes. We can pause whenever you want.",
+      "recordingId": "CPP.C03.OPEN.06",
+      "audioStatus": "pending"
+    }
+  ],
+  "microLessons": [
+    {
+      "id": "CPP.C03.M01",
+      "title": "A name for our pet",
+      "adultPlanningEstimate": "3–5 minutes; not a limit, not shown as a timer",
+      "goal": "We can give the value a name. This example uses pet to reach the text cat.",
+      "prerequisites": "Previous micro-lessons in this chapter and chapter prerequisites; revisiting is allowed.",
+      "subsections": [
+        {
+          "id": "CPP.C03.M01.S1",
+          "title": "Look and wonder",
+          "messageIds": [
+            "CPP.C03.M01.001",
+            "CPP.C03.M01.002",
+            "CPP.C03.M01.003",
+            "CPP.C03.M01.004",
+            "CPP.C03.M01.005",
+            "CPP.C03.M01.006"
+          ],
+          "focus": "chat",
+          "visual": "Highlight the relevant real source or show its exact text in Chat; no decorative moving scene.",
+          "requiredAction": {
+            "type": "advance-message",
+            "completion": "Deliberate tap or keyboard activation reveals one message; no comprehension inference.",
+            "acceptedAlternatives": "Tap on non-interactive conversation surface, or focused accessible Next control; scrolling and selection never advance."
+          }
+        },
+        {
+          "id": "CPP.C03.M01.S2",
+          "title": "Try and check",
+          "messageIds": [
+            "CPP.C03.M01.007",
+            "CPP.C03.M01.008",
+            "CPP.C03.M01.009",
+            "CPP.C03.M01.010"
+          ],
+          "focus": "explain",
+          "visual": "Show only the relevant real tool pointer. After execution, focus actual Output.",
+          "requiredAction": {
+            "type": "explain",
+            "sourceRevisionRequired": true,
+            "completion": "For run: actual settled run for this document/source/input revision; do not accept a stale result. For Explain: actual explanation request for this source plus explicit prediction check. Prediction does not establish comprehension.",
+            "tapCannotBypass": true,
+            "acceptedAlternatives": "Change cat to another animal. Keep the name pet.",
+            "unsupportedValidCode": "Keep the code and offer general help; do not call it wrong or mark the target skill complete automatically."
+          }
+        },
+        {
+          "id": "CPP.C03.M01.S3",
+          "title": "Make a small change and look again",
+          "messageIds": [
+            "CPP.C03.M01.011",
+            "CPP.C03.M01.012",
+            "CPP.C03.M01.013"
+          ],
+          "focus": "editor",
+          "visual": "Highlight only the intended change; characters remain still while the child works.",
+          "requiredAction": {
+            "type": "explain",
+            "acceptedAlternatives": "Change cat to another animal. Keep the name pet.",
+            "tapCannotBypass": true
+          },
+          "acknowledgement": "Show the vocabulary cards introduced here, without score, mastery label or stored collection."
+        }
+      ],
+      "messages": [
+        {
+          "id": "CPP.C03.M01.001",
+          "speaker": "Bloo",
+          "caption": "Can we keep the word cat for later?",
+          "phase": "notice",
+          "recordingId": "CPP.C03.M01.001",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "CPP.C03.M01.002",
+          "speaker": "Bwoo",
+          "caption": "We can give the value a name.",
+          "phase": "notice",
+          "recordingId": "CPP.C03.M01.002",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CPP.C03.M01.003",
+          "speaker": "Bwoo",
+          "caption": "This example uses pet to reach the text cat.",
+          "phase": "notice",
+          "recordingId": "CPP.C03.M01.003",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CPP.C03.M01.004",
+          "speaker": "Bloo",
+          "caption": "Why does the name have a kind?",
+          "phase": "notice",
+          "recordingId": "CPP.C03.M01.004",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "CPP.C03.M01.005",
+          "speaker": "Bwoo",
+          "caption": "int declares a whole-number variable here. std::string declares text.",
+          "phase": "notice",
+          "recordingId": "CPP.C03.M01.005",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CPP.C03.M01.006",
+          "speaker": "Bwoo",
+          "caption": "The equals sign gives its first value. A later assignment can change that value.",
+          "phase": "notice",
+          "recordingId": "CPP.C03.M01.006",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CPP.C03.M01.007",
+          "speaker": "Bwoo",
+          "caption": "Predict what displaying pet will show, then inspect.",
+          "phase": "try",
+          "recordingId": "CPP.C03.M01.007",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CPP.C03.M01.008",
+          "speaker": "Bwoo",
+          "caption": "Predict what this code would do. Use Explain; this page cannot run C++ yet.",
+          "phase": "try",
+          "recordingId": "CPP.C03.M01.008",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CPP.C03.M01.009",
+          "speaker": "Bloo",
+          "caption": "What should I look for?",
+          "phase": "check",
+          "recordingId": "CPP.C03.M01.009",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "CPP.C03.M01.010",
+          "speaker": "Bwoo",
+          "caption": "Compare your prediction with this source. We are explaining what it would show, not watching it run.",
+          "phase": "check",
+          "recordingId": "CPP.C03.M01.010",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CPP.C03.M01.011",
+          "speaker": "Bwoo",
+          "caption": "Change cat to another animal. Keep the name pet.",
+          "phase": "personalise",
+          "recordingId": "CPP.C03.M01.011",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CPP.C03.M01.012",
+          "speaker": "Bloo",
+          "caption": "pet refers to a value.",
+          "phase": "recap",
+          "recordingId": "CPP.C03.M01.012",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "CPP.C03.M01.013",
+          "speaker": "Bwoo",
+          "caption": "Showing pet shows that value.",
+          "phase": "recap",
+          "recordingId": "CPP.C03.M01.013",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        }
+      ],
+      "wordCards": [
+        {
+          "id": "CPP.C03.M01.WORD.01",
+          "term": "variable",
+          "definition": "A name used to reach a value in this program.",
+          "category": "programming concept",
+          "icon": "existing neutral word-card icon",
+          "recordingId": "CPP.C03.M01.WORD.01",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "CPP.C03.M01.WORD.02",
+          "term": "value",
+          "definition": "A piece of information a program uses.",
+          "category": "programming concept",
+          "icon": "existing neutral word-card icon",
+          "recordingId": "CPP.C03.M01.WORD.02",
+          "audioStatus": "pending"
+        }
+      ],
+      "example": {
+        "id": "CPP.C03.M01.EXAMPLE",
+        "code": "#include <iostream>\n#include <string>\n\nint main()\n{\n    std::string pet = \"cat\";\n    std::cout << pet << \"\\n\";\n    return 0;\n}\n",
+        "focusCode": "std::string pet = \"cat\";\nstd::cout << pet << \"\\n\";",
+        "helpers": "",
+        "expectedStdout": "cat\n",
+        "stdin": "",
+        "expectedStatus": "succeeded",
+        "expectedOutputLabel": "Predicted output only in ISeeCode; native teacher verification is separate",
+        "verification": "passed: Native teacher verification; this is not app/browser evidence. Actual stdout 'cat\\n'"
+      },
+      "brokenPractice": null,
+      "teacherNotes": [
+        "std::string holds text and int holds a small whole number here. #include <string> supplies the string declarations. Declared types constrain the values we assign."
+      ],
+      "recognition": {
+        "policy": "Supported edits must be explicitly recognised; compare current source and actual result. Never execute expressions inside a recogniser.",
+        "range": "Simple task variation described above; arbitrary programs require a fallback, not guessed understanding.",
+        "alternativeSuccess": "Valid alternative syntax is accepted when the target skill can be established. Otherwise preserve work and offer teacher review.",
+        "cannotKnow": [
+          "private prediction",
+          "understanding",
+          "whether an adult typed",
+          "attention"
+        ]
+      },
+      "recovery": {
+        "help": [
+          "Look at the highlighted source and the goal.",
+          "Compare the current code with the worked example.",
+          "Offer a separate example copy; ask before any replacement."
+        ],
+        "validUnexpected": "Let’s compare the predicted behaviour with what you wanted.",
+        "unmapped": "This lesson cannot explain this change yet. We can keep your code and look together.",
+        "system": "The coding tool could not finish. This is not a mistake in your code.",
+        "stopped": "We can stop looking at this example and return later."
+      },
+      "resultEcho": {
+        "recordingId": "CPP.C03.M01.ECHO",
+        "speaker": "Bwoo",
+        "caption": "This prediction describes the highlighted instruction. It is not a recorded run.",
+        "audioStatus": "pending",
+        "gate": "After current action completes; on failure use recovery rather than a success echo.",
+        "personalisation": "Show actual output alongside current source through existing safe renderer. Never use expectedStdout as if it were a child result."
+      },
+      "recoveryMessages": [
+        {
+          "id": "CPP.C03.M01.HELP.01",
+          "recordingId": "CPP.C03.M01.HELP.01",
+          "speaker": "Bwoo",
+          "caption": "Look at the highlighted source and the goal.",
+          "trigger": "help1",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "CPP.C03.M01.HELP.02",
+          "recordingId": "CPP.C03.M01.HELP.02",
+          "speaker": "Bwoo",
+          "caption": "Compare the current code with the worked example.",
+          "trigger": "help2",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "CPP.C03.M01.HELP.03",
+          "recordingId": "CPP.C03.M01.HELP.03",
+          "speaker": "Bwoo",
+          "caption": "Offer a separate example copy; ask before any replacement.",
+          "trigger": "example-offer",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "CPP.C03.M01.HELP.04",
+          "recordingId": "CPP.C03.M01.HELP.04",
+          "speaker": "Bwoo",
+          "caption": "Let’s compare the predicted behaviour with what you wanted.",
+          "trigger": "validUnexpected",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "CPP.C03.M01.HELP.05",
+          "recordingId": "CPP.C03.M01.HELP.05",
+          "speaker": "Bwoo",
+          "caption": "This lesson cannot explain this change yet. We can keep your code and look together.",
+          "trigger": "unmapped",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "CPP.C03.M01.HELP.06",
+          "recordingId": "CPP.C03.M01.HELP.06",
+          "speaker": "Interface",
+          "caption": "The coding tool could not finish. This is not a mistake in your code.",
+          "trigger": "system",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "CPP.C03.M01.HELP.07",
+          "recordingId": "CPP.C03.M01.HELP.07",
+          "speaker": "Interface",
+          "caption": "We can stop looking at this example and return later.",
+          "trigger": "stopped",
+          "audioStatus": "pending"
+        }
+      ]
+    },
+    {
+      "id": "CPP.C03.M02",
+      "title": "Use the same name",
+      "adultPlanningEstimate": "3–5 minutes; not a limit, not shown as a timer",
+      "goal": "No. Use pet without quotes when you want its value. Use the same spelling each time.",
+      "prerequisites": "Previous micro-lessons in this chapter and chapter prerequisites; revisiting is allowed.",
+      "subsections": [
+        {
+          "id": "CPP.C03.M02.S1",
+          "title": "Look and wonder",
+          "messageIds": [
+            "CPP.C03.M02.001",
+            "CPP.C03.M02.002",
+            "CPP.C03.M02.003",
+            "CPP.C03.M02.004",
+            "CPP.C03.M02.005",
+            "CPP.C03.M02.006",
+            "CPP.C03.M02.007"
+          ],
+          "focus": "chat",
+          "visual": "Highlight the relevant real source or show its exact text in Chat; no decorative moving scene.",
+          "requiredAction": {
+            "type": "advance-message",
+            "completion": "Deliberate tap or keyboard activation reveals one message; no comprehension inference.",
+            "acceptedAlternatives": "Tap on non-interactive conversation surface, or focused accessible Next control; scrolling and selection never advance."
+          }
+        },
+        {
+          "id": "CPP.C03.M02.S2",
+          "title": "Try and check",
+          "messageIds": [
+            "CPP.C03.M02.008",
+            "CPP.C03.M02.009",
+            "CPP.C03.M02.010",
+            "CPP.C03.M02.011"
+          ],
+          "focus": "explain",
+          "visual": "Show only the relevant real tool pointer. After execution, focus actual Output.",
+          "requiredAction": {
+            "type": "explain",
+            "sourceRevisionRequired": true,
+            "completion": "For run: actual settled run for this document/source/input revision; do not accept a stale result. For Explain: actual explanation request for this source plus explicit prediction check. Prediction does not establish comprehension.",
+            "tapCannotBypass": true,
+            "acceptedAlternatives": "Rename pet to animal in both places, then inspect.",
+            "unsupportedValidCode": "Keep the code and offer general help; do not call it wrong or mark the target skill complete automatically."
+          }
+        },
+        {
+          "id": "CPP.C03.M02.S3",
+          "title": "Make a small change and look again",
+          "messageIds": [
+            "CPP.C03.M02.012",
+            "CPP.C03.M02.013",
+            "CPP.C03.M02.014"
+          ],
+          "focus": "editor",
+          "visual": "Highlight only the intended change; characters remain still while the child works.",
+          "requiredAction": {
+            "type": "explain",
+            "acceptedAlternatives": "Rename pet to animal in both places, then inspect.",
+            "tapCannotBypass": true
+          },
+          "acknowledgement": "Show the vocabulary cards introduced here, without score, mastery label or stored collection."
+        }
+      ],
+      "messages": [
+        {
+          "id": "CPP.C03.M02.001",
+          "speaker": "Bloo",
+          "caption": "Do I type the animal again?",
+          "phase": "notice",
+          "recordingId": "CPP.C03.M02.001",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "CPP.C03.M02.002",
+          "speaker": "Bwoo",
+          "caption": "No.",
+          "phase": "notice",
+          "recordingId": "CPP.C03.M02.002",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CPP.C03.M02.003",
+          "speaker": "Bwoo",
+          "caption": "Use pet without quotes when you want its value.",
+          "phase": "notice",
+          "recordingId": "CPP.C03.M02.003",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CPP.C03.M02.004",
+          "speaker": "Bwoo",
+          "caption": "Use the same spelling each time.",
+          "phase": "notice",
+          "recordingId": "CPP.C03.M02.004",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CPP.C03.M02.005",
+          "speaker": "Bloo",
+          "caption": "Why does the name have a kind?",
+          "phase": "notice",
+          "recordingId": "CPP.C03.M02.005",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "CPP.C03.M02.006",
+          "speaker": "Bwoo",
+          "caption": "int declares a whole-number variable here. std::string declares text.",
+          "phase": "notice",
+          "recordingId": "CPP.C03.M02.006",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CPP.C03.M02.007",
+          "speaker": "Bwoo",
+          "caption": "The equals sign gives its first value. A later assignment can change that value.",
+          "phase": "notice",
+          "recordingId": "CPP.C03.M02.007",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CPP.C03.M02.008",
+          "speaker": "Bwoo",
+          "caption": "Find where pet is introduced and where its value is read. Use Explain.",
+          "phase": "try",
+          "recordingId": "CPP.C03.M02.008",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CPP.C03.M02.009",
+          "speaker": "Bwoo",
+          "caption": "Predict what this code would do. Use Explain; this page cannot run C++ yet.",
+          "phase": "try",
+          "recordingId": "CPP.C03.M02.009",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CPP.C03.M02.010",
+          "speaker": "Bloo",
+          "caption": "What should I look for?",
+          "phase": "check",
+          "recordingId": "CPP.C03.M02.010",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "CPP.C03.M02.011",
+          "speaker": "Bwoo",
+          "caption": "Compare your prediction with this source. We are explaining what it would show, not watching it run.",
+          "phase": "check",
+          "recordingId": "CPP.C03.M02.011",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CPP.C03.M02.012",
+          "speaker": "Bwoo",
+          "caption": "Rename pet to animal in both places, then inspect.",
+          "phase": "personalise",
+          "recordingId": "CPP.C03.M02.012",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CPP.C03.M02.013",
+          "speaker": "Bloo",
+          "caption": "One spelling connects these uses.",
+          "phase": "recap",
+          "recordingId": "CPP.C03.M02.013",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "CPP.C03.M02.014",
+          "speaker": "Bwoo",
+          "caption": "The output instruction reads the named value.",
+          "phase": "recap",
+          "recordingId": "CPP.C03.M02.014",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        }
+      ],
+      "wordCards": [
+        {
+          "id": "CPP.C03.M02.WORD.01",
+          "term": "identifier",
+          "definition": "A name written in code.",
+          "category": "programming concept",
+          "icon": "existing neutral word-card icon",
+          "recordingId": "CPP.C03.M02.WORD.01",
+          "audioStatus": "pending"
+        }
+      ],
+      "example": {
+        "id": "CPP.C03.M02.EXAMPLE",
+        "code": "#include <iostream>\n#include <string>\n\nint main()\n{\n    std::string pet = \"cat\";\n    std::cout << pet << \"\\n\";\n    return 0;\n}\n",
+        "focusCode": "std::string pet = \"cat\";\nstd::cout << pet << \"\\n\";",
+        "helpers": "",
+        "expectedStdout": "cat\n",
+        "stdin": "",
+        "expectedStatus": "succeeded",
+        "expectedOutputLabel": "Predicted output only in ISeeCode; native teacher verification is separate",
+        "verification": "passed: Native teacher verification; this is not app/browser evidence. Actual stdout 'cat\\n'"
+      },
+      "brokenPractice": null,
+      "teacherNotes": [
+        "std::string holds text and int holds a small whole number here. #include <string> supplies the string declarations. Declared types constrain the values we assign."
+      ],
+      "recognition": {
+        "policy": "Supported edits must be explicitly recognised; compare current source and actual result. Never execute expressions inside a recogniser.",
+        "range": "Simple task variation described above; arbitrary programs require a fallback, not guessed understanding.",
+        "alternativeSuccess": "Valid alternative syntax is accepted when the target skill can be established. Otherwise preserve work and offer teacher review.",
+        "cannotKnow": [
+          "private prediction",
+          "understanding",
+          "whether an adult typed",
+          "attention"
+        ]
+      },
+      "recovery": {
+        "help": [
+          "Look at the highlighted source and the goal.",
+          "Compare the current code with the worked example.",
+          "Offer a separate example copy; ask before any replacement."
+        ],
+        "validUnexpected": "Let’s compare the predicted behaviour with what you wanted.",
+        "unmapped": "This lesson cannot explain this change yet. We can keep your code and look together.",
+        "system": "The coding tool could not finish. This is not a mistake in your code.",
+        "stopped": "We can stop looking at this example and return later."
+      },
+      "resultEcho": {
+        "recordingId": "CPP.C03.M02.ECHO",
+        "speaker": "Bwoo",
+        "caption": "This prediction describes the highlighted instruction. It is not a recorded run.",
+        "audioStatus": "pending",
+        "gate": "After current action completes; on failure use recovery rather than a success echo.",
+        "personalisation": "Show actual output alongside current source through existing safe renderer. Never use expectedStdout as if it were a child result."
+      },
+      "recoveryMessages": [
+        {
+          "id": "CPP.C03.M02.HELP.01",
+          "recordingId": "CPP.C03.M02.HELP.01",
+          "speaker": "Bwoo",
+          "caption": "Look at the highlighted source and the goal.",
+          "trigger": "help1",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "CPP.C03.M02.HELP.02",
+          "recordingId": "CPP.C03.M02.HELP.02",
+          "speaker": "Bwoo",
+          "caption": "Compare the current code with the worked example.",
+          "trigger": "help2",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "CPP.C03.M02.HELP.03",
+          "recordingId": "CPP.C03.M02.HELP.03",
+          "speaker": "Bwoo",
+          "caption": "Offer a separate example copy; ask before any replacement.",
+          "trigger": "example-offer",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "CPP.C03.M02.HELP.04",
+          "recordingId": "CPP.C03.M02.HELP.04",
+          "speaker": "Bwoo",
+          "caption": "Let’s compare the predicted behaviour with what you wanted.",
+          "trigger": "validUnexpected",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "CPP.C03.M02.HELP.05",
+          "recordingId": "CPP.C03.M02.HELP.05",
+          "speaker": "Bwoo",
+          "caption": "This lesson cannot explain this change yet. We can keep your code and look together.",
+          "trigger": "unmapped",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "CPP.C03.M02.HELP.06",
+          "recordingId": "CPP.C03.M02.HELP.06",
+          "speaker": "Interface",
+          "caption": "The coding tool could not finish. This is not a mistake in your code.",
+          "trigger": "system",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "CPP.C03.M02.HELP.07",
+          "recordingId": "CPP.C03.M02.HELP.07",
+          "speaker": "Interface",
+          "caption": "We can stop looking at this example and return later.",
+          "trigger": "stopped",
+          "audioStatus": "pending"
+        }
+      ]
+    },
+    {
+      "id": "CPP.C03.M03",
+      "title": "Name or written word?",
+      "adultPlanningEstimate": "3–5 minutes; not a limit, not shown as a timer",
+      "goal": "Quotes make the written text pet. Without quotes, pet asks for the value reached by that name.",
+      "prerequisites": "Previous micro-lessons in this chapter and chapter prerequisites; revisiting is allowed.",
+      "subsections": [
+        {
+          "id": "CPP.C03.M03.S1",
+          "title": "Look and wonder",
+          "messageIds": [
+            "CPP.C03.M03.001",
+            "CPP.C03.M03.002",
+            "CPP.C03.M03.003"
+          ],
+          "focus": "chat",
+          "visual": "Highlight the relevant real source or show its exact text in Chat; no decorative moving scene.",
+          "requiredAction": {
+            "type": "advance-message",
+            "completion": "Deliberate tap or keyboard activation reveals one message; no comprehension inference.",
+            "acceptedAlternatives": "Tap on non-interactive conversation surface, or focused accessible Next control; scrolling and selection never advance."
+          }
+        },
+        {
+          "id": "CPP.C03.M03.S2",
+          "title": "Try and check",
+          "messageIds": [
+            "CPP.C03.M03.004",
+            "CPP.C03.M03.005",
+            "CPP.C03.M03.006",
+            "CPP.C03.M03.007"
+          ],
+          "focus": "explain",
+          "visual": "Show only the relevant real tool pointer. After execution, focus actual Output.",
+          "requiredAction": {
+            "type": "explain",
+            "sourceRevisionRequired": true,
+            "completion": "For run: actual settled run for this document/source/input revision; do not accept a stale result. For Explain: actual explanation request for this source plus explicit prediction check. Prediction does not establish comprehension.",
+            "tapCannotBypass": true,
+            "acceptedAlternatives": "Choose a new value and compare the two outputs again.",
+            "unsupportedValidCode": "Keep the code and offer general help; do not call it wrong or mark the target skill complete automatically."
+          }
+        },
+        {
+          "id": "CPP.C03.M03.S3",
+          "title": "Make a small change and look again",
+          "messageIds": [
+            "CPP.C03.M03.008",
+            "CPP.C03.M03.009",
+            "CPP.C03.M03.010"
+          ],
+          "focus": "editor",
+          "visual": "Highlight only the intended change; characters remain still while the child works.",
+          "requiredAction": {
+            "type": "explain",
+            "acceptedAlternatives": "Choose a new value and compare the two outputs again.",
+            "tapCannotBypass": true
+          },
+          "acknowledgement": "Show the vocabulary cards introduced here, without score, mastery label or stored collection."
+        }
+      ],
+      "messages": [
+        {
+          "id": "CPP.C03.M03.001",
+          "speaker": "Bloo",
+          "caption": "Why does this one show pet?",
+          "phase": "notice",
+          "recordingId": "CPP.C03.M03.001",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "CPP.C03.M03.002",
+          "speaker": "Bwoo",
+          "caption": "Quotes make the written text pet.",
+          "phase": "notice",
+          "recordingId": "CPP.C03.M03.002",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CPP.C03.M03.003",
+          "speaker": "Bwoo",
+          "caption": "Without quotes, pet asks for the value reached by that name.",
+          "phase": "notice",
+          "recordingId": "CPP.C03.M03.003",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CPP.C03.M03.004",
+          "speaker": "Bwoo",
+          "caption": "Predict the two different output lines, then inspect.",
+          "phase": "try",
+          "recordingId": "CPP.C03.M03.004",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CPP.C03.M03.005",
+          "speaker": "Bwoo",
+          "caption": "Predict what this code would do. Use Explain; this page cannot run C++ yet.",
+          "phase": "try",
+          "recordingId": "CPP.C03.M03.005",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CPP.C03.M03.006",
+          "speaker": "Bloo",
+          "caption": "What should I look for?",
+          "phase": "check",
+          "recordingId": "CPP.C03.M03.006",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "CPP.C03.M03.007",
+          "speaker": "Bwoo",
+          "caption": "Compare your prediction with this source. We are explaining what it would show, not watching it run.",
+          "phase": "check",
+          "recordingId": "CPP.C03.M03.007",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CPP.C03.M03.008",
+          "speaker": "Bwoo",
+          "caption": "Choose a new value and compare the two outputs again.",
+          "phase": "personalise",
+          "recordingId": "CPP.C03.M03.008",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CPP.C03.M03.009",
+          "speaker": "Bloo",
+          "caption": "Quoted text stays written text.",
+          "phase": "recap",
+          "recordingId": "CPP.C03.M03.009",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "CPP.C03.M03.010",
+          "speaker": "Bwoo",
+          "caption": "An unquoted name is used to reach its value.",
+          "phase": "recap",
+          "recordingId": "CPP.C03.M03.010",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        }
+      ],
+      "wordCards": [
+        {
+          "id": "CPP.C03.M03.WORD.01",
+          "term": "literal",
+          "definition": "A value written directly in code.",
+          "category": "programming concept",
+          "icon": "existing neutral word-card icon",
+          "recordingId": "CPP.C03.M03.WORD.01",
+          "audioStatus": "pending"
+        }
+      ],
+      "example": {
+        "id": "CPP.C03.M03.EXAMPLE",
+        "code": "#include <iostream>\n#include <string>\n\nint main()\n{\n    std::string pet = \"cat\";\n    std::cout << pet << \"\\n\";\n    std::cout << \"pet\" << \"\\n\";\n    return 0;\n}\n",
+        "focusCode": "std::string pet = \"cat\";\nstd::cout << pet << \"\\n\";\nstd::cout << \"pet\" << \"\\n\";",
+        "helpers": "",
+        "expectedStdout": "cat\npet\n",
+        "stdin": "",
+        "expectedStatus": "succeeded",
+        "expectedOutputLabel": "Predicted output only in ISeeCode; native teacher verification is separate",
+        "verification": "passed: Native teacher verification; this is not app/browser evidence. Actual stdout 'cat\\npet\\n'"
+      },
+      "brokenPractice": null,
+      "teacherNotes": [],
+      "recognition": {
+        "policy": "Supported edits must be explicitly recognised; compare current source and actual result. Never execute expressions inside a recogniser.",
+        "range": "Simple task variation described above; arbitrary programs require a fallback, not guessed understanding.",
+        "alternativeSuccess": "Valid alternative syntax is accepted when the target skill can be established. Otherwise preserve work and offer teacher review.",
+        "cannotKnow": [
+          "private prediction",
+          "understanding",
+          "whether an adult typed",
+          "attention"
+        ]
+      },
+      "recovery": {
+        "help": [
+          "Look at the highlighted source and the goal.",
+          "Compare the current code with the worked example.",
+          "Offer a separate example copy; ask before any replacement."
+        ],
+        "validUnexpected": "Let’s compare the predicted behaviour with what you wanted.",
+        "unmapped": "This lesson cannot explain this change yet. We can keep your code and look together.",
+        "system": "The coding tool could not finish. This is not a mistake in your code.",
+        "stopped": "We can stop looking at this example and return later."
+      },
+      "resultEcho": {
+        "recordingId": "CPP.C03.M03.ECHO",
+        "speaker": "Bwoo",
+        "caption": "This prediction describes the highlighted instruction. It is not a recorded run.",
+        "audioStatus": "pending",
+        "gate": "After current action completes; on failure use recovery rather than a success echo.",
+        "personalisation": "Show actual output alongside current source through existing safe renderer. Never use expectedStdout as if it were a child result."
+      },
+      "recoveryMessages": [
+        {
+          "id": "CPP.C03.M03.HELP.01",
+          "recordingId": "CPP.C03.M03.HELP.01",
+          "speaker": "Bwoo",
+          "caption": "Look at the highlighted source and the goal.",
+          "trigger": "help1",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "CPP.C03.M03.HELP.02",
+          "recordingId": "CPP.C03.M03.HELP.02",
+          "speaker": "Bwoo",
+          "caption": "Compare the current code with the worked example.",
+          "trigger": "help2",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "CPP.C03.M03.HELP.03",
+          "recordingId": "CPP.C03.M03.HELP.03",
+          "speaker": "Bwoo",
+          "caption": "Offer a separate example copy; ask before any replacement.",
+          "trigger": "example-offer",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "CPP.C03.M03.HELP.04",
+          "recordingId": "CPP.C03.M03.HELP.04",
+          "speaker": "Bwoo",
+          "caption": "Let’s compare the predicted behaviour with what you wanted.",
+          "trigger": "validUnexpected",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "CPP.C03.M03.HELP.05",
+          "recordingId": "CPP.C03.M03.HELP.05",
+          "speaker": "Bwoo",
+          "caption": "This lesson cannot explain this change yet. We can keep your code and look together.",
+          "trigger": "unmapped",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "CPP.C03.M03.HELP.06",
+          "recordingId": "CPP.C03.M03.HELP.06",
+          "speaker": "Interface",
+          "caption": "The coding tool could not finish. This is not a mistake in your code.",
+          "trigger": "system",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "CPP.C03.M03.HELP.07",
+          "recordingId": "CPP.C03.M03.HELP.07",
+          "speaker": "Interface",
+          "caption": "We can stop looking at this example and return later.",
+          "trigger": "stopped",
+          "audioStatus": "pending"
+        }
+      ]
+    },
+    {
+      "id": "CPP.C03.M04",
+      "title": "A small number",
+      "adultPlanningEstimate": "3–5 minutes; not a limit, not shown as a timer",
+      "goal": "Yes. This example gives count the whole number three. It displays the number without quotes.",
+      "prerequisites": "Previous micro-lessons in this chapter and chapter prerequisites; revisiting is allowed.",
+      "subsections": [
+        {
+          "id": "CPP.C03.M04.S1",
+          "title": "Look and wonder",
+          "messageIds": [
+            "CPP.C03.M04.001",
+            "CPP.C03.M04.002",
+            "CPP.C03.M04.003",
+            "CPP.C03.M04.004",
+            "CPP.C03.M04.005",
+            "CPP.C03.M04.006",
+            "CPP.C03.M04.007"
+          ],
+          "focus": "chat",
+          "visual": "Highlight the relevant real source or show its exact text in Chat; no decorative moving scene.",
+          "requiredAction": {
+            "type": "advance-message",
+            "completion": "Deliberate tap or keyboard activation reveals one message; no comprehension inference.",
+            "acceptedAlternatives": "Tap on non-interactive conversation surface, or focused accessible Next control; scrolling and selection never advance."
+          }
+        },
+        {
+          "id": "CPP.C03.M04.S2",
+          "title": "Try and check",
+          "messageIds": [
+            "CPP.C03.M04.008",
+            "CPP.C03.M04.009",
+            "CPP.C03.M04.010",
+            "CPP.C03.M04.011"
+          ],
+          "focus": "explain",
+          "visual": "Show only the relevant real tool pointer. After execution, focus actual Output.",
+          "requiredAction": {
+            "type": "explain",
+            "sourceRevisionRequired": true,
+            "completion": "For run: actual settled run for this document/source/input revision; do not accept a stale result. For Explain: actual explanation request for this source plus explicit prediction check. Prediction does not establish comprehension.",
+            "tapCannotBypass": true,
+            "acceptedAlternatives": "Choose another whole number from zero to five.",
+            "unsupportedValidCode": "Keep the code and offer general help; do not call it wrong or mark the target skill complete automatically."
+          }
+        },
+        {
+          "id": "CPP.C03.M04.S3",
+          "title": "Make a small change and look again",
+          "messageIds": [
+            "CPP.C03.M04.012",
+            "CPP.C03.M04.013",
+            "CPP.C03.M04.014"
+          ],
+          "focus": "editor",
+          "visual": "Highlight only the intended change; characters remain still while the child works.",
+          "requiredAction": {
+            "type": "explain",
+            "acceptedAlternatives": "Choose another whole number from zero to five.",
+            "tapCannotBypass": true
+          },
+          "acknowledgement": "Show the vocabulary cards introduced here, without score, mastery label or stored collection."
+        }
+      ],
+      "messages": [
+        {
+          "id": "CPP.C03.M04.001",
+          "speaker": "Bloo",
+          "caption": "Can a name refer to a number?",
+          "phase": "notice",
+          "recordingId": "CPP.C03.M04.001",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "CPP.C03.M04.002",
+          "speaker": "Bwoo",
+          "caption": "Yes.",
+          "phase": "notice",
+          "recordingId": "CPP.C03.M04.002",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CPP.C03.M04.003",
+          "speaker": "Bwoo",
+          "caption": "This example gives count the whole number three.",
+          "phase": "notice",
+          "recordingId": "CPP.C03.M04.003",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CPP.C03.M04.004",
+          "speaker": "Bwoo",
+          "caption": "It displays the number without quotes.",
+          "phase": "notice",
+          "recordingId": "CPP.C03.M04.004",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CPP.C03.M04.005",
+          "speaker": "Bloo",
+          "caption": "Why does the name have a kind?",
+          "phase": "notice",
+          "recordingId": "CPP.C03.M04.005",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "CPP.C03.M04.006",
+          "speaker": "Bwoo",
+          "caption": "int declares a whole-number variable here. std::string declares text.",
+          "phase": "notice",
+          "recordingId": "CPP.C03.M04.006",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CPP.C03.M04.007",
+          "speaker": "Bwoo",
+          "caption": "The equals sign gives its first value. A later assignment can change that value.",
+          "phase": "notice",
+          "recordingId": "CPP.C03.M04.007",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CPP.C03.M04.008",
+          "speaker": "Bwoo",
+          "caption": "Predict count, then inspect.",
+          "phase": "try",
+          "recordingId": "CPP.C03.M04.008",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CPP.C03.M04.009",
+          "speaker": "Bwoo",
+          "caption": "Predict what this code would do. Use Explain; this page cannot run C++ yet.",
+          "phase": "try",
+          "recordingId": "CPP.C03.M04.009",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CPP.C03.M04.010",
+          "speaker": "Bloo",
+          "caption": "What should I look for?",
+          "phase": "check",
+          "recordingId": "CPP.C03.M04.010",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "CPP.C03.M04.011",
+          "speaker": "Bwoo",
+          "caption": "Compare your prediction with this source. We are explaining what it would show, not watching it run.",
+          "phase": "check",
+          "recordingId": "CPP.C03.M04.011",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CPP.C03.M04.012",
+          "speaker": "Bwoo",
+          "caption": "Choose another whole number from zero to five.",
+          "phase": "personalise",
+          "recordingId": "CPP.C03.M04.012",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CPP.C03.M04.013",
+          "speaker": "Bloo",
+          "caption": "A value can be text or a number.",
+          "phase": "recap",
+          "recordingId": "CPP.C03.M04.013",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "CPP.C03.M04.014",
+          "speaker": "Bwoo",
+          "caption": "This count is a number.",
+          "phase": "recap",
+          "recordingId": "CPP.C03.M04.014",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        }
+      ],
+      "wordCards": [
+        {
+          "id": "CPP.C03.M04.WORD.01",
+          "term": "whole number",
+          "definition": "A number such as zero, one or two, without a fraction.",
+          "category": "programming concept",
+          "icon": "existing neutral word-card icon",
+          "recordingId": "CPP.C03.M04.WORD.01",
+          "audioStatus": "pending"
+        }
+      ],
+      "example": {
+        "id": "CPP.C03.M04.EXAMPLE",
+        "code": "#include <iostream>\n\nint main()\n{\n    int count = 3;\n    std::cout << count << \"\\n\";\n    return 0;\n}\n",
+        "focusCode": "int count = 3;\nstd::cout << count << \"\\n\";",
+        "helpers": "",
+        "expectedStdout": "3\n",
+        "stdin": "",
+        "expectedStatus": "succeeded",
+        "expectedOutputLabel": "Predicted output only in ISeeCode; native teacher verification is separate",
+        "verification": "passed: Native teacher verification; this is not app/browser evidence. Actual stdout '3\\n'"
+      },
+      "brokenPractice": null,
+      "teacherNotes": [
+        "std::string holds text and int holds a small whole number here. #include <string> supplies the string declarations. Declared types constrain the values we assign."
+      ],
+      "recognition": {
+        "policy": "Supported edits must be explicitly recognised; compare current source and actual result. Never execute expressions inside a recogniser.",
+        "range": "Simple task variation described above; arbitrary programs require a fallback, not guessed understanding.",
+        "alternativeSuccess": "Valid alternative syntax is accepted when the target skill can be established. Otherwise preserve work and offer teacher review.",
+        "cannotKnow": [
+          "private prediction",
+          "understanding",
+          "whether an adult typed",
+          "attention"
+        ]
+      },
+      "recovery": {
+        "help": [
+          "Look at the highlighted source and the goal.",
+          "Compare the current code with the worked example.",
+          "Offer a separate example copy; ask before any replacement."
+        ],
+        "validUnexpected": "Let’s compare the predicted behaviour with what you wanted.",
+        "unmapped": "This lesson cannot explain this change yet. We can keep your code and look together.",
+        "system": "The coding tool could not finish. This is not a mistake in your code.",
+        "stopped": "We can stop looking at this example and return later."
+      },
+      "resultEcho": {
+        "recordingId": "CPP.C03.M04.ECHO",
+        "speaker": "Bwoo",
+        "caption": "This prediction describes the highlighted instruction. It is not a recorded run.",
+        "audioStatus": "pending",
+        "gate": "After current action completes; on failure use recovery rather than a success echo.",
+        "personalisation": "Show actual output alongside current source through existing safe renderer. Never use expectedStdout as if it were a child result."
+      },
+      "recoveryMessages": [
+        {
+          "id": "CPP.C03.M04.HELP.01",
+          "recordingId": "CPP.C03.M04.HELP.01",
+          "speaker": "Bwoo",
+          "caption": "Look at the highlighted source and the goal.",
+          "trigger": "help1",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "CPP.C03.M04.HELP.02",
+          "recordingId": "CPP.C03.M04.HELP.02",
+          "speaker": "Bwoo",
+          "caption": "Compare the current code with the worked example.",
+          "trigger": "help2",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "CPP.C03.M04.HELP.03",
+          "recordingId": "CPP.C03.M04.HELP.03",
+          "speaker": "Bwoo",
+          "caption": "Offer a separate example copy; ask before any replacement.",
+          "trigger": "example-offer",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "CPP.C03.M04.HELP.04",
+          "recordingId": "CPP.C03.M04.HELP.04",
+          "speaker": "Bwoo",
+          "caption": "Let’s compare the predicted behaviour with what you wanted.",
+          "trigger": "validUnexpected",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "CPP.C03.M04.HELP.05",
+          "recordingId": "CPP.C03.M04.HELP.05",
+          "speaker": "Bwoo",
+          "caption": "This lesson cannot explain this change yet. We can keep your code and look together.",
+          "trigger": "unmapped",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "CPP.C03.M04.HELP.06",
+          "recordingId": "CPP.C03.M04.HELP.06",
+          "speaker": "Interface",
+          "caption": "The coding tool could not finish. This is not a mistake in your code.",
+          "trigger": "system",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "CPP.C03.M04.HELP.07",
+          "recordingId": "CPP.C03.M04.HELP.07",
+          "speaker": "Interface",
+          "caption": "We can stop looking at this example and return later.",
+          "trigger": "stopped",
+          "audioStatus": "pending"
+        }
+      ]
+    },
+    {
+      "id": "CPP.C03.M05",
+      "title": "Text is not a number",
+      "adultPlanningEstimate": "3–5 minutes; not a limit, not shown as a timer",
+      "goal": "One is the number three. The other is the text character three. They can look the same when shown.",
+      "prerequisites": "Previous micro-lessons in this chapter and chapter prerequisites; revisiting is allowed.",
+      "subsections": [
+        {
+          "id": "CPP.C03.M05.S1",
+          "title": "Look and wonder",
+          "messageIds": [
+            "CPP.C03.M05.001",
+            "CPP.C03.M05.002",
+            "CPP.C03.M05.003",
+            "CPP.C03.M05.004",
+            "CPP.C03.M05.005",
+            "CPP.C03.M05.006",
+            "CPP.C03.M05.007"
+          ],
+          "focus": "chat",
+          "visual": "Highlight the relevant real source or show its exact text in Chat; no decorative moving scene.",
+          "requiredAction": {
+            "type": "advance-message",
+            "completion": "Deliberate tap or keyboard activation reveals one message; no comprehension inference.",
+            "acceptedAlternatives": "Tap on non-interactive conversation surface, or focused accessible Next control; scrolling and selection never advance."
+          }
+        },
+        {
+          "id": "CPP.C03.M05.S2",
+          "title": "Try and check",
+          "messageIds": [
+            "CPP.C03.M05.008",
+            "CPP.C03.M05.009",
+            "CPP.C03.M05.010",
+            "CPP.C03.M05.011"
+          ],
+          "focus": "explain",
+          "visual": "Show only the relevant real tool pointer. After execution, focus actual Output.",
+          "requiredAction": {
+            "type": "explain",
+            "sourceRevisionRequired": true,
+            "completion": "For run: actual settled run for this document/source/input revision; do not accept a stale result. For Explain: actual explanation request for this source plus explicit prediction check. Prediction does not establish comprehension.",
+            "tapCannotBypass": true,
+            "acceptedAlternatives": "Try the number four and the text four. Output alone does not prove their kinds.",
+            "unsupportedValidCode": "Keep the code and offer general help; do not call it wrong or mark the target skill complete automatically."
+          }
+        },
+        {
+          "id": "CPP.C03.M05.S3",
+          "title": "Make a small change and look again",
+          "messageIds": [
+            "CPP.C03.M05.012",
+            "CPP.C03.M05.013",
+            "CPP.C03.M05.014"
+          ],
+          "focus": "editor",
+          "visual": "Highlight only the intended change; characters remain still while the child works.",
+          "requiredAction": {
+            "type": "explain",
+            "acceptedAlternatives": "Try the number four and the text four. Output alone does not prove their kinds.",
+            "tapCannotBypass": true
+          },
+          "acknowledgement": "Show the vocabulary cards introduced here, without score, mastery label or stored collection."
+        }
+      ],
+      "messages": [
+        {
+          "id": "CPP.C03.M05.001",
+          "speaker": "Bloo",
+          "caption": "Are these two threes the same kind?",
+          "phase": "notice",
+          "recordingId": "CPP.C03.M05.001",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "CPP.C03.M05.002",
+          "speaker": "Bwoo",
+          "caption": "One is the number three.",
+          "phase": "notice",
+          "recordingId": "CPP.C03.M05.002",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CPP.C03.M05.003",
+          "speaker": "Bwoo",
+          "caption": "The other is the text character three.",
+          "phase": "notice",
+          "recordingId": "CPP.C03.M05.003",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CPP.C03.M05.004",
+          "speaker": "Bwoo",
+          "caption": "They can look the same when shown.",
+          "phase": "notice",
+          "recordingId": "CPP.C03.M05.004",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CPP.C03.M05.005",
+          "speaker": "Bloo",
+          "caption": "Why does the name have a kind?",
+          "phase": "notice",
+          "recordingId": "CPP.C03.M05.005",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "CPP.C03.M05.006",
+          "speaker": "Bwoo",
+          "caption": "int declares a whole-number variable here. std::string declares text.",
+          "phase": "notice",
+          "recordingId": "CPP.C03.M05.006",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CPP.C03.M05.007",
+          "speaker": "Bwoo",
+          "caption": "The equals sign gives its first value. A later assignment can change that value.",
+          "phase": "notice",
+          "recordingId": "CPP.C03.M05.007",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CPP.C03.M05.008",
+          "speaker": "Bwoo",
+          "caption": "Find the quotes and the number. Inspect, then point to which value is text.",
+          "phase": "try",
+          "recordingId": "CPP.C03.M05.008",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CPP.C03.M05.009",
+          "speaker": "Bwoo",
+          "caption": "Predict what this code would do. Use Explain; this page cannot run C++ yet.",
+          "phase": "try",
+          "recordingId": "CPP.C03.M05.009",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CPP.C03.M05.010",
+          "speaker": "Bloo",
+          "caption": "What should I look for?",
+          "phase": "check",
+          "recordingId": "CPP.C03.M05.010",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "CPP.C03.M05.011",
+          "speaker": "Bwoo",
+          "caption": "Compare your prediction with this source. We are explaining what it would show, not watching it run.",
+          "phase": "check",
+          "recordingId": "CPP.C03.M05.011",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CPP.C03.M05.012",
+          "speaker": "Bwoo",
+          "caption": "Try the number four and the text four. Output alone does not prove their kinds.",
+          "phase": "personalise",
+          "recordingId": "CPP.C03.M05.012",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CPP.C03.M05.013",
+          "speaker": "Bloo",
+          "caption": "Two outputs can look alike.",
+          "phase": "recap",
+          "recordingId": "CPP.C03.M05.013",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "CPP.C03.M05.014",
+          "speaker": "Bwoo",
+          "caption": "Their values can have different kinds.",
+          "phase": "recap",
+          "recordingId": "CPP.C03.M05.014",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        }
+      ],
+      "wordCards": [
+        {
+          "id": "CPP.C03.M05.WORD.01",
+          "term": "type",
+          "definition": "The kind of a value.",
+          "category": "programming concept",
+          "icon": "existing neutral word-card icon",
+          "recordingId": "CPP.C03.M05.WORD.01",
+          "audioStatus": "pending"
+        }
+      ],
+      "example": {
+        "id": "CPP.C03.M05.EXAMPLE",
+        "code": "#include <iostream>\n#include <string>\n\nint main()\n{\n    int count = 3;\n    std::string word = \"3\";\n    std::cout << count << \"\\n\";\n    std::cout << word << \"\\n\";\n    return 0;\n}\n",
+        "focusCode": "int count = 3;\nstd::string word = \"3\";\nstd::cout << count << \"\\n\";\nstd::cout << word << \"\\n\";",
+        "helpers": "",
+        "expectedStdout": "3\n3\n",
+        "stdin": "",
+        "expectedStatus": "succeeded",
+        "expectedOutputLabel": "Predicted output only in ISeeCode; native teacher verification is separate",
+        "verification": "passed: Native teacher verification; this is not app/browser evidence. Actual stdout '3\\n3\\n'"
+      },
+      "brokenPractice": null,
+      "teacherNotes": [
+        "std::string holds text and int holds a small whole number here. #include <string> supplies the string declarations. Declared types constrain the values we assign."
+      ],
+      "recognition": {
+        "policy": "Supported edits must be explicitly recognised; compare current source and actual result. Never execute expressions inside a recogniser.",
+        "range": "Simple task variation described above; arbitrary programs require a fallback, not guessed understanding.",
+        "alternativeSuccess": "Valid alternative syntax is accepted when the target skill can be established. Otherwise preserve work and offer teacher review.",
+        "cannotKnow": [
+          "private prediction",
+          "understanding",
+          "whether an adult typed",
+          "attention"
+        ]
+      },
+      "recovery": {
+        "help": [
+          "Look at the highlighted source and the goal.",
+          "Compare the current code with the worked example.",
+          "Offer a separate example copy; ask before any replacement."
+        ],
+        "validUnexpected": "Let’s compare the predicted behaviour with what you wanted.",
+        "unmapped": "This lesson cannot explain this change yet. We can keep your code and look together.",
+        "system": "The coding tool could not finish. This is not a mistake in your code.",
+        "stopped": "We can stop looking at this example and return later."
+      },
+      "resultEcho": {
+        "recordingId": "CPP.C03.M05.ECHO",
+        "speaker": "Bwoo",
+        "caption": "This prediction describes the highlighted instruction. It is not a recorded run.",
+        "audioStatus": "pending",
+        "gate": "After current action completes; on failure use recovery rather than a success echo.",
+        "personalisation": "Show actual output alongside current source through existing safe renderer. Never use expectedStdout as if it were a child result."
+      },
+      "recoveryMessages": [
+        {
+          "id": "CPP.C03.M05.HELP.01",
+          "recordingId": "CPP.C03.M05.HELP.01",
+          "speaker": "Bwoo",
+          "caption": "Look at the highlighted source and the goal.",
+          "trigger": "help1",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "CPP.C03.M05.HELP.02",
+          "recordingId": "CPP.C03.M05.HELP.02",
+          "speaker": "Bwoo",
+          "caption": "Compare the current code with the worked example.",
+          "trigger": "help2",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "CPP.C03.M05.HELP.03",
+          "recordingId": "CPP.C03.M05.HELP.03",
+          "speaker": "Bwoo",
+          "caption": "Offer a separate example copy; ask before any replacement.",
+          "trigger": "example-offer",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "CPP.C03.M05.HELP.04",
+          "recordingId": "CPP.C03.M05.HELP.04",
+          "speaker": "Bwoo",
+          "caption": "Let’s compare the predicted behaviour with what you wanted.",
+          "trigger": "validUnexpected",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "CPP.C03.M05.HELP.05",
+          "recordingId": "CPP.C03.M05.HELP.05",
+          "speaker": "Bwoo",
+          "caption": "This lesson cannot explain this change yet. We can keep your code and look together.",
+          "trigger": "unmapped",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "CPP.C03.M05.HELP.06",
+          "recordingId": "CPP.C03.M05.HELP.06",
+          "speaker": "Interface",
+          "caption": "The coding tool could not finish. This is not a mistake in your code.",
+          "trigger": "system",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "CPP.C03.M05.HELP.07",
+          "recordingId": "CPP.C03.M05.HELP.07",
+          "speaker": "Interface",
+          "caption": "We can stop looking at this example and return later.",
+          "trigger": "stopped",
+          "audioStatus": "pending"
+        }
+      ]
+    }
+  ],
+  "closing": [
+    {
+      "id": "CPP.C03.CLOSE.01",
+      "speaker": "Bwoo",
+      "caption": "Keep your code and its result together. You can show them to a grown-up.",
+      "recordingId": "CPP.C03.CLOSE.01",
+      "audioStatus": "pending"
+    },
+    {
+      "id": "CPP.C03.CLOSE.02",
+      "speaker": "Bloo",
+      "caption": "Can we look again another time?",
+      "recordingId": "CPP.C03.CLOSE.02",
+      "audioStatus": "pending"
+    },
+    {
+      "id": "CPP.C03.CLOSE.03",
+      "speaker": "Bwoo",
+      "caption": "Yes. You can replay this chapter when you want.",
+      "recordingId": "CPP.C03.CLOSE.03",
+      "audioStatus": "pending"
+    }
+  ],
+  "reviewCard": {
+    "title": "Today I met",
+    "source": "Snapshot of the child’s actual current source and matching source/input revision result; if stale, label it and offer a fresh run where supported.",
+    "cpp": "Show predicted output labelled as such; do not turn native teacher results into child browser output.",
+    "actions": [
+      "Play again: preserve work; open a separate copy only with consent.",
+      "Show a grown-up: local on-screen review only; no upload, account or external message.",
+      "Next chapter: navigate only when that chapter is actually implemented and available."
+    ],
+    "wordCards": "Vocabulary encountered, not proof of understanding; session-only by default."
+  },
+  "media": {
+    "characters": "Owner-supplied Bwoo and Bloo; waist-up, opposite sides; visible only during active teaching. Idle garden exception is separate.",
+    "audio": "Every utterance has a recording ID. No recordings supplied. Optional TTS is a proposed later implementation, never claimed available.",
+    "motion": "No required sound or celebration; optional gentle acknowledgement only if supplied and motion preference permits."
+  },
+  "lifecycle": {
+    "pause": "Pause progression/media and remove dimming; keep source and message position.",
+    "replay": "Replay current beat captions; never insert, run, reset or create a document again.",
+    "exit": "Remove teaching characters and overlays, preserve work and return idle Chat.",
+    "history": "Keep message order; a tap reveals one message, never bypassing a required action.",
+    "storage": "No accounts, tracking, streaks, stored reward collection or new progress persistence in this content package."
+  }
+}

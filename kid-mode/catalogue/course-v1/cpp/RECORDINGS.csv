@@ -1,0 +1,1236 @@
+recording_id,speaker,caption,chapter,micro_lesson,status
+CPP.C01.OPEN.01,Bwoo,Let’s try C++ together.,CPP.C01,chapter,pending
+CPP.C01.OPEN.02,Bwoo,We can inspect C++ here. This page cannot run it yet.,CPP.C01,chapter,pending
+CPP.C01.OPEN.03,Bloo,What can we make the computer do?,CPP.C01,chapter,pending
+CPP.C01.OPEN.04,Bwoo,Show a message with one real instruction.,CPP.C01,chapter,pending
+CPP.C01.OPEN.05,Bloo,Can we look at a little example?,CPP.C01,chapter,pending
+CPP.C01.OPEN.06,Bwoo,Yes. We can pause whenever you want.,CPP.C01,chapter,pending
+CPP.C01.CLOSE.01,Bwoo,Keep your code and its result together. You can show them to a grown-up.,CPP.C01,chapter,pending
+CPP.C01.CLOSE.02,Bloo,Can we look again another time?,CPP.C01,chapter,pending
+CPP.C01.CLOSE.03,Bwoo,Yes. You can replay this chapter when you want.,CPP.C01,chapter,pending
+CPP.C01.M01.001,Bloo,What can we make the computer do?,CPP.C01,CPP.C01.M01,pending
+CPP.C01.M01.002,Bwoo,We can write an instruction that shows a message.,CPP.C01,CPP.C01.M01,pending
+CPP.C01.M01.003,Bwoo,That is a small program.,CPP.C01,CPP.C01.M01,pending
+CPP.C01.M01.004,Bloo,Can we press Run for C++?,CPP.C01,CPP.C01.M01,pending
+CPP.C01.M01.005,Bwoo,Not on this page yet. We can predict and inspect the code with Explain.,CPP.C01,CPP.C01.M01,pending
+CPP.C01.M01.006,Bwoo,std::cout sends output. The arrows send it the message.,CPP.C01,CPP.C01.M01,pending
+CPP.C01.M01.007,Bwoo,The quoted backslash-n asks for a new line. main is where this program starts.,CPP.C01,CPP.C01.M01,pending
+CPP.C01.M01.008,Bwoo,Look at the language name. Say or point to the message you want to show.,CPP.C01,CPP.C01.M01,pending
+CPP.C01.M01.009,Bwoo,"You can point, say it aloud, or ask a grown-up to help.",CPP.C01,CPP.C01.M01,pending
+CPP.C01.M01.010,Bloo,What should I look for?,CPP.C01,CPP.C01.M01,pending
+CPP.C01.M01.011,Bwoo,We chose a message to aim for. We have not run any code yet.,CPP.C01,CPP.C01.M01,pending
+CPP.C01.M01.012,Bwoo,Keep the example and tell a grown-up what you hope to see.,CPP.C01,CPP.C01.M01,pending
+CPP.C01.M01.013,Bloo,A program follows instructions.,CPP.C01,CPP.C01.M01,pending
+CPP.C01.M01.014,Bwoo,We can inspect the result.,CPP.C01,CPP.C01.M01,pending
+CPP.C01.M01.ECHO,Bwoo,We chose a message to aim for. We have not run any code yet.,CPP.C01,CPP.C01.M01,pending
+CPP.C01.M01.HELP.01,Bwoo,Look at the highlighted source and the goal.,CPP.C01,CPP.C01.M01,pending
+CPP.C01.M01.HELP.02,Bwoo,Compare the current code with the worked example.,CPP.C01,CPP.C01.M01,pending
+CPP.C01.M01.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CPP.C01,CPP.C01.M01,pending
+CPP.C01.M01.HELP.04,Bwoo,Let’s compare the predicted behaviour with what you wanted.,CPP.C01,CPP.C01.M01,pending
+CPP.C01.M01.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CPP.C01,CPP.C01.M01,pending
+CPP.C01.M01.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CPP.C01,CPP.C01.M01,pending
+CPP.C01.M01.HELP.07,Interface,We can stop looking at this example and return later.,CPP.C01,CPP.C01.M01,pending
+CPP.C01.M01.WORD.01,Bwoo,code. Instructions written for a computer.,CPP.C01,CPP.C01.M01,pending
+CPP.C01.M02.001,Bloo,Where do our instructions go?,CPP.C01,CPP.C01.M02,pending
+CPP.C01.M02.002,Bwoo,We write them in the code editor.,CPP.C01,CPP.C01.M02,pending
+CPP.C01.M02.003,Bwoo,The cursor marks where typing will go.,CPP.C01,CPP.C01.M02,pending
+CPP.C01.M02.004,Bwoo,Focus the real editor. Find the cursor without changing another document.,CPP.C01,CPP.C01.M02,pending
+CPP.C01.M02.005,Bwoo,"You can point, say it aloud, or ask a grown-up to help.",CPP.C01,CPP.C01.M02,pending
+CPP.C01.M02.006,Bloo,What should I look for?,CPP.C01,CPP.C01.M02,pending
+CPP.C01.M02.007,Bwoo,"The editor has focus. That tells us where typing would go, not whether the code is correct.",CPP.C01,CPP.C01.M02,pending
+CPP.C01.M02.008,Bwoo,Focus the editor using touch or keyboard. No typing test is required.,CPP.C01,CPP.C01.M02,pending
+CPP.C01.M02.009,Bloo,The editor holds our code.,CPP.C01,CPP.C01.M02,pending
+CPP.C01.M02.010,Bwoo,The cursor marks the typing place.,CPP.C01,CPP.C01.M02,pending
+CPP.C01.M02.ECHO,Bwoo,"The editor has focus. That tells us where typing would go, not whether the code is correct.",CPP.C01,CPP.C01.M02,pending
+CPP.C01.M02.HELP.01,Bwoo,Look at the highlighted source and the goal.,CPP.C01,CPP.C01.M02,pending
+CPP.C01.M02.HELP.02,Bwoo,Compare the current code with the worked example.,CPP.C01,CPP.C01.M02,pending
+CPP.C01.M02.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CPP.C01,CPP.C01.M02,pending
+CPP.C01.M02.HELP.04,Bwoo,Let’s compare the predicted behaviour with what you wanted.,CPP.C01,CPP.C01.M02,pending
+CPP.C01.M02.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CPP.C01,CPP.C01.M02,pending
+CPP.C01.M02.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CPP.C01,CPP.C01.M02,pending
+CPP.C01.M02.HELP.07,Interface,We can stop looking at this example and return later.,CPP.C01,CPP.C01.M02,pending
+CPP.C01.M02.WORD.01,Bwoo,editor. The place where we write code.,CPP.C01,CPP.C01.M02,pending
+CPP.C01.M02.WORD.02,Bwoo,cursor. The marker for the typing position.,CPP.C01,CPP.C01.M02,pending
+CPP.C01.M03.001,Bloo,How does our message reach the screen?,CPP.C01,CPP.C01.M03,pending
+CPP.C01.M03.002,Bwoo,This output instruction describes the message to show.,CPP.C01,CPP.C01.M03,pending
+CPP.C01.M03.003,Bwoo,We will predict it and inspect the source with Explain.,CPP.C01,CPP.C01.M03,pending
+CPP.C01.M03.004,Bloo,Can we press Run for C++?,CPP.C01,CPP.C01.M03,pending
+CPP.C01.M03.005,Bwoo,Not on this page yet. We can predict and inspect the code with Explain.,CPP.C01,CPP.C01.M03,pending
+CPP.C01.M03.006,Bwoo,std::cout sends output. The arrows send it the message.,CPP.C01,CPP.C01.M03,pending
+CPP.C01.M03.007,Bwoo,The quoted backslash-n asks for a new line. main is where this program starts.,CPP.C01,CPP.C01.M03,pending
+CPP.C01.M03.008,Bwoo,"Predict the message, then use the real Explain control.",CPP.C01,CPP.C01.M03,pending
+CPP.C01.M03.009,Bwoo,Predict what this code would do. Use Explain; this page cannot run C++ yet.,CPP.C01,CPP.C01.M03,pending
+CPP.C01.M03.010,Bloo,What should I look for?,CPP.C01,CPP.C01.M03,pending
+CPP.C01.M03.011,Bwoo,"Compare your prediction with this source. We are explaining what it would show, not watching it run.",CPP.C01,CPP.C01.M03,pending
+CPP.C01.M03.012,Bwoo,Inspect the same message again if you want. Look for the same result.,CPP.C01,CPP.C01.M03,pending
+CPP.C01.M03.013,Bloo,We asked for a message.,CPP.C01,CPP.C01.M03,pending
+CPP.C01.M03.014,Bwoo,The explanation describes what happened.,CPP.C01,CPP.C01.M03,pending
+CPP.C01.M03.ECHO,Bwoo,This prediction describes the highlighted instruction. It is not a recorded run.,CPP.C01,CPP.C01.M03,pending
+CPP.C01.M03.HELP.01,Bwoo,Look at the highlighted source and the goal.,CPP.C01,CPP.C01.M03,pending
+CPP.C01.M03.HELP.02,Bwoo,Compare the current code with the worked example.,CPP.C01,CPP.C01.M03,pending
+CPP.C01.M03.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CPP.C01,CPP.C01.M03,pending
+CPP.C01.M03.HELP.04,Bwoo,Let’s compare the predicted behaviour with what you wanted.,CPP.C01,CPP.C01.M03,pending
+CPP.C01.M03.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CPP.C01,CPP.C01.M03,pending
+CPP.C01.M03.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CPP.C01,CPP.C01.M03,pending
+CPP.C01.M03.HELP.07,Interface,We can stop looking at this example and return later.,CPP.C01,CPP.C01.M03,pending
+CPP.C01.M03.WORD.OUTPUT,Bwoo,std::cout. The standard output stream used by this example.,CPP.C01,CPP.C01.M03,pending
+CPP.C01.M03.WORD.02,Bwoo,quotes. Marks surrounding text in this example.,CPP.C01,CPP.C01.M03,pending
+CPP.C01.M03.WORD.03,Bwoo,string. A value made of text.,CPP.C01,CPP.C01.M03,pending
+CPP.C01.M03.WORD.04,Bwoo,output. The place that displays what this program writes.,CPP.C01,CPP.C01.M03,pending
+CPP.C01.M04.001,Bloo,What if a quote mark is missing?,CPP.C01,CPP.C01.M04,pending
+CPP.C01.M04.002,Bwoo,The message needs its closing quote.,CPP.C01,CPP.C01.M04,pending
+CPP.C01.M04.003,Bwoo,We will try a separate broken example and repair one mark.,CPP.C01,CPP.C01.M04,pending
+CPP.C01.M04.004,Bwoo,"Try the separate broken practice example, inspect the source problem, insert the missing quote, then use Explain to inspect the repaired source.",CPP.C01,CPP.C01.M04,pending
+CPP.C01.M04.005,Bwoo,Predict what this code would do. Use Explain; this page cannot run C++ yet.,CPP.C01,CPP.C01.M04,pending
+CPP.C01.M04.006,Bloo,What should I look for?,CPP.C01,CPP.C01.M04,pending
+CPP.C01.M04.007,Bwoo,"Compare your prediction with this source. We are explaining what it would show, not watching it run.",CPP.C01,CPP.C01.M04,pending
+CPP.C01.M04.008,Bwoo,Use the repaired example. Keep the actual error available in Technical details.,CPP.C01,CPP.C01.M04,pending
+CPP.C01.M04.009,Bloo,A missing mark stopped this example.,CPP.C01,CPP.C01.M04,pending
+CPP.C01.M04.010,Bwoo,Adding it let the message appear.,CPP.C01,CPP.C01.M04,pending
+CPP.C01.M04.ECHO,Bwoo,This prediction describes the highlighted instruction. It is not a recorded run.,CPP.C01,CPP.C01.M04,pending
+CPP.C01.M04.HELP.01,Bwoo,Look at the highlighted source and the goal.,CPP.C01,CPP.C01.M04,pending
+CPP.C01.M04.HELP.02,Bwoo,Compare the current code with the worked example.,CPP.C01,CPP.C01.M04,pending
+CPP.C01.M04.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CPP.C01,CPP.C01.M04,pending
+CPP.C01.M04.HELP.04,Bwoo,Let’s compare the predicted behaviour with what you wanted.,CPP.C01,CPP.C01.M04,pending
+CPP.C01.M04.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CPP.C01,CPP.C01.M04,pending
+CPP.C01.M04.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CPP.C01,CPP.C01.M04,pending
+CPP.C01.M04.HELP.07,Interface,We can stop looking at this example and return later.,CPP.C01,CPP.C01.M04,pending
+CPP.C01.M04.REPAIR.01,Bwoo,Our message needs a quote mark at each end. Let’s look for the missing one.,CPP.C01,CPP.C01.M04,pending
+CPP.C01.M04.WORD.01,Bwoo,error. A problem reported while preparing or running code.,CPP.C01,CPP.C01.M04,pending
+CPP.C01.M04.WORD.02,Bwoo,debugging. Finding and fixing a problem in code.,CPP.C01,CPP.C01.M04,pending
+CPP.C01.M05.001,Bloo,Can the message be mine?,CPP.C01,CPP.C01.M05,pending
+CPP.C01.M05.002,Bwoo,Yes.,CPP.C01,CPP.C01.M05,pending
+CPP.C01.M05.003,Bwoo,Change the text between the quotes.,CPP.C01,CPP.C01.M05,pending
+CPP.C01.M05.004,Bwoo,Keep the instruction and its marks.,CPP.C01,CPP.C01.M05,pending
+CPP.C01.M05.005,Bwoo,"Choose a message, predict it, then edit and inspect.",CPP.C01,CPP.C01.M05,pending
+CPP.C01.M05.006,Bwoo,Predict what this code would do. Use Explain; this page cannot run C++ yet.,CPP.C01,CPP.C01.M05,pending
+CPP.C01.M05.007,Bloo,What should I look for?,CPP.C01,CPP.C01.M05,pending
+CPP.C01.M05.008,Bwoo,"Compare your prediction with this source. We are explaining what it would show, not watching it run.",CPP.C01,CPP.C01.M05,pending
+CPP.C01.M05.009,Bwoo,Use any short message. Empty text is valid too; inspect the blank line rather than rejecting it.,CPP.C01,CPP.C01.M05,pending
+CPP.C01.M05.010,Bloo,The words changed.,CPP.C01,CPP.C01.M05,pending
+CPP.C01.M05.011,Bwoo,The message in Output changed too.,CPP.C01,CPP.C01.M05,pending
+CPP.C01.M05.ECHO,Bwoo,This prediction describes the highlighted instruction. It is not a recorded run.,CPP.C01,CPP.C01.M05,pending
+CPP.C01.M05.HELP.01,Bwoo,Look at the highlighted source and the goal.,CPP.C01,CPP.C01.M05,pending
+CPP.C01.M05.HELP.02,Bwoo,Compare the current code with the worked example.,CPP.C01,CPP.C01.M05,pending
+CPP.C01.M05.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CPP.C01,CPP.C01.M05,pending
+CPP.C01.M05.HELP.04,Bwoo,Let’s compare the predicted behaviour with what you wanted.,CPP.C01,CPP.C01.M05,pending
+CPP.C01.M05.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CPP.C01,CPP.C01.M05,pending
+CPP.C01.M05.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CPP.C01,CPP.C01.M05,pending
+CPP.C01.M05.HELP.07,Interface,We can stop looking at this example and return later.,CPP.C01,CPP.C01.M05,pending
+CPP.C01.M05.WORD.01,Bwoo,Run. The control that starts actual execution.,CPP.C01,CPP.C01.M05,pending
+CPP.C02.OPEN.01,Bwoo,Let’s try C++ together.,CPP.C02,chapter,pending
+CPP.C02.OPEN.02,Bwoo,We can inspect C++ here. This page cannot run it yet.,CPP.C02,chapter,pending
+CPP.C02.OPEN.03,Bloo,Which message will we see first?,CPP.C02,chapter,pending
+CPP.C02.OPEN.04,Bwoo,Follow the order of two instructions.,CPP.C02,chapter,pending
+CPP.C02.OPEN.05,Bloo,Can we look at a little example?,CPP.C02,chapter,pending
+CPP.C02.OPEN.06,Bwoo,Yes. We can pause whenever you want.,CPP.C02,chapter,pending
+CPP.C02.CLOSE.01,Bwoo,Keep your code and its result together. You can show them to a grown-up.,CPP.C02,chapter,pending
+CPP.C02.CLOSE.02,Bloo,Can we look again another time?,CPP.C02,chapter,pending
+CPP.C02.CLOSE.03,Bwoo,Yes. You can replay this chapter when you want.,CPP.C02,chapter,pending
+CPP.C02.M01.001,Bloo,Which message will we see first?,CPP.C02,CPP.C02.M01,pending
+CPP.C02.M01.002,Bwoo,These two output instructions run in order.,CPP.C02,CPP.C02.M01,pending
+CPP.C02.M01.003,Bwoo,Look from the first instruction to the next.,CPP.C02,CPP.C02.M01,pending
+CPP.C02.M01.004,Bwoo,"Predict both messages in order, then inspect.",CPP.C02,CPP.C02.M01,pending
+CPP.C02.M01.005,Bwoo,Predict what this code would do. Use Explain; this page cannot run C++ yet.,CPP.C02,CPP.C02.M01,pending
+CPP.C02.M01.006,Bloo,What should I look for?,CPP.C02,CPP.C02.M01,pending
+CPP.C02.M01.007,Bwoo,"Compare your prediction with this source. We are explaining what it would show, not watching it run.",CPP.C02,CPP.C02.M01,pending
+CPP.C02.M01.008,Bwoo,Choose two different greetings and keep their order.,CPP.C02,CPP.C02.M01,pending
+CPP.C02.M01.009,Bloo,The first instruction would show its message first.,CPP.C02,CPP.C02.M01,pending
+CPP.C02.M01.010,Bwoo,The next came after it.,CPP.C02,CPP.C02.M01,pending
+CPP.C02.M01.ECHO,Bwoo,This prediction describes the highlighted instruction. It is not a recorded run.,CPP.C02,CPP.C02.M01,pending
+CPP.C02.M01.HELP.01,Bwoo,Look at the highlighted source and the goal.,CPP.C02,CPP.C02.M01,pending
+CPP.C02.M01.HELP.02,Bwoo,Compare the current code with the worked example.,CPP.C02,CPP.C02.M01,pending
+CPP.C02.M01.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CPP.C02,CPP.C02.M01,pending
+CPP.C02.M01.HELP.04,Bwoo,Let’s compare the predicted behaviour with what you wanted.,CPP.C02,CPP.C02.M01,pending
+CPP.C02.M01.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CPP.C02,CPP.C02.M01,pending
+CPP.C02.M01.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CPP.C02,CPP.C02.M01,pending
+CPP.C02.M01.HELP.07,Interface,We can stop looking at this example and return later.,CPP.C02,CPP.C02.M01,pending
+CPP.C02.M01.WORD.01,Bwoo,sequence. An order of steps.,CPP.C02,CPP.C02.M01,pending
+CPP.C02.M02.001,Bloo,What if we move this instruction?,CPP.C02,CPP.C02.M02,pending
+CPP.C02.M02.002,Bwoo,Moving an instruction can change when its message appears.,CPP.C02,CPP.C02.M02,pending
+CPP.C02.M02.003,Bwoo,Keep each instruction complete.,CPP.C02,CPP.C02.M02,pending
+CPP.C02.M02.004,Bwoo,"Swap the two output instructions, predict, then inspect.",CPP.C02,CPP.C02.M02,pending
+CPP.C02.M02.005,Bwoo,Predict what this code would do. Use Explain; this page cannot run C++ yet.,CPP.C02,CPP.C02.M02,pending
+CPP.C02.M02.006,Bloo,What should I look for?,CPP.C02,CPP.C02.M02,pending
+CPP.C02.M02.007,Bwoo,"Compare your prediction with this source. We are explaining what it would show, not watching it run.",CPP.C02,CPP.C02.M02,pending
+CPP.C02.M02.008,Bwoo,Any two messages are fine. Compare the order before and after.,CPP.C02,CPP.C02.M02,pending
+CPP.C02.M02.009,Bloo,The same messages can appear in a different order.,CPP.C02,CPP.C02.M02,pending
+CPP.C02.M02.010,Bwoo,Their instruction order matters.,CPP.C02,CPP.C02.M02,pending
+CPP.C02.M02.ECHO,Bwoo,This prediction describes the highlighted instruction. It is not a recorded run.,CPP.C02,CPP.C02.M02,pending
+CPP.C02.M02.HELP.01,Bwoo,Look at the highlighted source and the goal.,CPP.C02,CPP.C02.M02,pending
+CPP.C02.M02.HELP.02,Bwoo,Compare the current code with the worked example.,CPP.C02,CPP.C02.M02,pending
+CPP.C02.M02.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CPP.C02,CPP.C02.M02,pending
+CPP.C02.M02.HELP.04,Bwoo,Let’s compare the predicted behaviour with what you wanted.,CPP.C02,CPP.C02.M02,pending
+CPP.C02.M02.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CPP.C02,CPP.C02.M02,pending
+CPP.C02.M02.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CPP.C02,CPP.C02.M02,pending
+CPP.C02.M02.HELP.07,Interface,We can stop looking at this example and return later.,CPP.C02,CPP.C02.M02,pending
+CPP.C02.M02.WORD.01,Bwoo,statement. An instruction that forms part of a program.,CPP.C02,CPP.C02.M02,pending
+CPP.C02.M03.001,Bloo,Can I leave myself a note?,CPP.C02,CPP.C02.M03,pending
+CPP.C02.M03.002,Bwoo,A comment is a note in the code.,CPP.C02,CPP.C02.M03,pending
+CPP.C02.M03.003,Bwoo,This comment does not show a message in Output.,CPP.C02,CPP.C02.M03,pending
+CPP.C02.M03.004,Bwoo,"Find the comment, change its words, then inspect.",CPP.C02,CPP.C02.M03,pending
+CPP.C02.M03.005,Bwoo,Predict what this code would do. Use Explain; this page cannot run C++ yet.,CPP.C02,CPP.C02.M03,pending
+CPP.C02.M03.006,Bloo,What should I look for?,CPP.C02,CPP.C02.M03,pending
+CPP.C02.M03.007,Bwoo,"Compare your prediction with this source. We are explaining what it would show, not watching it run.",CPP.C02,CPP.C02.M03,pending
+CPP.C02.M03.008,Bwoo,Write a different note. The displayed message should stay the same.,CPP.C02,CPP.C02.M03,pending
+CPP.C02.M03.009,Bloo,People can read the note.,CPP.C02,CPP.C02.M03,pending
+CPP.C02.M03.010,Bwoo,This program does not run it as an instruction.,CPP.C02,CPP.C02.M03,pending
+CPP.C02.M03.ECHO,Bwoo,This prediction describes the highlighted instruction. It is not a recorded run.,CPP.C02,CPP.C02.M03,pending
+CPP.C02.M03.HELP.01,Bwoo,Look at the highlighted source and the goal.,CPP.C02,CPP.C02.M03,pending
+CPP.C02.M03.HELP.02,Bwoo,Compare the current code with the worked example.,CPP.C02,CPP.C02.M03,pending
+CPP.C02.M03.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CPP.C02,CPP.C02.M03,pending
+CPP.C02.M03.HELP.04,Bwoo,Let’s compare the predicted behaviour with what you wanted.,CPP.C02,CPP.C02.M03,pending
+CPP.C02.M03.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CPP.C02,CPP.C02.M03,pending
+CPP.C02.M03.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CPP.C02,CPP.C02.M03,pending
+CPP.C02.M03.HELP.07,Interface,We can stop looking at this example and return later.,CPP.C02,CPP.C02.M03,pending
+CPP.C02.M03.WORD.01,Bwoo,comment. A note in code that is not executed.,CPP.C02,CPP.C02.M03,pending
+CPP.C02.M04.001,Bloo,Can it show a number?,CPP.C02,CPP.C02.M04,pending
+CPP.C02.M04.002,Bwoo,This example adds two small numbers before showing the result.,CPP.C02,CPP.C02.M04,pending
+CPP.C02.M04.003,Bwoo,The plus sign asks for addition.,CPP.C02,CPP.C02.M04,pending
+CPP.C02.M04.004,Bwoo,"Predict two plus one, then inspect.",CPP.C02,CPP.C02.M04,pending
+CPP.C02.M04.005,Bwoo,Predict what this code would do. Use Explain; this page cannot run C++ yet.,CPP.C02,CPP.C02.M04,pending
+CPP.C02.M04.006,Bloo,What should I look for?,CPP.C02,CPP.C02.M04,pending
+CPP.C02.M04.007,Bwoo,"Compare your prediction with this source. We are explaining what it would show, not watching it run.",CPP.C02,CPP.C02.M04,pending
+CPP.C02.M04.008,Bwoo,Change one number to another from zero to five and predict again.,CPP.C02,CPP.C02.M04,pending
+CPP.C02.M04.009,Bloo,The calculation made a value.,CPP.C02,CPP.C02.M04,pending
+CPP.C02.M04.010,Bwoo,The output instruction would show it.,CPP.C02,CPP.C02.M04,pending
+CPP.C02.M04.ECHO,Bwoo,This prediction describes the highlighted instruction. It is not a recorded run.,CPP.C02,CPP.C02.M04,pending
+CPP.C02.M04.HELP.01,Bwoo,Look at the highlighted source and the goal.,CPP.C02,CPP.C02.M04,pending
+CPP.C02.M04.HELP.02,Bwoo,Compare the current code with the worked example.,CPP.C02,CPP.C02.M04,pending
+CPP.C02.M04.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CPP.C02,CPP.C02.M04,pending
+CPP.C02.M04.HELP.04,Bwoo,Let’s compare the predicted behaviour with what you wanted.,CPP.C02,CPP.C02.M04,pending
+CPP.C02.M04.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CPP.C02,CPP.C02.M04,pending
+CPP.C02.M04.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CPP.C02,CPP.C02.M04,pending
+CPP.C02.M04.HELP.07,Interface,We can stop looking at this example and return later.,CPP.C02,CPP.C02.M04,pending
+CPP.C02.M04.WORD.01,Bwoo,expression. Code that works out a value.,CPP.C02,CPP.C02.M04,pending
+CPP.C02.M05.001,Bloo,Does every new line mean a new instruction?,CPP.C02,CPP.C02.M05,pending
+CPP.C02.M05.002,Bwoo,Not always.,CPP.C02,CPP.C02.M05,pending
+CPP.C02.M05.003,Bwoo,In this course we usually put one simple instruction on each line so it is easier to read.,CPP.C02,CPP.C02.M05,pending
+CPP.C02.M05.004,Bloo,Can we press Run for C++?,CPP.C02,CPP.C02.M05,pending
+CPP.C02.M05.005,Bwoo,Not on this page yet. We can predict and inspect the code with Explain.,CPP.C02,CPP.C02.M05,pending
+CPP.C02.M05.006,Bwoo,std::cout sends output. The arrows send it the message.,CPP.C02,CPP.C02.M05,pending
+CPP.C02.M05.007,Bwoo,The quoted backslash-n asks for a new line. main is where this program starts.,CPP.C02,CPP.C02.M05,pending
+CPP.C02.M05.008,Bwoo,"Point to the whole output instruction, then inspect the complete example.",CPP.C02,CPP.C02.M05,pending
+CPP.C02.M05.009,Bwoo,Predict what this code would do. Use Explain; this page cannot run C++ yet.,CPP.C02,CPP.C02.M05,pending
+CPP.C02.M05.010,Bloo,What should I look for?,CPP.C02,CPP.C02.M05,pending
+CPP.C02.M05.011,Bwoo,"Compare your prediction with this source. We are explaining what it would show, not watching it run.",CPP.C02,CPP.C02.M05,pending
+CPP.C02.M05.012,Bwoo,Keep the punctuation. Change only the message.,CPP.C02,CPP.C02.M05,pending
+CPP.C02.M05.013,Bloo,A line helps us read.,CPP.C02,CPP.C02.M05,pending
+CPP.C02.M05.014,Bwoo,The language rules decide where an instruction ends.,CPP.C02,CPP.C02.M05,pending
+CPP.C02.M05.ECHO,Bwoo,This prediction describes the highlighted instruction. It is not a recorded run.,CPP.C02,CPP.C02.M05,pending
+CPP.C02.M05.HELP.01,Bwoo,Look at the highlighted source and the goal.,CPP.C02,CPP.C02.M05,pending
+CPP.C02.M05.HELP.02,Bwoo,Compare the current code with the worked example.,CPP.C02,CPP.C02.M05,pending
+CPP.C02.M05.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CPP.C02,CPP.C02.M05,pending
+CPP.C02.M05.HELP.04,Bwoo,Let’s compare the predicted behaviour with what you wanted.,CPP.C02,CPP.C02.M05,pending
+CPP.C02.M05.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CPP.C02,CPP.C02.M05,pending
+CPP.C02.M05.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CPP.C02,CPP.C02.M05,pending
+CPP.C02.M05.HELP.07,Interface,We can stop looking at this example and return later.,CPP.C02,CPP.C02.M05,pending
+CPP.C02.M05.WORD.01,Bwoo,punctuation. Marks that help give code its structure.,CPP.C02,CPP.C02.M05,pending
+CPP.C03.OPEN.01,Bwoo,Let’s try C++ together.,CPP.C03,chapter,pending
+CPP.C03.OPEN.02,Bwoo,We can inspect C++ here. This page cannot run it yet.,CPP.C03,chapter,pending
+CPP.C03.OPEN.03,Bloo,Can we keep the word cat for later?,CPP.C03,chapter,pending
+CPP.C03.OPEN.04,Bwoo,Use a name to refer to a value.,CPP.C03,chapter,pending
+CPP.C03.OPEN.05,Bloo,Can we look at a little example?,CPP.C03,chapter,pending
+CPP.C03.OPEN.06,Bwoo,Yes. We can pause whenever you want.,CPP.C03,chapter,pending
+CPP.C03.CLOSE.01,Bwoo,Keep your code and its result together. You can show them to a grown-up.,CPP.C03,chapter,pending
+CPP.C03.CLOSE.02,Bloo,Can we look again another time?,CPP.C03,chapter,pending
+CPP.C03.CLOSE.03,Bwoo,Yes. You can replay this chapter when you want.,CPP.C03,chapter,pending
+CPP.C03.M01.001,Bloo,Can we keep the word cat for later?,CPP.C03,CPP.C03.M01,pending
+CPP.C03.M01.002,Bwoo,We can give the value a name.,CPP.C03,CPP.C03.M01,pending
+CPP.C03.M01.003,Bwoo,This example uses pet to reach the text cat.,CPP.C03,CPP.C03.M01,pending
+CPP.C03.M01.004,Bloo,Why does the name have a kind?,CPP.C03,CPP.C03.M01,pending
+CPP.C03.M01.005,Bwoo,int declares a whole-number variable here. std::string declares text.,CPP.C03,CPP.C03.M01,pending
+CPP.C03.M01.006,Bwoo,The equals sign gives its first value. A later assignment can change that value.,CPP.C03,CPP.C03.M01,pending
+CPP.C03.M01.007,Bwoo,"Predict what displaying pet will show, then inspect.",CPP.C03,CPP.C03.M01,pending
+CPP.C03.M01.008,Bwoo,Predict what this code would do. Use Explain; this page cannot run C++ yet.,CPP.C03,CPP.C03.M01,pending
+CPP.C03.M01.009,Bloo,What should I look for?,CPP.C03,CPP.C03.M01,pending
+CPP.C03.M01.010,Bwoo,"Compare your prediction with this source. We are explaining what it would show, not watching it run.",CPP.C03,CPP.C03.M01,pending
+CPP.C03.M01.011,Bwoo,Change cat to another animal. Keep the name pet.,CPP.C03,CPP.C03.M01,pending
+CPP.C03.M01.012,Bloo,pet refers to a value.,CPP.C03,CPP.C03.M01,pending
+CPP.C03.M01.013,Bwoo,Showing pet shows that value.,CPP.C03,CPP.C03.M01,pending
+CPP.C03.M01.ECHO,Bwoo,This prediction describes the highlighted instruction. It is not a recorded run.,CPP.C03,CPP.C03.M01,pending
+CPP.C03.M01.HELP.01,Bwoo,Look at the highlighted source and the goal.,CPP.C03,CPP.C03.M01,pending
+CPP.C03.M01.HELP.02,Bwoo,Compare the current code with the worked example.,CPP.C03,CPP.C03.M01,pending
+CPP.C03.M01.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CPP.C03,CPP.C03.M01,pending
+CPP.C03.M01.HELP.04,Bwoo,Let’s compare the predicted behaviour with what you wanted.,CPP.C03,CPP.C03.M01,pending
+CPP.C03.M01.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CPP.C03,CPP.C03.M01,pending
+CPP.C03.M01.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CPP.C03,CPP.C03.M01,pending
+CPP.C03.M01.HELP.07,Interface,We can stop looking at this example and return later.,CPP.C03,CPP.C03.M01,pending
+CPP.C03.M01.WORD.01,Bwoo,variable. A name used to reach a value in this program.,CPP.C03,CPP.C03.M01,pending
+CPP.C03.M01.WORD.02,Bwoo,value. A piece of information a program uses.,CPP.C03,CPP.C03.M01,pending
+CPP.C03.M02.001,Bloo,Do I type the animal again?,CPP.C03,CPP.C03.M02,pending
+CPP.C03.M02.002,Bwoo,No.,CPP.C03,CPP.C03.M02,pending
+CPP.C03.M02.003,Bwoo,Use pet without quotes when you want its value.,CPP.C03,CPP.C03.M02,pending
+CPP.C03.M02.004,Bwoo,Use the same spelling each time.,CPP.C03,CPP.C03.M02,pending
+CPP.C03.M02.005,Bloo,Why does the name have a kind?,CPP.C03,CPP.C03.M02,pending
+CPP.C03.M02.006,Bwoo,int declares a whole-number variable here. std::string declares text.,CPP.C03,CPP.C03.M02,pending
+CPP.C03.M02.007,Bwoo,The equals sign gives its first value. A later assignment can change that value.,CPP.C03,CPP.C03.M02,pending
+CPP.C03.M02.008,Bwoo,Find where pet is introduced and where its value is read. Use Explain.,CPP.C03,CPP.C03.M02,pending
+CPP.C03.M02.009,Bwoo,Predict what this code would do. Use Explain; this page cannot run C++ yet.,CPP.C03,CPP.C03.M02,pending
+CPP.C03.M02.010,Bloo,What should I look for?,CPP.C03,CPP.C03.M02,pending
+CPP.C03.M02.011,Bwoo,"Compare your prediction with this source. We are explaining what it would show, not watching it run.",CPP.C03,CPP.C03.M02,pending
+CPP.C03.M02.012,Bwoo,"Rename pet to animal in both places, then inspect.",CPP.C03,CPP.C03.M02,pending
+CPP.C03.M02.013,Bloo,One spelling connects these uses.,CPP.C03,CPP.C03.M02,pending
+CPP.C03.M02.014,Bwoo,The output instruction reads the named value.,CPP.C03,CPP.C03.M02,pending
+CPP.C03.M02.ECHO,Bwoo,This prediction describes the highlighted instruction. It is not a recorded run.,CPP.C03,CPP.C03.M02,pending
+CPP.C03.M02.HELP.01,Bwoo,Look at the highlighted source and the goal.,CPP.C03,CPP.C03.M02,pending
+CPP.C03.M02.HELP.02,Bwoo,Compare the current code with the worked example.,CPP.C03,CPP.C03.M02,pending
+CPP.C03.M02.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CPP.C03,CPP.C03.M02,pending
+CPP.C03.M02.HELP.04,Bwoo,Let’s compare the predicted behaviour with what you wanted.,CPP.C03,CPP.C03.M02,pending
+CPP.C03.M02.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CPP.C03,CPP.C03.M02,pending
+CPP.C03.M02.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CPP.C03,CPP.C03.M02,pending
+CPP.C03.M02.HELP.07,Interface,We can stop looking at this example and return later.,CPP.C03,CPP.C03.M02,pending
+CPP.C03.M02.WORD.01,Bwoo,identifier. A name written in code.,CPP.C03,CPP.C03.M02,pending
+CPP.C03.M03.001,Bloo,Why does this one show pet?,CPP.C03,CPP.C03.M03,pending
+CPP.C03.M03.002,Bwoo,Quotes make the written text pet.,CPP.C03,CPP.C03.M03,pending
+CPP.C03.M03.003,Bwoo,"Without quotes, pet asks for the value reached by that name.",CPP.C03,CPP.C03.M03,pending
+CPP.C03.M03.004,Bwoo,"Predict the two different output lines, then inspect.",CPP.C03,CPP.C03.M03,pending
+CPP.C03.M03.005,Bwoo,Predict what this code would do. Use Explain; this page cannot run C++ yet.,CPP.C03,CPP.C03.M03,pending
+CPP.C03.M03.006,Bloo,What should I look for?,CPP.C03,CPP.C03.M03,pending
+CPP.C03.M03.007,Bwoo,"Compare your prediction with this source. We are explaining what it would show, not watching it run.",CPP.C03,CPP.C03.M03,pending
+CPP.C03.M03.008,Bwoo,Choose a new value and compare the two outputs again.,CPP.C03,CPP.C03.M03,pending
+CPP.C03.M03.009,Bloo,Quoted text stays written text.,CPP.C03,CPP.C03.M03,pending
+CPP.C03.M03.010,Bwoo,An unquoted name is used to reach its value.,CPP.C03,CPP.C03.M03,pending
+CPP.C03.M03.ECHO,Bwoo,This prediction describes the highlighted instruction. It is not a recorded run.,CPP.C03,CPP.C03.M03,pending
+CPP.C03.M03.HELP.01,Bwoo,Look at the highlighted source and the goal.,CPP.C03,CPP.C03.M03,pending
+CPP.C03.M03.HELP.02,Bwoo,Compare the current code with the worked example.,CPP.C03,CPP.C03.M03,pending
+CPP.C03.M03.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CPP.C03,CPP.C03.M03,pending
+CPP.C03.M03.HELP.04,Bwoo,Let’s compare the predicted behaviour with what you wanted.,CPP.C03,CPP.C03.M03,pending
+CPP.C03.M03.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CPP.C03,CPP.C03.M03,pending
+CPP.C03.M03.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CPP.C03,CPP.C03.M03,pending
+CPP.C03.M03.HELP.07,Interface,We can stop looking at this example and return later.,CPP.C03,CPP.C03.M03,pending
+CPP.C03.M03.WORD.01,Bwoo,literal. A value written directly in code.,CPP.C03,CPP.C03.M03,pending
+CPP.C03.M04.001,Bloo,Can a name refer to a number?,CPP.C03,CPP.C03.M04,pending
+CPP.C03.M04.002,Bwoo,Yes.,CPP.C03,CPP.C03.M04,pending
+CPP.C03.M04.003,Bwoo,This example gives count the whole number three.,CPP.C03,CPP.C03.M04,pending
+CPP.C03.M04.004,Bwoo,It displays the number without quotes.,CPP.C03,CPP.C03.M04,pending
+CPP.C03.M04.005,Bloo,Why does the name have a kind?,CPP.C03,CPP.C03.M04,pending
+CPP.C03.M04.006,Bwoo,int declares a whole-number variable here. std::string declares text.,CPP.C03,CPP.C03.M04,pending
+CPP.C03.M04.007,Bwoo,The equals sign gives its first value. A later assignment can change that value.,CPP.C03,CPP.C03.M04,pending
+CPP.C03.M04.008,Bwoo,"Predict count, then inspect.",CPP.C03,CPP.C03.M04,pending
+CPP.C03.M04.009,Bwoo,Predict what this code would do. Use Explain; this page cannot run C++ yet.,CPP.C03,CPP.C03.M04,pending
+CPP.C03.M04.010,Bloo,What should I look for?,CPP.C03,CPP.C03.M04,pending
+CPP.C03.M04.011,Bwoo,"Compare your prediction with this source. We are explaining what it would show, not watching it run.",CPP.C03,CPP.C03.M04,pending
+CPP.C03.M04.012,Bwoo,Choose another whole number from zero to five.,CPP.C03,CPP.C03.M04,pending
+CPP.C03.M04.013,Bloo,A value can be text or a number.,CPP.C03,CPP.C03.M04,pending
+CPP.C03.M04.014,Bwoo,This count is a number.,CPP.C03,CPP.C03.M04,pending
+CPP.C03.M04.ECHO,Bwoo,This prediction describes the highlighted instruction. It is not a recorded run.,CPP.C03,CPP.C03.M04,pending
+CPP.C03.M04.HELP.01,Bwoo,Look at the highlighted source and the goal.,CPP.C03,CPP.C03.M04,pending
+CPP.C03.M04.HELP.02,Bwoo,Compare the current code with the worked example.,CPP.C03,CPP.C03.M04,pending
+CPP.C03.M04.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CPP.C03,CPP.C03.M04,pending
+CPP.C03.M04.HELP.04,Bwoo,Let’s compare the predicted behaviour with what you wanted.,CPP.C03,CPP.C03.M04,pending
+CPP.C03.M04.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CPP.C03,CPP.C03.M04,pending
+CPP.C03.M04.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CPP.C03,CPP.C03.M04,pending
+CPP.C03.M04.HELP.07,Interface,We can stop looking at this example and return later.,CPP.C03,CPP.C03.M04,pending
+CPP.C03.M04.WORD.01,Bwoo,"whole number. A number such as zero, one or two, without a fraction.",CPP.C03,CPP.C03.M04,pending
+CPP.C03.M05.001,Bloo,Are these two threes the same kind?,CPP.C03,CPP.C03.M05,pending
+CPP.C03.M05.002,Bwoo,One is the number three.,CPP.C03,CPP.C03.M05,pending
+CPP.C03.M05.003,Bwoo,The other is the text character three.,CPP.C03,CPP.C03.M05,pending
+CPP.C03.M05.004,Bwoo,They can look the same when shown.,CPP.C03,CPP.C03.M05,pending
+CPP.C03.M05.005,Bloo,Why does the name have a kind?,CPP.C03,CPP.C03.M05,pending
+CPP.C03.M05.006,Bwoo,int declares a whole-number variable here. std::string declares text.,CPP.C03,CPP.C03.M05,pending
+CPP.C03.M05.007,Bwoo,The equals sign gives its first value. A later assignment can change that value.,CPP.C03,CPP.C03.M05,pending
+CPP.C03.M05.008,Bwoo,"Find the quotes and the number. Inspect, then point to which value is text.",CPP.C03,CPP.C03.M05,pending
+CPP.C03.M05.009,Bwoo,Predict what this code would do. Use Explain; this page cannot run C++ yet.,CPP.C03,CPP.C03.M05,pending
+CPP.C03.M05.010,Bloo,What should I look for?,CPP.C03,CPP.C03.M05,pending
+CPP.C03.M05.011,Bwoo,"Compare your prediction with this source. We are explaining what it would show, not watching it run.",CPP.C03,CPP.C03.M05,pending
+CPP.C03.M05.012,Bwoo,Try the number four and the text four. Output alone does not prove their kinds.,CPP.C03,CPP.C03.M05,pending
+CPP.C03.M05.013,Bloo,Two outputs can look alike.,CPP.C03,CPP.C03.M05,pending
+CPP.C03.M05.014,Bwoo,Their values can have different kinds.,CPP.C03,CPP.C03.M05,pending
+CPP.C03.M05.ECHO,Bwoo,This prediction describes the highlighted instruction. It is not a recorded run.,CPP.C03,CPP.C03.M05,pending
+CPP.C03.M05.HELP.01,Bwoo,Look at the highlighted source and the goal.,CPP.C03,CPP.C03.M05,pending
+CPP.C03.M05.HELP.02,Bwoo,Compare the current code with the worked example.,CPP.C03,CPP.C03.M05,pending
+CPP.C03.M05.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CPP.C03,CPP.C03.M05,pending
+CPP.C03.M05.HELP.04,Bwoo,Let’s compare the predicted behaviour with what you wanted.,CPP.C03,CPP.C03.M05,pending
+CPP.C03.M05.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CPP.C03,CPP.C03.M05,pending
+CPP.C03.M05.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CPP.C03,CPP.C03.M05,pending
+CPP.C03.M05.HELP.07,Interface,We can stop looking at this example and return later.,CPP.C03,CPP.C03.M05,pending
+CPP.C03.M05.WORD.01,Bwoo,type. The kind of a value.,CPP.C03,CPP.C03.M05,pending
+CPP.C04.OPEN.01,Bwoo,Let’s try C++ together.,CPP.C04,chapter,pending
+CPP.C04.OPEN.02,Bwoo,We can inspect C++ here. This page cannot run it yet.,CPP.C04,chapter,pending
+CPP.C04.OPEN.03,Bloo,Can pet refer to dog now?,CPP.C04,chapter,pending
+CPP.C04.OPEN.04,Bwoo,Follow a name before and after assignment.,CPP.C04,chapter,pending
+CPP.C04.OPEN.05,Bloo,Can we look at a little example?,CPP.C04,chapter,pending
+CPP.C04.OPEN.06,Bwoo,Yes. We can pause whenever you want.,CPP.C04,chapter,pending
+CPP.C04.CLOSE.01,Bwoo,Keep your code and its result together. You can show them to a grown-up.,CPP.C04,chapter,pending
+CPP.C04.CLOSE.02,Bloo,Can we look again another time?,CPP.C04,chapter,pending
+CPP.C04.CLOSE.03,Bwoo,Yes. You can replay this chapter when you want.,CPP.C04,chapter,pending
+CPP.C04.M01.001,Bloo,Can pet refer to dog now?,CPP.C04,CPP.C04.M01,pending
+CPP.C04.M01.002,Bwoo,Yes.,CPP.C04,CPP.C04.M01,pending
+CPP.C04.M01.003,Bwoo,The later assignment changes the value we use through pet.,CPP.C04,CPP.C04.M01,pending
+CPP.C04.M01.004,Bwoo,It does not change the word cat everywhere.,CPP.C04,CPP.C04.M01,pending
+CPP.C04.M01.005,Bloo,Why does the name have a kind?,CPP.C04,CPP.C04.M01,pending
+CPP.C04.M01.006,Bwoo,int declares a whole-number variable here. std::string declares text.,CPP.C04,CPP.C04.M01,pending
+CPP.C04.M01.007,Bwoo,The equals sign gives its first value. A later assignment can change that value.,CPP.C04,CPP.C04.M01,pending
+CPP.C04.M01.008,Bwoo,"Predict the final message, then inspect.",CPP.C04,CPP.C04.M01,pending
+CPP.C04.M01.009,Bwoo,Predict what this code would do. Use Explain; this page cannot run C++ yet.,CPP.C04,CPP.C04.M01,pending
+CPP.C04.M01.010,Bloo,What should I look for?,CPP.C04,CPP.C04.M01,pending
+CPP.C04.M01.011,Bwoo,"Compare your prediction with this source. We are explaining what it would show, not watching it run.",CPP.C04,CPP.C04.M01,pending
+CPP.C04.M01.012,Bwoo,Replace dog with another animal and inspect again.,CPP.C04,CPP.C04.M01,pending
+CPP.C04.M01.013,Bloo,The later assignment changed pet.,CPP.C04,CPP.C04.M01,pending
+CPP.C04.M01.014,Bwoo,We predicted its later value.,CPP.C04,CPP.C04.M01,pending
+CPP.C04.M01.ECHO,Bwoo,This prediction describes the highlighted instruction. It is not a recorded run.,CPP.C04,CPP.C04.M01,pending
+CPP.C04.M01.HELP.01,Bwoo,Look at the highlighted source and the goal.,CPP.C04,CPP.C04.M01,pending
+CPP.C04.M01.HELP.02,Bwoo,Compare the current code with the worked example.,CPP.C04,CPP.C04.M01,pending
+CPP.C04.M01.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CPP.C04,CPP.C04.M01,pending
+CPP.C04.M01.HELP.04,Bwoo,Let’s compare the predicted behaviour with what you wanted.,CPP.C04,CPP.C04.M01,pending
+CPP.C04.M01.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CPP.C04,CPP.C04.M01,pending
+CPP.C04.M01.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CPP.C04,CPP.C04.M01,pending
+CPP.C04.M01.HELP.07,Interface,We can stop looking at this example and return later.,CPP.C04,CPP.C04.M01,pending
+CPP.C04.M01.WORD.01,Bwoo,assignment. Giving a variable a value.,CPP.C04,CPP.C04.M01,pending
+CPP.C04.M02.001,Bloo,Will the first message change too?,CPP.C04,CPP.C04.M02,pending
+CPP.C04.M02.002,Bwoo,No.,CPP.C04,CPP.C04.M02,pending
+CPP.C04.M02.003,Bwoo,The first output happens before the change.,CPP.C04,CPP.C04.M02,pending
+CPP.C04.M02.004,Bwoo,A later assignment does not rewrite an earlier result.,CPP.C04,CPP.C04.M02,pending
+CPP.C04.M02.005,Bwoo,"Predict both outputs, then inspect.",CPP.C04,CPP.C04.M02,pending
+CPP.C04.M02.006,Bwoo,Predict what this code would do. Use Explain; this page cannot run C++ yet.,CPP.C04,CPP.C04.M02,pending
+CPP.C04.M02.007,Bloo,What should I look for?,CPP.C04,CPP.C04.M02,pending
+CPP.C04.M02.008,Bwoo,"Compare your prediction with this source. We are explaining what it would show, not watching it run.",CPP.C04,CPP.C04.M02,pending
+CPP.C04.M02.009,Bwoo,Choose two values and inspect which one each output used.,CPP.C04,CPP.C04.M02,pending
+CPP.C04.M02.010,Bloo,The first output used the first value.,CPP.C04,CPP.C04.M02,pending
+CPP.C04.M02.011,Bwoo,The later output used the changed value.,CPP.C04,CPP.C04.M02,pending
+CPP.C04.M02.ECHO,Bwoo,This prediction describes the highlighted instruction. It is not a recorded run.,CPP.C04,CPP.C04.M02,pending
+CPP.C04.M02.HELP.01,Bwoo,Look at the highlighted source and the goal.,CPP.C04,CPP.C04.M02,pending
+CPP.C04.M02.HELP.02,Bwoo,Compare the current code with the worked example.,CPP.C04,CPP.C04.M02,pending
+CPP.C04.M02.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CPP.C04,CPP.C04.M02,pending
+CPP.C04.M02.HELP.04,Bwoo,Let’s compare the predicted behaviour with what you wanted.,CPP.C04,CPP.C04.M02,pending
+CPP.C04.M02.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CPP.C04,CPP.C04.M02,pending
+CPP.C04.M02.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CPP.C04,CPP.C04.M02,pending
+CPP.C04.M02.HELP.07,Interface,We can stop looking at this example and return later.,CPP.C04,CPP.C04.M02,pending
+CPP.C04.M02.WORD.01,Bwoo,current value. The value reached at this point in the run.,CPP.C04,CPP.C04.M02,pending
+CPP.C04.M03.001,Bloo,How can two become three?,CPP.C04,CPP.C04.M03,pending
+CPP.C04.M03.002,Bwoo,"Read the old number, add one, then assign the result.",CPP.C04,CPP.C04.M03,pending
+CPP.C04.M03.003,Bwoo,The old value helps make the new one.,CPP.C04,CPP.C04.M03,pending
+CPP.C04.M03.004,Bwoo,"Predict the new count, then inspect.",CPP.C04,CPP.C04.M03,pending
+CPP.C04.M03.005,Bwoo,Predict what this code would do. Use Explain; this page cannot run C++ yet.,CPP.C04,CPP.C04.M03,pending
+CPP.C04.M03.006,Bloo,What should I look for?,CPP.C04,CPP.C04.M03,pending
+CPP.C04.M03.007,Bwoo,"Compare your prediction with this source. We are explaining what it would show, not watching it run.",CPP.C04,CPP.C04.M03,pending
+CPP.C04.M03.008,Bwoo,Start at three instead of two. Keep adding one.,CPP.C04,CPP.C04.M03,pending
+CPP.C04.M03.009,Bloo,We read the old count first.,CPP.C04,CPP.C04.M03,pending
+CPP.C04.M03.010,Bwoo,The result became the new count.,CPP.C04,CPP.C04.M03,pending
+CPP.C04.M03.ECHO,Bwoo,This prediction describes the highlighted instruction. It is not a recorded run.,CPP.C04,CPP.C04.M03,pending
+CPP.C04.M03.HELP.01,Bwoo,Look at the highlighted source and the goal.,CPP.C04,CPP.C04.M03,pending
+CPP.C04.M03.HELP.02,Bwoo,Compare the current code with the worked example.,CPP.C04,CPP.C04.M03,pending
+CPP.C04.M03.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CPP.C04,CPP.C04.M03,pending
+CPP.C04.M03.HELP.04,Bwoo,Let’s compare the predicted behaviour with what you wanted.,CPP.C04,CPP.C04.M03,pending
+CPP.C04.M03.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CPP.C04,CPP.C04.M03,pending
+CPP.C04.M03.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CPP.C04,CPP.C04.M03,pending
+CPP.C04.M03.HELP.07,Interface,We can stop looking at this example and return later.,CPP.C04,CPP.C04.M03,pending
+CPP.C04.M03.WORD.01,Bwoo,"operator. A mark that performs an operation, such as plus.",CPP.C04,CPP.C04.M03,pending
+CPP.C04.M04.001,Bloo,Does changing apples change pears?,CPP.C04,CPP.C04.M04,pending
+CPP.C04.M04.002,Bwoo,These are two separate small number variables.,CPP.C04,CPP.C04.M04,pending
+CPP.C04.M04.003,Bwoo,Changing apples does not assign a new number to pears.,CPP.C04,CPP.C04.M04,pending
+CPP.C04.M04.004,Bwoo,"Predict both counts, then inspect.",CPP.C04,CPP.C04.M04,pending
+CPP.C04.M04.005,Bwoo,Predict what this code would do. Use Explain; this page cannot run C++ yet.,CPP.C04,CPP.C04.M04,pending
+CPP.C04.M04.006,Bloo,What should I look for?,CPP.C04,CPP.C04.M04,pending
+CPP.C04.M04.007,Bwoo,"Compare your prediction with this source. We are explaining what it would show, not watching it run.",CPP.C04,CPP.C04.M04,pending
+CPP.C04.M04.008,Bwoo,Change only pears and inspect which output changes.,CPP.C04,CPP.C04.M04,pending
+CPP.C04.M04.009,Bloo,Different names can track separate information.,CPP.C04,CPP.C04.M04,pending
+CPP.C04.M04.010,Bwoo,We changed only one here.,CPP.C04,CPP.C04.M04,pending
+CPP.C04.M04.ECHO,Bwoo,This prediction describes the highlighted instruction. It is not a recorded run.,CPP.C04,CPP.C04.M04,pending
+CPP.C04.M04.HELP.01,Bwoo,Look at the highlighted source and the goal.,CPP.C04,CPP.C04.M04,pending
+CPP.C04.M04.HELP.02,Bwoo,Compare the current code with the worked example.,CPP.C04,CPP.C04.M04,pending
+CPP.C04.M04.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CPP.C04,CPP.C04.M04,pending
+CPP.C04.M04.HELP.04,Bwoo,Let’s compare the predicted behaviour with what you wanted.,CPP.C04,CPP.C04.M04,pending
+CPP.C04.M04.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CPP.C04,CPP.C04.M04,pending
+CPP.C04.M04.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CPP.C04,CPP.C04.M04,pending
+CPP.C04.M04.HELP.07,Interface,We can stop looking at this example and return later.,CPP.C04,CPP.C04.M04,pending
+CPP.C04.M04.WORD.01,Bwoo,declaration. Introducing a variable in languages that use declarations.,CPP.C04,CPP.C04.M04,pending
+CPP.C04.M05.001,Bloo,Why did our pet stay a cat?,CPP.C04,CPP.C04.M05,pending
+CPP.C04.M05.002,Bwoo,The changed value went to another name.,CPP.C04,CPP.C04.M05,pending
+CPP.C04.M05.003,Bwoo,Read the spelling at each assignment before changing anything.,CPP.C04,CPP.C04.M05,pending
+CPP.C04.M05.004,Bwoo,"Inspect the valid example. Change the second assignment to pet, then inspect again.",CPP.C04,CPP.C04.M05,pending
+CPP.C04.M05.005,Bwoo,Predict what this code would do. Use Explain; this page cannot run C++ yet.,CPP.C04,CPP.C04.M05,pending
+CPP.C04.M05.006,Bloo,What should I look for?,CPP.C04,CPP.C04.M05,pending
+CPP.C04.M05.007,Bwoo,"Compare your prediction with this source. We are explaining what it would show, not watching it run.",CPP.C04,CPP.C04.M05,pending
+CPP.C04.M05.008,Bwoo,Keep two names if that is your intention; explain which name each output reads.,CPP.C04,CPP.C04.M05,pending
+CPP.C04.M05.009,Bloo,This code describes an unexpected result.,CPP.C04,CPP.C04.M05,pending
+CPP.C04.M05.010,Bwoo,Reading the names explains why.,CPP.C04,CPP.C04.M05,pending
+CPP.C04.M05.ECHO,Bwoo,This prediction describes the highlighted instruction. It is not a recorded run.,CPP.C04,CPP.C04.M05,pending
+CPP.C04.M05.HELP.01,Bwoo,Look at the highlighted source and the goal.,CPP.C04,CPP.C04.M05,pending
+CPP.C04.M05.HELP.02,Bwoo,Compare the current code with the worked example.,CPP.C04,CPP.C04.M05,pending
+CPP.C04.M05.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CPP.C04,CPP.C04.M05,pending
+CPP.C04.M05.HELP.04,Bwoo,Let’s compare the predicted behaviour with what you wanted.,CPP.C04,CPP.C04.M05,pending
+CPP.C04.M05.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CPP.C04,CPP.C04.M05,pending
+CPP.C04.M05.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CPP.C04,CPP.C04.M05,pending
+CPP.C04.M05.HELP.07,Interface,We can stop looking at this example and return later.,CPP.C04,CPP.C04.M05,pending
+CPP.C04.M05.WORD.01,Bwoo,bug. A problem in code that makes it behave differently from what we intend.,CPP.C04,CPP.C04.M05,pending
+CPP.C05.OPEN.01,Bwoo,Let’s try C++ together.,CPP.C05,chapter,pending
+CPP.C05.OPEN.02,Bwoo,We can inspect C++ here. This page cannot run it yet.,CPP.C05,chapter,pending
+CPP.C05.OPEN.03,Bloo,How can the program check our pet?,CPP.C05,chapter,pending
+CPP.C05.OPEN.04,Bwoo,Use a true-or-false check to choose a path.,CPP.C05,chapter,pending
+CPP.C05.OPEN.05,Bloo,Can we look at a little example?,CPP.C05,chapter,pending
+CPP.C05.OPEN.06,Bwoo,Yes. We can pause whenever you want.,CPP.C05,chapter,pending
+CPP.C05.CLOSE.01,Bwoo,Keep your code and its result together. You can show them to a grown-up.,CPP.C05,chapter,pending
+CPP.C05.CLOSE.02,Bloo,Can we look again another time?,CPP.C05,chapter,pending
+CPP.C05.CLOSE.03,Bwoo,Yes. You can replay this chapter when you want.,CPP.C05,chapter,pending
+CPP.C05.M01.001,Bloo,How can the program check our pet?,CPP.C05,CPP.C05.M01,pending
+CPP.C05.M01.002,Bwoo,This comparison checks whether pet has the text cat.,CPP.C05,CPP.C05.M01,pending
+CPP.C05.M01.003,Bwoo,Its answer is true or false.,CPP.C05,CPP.C05.M01,pending
+CPP.C05.M01.004,Bwoo,"Predict the check, then inspect.",CPP.C05,CPP.C05.M01,pending
+CPP.C05.M01.005,Bwoo,Predict what this code would do. Use Explain; this page cannot run C++ yet.,CPP.C05,CPP.C05.M01,pending
+CPP.C05.M01.006,Bloo,What should I look for?,CPP.C05,CPP.C05.M01,pending
+CPP.C05.M01.007,Bwoo,"Compare your prediction with this source. We are explaining what it would show, not watching it run.",CPP.C05,CPP.C05.M01,pending
+CPP.C05.M01.008,Bwoo,Change cat to dog in one place only. Predict the check again.,CPP.C05,CPP.C05.M01,pending
+CPP.C05.M01.009,Bloo,A comparison asks a question.,CPP.C05,CPP.C05.M01,pending
+CPP.C05.M01.010,Bwoo,Its answer is a true-or-false value.,CPP.C05,CPP.C05.M01,pending
+CPP.C05.M01.ECHO,Bwoo,This prediction describes the highlighted instruction. It is not a recorded run.,CPP.C05,CPP.C05.M01,pending
+CPP.C05.M01.HELP.01,Bwoo,Look at the highlighted source and the goal.,CPP.C05,CPP.C05.M01,pending
+CPP.C05.M01.HELP.02,Bwoo,Compare the current code with the worked example.,CPP.C05,CPP.C05.M01,pending
+CPP.C05.M01.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CPP.C05,CPP.C05.M01,pending
+CPP.C05.M01.HELP.04,Bwoo,Let’s compare the predicted behaviour with what you wanted.,CPP.C05,CPP.C05.M01,pending
+CPP.C05.M01.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CPP.C05,CPP.C05.M01,pending
+CPP.C05.M01.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CPP.C05,CPP.C05.M01,pending
+CPP.C05.M01.HELP.07,Interface,We can stop looking at this example and return later.,CPP.C05,CPP.C05.M01,pending
+CPP.C05.M01.WORD.01,Bwoo,comparison. Code that checks how values relate.,CPP.C05,CPP.C05.M01,pending
+CPP.C05.M01.WORD.02,Bwoo,Boolean. A true-or-false value.,CPP.C05,CPP.C05.M01,pending
+CPP.C05.M02.001,Bloo,Can a message wait for a check?,CPP.C05,CPP.C05.M02,pending
+CPP.C05.M02.002,Bwoo,The if instruction runs its grouped message only when this check is true.,CPP.C05,CPP.C05.M02,pending
+CPP.C05.M02.003,Bwoo,"Predict whether Meow appears, then inspect.",CPP.C05,CPP.C05.M02,pending
+CPP.C05.M02.004,Bwoo,Predict what this code would do. Use Explain; this page cannot run C++ yet.,CPP.C05,CPP.C05.M02,pending
+CPP.C05.M02.005,Bloo,What should I look for?,CPP.C05,CPP.C05.M02,pending
+CPP.C05.M02.006,Bwoo,"Compare your prediction with this source. We are explaining what it would show, not watching it run.",CPP.C05,CPP.C05.M02,pending
+CPP.C05.M02.007,Bwoo,Change pet to dog. No message from this if is a valid result.,CPP.C05,CPP.C05.M02,pending
+CPP.C05.M02.008,Bloo,The check controls this group.,CPP.C05,CPP.C05.M02,pending
+CPP.C05.M02.009,Bwoo,A false check skips it.,CPP.C05,CPP.C05.M02,pending
+CPP.C05.M02.ECHO,Bwoo,This prediction describes the highlighted instruction. It is not a recorded run.,CPP.C05,CPP.C05.M02,pending
+CPP.C05.M02.HELP.01,Bwoo,Look at the highlighted source and the goal.,CPP.C05,CPP.C05.M02,pending
+CPP.C05.M02.HELP.02,Bwoo,Compare the current code with the worked example.,CPP.C05,CPP.C05.M02,pending
+CPP.C05.M02.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CPP.C05,CPP.C05.M02,pending
+CPP.C05.M02.HELP.04,Bwoo,Let’s compare the predicted behaviour with what you wanted.,CPP.C05,CPP.C05.M02,pending
+CPP.C05.M02.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CPP.C05,CPP.C05.M02,pending
+CPP.C05.M02.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CPP.C05,CPP.C05.M02,pending
+CPP.C05.M02.HELP.07,Interface,We can stop looking at this example and return later.,CPP.C05,CPP.C05.M02,pending
+CPP.C05.M02.WORD.01,Bwoo,condition. A check used to decide what happens.,CPP.C05,CPP.C05.M02,pending
+CPP.C05.M02.WORD.02,Bwoo,if. A keyword that introduces a conditional choice.,CPP.C05,CPP.C05.M02,pending
+CPP.C05.M03.001,Bloo,What happens when the check is false?,CPP.C05,CPP.C05.M03,pending
+CPP.C05.M03.002,Bwoo,The else group gives the other path.,CPP.C05,CPP.C05.M03,pending
+CPP.C05.M03.003,Bwoo,"In this example, one of the two messages runs.",CPP.C05,CPP.C05.M03,pending
+CPP.C05.M03.004,Bwoo,"Predict which message appears, then inspect.",CPP.C05,CPP.C05.M03,pending
+CPP.C05.M03.005,Bwoo,Predict what this code would do. Use Explain; this page cannot run C++ yet.,CPP.C05,CPP.C05.M03,pending
+CPP.C05.M03.006,Bloo,What should I look for?,CPP.C05,CPP.C05.M03,pending
+CPP.C05.M03.007,Bwoo,"Compare your prediction with this source. We are explaining what it would show, not watching it run.",CPP.C05,CPP.C05.M03,pending
+CPP.C05.M03.008,Bwoo,Choose cat or dog and predict the matching branch.,CPP.C05,CPP.C05.M03,pending
+CPP.C05.M03.009,Bloo,One check chose between two groups.,CPP.C05,CPP.C05.M03,pending
+CPP.C05.M03.010,Bwoo,Only the chosen message would appear.,CPP.C05,CPP.C05.M03,pending
+CPP.C05.M03.ECHO,Bwoo,This prediction describes the highlighted instruction. It is not a recorded run.,CPP.C05,CPP.C05.M03,pending
+CPP.C05.M03.HELP.01,Bwoo,Look at the highlighted source and the goal.,CPP.C05,CPP.C05.M03,pending
+CPP.C05.M03.HELP.02,Bwoo,Compare the current code with the worked example.,CPP.C05,CPP.C05.M03,pending
+CPP.C05.M03.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CPP.C05,CPP.C05.M03,pending
+CPP.C05.M03.HELP.04,Bwoo,Let’s compare the predicted behaviour with what you wanted.,CPP.C05,CPP.C05.M03,pending
+CPP.C05.M03.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CPP.C05,CPP.C05.M03,pending
+CPP.C05.M03.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CPP.C05,CPP.C05.M03,pending
+CPP.C05.M03.HELP.07,Interface,We can stop looking at this example and return later.,CPP.C05,CPP.C05.M03,pending
+CPP.C05.M03.WORD.01,Bwoo,else. A keyword introducing the alternative branch.,CPP.C05,CPP.C05.M03,pending
+CPP.C05.M04.001,Bloo,Can we check a number too?,CPP.C05,CPP.C05.M04,pending
+CPP.C05.M04.002,Bwoo,The greater-than sign asks whether apples is bigger than two.,CPP.C05,CPP.C05.M04,pending
+CPP.C05.M04.003,Bwoo,It is not an assignment.,CPP.C05,CPP.C05.M04,pending
+CPP.C05.M04.004,Bwoo,"Predict the branch for three apples, then inspect.",CPP.C05,CPP.C05.M04,pending
+CPP.C05.M04.005,Bwoo,Predict what this code would do. Use Explain; this page cannot run C++ yet.,CPP.C05,CPP.C05.M04,pending
+CPP.C05.M04.006,Bloo,What should I look for?,CPP.C05,CPP.C05.M04,pending
+CPP.C05.M04.007,Bwoo,"Compare your prediction with this source. We are explaining what it would show, not watching it run.",CPP.C05,CPP.C05.M04,pending
+CPP.C05.M04.008,Bwoo,"Try one, two and three separately. Equality with two is not greater than two.",CPP.C05,CPP.C05.M04,pending
+CPP.C05.M04.009,Bloo,The number changed the comparison.,CPP.C05,CPP.C05.M04,pending
+CPP.C05.M04.010,Bwoo,The comparison chose the message.,CPP.C05,CPP.C05.M04,pending
+CPP.C05.M04.ECHO,Bwoo,This prediction describes the highlighted instruction. It is not a recorded run.,CPP.C05,CPP.C05.M04,pending
+CPP.C05.M04.HELP.01,Bwoo,Look at the highlighted source and the goal.,CPP.C05,CPP.C05.M04,pending
+CPP.C05.M04.HELP.02,Bwoo,Compare the current code with the worked example.,CPP.C05,CPP.C05.M04,pending
+CPP.C05.M04.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CPP.C05,CPP.C05.M04,pending
+CPP.C05.M04.HELP.04,Bwoo,Let’s compare the predicted behaviour with what you wanted.,CPP.C05,CPP.C05.M04,pending
+CPP.C05.M04.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CPP.C05,CPP.C05.M04,pending
+CPP.C05.M04.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CPP.C05,CPP.C05.M04,pending
+CPP.C05.M04.HELP.07,Interface,We can stop looking at this example and return later.,CPP.C05,CPP.C05.M04,pending
+CPP.C05.M04.WORD.01,Bwoo,"greater than. Bigger than, written with > in this example.",CPP.C05,CPP.C05.M04,pending
+CPP.C05.M05.001,Bloo,Why did it choose that message?,CPP.C05,CPP.C05.M05,pending
+CPP.C05.M05.002,Bwoo,A valid comparison may ask a different question from the one we wanted.,CPP.C05,CPP.C05.M05,pending
+CPP.C05.M05.003,Bwoo,Read the value being compared.,CPP.C05,CPP.C05.M05,pending
+CPP.C05.M05.004,Bwoo,"Inspect, then change the compared text from dog to cat and inspect again.",CPP.C05,CPP.C05.M05,pending
+CPP.C05.M05.005,Bwoo,Predict what this code would do. Use Explain; this page cannot run C++ yet.,CPP.C05,CPP.C05.M05,pending
+CPP.C05.M05.006,Bloo,What should I look for?,CPP.C05,CPP.C05.M05,pending
+CPP.C05.M05.007,Bwoo,"Compare your prediction with this source. We are explaining what it would show, not watching it run.",CPP.C05,CPP.C05.M05,pending
+CPP.C05.M05.008,Bwoo,Choose a different animal and update the intended check.,CPP.C05,CPP.C05.M05,pending
+CPP.C05.M05.009,Bloo,This was a valid program.,CPP.C05,CPP.C05.M05,pending
+CPP.C05.M05.010,Bwoo,We changed its question to match our intention.,CPP.C05,CPP.C05.M05,pending
+CPP.C05.M05.ECHO,Bwoo,This prediction describes the highlighted instruction. It is not a recorded run.,CPP.C05,CPP.C05.M05,pending
+CPP.C05.M05.HELP.01,Bwoo,Look at the highlighted source and the goal.,CPP.C05,CPP.C05.M05,pending
+CPP.C05.M05.HELP.02,Bwoo,Compare the current code with the worked example.,CPP.C05,CPP.C05.M05,pending
+CPP.C05.M05.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CPP.C05,CPP.C05.M05,pending
+CPP.C05.M05.HELP.04,Bwoo,Let’s compare the predicted behaviour with what you wanted.,CPP.C05,CPP.C05.M05,pending
+CPP.C05.M05.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CPP.C05,CPP.C05.M05,pending
+CPP.C05.M05.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CPP.C05,CPP.C05.M05,pending
+CPP.C05.M05.HELP.07,Interface,We can stop looking at this example and return later.,CPP.C05,CPP.C05.M05,pending
+CPP.C05.M05.WORD.01,Bwoo,branch. One possible path through a choice.,CPP.C05,CPP.C05.M05,pending
+CPP.C06.OPEN.01,Bwoo,Let’s try C++ together.,CPP.C06,chapter,pending
+CPP.C06.OPEN.02,Bwoo,We can inspect C++ here. This page cannot run it yet.,CPP.C06,chapter,pending
+CPP.C06.OPEN.03,Bloo,Must I write the same message three times?,CPP.C06,chapter,pending
+CPP.C06.OPEN.04,Bwoo,Recognise each repeated action separately.,CPP.C06,chapter,pending
+CPP.C06.OPEN.05,Bloo,Can we look at a little example?,CPP.C06,chapter,pending
+CPP.C06.OPEN.06,Bwoo,Yes. We can pause whenever you want.,CPP.C06,chapter,pending
+CPP.C06.CLOSE.01,Bwoo,Keep your code and its result together. You can show them to a grown-up.,CPP.C06,chapter,pending
+CPP.C06.CLOSE.02,Bloo,Can we look again another time?,CPP.C06,chapter,pending
+CPP.C06.CLOSE.03,Bwoo,Yes. You can replay this chapter when you want.,CPP.C06,chapter,pending
+CPP.C06.M01.001,Bloo,Must I write the same message three times?,CPP.C06,CPP.C06.M01,pending
+CPP.C06.M01.002,Bwoo,A loop can repeat the same instruction.,CPP.C06,CPP.C06.M01,pending
+CPP.C06.M01.003,Bwoo,This loop is set up to show Hop three times.,CPP.C06,CPP.C06.M01,pending
+CPP.C06.M01.004,Bloo,How do these pieces repeat the message?,CPP.C06,CPP.C06.M01,pending
+CPP.C06.M01.005,Bwoo,"Start at zero and check the limit. After each body, add one and check again.",CPP.C06,CPP.C06.M01,pending
+CPP.C06.M01.006,Bwoo,We can trace the steps here. We are not watching a browser run.,CPP.C06,CPP.C06.M01,pending
+CPP.C06.M01.007,Bwoo,"Predict the number of lines, then inspect.",CPP.C06,CPP.C06.M01,pending
+CPP.C06.M01.008,Bwoo,Predict what this code would do. Use Explain; this page cannot run C++ yet.,CPP.C06,CPP.C06.M01,pending
+CPP.C06.M01.009,Bloo,What should I look for?,CPP.C06,CPP.C06.M01,pending
+CPP.C06.M01.010,Bwoo,"Compare your prediction with this source. We are explaining what it would show, not watching it run.",CPP.C06,CPP.C06.M01,pending
+CPP.C06.M01.011,Bwoo,Change the repeat count to two. Count the actual output lines.,CPP.C06,CPP.C06.M01,pending
+CPP.C06.M01.012,Bloo,One body would run several times.,CPP.C06,CPP.C06.M01,pending
+CPP.C06.M01.013,Bwoo,Each run produced one message.,CPP.C06,CPP.C06.M01,pending
+CPP.C06.M01.ECHO,Bwoo,This prediction describes the highlighted instruction. It is not a recorded run.,CPP.C06,CPP.C06.M01,pending
+CPP.C06.M01.HELP.01,Bwoo,Look at the highlighted source and the goal.,CPP.C06,CPP.C06.M01,pending
+CPP.C06.M01.HELP.02,Bwoo,Compare the current code with the worked example.,CPP.C06,CPP.C06.M01,pending
+CPP.C06.M01.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CPP.C06,CPP.C06.M01,pending
+CPP.C06.M01.HELP.04,Bwoo,Let’s compare the predicted behaviour with what you wanted.,CPP.C06,CPP.C06.M01,pending
+CPP.C06.M01.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CPP.C06,CPP.C06.M01,pending
+CPP.C06.M01.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CPP.C06,CPP.C06.M01,pending
+CPP.C06.M01.HELP.07,Interface,We can stop looking at this example and return later.,CPP.C06,CPP.C06.M01,pending
+CPP.C06.M01.WORD.01,Bwoo,loop. Code that repeats a group of instructions.,CPP.C06,CPP.C06.M01,pending
+CPP.C06.M02.001,Bloo,What if we want only two?,CPP.C06,CPP.C06.M02,pending
+CPP.C06.M02.002,Bwoo,The repeat count controls how often this body runs.,CPP.C06,CPP.C06.M02,pending
+CPP.C06.M02.003,Bwoo,Change only that count first.,CPP.C06,CPP.C06.M02,pending
+CPP.C06.M02.004,Bloo,How do these pieces repeat the message?,CPP.C06,CPP.C06.M02,pending
+CPP.C06.M02.005,Bwoo,"Start at zero and check the limit. After each body, add one and check again.",CPP.C06,CPP.C06.M02,pending
+CPP.C06.M02.006,Bwoo,We can trace the steps here. We are not watching a browser run.,CPP.C06,CPP.C06.M02,pending
+CPP.C06.M02.007,Bwoo,"Change three to two in the loop limit, predict, then inspect.",CPP.C06,CPP.C06.M02,pending
+CPP.C06.M02.008,Bwoo,Predict what this code would do. Use Explain; this page cannot run C++ yet.,CPP.C06,CPP.C06.M02,pending
+CPP.C06.M02.009,Bloo,What should I look for?,CPP.C06,CPP.C06.M02,pending
+CPP.C06.M02.010,Bwoo,"Compare your prediction with this source. We are explaining what it would show, not watching it run.",CPP.C06,CPP.C06.M02,pending
+CPP.C06.M02.011,Bwoo,Try one or zero. Zero repeats produce no Hop lines.,CPP.C06,CPP.C06.M02,pending
+CPP.C06.M02.012,Bloo,Changing the count changed the repetitions.,CPP.C06,CPP.C06.M02,pending
+CPP.C06.M02.013,Bwoo,Zero repeats can be intentional.,CPP.C06,CPP.C06.M02,pending
+CPP.C06.M02.ECHO,Bwoo,This prediction describes the highlighted instruction. It is not a recorded run.,CPP.C06,CPP.C06.M02,pending
+CPP.C06.M02.HELP.01,Bwoo,Look at the highlighted source and the goal.,CPP.C06,CPP.C06.M02,pending
+CPP.C06.M02.HELP.02,Bwoo,Compare the current code with the worked example.,CPP.C06,CPP.C06.M02,pending
+CPP.C06.M02.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CPP.C06,CPP.C06.M02,pending
+CPP.C06.M02.HELP.04,Bwoo,Let’s compare the predicted behaviour with what you wanted.,CPP.C06,CPP.C06.M02,pending
+CPP.C06.M02.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CPP.C06,CPP.C06.M02,pending
+CPP.C06.M02.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CPP.C06,CPP.C06.M02,pending
+CPP.C06.M02.HELP.07,Interface,We can stop looking at this example and return later.,CPP.C06,CPP.C06.M02,pending
+CPP.C06.M02.WORD.01,Bwoo,iteration. One pass through a loop body.,CPP.C06,CPP.C06.M02,pending
+CPP.C06.M03.001,Bloo,Why does it start with zero?,CPP.C06,CPP.C06.M03,pending
+CPP.C06.M03.002,Bwoo,This loop counts from zero.,CPP.C06,CPP.C06.M03,pending
+CPP.C06.M03.003,Bwoo,"With a limit of three, it uses zero, one and two.",CPP.C06,CPP.C06.M03,pending
+CPP.C06.M03.004,Bloo,How do these pieces repeat the message?,CPP.C06,CPP.C06.M03,pending
+CPP.C06.M03.005,Bwoo,"Start at zero and check the limit. After each body, add one and check again.",CPP.C06,CPP.C06.M03,pending
+CPP.C06.M03.006,Bwoo,We can trace the steps here. We are not watching a browser run.,CPP.C06,CPP.C06.M03,pending
+CPP.C06.M03.007,Bwoo,"Predict all three numbers, then inspect.",CPP.C06,CPP.C06.M03,pending
+CPP.C06.M03.008,Bwoo,Predict what this code would do. Use Explain; this page cannot run C++ yet.,CPP.C06,CPP.C06.M03,pending
+CPP.C06.M03.009,Bloo,What should I look for?,CPP.C06,CPP.C06.M03,pending
+CPP.C06.M03.010,Bwoo,"Compare your prediction with this source. We are explaining what it would show, not watching it run.",CPP.C06,CPP.C06.M03,pending
+CPP.C06.M03.011,Bwoo,"Change the limit to two. Look for zero and one, not two.",CPP.C06,CPP.C06.M03,pending
+CPP.C06.M03.012,Bloo,The starting number was zero.,CPP.C06,CPP.C06.M03,pending
+CPP.C06.M03.013,Bwoo,The stopping limit was not included.,CPP.C06,CPP.C06.M03,pending
+CPP.C06.M03.ECHO,Bwoo,This prediction describes the highlighted instruction. It is not a recorded run.,CPP.C06,CPP.C06.M03,pending
+CPP.C06.M03.HELP.01,Bwoo,Look at the highlighted source and the goal.,CPP.C06,CPP.C06.M03,pending
+CPP.C06.M03.HELP.02,Bwoo,Compare the current code with the worked example.,CPP.C06,CPP.C06.M03,pending
+CPP.C06.M03.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CPP.C06,CPP.C06.M03,pending
+CPP.C06.M03.HELP.04,Bwoo,Let’s compare the predicted behaviour with what you wanted.,CPP.C06,CPP.C06.M03,pending
+CPP.C06.M03.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CPP.C06,CPP.C06.M03,pending
+CPP.C06.M03.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CPP.C06,CPP.C06.M03,pending
+CPP.C06.M03.HELP.07,Interface,We can stop looking at this example and return later.,CPP.C06,CPP.C06.M03,pending
+CPP.C06.M03.WORD.01,Bwoo,index. A position number; many sequence positions start at zero.,CPP.C06,CPP.C06.M03,pending
+CPP.C06.M04.001,Bloo,Can a loop visit different animals?,CPP.C06,CPP.C06.M04,pending
+CPP.C06.M04.002,Bwoo,This loop visits each item in a small collection.,CPP.C06,CPP.C06.M04,pending
+CPP.C06.M04.003,Bwoo,The pet name reaches one item at a time.,CPP.C06,CPP.C06.M04,pending
+CPP.C06.M04.004,Bloo,What is this vector?,CPP.C06,CPP.C06.M04,pending
+CPP.C06.M04.005,Bwoo,It is a growable sequence. This one keeps text values.,CPP.C06,CPP.C06.M04,pending
+CPP.C06.M04.006,Bwoo,The angle brackets say the item kind. The include makes the library names available.,CPP.C06,CPP.C06.M04,pending
+CPP.C06.M04.007,Bwoo,"Predict the two animal lines, then inspect.",CPP.C06,CPP.C06.M04,pending
+CPP.C06.M04.008,Bwoo,Predict what this code would do. Use Explain; this page cannot run C++ yet.,CPP.C06,CPP.C06.M04,pending
+CPP.C06.M04.009,Bloo,What should I look for?,CPP.C06,CPP.C06.M04,pending
+CPP.C06.M04.010,Bwoo,"Compare your prediction with this source. We are explaining what it would show, not watching it run.",CPP.C06,CPP.C06.M04,pending
+CPP.C06.M04.011,Bwoo,Swap the two items. Predict their new visiting order.,CPP.C06,CPP.C06.M04,pending
+CPP.C06.M04.012,Bloo,The loop visited the items in order.,CPP.C06,CPP.C06.M04,pending
+CPP.C06.M04.013,Bwoo,Each visit would show one value.,CPP.C06,CPP.C06.M04,pending
+CPP.C06.M04.ECHO,Bwoo,This prediction describes the highlighted instruction. It is not a recorded run.,CPP.C06,CPP.C06.M04,pending
+CPP.C06.M04.HELP.01,Bwoo,Look at the highlighted source and the goal.,CPP.C06,CPP.C06.M04,pending
+CPP.C06.M04.HELP.02,Bwoo,Compare the current code with the worked example.,CPP.C06,CPP.C06.M04,pending
+CPP.C06.M04.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CPP.C06,CPP.C06.M04,pending
+CPP.C06.M04.HELP.04,Bwoo,Let’s compare the predicted behaviour with what you wanted.,CPP.C06,CPP.C06.M04,pending
+CPP.C06.M04.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CPP.C06,CPP.C06.M04,pending
+CPP.C06.M04.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CPP.C06,CPP.C06.M04,pending
+CPP.C06.M04.HELP.07,Interface,We can stop looking at this example and return later.,CPP.C06,CPP.C06.M04,pending
+CPP.C06.M04.WORD.01,Bwoo,item. One value in a collection.,CPP.C06,CPP.C06.M04,pending
+CPP.C06.M05.001,Bloo,How does this loop know when to stop?,CPP.C06,CPP.C06.M05,pending
+CPP.C06.M05.002,Bwoo,A while loop checks before each turn.,CPP.C06,CPP.C06.M05,pending
+CPP.C06.M05.003,Bwoo,This body increases the count so the check eventually becomes false.,CPP.C06,CPP.C06.M05,pending
+CPP.C06.M05.004,Bwoo,"Trace zero and one, then inspect the bounded example.",CPP.C06,CPP.C06.M05,pending
+CPP.C06.M05.005,Bwoo,Predict what this code would do. Use Explain; this page cannot run C++ yet.,CPP.C06,CPP.C06.M05,pending
+CPP.C06.M05.006,Bloo,What should I look for?,CPP.C06,CPP.C06.M05,pending
+CPP.C06.M05.007,Bwoo,"Compare your prediction with this source. We are explaining what it would show, not watching it run.",CPP.C06,CPP.C06.M05,pending
+CPP.C06.M05.008,Bwoo,Change the limit from two to three; keep the update. Do not remove it.,CPP.C06,CPP.C06.M05,pending
+CPP.C06.M05.009,Bloo,The check happened before each turn.,CPP.C06,CPP.C06.M05,pending
+CPP.C06.M05.010,Bwoo,The update let the loop finish.,CPP.C06,CPP.C06.M05,pending
+CPP.C06.M05.ECHO,Bwoo,This prediction describes the highlighted instruction. It is not a recorded run.,CPP.C06,CPP.C06.M05,pending
+CPP.C06.M05.HELP.01,Bwoo,Look at the highlighted source and the goal.,CPP.C06,CPP.C06.M05,pending
+CPP.C06.M05.HELP.02,Bwoo,Compare the current code with the worked example.,CPP.C06,CPP.C06.M05,pending
+CPP.C06.M05.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CPP.C06,CPP.C06.M05,pending
+CPP.C06.M05.HELP.04,Bwoo,Let’s compare the predicted behaviour with what you wanted.,CPP.C06,CPP.C06.M05,pending
+CPP.C06.M05.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CPP.C06,CPP.C06.M05,pending
+CPP.C06.M05.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CPP.C06,CPP.C06.M05,pending
+CPP.C06.M05.HELP.07,Interface,We can stop looking at this example and return later.,CPP.C06,CPP.C06.M05,pending
+CPP.C06.M05.WORD.01,Bwoo,while. A keyword for repeating while a condition stays true.,CPP.C06,CPP.C06.M05,pending
+CPP.C07.OPEN.01,Bwoo,Let’s try C++ together.,CPP.C07,chapter,pending
+CPP.C07.OPEN.02,Bwoo,We can inspect C++ here. This page cannot run it yet.,CPP.C07,chapter,pending
+CPP.C07.OPEN.03,Bloo,Can one collection keep both animals?,CPP.C07,chapter,pending
+CPP.C07.OPEN.04,Bwoo,Use positions to read and change several values.,CPP.C07,chapter,pending
+CPP.C07.OPEN.05,Bloo,Can we look at a little example?,CPP.C07,chapter,pending
+CPP.C07.OPEN.06,Bwoo,Yes. We can pause whenever you want.,CPP.C07,chapter,pending
+CPP.C07.CLOSE.01,Bwoo,Keep your code and its result together. You can show them to a grown-up.,CPP.C07,chapter,pending
+CPP.C07.CLOSE.02,Bloo,Can we look again another time?,CPP.C07,chapter,pending
+CPP.C07.CLOSE.03,Bwoo,Yes. You can replay this chapter when you want.,CPP.C07,chapter,pending
+CPP.C07.M01.001,Bloo,Can one collection keep both animals?,CPP.C07,CPP.C07.M01,pending
+CPP.C07.M01.002,Bwoo,This collection keeps cat and dog in order.,CPP.C07,CPP.C07.M01,pending
+CPP.C07.M01.003,Bwoo,We can reach its first item by position zero.,CPP.C07,CPP.C07.M01,pending
+CPP.C07.M01.004,Bloo,What is this vector?,CPP.C07,CPP.C07.M01,pending
+CPP.C07.M01.005,Bwoo,It is a growable sequence. This one keeps text values.,CPP.C07,CPP.C07.M01,pending
+CPP.C07.M01.006,Bwoo,The angle brackets say the item kind. The include makes the library names available.,CPP.C07,CPP.C07.M01,pending
+CPP.C07.M01.007,Bwoo,"Predict the item at zero, then inspect.",CPP.C07,CPP.C07.M01,pending
+CPP.C07.M01.008,Bwoo,Predict what this code would do. Use Explain; this page cannot run C++ yet.,CPP.C07,CPP.C07.M01,pending
+CPP.C07.M01.009,Bloo,What should I look for?,CPP.C07,CPP.C07.M01,pending
+CPP.C07.M01.010,Bwoo,"Compare your prediction with this source. We are explaining what it would show, not watching it run.",CPP.C07,CPP.C07.M01,pending
+CPP.C07.M01.011,Bwoo,Change the first animal and inspect position zero again.,CPP.C07,CPP.C07.M01,pending
+CPP.C07.M01.012,Bloo,One collection kept two values.,CPP.C07,CPP.C07.M01,pending
+CPP.C07.M01.013,Bwoo,Position zero reached the first one.,CPP.C07,CPP.C07.M01,pending
+CPP.C07.M01.ECHO,Bwoo,This prediction describes the highlighted instruction. It is not a recorded run.,CPP.C07,CPP.C07.M01,pending
+CPP.C07.M01.HELP.01,Bwoo,Look at the highlighted source and the goal.,CPP.C07,CPP.C07.M01,pending
+CPP.C07.M01.HELP.02,Bwoo,Compare the current code with the worked example.,CPP.C07,CPP.C07.M01,pending
+CPP.C07.M01.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CPP.C07,CPP.C07.M01,pending
+CPP.C07.M01.HELP.04,Bwoo,Let’s compare the predicted behaviour with what you wanted.,CPP.C07,CPP.C07.M01,pending
+CPP.C07.M01.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CPP.C07,CPP.C07.M01,pending
+CPP.C07.M01.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CPP.C07,CPP.C07.M01,pending
+CPP.C07.M01.HELP.07,Interface,We can stop looking at this example and return later.,CPP.C07,CPP.C07.M01,pending
+CPP.C07.M01.WORD.01,Bwoo,collection. Several values kept together in an organised way.,CPP.C07,CPP.C07.M01,pending
+CPP.C07.M02.001,Bloo,Is the second position two?,CPP.C07,CPP.C07.M02,pending
+CPP.C07.M02.002,Bwoo,"In this sequence, positions start at zero.",CPP.C07,CPP.C07.M02,pending
+CPP.C07.M02.003,Bwoo,The second item is at position one.,CPP.C07,CPP.C07.M02,pending
+CPP.C07.M02.004,Bloo,What is this vector?,CPP.C07,CPP.C07.M02,pending
+CPP.C07.M02.005,Bwoo,It is a growable sequence. This one keeps text values.,CPP.C07,CPP.C07.M02,pending
+CPP.C07.M02.006,Bwoo,The angle brackets say the item kind. The include makes the library names available.,CPP.C07,CPP.C07.M02,pending
+CPP.C07.M02.007,Bwoo,"Predict position one, then inspect.",CPP.C07,CPP.C07.M02,pending
+CPP.C07.M02.008,Bwoo,Predict what this code would do. Use Explain; this page cannot run C++ yet.,CPP.C07,CPP.C07.M02,pending
+CPP.C07.M02.009,Bloo,What should I look for?,CPP.C07,CPP.C07.M02,pending
+CPP.C07.M02.010,Bwoo,"Compare your prediction with this source. We are explaining what it would show, not watching it run.",CPP.C07,CPP.C07.M02,pending
+CPP.C07.M02.011,Bwoo,Swap the items and predict positions zero and one.,CPP.C07,CPP.C07.M02,pending
+CPP.C07.M02.012,Bloo,Position one reached the second item.,CPP.C07,CPP.C07.M02,pending
+CPP.C07.M02.013,Bwoo,Position numbers start at zero here.,CPP.C07,CPP.C07.M02,pending
+CPP.C07.M02.ECHO,Bwoo,This prediction describes the highlighted instruction. It is not a recorded run.,CPP.C07,CPP.C07.M02,pending
+CPP.C07.M02.HELP.01,Bwoo,Look at the highlighted source and the goal.,CPP.C07,CPP.C07.M02,pending
+CPP.C07.M02.HELP.02,Bwoo,Compare the current code with the worked example.,CPP.C07,CPP.C07.M02,pending
+CPP.C07.M02.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CPP.C07,CPP.C07.M02,pending
+CPP.C07.M02.HELP.04,Bwoo,Let’s compare the predicted behaviour with what you wanted.,CPP.C07,CPP.C07.M02,pending
+CPP.C07.M02.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CPP.C07,CPP.C07.M02,pending
+CPP.C07.M02.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CPP.C07,CPP.C07.M02,pending
+CPP.C07.M02.HELP.07,Interface,We can stop looking at this example and return later.,CPP.C07,CPP.C07.M02,pending
+CPP.C07.M02.WORD.01,Bwoo,position. A numbered place in this sequence.,CPP.C07,CPP.C07.M02,pending
+CPP.C07.M03.001,Bloo,Can cat become fox without changing dog?,CPP.C07,CPP.C07.M03,pending
+CPP.C07.M03.002,Bwoo,Assign a new value at position zero.,CPP.C07,CPP.C07.M03,pending
+CPP.C07.M03.003,Bwoo,This changes that item in this collection.,CPP.C07,CPP.C07.M03,pending
+CPP.C07.M03.004,Bwoo,"Predict both items after the assignment, then inspect.",CPP.C07,CPP.C07.M03,pending
+CPP.C07.M03.005,Bwoo,Predict what this code would do. Use Explain; this page cannot run C++ yet.,CPP.C07,CPP.C07.M03,pending
+CPP.C07.M03.006,Bloo,What should I look for?,CPP.C07,CPP.C07.M03,pending
+CPP.C07.M03.007,Bwoo,"Compare your prediction with this source. We are explaining what it would show, not watching it run.",CPP.C07,CPP.C07.M03,pending
+CPP.C07.M03.008,Bwoo,Change position one instead. Keep both positions in range.,CPP.C07,CPP.C07.M03,pending
+CPP.C07.M03.009,Bloo,One position got a new value.,CPP.C07,CPP.C07.M03,pending
+CPP.C07.M03.010,Bwoo,The other item stayed the same.,CPP.C07,CPP.C07.M03,pending
+CPP.C07.M03.ECHO,Bwoo,This prediction describes the highlighted instruction. It is not a recorded run.,CPP.C07,CPP.C07.M03,pending
+CPP.C07.M03.HELP.01,Bwoo,Look at the highlighted source and the goal.,CPP.C07,CPP.C07.M03,pending
+CPP.C07.M03.HELP.02,Bwoo,Compare the current code with the worked example.,CPP.C07,CPP.C07.M03,pending
+CPP.C07.M03.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CPP.C07,CPP.C07.M03,pending
+CPP.C07.M03.HELP.04,Bwoo,Let’s compare the predicted behaviour with what you wanted.,CPP.C07,CPP.C07.M03,pending
+CPP.C07.M03.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CPP.C07,CPP.C07.M03,pending
+CPP.C07.M03.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CPP.C07,CPP.C07.M03,pending
+CPP.C07.M03.HELP.07,Interface,We can stop looking at this example and return later.,CPP.C07,CPP.C07.M03,pending
+CPP.C07.M03.WORD.01,Bwoo,element. Another word for an item in a collection.,CPP.C07,CPP.C07.M03,pending
+CPP.C07.M04.001,Bloo,Can the collection grow?,CPP.C07,CPP.C07.M04,pending
+CPP.C07.M04.002,Bwoo,This growable collection has an operation that adds an item at the end.,CPP.C07,CPP.C07.M04,pending
+CPP.C07.M04.003,Bwoo,Existing items keep their order.,CPP.C07,CPP.C07.M04,pending
+CPP.C07.M04.004,Bloo,What is this vector?,CPP.C07,CPP.C07.M04,pending
+CPP.C07.M04.005,Bwoo,It is a growable sequence. This one keeps text values.,CPP.C07,CPP.C07.M04,pending
+CPP.C07.M04.006,Bwoo,The angle brackets say the item kind. The include makes the library names available.,CPP.C07,CPP.C07.M04,pending
+CPP.C07.M04.007,Bwoo,"Predict the new last animal, then inspect.",CPP.C07,CPP.C07.M04,pending
+CPP.C07.M04.008,Bwoo,Predict what this code would do. Use Explain; this page cannot run C++ yet.,CPP.C07,CPP.C07.M04,pending
+CPP.C07.M04.009,Bloo,What should I look for?,CPP.C07,CPP.C07.M04,pending
+CPP.C07.M04.010,Bwoo,"Compare your prediction with this source. We are explaining what it would show, not watching it run.",CPP.C07,CPP.C07.M04,pending
+CPP.C07.M04.011,Bwoo,Add a different animal at the end and show its position.,CPP.C07,CPP.C07.M04,pending
+CPP.C07.M04.012,Bloo,An item was added at the end.,CPP.C07,CPP.C07.M04,pending
+CPP.C07.M04.013,Bwoo,Earlier items kept their positions.,CPP.C07,CPP.C07.M04,pending
+CPP.C07.M04.ECHO,Bwoo,This prediction describes the highlighted instruction. It is not a recorded run.,CPP.C07,CPP.C07.M04,pending
+CPP.C07.M04.HELP.01,Bwoo,Look at the highlighted source and the goal.,CPP.C07,CPP.C07.M04,pending
+CPP.C07.M04.HELP.02,Bwoo,Compare the current code with the worked example.,CPP.C07,CPP.C07.M04,pending
+CPP.C07.M04.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CPP.C07,CPP.C07.M04,pending
+CPP.C07.M04.HELP.04,Bwoo,Let’s compare the predicted behaviour with what you wanted.,CPP.C07,CPP.C07.M04,pending
+CPP.C07.M04.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CPP.C07,CPP.C07.M04,pending
+CPP.C07.M04.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CPP.C07,CPP.C07.M04,pending
+CPP.C07.M04.HELP.07,Interface,We can stop looking at this example and return later.,CPP.C07,CPP.C07.M04,pending
+CPP.C07.M04.WORD.01,Bwoo,method. A function used through an object or value in this example.,CPP.C07,CPP.C07.M04,pending
+CPP.C07.M05.001,Bloo,Does the last position tell us the count?,CPP.C07,CPP.C07.M05,pending
+CPP.C07.M05.002,Bwoo,Not directly.,CPP.C07,CPP.C07.M05,pending
+CPP.C07.M05.003,Bwoo,A two-item sequence has positions zero and one.,CPP.C07,CPP.C07.M05,pending
+CPP.C07.M05.004,Bwoo,Use the collection size operation to count items.,CPP.C07,CPP.C07.M05,pending
+CPP.C07.M05.005,Bloo,What is this vector?,CPP.C07,CPP.C07.M05,pending
+CPP.C07.M05.006,Bwoo,It is a growable sequence. This one keeps text values.,CPP.C07,CPP.C07.M05,pending
+CPP.C07.M05.007,Bwoo,The angle brackets say the item kind. The include makes the library names available.,CPP.C07,CPP.C07.M05,pending
+CPP.C07.M05.008,Bwoo,"Predict the count, then inspect.",CPP.C07,CPP.C07.M05,pending
+CPP.C07.M05.009,Bwoo,Predict what this code would do. Use Explain; this page cannot run C++ yet.,CPP.C07,CPP.C07.M05,pending
+CPP.C07.M05.010,Bloo,What should I look for?,CPP.C07,CPP.C07.M05,pending
+CPP.C07.M05.011,Bwoo,"Compare your prediction with this source. We are explaining what it would show, not watching it run.",CPP.C07,CPP.C07.M05,pending
+CPP.C07.M05.012,Bwoo,Add one item and check the size again.,CPP.C07,CPP.C07.M05,pending
+CPP.C07.M05.013,Bloo,The count tells how many items.,CPP.C07,CPP.C07.M05,pending
+CPP.C07.M05.014,Bwoo,It is different from the last position.,CPP.C07,CPP.C07.M05,pending
+CPP.C07.M05.ECHO,Bwoo,This prediction describes the highlighted instruction. It is not a recorded run.,CPP.C07,CPP.C07.M05,pending
+CPP.C07.M05.HELP.01,Bwoo,Look at the highlighted source and the goal.,CPP.C07,CPP.C07.M05,pending
+CPP.C07.M05.HELP.02,Bwoo,Compare the current code with the worked example.,CPP.C07,CPP.C07.M05,pending
+CPP.C07.M05.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CPP.C07,CPP.C07.M05,pending
+CPP.C07.M05.HELP.04,Bwoo,Let’s compare the predicted behaviour with what you wanted.,CPP.C07,CPP.C07.M05,pending
+CPP.C07.M05.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CPP.C07,CPP.C07.M05,pending
+CPP.C07.M05.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CPP.C07,CPP.C07.M05,pending
+CPP.C07.M05.HELP.07,Interface,We can stop looking at this example and return later.,CPP.C07,CPP.C07.M05,pending
+CPP.C07.M05.WORD.01,Bwoo,length. The number of items in this collection.,CPP.C07,CPP.C07.M05,pending
+CPP.C08.OPEN.01,Bwoo,Let’s try C++ together.,CPP.C08,chapter,pending
+CPP.C08.OPEN.02,Bwoo,We can inspect C++ here. This page cannot run it yet.,CPP.C08,chapter,pending
+CPP.C08.OPEN.03,Bloo,Why is our greeting quiet?,CPP.C08,chapter,pending
+CPP.C08.OPEN.04,Bwoo,"Define, call, pass a value and return a result in separate steps.",CPP.C08,chapter,pending
+CPP.C08.OPEN.05,Bloo,Can we look at a little example?,CPP.C08,chapter,pending
+CPP.C08.OPEN.06,Bwoo,Yes. We can pause whenever you want.,CPP.C08,chapter,pending
+CPP.C08.CLOSE.01,Bwoo,Keep your code and its result together. You can show them to a grown-up.,CPP.C08,chapter,pending
+CPP.C08.CLOSE.02,Bloo,Can we look again another time?,CPP.C08,chapter,pending
+CPP.C08.CLOSE.03,Bwoo,Yes. You can replay this chapter when you want.,CPP.C08,chapter,pending
+CPP.C08.M01.001,Bloo,Why is our greeting quiet?,CPP.C08,CPP.C08.M01,pending
+CPP.C08.M01.002,Bwoo,A function definition says what a helper will do.,CPP.C08,CPP.C08.M01,pending
+CPP.C08.M01.003,Bwoo,Defining this helper does not call it.,CPP.C08,CPP.C08.M01,pending
+CPP.C08.M01.004,Bwoo,void means this function gives no result value back. Its braces group the body.,CPP.C08,CPP.C08.M01,pending
+CPP.C08.M01.005,Bwoo,"Predict the empty output, then inspect the definition-only program.",CPP.C08,CPP.C08.M01,pending
+CPP.C08.M01.006,Bwoo,Predict what this code would do. Use Explain; this page cannot run C++ yet.,CPP.C08,CPP.C08.M01,pending
+CPP.C08.M01.007,Bloo,What should I look for?,CPP.C08,CPP.C08.M01,pending
+CPP.C08.M01.008,Bwoo,"Compare your prediction with this source. We are explaining what it would show, not watching it run.",CPP.C08,CPP.C08.M01,pending
+CPP.C08.M01.009,Bwoo,Change the message inside the helper. It still needs a call.,CPP.C08,CPP.C08.M01,pending
+CPP.C08.M01.010,Bloo,The helper was defined.,CPP.C08,CPP.C08.M01,pending
+CPP.C08.M01.011,Bwoo,Its body did not run yet.,CPP.C08,CPP.C08.M01,pending
+CPP.C08.M01.ECHO,Bwoo,This prediction describes the highlighted instruction. It is not a recorded run.,CPP.C08,CPP.C08.M01,pending
+CPP.C08.M01.HELP.01,Bwoo,Look at the highlighted source and the goal.,CPP.C08,CPP.C08.M01,pending
+CPP.C08.M01.HELP.02,Bwoo,Compare the current code with the worked example.,CPP.C08,CPP.C08.M01,pending
+CPP.C08.M01.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CPP.C08,CPP.C08.M01,pending
+CPP.C08.M01.HELP.04,Bwoo,Let’s compare the predicted behaviour with what you wanted.,CPP.C08,CPP.C08.M01,pending
+CPP.C08.M01.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CPP.C08,CPP.C08.M01,pending
+CPP.C08.M01.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CPP.C08,CPP.C08.M01,pending
+CPP.C08.M01.HELP.07,Interface,We can stop looking at this example and return later.,CPP.C08,CPP.C08.M01,pending
+CPP.C08.M01.WORD.01,Bwoo,function. A named piece of code we can use.,CPP.C08,CPP.C08.M01,pending
+CPP.C08.M02.001,Bloo,How do we ask it to greet us?,CPP.C08,CPP.C08.M02,pending
+CPP.C08.M02.002,Bwoo,A call asks the helper to run.,CPP.C08,CPP.C08.M02,pending
+CPP.C08.M02.003,Bwoo,Two calls run its body twice.,CPP.C08,CPP.C08.M02,pending
+CPP.C08.M02.004,Bwoo,"Predict the number of greetings, then inspect.",CPP.C08,CPP.C08.M02,pending
+CPP.C08.M02.005,Bwoo,Predict what this code would do. Use Explain; this page cannot run C++ yet.,CPP.C08,CPP.C08.M02,pending
+CPP.C08.M02.006,Bloo,What should I look for?,CPP.C08,CPP.C08.M02,pending
+CPP.C08.M02.007,Bwoo,"Compare your prediction with this source. We are explaining what it would show, not watching it run.",CPP.C08,CPP.C08.M02,pending
+CPP.C08.M02.008,Bwoo,Remove one call. Keep the definition.,CPP.C08,CPP.C08.M02,pending
+CPP.C08.M02.009,Bloo,The definition described the work.,CPP.C08,CPP.C08.M02,pending
+CPP.C08.M02.010,Bwoo,Each call asked for that work.,CPP.C08,CPP.C08.M02,pending
+CPP.C08.M02.ECHO,Bwoo,This prediction describes the highlighted instruction. It is not a recorded run.,CPP.C08,CPP.C08.M02,pending
+CPP.C08.M02.HELP.01,Bwoo,Look at the highlighted source and the goal.,CPP.C08,CPP.C08.M02,pending
+CPP.C08.M02.HELP.02,Bwoo,Compare the current code with the worked example.,CPP.C08,CPP.C08.M02,pending
+CPP.C08.M02.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CPP.C08,CPP.C08.M02,pending
+CPP.C08.M02.HELP.04,Bwoo,Let’s compare the predicted behaviour with what you wanted.,CPP.C08,CPP.C08.M02,pending
+CPP.C08.M02.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CPP.C08,CPP.C08.M02,pending
+CPP.C08.M02.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CPP.C08,CPP.C08.M02,pending
+CPP.C08.M02.HELP.07,Interface,We can stop looking at this example and return later.,CPP.C08,CPP.C08.M02,pending
+CPP.C08.M02.WORD.01,Bwoo,call. Code that asks a function to run.,CPP.C08,CPP.C08.M02,pending
+CPP.C08.M03.001,Bloo,Can the same helper greet different people?,CPP.C08,CPP.C08.M03,pending
+CPP.C08.M03.002,Bwoo,The parameter is a name inside the helper.,CPP.C08,CPP.C08.M03,pending
+CPP.C08.M03.003,Bwoo,Each call supplies the value it will use.,CPP.C08,CPP.C08.M03,pending
+CPP.C08.M03.004,Bwoo,"Match Bloo to the first call and Bwoo to the second, then inspect.",CPP.C08,CPP.C08.M03,pending
+CPP.C08.M03.005,Bwoo,Predict what this code would do. Use Explain; this page cannot run C++ yet.,CPP.C08,CPP.C08.M03,pending
+CPP.C08.M03.006,Bloo,What should I look for?,CPP.C08,CPP.C08.M03,pending
+CPP.C08.M03.007,Bwoo,"Compare your prediction with this source. We are explaining what it would show, not watching it run.",CPP.C08,CPP.C08.M03,pending
+CPP.C08.M03.008,Bwoo,Change one supplied name. Keep the helper definition.,CPP.C08,CPP.C08.M03,pending
+CPP.C08.M03.009,Bloo,The same body used different supplied values.,CPP.C08,CPP.C08.M03,pending
+CPP.C08.M03.010,Bwoo,Each call gave one value.,CPP.C08,CPP.C08.M03,pending
+CPP.C08.M03.ECHO,Bwoo,This prediction describes the highlighted instruction. It is not a recorded run.,CPP.C08,CPP.C08.M03,pending
+CPP.C08.M03.HELP.01,Bwoo,Look at the highlighted source and the goal.,CPP.C08,CPP.C08.M03,pending
+CPP.C08.M03.HELP.02,Bwoo,Compare the current code with the worked example.,CPP.C08,CPP.C08.M03,pending
+CPP.C08.M03.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CPP.C08,CPP.C08.M03,pending
+CPP.C08.M03.HELP.04,Bwoo,Let’s compare the predicted behaviour with what you wanted.,CPP.C08,CPP.C08.M03,pending
+CPP.C08.M03.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CPP.C08,CPP.C08.M03,pending
+CPP.C08.M03.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CPP.C08,CPP.C08.M03,pending
+CPP.C08.M03.HELP.07,Interface,We can stop looking at this example and return later.,CPP.C08,CPP.C08.M03,pending
+CPP.C08.M03.WORD.01,Bwoo,parameter. A name in a function definition for an incoming value.,CPP.C08,CPP.C08.M03,pending
+CPP.C08.M03.WORD.02,Bwoo,argument. A value or expression supplied in a call.,CPP.C08,CPP.C08.M03,pending
+CPP.C08.M04.001,Bloo,Does returning a number show it?,CPP.C08,CPP.C08.M04,pending
+CPP.C08.M04.002,Bwoo,No.,CPP.C08,CPP.C08.M04,pending
+CPP.C08.M04.003,Bwoo,return gives a result back to the caller.,CPP.C08,CPP.C08.M04,pending
+CPP.C08.M04.004,Bwoo,A separate output instruction shows that result here.,CPP.C08,CPP.C08.M04,pending
+CPP.C08.M04.005,Bwoo,"Predict the returned number and the displayed line, then inspect.",CPP.C08,CPP.C08.M04,pending
+CPP.C08.M04.006,Bwoo,Predict what this code would do. Use Explain; this page cannot run C++ yet.,CPP.C08,CPP.C08.M04,pending
+CPP.C08.M04.007,Bloo,What should I look for?,CPP.C08,CPP.C08.M04,pending
+CPP.C08.M04.008,Bwoo,"Compare your prediction with this source. We are explaining what it would show, not watching it run.",CPP.C08,CPP.C08.M04,pending
+CPP.C08.M04.009,Bwoo,Change two plus one to two plus two inside the helper.,CPP.C08,CPP.C08.M04,pending
+CPP.C08.M04.010,Bloo,The helper returned a value.,CPP.C08,CPP.C08.M04,pending
+CPP.C08.M04.011,Bwoo,The caller chose to display it.,CPP.C08,CPP.C08.M04,pending
+CPP.C08.M04.ECHO,Bwoo,This prediction describes the highlighted instruction. It is not a recorded run.,CPP.C08,CPP.C08.M04,pending
+CPP.C08.M04.HELP.01,Bwoo,Look at the highlighted source and the goal.,CPP.C08,CPP.C08.M04,pending
+CPP.C08.M04.HELP.02,Bwoo,Compare the current code with the worked example.,CPP.C08,CPP.C08.M04,pending
+CPP.C08.M04.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CPP.C08,CPP.C08.M04,pending
+CPP.C08.M04.HELP.04,Bwoo,Let’s compare the predicted behaviour with what you wanted.,CPP.C08,CPP.C08.M04,pending
+CPP.C08.M04.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CPP.C08,CPP.C08.M04,pending
+CPP.C08.M04.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CPP.C08,CPP.C08.M04,pending
+CPP.C08.M04.HELP.07,Interface,We can stop looking at this example and return later.,CPP.C08,CPP.C08.M04,pending
+CPP.C08.M04.WORD.01,Bwoo,return. A keyword that ends this call and gives back a result when one is specified.,CPP.C08,CPP.C08.M04,pending
+CPP.C08.M05.001,Bloo,Can every part of the program use this name?,CPP.C08,CPP.C08.M05,pending
+CPP.C08.M05.002,Bwoo,This local name belongs inside the helper.,CPP.C08,CPP.C08.M05,pending
+CPP.C08.M05.003,Bwoo,"It is used there, not as a new global name.",CPP.C08,CPP.C08.M05,pending
+CPP.C08.M05.004,Bwoo,"Find the local name, then inspect the valid helper call.",CPP.C08,CPP.C08.M05,pending
+CPP.C08.M05.005,Bwoo,Predict what this code would do. Use Explain; this page cannot run C++ yet.,CPP.C08,CPP.C08.M05,pending
+CPP.C08.M05.006,Bloo,What should I look for?,CPP.C08,CPP.C08.M05,pending
+CPP.C08.M05.007,Bwoo,"Compare your prediction with this source. We are explaining what it would show, not watching it run.",CPP.C08,CPP.C08.M05,pending
+CPP.C08.M05.008,Bwoo,"Rename the local name in its definition and use, without changing the caller.",CPP.C08,CPP.C08.M05,pending
+CPP.C08.M05.009,Bloo,The local name stayed inside its helper.,CPP.C08,CPP.C08.M05,pending
+CPP.C08.M05.010,Bwoo,The output came from that helper.,CPP.C08,CPP.C08.M05,pending
+CPP.C08.M05.ECHO,Bwoo,This prediction describes the highlighted instruction. It is not a recorded run.,CPP.C08,CPP.C08.M05,pending
+CPP.C08.M05.HELP.01,Bwoo,Look at the highlighted source and the goal.,CPP.C08,CPP.C08.M05,pending
+CPP.C08.M05.HELP.02,Bwoo,Compare the current code with the worked example.,CPP.C08,CPP.C08.M05,pending
+CPP.C08.M05.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CPP.C08,CPP.C08.M05,pending
+CPP.C08.M05.HELP.04,Bwoo,Let’s compare the predicted behaviour with what you wanted.,CPP.C08,CPP.C08.M05,pending
+CPP.C08.M05.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CPP.C08,CPP.C08.M05,pending
+CPP.C08.M05.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CPP.C08,CPP.C08.M05,pending
+CPP.C08.M05.HELP.07,Interface,We can stop looking at this example and return later.,CPP.C08,CPP.C08.M05,pending
+CPP.C08.M05.WORD.01,Bwoo,local. Belonging to a limited part of the program.,CPP.C08,CPP.C08.M05,pending
+CPP.C09.OPEN.01,Bwoo,Let’s try C++ together.,CPP.C09,chapter,pending
+CPP.C09.OPEN.02,Bwoo,We can inspect C++ here. This page cannot run it yet.,CPP.C09,chapter,pending
+CPP.C09.OPEN.03,Bloo,Which part prepares our helper?,CPP.C09,chapter,pending
+CPP.C09.OPEN.04,Bwoo,Connect source arrangement to execution order.,CPP.C09,chapter,pending
+CPP.C09.OPEN.05,Bloo,Can we look at a little example?,CPP.C09,chapter,pending
+CPP.C09.OPEN.06,Bwoo,Yes. We can pause whenever you want.,CPP.C09,chapter,pending
+CPP.C09.CLOSE.01,Bwoo,Keep your code and its result together. You can show them to a grown-up.,CPP.C09,chapter,pending
+CPP.C09.CLOSE.02,Bloo,Can we look again another time?,CPP.C09,chapter,pending
+CPP.C09.CLOSE.03,Bwoo,Yes. You can replay this chapter when you want.,CPP.C09,chapter,pending
+CPP.C09.M01.001,Bloo,Which part prepares our helper?,CPP.C09,CPP.C09.M01,pending
+CPP.C09.M01.002,Bwoo,"A complete example can contain setup, a helper definition and the instructions that use it.",CPP.C09,CPP.C09.M01,pending
+CPP.C09.M01.003,Bwoo,They have different jobs.,CPP.C09,CPP.C09.M01,pending
+CPP.C09.M01.004,Bloo,Does the include show the first message?,CPP.C09,CPP.C09.M01,pending
+CPP.C09.M01.005,Bwoo,No. It makes library names available. The program starts in main.,CPP.C09,CPP.C09.M01,pending
+CPP.C09.M01.006,Bwoo,A helper body runs when called. Returning zero from main does not print zero.,CPP.C09,CPP.C09.M01,pending
+CPP.C09.M01.007,Bwoo,"Point to each part, then inspect or inspect the complete example.",CPP.C09,CPP.C09.M01,pending
+CPP.C09.M01.008,Bwoo,Predict what this code would do. Use Explain; this page cannot run C++ yet.,CPP.C09,CPP.C09.M01,pending
+CPP.C09.M01.009,Bloo,What should I look for?,CPP.C09,CPP.C09.M01,pending
+CPP.C09.M01.010,Bwoo,"Compare your prediction with this source. We are explaining what it would show, not watching it run.",CPP.C09,CPP.C09.M01,pending
+CPP.C09.M01.011,Bwoo,"Change the message in the helper, keeping the program structure.",CPP.C09,CPP.C09.M01,pending
+CPP.C09.M01.012,Bloo,Different parts have different jobs.,CPP.C09,CPP.C09.M01,pending
+CPP.C09.M01.013,Bwoo,We can find each part in the code.,CPP.C09,CPP.C09.M01,pending
+CPP.C09.M01.ECHO,Bwoo,This prediction describes the highlighted instruction. It is not a recorded run.,CPP.C09,CPP.C09.M01,pending
+CPP.C09.M01.HELP.01,Bwoo,Look at the highlighted source and the goal.,CPP.C09,CPP.C09.M01,pending
+CPP.C09.M01.HELP.02,Bwoo,Compare the current code with the worked example.,CPP.C09,CPP.C09.M01,pending
+CPP.C09.M01.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CPP.C09,CPP.C09.M01,pending
+CPP.C09.M01.HELP.04,Bwoo,Let’s compare the predicted behaviour with what you wanted.,CPP.C09,CPP.C09.M01,pending
+CPP.C09.M01.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CPP.C09,CPP.C09.M01,pending
+CPP.C09.M01.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CPP.C09,CPP.C09.M01,pending
+CPP.C09.M01.HELP.07,Interface,We can stop looking at this example and return later.,CPP.C09,CPP.C09.M01,pending
+CPP.C09.M01.WORD.01,Bwoo,"definition. Code that describes a named thing, such as a function.",CPP.C09,CPP.C09.M01,pending
+CPP.C09.M02.001,Bloo,Does every first line run first?,CPP.C09,CPP.C09.M02,pending
+CPP.C09.M02.002,Bwoo,Source arrangement is not always execution order.,CPP.C09,CPP.C09.M02,pending
+CPP.C09.M02.003,Bwoo,Follow the highlighted starting instruction for this language.,CPP.C09,CPP.C09.M02,pending
+CPP.C09.M02.004,Bloo,Does the include show the first message?,CPP.C09,CPP.C09.M02,pending
+CPP.C09.M02.005,Bwoo,No. It makes library names available. The program starts in main.,CPP.C09,CPP.C09.M02,pending
+CPP.C09.M02.006,Bwoo,A helper body runs when called. Returning zero from main does not print zero.,CPP.C09,CPP.C09.M02,pending
+CPP.C09.M02.007,Bwoo,"Predict Start then Hi, then inspect or inspect.",CPP.C09,CPP.C09.M02,pending
+CPP.C09.M02.008,Bwoo,Predict what this code would do. Use Explain; this page cannot run C++ yet.,CPP.C09,CPP.C09.M02,pending
+CPP.C09.M02.009,Bloo,What should I look for?,CPP.C09,CPP.C09.M02,pending
+CPP.C09.M02.010,Bwoo,"Compare your prediction with this source. We are explaining what it would show, not watching it run.",CPP.C09,CPP.C09.M02,pending
+CPP.C09.M02.011,Bwoo,Change Start to Ready. Keep the helper call after it.,CPP.C09,CPP.C09.M02,pending
+CPP.C09.M02.012,Bloo,We found the starting work.,CPP.C09,CPP.C09.M02,pending
+CPP.C09.M02.013,Bwoo,The helper body would run when called.,CPP.C09,CPP.C09.M02,pending
+CPP.C09.M02.ECHO,Bwoo,This prediction describes the highlighted instruction. It is not a recorded run.,CPP.C09,CPP.C09.M02,pending
+CPP.C09.M02.HELP.01,Bwoo,Look at the highlighted source and the goal.,CPP.C09,CPP.C09.M02,pending
+CPP.C09.M02.HELP.02,Bwoo,Compare the current code with the worked example.,CPP.C09,CPP.C09.M02,pending
+CPP.C09.M02.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CPP.C09,CPP.C09.M02,pending
+CPP.C09.M02.HELP.04,Bwoo,Let’s compare the predicted behaviour with what you wanted.,CPP.C09,CPP.C09.M02,pending
+CPP.C09.M02.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CPP.C09,CPP.C09.M02,pending
+CPP.C09.M02.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CPP.C09,CPP.C09.M02,pending
+CPP.C09.M02.HELP.07,Interface,We can stop looking at this example and return later.,CPP.C09,CPP.C09.M02,pending
+CPP.C09.M02.WORD.01,Bwoo,entry point. Where execution begins in this program form.,CPP.C09,CPP.C09.M02,pending
+CPP.C09.M03.001,Bloo,How do we know what belongs to if?,CPP.C09,CPP.C09.M03,pending
+CPP.C09.M03.002,Bwoo,A block groups instructions.,CPP.C09,CPP.C09.M03,pending
+CPP.C09.M03.003,Bwoo,This language uses indentation or braces to show that group.,CPP.C09,CPP.C09.M03,pending
+CPP.C09.M03.004,Bwoo,Find the two grouped messages and the message after the group. Use Explain.,CPP.C09,CPP.C09.M03,pending
+CPP.C09.M03.005,Bwoo,Predict what this code would do. Use Explain; this page cannot run C++ yet.,CPP.C09,CPP.C09.M03,pending
+CPP.C09.M03.006,Bloo,What should I look for?,CPP.C09,CPP.C09.M03,pending
+CPP.C09.M03.007,Bwoo,"Compare your prediction with this source. We are explaining what it would show, not watching it run.",CPP.C09,CPP.C09.M03,pending
+CPP.C09.M03.008,Bwoo,Make the condition false. The message after the group still appears.,CPP.C09,CPP.C09.M03,pending
+CPP.C09.M03.009,Bloo,The group belonged to the choice.,CPP.C09,CPP.C09.M03,pending
+CPP.C09.M03.010,Bwoo,The later instruction was outside it.,CPP.C09,CPP.C09.M03,pending
+CPP.C09.M03.ECHO,Bwoo,This prediction describes the highlighted instruction. It is not a recorded run.,CPP.C09,CPP.C09.M03,pending
+CPP.C09.M03.HELP.01,Bwoo,Look at the highlighted source and the goal.,CPP.C09,CPP.C09.M03,pending
+CPP.C09.M03.HELP.02,Bwoo,Compare the current code with the worked example.,CPP.C09,CPP.C09.M03,pending
+CPP.C09.M03.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CPP.C09,CPP.C09.M03,pending
+CPP.C09.M03.HELP.04,Bwoo,Let’s compare the predicted behaviour with what you wanted.,CPP.C09,CPP.C09.M03,pending
+CPP.C09.M03.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CPP.C09,CPP.C09.M03,pending
+CPP.C09.M03.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CPP.C09,CPP.C09.M03,pending
+CPP.C09.M03.HELP.07,Interface,We can stop looking at this example and return later.,CPP.C09,CPP.C09.M03,pending
+CPP.C09.M03.WORD.01,Bwoo,block. A group of instructions treated together.,CPP.C09,CPP.C09.M03,pending
+CPP.C09.M04.001,Bloo,Are all these words the same kind?,CPP.C09,CPP.C09.M04,pending
+CPP.C09.M04.002,Bwoo,No.,CPP.C09,CPP.C09.M04,pending
+CPP.C09.M04.003,Bwoo,"A name, a written value and an operator have different jobs.",CPP.C09,CPP.C09.M04,pending
+CPP.C09.M04.004,Bwoo,Keywords are reserved words with language meanings.,CPP.C09,CPP.C09.M04,pending
+CPP.C09.M04.005,Bloo,Why does the name have a kind?,CPP.C09,CPP.C09.M04,pending
+CPP.C09.M04.006,Bwoo,int declares a whole-number variable here. std::string declares text.,CPP.C09,CPP.C09.M04,pending
+CPP.C09.M04.007,Bwoo,The equals sign gives its first value. A later assignment can change that value.,CPP.C09,CPP.C09.M04,pending
+CPP.C09.M04.008,Bwoo,"Point to the name, number and assignment mark. Inspect the example.",CPP.C09,CPP.C09.M04,pending
+CPP.C09.M04.009,Bwoo,Predict what this code would do. Use Explain; this page cannot run C++ yet.,CPP.C09,CPP.C09.M04,pending
+CPP.C09.M04.010,Bloo,What should I look for?,CPP.C09,CPP.C09.M04,pending
+CPP.C09.M04.011,Bwoo,"Compare your prediction with this source. We are explaining what it would show, not watching it run.",CPP.C09,CPP.C09.M04,pending
+CPP.C09.M04.012,Bwoo,Choose a different name and update every use. Do not use a reserved keyword.,CPP.C09,CPP.C09.M04,pending
+CPP.C09.M04.013,Bloo,The pieces had different jobs.,CPP.C09,CPP.C09.M04,pending
+CPP.C09.M04.014,Bwoo,Together they formed an instruction.,CPP.C09,CPP.C09.M04,pending
+CPP.C09.M04.ECHO,Bwoo,This prediction describes the highlighted instruction. It is not a recorded run.,CPP.C09,CPP.C09.M04,pending
+CPP.C09.M04.HELP.01,Bwoo,Look at the highlighted source and the goal.,CPP.C09,CPP.C09.M04,pending
+CPP.C09.M04.HELP.02,Bwoo,Compare the current code with the worked example.,CPP.C09,CPP.C09.M04,pending
+CPP.C09.M04.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CPP.C09,CPP.C09.M04,pending
+CPP.C09.M04.HELP.04,Bwoo,Let’s compare the predicted behaviour with what you wanted.,CPP.C09,CPP.C09.M04,pending
+CPP.C09.M04.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CPP.C09,CPP.C09.M04,pending
+CPP.C09.M04.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CPP.C09,CPP.C09.M04,pending
+CPP.C09.M04.HELP.07,Interface,We can stop looking at this example and return later.,CPP.C09,CPP.C09.M04,pending
+CPP.C09.M04.WORD.01,Bwoo,token. A small meaningful piece of code.,CPP.C09,CPP.C09.M04,pending
+CPP.C09.M04.WORD.02,Bwoo,keyword. A reserved word with a language meaning.,CPP.C09,CPP.C09.M04,pending
+CPP.C09.M05.001,Bloo,Where do we go after the helper?,CPP.C09,CPP.C09.M05,pending
+CPP.C09.M05.002,Bwoo,"At a call, follow the helper body.",CPP.C09,CPP.C09.M05,pending
+CPP.C09.M05.003,Bwoo,"When it finishes, continue after the call.",CPP.C09,CPP.C09.M05,pending
+CPP.C09.M05.004,Bwoo,"This is a teaching trace, not a recorded debugger.",CPP.C09,CPP.C09.M05,pending
+CPP.C09.M05.005,Bloo,Does the include show the first message?,CPP.C09,CPP.C09.M05,pending
+CPP.C09.M05.006,Bwoo,No. It makes library names available. The program starts in main.,CPP.C09,CPP.C09.M05,pending
+CPP.C09.M05.007,Bwoo,A helper body runs when called. Returning zero from main does not print zero.,CPP.C09,CPP.C09.M05,pending
+CPP.C09.M05.008,Bwoo,"Predict Before, Hi, After. Inspect with Explain and compare.",CPP.C09,CPP.C09.M05,pending
+CPP.C09.M05.009,Bwoo,Predict what this code would do. Use Explain; this page cannot run C++ yet.,CPP.C09,CPP.C09.M05,pending
+CPP.C09.M05.010,Bloo,What should I look for?,CPP.C09,CPP.C09.M05,pending
+CPP.C09.M05.011,Bwoo,"Compare your prediction with this source. We are explaining what it would show, not watching it run.",CPP.C09,CPP.C09.M05,pending
+CPP.C09.M05.012,Bwoo,Move the call after After and predict the order.,CPP.C09,CPP.C09.M05,pending
+CPP.C09.M05.013,Bloo,The call visited the helper.,CPP.C09,CPP.C09.M05,pending
+CPP.C09.M05.014,Bwoo,Then execution continued in the caller.,CPP.C09,CPP.C09.M05,pending
+CPP.C09.M05.ECHO,Bwoo,This prediction describes the highlighted instruction. It is not a recorded run.,CPP.C09,CPP.C09.M05,pending
+CPP.C09.M05.HELP.01,Bwoo,Look at the highlighted source and the goal.,CPP.C09,CPP.C09.M05,pending
+CPP.C09.M05.HELP.02,Bwoo,Compare the current code with the worked example.,CPP.C09,CPP.C09.M05,pending
+CPP.C09.M05.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CPP.C09,CPP.C09.M05,pending
+CPP.C09.M05.HELP.04,Bwoo,Let’s compare the predicted behaviour with what you wanted.,CPP.C09,CPP.C09.M05,pending
+CPP.C09.M05.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CPP.C09,CPP.C09.M05,pending
+CPP.C09.M05.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CPP.C09,CPP.C09.M05,pending
+CPP.C09.M05.HELP.07,Interface,We can stop looking at this example and return later.,CPP.C09,CPP.C09.M05,pending
+CPP.C09.M05.WORD.01,Bwoo,trace. Following the steps of an example to explain its behaviour.,CPP.C09,CPP.C09.M05,pending
+CPP.C10.OPEN.01,Bwoo,Let’s try C++ together.,CPP.C10,chapter,pending
+CPP.C10.OPEN.02,Bwoo,We can inspect C++ here. This page cannot run it yet.,CPP.C10,chapter,pending
+CPP.C10.OPEN.03,Bloo,What shall our program do?,CPP.C10,chapter,pending
+CPP.C10.OPEN.04,Bwoo,Combine familiar code into one personal small program.,CPP.C10,chapter,pending
+CPP.C10.OPEN.05,Bloo,Can we look at a little example?,CPP.C10,chapter,pending
+CPP.C10.OPEN.06,Bwoo,Yes. We can pause whenever you want.,CPP.C10,chapter,pending
+CPP.C10.CLOSE.01,Bwoo,Keep your code and its result together. You can show them to a grown-up.,CPP.C10,chapter,pending
+CPP.C10.CLOSE.02,Bloo,Can we look again another time?,CPP.C10,chapter,pending
+CPP.C10.CLOSE.03,Bwoo,Yes. You can replay this chapter when you want.,CPP.C10,chapter,pending
+CPP.C10.M01.001,Bloo,What shall our program do?,CPP.C10,CPP.C10.M01,pending
+CPP.C10.M01.002,Bwoo,Let us make a greeting for a pet.,CPP.C10,CPP.C10.M01,pending
+CPP.C10.M01.003,Bwoo,First choose a message you want it to show.,CPP.C10,CPP.C10.M01,pending
+CPP.C10.M01.004,Bwoo,"Say or select a short greeting goal, then inspect the starter.",CPP.C10,CPP.C10.M01,pending
+CPP.C10.M01.005,Bwoo,Predict what this code would do. Use Explain; this page cannot run C++ yet.,CPP.C10,CPP.C10.M01,pending
+CPP.C10.M01.006,Bloo,What should I look for?,CPP.C10,CPP.C10.M01,pending
+CPP.C10.M01.007,Bwoo,"Compare your prediction with this source. We are explaining what it would show, not watching it run.",CPP.C10,CPP.C10.M01,pending
+CPP.C10.M01.008,Bwoo,Choose a fictional pet. You do not need to enter personal information.,CPP.C10,CPP.C10.M01,pending
+CPP.C10.M01.009,Bloo,We chose an intended result.,CPP.C10,CPP.C10.M01,pending
+CPP.C10.M01.010,Bwoo,Now we can check code against it.,CPP.C10,CPP.C10.M01,pending
+CPP.C10.M01.ECHO,Bwoo,This prediction describes the highlighted instruction. It is not a recorded run.,CPP.C10,CPP.C10.M01,pending
+CPP.C10.M01.HELP.01,Bwoo,Look at the highlighted source and the goal.,CPP.C10,CPP.C10.M01,pending
+CPP.C10.M01.HELP.02,Bwoo,Compare the current code with the worked example.,CPP.C10,CPP.C10.M01,pending
+CPP.C10.M01.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CPP.C10,CPP.C10.M01,pending
+CPP.C10.M01.HELP.04,Bwoo,Let’s compare the predicted behaviour with what you wanted.,CPP.C10,CPP.C10.M01,pending
+CPP.C10.M01.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CPP.C10,CPP.C10.M01,pending
+CPP.C10.M01.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CPP.C10,CPP.C10.M01,pending
+CPP.C10.M01.HELP.07,Interface,We can stop looking at this example and return later.,CPP.C10,CPP.C10.M01,pending
+CPP.C10.M01.WORD.01,Bwoo,goal. What we want this program to do.,CPP.C10,CPP.C10.M01,pending
+CPP.C10.M02.001,Bloo,Where can we keep our pet choice?,CPP.C10,CPP.C10.M02,pending
+CPP.C10.M02.002,Bwoo,Use a variable for the pet text.,CPP.C10,CPP.C10.M02,pending
+CPP.C10.M02.003,Bwoo,Show its value so we can check it before adding a choice.,CPP.C10,CPP.C10.M02,pending
+CPP.C10.M02.004,Bwoo,"Edit the pet value, predict, then inspect.",CPP.C10,CPP.C10.M02,pending
+CPP.C10.M02.005,Bwoo,Predict what this code would do. Use Explain; this page cannot run C++ yet.,CPP.C10,CPP.C10.M02,pending
+CPP.C10.M02.006,Bloo,What should I look for?,CPP.C10,CPP.C10.M02,pending
+CPP.C10.M02.007,Bwoo,"Compare your prediction with this source. We are explaining what it would show, not watching it run.",CPP.C10,CPP.C10.M02,pending
+CPP.C10.M02.008,Bwoo,Any short animal name is accepted. Keep a text value.,CPP.C10,CPP.C10.M02,pending
+CPP.C10.M02.009,Bloo,We stored a choice using a name.,CPP.C10,CPP.C10.M02,pending
+CPP.C10.M02.010,Bwoo,Output helped us inspect it.,CPP.C10,CPP.C10.M02,pending
+CPP.C10.M02.ECHO,Bwoo,This prediction describes the highlighted instruction. It is not a recorded run.,CPP.C10,CPP.C10.M02,pending
+CPP.C10.M02.HELP.01,Bwoo,Look at the highlighted source and the goal.,CPP.C10,CPP.C10.M02,pending
+CPP.C10.M02.HELP.02,Bwoo,Compare the current code with the worked example.,CPP.C10,CPP.C10.M02,pending
+CPP.C10.M02.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CPP.C10,CPP.C10.M02,pending
+CPP.C10.M02.HELP.04,Bwoo,Let’s compare the predicted behaviour with what you wanted.,CPP.C10,CPP.C10.M02,pending
+CPP.C10.M02.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CPP.C10,CPP.C10.M02,pending
+CPP.C10.M02.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CPP.C10,CPP.C10.M02,pending
+CPP.C10.M02.HELP.07,Interface,We can stop looking at this example and return later.,CPP.C10,CPP.C10.M02,pending
+CPP.C10.M02.WORD.01,Bwoo,variable. A name used to reach a value in this program.,CPP.C10,CPP.C10.M02,pending
+CPP.C10.M03.001,Bloo,Can cat and dog get different greetings?,CPP.C10,CPP.C10.M03,pending
+CPP.C10.M03.002,Bwoo,Use a comparison and two branches.,CPP.C10,CPP.C10.M03,pending
+CPP.C10.M03.003,Bwoo,Read which value makes the first branch run.,CPP.C10,CPP.C10.M03,pending
+CPP.C10.M03.004,Bwoo,"Predict the greeting for the selected pet, then inspect.",CPP.C10,CPP.C10.M03,pending
+CPP.C10.M03.005,Bwoo,Predict what this code would do. Use Explain; this page cannot run C++ yet.,CPP.C10,CPP.C10.M03,pending
+CPP.C10.M03.006,Bloo,What should I look for?,CPP.C10,CPP.C10.M03,pending
+CPP.C10.M03.007,Bwoo,"Compare your prediction with this source. We are explaining what it would show, not watching it run.",CPP.C10,CPP.C10.M03,pending
+CPP.C10.M03.008,Bwoo,Change the pet. A non-cat value uses the other branch in this example.,CPP.C10,CPP.C10.M03,pending
+CPP.C10.M03.009,Bloo,The pet value shaped the check.,CPP.C10,CPP.C10.M03,pending
+CPP.C10.M03.010,Bwoo,The check selected the greeting.,CPP.C10,CPP.C10.M03,pending
+CPP.C10.M03.ECHO,Bwoo,This prediction describes the highlighted instruction. It is not a recorded run.,CPP.C10,CPP.C10.M03,pending
+CPP.C10.M03.HELP.01,Bwoo,Look at the highlighted source and the goal.,CPP.C10,CPP.C10.M03,pending
+CPP.C10.M03.HELP.02,Bwoo,Compare the current code with the worked example.,CPP.C10,CPP.C10.M03,pending
+CPP.C10.M03.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CPP.C10,CPP.C10.M03,pending
+CPP.C10.M03.HELP.04,Bwoo,Let’s compare the predicted behaviour with what you wanted.,CPP.C10,CPP.C10.M03,pending
+CPP.C10.M03.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CPP.C10,CPP.C10.M03,pending
+CPP.C10.M03.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CPP.C10,CPP.C10.M03,pending
+CPP.C10.M03.HELP.07,Interface,We can stop looking at this example and return later.,CPP.C10,CPP.C10.M03,pending
+CPP.C10.M03.WORD.01,Bwoo,condition. A check used to decide what happens.,CPP.C10,CPP.C10.M03,pending
+CPP.C10.M04.001,Bloo,What if the greeting surprises us?,CPP.C10,CPP.C10.M04,pending
+CPP.C10.M04.002,Bwoo,Keep the code and compare its check with our goal.,CPP.C10,CPP.C10.M04,pending
+CPP.C10.M04.003,Bwoo,One changed value can explain a surprising branch.,CPP.C10,CPP.C10.M04,pending
+CPP.C10.M04.004,Bwoo,"Inspect the valid example, then repair the compared animal to match the stated cat goal.",CPP.C10,CPP.C10.M04,pending
+CPP.C10.M04.005,Bwoo,Predict what this code would do. Use Explain; this page cannot run C++ yet.,CPP.C10,CPP.C10.M04,pending
+CPP.C10.M04.006,Bloo,What should I look for?,CPP.C10,CPP.C10.M04,pending
+CPP.C10.M04.007,Bwoo,"Compare your prediction with this source. We are explaining what it would show, not watching it run.",CPP.C10,CPP.C10.M04,pending
+CPP.C10.M04.008,Bwoo,A different goal can justify keeping the original comparison. Explain the intended result.,CPP.C10,CPP.C10.M04,pending
+CPP.C10.M04.009,Bloo,We inspected the code.,CPP.C10,CPP.C10.M04,pending
+CPP.C10.M04.010,Bwoo,We compared its described behaviour with our goal.,CPP.C10,CPP.C10.M04,pending
+CPP.C10.M04.ECHO,Bwoo,This prediction describes the highlighted instruction. It is not a recorded run.,CPP.C10,CPP.C10.M04,pending
+CPP.C10.M04.HELP.01,Bwoo,Look at the highlighted source and the goal.,CPP.C10,CPP.C10.M04,pending
+CPP.C10.M04.HELP.02,Bwoo,Compare the current code with the worked example.,CPP.C10,CPP.C10.M04,pending
+CPP.C10.M04.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CPP.C10,CPP.C10.M04,pending
+CPP.C10.M04.HELP.04,Bwoo,Let’s compare the predicted behaviour with what you wanted.,CPP.C10,CPP.C10.M04,pending
+CPP.C10.M04.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CPP.C10,CPP.C10.M04,pending
+CPP.C10.M04.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CPP.C10,CPP.C10.M04,pending
+CPP.C10.M04.HELP.07,Interface,We can stop looking at this example and return later.,CPP.C10,CPP.C10.M04,pending
+CPP.C10.M04.WORD.01,Bwoo,debugging. Finding and fixing a problem in code.,CPP.C10,CPP.C10.M04,pending
+CPP.C10.M05.001,Bloo,Can I choose both messages?,CPP.C10,CPP.C10.M05,pending
+CPP.C10.M05.002,Bwoo,Yes.,CPP.C10,CPP.C10.M05,pending
+CPP.C10.M05.003,Bwoo,Keep the structure and change the pet text and greeting messages.,CPP.C10,CPP.C10.M05,pending
+CPP.C10.M05.004,Bwoo,Predict before trying.,CPP.C10,CPP.C10.M05,pending
+CPP.C10.M05.005,Bwoo,"Edit, predict, inspect and compare your own small program.",CPP.C10,CPP.C10.M05,pending
+CPP.C10.M05.006,Bwoo,Predict what this code would do. Use Explain; this page cannot run C++ yet.,CPP.C10,CPP.C10.M05,pending
+CPP.C10.M05.007,Bloo,What should I look for?,CPP.C10,CPP.C10.M05,pending
+CPP.C10.M05.008,Bwoo,"Compare your prediction with this source. We are explaining what it would show, not watching it run.",CPP.C10,CPP.C10.M05,pending
+CPP.C10.M05.009,Bwoo,Any short text choices are fine. Exact sample words are not required.,CPP.C10,CPP.C10.M05,pending
+CPP.C10.M05.010,Bloo,You changed code and inspected its result.,CPP.C10,CPP.C10.M05,pending
+CPP.C10.M05.011,Bwoo,Your code and output can be shown together.,CPP.C10,CPP.C10.M05,pending
+CPP.C10.M05.ECHO,Bwoo,This prediction describes the highlighted instruction. It is not a recorded run.,CPP.C10,CPP.C10.M05,pending
+CPP.C10.M05.HELP.01,Bwoo,Look at the highlighted source and the goal.,CPP.C10,CPP.C10.M05,pending
+CPP.C10.M05.HELP.02,Bwoo,Compare the current code with the worked example.,CPP.C10,CPP.C10.M05,pending
+CPP.C10.M05.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CPP.C10,CPP.C10.M05,pending
+CPP.C10.M05.HELP.04,Bwoo,Let’s compare the predicted behaviour with what you wanted.,CPP.C10,CPP.C10.M05,pending
+CPP.C10.M05.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CPP.C10,CPP.C10.M05,pending
+CPP.C10.M05.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CPP.C10,CPP.C10.M05,pending
+CPP.C10.M05.HELP.07,Interface,We can stop looking at this example and return later.,CPP.C10,CPP.C10.M05,pending
+CPP.C10.M05.WORD.01,Bwoo,review. Looking again at what we made and what happened.,CPP.C10,CPP.C10.M05,pending
+CPP.C11.OPEN.01,Bwoo,Let’s try C++ together.,CPP.C11,chapter,pending
+CPP.C11.OPEN.02,Bwoo,We can inspect C++ here. This page cannot run it yet.,CPP.C11,chapter,pending
+CPP.C11.OPEN.03,Bloo,What does this arrow point to?,CPP.C11,chapter,pending
+CPP.C11.OPEN.04,Bwoo,"Explain an address, pointer and dereference without allocation or pointer arithmetic.",CPP.C11,chapter,pending
+CPP.C11.OPEN.05,Bloo,Can we look at a little example?,CPP.C11,chapter,pending
+CPP.C11.OPEN.06,Bwoo,Yes. We can pause whenever you want.,CPP.C11,chapter,pending
+CPP.C11.CLOSE.01,Bwoo,Keep your code and its result together. You can show them to a grown-up.,CPP.C11,chapter,pending
+CPP.C11.CLOSE.02,Bloo,Can we look again another time?,CPP.C11,chapter,pending
+CPP.C11.CLOSE.03,Bwoo,Yes. You can replay this chapter when you want.,CPP.C11,chapter,pending
+CPP.C11.M01.001,Bloo,What does this arrow point to?,CPP.C11,CPP.C11.M01,pending
+CPP.C11.M01.002,Bwoo,A pointer can hold an address.,CPP.C11,CPP.C11.M01,pending
+CPP.C11.M01.003,Bwoo,This example starts with an ordinary number variable.,CPP.C11,CPP.C11.M01,pending
+CPP.C11.M01.004,Bwoo,"We will draw the address link, not print its changing address.",CPP.C11,CPP.C11.M01,pending
+CPP.C11.M01.005,Bwoo,Predict the displayed value and inspect apples with Explain.,CPP.C11,CPP.C11.M01,pending
+CPP.C11.M01.006,Bwoo,Predict what this code would do. Use Explain; this page cannot run C++ yet.,CPP.C11,CPP.C11.M01,pending
+CPP.C11.M01.007,Bloo,What should I look for?,CPP.C11,CPP.C11.M01,pending
+CPP.C11.M01.008,Bwoo,"Compare your prediction with this source. We are explaining what it would show, not watching it run.",CPP.C11,CPP.C11.M01,pending
+CPP.C11.M01.009,Bwoo,Choose another small number. No browser Run is available.,CPP.C11,CPP.C11.M01,pending
+CPP.C11.M01.010,Bloo,The variable named an int.,CPP.C11,CPP.C11.M01,pending
+CPP.C11.M01.011,Bwoo,We inspected its value before its address.,CPP.C11,CPP.C11.M01,pending
+CPP.C11.M01.ECHO,Bwoo,This prediction describes the highlighted instruction. It is not a recorded run.,CPP.C11,CPP.C11.M01,pending
+CPP.C11.M01.HELP.01,Bwoo,Look at the highlighted source and the goal.,CPP.C11,CPP.C11.M01,pending
+CPP.C11.M01.HELP.02,Bwoo,Compare the current code with the worked example.,CPP.C11,CPP.C11.M01,pending
+CPP.C11.M01.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CPP.C11,CPP.C11.M01,pending
+CPP.C11.M01.HELP.04,Bwoo,Let’s compare the predicted behaviour with what you wanted.,CPP.C11,CPP.C11.M01,pending
+CPP.C11.M01.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CPP.C11,CPP.C11.M01,pending
+CPP.C11.M01.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CPP.C11,CPP.C11.M01,pending
+CPP.C11.M01.HELP.07,Interface,We can stop looking at this example and return later.,CPP.C11,CPP.C11.M01,pending
+CPP.C11.M01.WORD.01,Bwoo,address. A location used to reach an object in memory.,CPP.C11,CPP.C11.M01,pending
+CPP.C11.M02.001,Bloo,Is a pointer the number itself?,CPP.C11,CPP.C11.M02,pending
+CPP.C11.M02.002,Bwoo,No.,CPP.C11,CPP.C11.M02,pending
+CPP.C11.M02.003,Bwoo,&apples gets the address of apples.,CPP.C11,CPP.C11.M02,pending
+CPP.C11.M02.004,Bwoo,int* declares a pointer to an int.,CPP.C11,CPP.C11.M02,pending
+CPP.C11.M02.005,Bloo,Why are the stars in two places?,CPP.C11,CPP.C11.M02,pending
+CPP.C11.M02.006,Bwoo,"In int*, the star is part of declaring the pointer type. Later, *place follows a valid pointer.",CPP.C11,CPP.C11.M02,pending
+CPP.C11.M02.007,Bwoo,Point from place to apples in the explanation; inspect the declaration.,CPP.C11,CPP.C11.M02,pending
+CPP.C11.M02.008,Bwoo,Predict what this code would do. Use Explain; this page cannot run C++ yet.,CPP.C11,CPP.C11.M02,pending
+CPP.C11.M02.009,Bloo,What should I look for?,CPP.C11,CPP.C11.M02,pending
+CPP.C11.M02.010,Bwoo,"Compare your prediction with this source. We are explaining what it would show, not watching it run.",CPP.C11,CPP.C11.M02,pending
+CPP.C11.M02.011,Bwoo,Rename place consistently. Do not require an exact numeric address.,CPP.C11,CPP.C11.M02,pending
+CPP.C11.M02.012,Bloo,The pointer held an address.,CPP.C11,CPP.C11.M02,pending
+CPP.C11.M02.013,Bwoo,The target was the int named apples.,CPP.C11,CPP.C11.M02,pending
+CPP.C11.M02.ECHO,Bwoo,This prediction describes the highlighted instruction. It is not a recorded run.,CPP.C11,CPP.C11.M02,pending
+CPP.C11.M02.HELP.01,Bwoo,Look at the highlighted source and the goal.,CPP.C11,CPP.C11.M02,pending
+CPP.C11.M02.HELP.02,Bwoo,Compare the current code with the worked example.,CPP.C11,CPP.C11.M02,pending
+CPP.C11.M02.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CPP.C11,CPP.C11.M02,pending
+CPP.C11.M02.HELP.04,Bwoo,Let’s compare the predicted behaviour with what you wanted.,CPP.C11,CPP.C11.M02,pending
+CPP.C11.M02.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CPP.C11,CPP.C11.M02,pending
+CPP.C11.M02.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CPP.C11,CPP.C11.M02,pending
+CPP.C11.M02.HELP.07,Interface,We can stop looking at this example and return later.,CPP.C11,CPP.C11.M02,pending
+CPP.C11.M02.WORD.01,Bwoo,pointer. A value holding an address or a null pointer value.,CPP.C11,CPP.C11.M02,pending
+CPP.C11.M02.WORD.02,Bwoo,address-of. The & operation used here to get an object address.,CPP.C11,CPP.C11.M02,pending
+CPP.C11.M03.001,Bloo,How do we reach the number?,CPP.C11,CPP.C11.M03,pending
+CPP.C11.M03.002,Bwoo,*place follows this valid pointer to the int.,CPP.C11,CPP.C11.M03,pending
+CPP.C11.M03.003,Bwoo,"This use of star is dereference, not multiplication.",CPP.C11,CPP.C11.M03,pending
+CPP.C11.M03.004,Bwoo,"Predict the value reached through place, then inspect the complete source.",CPP.C11,CPP.C11.M03,pending
+CPP.C11.M03.005,Bwoo,Predict what this code would do. Use Explain; this page cannot run C++ yet.,CPP.C11,CPP.C11.M03,pending
+CPP.C11.M03.006,Bloo,What should I look for?,CPP.C11,CPP.C11.M03,pending
+CPP.C11.M03.007,Bwoo,"Compare your prediction with this source. We are explaining what it would show, not watching it run.",CPP.C11,CPP.C11.M03,pending
+CPP.C11.M03.008,Bwoo,Change apples to three. Explain the star role in this location.,CPP.C11,CPP.C11.M03,pending
+CPP.C11.M03.009,Bloo,The star followed a valid pointer.,CPP.C11,CPP.C11.M03,pending
+CPP.C11.M03.010,Bwoo,It reached the target value.,CPP.C11,CPP.C11.M03,pending
+CPP.C11.M03.ECHO,Bwoo,This prediction describes the highlighted instruction. It is not a recorded run.,CPP.C11,CPP.C11.M03,pending
+CPP.C11.M03.HELP.01,Bwoo,Look at the highlighted source and the goal.,CPP.C11,CPP.C11.M03,pending
+CPP.C11.M03.HELP.02,Bwoo,Compare the current code with the worked example.,CPP.C11,CPP.C11.M03,pending
+CPP.C11.M03.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CPP.C11,CPP.C11.M03,pending
+CPP.C11.M03.HELP.04,Bwoo,Let’s compare the predicted behaviour with what you wanted.,CPP.C11,CPP.C11.M03,pending
+CPP.C11.M03.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CPP.C11,CPP.C11.M03,pending
+CPP.C11.M03.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CPP.C11,CPP.C11.M03,pending
+CPP.C11.M03.HELP.07,Interface,We can stop looking at this example and return later.,CPP.C11,CPP.C11.M03,pending
+CPP.C11.M03.WORD.01,Bwoo,dereference. Following a valid pointer to reach its target object.,CPP.C11,CPP.C11.M03,pending
+CPP.C11.M04.001,Bloo,Can following it change apples?,CPP.C11,CPP.C11.M04,pending
+CPP.C11.M04.002,Bwoo,Assigning to *place changes the int that this pointer reaches.,CPP.C11,CPP.C11.M04,pending
+CPP.C11.M04.003,Bwoo,apples still names that same int.,CPP.C11,CPP.C11.M04,pending
+CPP.C11.M04.004,Bwoo,"Predict apples after the indirect assignment. Use Explain, not a pretend inspect.",CPP.C11,CPP.C11.M04,pending
+CPP.C11.M04.005,Bwoo,Predict what this code would do. Use Explain; this page cannot run C++ yet.,CPP.C11,CPP.C11.M04,pending
+CPP.C11.M04.006,Bloo,What should I look for?,CPP.C11,CPP.C11.M04,pending
+CPP.C11.M04.007,Bwoo,"Compare your prediction with this source. We are explaining what it would show, not watching it run.",CPP.C11,CPP.C11.M04,pending
+CPP.C11.M04.008,Bwoo,Change the assigned number and trace again.,CPP.C11,CPP.C11.M04,pending
+CPP.C11.M04.009,Bloo,The assignment reached the int through its pointer.,CPP.C11,CPP.C11.M04,pending
+CPP.C11.M04.010,Bwoo,The named int would change.,CPP.C11,CPP.C11.M04,pending
+CPP.C11.M04.ECHO,Bwoo,This prediction describes the highlighted instruction. It is not a recorded run.,CPP.C11,CPP.C11.M04,pending
+CPP.C11.M04.HELP.01,Bwoo,Look at the highlighted source and the goal.,CPP.C11,CPP.C11.M04,pending
+CPP.C11.M04.HELP.02,Bwoo,Compare the current code with the worked example.,CPP.C11,CPP.C11.M04,pending
+CPP.C11.M04.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CPP.C11,CPP.C11.M04,pending
+CPP.C11.M04.HELP.04,Bwoo,Let’s compare the predicted behaviour with what you wanted.,CPP.C11,CPP.C11.M04,pending
+CPP.C11.M04.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CPP.C11,CPP.C11.M04,pending
+CPP.C11.M04.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CPP.C11,CPP.C11.M04,pending
+CPP.C11.M04.HELP.07,Interface,We can stop looking at this example and return later.,CPP.C11,CPP.C11.M04,pending
+CPP.C11.M04.WORD.01,Bwoo,indirect assignment. Assigning to the object reached through a pointer.,CPP.C11,CPP.C11.M04,pending
+CPP.C11.M05.001,Bloo,Can we follow every pointer?,CPP.C11,CPP.C11.M05,pending
+CPP.C11.M05.002,Bwoo,No.,CPP.C11,CPP.C11.M05,pending
+CPP.C11.M05.003,Bwoo,nullptr means there is no target here.,CPP.C11,CPP.C11.M05,pending
+CPP.C11.M05.004,Bwoo,This example checks first and does not dereference it.,CPP.C11,CPP.C11.M05,pending
+CPP.C11.M05.005,Bwoo,Find the check and explain why no *place read is attempted.,CPP.C11,CPP.C11.M05,pending
+CPP.C11.M05.006,Bwoo,Predict what this code would do. Use Explain; this page cannot run C++ yet.,CPP.C11,CPP.C11.M05,pending
+CPP.C11.M05.007,Bloo,What should I look for?,CPP.C11,CPP.C11.M05,pending
+CPP.C11.M05.008,Bwoo,"Compare your prediction with this source. We are explaining what it would show, not watching it run.",CPP.C11,CPP.C11.M05,pending
+CPP.C11.M05.009,Bwoo,Keep this example non-dereferencing. Do not ask a child to provoke undefined behaviour.,CPP.C11,CPP.C11.M05,pending
+CPP.C11.M05.010,Bloo,This pointer had no target.,CPP.C11,CPP.C11.M05,pending
+CPP.C11.M05.011,Bwoo,The check avoided following it.,CPP.C11,CPP.C11.M05,pending
+CPP.C11.M05.ECHO,Bwoo,This prediction describes the highlighted instruction. It is not a recorded run.,CPP.C11,CPP.C11.M05,pending
+CPP.C11.M05.HELP.01,Bwoo,Look at the highlighted source and the goal.,CPP.C11,CPP.C11.M05,pending
+CPP.C11.M05.HELP.02,Bwoo,Compare the current code with the worked example.,CPP.C11,CPP.C11.M05,pending
+CPP.C11.M05.HELP.03,Bwoo,Offer a separate example copy; ask before any replacement.,CPP.C11,CPP.C11.M05,pending
+CPP.C11.M05.HELP.04,Bwoo,Let’s compare the predicted behaviour with what you wanted.,CPP.C11,CPP.C11.M05,pending
+CPP.C11.M05.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep your code and look together.,CPP.C11,CPP.C11.M05,pending
+CPP.C11.M05.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,CPP.C11,CPP.C11.M05,pending
+CPP.C11.M05.HELP.07,Interface,We can stop looking at this example and return later.,CPP.C11,CPP.C11.M05,pending
+CPP.C11.M05.WORD.01,Bwoo,"nullptr. The C++ null pointer literal, representing no target here.",CPP.C11,CPP.C11.M05,pending

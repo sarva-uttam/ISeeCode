@@ -1,0 +1,1506 @@
+{
+  "schema": "iseecode.kiddy-authoring/1",
+  "id": "CS.C12",
+  "revision": 1,
+  "languageId": "csharp",
+  "locale": "en",
+  "title": "Make two little pets",
+  "subtitle": "Distinguish a class description from its separate objects.",
+  "status": "authoring draft; not wired into lesson engine; owner, family and app-runtime review pending; extension readiness check: child can trace names, choices, collections and helper calls with support; do not auto-unlock by age or clicks",
+  "chapterCard": {
+    "bigIdea": "Distinguish a class description from its separate objects.",
+    "repositoryTopics": [
+      "extension"
+    ],
+    "prerequisites": "All core chapters; the readiness check below is required before presenting new notation.",
+    "microLessonCount": 5,
+    "adultPlanningEstimate": "Five small visits, roughly 15–25 minutes total; split across days if useful. Not an attention-span claim or a timer.",
+    "interaction": "predict–run–check",
+    "teacherCheck": "Ask the child to point to the changed source and describe or predict its result. Assistance is allowed. Completion and successful output alone do not establish understanding.",
+    "setup": "Our examples use top-level C# instructions. using System; lets us write Console without its full System.Console name. A visible Main method is not required in this form.",
+    "availability": "content only; not a new runtime capability"
+  },
+  "opening": [
+    {
+      "id": "CS.C12.OPEN.01",
+      "speaker": "Bwoo",
+      "caption": "Let’s try C# together.",
+      "recordingId": "CS.C12.OPEN.01",
+      "audioStatus": "pending"
+    },
+    {
+      "id": "CS.C12.OPEN.02",
+      "speaker": "Bloo",
+      "caption": "Is this already our pet?",
+      "recordingId": "CS.C12.OPEN.02",
+      "audioStatus": "pending"
+    },
+    {
+      "id": "CS.C12.OPEN.03",
+      "speaker": "Bwoo",
+      "caption": "Distinguish a class description from its separate objects.",
+      "recordingId": "CS.C12.OPEN.03",
+      "audioStatus": "pending"
+    },
+    {
+      "id": "CS.C12.OPEN.04",
+      "speaker": "Bloo",
+      "caption": "Can we look at a little example?",
+      "recordingId": "CS.C12.OPEN.04",
+      "audioStatus": "pending"
+    },
+    {
+      "id": "CS.C12.OPEN.05",
+      "speaker": "Bwoo",
+      "caption": "Yes. We can pause whenever you want.",
+      "recordingId": "CS.C12.OPEN.05",
+      "audioStatus": "pending"
+    }
+  ],
+  "microLessons": [
+    {
+      "id": "CS.C12.M01",
+      "title": "Describe a pet",
+      "adultPlanningEstimate": "3–5 minutes; not a limit, not shown as a timer",
+      "goal": "A class describes a kind of object. This definition gives Pet a Name field, but creates no pet yet.",
+      "prerequisites": "Previous micro-lessons in this chapter and chapter prerequisites; revisiting is allowed.",
+      "subsections": [
+        {
+          "id": "CS.C12.M01.S1",
+          "title": "Look and wonder",
+          "messageIds": [
+            "CS.C12.M01.001",
+            "CS.C12.M01.002",
+            "CS.C12.M01.003",
+            "CS.C12.M01.004",
+            "CS.C12.M01.005",
+            "CS.C12.M01.006"
+          ],
+          "focus": "chat",
+          "visual": "Highlight the relevant real source or show its exact text in Chat; no decorative moving scene.",
+          "requiredAction": {
+            "type": "advance-message",
+            "completion": "Deliberate tap or keyboard activation reveals one message; no comprehension inference.",
+            "acceptedAlternatives": "Tap on non-interactive conversation surface, or focused accessible Next control; scrolling and selection never advance."
+          }
+        },
+        {
+          "id": "CS.C12.M01.S2",
+          "title": "Try and check",
+          "messageIds": [
+            "CS.C12.M01.007",
+            "CS.C12.M01.008",
+            "CS.C12.M01.009",
+            "CS.C12.M01.010"
+          ],
+          "focus": "run",
+          "visual": "Show only the relevant real tool pointer. After execution, focus actual Output.",
+          "requiredAction": {
+            "type": "run",
+            "sourceRevisionRequired": true,
+            "completion": "For run: actual settled run for this document/source/input revision; do not accept a stale result. For Explain: actual explanation request for this source plus explicit prediction check. Prediction does not establish comprehension.",
+            "tapCannotBypass": true,
+            "acceptedAlternatives": "Change the starting field text. Still no object is created.",
+            "unsupportedValidCode": "Keep the code and offer general help; do not call it wrong or mark the target skill complete automatically."
+          }
+        },
+        {
+          "id": "CS.C12.M01.S3",
+          "title": "Make a small change and look again",
+          "messageIds": [
+            "CS.C12.M01.011",
+            "CS.C12.M01.012",
+            "CS.C12.M01.013"
+          ],
+          "focus": "editor",
+          "visual": "Highlight only the intended change; characters remain still while the child works.",
+          "requiredAction": {
+            "type": "run",
+            "acceptedAlternatives": "Change the starting field text. Still no object is created.",
+            "tapCannotBypass": true
+          },
+          "acknowledgement": "Show the vocabulary cards introduced here, without score, mastery label or stored collection."
+        }
+      ],
+      "messages": [
+        {
+          "id": "CS.C12.M01.001",
+          "speaker": "Bloo",
+          "caption": "Is this already our pet?",
+          "phase": "notice",
+          "recordingId": "CS.C12.M01.001",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "CS.C12.M01.002",
+          "speaker": "Bwoo",
+          "caption": "A class describes a kind of object.",
+          "phase": "notice",
+          "recordingId": "CS.C12.M01.002",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CS.C12.M01.003",
+          "speaker": "Bwoo",
+          "caption": "This definition gives Pet a Name field, but creates no pet yet.",
+          "phase": "notice",
+          "recordingId": "CS.C12.M01.003",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CS.C12.M01.004",
+          "speaker": "Bloo",
+          "caption": "What does public mean on this field?",
+          "phase": "notice",
+          "recordingId": "CS.C12.M01.004",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "CS.C12.M01.005",
+          "speaker": "Bwoo",
+          "caption": "It allows the calling code outside this class to reach the field. It does not put anything on the internet.",
+          "phase": "notice",
+          "recordingId": "CS.C12.M01.005",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CS.C12.M01.006",
+          "speaker": "Bwoo",
+          "caption": "The braces group the class description. string says the field holds text.",
+          "phase": "notice",
+          "recordingId": "CS.C12.M01.006",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CS.C12.M01.007",
+          "speaker": "Bwoo",
+          "caption": "Find class, Pet and the field. Predict no output and run.",
+          "phase": "try",
+          "recordingId": "CS.C12.M01.007",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CS.C12.M01.008",
+          "speaker": "Bwoo",
+          "caption": "Before you press Run, say or think about what you expect. Then look at the actual Output.",
+          "phase": "try",
+          "recordingId": "CS.C12.M01.008",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CS.C12.M01.009",
+          "speaker": "Bloo",
+          "caption": "What should I look for?",
+          "phase": "check",
+          "recordingId": "CS.C12.M01.009",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "CS.C12.M01.010",
+          "speaker": "Bwoo",
+          "caption": "Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",
+          "phase": "check",
+          "recordingId": "CS.C12.M01.010",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CS.C12.M01.011",
+          "speaker": "Bwoo",
+          "caption": "Change the starting field text. Still no object is created.",
+          "phase": "personalise",
+          "recordingId": "CS.C12.M01.011",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CS.C12.M01.012",
+          "speaker": "Bloo",
+          "caption": "A class described an object type.",
+          "phase": "recap",
+          "recordingId": "CS.C12.M01.012",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "CS.C12.M01.013",
+          "speaker": "Bwoo",
+          "caption": "It did not create an instance.",
+          "phase": "recap",
+          "recordingId": "CS.C12.M01.013",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        }
+      ],
+      "wordCards": [
+        {
+          "id": "CS.C12.M01.WORD.01",
+          "term": "class",
+          "definition": "A definition of an object type.",
+          "category": "programming concept",
+          "icon": "existing neutral word-card icon",
+          "recordingId": "CS.C12.M01.WORD.01",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "CS.C12.M01.WORD.02",
+          "term": "field",
+          "definition": "A named piece of data belonging to an instance here.",
+          "category": "programming concept",
+          "icon": "existing neutral word-card icon",
+          "recordingId": "CS.C12.M01.WORD.02",
+          "audioStatus": "pending"
+        }
+      ],
+      "example": {
+        "id": "CS.C12.M01.EXAMPLE",
+        "code": "using System;\nclass Pet\n{\n    public string Name = \"cat\";\n}\n",
+        "focusCode": "using System;\nclass Pet\n{\n    public string Name = \"cat\";\n}\n",
+        "helpers": "",
+        "expectedStdout": "",
+        "stdin": "",
+        "expectedStatus": "succeeded",
+        "expectedOutputLabel": "Predicted from source until current execution completes",
+        "verification": "not-executed: No .NET SDK/compiler in this environment; exact C# runtime verification is a release gate, not a claimed pass."
+      },
+      "brokenPractice": null,
+      "teacherNotes": [],
+      "recognition": {
+        "policy": "Supported edits must be explicitly recognised; compare current source and actual result. Never execute expressions inside a recogniser.",
+        "range": "Simple task variation described above; arbitrary programs require a fallback, not guessed understanding.",
+        "alternativeSuccess": "Valid alternative syntax is accepted when the target skill can be established. Otherwise preserve work and offer teacher review.",
+        "cannotKnow": [
+          "private prediction",
+          "understanding",
+          "whether an adult typed",
+          "attention"
+        ]
+      },
+      "recovery": {
+        "help": [
+          "Look at the highlighted source and the goal.",
+          "Compare the current code with the worked example.",
+          "Offer a separate example copy; ask before any replacement."
+        ],
+        "validUnexpected": "The program ran. Let’s compare the instruction with what you wanted.",
+        "unmapped": "This lesson cannot explain this change yet. We can keep your code and look together.",
+        "system": "The coding tool could not finish. This is not a mistake in your code.",
+        "stopped": "You stopped the program. You can try again when you are ready."
+      },
+      "resultEcho": {
+        "recordingId": "CS.C12.M01.ECHO",
+        "speaker": "Bwoo",
+        "caption": "Your current result came from this version of your code. Look at the highlighted instruction and compare.",
+        "audioStatus": "pending",
+        "gate": "After current action completes; on failure use recovery rather than a success echo.",
+        "personalisation": "Show actual output alongside current source through existing safe renderer. Never use expectedStdout as if it were a child result."
+      },
+      "recoveryMessages": [
+        {
+          "id": "CS.C12.M01.HELP.01",
+          "recordingId": "CS.C12.M01.HELP.01",
+          "speaker": "Bwoo",
+          "caption": "Look at the highlighted source and the goal.",
+          "trigger": "help1",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "CS.C12.M01.HELP.02",
+          "recordingId": "CS.C12.M01.HELP.02",
+          "speaker": "Bwoo",
+          "caption": "Compare the current code with the worked example.",
+          "trigger": "help2",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "CS.C12.M01.HELP.03",
+          "recordingId": "CS.C12.M01.HELP.03",
+          "speaker": "Bwoo",
+          "caption": "Offer a separate example copy; ask before any replacement.",
+          "trigger": "example-offer",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "CS.C12.M01.HELP.04",
+          "recordingId": "CS.C12.M01.HELP.04",
+          "speaker": "Bwoo",
+          "caption": "The program ran. Let’s compare the instruction with what you wanted.",
+          "trigger": "validUnexpected",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "CS.C12.M01.HELP.05",
+          "recordingId": "CS.C12.M01.HELP.05",
+          "speaker": "Bwoo",
+          "caption": "This lesson cannot explain this change yet. We can keep your code and look together.",
+          "trigger": "unmapped",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "CS.C12.M01.HELP.06",
+          "recordingId": "CS.C12.M01.HELP.06",
+          "speaker": "Interface",
+          "caption": "The coding tool could not finish. This is not a mistake in your code.",
+          "trigger": "system",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "CS.C12.M01.HELP.07",
+          "recordingId": "CS.C12.M01.HELP.07",
+          "speaker": "Interface",
+          "caption": "You stopped the program. You can try again when you are ready.",
+          "trigger": "stopped",
+          "audioStatus": "pending"
+        }
+      ]
+    },
+    {
+      "id": "CS.C12.M02",
+      "title": "Create one pet",
+      "adultPlanningEstimate": "3–5 minutes; not a limit, not shown as a timer",
+      "goal": "new Pet() creates one object. The variable pet refers to that object.",
+      "prerequisites": "Previous micro-lessons in this chapter and chapter prerequisites; revisiting is allowed.",
+      "subsections": [
+        {
+          "id": "CS.C12.M02.S1",
+          "title": "Look and wonder",
+          "messageIds": [
+            "CS.C12.M02.001",
+            "CS.C12.M02.002",
+            "CS.C12.M02.003",
+            "CS.C12.M02.004",
+            "CS.C12.M02.005"
+          ],
+          "focus": "chat",
+          "visual": "Highlight the relevant real source or show its exact text in Chat; no decorative moving scene.",
+          "requiredAction": {
+            "type": "advance-message",
+            "completion": "Deliberate tap or keyboard activation reveals one message; no comprehension inference.",
+            "acceptedAlternatives": "Tap on non-interactive conversation surface, or focused accessible Next control; scrolling and selection never advance."
+          }
+        },
+        {
+          "id": "CS.C12.M02.S2",
+          "title": "Try and check",
+          "messageIds": [
+            "CS.C12.M02.006",
+            "CS.C12.M02.007",
+            "CS.C12.M02.008",
+            "CS.C12.M02.009"
+          ],
+          "focus": "run",
+          "visual": "Show only the relevant real tool pointer. After execution, focus actual Output.",
+          "requiredAction": {
+            "type": "run",
+            "sourceRevisionRequired": true,
+            "completion": "For run: actual settled run for this document/source/input revision; do not accept a stale result. For Explain: actual explanation request for this source plus explicit prediction check. Prediction does not establish comprehension.",
+            "tapCannotBypass": true,
+            "acceptedAlternatives": "Change the field value in the class and run again.",
+            "unsupportedValidCode": "Keep the code and offer general help; do not call it wrong or mark the target skill complete automatically."
+          }
+        },
+        {
+          "id": "CS.C12.M02.S3",
+          "title": "Make a small change and look again",
+          "messageIds": [
+            "CS.C12.M02.010",
+            "CS.C12.M02.011",
+            "CS.C12.M02.012"
+          ],
+          "focus": "editor",
+          "visual": "Highlight only the intended change; characters remain still while the child works.",
+          "requiredAction": {
+            "type": "run",
+            "acceptedAlternatives": "Change the field value in the class and run again.",
+            "tapCannotBypass": true
+          },
+          "acknowledgement": "Show the vocabulary cards introduced here, without score, mastery label or stored collection."
+        }
+      ],
+      "messages": [
+        {
+          "id": "CS.C12.M02.001",
+          "speaker": "Bloo",
+          "caption": "How do we get a pet object?",
+          "phase": "notice",
+          "recordingId": "CS.C12.M02.001",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "CS.C12.M02.002",
+          "speaker": "Bwoo",
+          "caption": "new Pet() creates one object.",
+          "phase": "notice",
+          "recordingId": "CS.C12.M02.002",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CS.C12.M02.003",
+          "speaker": "Bwoo",
+          "caption": "The variable pet refers to that object.",
+          "phase": "notice",
+          "recordingId": "CS.C12.M02.003",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CS.C12.M02.004",
+          "speaker": "Bloo",
+          "caption": "What does the dot reach now?",
+          "phase": "notice",
+          "recordingId": "CS.C12.M02.004",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "CS.C12.M02.005",
+          "speaker": "Bwoo",
+          "caption": "pet.Name reaches the Name field on this pet object. The dot does not create another pet.",
+          "phase": "notice",
+          "recordingId": "CS.C12.M02.005",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CS.C12.M02.006",
+          "speaker": "Bwoo",
+          "caption": "Predict the field, then run.",
+          "phase": "try",
+          "recordingId": "CS.C12.M02.006",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CS.C12.M02.007",
+          "speaker": "Bwoo",
+          "caption": "Before you press Run, say or think about what you expect. Then look at the actual Output.",
+          "phase": "try",
+          "recordingId": "CS.C12.M02.007",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CS.C12.M02.008",
+          "speaker": "Bloo",
+          "caption": "What should I look for?",
+          "phase": "check",
+          "recordingId": "CS.C12.M02.008",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "CS.C12.M02.009",
+          "speaker": "Bwoo",
+          "caption": "Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",
+          "phase": "check",
+          "recordingId": "CS.C12.M02.009",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CS.C12.M02.010",
+          "speaker": "Bwoo",
+          "caption": "Change the field value in the class and run again.",
+          "phase": "personalise",
+          "recordingId": "CS.C12.M02.010",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CS.C12.M02.011",
+          "speaker": "Bloo",
+          "caption": "new created an object.",
+          "phase": "recap",
+          "recordingId": "CS.C12.M02.011",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "CS.C12.M02.012",
+          "speaker": "Bwoo",
+          "caption": "We read one field from it.",
+          "phase": "recap",
+          "recordingId": "CS.C12.M02.012",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        }
+      ],
+      "wordCards": [
+        {
+          "id": "CS.C12.M02.WORD.01",
+          "term": "object",
+          "definition": "An instance created from a type in this example.",
+          "category": "programming concept",
+          "icon": "existing neutral word-card icon",
+          "recordingId": "CS.C12.M02.WORD.01",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "CS.C12.M02.WORD.02",
+          "term": "new",
+          "definition": "The keyword used here to create an object.",
+          "category": "programming concept",
+          "icon": "existing neutral word-card icon",
+          "recordingId": "CS.C12.M02.WORD.02",
+          "audioStatus": "pending"
+        }
+      ],
+      "example": {
+        "id": "CS.C12.M02.EXAMPLE",
+        "code": "using System;\nPet pet = new Pet();\nConsole.WriteLine(pet.Name);\nclass Pet\n{\n    public string Name = \"cat\";\n}\n",
+        "focusCode": "using System;\nPet pet = new Pet();\nConsole.WriteLine(pet.Name);\nclass Pet\n{\n    public string Name = \"cat\";\n}\n",
+        "helpers": "",
+        "expectedStdout": "cat\n",
+        "stdin": "",
+        "expectedStatus": "succeeded",
+        "expectedOutputLabel": "Predicted from source until current execution completes",
+        "verification": "not-executed: No .NET SDK/compiler in this environment; exact C# runtime verification is a release gate, not a claimed pass."
+      },
+      "brokenPractice": null,
+      "teacherNotes": [],
+      "recognition": {
+        "policy": "Supported edits must be explicitly recognised; compare current source and actual result. Never execute expressions inside a recogniser.",
+        "range": "Simple task variation described above; arbitrary programs require a fallback, not guessed understanding.",
+        "alternativeSuccess": "Valid alternative syntax is accepted when the target skill can be established. Otherwise preserve work and offer teacher review.",
+        "cannotKnow": [
+          "private prediction",
+          "understanding",
+          "whether an adult typed",
+          "attention"
+        ]
+      },
+      "recovery": {
+        "help": [
+          "Look at the highlighted source and the goal.",
+          "Compare the current code with the worked example.",
+          "Offer a separate example copy; ask before any replacement."
+        ],
+        "validUnexpected": "The program ran. Let’s compare the instruction with what you wanted.",
+        "unmapped": "This lesson cannot explain this change yet. We can keep your code and look together.",
+        "system": "The coding tool could not finish. This is not a mistake in your code.",
+        "stopped": "You stopped the program. You can try again when you are ready."
+      },
+      "resultEcho": {
+        "recordingId": "CS.C12.M02.ECHO",
+        "speaker": "Bwoo",
+        "caption": "Your current result came from this version of your code. Look at the highlighted instruction and compare.",
+        "audioStatus": "pending",
+        "gate": "After current action completes; on failure use recovery rather than a success echo.",
+        "personalisation": "Show actual output alongside current source through existing safe renderer. Never use expectedStdout as if it were a child result."
+      },
+      "recoveryMessages": [
+        {
+          "id": "CS.C12.M02.HELP.01",
+          "recordingId": "CS.C12.M02.HELP.01",
+          "speaker": "Bwoo",
+          "caption": "Look at the highlighted source and the goal.",
+          "trigger": "help1",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "CS.C12.M02.HELP.02",
+          "recordingId": "CS.C12.M02.HELP.02",
+          "speaker": "Bwoo",
+          "caption": "Compare the current code with the worked example.",
+          "trigger": "help2",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "CS.C12.M02.HELP.03",
+          "recordingId": "CS.C12.M02.HELP.03",
+          "speaker": "Bwoo",
+          "caption": "Offer a separate example copy; ask before any replacement.",
+          "trigger": "example-offer",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "CS.C12.M02.HELP.04",
+          "recordingId": "CS.C12.M02.HELP.04",
+          "speaker": "Bwoo",
+          "caption": "The program ran. Let’s compare the instruction with what you wanted.",
+          "trigger": "validUnexpected",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "CS.C12.M02.HELP.05",
+          "recordingId": "CS.C12.M02.HELP.05",
+          "speaker": "Bwoo",
+          "caption": "This lesson cannot explain this change yet. We can keep your code and look together.",
+          "trigger": "unmapped",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "CS.C12.M02.HELP.06",
+          "recordingId": "CS.C12.M02.HELP.06",
+          "speaker": "Interface",
+          "caption": "The coding tool could not finish. This is not a mistake in your code.",
+          "trigger": "system",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "CS.C12.M02.HELP.07",
+          "recordingId": "CS.C12.M02.HELP.07",
+          "speaker": "Interface",
+          "caption": "You stopped the program. You can try again when you are ready.",
+          "trigger": "stopped",
+          "audioStatus": "pending"
+        }
+      ]
+    },
+    {
+      "id": "CS.C12.M03",
+      "title": "Two separate pets",
+      "adultPlanningEstimate": "3–5 minutes; not a limit, not shown as a timer",
+      "goal": "These two new calls create separate objects. Changing the first Name field does not change the second one.",
+      "prerequisites": "Previous micro-lessons in this chapter and chapter prerequisites; revisiting is allowed.",
+      "subsections": [
+        {
+          "id": "CS.C12.M03.S1",
+          "title": "Look and wonder",
+          "messageIds": [
+            "CS.C12.M03.001",
+            "CS.C12.M03.002",
+            "CS.C12.M03.003"
+          ],
+          "focus": "chat",
+          "visual": "Highlight the relevant real source or show its exact text in Chat; no decorative moving scene.",
+          "requiredAction": {
+            "type": "advance-message",
+            "completion": "Deliberate tap or keyboard activation reveals one message; no comprehension inference.",
+            "acceptedAlternatives": "Tap on non-interactive conversation surface, or focused accessible Next control; scrolling and selection never advance."
+          }
+        },
+        {
+          "id": "CS.C12.M03.S2",
+          "title": "Try and check",
+          "messageIds": [
+            "CS.C12.M03.004",
+            "CS.C12.M03.005",
+            "CS.C12.M03.006",
+            "CS.C12.M03.007"
+          ],
+          "focus": "run",
+          "visual": "Show only the relevant real tool pointer. After execution, focus actual Output.",
+          "requiredAction": {
+            "type": "run",
+            "sourceRevisionRequired": true,
+            "completion": "For run: actual settled run for this document/source/input revision; do not accept a stale result. For Explain: actual explanation request for this source plus explicit prediction check. Prediction does not establish comprehension.",
+            "tapCannotBypass": true,
+            "acceptedAlternatives": "Change second.Name instead. Keep two separate new calls.",
+            "unsupportedValidCode": "Keep the code and offer general help; do not call it wrong or mark the target skill complete automatically."
+          }
+        },
+        {
+          "id": "CS.C12.M03.S3",
+          "title": "Make a small change and look again",
+          "messageIds": [
+            "CS.C12.M03.008",
+            "CS.C12.M03.009",
+            "CS.C12.M03.010"
+          ],
+          "focus": "editor",
+          "visual": "Highlight only the intended change; characters remain still while the child works.",
+          "requiredAction": {
+            "type": "run",
+            "acceptedAlternatives": "Change second.Name instead. Keep two separate new calls.",
+            "tapCannotBypass": true
+          },
+          "acknowledgement": "Show the vocabulary cards introduced here, without score, mastery label or stored collection."
+        }
+      ],
+      "messages": [
+        {
+          "id": "CS.C12.M03.001",
+          "speaker": "Bloo",
+          "caption": "Will changing one change both?",
+          "phase": "notice",
+          "recordingId": "CS.C12.M03.001",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "CS.C12.M03.002",
+          "speaker": "Bwoo",
+          "caption": "These two new calls create separate objects.",
+          "phase": "notice",
+          "recordingId": "CS.C12.M03.002",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CS.C12.M03.003",
+          "speaker": "Bwoo",
+          "caption": "Changing the first Name field does not change the second one.",
+          "phase": "notice",
+          "recordingId": "CS.C12.M03.003",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CS.C12.M03.004",
+          "speaker": "Bwoo",
+          "caption": "Predict both names, then run.",
+          "phase": "try",
+          "recordingId": "CS.C12.M03.004",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CS.C12.M03.005",
+          "speaker": "Bwoo",
+          "caption": "Before you press Run, say or think about what you expect. Then look at the actual Output.",
+          "phase": "try",
+          "recordingId": "CS.C12.M03.005",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CS.C12.M03.006",
+          "speaker": "Bloo",
+          "caption": "What should I look for?",
+          "phase": "check",
+          "recordingId": "CS.C12.M03.006",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "CS.C12.M03.007",
+          "speaker": "Bwoo",
+          "caption": "Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",
+          "phase": "check",
+          "recordingId": "CS.C12.M03.007",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CS.C12.M03.008",
+          "speaker": "Bwoo",
+          "caption": "Change second.Name instead. Keep two separate new calls.",
+          "phase": "personalise",
+          "recordingId": "CS.C12.M03.008",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CS.C12.M03.009",
+          "speaker": "Bloo",
+          "caption": "Two new calls made separate objects.",
+          "phase": "recap",
+          "recordingId": "CS.C12.M03.009",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "CS.C12.M03.010",
+          "speaker": "Bwoo",
+          "caption": "One field change affected only one object.",
+          "phase": "recap",
+          "recordingId": "CS.C12.M03.010",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        }
+      ],
+      "wordCards": [
+        {
+          "id": "CS.C12.M03.WORD.01",
+          "term": "instance",
+          "definition": "An individual object created from a type.",
+          "category": "programming concept",
+          "icon": "existing neutral word-card icon",
+          "recordingId": "CS.C12.M03.WORD.01",
+          "audioStatus": "pending"
+        }
+      ],
+      "example": {
+        "id": "CS.C12.M03.EXAMPLE",
+        "code": "using System;\nPet first = new Pet();\nPet second = new Pet();\nfirst.Name = \"fox\";\nConsole.WriteLine(first.Name);\nConsole.WriteLine(second.Name);\nclass Pet\n{\n    public string Name = \"cat\";\n}\n",
+        "focusCode": "using System;\nPet first = new Pet();\nPet second = new Pet();\nfirst.Name = \"fox\";\nConsole.WriteLine(first.Name);\nConsole.WriteLine(second.Name);\nclass Pet\n{\n    public string Name = \"cat\";\n}\n",
+        "helpers": "",
+        "expectedStdout": "fox\ncat\n",
+        "stdin": "",
+        "expectedStatus": "succeeded",
+        "expectedOutputLabel": "Predicted from source until current execution completes",
+        "verification": "not-executed: No .NET SDK/compiler in this environment; exact C# runtime verification is a release gate, not a claimed pass."
+      },
+      "brokenPractice": null,
+      "teacherNotes": [],
+      "recognition": {
+        "policy": "Supported edits must be explicitly recognised; compare current source and actual result. Never execute expressions inside a recogniser.",
+        "range": "Simple task variation described above; arbitrary programs require a fallback, not guessed understanding.",
+        "alternativeSuccess": "Valid alternative syntax is accepted when the target skill can be established. Otherwise preserve work and offer teacher review.",
+        "cannotKnow": [
+          "private prediction",
+          "understanding",
+          "whether an adult typed",
+          "attention"
+        ]
+      },
+      "recovery": {
+        "help": [
+          "Look at the highlighted source and the goal.",
+          "Compare the current code with the worked example.",
+          "Offer a separate example copy; ask before any replacement."
+        ],
+        "validUnexpected": "The program ran. Let’s compare the instruction with what you wanted.",
+        "unmapped": "This lesson cannot explain this change yet. We can keep your code and look together.",
+        "system": "The coding tool could not finish. This is not a mistake in your code.",
+        "stopped": "You stopped the program. You can try again when you are ready."
+      },
+      "resultEcho": {
+        "recordingId": "CS.C12.M03.ECHO",
+        "speaker": "Bwoo",
+        "caption": "Your current result came from this version of your code. Look at the highlighted instruction and compare.",
+        "audioStatus": "pending",
+        "gate": "After current action completes; on failure use recovery rather than a success echo.",
+        "personalisation": "Show actual output alongside current source through existing safe renderer. Never use expectedStdout as if it were a child result."
+      },
+      "recoveryMessages": [
+        {
+          "id": "CS.C12.M03.HELP.01",
+          "recordingId": "CS.C12.M03.HELP.01",
+          "speaker": "Bwoo",
+          "caption": "Look at the highlighted source and the goal.",
+          "trigger": "help1",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "CS.C12.M03.HELP.02",
+          "recordingId": "CS.C12.M03.HELP.02",
+          "speaker": "Bwoo",
+          "caption": "Compare the current code with the worked example.",
+          "trigger": "help2",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "CS.C12.M03.HELP.03",
+          "recordingId": "CS.C12.M03.HELP.03",
+          "speaker": "Bwoo",
+          "caption": "Offer a separate example copy; ask before any replacement.",
+          "trigger": "example-offer",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "CS.C12.M03.HELP.04",
+          "recordingId": "CS.C12.M03.HELP.04",
+          "speaker": "Bwoo",
+          "caption": "The program ran. Let’s compare the instruction with what you wanted.",
+          "trigger": "validUnexpected",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "CS.C12.M03.HELP.05",
+          "recordingId": "CS.C12.M03.HELP.05",
+          "speaker": "Bwoo",
+          "caption": "This lesson cannot explain this change yet. We can keep your code and look together.",
+          "trigger": "unmapped",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "CS.C12.M03.HELP.06",
+          "recordingId": "CS.C12.M03.HELP.06",
+          "speaker": "Interface",
+          "caption": "The coding tool could not finish. This is not a mistake in your code.",
+          "trigger": "system",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "CS.C12.M03.HELP.07",
+          "recordingId": "CS.C12.M03.HELP.07",
+          "speaker": "Interface",
+          "caption": "You stopped the program. You can try again when you are ready.",
+          "trigger": "stopped",
+          "audioStatus": "pending"
+        }
+      ]
+    },
+    {
+      "id": "CS.C12.M04",
+      "title": "Two names, one object",
+      "adultPlanningEstimate": "3–5 minutes; not a limit, not shown as a timer",
+      "goal": "Here second receives the same object reference as first. We did not create another object.",
+      "prerequisites": "Previous micro-lessons in this chapter and chapter prerequisites; revisiting is allowed.",
+      "subsections": [
+        {
+          "id": "CS.C12.M04.S1",
+          "title": "Look and wonder",
+          "messageIds": [
+            "CS.C12.M04.001",
+            "CS.C12.M04.002",
+            "CS.C12.M04.003"
+          ],
+          "focus": "chat",
+          "visual": "Highlight the relevant real source or show its exact text in Chat; no decorative moving scene.",
+          "requiredAction": {
+            "type": "advance-message",
+            "completion": "Deliberate tap or keyboard activation reveals one message; no comprehension inference.",
+            "acceptedAlternatives": "Tap on non-interactive conversation surface, or focused accessible Next control; scrolling and selection never advance."
+          }
+        },
+        {
+          "id": "CS.C12.M04.S2",
+          "title": "Try and check",
+          "messageIds": [
+            "CS.C12.M04.004",
+            "CS.C12.M04.005",
+            "CS.C12.M04.006",
+            "CS.C12.M04.007"
+          ],
+          "focus": "run",
+          "visual": "Show only the relevant real tool pointer. After execution, focus actual Output.",
+          "requiredAction": {
+            "type": "run",
+            "sourceRevisionRequired": true,
+            "completion": "For run: actual settled run for this document/source/input revision; do not accept a stale result. For Explain: actual explanation request for this source plus explicit prediction check. Prediction does not establish comprehension.",
+            "tapCannotBypass": true,
+            "acceptedAlternatives": "Try a different field value. Do not describe reference assignment as copying the whole pet.",
+            "unsupportedValidCode": "Keep the code and offer general help; do not call it wrong or mark the target skill complete automatically."
+          }
+        },
+        {
+          "id": "CS.C12.M04.S3",
+          "title": "Make a small change and look again",
+          "messageIds": [
+            "CS.C12.M04.008",
+            "CS.C12.M04.009",
+            "CS.C12.M04.010"
+          ],
+          "focus": "editor",
+          "visual": "Highlight only the intended change; characters remain still while the child works.",
+          "requiredAction": {
+            "type": "run",
+            "acceptedAlternatives": "Try a different field value. Do not describe reference assignment as copying the whole pet.",
+            "tapCannotBypass": true
+          },
+          "acknowledgement": "Show the vocabulary cards introduced here, without score, mastery label or stored collection."
+        }
+      ],
+      "messages": [
+        {
+          "id": "CS.C12.M04.001",
+          "speaker": "Bloo",
+          "caption": "Why did the other name see fox?",
+          "phase": "notice",
+          "recordingId": "CS.C12.M04.001",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "CS.C12.M04.002",
+          "speaker": "Bwoo",
+          "caption": "Here second receives the same object reference as first.",
+          "phase": "notice",
+          "recordingId": "CS.C12.M04.002",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CS.C12.M04.003",
+          "speaker": "Bwoo",
+          "caption": "We did not create another object.",
+          "phase": "notice",
+          "recordingId": "CS.C12.M04.003",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CS.C12.M04.004",
+          "speaker": "Bwoo",
+          "caption": "Compare this assignment with new Pet(), then run.",
+          "phase": "try",
+          "recordingId": "CS.C12.M04.004",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CS.C12.M04.005",
+          "speaker": "Bwoo",
+          "caption": "Before you press Run, say or think about what you expect. Then look at the actual Output.",
+          "phase": "try",
+          "recordingId": "CS.C12.M04.005",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CS.C12.M04.006",
+          "speaker": "Bloo",
+          "caption": "What should I look for?",
+          "phase": "check",
+          "recordingId": "CS.C12.M04.006",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "CS.C12.M04.007",
+          "speaker": "Bwoo",
+          "caption": "Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",
+          "phase": "check",
+          "recordingId": "CS.C12.M04.007",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CS.C12.M04.008",
+          "speaker": "Bwoo",
+          "caption": "Try a different field value. Do not describe reference assignment as copying the whole pet.",
+          "phase": "personalise",
+          "recordingId": "CS.C12.M04.008",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CS.C12.M04.009",
+          "speaker": "Bloo",
+          "caption": "Two variables referred to one object.",
+          "phase": "recap",
+          "recordingId": "CS.C12.M04.009",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "CS.C12.M04.010",
+          "speaker": "Bwoo",
+          "caption": "Both could reach its changed field.",
+          "phase": "recap",
+          "recordingId": "CS.C12.M04.010",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        }
+      ],
+      "wordCards": [
+        {
+          "id": "CS.C12.M04.WORD.01",
+          "term": "reference",
+          "definition": "A value that refers to an object, not a separate copy of that object.",
+          "category": "programming concept",
+          "icon": "existing neutral word-card icon",
+          "recordingId": "CS.C12.M04.WORD.01",
+          "audioStatus": "pending"
+        }
+      ],
+      "example": {
+        "id": "CS.C12.M04.EXAMPLE",
+        "code": "using System;\nPet first = new Pet();\nPet second = first;\nfirst.Name = \"fox\";\nConsole.WriteLine(second.Name);\nclass Pet\n{\n    public string Name = \"cat\";\n}\n",
+        "focusCode": "using System;\nPet first = new Pet();\nPet second = first;\nfirst.Name = \"fox\";\nConsole.WriteLine(second.Name);\nclass Pet\n{\n    public string Name = \"cat\";\n}\n",
+        "helpers": "",
+        "expectedStdout": "fox\n",
+        "stdin": "",
+        "expectedStatus": "succeeded",
+        "expectedOutputLabel": "Predicted from source until current execution completes",
+        "verification": "not-executed: No .NET SDK/compiler in this environment; exact C# runtime verification is a release gate, not a claimed pass."
+      },
+      "brokenPractice": null,
+      "teacherNotes": [],
+      "recognition": {
+        "policy": "Supported edits must be explicitly recognised; compare current source and actual result. Never execute expressions inside a recogniser.",
+        "range": "Simple task variation described above; arbitrary programs require a fallback, not guessed understanding.",
+        "alternativeSuccess": "Valid alternative syntax is accepted when the target skill can be established. Otherwise preserve work and offer teacher review.",
+        "cannotKnow": [
+          "private prediction",
+          "understanding",
+          "whether an adult typed",
+          "attention"
+        ]
+      },
+      "recovery": {
+        "help": [
+          "Look at the highlighted source and the goal.",
+          "Compare the current code with the worked example.",
+          "Offer a separate example copy; ask before any replacement."
+        ],
+        "validUnexpected": "The program ran. Let’s compare the instruction with what you wanted.",
+        "unmapped": "This lesson cannot explain this change yet. We can keep your code and look together.",
+        "system": "The coding tool could not finish. This is not a mistake in your code.",
+        "stopped": "You stopped the program. You can try again when you are ready."
+      },
+      "resultEcho": {
+        "recordingId": "CS.C12.M04.ECHO",
+        "speaker": "Bwoo",
+        "caption": "Your current result came from this version of your code. Look at the highlighted instruction and compare.",
+        "audioStatus": "pending",
+        "gate": "After current action completes; on failure use recovery rather than a success echo.",
+        "personalisation": "Show actual output alongside current source through existing safe renderer. Never use expectedStdout as if it were a child result."
+      },
+      "recoveryMessages": [
+        {
+          "id": "CS.C12.M04.HELP.01",
+          "recordingId": "CS.C12.M04.HELP.01",
+          "speaker": "Bwoo",
+          "caption": "Look at the highlighted source and the goal.",
+          "trigger": "help1",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "CS.C12.M04.HELP.02",
+          "recordingId": "CS.C12.M04.HELP.02",
+          "speaker": "Bwoo",
+          "caption": "Compare the current code with the worked example.",
+          "trigger": "help2",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "CS.C12.M04.HELP.03",
+          "recordingId": "CS.C12.M04.HELP.03",
+          "speaker": "Bwoo",
+          "caption": "Offer a separate example copy; ask before any replacement.",
+          "trigger": "example-offer",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "CS.C12.M04.HELP.04",
+          "recordingId": "CS.C12.M04.HELP.04",
+          "speaker": "Bwoo",
+          "caption": "The program ran. Let’s compare the instruction with what you wanted.",
+          "trigger": "validUnexpected",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "CS.C12.M04.HELP.05",
+          "recordingId": "CS.C12.M04.HELP.05",
+          "speaker": "Bwoo",
+          "caption": "This lesson cannot explain this change yet. We can keep your code and look together.",
+          "trigger": "unmapped",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "CS.C12.M04.HELP.06",
+          "recordingId": "CS.C12.M04.HELP.06",
+          "speaker": "Interface",
+          "caption": "The coding tool could not finish. This is not a mistake in your code.",
+          "trigger": "system",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "CS.C12.M04.HELP.07",
+          "recordingId": "CS.C12.M04.HELP.07",
+          "speaker": "Interface",
+          "caption": "You stopped the program. You can try again when you are ready.",
+          "trigger": "stopped",
+          "audioStatus": "pending"
+        }
+      ]
+    },
+    {
+      "id": "CS.C12.M05",
+      "title": "A greeting on the pet",
+      "adultPlanningEstimate": "3–5 minutes; not a limit, not shown as a timer",
+      "goal": "This instance method reads the Name field of the object it is called on. The class description contains the method.",
+      "prerequisites": "Previous micro-lessons in this chapter and chapter prerequisites; revisiting is allowed.",
+      "subsections": [
+        {
+          "id": "CS.C12.M05.S1",
+          "title": "Look and wonder",
+          "messageIds": [
+            "CS.C12.M05.001",
+            "CS.C12.M05.002",
+            "CS.C12.M05.003"
+          ],
+          "focus": "chat",
+          "visual": "Highlight the relevant real source or show its exact text in Chat; no decorative moving scene.",
+          "requiredAction": {
+            "type": "advance-message",
+            "completion": "Deliberate tap or keyboard activation reveals one message; no comprehension inference.",
+            "acceptedAlternatives": "Tap on non-interactive conversation surface, or focused accessible Next control; scrolling and selection never advance."
+          }
+        },
+        {
+          "id": "CS.C12.M05.S2",
+          "title": "Try and check",
+          "messageIds": [
+            "CS.C12.M05.004",
+            "CS.C12.M05.005",
+            "CS.C12.M05.006",
+            "CS.C12.M05.007"
+          ],
+          "focus": "run",
+          "visual": "Show only the relevant real tool pointer. After execution, focus actual Output.",
+          "requiredAction": {
+            "type": "run",
+            "sourceRevisionRequired": true,
+            "completion": "For run: actual settled run for this document/source/input revision; do not accept a stale result. For Explain: actual explanation request for this source plus explicit prediction check. Prediction does not establish comprehension.",
+            "tapCannotBypass": true,
+            "acceptedAlternatives": "Change pet.Name before calling Greet. Explain public as access allowed from this calling code, not a networking feature.",
+            "unsupportedValidCode": "Keep the code and offer general help; do not call it wrong or mark the target skill complete automatically."
+          }
+        },
+        {
+          "id": "CS.C12.M05.S3",
+          "title": "Make a small change and look again",
+          "messageIds": [
+            "CS.C12.M05.008",
+            "CS.C12.M05.009",
+            "CS.C12.M05.010"
+          ],
+          "focus": "editor",
+          "visual": "Highlight only the intended change; characters remain still while the child works.",
+          "requiredAction": {
+            "type": "run",
+            "acceptedAlternatives": "Change pet.Name before calling Greet. Explain public as access allowed from this calling code, not a networking feature.",
+            "tapCannotBypass": true
+          },
+          "acknowledgement": "Show the vocabulary cards introduced here, without score, mastery label or stored collection."
+        }
+      ],
+      "messages": [
+        {
+          "id": "CS.C12.M05.001",
+          "speaker": "Bloo",
+          "caption": "Can the object have an action too?",
+          "phase": "notice",
+          "recordingId": "CS.C12.M05.001",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "CS.C12.M05.002",
+          "speaker": "Bwoo",
+          "caption": "This instance method reads the Name field of the object it is called on.",
+          "phase": "notice",
+          "recordingId": "CS.C12.M05.002",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CS.C12.M05.003",
+          "speaker": "Bwoo",
+          "caption": "The class description contains the method.",
+          "phase": "notice",
+          "recordingId": "CS.C12.M05.003",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CS.C12.M05.004",
+          "speaker": "Bwoo",
+          "caption": "Predict the greeting and call the actual method through Run.",
+          "phase": "try",
+          "recordingId": "CS.C12.M05.004",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CS.C12.M05.005",
+          "speaker": "Bwoo",
+          "caption": "Before you press Run, say or think about what you expect. Then look at the actual Output.",
+          "phase": "try",
+          "recordingId": "CS.C12.M05.005",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CS.C12.M05.006",
+          "speaker": "Bloo",
+          "caption": "What should I look for?",
+          "phase": "check",
+          "recordingId": "CS.C12.M05.006",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "CS.C12.M05.007",
+          "speaker": "Bwoo",
+          "caption": "Compare the actual Output with the instruction you tried. If they differ, we can look at the code together.",
+          "phase": "check",
+          "recordingId": "CS.C12.M05.007",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CS.C12.M05.008",
+          "speaker": "Bwoo",
+          "caption": "Change pet.Name before calling Greet. Explain public as access allowed from this calling code, not a networking feature.",
+          "phase": "personalise",
+          "recordingId": "CS.C12.M05.008",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "CS.C12.M05.009",
+          "speaker": "Bloo",
+          "caption": "We called a method on an object.",
+          "phase": "recap",
+          "recordingId": "CS.C12.M05.009",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "CS.C12.M05.010",
+          "speaker": "Bwoo",
+          "caption": "It used that object’s field.",
+          "phase": "recap",
+          "recordingId": "CS.C12.M05.010",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        }
+      ],
+      "wordCards": [
+        {
+          "id": "CS.C12.M05.WORD.01",
+          "term": "instance method",
+          "definition": "A method called on an object and able to use its instance data.",
+          "category": "programming concept",
+          "icon": "existing neutral word-card icon",
+          "recordingId": "CS.C12.M05.WORD.01",
+          "audioStatus": "pending"
+        }
+      ],
+      "example": {
+        "id": "CS.C12.M05.EXAMPLE",
+        "code": "using System;\nPet pet = new Pet();\npet.Greet();\nclass Pet\n{\n    public string Name = \"cat\";\n    public void Greet()\n    {\n        Console.WriteLine(Name);\n    }\n}\n",
+        "focusCode": "using System;\nPet pet = new Pet();\npet.Greet();\nclass Pet\n{\n    public string Name = \"cat\";\n    public void Greet()\n    {\n        Console.WriteLine(Name);\n    }\n}\n",
+        "helpers": "",
+        "expectedStdout": "cat\n",
+        "stdin": "",
+        "expectedStatus": "succeeded",
+        "expectedOutputLabel": "Predicted from source until current execution completes",
+        "verification": "not-executed: No .NET SDK/compiler in this environment; exact C# runtime verification is a release gate, not a claimed pass."
+      },
+      "brokenPractice": null,
+      "teacherNotes": [],
+      "recognition": {
+        "policy": "Supported edits must be explicitly recognised; compare current source and actual result. Never execute expressions inside a recogniser.",
+        "range": "Simple task variation described above; arbitrary programs require a fallback, not guessed understanding.",
+        "alternativeSuccess": "Valid alternative syntax is accepted when the target skill can be established. Otherwise preserve work and offer teacher review.",
+        "cannotKnow": [
+          "private prediction",
+          "understanding",
+          "whether an adult typed",
+          "attention"
+        ]
+      },
+      "recovery": {
+        "help": [
+          "Look at the highlighted source and the goal.",
+          "Compare the current code with the worked example.",
+          "Offer a separate example copy; ask before any replacement."
+        ],
+        "validUnexpected": "The program ran. Let’s compare the instruction with what you wanted.",
+        "unmapped": "This lesson cannot explain this change yet. We can keep your code and look together.",
+        "system": "The coding tool could not finish. This is not a mistake in your code.",
+        "stopped": "You stopped the program. You can try again when you are ready."
+      },
+      "resultEcho": {
+        "recordingId": "CS.C12.M05.ECHO",
+        "speaker": "Bwoo",
+        "caption": "Your current result came from this version of your code. Look at the highlighted instruction and compare.",
+        "audioStatus": "pending",
+        "gate": "After current action completes; on failure use recovery rather than a success echo.",
+        "personalisation": "Show actual output alongside current source through existing safe renderer. Never use expectedStdout as if it were a child result."
+      },
+      "recoveryMessages": [
+        {
+          "id": "CS.C12.M05.HELP.01",
+          "recordingId": "CS.C12.M05.HELP.01",
+          "speaker": "Bwoo",
+          "caption": "Look at the highlighted source and the goal.",
+          "trigger": "help1",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "CS.C12.M05.HELP.02",
+          "recordingId": "CS.C12.M05.HELP.02",
+          "speaker": "Bwoo",
+          "caption": "Compare the current code with the worked example.",
+          "trigger": "help2",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "CS.C12.M05.HELP.03",
+          "recordingId": "CS.C12.M05.HELP.03",
+          "speaker": "Bwoo",
+          "caption": "Offer a separate example copy; ask before any replacement.",
+          "trigger": "example-offer",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "CS.C12.M05.HELP.04",
+          "recordingId": "CS.C12.M05.HELP.04",
+          "speaker": "Bwoo",
+          "caption": "The program ran. Let’s compare the instruction with what you wanted.",
+          "trigger": "validUnexpected",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "CS.C12.M05.HELP.05",
+          "recordingId": "CS.C12.M05.HELP.05",
+          "speaker": "Bwoo",
+          "caption": "This lesson cannot explain this change yet. We can keep your code and look together.",
+          "trigger": "unmapped",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "CS.C12.M05.HELP.06",
+          "recordingId": "CS.C12.M05.HELP.06",
+          "speaker": "Interface",
+          "caption": "The coding tool could not finish. This is not a mistake in your code.",
+          "trigger": "system",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "CS.C12.M05.HELP.07",
+          "recordingId": "CS.C12.M05.HELP.07",
+          "speaker": "Interface",
+          "caption": "You stopped the program. You can try again when you are ready.",
+          "trigger": "stopped",
+          "audioStatus": "pending"
+        }
+      ]
+    }
+  ],
+  "closing": [
+    {
+      "id": "CS.C12.CLOSE.01",
+      "speaker": "Bwoo",
+      "caption": "Keep your code and its result together. You can show them to a grown-up.",
+      "recordingId": "CS.C12.CLOSE.01",
+      "audioStatus": "pending"
+    },
+    {
+      "id": "CS.C12.CLOSE.02",
+      "speaker": "Bloo",
+      "caption": "Can we look again another time?",
+      "recordingId": "CS.C12.CLOSE.02",
+      "audioStatus": "pending"
+    },
+    {
+      "id": "CS.C12.CLOSE.03",
+      "speaker": "Bwoo",
+      "caption": "Yes. You can replay this chapter when you want.",
+      "recordingId": "CS.C12.CLOSE.03",
+      "audioStatus": "pending"
+    }
+  ],
+  "reviewCard": {
+    "title": "Today I met",
+    "source": "Snapshot of the child’s actual current source and matching source/input revision result; if stale, label it and offer a fresh run where supported.",
+    "cpp": "Show predicted output labelled as such; do not turn native teacher results into child browser output.",
+    "actions": [
+      "Play again: preserve work; open a separate copy only with consent.",
+      "Show a grown-up: local on-screen review only; no upload, account or external message.",
+      "Next chapter: navigate only when that chapter is actually implemented and available."
+    ],
+    "wordCards": "Vocabulary encountered, not proof of understanding; session-only by default."
+  },
+  "media": {
+    "characters": "Owner-supplied Bwoo and Bloo; waist-up, opposite sides; visible only during active teaching. Idle garden exception is separate.",
+    "audio": "Every utterance has a recording ID. No recordings supplied. Optional TTS is a proposed later implementation, never claimed available.",
+    "motion": "No required sound or celebration; optional gentle acknowledgement only if supplied and motion preference permits."
+  },
+  "lifecycle": {
+    "pause": "Pause progression/media and remove dimming; keep source and message position.",
+    "replay": "Replay current beat captions; never insert, run, reset or create a document again.",
+    "exit": "Remove teaching characters and overlays, preserve work and return idle Chat.",
+    "history": "Keep message order; a tap reveals one message, never bypassing a required action.",
+    "storage": "No accounts, tracking, streaks, stored reward collection or new progress persistence in this content package."
+  }
+}

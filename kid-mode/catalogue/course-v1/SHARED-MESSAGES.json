@@ -1,0 +1,114 @@
+[
+  {
+    "id": "KID.UI.next",
+    "speaker": "Interface",
+    "caption": "Next",
+    "recordingId": "KID.UI.next",
+    "audioStatus": "pending"
+  },
+  {
+    "id": "KID.UI.tap",
+    "speaker": "Interface",
+    "caption": "Tap here to continue",
+    "recordingId": "KID.UI.tap",
+    "audioStatus": "pending"
+  },
+  {
+    "id": "KID.UI.turn",
+    "speaker": "Interface",
+    "caption": "Your turn",
+    "recordingId": "KID.UI.turn",
+    "audioStatus": "pending"
+  },
+  {
+    "id": "KID.UI.replay",
+    "speaker": "Interface",
+    "caption": "Read again",
+    "recordingId": "KID.UI.replay",
+    "audioStatus": "pending"
+  },
+  {
+    "id": "KID.UI.pause",
+    "speaker": "Interface",
+    "caption": "Pause lesson",
+    "recordingId": "KID.UI.pause",
+    "audioStatus": "pending"
+  },
+  {
+    "id": "KID.UI.resume",
+    "speaker": "Interface",
+    "caption": "Keep going",
+    "recordingId": "KID.UI.resume",
+    "audioStatus": "pending"
+  },
+  {
+    "id": "KID.UI.exit",
+    "speaker": "Interface",
+    "caption": "Leave lesson",
+    "recordingId": "KID.UI.exit",
+    "audioStatus": "pending"
+  },
+  {
+    "id": "KID.UI.keep",
+    "speaker": "Interface",
+    "caption": "Your code will stay here.",
+    "recordingId": "KID.UI.keep",
+    "audioStatus": "pending"
+  },
+  {
+    "id": "KID.UI.ready",
+    "speaker": "Interface",
+    "caption": "The coding tool is getting ready. You can wait or leave.",
+    "recordingId": "KID.UI.ready",
+    "audioStatus": "pending"
+  },
+  {
+    "id": "KID.UI.details",
+    "speaker": "Interface",
+    "caption": "Technical details",
+    "recordingId": "KID.UI.details",
+    "audioStatus": "pending"
+  },
+  {
+    "id": "KID.UI.again",
+    "speaker": "Interface",
+    "caption": "Play again",
+    "recordingId": "KID.UI.again",
+    "audioStatus": "pending"
+  },
+  {
+    "id": "KID.UI.grownup",
+    "speaker": "Interface",
+    "caption": "Show a grown-up",
+    "recordingId": "KID.UI.grownup",
+    "audioStatus": "pending"
+  },
+  {
+    "id": "KID.UI.finish",
+    "speaker": "Interface",
+    "caption": "Finish",
+    "recordingId": "KID.UI.finish",
+    "audioStatus": "pending"
+  },
+  {
+    "id": "KID.UI.review",
+    "speaker": "Interface",
+    "caption": "Today I met",
+    "recordingId": "KID.UI.review",
+    "audioStatus": "pending"
+  },
+  {
+    "id": "KID.UI.latest",
+    "speaker": "Interface",
+    "caption": "Latest message",
+    "recordingId": "KID.UI.latest",
+    "audioStatus": "pending"
+  },
+  {
+    "id": "KID.UI.skip",
+    "speaker": "Interface",
+    "caption": "Leave this step for later",
+    "recordingId": "KID.UI.skip",
+    "audioStatus": "pending"
+  }
+]

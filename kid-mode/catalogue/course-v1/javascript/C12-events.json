@@ -1,0 +1,1497 @@
+{
+  "schema": "iseecode.kiddy-authoring/1",
+  "id": "JS.C12",
+  "revision": 1,
+  "languageId": "javascript",
+  "locale": "en",
+  "title": "A click can call a function",
+  "subtitle": "Future DOM-lab chapter: distinguish event wiring from console-only execution.",
+  "status": "authoring draft; not wired into lesson engine; owner, family and app-runtime review pending; extension readiness check: child can trace names, choices, collections and helper calls with support; do not auto-unlock by age or clicks; BLOCKED for current runner: external DOM lab required; do not list as playable",
+  "chapterCard": {
+    "bigIdea": "Future DOM-lab chapter: distinguish event wiring from console-only execution.",
+    "repositoryTopics": [
+      "extension"
+    ],
+    "prerequisites": "All core chapters; the readiness check below is required before presenting new notation.",
+    "microLessonCount": 5,
+    "adultPlanningEstimate": "Five small visits, roughly 15–25 minutes total; split across days if useful. Not an attention-span claim or a timer.",
+    "interaction": "read–predict–discuss only until an external page lab exists",
+    "teacherCheck": "Ask the child to point to the changed source and describe or predict its result. Assistance is allowed. Completion and successful output alone do not establish understanding.",
+    "setup": "This runner follows top-level instructions in order. It has console output, but no website buttons, document, prompt or timers.",
+    "availability": "content only; not a new runtime capability"
+  },
+  "opening": [
+    {
+      "id": "JS.C12.OPEN.01",
+      "speaker": "Bwoo",
+      "caption": "Let’s try JavaScript together.",
+      "recordingId": "JS.C12.OPEN.01",
+      "audioStatus": "pending"
+    },
+    {
+      "id": "JS.C12.OPEN.02",
+      "speaker": "Bloo",
+      "caption": "Can this runner make a real page button?",
+      "recordingId": "JS.C12.OPEN.02",
+      "audioStatus": "pending"
+    },
+    {
+      "id": "JS.C12.OPEN.03",
+      "speaker": "Bwoo",
+      "caption": "Future DOM-lab chapter: distinguish event wiring from console-only execution.",
+      "recordingId": "JS.C12.OPEN.03",
+      "audioStatus": "pending"
+    },
+    {
+      "id": "JS.C12.OPEN.04",
+      "speaker": "Bloo",
+      "caption": "Can we look at a little example?",
+      "recordingId": "JS.C12.OPEN.04",
+      "audioStatus": "pending"
+    },
+    {
+      "id": "JS.C12.OPEN.05",
+      "speaker": "Bwoo",
+      "caption": "Yes. We can pause whenever you want.",
+      "recordingId": "JS.C12.OPEN.05",
+      "audioStatus": "pending"
+    }
+  ],
+  "microLessons": [
+    {
+      "id": "JS.C12.M01",
+      "title": "A button on a page",
+      "adultPlanningEstimate": "3–5 minutes; not a limit, not shown as a timer",
+      "goal": "Not today. This chapter needs a separate page environment. We can read the example, but must not pretend it ran here.",
+      "prerequisites": "Previous micro-lessons in this chapter and chapter prerequisites; revisiting is allowed.",
+      "subsections": [
+        {
+          "id": "JS.C12.M01.S1",
+          "title": "Look and wonder",
+          "messageIds": [
+            "JS.C12.M01.001",
+            "JS.C12.M01.002",
+            "JS.C12.M01.003",
+            "JS.C12.M01.004"
+          ],
+          "focus": "chat",
+          "visual": "Highlight the relevant real source or show its exact text in Chat; no decorative moving scene.",
+          "requiredAction": {
+            "type": "advance-message",
+            "completion": "Deliberate tap or keyboard activation reveals one message; no comprehension inference.",
+            "acceptedAlternatives": "Tap on non-interactive conversation surface, or focused accessible Next control; scrolling and selection never advance."
+          }
+        },
+        {
+          "id": "JS.C12.M01.S2",
+          "title": "Try and check",
+          "messageIds": [
+            "JS.C12.M01.005",
+            "JS.C12.M01.006",
+            "JS.C12.M01.007",
+            "JS.C12.M01.008"
+          ],
+          "focus": "chat",
+          "visual": "Show only the relevant real tool pointer. After execution, focus actual Output.",
+          "requiredAction": {
+            "type": "external-dom",
+            "sourceRevisionRequired": true,
+            "completion": "For run: actual settled run for this document/source/input revision; do not accept a stale result. For Explain: actual explanation request for this source plus explicit prediction check. Prediction does not establish comprehension.",
+            "tapCannotBypass": true,
+            "acceptedAlternatives": "Do not paste HTML into the JavaScript-only runner.",
+            "unsupportedValidCode": "Keep the code and offer general help; do not call it wrong or mark the target skill complete automatically."
+          }
+        },
+        {
+          "id": "JS.C12.M01.S3",
+          "title": "Make a small change and look again",
+          "messageIds": [
+            "JS.C12.M01.009",
+            "JS.C12.M01.010",
+            "JS.C12.M01.011"
+          ],
+          "focus": "editor",
+          "visual": "Highlight only the intended change; characters remain still while the child works.",
+          "requiredAction": {
+            "type": "external-dom",
+            "acceptedAlternatives": "Do not paste HTML into the JavaScript-only runner.",
+            "tapCannotBypass": false
+          },
+          "acknowledgement": "Show the vocabulary cards introduced here, without score, mastery label or stored collection."
+        }
+      ],
+      "messages": [
+        {
+          "id": "JS.C12.M01.001",
+          "speaker": "Bloo",
+          "caption": "Can this runner make a real page button?",
+          "phase": "notice",
+          "recordingId": "JS.C12.M01.001",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "JS.C12.M01.002",
+          "speaker": "Bwoo",
+          "caption": "Not today.",
+          "phase": "notice",
+          "recordingId": "JS.C12.M01.002",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "JS.C12.M01.003",
+          "speaker": "Bwoo",
+          "caption": "This chapter needs a separate page environment.",
+          "phase": "notice",
+          "recordingId": "JS.C12.M01.003",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "JS.C12.M01.004",
+          "speaker": "Bwoo",
+          "caption": "We can read the example, but must not pretend it ran here.",
+          "phase": "notice",
+          "recordingId": "JS.C12.M01.004",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "JS.C12.M01.005",
+          "speaker": "Bwoo",
+          "caption": "Inspect the button markup in an external page example.",
+          "phase": "try",
+          "recordingId": "JS.C12.M01.005",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "JS.C12.M01.006",
+          "speaker": "Bwoo",
+          "caption": "This step belongs to a future page lab. We cannot test the click inside this runner.",
+          "phase": "try",
+          "recordingId": "JS.C12.M01.006",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "JS.C12.M01.007",
+          "speaker": "Bloo",
+          "caption": "What should I look for?",
+          "phase": "check",
+          "recordingId": "JS.C12.M01.007",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "JS.C12.M01.008",
+          "speaker": "Bwoo",
+          "caption": "We inspected a page example. No click result was observed in this runner.",
+          "phase": "check",
+          "recordingId": "JS.C12.M01.008",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "JS.C12.M01.009",
+          "speaker": "Bwoo",
+          "caption": "Do not paste HTML into the JavaScript-only runner.",
+          "phase": "personalise",
+          "recordingId": "JS.C12.M01.009",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "JS.C12.M01.010",
+          "speaker": "Bloo",
+          "caption": "The example described a page button.",
+          "phase": "recap",
+          "recordingId": "JS.C12.M01.010",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "JS.C12.M01.011",
+          "speaker": "Bwoo",
+          "caption": "This runner does not provide that page.",
+          "phase": "recap",
+          "recordingId": "JS.C12.M01.011",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        }
+      ],
+      "wordCards": [
+        {
+          "id": "JS.C12.M01.WORD.01",
+          "term": "element",
+          "definition": "A part of a webpage, such as this button.",
+          "category": "programming concept",
+          "icon": "existing neutral word-card icon",
+          "recordingId": "JS.C12.M01.WORD.01",
+          "audioStatus": "pending"
+        }
+      ],
+      "example": {
+        "id": "JS.C12.M01.EXAMPLE",
+        "code": "<button id=\"star\">Star</button>\n",
+        "focusCode": "<button id=\"star\">Star</button>\n",
+        "helpers": "",
+        "expectedStdout": "",
+        "stdin": "",
+        "expectedStatus": "succeeded",
+        "expectedOutputLabel": "Predicted from source until current execution completes",
+        "verification": "not-executed: External DOM lab unavailable; these HTML/page scripts are explicitly not runnable in current ISeeCode."
+      },
+      "brokenPractice": null,
+      "teacherNotes": [],
+      "recognition": {
+        "policy": "Supported edits must be explicitly recognised; compare current source and actual result. Never execute expressions inside a recogniser.",
+        "range": "Simple task variation described above; arbitrary programs require a fallback, not guessed understanding.",
+        "alternativeSuccess": "Valid alternative syntax is accepted when the target skill can be established. Otherwise preserve work and offer teacher review.",
+        "cannotKnow": [
+          "private prediction",
+          "understanding",
+          "whether an adult typed",
+          "attention"
+        ]
+      },
+      "recovery": {
+        "help": [
+          "Look at the highlighted source and the goal.",
+          "Compare the current code with the worked example.",
+          "Offer a separate example copy; ask before any replacement."
+        ],
+        "validUnexpected": "The program ran. Let’s compare the instruction with what you wanted.",
+        "unmapped": "This lesson cannot explain this change yet. We can keep your code and look together.",
+        "system": "The coding tool could not finish. This is not a mistake in your code.",
+        "stopped": "You stopped the program. You can try again when you are ready."
+      },
+      "resultEcho": {
+        "recordingId": "JS.C12.M01.ECHO",
+        "speaker": "Bwoo",
+        "caption": "We inspected a page example. No click result was observed in this runner.",
+        "audioStatus": "pending",
+        "gate": "After current action completes; on failure use recovery rather than a success echo.",
+        "personalisation": "Show actual output alongside current source through existing safe renderer. Never use expectedStdout as if it were a child result."
+      },
+      "recoveryMessages": [
+        {
+          "id": "JS.C12.M01.HELP.01",
+          "recordingId": "JS.C12.M01.HELP.01",
+          "speaker": "Bwoo",
+          "caption": "Look at the highlighted source and the goal.",
+          "trigger": "help1",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "JS.C12.M01.HELP.02",
+          "recordingId": "JS.C12.M01.HELP.02",
+          "speaker": "Bwoo",
+          "caption": "Compare the current code with the worked example.",
+          "trigger": "help2",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "JS.C12.M01.HELP.03",
+          "recordingId": "JS.C12.M01.HELP.03",
+          "speaker": "Bwoo",
+          "caption": "Offer a separate example copy; ask before any replacement.",
+          "trigger": "example-offer",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "JS.C12.M01.HELP.04",
+          "recordingId": "JS.C12.M01.HELP.04",
+          "speaker": "Bwoo",
+          "caption": "The program ran. Let’s compare the instruction with what you wanted.",
+          "trigger": "validUnexpected",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "JS.C12.M01.HELP.05",
+          "recordingId": "JS.C12.M01.HELP.05",
+          "speaker": "Bwoo",
+          "caption": "This lesson cannot explain this change yet. We can keep your code and look together.",
+          "trigger": "unmapped",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "JS.C12.M01.HELP.06",
+          "recordingId": "JS.C12.M01.HELP.06",
+          "speaker": "Interface",
+          "caption": "The coding tool could not finish. This is not a mistake in your code.",
+          "trigger": "system",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "JS.C12.M01.HELP.07",
+          "recordingId": "JS.C12.M01.HELP.07",
+          "speaker": "Interface",
+          "caption": "You stopped the program. You can try again when you are ready.",
+          "trigger": "stopped",
+          "audioStatus": "pending"
+        }
+      ]
+    },
+    {
+      "id": "JS.C12.M02",
+      "title": "Find the page button",
+      "adultPlanningEstimate": "3–5 minutes; not a limit, not shown as a timer",
+      "goal": "In a page environment, document.getElementById finds the element by its id. document is not supplied in this runner.",
+      "prerequisites": "Previous micro-lessons in this chapter and chapter prerequisites; revisiting is allowed.",
+      "subsections": [
+        {
+          "id": "JS.C12.M02.S1",
+          "title": "Look and wonder",
+          "messageIds": [
+            "JS.C12.M02.001",
+            "JS.C12.M02.002",
+            "JS.C12.M02.003",
+            "JS.C12.M02.004",
+            "JS.C12.M02.005"
+          ],
+          "focus": "chat",
+          "visual": "Highlight the relevant real source or show its exact text in Chat; no decorative moving scene.",
+          "requiredAction": {
+            "type": "advance-message",
+            "completion": "Deliberate tap or keyboard activation reveals one message; no comprehension inference.",
+            "acceptedAlternatives": "Tap on non-interactive conversation surface, or focused accessible Next control; scrolling and selection never advance."
+          }
+        },
+        {
+          "id": "JS.C12.M02.S2",
+          "title": "Try and check",
+          "messageIds": [
+            "JS.C12.M02.006",
+            "JS.C12.M02.007",
+            "JS.C12.M02.008",
+            "JS.C12.M02.009"
+          ],
+          "focus": "chat",
+          "visual": "Show only the relevant real tool pointer. After execution, focus actual Output.",
+          "requiredAction": {
+            "type": "external-dom",
+            "sourceRevisionRequired": true,
+            "completion": "For run: actual settled run for this document/source/input revision; do not accept a stale result. For Explain: actual explanation request for this source plus explicit prediction check. Prediction does not establish comprehension.",
+            "tapCannotBypass": true,
+            "acceptedAlternatives": "Keep the exact id matched. External DOM lab is a release prerequisite.",
+            "unsupportedValidCode": "Keep the code and offer general help; do not call it wrong or mark the target skill complete automatically."
+          }
+        },
+        {
+          "id": "JS.C12.M02.S3",
+          "title": "Make a small change and look again",
+          "messageIds": [
+            "JS.C12.M02.010",
+            "JS.C12.M02.011",
+            "JS.C12.M02.012"
+          ],
+          "focus": "editor",
+          "visual": "Highlight only the intended change; characters remain still while the child works.",
+          "requiredAction": {
+            "type": "external-dom",
+            "acceptedAlternatives": "Keep the exact id matched. External DOM lab is a release prerequisite.",
+            "tapCannotBypass": false
+          },
+          "acknowledgement": "Show the vocabulary cards introduced here, without score, mastery label or stored collection."
+        }
+      ],
+      "messages": [
+        {
+          "id": "JS.C12.M02.001",
+          "speaker": "Bloo",
+          "caption": "How would page code reach the button?",
+          "phase": "notice",
+          "recordingId": "JS.C12.M02.001",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "JS.C12.M02.002",
+          "speaker": "Bwoo",
+          "caption": "In a page environment, document.getElementById finds the element by its id.",
+          "phase": "notice",
+          "recordingId": "JS.C12.M02.002",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "JS.C12.M02.003",
+          "speaker": "Bwoo",
+          "caption": "document is not supplied in this runner.",
+          "phase": "notice",
+          "recordingId": "JS.C12.M02.003",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "JS.C12.M02.004",
+          "speaker": "Bloo",
+          "caption": "Can I test document here?",
+          "phase": "notice",
+          "recordingId": "JS.C12.M02.004",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "JS.C12.M02.005",
+          "speaker": "Bwoo",
+          "caption": "No. Our runner has no document. Keep this chapter for the separate page lab.",
+          "phase": "notice",
+          "recordingId": "JS.C12.M02.005",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "JS.C12.M02.006",
+          "speaker": "Bwoo",
+          "caption": "Match star in the markup to the lookup text.",
+          "phase": "try",
+          "recordingId": "JS.C12.M02.006",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "JS.C12.M02.007",
+          "speaker": "Bwoo",
+          "caption": "This step belongs to a future page lab. We cannot test the click inside this runner.",
+          "phase": "try",
+          "recordingId": "JS.C12.M02.007",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "JS.C12.M02.008",
+          "speaker": "Bloo",
+          "caption": "What should I look for?",
+          "phase": "check",
+          "recordingId": "JS.C12.M02.008",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "JS.C12.M02.009",
+          "speaker": "Bwoo",
+          "caption": "We inspected a page example. No click result was observed in this runner.",
+          "phase": "check",
+          "recordingId": "JS.C12.M02.009",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "JS.C12.M02.010",
+          "speaker": "Bwoo",
+          "caption": "Keep the exact id matched. External DOM lab is a release prerequisite.",
+          "phase": "personalise",
+          "recordingId": "JS.C12.M02.010",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "JS.C12.M02.011",
+          "speaker": "Bloo",
+          "caption": "Page code can find an element by id.",
+          "phase": "recap",
+          "recordingId": "JS.C12.M02.011",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "JS.C12.M02.012",
+          "speaker": "Bwoo",
+          "caption": "This needs a DOM-capable environment.",
+          "phase": "recap",
+          "recordingId": "JS.C12.M02.012",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        }
+      ],
+      "wordCards": [
+        {
+          "id": "JS.C12.M02.WORD.01",
+          "term": "DOM",
+          "definition": "The browser representation of a webpage that page scripts can use.",
+          "category": "programming concept",
+          "icon": "existing neutral word-card icon",
+          "recordingId": "JS.C12.M02.WORD.01",
+          "audioStatus": "pending"
+        }
+      ],
+      "example": {
+        "id": "JS.C12.M02.EXAMPLE",
+        "code": "const star = document.getElementById(\"star\");\n",
+        "focusCode": "const star = document.getElementById(\"star\");\n",
+        "helpers": "",
+        "expectedStdout": "",
+        "stdin": "",
+        "expectedStatus": "succeeded",
+        "expectedOutputLabel": "Predicted from source until current execution completes",
+        "verification": "not-executed: External DOM lab unavailable; these HTML/page scripts are explicitly not runnable in current ISeeCode."
+      },
+      "brokenPractice": null,
+      "teacherNotes": [],
+      "recognition": {
+        "policy": "Supported edits must be explicitly recognised; compare current source and actual result. Never execute expressions inside a recogniser.",
+        "range": "Simple task variation described above; arbitrary programs require a fallback, not guessed understanding.",
+        "alternativeSuccess": "Valid alternative syntax is accepted when the target skill can be established. Otherwise preserve work and offer teacher review.",
+        "cannotKnow": [
+          "private prediction",
+          "understanding",
+          "whether an adult typed",
+          "attention"
+        ]
+      },
+      "recovery": {
+        "help": [
+          "Look at the highlighted source and the goal.",
+          "Compare the current code with the worked example.",
+          "Offer a separate example copy; ask before any replacement."
+        ],
+        "validUnexpected": "The program ran. Let’s compare the instruction with what you wanted.",
+        "unmapped": "This lesson cannot explain this change yet. We can keep your code and look together.",
+        "system": "The coding tool could not finish. This is not a mistake in your code.",
+        "stopped": "You stopped the program. You can try again when you are ready."
+      },
+      "resultEcho": {
+        "recordingId": "JS.C12.M02.ECHO",
+        "speaker": "Bwoo",
+        "caption": "We inspected a page example. No click result was observed in this runner.",
+        "audioStatus": "pending",
+        "gate": "After current action completes; on failure use recovery rather than a success echo.",
+        "personalisation": "Show actual output alongside current source through existing safe renderer. Never use expectedStdout as if it were a child result."
+      },
+      "recoveryMessages": [
+        {
+          "id": "JS.C12.M02.HELP.01",
+          "recordingId": "JS.C12.M02.HELP.01",
+          "speaker": "Bwoo",
+          "caption": "Look at the highlighted source and the goal.",
+          "trigger": "help1",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "JS.C12.M02.HELP.02",
+          "recordingId": "JS.C12.M02.HELP.02",
+          "speaker": "Bwoo",
+          "caption": "Compare the current code with the worked example.",
+          "trigger": "help2",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "JS.C12.M02.HELP.03",
+          "recordingId": "JS.C12.M02.HELP.03",
+          "speaker": "Bwoo",
+          "caption": "Offer a separate example copy; ask before any replacement.",
+          "trigger": "example-offer",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "JS.C12.M02.HELP.04",
+          "recordingId": "JS.C12.M02.HELP.04",
+          "speaker": "Bwoo",
+          "caption": "The program ran. Let’s compare the instruction with what you wanted.",
+          "trigger": "validUnexpected",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "JS.C12.M02.HELP.05",
+          "recordingId": "JS.C12.M02.HELP.05",
+          "speaker": "Bwoo",
+          "caption": "This lesson cannot explain this change yet. We can keep your code and look together.",
+          "trigger": "unmapped",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "JS.C12.M02.HELP.06",
+          "recordingId": "JS.C12.M02.HELP.06",
+          "speaker": "Interface",
+          "caption": "The coding tool could not finish. This is not a mistake in your code.",
+          "trigger": "system",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "JS.C12.M02.HELP.07",
+          "recordingId": "JS.C12.M02.HELP.07",
+          "speaker": "Interface",
+          "caption": "You stopped the program. You can try again when you are ready.",
+          "trigger": "stopped",
+          "audioStatus": "pending"
+        }
+      ]
+    },
+    {
+      "id": "JS.C12.M03",
+      "title": "Wait for a click",
+      "adultPlanningEstimate": "3–5 minutes; not a limit, not shown as a timer",
+      "goal": "No. A listener registers code to call later when the event happens.",
+      "prerequisites": "Previous micro-lessons in this chapter and chapter prerequisites; revisiting is allowed.",
+      "subsections": [
+        {
+          "id": "JS.C12.M03.S1",
+          "title": "Look and wonder",
+          "messageIds": [
+            "JS.C12.M03.001",
+            "JS.C12.M03.002",
+            "JS.C12.M03.003",
+            "JS.C12.M03.004",
+            "JS.C12.M03.005"
+          ],
+          "focus": "chat",
+          "visual": "Highlight the relevant real source or show its exact text in Chat; no decorative moving scene.",
+          "requiredAction": {
+            "type": "advance-message",
+            "completion": "Deliberate tap or keyboard activation reveals one message; no comprehension inference.",
+            "acceptedAlternatives": "Tap on non-interactive conversation surface, or focused accessible Next control; scrolling and selection never advance."
+          }
+        },
+        {
+          "id": "JS.C12.M03.S2",
+          "title": "Try and check",
+          "messageIds": [
+            "JS.C12.M03.006",
+            "JS.C12.M03.007",
+            "JS.C12.M03.008",
+            "JS.C12.M03.009"
+          ],
+          "focus": "chat",
+          "visual": "Show only the relevant real tool pointer. After execution, focus actual Output.",
+          "requiredAction": {
+            "type": "external-dom",
+            "sourceRevisionRequired": true,
+            "completion": "For run: actual settled run for this document/source/input revision; do not accept a stale result. For Explain: actual explanation request for this source plus explicit prediction check. Prediction does not establish comprehension.",
+            "tapCannotBypass": true,
+            "acceptedAlternatives": "No event should be claimed observed inside the current runner.",
+            "unsupportedValidCode": "Keep the code and offer general help; do not call it wrong or mark the target skill complete automatically."
+          }
+        },
+        {
+          "id": "JS.C12.M03.S3",
+          "title": "Make a small change and look again",
+          "messageIds": [
+            "JS.C12.M03.010",
+            "JS.C12.M03.011",
+            "JS.C12.M03.012"
+          ],
+          "focus": "editor",
+          "visual": "Highlight only the intended change; characters remain still while the child works.",
+          "requiredAction": {
+            "type": "external-dom",
+            "acceptedAlternatives": "No event should be claimed observed inside the current runner.",
+            "tapCannotBypass": false
+          },
+          "acknowledgement": "Show the vocabulary cards introduced here, without score, mastery label or stored collection."
+        }
+      ],
+      "messages": [
+        {
+          "id": "JS.C12.M03.001",
+          "speaker": "Bloo",
+          "caption": "Does adding a listener click the button?",
+          "phase": "notice",
+          "recordingId": "JS.C12.M03.001",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "JS.C12.M03.002",
+          "speaker": "Bwoo",
+          "caption": "No.",
+          "phase": "notice",
+          "recordingId": "JS.C12.M03.002",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "JS.C12.M03.003",
+          "speaker": "Bwoo",
+          "caption": "A listener registers code to call later when the event happens.",
+          "phase": "notice",
+          "recordingId": "JS.C12.M03.003",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "JS.C12.M03.004",
+          "speaker": "Bloo",
+          "caption": "Why is a function inside these brackets?",
+          "phase": "notice",
+          "recordingId": "JS.C12.M03.004",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "JS.C12.M03.005",
+          "speaker": "Bwoo",
+          "caption": "We are supplying a function for the page to call later. Writing it here does not call it now.",
+          "phase": "notice",
+          "recordingId": "JS.C12.M03.005",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "JS.C12.M03.006",
+          "speaker": "Bwoo",
+          "caption": "Predict that registration alone prints nothing; inspect the callback.",
+          "phase": "try",
+          "recordingId": "JS.C12.M03.006",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "JS.C12.M03.007",
+          "speaker": "Bwoo",
+          "caption": "This step belongs to a future page lab. We cannot test the click inside this runner.",
+          "phase": "try",
+          "recordingId": "JS.C12.M03.007",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "JS.C12.M03.008",
+          "speaker": "Bloo",
+          "caption": "What should I look for?",
+          "phase": "check",
+          "recordingId": "JS.C12.M03.008",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "JS.C12.M03.009",
+          "speaker": "Bwoo",
+          "caption": "We inspected a page example. No click result was observed in this runner.",
+          "phase": "check",
+          "recordingId": "JS.C12.M03.009",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "JS.C12.M03.010",
+          "speaker": "Bwoo",
+          "caption": "No event should be claimed observed inside the current runner.",
+          "phase": "personalise",
+          "recordingId": "JS.C12.M03.010",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "JS.C12.M03.011",
+          "speaker": "Bloo",
+          "caption": "Registration prepares a response.",
+          "phase": "recap",
+          "recordingId": "JS.C12.M03.011",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "JS.C12.M03.012",
+          "speaker": "Bwoo",
+          "caption": "It does not create a click.",
+          "phase": "recap",
+          "recordingId": "JS.C12.M03.012",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        }
+      ],
+      "wordCards": [
+        {
+          "id": "JS.C12.M03.WORD.01",
+          "term": "event listener",
+          "definition": "A function registered to respond to an event.",
+          "category": "programming concept",
+          "icon": "existing neutral word-card icon",
+          "recordingId": "JS.C12.M03.WORD.01",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "JS.C12.M03.WORD.02",
+          "term": "callback",
+          "definition": "A function supplied for other code to call later.",
+          "category": "programming concept",
+          "icon": "existing neutral word-card icon",
+          "recordingId": "JS.C12.M03.WORD.02",
+          "audioStatus": "pending"
+        }
+      ],
+      "example": {
+        "id": "JS.C12.M03.EXAMPLE",
+        "code": "star.addEventListener(\"click\", function () {\n    console.log(\"Star!\");\n});\n",
+        "focusCode": "star.addEventListener(\"click\", function () {\n    console.log(\"Star!\");\n});\n",
+        "helpers": "",
+        "expectedStdout": "",
+        "stdin": "",
+        "expectedStatus": "succeeded",
+        "expectedOutputLabel": "Predicted from source until current execution completes",
+        "verification": "not-executed: External DOM lab unavailable; these HTML/page scripts are explicitly not runnable in current ISeeCode."
+      },
+      "brokenPractice": null,
+      "teacherNotes": [],
+      "recognition": {
+        "policy": "Supported edits must be explicitly recognised; compare current source and actual result. Never execute expressions inside a recogniser.",
+        "range": "Simple task variation described above; arbitrary programs require a fallback, not guessed understanding.",
+        "alternativeSuccess": "Valid alternative syntax is accepted when the target skill can be established. Otherwise preserve work and offer teacher review.",
+        "cannotKnow": [
+          "private prediction",
+          "understanding",
+          "whether an adult typed",
+          "attention"
+        ]
+      },
+      "recovery": {
+        "help": [
+          "Look at the highlighted source and the goal.",
+          "Compare the current code with the worked example.",
+          "Offer a separate example copy; ask before any replacement."
+        ],
+        "validUnexpected": "The program ran. Let’s compare the instruction with what you wanted.",
+        "unmapped": "This lesson cannot explain this change yet. We can keep your code and look together.",
+        "system": "The coding tool could not finish. This is not a mistake in your code.",
+        "stopped": "You stopped the program. You can try again when you are ready."
+      },
+      "resultEcho": {
+        "recordingId": "JS.C12.M03.ECHO",
+        "speaker": "Bwoo",
+        "caption": "We inspected a page example. No click result was observed in this runner.",
+        "audioStatus": "pending",
+        "gate": "After current action completes; on failure use recovery rather than a success echo.",
+        "personalisation": "Show actual output alongside current source through existing safe renderer. Never use expectedStdout as if it were a child result."
+      },
+      "recoveryMessages": [
+        {
+          "id": "JS.C12.M03.HELP.01",
+          "recordingId": "JS.C12.M03.HELP.01",
+          "speaker": "Bwoo",
+          "caption": "Look at the highlighted source and the goal.",
+          "trigger": "help1",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "JS.C12.M03.HELP.02",
+          "recordingId": "JS.C12.M03.HELP.02",
+          "speaker": "Bwoo",
+          "caption": "Compare the current code with the worked example.",
+          "trigger": "help2",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "JS.C12.M03.HELP.03",
+          "recordingId": "JS.C12.M03.HELP.03",
+          "speaker": "Bwoo",
+          "caption": "Offer a separate example copy; ask before any replacement.",
+          "trigger": "example-offer",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "JS.C12.M03.HELP.04",
+          "recordingId": "JS.C12.M03.HELP.04",
+          "speaker": "Bwoo",
+          "caption": "The program ran. Let’s compare the instruction with what you wanted.",
+          "trigger": "validUnexpected",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "JS.C12.M03.HELP.05",
+          "recordingId": "JS.C12.M03.HELP.05",
+          "speaker": "Bwoo",
+          "caption": "This lesson cannot explain this change yet. We can keep your code and look together.",
+          "trigger": "unmapped",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "JS.C12.M03.HELP.06",
+          "recordingId": "JS.C12.M03.HELP.06",
+          "speaker": "Interface",
+          "caption": "The coding tool could not finish. This is not a mistake in your code.",
+          "trigger": "system",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "JS.C12.M03.HELP.07",
+          "recordingId": "JS.C12.M03.HELP.07",
+          "speaker": "Interface",
+          "caption": "You stopped the program. You can try again when you are ready.",
+          "trigger": "stopped",
+          "audioStatus": "pending"
+        }
+      ]
+    },
+    {
+      "id": "JS.C12.M04",
+      "title": "One click, one message",
+      "adultPlanningEstimate": "3–5 minutes; not a limit, not shown as a timer",
+      "goal": "In the external page lab, clicking calls the registered function. One registered listener handles each click.",
+      "prerequisites": "Previous micro-lessons in this chapter and chapter prerequisites; revisiting is allowed.",
+      "subsections": [
+        {
+          "id": "JS.C12.M04.S1",
+          "title": "Look and wonder",
+          "messageIds": [
+            "JS.C12.M04.001",
+            "JS.C12.M04.002",
+            "JS.C12.M04.003"
+          ],
+          "focus": "chat",
+          "visual": "Highlight the relevant real source or show its exact text in Chat; no decorative moving scene.",
+          "requiredAction": {
+            "type": "advance-message",
+            "completion": "Deliberate tap or keyboard activation reveals one message; no comprehension inference.",
+            "acceptedAlternatives": "Tap on non-interactive conversation surface, or focused accessible Next control; scrolling and selection never advance."
+          }
+        },
+        {
+          "id": "JS.C12.M04.S2",
+          "title": "Try and check",
+          "messageIds": [
+            "JS.C12.M04.004",
+            "JS.C12.M04.005",
+            "JS.C12.M04.006",
+            "JS.C12.M04.007"
+          ],
+          "focus": "chat",
+          "visual": "Show only the relevant real tool pointer. After execution, focus actual Output.",
+          "requiredAction": {
+            "type": "external-dom",
+            "sourceRevisionRequired": true,
+            "completion": "For run: actual settled run for this document/source/input revision; do not accept a stale result. For Explain: actual explanation request for this source plus explicit prediction check. Prediction does not establish comprehension.",
+            "tapCannotBypass": true,
+            "acceptedAlternatives": "Actual click/output capture remains unverified until that lab exists.",
+            "unsupportedValidCode": "Keep the code and offer general help; do not call it wrong or mark the target skill complete automatically."
+          }
+        },
+        {
+          "id": "JS.C12.M04.S3",
+          "title": "Make a small change and look again",
+          "messageIds": [
+            "JS.C12.M04.008",
+            "JS.C12.M04.009",
+            "JS.C12.M04.010"
+          ],
+          "focus": "editor",
+          "visual": "Highlight only the intended change; characters remain still while the child works.",
+          "requiredAction": {
+            "type": "external-dom",
+            "acceptedAlternatives": "Actual click/output capture remains unverified until that lab exists.",
+            "tapCannotBypass": false
+          },
+          "acknowledgement": "Show the vocabulary cards introduced here, without score, mastery label or stored collection."
+        }
+      ],
+      "messages": [
+        {
+          "id": "JS.C12.M04.001",
+          "speaker": "Bloo",
+          "caption": "When would Star appear?",
+          "phase": "notice",
+          "recordingId": "JS.C12.M04.001",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "JS.C12.M04.002",
+          "speaker": "Bwoo",
+          "caption": "In the external page lab, clicking calls the registered function.",
+          "phase": "notice",
+          "recordingId": "JS.C12.M04.002",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "JS.C12.M04.003",
+          "speaker": "Bwoo",
+          "caption": "One registered listener handles each click.",
+          "phase": "notice",
+          "recordingId": "JS.C12.M04.003",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "JS.C12.M04.004",
+          "speaker": "Bwoo",
+          "caption": "External-lab task only: click once and inspect the browser console.",
+          "phase": "try",
+          "recordingId": "JS.C12.M04.004",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "JS.C12.M04.005",
+          "speaker": "Bwoo",
+          "caption": "This step belongs to a future page lab. We cannot test the click inside this runner.",
+          "phase": "try",
+          "recordingId": "JS.C12.M04.005",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "JS.C12.M04.006",
+          "speaker": "Bloo",
+          "caption": "What should I look for?",
+          "phase": "check",
+          "recordingId": "JS.C12.M04.006",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "JS.C12.M04.007",
+          "speaker": "Bwoo",
+          "caption": "We inspected a page example. No click result was observed in this runner.",
+          "phase": "check",
+          "recordingId": "JS.C12.M04.007",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "JS.C12.M04.008",
+          "speaker": "Bwoo",
+          "caption": "Actual click/output capture remains unverified until that lab exists.",
+          "phase": "personalise",
+          "recordingId": "JS.C12.M04.008",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "JS.C12.M04.009",
+          "speaker": "Bloo",
+          "caption": "A real page click would call the listener.",
+          "phase": "recap",
+          "recordingId": "JS.C12.M04.009",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "JS.C12.M04.010",
+          "speaker": "Bwoo",
+          "caption": "No click was observed in this runner.",
+          "phase": "recap",
+          "recordingId": "JS.C12.M04.010",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        }
+      ],
+      "wordCards": [
+        {
+          "id": "JS.C12.M04.WORD.01",
+          "term": "event",
+          "definition": "Something such as a click that page code can respond to.",
+          "category": "programming concept",
+          "icon": "existing neutral word-card icon",
+          "recordingId": "JS.C12.M04.WORD.01",
+          "audioStatus": "pending"
+        }
+      ],
+      "example": {
+        "id": "JS.C12.M04.EXAMPLE",
+        "code": "<!doctype html>\n<button id=\"star\">Star</button>\n<script>\nconst star = document.getElementById(\"star\");\nstar.addEventListener(\"click\", function () {\n    console.log(\"Star!\");\n});\n</script>\n",
+        "focusCode": "<!doctype html>\n<button id=\"star\">Star</button>\n<script>\nconst star = document.getElementById(\"star\");\nstar.addEventListener(\"click\", function () {\n    console.log(\"Star!\");\n});\n</script>\n",
+        "helpers": "",
+        "expectedStdout": "",
+        "stdin": "",
+        "expectedStatus": "succeeded",
+        "expectedOutputLabel": "Predicted from source until current execution completes",
+        "verification": "not-executed: External DOM lab unavailable; these HTML/page scripts are explicitly not runnable in current ISeeCode."
+      },
+      "brokenPractice": null,
+      "teacherNotes": [],
+      "recognition": {
+        "policy": "Supported edits must be explicitly recognised; compare current source and actual result. Never execute expressions inside a recogniser.",
+        "range": "Simple task variation described above; arbitrary programs require a fallback, not guessed understanding.",
+        "alternativeSuccess": "Valid alternative syntax is accepted when the target skill can be established. Otherwise preserve work and offer teacher review.",
+        "cannotKnow": [
+          "private prediction",
+          "understanding",
+          "whether an adult typed",
+          "attention"
+        ]
+      },
+      "recovery": {
+        "help": [
+          "Look at the highlighted source and the goal.",
+          "Compare the current code with the worked example.",
+          "Offer a separate example copy; ask before any replacement."
+        ],
+        "validUnexpected": "The program ran. Let’s compare the instruction with what you wanted.",
+        "unmapped": "This lesson cannot explain this change yet. We can keep your code and look together.",
+        "system": "The coding tool could not finish. This is not a mistake in your code.",
+        "stopped": "You stopped the program. You can try again when you are ready."
+      },
+      "resultEcho": {
+        "recordingId": "JS.C12.M04.ECHO",
+        "speaker": "Bwoo",
+        "caption": "We inspected a page example. No click result was observed in this runner.",
+        "audioStatus": "pending",
+        "gate": "After current action completes; on failure use recovery rather than a success echo.",
+        "personalisation": "Show actual output alongside current source through existing safe renderer. Never use expectedStdout as if it were a child result."
+      },
+      "recoveryMessages": [
+        {
+          "id": "JS.C12.M04.HELP.01",
+          "recordingId": "JS.C12.M04.HELP.01",
+          "speaker": "Bwoo",
+          "caption": "Look at the highlighted source and the goal.",
+          "trigger": "help1",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "JS.C12.M04.HELP.02",
+          "recordingId": "JS.C12.M04.HELP.02",
+          "speaker": "Bwoo",
+          "caption": "Compare the current code with the worked example.",
+          "trigger": "help2",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "JS.C12.M04.HELP.03",
+          "recordingId": "JS.C12.M04.HELP.03",
+          "speaker": "Bwoo",
+          "caption": "Offer a separate example copy; ask before any replacement.",
+          "trigger": "example-offer",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "JS.C12.M04.HELP.04",
+          "recordingId": "JS.C12.M04.HELP.04",
+          "speaker": "Bwoo",
+          "caption": "The program ran. Let’s compare the instruction with what you wanted.",
+          "trigger": "validUnexpected",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "JS.C12.M04.HELP.05",
+          "recordingId": "JS.C12.M04.HELP.05",
+          "speaker": "Bwoo",
+          "caption": "This lesson cannot explain this change yet. We can keep your code and look together.",
+          "trigger": "unmapped",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "JS.C12.M04.HELP.06",
+          "recordingId": "JS.C12.M04.HELP.06",
+          "speaker": "Interface",
+          "caption": "The coding tool could not finish. This is not a mistake in your code.",
+          "trigger": "system",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "JS.C12.M04.HELP.07",
+          "recordingId": "JS.C12.M04.HELP.07",
+          "speaker": "Interface",
+          "caption": "You stopped the program. You can try again when you are ready.",
+          "trigger": "stopped",
+          "audioStatus": "pending"
+        }
+      ]
+    },
+    {
+      "id": "JS.C12.M05",
+      "title": "A future click project",
+      "adultPlanningEstimate": "3–5 minutes; not a limit, not shown as a timer",
+      "goal": "In that page lab, yes. Change the text inside the callback, not the event name.",
+      "prerequisites": "Previous micro-lessons in this chapter and chapter prerequisites; revisiting is allowed.",
+      "subsections": [
+        {
+          "id": "JS.C12.M05.S1",
+          "title": "Look and wonder",
+          "messageIds": [
+            "JS.C12.M05.001",
+            "JS.C12.M05.002",
+            "JS.C12.M05.003"
+          ],
+          "focus": "chat",
+          "visual": "Highlight the relevant real source or show its exact text in Chat; no decorative moving scene.",
+          "requiredAction": {
+            "type": "advance-message",
+            "completion": "Deliberate tap or keyboard activation reveals one message; no comprehension inference.",
+            "acceptedAlternatives": "Tap on non-interactive conversation surface, or focused accessible Next control; scrolling and selection never advance."
+          }
+        },
+        {
+          "id": "JS.C12.M05.S2",
+          "title": "Try and check",
+          "messageIds": [
+            "JS.C12.M05.004",
+            "JS.C12.M05.005",
+            "JS.C12.M05.006",
+            "JS.C12.M05.007"
+          ],
+          "focus": "chat",
+          "visual": "Show only the relevant real tool pointer. After execution, focus actual Output.",
+          "requiredAction": {
+            "type": "external-dom",
+            "sourceRevisionRequired": true,
+            "completion": "For run: actual settled run for this document/source/input revision; do not accept a stale result. For Explain: actual explanation request for this source plus explicit prediction check. Prediction does not establish comprehension.",
+            "tapCannotBypass": true,
+            "acceptedAlternatives": "Do not publish this chapter as available in the present console-only runner.",
+            "unsupportedValidCode": "Keep the code and offer general help; do not call it wrong or mark the target skill complete automatically."
+          }
+        },
+        {
+          "id": "JS.C12.M05.S3",
+          "title": "Make a small change and look again",
+          "messageIds": [
+            "JS.C12.M05.008",
+            "JS.C12.M05.009",
+            "JS.C12.M05.010"
+          ],
+          "focus": "editor",
+          "visual": "Highlight only the intended change; characters remain still while the child works.",
+          "requiredAction": {
+            "type": "external-dom",
+            "acceptedAlternatives": "Do not publish this chapter as available in the present console-only runner.",
+            "tapCannotBypass": false
+          },
+          "acknowledgement": "Show the vocabulary cards introduced here, without score, mastery label or stored collection."
+        }
+      ],
+      "messages": [
+        {
+          "id": "JS.C12.M05.001",
+          "speaker": "Bloo",
+          "caption": "Can I change the click message?",
+          "phase": "notice",
+          "recordingId": "JS.C12.M05.001",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "JS.C12.M05.002",
+          "speaker": "Bwoo",
+          "caption": "In that page lab, yes.",
+          "phase": "notice",
+          "recordingId": "JS.C12.M05.002",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "JS.C12.M05.003",
+          "speaker": "Bwoo",
+          "caption": "Change the text inside the callback, not the event name.",
+          "phase": "notice",
+          "recordingId": "JS.C12.M05.003",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "JS.C12.M05.004",
+          "speaker": "Bwoo",
+          "caption": "External-lab task only: choose a message, click and check.",
+          "phase": "try",
+          "recordingId": "JS.C12.M05.004",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "JS.C12.M05.005",
+          "speaker": "Bwoo",
+          "caption": "This step belongs to a future page lab. We cannot test the click inside this runner.",
+          "phase": "try",
+          "recordingId": "JS.C12.M05.005",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "JS.C12.M05.006",
+          "speaker": "Bloo",
+          "caption": "What should I look for?",
+          "phase": "check",
+          "recordingId": "JS.C12.M05.006",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "JS.C12.M05.007",
+          "speaker": "Bwoo",
+          "caption": "We inspected a page example. No click result was observed in this runner.",
+          "phase": "check",
+          "recordingId": "JS.C12.M05.007",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "JS.C12.M05.008",
+          "speaker": "Bwoo",
+          "caption": "Do not publish this chapter as available in the present console-only runner.",
+          "phase": "personalise",
+          "recordingId": "JS.C12.M05.008",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        },
+        {
+          "id": "JS.C12.M05.009",
+          "speaker": "Bloo",
+          "caption": "The callback contains the message.",
+          "phase": "recap",
+          "recordingId": "JS.C12.M05.009",
+          "audioStatus": "pending",
+          "pose": "attentive-still"
+        },
+        {
+          "id": "JS.C12.M05.010",
+          "speaker": "Bwoo",
+          "caption": "Testing it requires the future page lab.",
+          "phase": "recap",
+          "recordingId": "JS.C12.M05.010",
+          "audioStatus": "pending",
+          "pose": "idle-still"
+        }
+      ],
+      "wordCards": [
+        {
+          "id": "JS.C12.M05.WORD.01",
+          "term": "event handler",
+          "definition": "The function responding to this event.",
+          "category": "programming concept",
+          "icon": "existing neutral word-card icon",
+          "recordingId": "JS.C12.M05.WORD.01",
+          "audioStatus": "pending"
+        }
+      ],
+      "example": {
+        "id": "JS.C12.M05.EXAMPLE",
+        "code": "<!doctype html>\n<button id=\"star\">Star</button>\n<script>\nconst star = document.getElementById(\"star\");\nstar.addEventListener(\"click\", function () {\n    console.log(\"Hello, star!\");\n});\n</script>\n",
+        "focusCode": "<!doctype html>\n<button id=\"star\">Star</button>\n<script>\nconst star = document.getElementById(\"star\");\nstar.addEventListener(\"click\", function () {\n    console.log(\"Hello, star!\");\n});\n</script>\n",
+        "helpers": "",
+        "expectedStdout": "",
+        "stdin": "",
+        "expectedStatus": "succeeded",
+        "expectedOutputLabel": "Predicted from source until current execution completes",
+        "verification": "not-executed: External DOM lab unavailable; these HTML/page scripts are explicitly not runnable in current ISeeCode."
+      },
+      "brokenPractice": null,
+      "teacherNotes": [],
+      "recognition": {
+        "policy": "Supported edits must be explicitly recognised; compare current source and actual result. Never execute expressions inside a recogniser.",
+        "range": "Simple task variation described above; arbitrary programs require a fallback, not guessed understanding.",
+        "alternativeSuccess": "Valid alternative syntax is accepted when the target skill can be established. Otherwise preserve work and offer teacher review.",
+        "cannotKnow": [
+          "private prediction",
+          "understanding",
+          "whether an adult typed",
+          "attention"
+        ]
+      },
+      "recovery": {
+        "help": [
+          "Look at the highlighted source and the goal.",
+          "Compare the current code with the worked example.",
+          "Offer a separate example copy; ask before any replacement."
+        ],
+        "validUnexpected": "The program ran. Let’s compare the instruction with what you wanted.",
+        "unmapped": "This lesson cannot explain this change yet. We can keep your code and look together.",
+        "system": "The coding tool could not finish. This is not a mistake in your code.",
+        "stopped": "You stopped the program. You can try again when you are ready."
+      },
+      "resultEcho": {
+        "recordingId": "JS.C12.M05.ECHO",
+        "speaker": "Bwoo",
+        "caption": "We inspected a page example. No click result was observed in this runner.",
+        "audioStatus": "pending",
+        "gate": "After current action completes; on failure use recovery rather than a success echo.",
+        "personalisation": "Show actual output alongside current source through existing safe renderer. Never use expectedStdout as if it were a child result."
+      },
+      "recoveryMessages": [
+        {
+          "id": "JS.C12.M05.HELP.01",
+          "recordingId": "JS.C12.M05.HELP.01",
+          "speaker": "Bwoo",
+          "caption": "Look at the highlighted source and the goal.",
+          "trigger": "help1",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "JS.C12.M05.HELP.02",
+          "recordingId": "JS.C12.M05.HELP.02",
+          "speaker": "Bwoo",
+          "caption": "Compare the current code with the worked example.",
+          "trigger": "help2",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "JS.C12.M05.HELP.03",
+          "recordingId": "JS.C12.M05.HELP.03",
+          "speaker": "Bwoo",
+          "caption": "Offer a separate example copy; ask before any replacement.",
+          "trigger": "example-offer",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "JS.C12.M05.HELP.04",
+          "recordingId": "JS.C12.M05.HELP.04",
+          "speaker": "Bwoo",
+          "caption": "The program ran. Let’s compare the instruction with what you wanted.",
+          "trigger": "validUnexpected",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "JS.C12.M05.HELP.05",
+          "recordingId": "JS.C12.M05.HELP.05",
+          "speaker": "Bwoo",
+          "caption": "This lesson cannot explain this change yet. We can keep your code and look together.",
+          "trigger": "unmapped",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "JS.C12.M05.HELP.06",
+          "recordingId": "JS.C12.M05.HELP.06",
+          "speaker": "Interface",
+          "caption": "The coding tool could not finish. This is not a mistake in your code.",
+          "trigger": "system",
+          "audioStatus": "pending"
+        },
+        {
+          "id": "JS.C12.M05.HELP.07",
+          "recordingId": "JS.C12.M05.HELP.07",
+          "speaker": "Interface",
+          "caption": "You stopped the program. You can try again when you are ready.",
+          "trigger": "stopped",
+          "audioStatus": "pending"
+        }
+      ]
+    }
+  ],
+  "closing": [
+    {
+      "id": "JS.C12.CLOSE.01",
+      "speaker": "Bwoo",
+      "caption": "Keep your code and its result together. You can show them to a grown-up.",
+      "recordingId": "JS.C12.CLOSE.01",
+      "audioStatus": "pending"
+    },
+    {
+      "id": "JS.C12.CLOSE.02",
+      "speaker": "Bloo",
+      "caption": "Can we look again another time?",
+      "recordingId": "JS.C12.CLOSE.02",
+      "audioStatus": "pending"
+    },
+    {
+      "id": "JS.C12.CLOSE.03",
+      "speaker": "Bwoo",
+      "caption": "Yes. You can replay this chapter when you want.",
+      "recordingId": "JS.C12.CLOSE.03",
+      "audioStatus": "pending"
+    }
+  ],
+  "reviewCard": {
+    "title": "Today I met",
+    "source": "Snapshot of the child’s actual current source and matching source/input revision result; if stale, label it and offer a fresh run where supported.",
+    "cpp": "Show predicted output labelled as such; do not turn native teacher results into child browser output.",
+    "actions": [
+      "Play again: preserve work; open a separate copy only with consent.",
+      "Show a grown-up: local on-screen review only; no upload, account or external message.",
+      "Next chapter: navigate only when that chapter is actually implemented and available."
+    ],
+    "wordCards": "Vocabulary encountered, not proof of understanding; session-only by default."
+  },
+  "media": {
+    "characters": "Owner-supplied Bwoo and Bloo; waist-up, opposite sides; visible only during active teaching. Idle garden exception is separate.",
+    "audio": "Every utterance has a recording ID. No recordings supplied. Optional TTS is a proposed later implementation, never claimed available.",
+    "motion": "No required sound or celebration; optional gentle acknowledgement only if supplied and motion preference permits."
+  },
+  "lifecycle": {
+    "pause": "Pause progression/media and remove dimming; keep source and message position.",
+    "replay": "Replay current beat captions; never insert, run, reset or create a document again.",
+    "exit": "Remove teaching characters and overlays, preserve work and return idle Chat.",
+    "history": "Keep message order; a tap reveals one message, never bypassing a required action.",
+    "storage": "No accounts, tracking, streaks, stored reward collection or new progress persistence in this content package."
+  }
+}

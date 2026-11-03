@@ -42,10 +42,11 @@ test.describe("about and policy pages", () => {
       await expect(view.getByRole("heading", { level: 1 })).toBeFocused();
       await expect(policyLinks(page).locator(`a[href="#/${route}"]`)).toHaveAttribute("aria-current", "page");
     }
-    // The primary navigation is Workspace, Lessons and Help (R1), with
-    // Modes before Help (HOME-SCROLL-JOURNEY).
+    // The primary navigation is Workspace, Lessons, Languages and Help (R1;
+    // Modes moved beside Settings on 3 November 2026).
     const labels = await page.locator('nav[aria-label="Main"] .nav-btn').allTextContents();
-    expect(labels.map((l) => l.trim())).toEqual(["Workspace", "Lessons", "Modes", "Languages", "Help"]);
+    expect(labels.map((l) => l.trim())).toEqual(["Workspace", "Lessons", "Languages", "Help"]);
+    await expect(page.locator(".topbar-utilities #navModesBtn")).toHaveCount(1);
     // No site-wide footer repeats the links (Home has its own, R5.1), and
     // Settings no longer does (R5).
     await expect(page.locator("footer:not(.home-footer)")).toHaveCount(0);

@@ -279,9 +279,10 @@ test.describe("settings", () => {
       await page.locator("#navLanguagesBtn").click();
       await expect(page.locator("#navLanguagesMenu").getByRole("button", { name: /^Python/ })).toBeVisible();
       await page.keyboard.press("Escape");
-      // At 16px the five destinations (Modes and Languages since
-      // HOME-JOURNEY's header lists) take two tidy rows, never more.
-      if (font === "16px") expect(await page.locator(".nav-btn").evaluateAll((b) => new Set(b.map((x) => Math.round(x.getBoundingClientRect().top))).size)).toBeLessThanOrEqual(2);
+      // At 16px the main navigation's four destinations take two tidy
+      // rows, never more (Modes, in the utility group since 3 November
+      // 2026, is with Settings).
+      if (font === "16px") expect(await page.locator(".primary-nav .nav-btn").evaluateAll((b) => new Set(b.map((x) => Math.round(x.getBoundingClientRect().top))).size)).toBeLessThanOrEqual(2);
     });
   }
 });

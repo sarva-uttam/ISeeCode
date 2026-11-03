@@ -1,5 +1,6 @@
-// Primary navigation (R1): the logo and Workspace · Lessons · Modes ·
-// Languages · Help, and at the right Settings and Profile, all using the
+// Primary navigation (R1): the logo and Workspace · Lessons · Languages ·
+// Help, and at the right Tutorial (workspace), Modes, Settings and Profile
+// (Modes moved there on 3 November 2026), all using the
 // same view switching and URLs. (Modes and Languages are lists,
 // headerMenus.js; Languages is the one place to choose a language since the
 // WORKSPACE palette checkpoint.) The others show a view in place of the

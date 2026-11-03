@@ -1,5 +1,7 @@
-// The header's Modes and Languages (HOME-JOURNEY): each a navigation
-// disclosure, a button that shows or hides a short list below it (not an
+// The header's Modes and Languages (HOME-JOURNEY). Languages is in the main
+// navigation; Modes, since the header checkpoint of 3 November 2026, is in
+// the utility group just before Settings (the same one list, its behaviour
+// unchanged). Each is a navigation disclosure, a button that shows or hides a short list below it (not an
 // application menu: Tab moves through the list as through any links).
 // - Modes: Kid opens the real workspace's palette preview. Normal exits
 //   that preview (otherwise opens Home's Normal details); Pro opens Home's
@@ -60,12 +62,14 @@ export function createHeaderMenus({ onMode, onLanguage, getLanguageId = () => nu
   let openMenu = null;
 
   // Kept inside the window: shifted left if it would run past the right
-  // edge.
+  // edge, or right if it would run past the left one (Modes, aligned to
+  // its button's right edge in the utility group, on a narrow window).
   function fit(menu) {
     menu.panel.style.removeProperty("--shift");
     const r = menu.panel.getBoundingClientRect();
     const over = r.right - (document.documentElement.clientWidth - 8);
     if (over > 0) menu.panel.style.setProperty("--shift", `${-Math.ceil(Math.min(over, r.left - 8))}px`);
+    else if (r.left < 8) menu.panel.style.setProperty("--shift", `${Math.ceil(8 - r.left)}px`);
   }
 
   // The active document's language, marked in the Languages list.

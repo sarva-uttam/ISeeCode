@@ -147,7 +147,8 @@ test("switching keeps documents, the caret and selection, Live meaning and stora
     docs: [...document.querySelectorAll(".doc-item")].map((d) => d.textContent.trim()),
     value: document.getElementById("codeInput").value,
     selection: [document.getElementById("codeInput").selectionStart, document.getElementById("codeInput").selectionEnd],
-    // The line explanation (Kid mode adds its lesson invitation above it).
+    // The line explanation (kept in the page; Kid mode's idle Chat shows
+    // its scene instead).
     // Kid mode's one wording difference: the walkthrough is called Summary.
     live: document.getElementById("liveBody").textContent.replace("For a summary of", "For a walkthrough of"),
   }));

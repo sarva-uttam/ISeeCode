@@ -38,7 +38,15 @@ export async function atStep(page, id) {
   await expect(messages(page).first()).toBeVisible();
 }
 
+// Idle Chat's one button opens Kiddy's catalogue (Kiddy idle-screen
+// checkpoint); a lesson starts from there.
+export async function openCatalogue(page) {
+  await page.locator("#kiddyLearnBtn").click();
+  await expect(page.locator("#kiddyCatalogue")).toBeVisible();
+}
+
 export async function startLesson(page) {
+  await openCatalogue(page);
   await page.locator("#kiddyStartBtn").click();
   await atStep(page, "open.snake");
 }

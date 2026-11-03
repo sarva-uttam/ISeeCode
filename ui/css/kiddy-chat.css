@@ -123,66 +123,314 @@
   display: none;
 }
 
-/* --- The invitation (no lesson) -------------------------------------------- */
+/* --- Chat with no lesson: the idle scene and the catalogue ----------------- */
+/* (Kiddy idle-screen checkpoint, 3 November 2026; kid-mode/IDLE-SCENE.md.)
+   Chat shows one state at a time (chatView.js): the scene, the catalogue
+   or the lesson. Outside a lesson the line explanation is not in Chat. */
 
 .kiddy-chat {
   font-family: var(--sans);
 }
 
-.kinvite {
-  display: flex;
-  gap: 0.9rem;
-  align-items: flex-start;
-  margin-bottom: 1.1rem;
-  padding: 0.9rem 1rem;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius);
-  background: var(--k-yellow-soft, var(--surface-2));
-}
-
-.kinvite[hidden] {
+.live-view.is-kiddy-idle > .live-body,
+.live-view.is-kiddy-catalogue > .live-body {
   display: none;
 }
 
-.kinvite-icon {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 3rem;
-  height: 3rem;
-  border-radius: 0.8rem;
-  background: var(--k-editor-head, var(--primary));
-  color: var(--k-editor-head-ink, var(--primary-ink));
-  font-family: var(--mono);
-  font-weight: 700;
-  font-size: 1.1rem;
+/* The scene fills Chat below its tabs. */
+.live-view.is-kiddy-idle {
+  display: flex;
+  flex-direction: column;
+  padding: 0.75rem;
 }
 
-.kinvite-title {
+.live-view.is-kiddy-idle > .kiddy-chat {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.kscene {
+  --kscene-sky: #c9ecff;
+  --kscene-sun: #fff2b0;
+  --kscene-hill: #bfeaa0;
+  --kscene-hill-2: #a6dd80;
+  --kscene-ground: #fff5dc;
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 16rem;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  /* Before the owner's loop arrives: a calm palette picture (sky, a soft
+     sun and two hills), no characters. */
+  background:
+    radial-gradient(circle at 82% 22%, var(--kscene-sun) 0 9%, transparent 9.5%),
+    radial-gradient(120% 60% at 20% 108%, var(--kscene-hill-2) 0 48%, transparent 48.5%),
+    radial-gradient(130% 62% at 88% 112%, var(--kscene-hill) 0 50%, transparent 50.5%),
+    linear-gradient(180deg, var(--kscene-sky) 0%, var(--kscene-ground) 100%);
+}
+
+:root[data-theme="dark"] .kscene {
+  --kscene-sky: #1b3358;
+  --kscene-sun: #3f3a1c;
+  --kscene-hill: #24461c;
+  --kscene-hill-2: #2c5522;
+  --kscene-ground: #152440;
+}
+
+/* The media (video, poster or still) sits under everything and never takes
+   a click; it is cropped to fill the scene without stretching. */
+.kscene-media {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.kscene-video,
+.kscene-picture {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center bottom;
+  pointer-events: none;
+}
+
+.kscene-centre {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  pointer-events: none;
+}
+
+/* Let's learn!: a solid, high-contrast surface whatever moves behind it. */
+.kscene-learn {
+  pointer-events: auto;
+  min-height: 3.5rem;
+  max-width: 100%;
+  padding: 0.7rem 2rem;
+  border: 3px solid #172b4d;
+  border-radius: 999px;
+  background: #ffdc46;
+  color: #172b4d;
+  font-family: var(--sans);
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.2;
+  box-shadow: 0 6px 0 #172b4d, 0 10px 24px rgba(23, 43, 77, 0.25);
+  cursor: pointer;
+}
+
+.kscene-learn:hover {
+  background: #ffe57a;
+}
+
+.kscene-learn:active {
+  translate: 0 3px;
+  box-shadow: 0 3px 0 #172b4d, 0 6px 16px rgba(23, 43, 77, 0.25);
+}
+
+.kscene-learn:focus-visible {
+  outline: 4px solid var(--focus);
+  outline-offset: 5px;
+}
+
+:root[data-motion="reduce"] .kscene-learn:active {
+  translate: none;
+}
+
+/* Pause or play the background's motion: a small corner button, shown only
+   when there is a video to pause. */
+.kscene-pause {
+  position: absolute;
+  right: 0.6rem;
+  bottom: 0.6rem;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 2px solid #172b4d;
+  border-radius: 999px;
+  background: #fffefa;
+  color: #172b4d;
+}
+
+.kscene-pause[hidden] {
+  display: none;
+}
+
+.kscene-pause-mark {
+  width: 0.9rem;
+  height: 0.9rem;
+  background: currentColor;
+  clip-path: polygon(0 0, 35% 0, 35% 100%, 0 100%, 0 0, 65% 0, 100% 0, 100% 100%, 65% 100%, 65% 0);
+}
+
+.kscene-pause[data-state="paused"] .kscene-pause-mark {
+  clip-path: polygon(10% 0, 100% 50%, 10% 100%);
+}
+
+/* The catalogue: Kiddy's own lessons, by language. */
+.kcat {
+  container-type: inline-size;
+  display: grid;
+  gap: 0.9rem;
+}
+
+.kcat-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.kcat-title {
   margin: 0;
-  font-size: 1.3rem;
+  font-size: 1.35rem;
   line-height: 1.25;
 }
 
-.kiddy-chat .kinvite-sub {
-  margin: 0.25rem 0 0.7rem;
-  font-family: var(--sans);
+.kcat-languages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
 }
 
-.kinvite-start {
-  min-height: 3rem;
-  padding-inline: 1.2rem;
-  font-size: 1.05rem;
+.kcat-language {
+  min-height: 2.75rem;
+  padding: 0.35rem 1rem;
+  border: 2px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 650;
 }
 
-.kiddy-chat .kinvite-status:empty {
+.kcat-language:hover {
+  background: var(--surface-2);
+}
+
+/* The chosen language: filled and ticked (not colour alone). */
+.kcat-language[aria-pressed="true"] {
+  border-color: var(--text);
+  background: var(--k-editor-head, var(--primary-soft));
+  color: var(--k-editor-head-ink, var(--text));
+}
+
+.kcat-language[aria-pressed="true"]::before {
+  content: "✓ " / "";
+}
+
+.kcat-list {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kcat-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.6rem 0.9rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.kcat-number {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 999px;
+  background: var(--k-yellow, var(--surface-2));
+  color: var(--k-yellow-ink, var(--text));
+  font-weight: 800;
+}
+
+.kcat-text {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.kcat-name {
+  font-weight: 750;
+  font-size: 1.1rem;
+}
+
+.kcat-sub {
+  color: var(--text-soft);
+}
+
+.kcat-start {
+  min-height: 2.75rem;
+  padding-inline: 1.3rem;
+}
+
+.kcat-unavailable {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.kcat-empty {
+  padding: 0.8rem 1rem;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius);
+  color: var(--text-soft);
+}
+
+@container (max-width: 26rem) {
+  .kcat-item {
+    grid-template-columns: auto minmax(0, 1fr);
+    padding: 0.7rem;
+  }
+  .kcat-start,
+  .kcat-unavailable {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+}
+
+.kiddy-chat .kchat-status:empty {
   display: none;
 }
 
-.kiddy-chat .kinvite-status {
+.kiddy-chat .kchat-status {
   margin: 0.6rem 0 0;
   font-family: var(--sans);
   font-weight: 600;
+}
+
+@media (max-width: 1023px) {
+  .kscene {
+    min-height: 14rem;
+  }
+}
+
+/* High contrast: a plain scene and the theme's own text and edges. */
+:root[data-contrast="high"] .kscene {
+  background: var(--surface);
+  border-color: var(--text);
+}
+
+:root[data-contrast="high"] .kscene-learn,
+:root[data-contrast="high"] .kscene-pause {
+  border-color: var(--text);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: none;
 }
 
 /* --- The lesson ------------------------------------------------------------ */
@@ -767,6 +1015,16 @@
 /* Forced colours: no dimming (system colours replace it); the target and
    the tip keep visible system-coloured boundaries. */
 @media (forced-colors: active) {
+  .kscene {
+    background: Canvas;
+  }
+  .kscene-learn {
+    box-shadow: none;
+    border-color: ButtonText;
+  }
+}
+
+@media (forced-colors: active) {
   .kattn {
     display: none;
   }
@@ -777,7 +1035,10 @@
   .ktip,
   .ktip-arrow,
   .kbubble,
-  .kinvite,
+  .kscene,
+  .kscene-learn,
+  .kcat-item,
+  .kcat-language,
   .kconv,
   .kicon {
     border-color: CanvasText;

@@ -1,3 +1,18 @@
+> **Navigation, language selection and Kiddy idle screen — 3 November
+> 2026:** Modes moved beside Settings (utility group: Tutorial, Modes,
+> Settings, Profile); the Settings gear is larger (26 px); Normal's Tutorial
+> has a decorative ▶. Choosing another language in Lessons opens its first
+> lesson, and Back/Forward return to earlier choices without changing a
+> document. Normal Mode has subtle per-language accents. Kiddy's idle Chat
+> is a scene with one button, "Let’s learn!", which opens Kiddy's own
+> catalogue. The scene animation is **pending** (no artwork supplied; asset
+> contract in [kid-mode/IDLE-SCENE.md](../../kid-mode/IDLE-SCENE.md)). Unit
+> 742 (720 passed, 0 failed, 22 skipped); native passed; full browser suite
+> 1218 passed, 0 failed, 2 skipped (45.3 min). See
+> [HEADER-LANGUAGE-CHECKPOINT.md](HEADER-LANGUAGE-CHECKPOINT.md) and
+> [screenshots](review/header-language/README.md). Not owner-approved; the
+> Kiddy curriculum is not started.
+
 > **Kiddy lesson conversation thread — 3 November 2026:** the lesson Chat
 > fills the right panel; messages appear one per tap (taps never skip a
 > coding task); Replay, Pause/Resume and Exit are header icons; Kiddy calls

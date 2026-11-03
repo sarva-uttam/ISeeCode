@@ -1415,10 +1415,16 @@ test.describe("card timing, layout, bubble region and header menus", () => {
     await settledHome(page);
     const modes = page.locator("#navModesBtn");
     const languages = page.locator("#navLanguagesBtn");
-    // Closed: Tab goes from one button to the next, not into a list.
+    // Closed: Tab goes from one button to the next, not into a list
+    // (Languages, then Help; Modes is in the utility group since 3
+    // November 2026, before Settings).
+    await languages.focus();
+    await page.keyboard.press("Tab");
+    await expect(page.locator('.primary-nav [data-nav-view="help"]')).toBeFocused();
     await modes.focus();
     await page.keyboard.press("Tab");
-    await expect(languages).toBeFocused();
+    await expect(page.getByRole("button", { name: "Settings", exact: true })).toBeFocused();
+    await languages.focus();
     // Down Arrow opens at the first item; the arrows move; Escape closes
     // and returns to the button.
     await page.keyboard.press("ArrowDown");
@@ -1492,8 +1498,9 @@ test.describe("header menus on touch and narrow windows", () => {
     await openHome(page, { landed: true });
     const nav = page.locator('nav[aria-label="Main"]');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
-    for (const name of ["Workspace", "Lessons", "Modes", "Languages", "Help"]) {
-      const b = await nav.getByRole("button", { name, exact: true }).boundingBox();
+    // (Modes is in the utility group, beside Settings, since 3 November 2026.)
+    for (const button of [...["Workspace", "Lessons", "Languages", "Help"].map((name) => nav.getByRole("button", { name, exact: true })), page.locator("#navModesBtn")]) {
+      const b = await button.boundingBox();
       expect(b.x).toBeGreaterThanOrEqual(0);
       expect(b.x + b.width).toBeLessThanOrEqual(390);
       expect(b.height).toBeGreaterThanOrEqual(43);
@@ -1507,7 +1514,10 @@ test.describe("header menus on touch and narrow windows", () => {
     // Tapping outside closes it.
     await page.touchscreen.tap(200, 700);
     await expect(list).toBeHidden();
-    await nav.getByRole("button", { name: "Modes", exact: true }).tap();
+    await page.locator("#navModesBtn").tap();
+    const modes = await page.locator("#navModesMenu").boundingBox();
+    expect(modes.x).toBeGreaterThanOrEqual(0);
+    expect(modes.x + modes.width).toBeLessThanOrEqual(390);
     await page.locator("#navModesMenu").getByRole("link", { name: /^Normal/ }).tap();
     await expect(page.locator("#modePupil")).toHaveAttribute("data-mode", "normal");
     await expect(page.locator("#homeModesTitle")).toBeInViewport();

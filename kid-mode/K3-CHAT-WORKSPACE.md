@@ -35,9 +35,10 @@ sideways at 390 px. Styles: `ui/css/kiddy-chat.css`, all scoped to
   stale, and it still says nothing was run. Normal keeps "Walkthrough";
   internal ids (`walkTab`, `detailView`) are unchanged. The Help page still
   says Walkthrough (it serves both modes).
-- **No lesson:** a short invitation ("Let's make Python say hello!", Start
-  the lesson) above the real line explanation. No characters, no
-  conversation.
+- **No lesson:** since 3 November 2026, a scene with one button, Let’s
+  learn!, which opens Kiddy's own catalogue; no invitation card and no line
+  explanation in Chat ([IDLE-SCENE.md](IDLE-SCENE.md)). No characters, no
+  conversation. (Before: a short invitation above the line explanation.)
 - **During a lesson:** Chat is the lesson. The line explanation is out of
   the way (Walkthrough still works) so the conversation, characters and
   code are never squeezed together; it returns when the lesson ends.

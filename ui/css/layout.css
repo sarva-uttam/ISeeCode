@@ -279,6 +279,39 @@
   height: 1.25rem;
 }
 
+/* Settings: the gear itself is drawn larger (26 px at the default text
+   size), inside the same 42 px button. */
+.settings-icon {
+  width: 1.625rem;
+  height: 1.625rem;
+}
+
+/* Modes in the utility group (header checkpoint, 3 November 2026): the
+   same disclosure as Languages, sized like the other utilities, its list
+   aligned to the button's right edge so it opens towards the page. */
+.utility-menu {
+  display: flex;
+}
+
+.utility-menu-btn {
+  min-height: var(--topbar-control-h);
+  padding-inline: 0.65rem;
+  border-radius: var(--radius-sm);
+}
+
+.utility-menu .nav-dropdown {
+  left: auto;
+  right: 0;
+}
+
+/* Tutorial: a small play triangle before the label (decorative). */
+.tour-btn-icon {
+  width: 0.8rem;
+  height: 0.8rem;
+  flex: none;
+  margin-right: 0.4rem;
+}
+
 /* Menus (Languages, File, Examples) */
 .menu {
   position: absolute;
@@ -1305,6 +1338,24 @@ body[data-current-view="workspace"] .view-tab[aria-selected="true"] {
     translate: none;
     min-width: 0;
     max-width: none;
+  }
+
+  /* Modes sits in the first row with Settings: its list stays under its
+     button, right-aligned, within the window. */
+  .utility-menu {
+    position: relative;
+  }
+
+  .utility-menu .nav-dropdown {
+    left: auto;
+    right: 0;
+    min-width: min(13rem, calc(100vw - 2rem));
+    max-width: calc(100vw - 2rem);
+  }
+
+  .utility-menu-btn {
+    width: auto;
+    min-height: 2.875rem;
   }
 
   .nav-btn {

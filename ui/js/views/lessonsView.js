@@ -69,7 +69,15 @@ function topicsOf(lesson) {
 
 // getPractice(): the inline practice (R6, lessonPractice.js), once the app
 // has created it (its "Try it here" goes in each runnable lesson's Try it).
-export function createLessonsView({ root, getLanguageId, setLanguageId = () => {}, onTry, onBack, getPractice = () => null }) {
+// The catalogue's language (language checkpoint, 3 November 2026): Lessons
+// keeps its own, taken from the active document on entering Lessons and
+// changed by choosing a language here (selectLanguage) or by Back/Forward
+// between those choices (restore). Neither relabels or replaces a document;
+// the workspace's own language handling is app.js's. onLanguageShown tells
+// the app which language is on screen (for the page's accent).
+// onPlace hears every lesson opened, so the app can keep the history
+// entry's record of the place current.
+export function createLessonsView({ root, getLanguageId, onTry, onBack, getPractice = () => null, onLanguageShown = () => {}, onPlace = () => {} }) {
   const list = root.querySelector("#lessonList");
   const body = root.querySelector("#lessonBody");
   const heading = root.querySelector("#lessonsHeading");
@@ -78,8 +86,15 @@ export function createLessonsView({ root, getLanguageId, setLanguageId = () => {
   const resumeLine = root.querySelector("#lessonResume");
   const resumeButton = root.querySelector("#lessonResumeBtn");
   const resumeNote = root.querySelector("#lessonResumeNote");
-  const firstLesson = () => listLessons(getLanguageId())[0]?.id || "code-structure";
+  let languageId = getLanguageId();
+  // The first lesson the language's catalogue lists (never a fixed index).
+  const firstLesson = (id = languageId) => listLessons(id)[0]?.id || "code-structure";
   let currentId = firstLesson();
+  function setShown(id) {
+    languageId = id;
+    root.dataset.language = id;
+    onLanguageShown(id);
+  }
   // Where the learner was when they last left Lessons (this page load
   // only): { languageId, lessonId, topic, topicsOpen, scrollY }.
   let resumePoint = null;
@@ -104,7 +119,6 @@ export function createLessonsView({ root, getLanguageId, setLanguageId = () => {
 
   function renderList() {
     clear(list);
-    const languageId = getLanguageId();
     for (const lesson of listLessons(languageId)) {
       const current = lesson.id === currentId;
       const link = h(
@@ -211,7 +225,6 @@ export function createLessonsView({ root, getLanguageId, setLanguageId = () => {
     );
 
   function renderLesson({ focus = false } = {}) {
-    const languageId = getLanguageId();
     const lesson = getLesson(languageId, currentId);
     const lessons = listLessons(languageId);
     const position = lessons.findIndex((l) => l.id === currentId);
@@ -353,6 +366,7 @@ export function createLessonsView({ root, getLanguageId, setLanguageId = () => {
     if (id) currentId = id;
     renderList();
     renderLesson(options);
+    onPlace({ languageId, lessonId: currentId });
   }
 
   // Resume: shown only when the learner left somewhere other than the very
@@ -376,7 +390,8 @@ export function createLessonsView({ root, getLanguageId, setLanguageId = () => {
     if (!point) return;
     resumePoint = null;
     currentId = point.lessonId;
-    if (point.languageId !== getLanguageId()) setLanguageId(point.languageId);
+    // The catalogue's language only: the active document keeps its own.
+    if (point.languageId !== languageId) setShown(point.languageId);
     topicsOpen = point.topicsOpen;
     currentTopic = point.topic;
     renderList();
@@ -397,6 +412,7 @@ export function createLessonsView({ root, getLanguageId, setLanguageId = () => {
     // lesson in the selected language, with the sidebar at the top and
     // nothing selected or expanded (Resume returns to the earlier place).
     enter() {
+      setShown(getLanguageId());
       currentId = firstLesson();
       topicsOpen = false;
       currentTopic = null;
@@ -410,7 +426,7 @@ export function createLessonsView({ root, getLanguageId, setLanguageId = () => {
     // scroll position is real) unless it is just the untouched start.
     leave() {
       clearTimeout(restTimer);
-      const point = { languageId: getLanguageId(), lessonId: currentId, topic: currentTopic, topicsOpen, scrollY: window.scrollY > 0 ? window.scrollY : resting };
+      const point = { languageId, lessonId: currentId, topic: currentTopic, topicsOpen, scrollY: window.scrollY > 0 ? window.scrollY : resting };
       const atStart = point.lessonId === firstLesson() && point.scrollY < 120 && !point.topic;
       if (!atStart) resumePoint = point;
       hideTip();
@@ -420,6 +436,34 @@ export function createLessonsView({ root, getLanguageId, setLanguageId = () => {
       getPractice()?.leave();
     },
     refresh: () => open(currentId),
+    // A language chosen while reading (the header's Languages): that
+    // language's first lesson, from the top, focused on its title. The
+    // language already shown changes nothing. Returns whether it changed.
+    selectLanguage(id) {
+      if (id === languageId) return false;
+      setShown(id);
+      resting = 0;
+      open(firstLesson(id), { focus: true });
+      if (nav) nav.scrollTop = 0;
+      return true;
+    },
+    // Back/Forward to an earlier choice: that language and lesson, as they
+    // were recorded (a lesson the catalogue no longer has falls back to the
+    // language's first). Never counts as choosing a language.
+    restore({ languageId: id, lessonId }) {
+      if (!listLessons(id).length) return;
+      if (id !== languageId) setShown(id);
+      const known = listLessons(id).some((l) => l.id === lessonId);
+      resting = 0;
+      open(known ? lessonId : firstLesson(id), { focus: true });
+      if (nav) nav.scrollTop = 0;
+    },
+    get place() {
+      return { languageId, lessonId: currentId };
+    },
+    get languageId() {
+      return languageId;
+    },
     get figures() {
       return figures;
     },

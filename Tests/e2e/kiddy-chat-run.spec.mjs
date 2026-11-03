@@ -71,7 +71,7 @@ test("the whole pilot with real Python: introduction, Run, real Output, a change
   await expect(layer(page)).toBeHidden();
   await expect(page.locator("#codeInput")).toHaveValue("print(\"It's Bloo's “turn”!\")");
   await expect(output(page)).toHaveText("It's Bloo's “turn”!");
-  await expect(page.locator(".kinvite-status")).toContainText("Lesson finished");
+  await expect(page.locator(".kchat-status")).toContainText("Lesson finished");
 });
 
 test("mistakes get specific help, Python's real error stays in Output, and fixing them continues the lesson", async ({ page }) => {
@@ -144,6 +144,7 @@ test("another tab's run is not interrupted silently by starting the lesson", asy
   await page.locator("#runBtn").click();
   await expect(page.locator("#runBtn")).toHaveText("Stop", { timeout: 90000 });
   page.once("dialog", (d) => d.dismiss());
+  await page.locator("#kiddyLearnBtn").click();
   await page.locator("#kiddyStartBtn").click();
   await expect(characters(page)).toHaveCount(0);
   await expect(page.locator("#runBtn")).toHaveText("Stop");

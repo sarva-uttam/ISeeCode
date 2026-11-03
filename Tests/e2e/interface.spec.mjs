@@ -3,22 +3,102 @@ import { freshPage, typeCode, selectLanguage, liveMeaning } from "./helpers.mjs"
 
 test.describe("navigation and language", () => {
   // R1: Workspace, Lessons and Help in the main navigation; the language,
-  // Settings and Profile at the right of the header. HOME-SCROLL-JOURNEY
-  // adds Modes (Home's Modes section) before Help.
-  test("UX-01: primary navigation is exactly Workspace, Lessons, Modes, Languages, Help; then Tutorial, Settings and Profile", async ({ page }) => {
+  // Settings and Profile at the right of the header. Header checkpoint (3
+  // November 2026): Modes moved from the main navigation to the utility
+  // group, just before Settings.
+  test("UX-01: primary navigation is exactly Workspace, Lessons, Languages, Help; then Tutorial, Modes, Settings and Profile", async ({ page }) => {
     await freshPage(page);
     const labels = await page.locator('nav[aria-label="Main"] .nav-btn').allTextContents();
-    expect(labels.map((l) => l.trim())).toEqual(["Workspace", "Lessons", "Modes", "Languages", "Help"]);
+    expect(labels.map((l) => l.trim())).toEqual(["Workspace", "Lessons", "Languages", "Help"]);
     const utilities = await page.locator(".topbar-utilities button").evaluateAll((els) => els.map((el) => el.id || el.getAttribute("aria-label")));
-    // R5.4: Tutorial (was Quick tour) comes first in the workspace; the
-    // separate language control is gone (WORKSPACE palette checkpoint).
-    expect(utilities).toEqual(["tourBtn", "Settings", "Profile"]);
+    expect(utilities).toEqual(["tourBtn", "navModesBtn", "Settings", "Profile"]);
+    // One Modes control and one Modes list in the page.
+    await expect(page.locator("#navModesBtn")).toHaveCount(1);
+    await expect(page.locator('.topbar [aria-label="Modes"], .topbar .nav-dropdown-list[aria-label="Modes"]')).toHaveCount(1);
+    await expect(page.locator("[data-nav-mode]")).toHaveCount(3);
     await expect(page.locator("#languagesBtn, #languagesMenu, .nav-languages")).toHaveCount(0);
-    // Tutorial, Settings and Profile share one centre line, evenly spaced.
-    const boxes = await page.locator(".topbar-utilities > button").evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()));
+    // Tutorial, Modes, Settings and Profile share one centre line, evenly
+    // spaced, Modes immediately left of Settings.
+    const boxes = await page.locator(".topbar-utilities > :is(button, .utility-menu)").evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()));
+    expect(boxes).toHaveLength(4);
     for (const b of boxes) expect(Math.abs(b.y + b.height / 2 - (boxes[0].y + boxes[0].height / 2))).toBeLessThan(1.5);
-    for (let i = 1; i < boxes.length; i += 1) expect(boxes[i].x - (boxes[i - 1].x + boxes[i - 1].width)).toBeLessThan(16);
+    for (let i = 1; i < boxes.length; i += 1) {
+      expect(boxes[i].x).toBeGreaterThan(boxes[i - 1].x + boxes[i - 1].width - 0.5);
+      expect(boxes[i].x - (boxes[i - 1].x + boxes[i - 1].width)).toBeLessThan(16);
+    }
     await expect(page.getByRole("button", { name: /History/i })).toHaveCount(0);
+  });
+
+  test("Modes beside Settings keeps its options, keyboard order and opens inside the window", async ({ page }) => {
+    await freshPage(page);
+    const modes = page.locator("#navModesBtn");
+    const settings = page.getByRole("button", { name: "Settings", exact: true });
+    // Tab order: Help, Tutorial, Modes, Settings, Profile.
+    await page.locator('.primary-nav [data-nav-view="help"]').focus();
+    await page.keyboard.press("Tab");
+    await expect(page.locator("#tourBtn")).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(modes).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(settings).toBeFocused();
+    // The same three options; the list is right-aligned and inside the window.
+    for (const width of [1400, 1024, 760]) {
+      await page.setViewportSize({ width, height: 800 });
+      await modes.click();
+      const items = page.locator("#navModesMenu .nav-dropdown-name");
+      await expect(items).toHaveText(["Normal", "Kid", "Pro"]);
+      const menu = await page.locator("#navModesMenu").boundingBox();
+      const button = await modes.boundingBox();
+      expect(menu.x).toBeGreaterThanOrEqual(0);
+      expect(menu.x + menu.width).toBeLessThanOrEqual(width);
+      expect(Math.abs(menu.x + menu.width - (button.x + button.width))).toBeLessThan(2);
+      // Nothing clips it: every option is fully visible.
+      for (const b of await page.locator("#navModesMenu .nav-dropdown-item").evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()))) {
+        expect(b.x).toBeGreaterThanOrEqual(menu.x - 0.5);
+        expect(b.x + b.width).toBeLessThanOrEqual(menu.x + menu.width + 0.5);
+        expect(b.y + b.height).toBeLessThanOrEqual(800);
+      }
+      await page.keyboard.press("Escape");
+      await expect(page.locator("#navModesMenu")).toBeHidden();
+    }
+    // Keyboard: Down opens at the first option, Escape returns to the button.
+    await modes.focus();
+    await page.keyboard.press("ArrowDown");
+    await expect(page.locator('#navModesMenu [data-nav-mode="normal"]')).toBeFocused();
+    await page.keyboard.press("End");
+    await expect(page.locator('#navModesMenu [data-nav-mode="pro"]')).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(modes).toBeFocused();
+    // Kid still opens the workspace's Kid mode, as before.
+    await modes.click();
+    await page.locator('[data-nav-mode="kiddy"]').click();
+    await expect(page.locator("html")).toHaveAttribute("data-palette", "kiddy");
+  });
+
+  test("the Settings gear is drawn larger; Normal's Tutorial has a decorative play symbol; Kiddy has no Tutorial button", async ({ page }) => {
+    await freshPage(page);
+    const gear = await page.locator(".settings-btn svg").boundingBox();
+    const profile = await page.locator(".profile-btn svg").boundingBox();
+    expect(gear.width).toBeGreaterThanOrEqual(24);
+    expect(gear.width).toBeLessThanOrEqual(28);
+    expect(gear.width).toBeGreaterThan(profile.width + 3);
+    const button = await page.locator(".settings-btn").boundingBox();
+    expect(Math.min(button.width, button.height)).toBeGreaterThanOrEqual(40);
+    const tour = page.locator("#tourBtn");
+    await expect(tour).toHaveAccessibleName("Tutorial");
+    await expect(tour).toHaveText("Tutorial");
+    await expect(tour.locator("svg.tour-btn-icon")).toHaveAttribute("aria-hidden", "true");
+    const icon = await tour.locator("svg.tour-btn-icon").boundingBox();
+    const box = await tour.boundingBox();
+    expect(icon.x).toBeGreaterThan(box.x);
+    expect(icon.x + icon.width).toBeLessThan(box.x + box.width / 2);
+    await page.locator("#navModesBtn").click();
+    await page.locator('[data-nav-mode="kiddy"]').click();
+    await expect(page.locator("#tourBtn")).toBeHidden();
+    await expect(page.locator(".topbar").getByRole("button", { name: /Tutorial/ })).toHaveCount(0);
+    // Kiddy's header has the same grouping: Modes just before Settings.
+    const order = await page.locator(".topbar-utilities > :is(button, .utility-menu)").evaluateAll((els) => els.filter((el) => el.getClientRects().length).map((el) => el.id || el.querySelector("button")?.id || el.getAttribute("aria-label")));
+    expect(order).toEqual(["navModesBtn", "Settings", "Profile"]);
   });
 
   // Owner's correction: the Settings gear is drawn about one centre (the

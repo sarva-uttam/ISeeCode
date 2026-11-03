@@ -118,6 +118,11 @@ function initApp() {
   // workspace's own source, document, Explain and run events, each with the
   // document and revision it belongs to. Set up with the lesson, below.
   let emitLesson = () => {};
+  // Kiddy Chat's idle scene and catalogue (set up with the lesson, below):
+  // whether the scene can be seen changed; the active document's language
+  // changed.
+  let refreshKiddyScene = () => {};
+  let kiddyLanguageChanged = () => {};
   // The editor tokens a lesson step points at.
   let lessonSpot = [];
 
@@ -171,6 +176,7 @@ function initApp() {
     },
     onView: (view, { initial, history: how } = {}) => {
       emitLesson({ type: "view", view });
+      refreshKiddyScene();
       if (view === "workspace") {
         requestAnimationFrame(() => editor.restoreView(savedEditorView, { focus: false }));
         tour.showOffer();
@@ -178,6 +184,7 @@ function initApp() {
       }
       // Back or Forward to Home: back to the place it was left (its stop
       // and scroll position, HOME-SCROLL-JOURNEY); otherwise its top.
+      updateAccent();
       if (view === "home") home.show({ restore: !initial && how === "none" ? history.state : null });
       if (view === "lessons") lessons.enter();
       if (view === "help") help.show();
@@ -215,6 +222,38 @@ function initApp() {
       setEditorStatus(LIMIT_MESSAGE);
       announce(LIMIT_MESSAGE);
     } else renderDocTabs();
+  }
+
+  // Choosing a language while reading Lessons (language checkpoint, 3
+  // November 2026): Lessons opens that language's first lesson (the
+  // language already shown changes nothing), and the choice becomes a
+  // history entry with the same URL, so Back returns to the earlier
+  // language and lesson and Forward to this one. The entries record only
+  // { languageId, lessonId } beside whatever state they already had. The
+  // workspace's own handling (openWithLanguage) comes first, unchanged.
+  function chooseLessonLanguage(id) {
+    const before = lessons.place;
+    if (!lessons.selectLanguage(id)) return;
+    const state = history.state && typeof history.state === "object" ? history.state : {};
+    history.replaceState({ ...state, lessons: before }, "");
+    history.pushState({ ...state, lessons: lessons.place }, "");
+  }
+  // Back or Forward to one of those entries restores its place; it is not a
+  // new choice, so no document changes.
+  window.addEventListener("popstate", (event) => {
+    const place = event.state && typeof event.state === "object" ? event.state.lessons : null;
+    if (place && nav.current === "lessons") lessons.restore(place);
+  });
+
+  // The page's language accent (body[data-accent], tokens.css): the
+  // language of what is on screen. The workspace (and Help, Profile,
+  // Settings) use the active document's; Lessons the catalogue's; Home has
+  // its own design and none.
+  function updateAccent() {
+    const view = nav.current;
+    const id = view === "home" ? null : view === "lessons" ? lessons?.languageId : store.getState().languageId;
+    if (id) document.body.dataset.accent = id;
+    else delete document.body.dataset.accent;
   }
 
   // Home (HOME-JOURNEY).
@@ -256,7 +295,12 @@ function initApp() {
       if (nav.current !== "home") nav.show("home");
       home.openMode(id);
     },
-    onLanguage: (id) => openWithLanguage(id, { stay: nav.current === "lessons" }),
+    onLanguage: (id) => {
+      const inLessons = nav.current === "lessons";
+      openWithLanguage(id, { stay: inLessons });
+      // After the workspace's handling, which redraws the lesson shown.
+      if (inLessons) chooseLessonLanguage(id);
+    },
     getLanguageId: () => store.getState().languageId,
   });
 
@@ -272,7 +316,14 @@ function initApp() {
   const lessons = createLessonsView({
     root: document.querySelector('[data-view="lessons"]'),
     getLanguageId: () => store.getState().languageId,
-    setLanguageId: (id) => store.setLanguage(id),
+    onLanguageShown: () => updateAccent(),
+    // A history entry that records a place in Lessons (one made by choosing
+    // a language there) follows the reader to other lessons, so Back and
+    // Forward return to where they were.
+    onPlace: (place) => {
+      const state = history.state;
+      if (nav.current === "lessons" && state && typeof state === "object" && state.lessons) history.replaceState({ ...state, lessons: place }, "");
+    },
     onTry: (code, languageId) => {
       if (!confirmReplace(code)) return;
       store.load({ source: code, languageId, origin: "lesson" });
@@ -410,6 +461,7 @@ function initApp() {
       tab.tabIndex = selected ? 0 : -1;
     }
     if (on && window.matchMedia(NARROW).matches) document.getElementById("learningTitle").focus?.();
+    refreshKiddyScene();
   }
 
   // The Live meaning and Walkthrough tabs only change the view (R1): the
@@ -639,6 +691,8 @@ function initApp() {
 
   function applyLanguageChrome(languageId) {
     document.body.dataset.language = languageId;
+    updateAccent();
+    kiddyLanguageChanged(languageId);
     showProgramInput(takesInput(languageId));
     tour?.refresh();
     // Languages that can't run yet get no Output drawer and no Run button.
@@ -1101,6 +1155,7 @@ function initApp() {
     if (Object.keys(display).length) editor.setDisplay(display);
     editor.setIndent(s.indent);
     practice?.setDisplay({ fontSize: s.fontSize, lineHeight: s.lineHeight, indent: s.indent });
+    refreshKiddyScene();
   }
 
   preferences.subscribe((_, changed) => applySettings(changed));
@@ -1615,7 +1670,8 @@ function initApp() {
 
   // --- Kiddy Mode: Chat, contextual guidance and the guided lesson ------------
   // Kid mode (palette.enabled) presents the workspace as code on the left
-  // and Chat on the right (kiddy-chat.css). Chat offers the lesson; starting
+  // and Chat on the right (kiddy-chat.css). With no lesson, Chat is a scene
+  // with Let's learn!, which opens Kiddy's own catalogue; starting a lesson
   // it opens its own Python document through openDocument, so no code is
   // replaced. The lesson's place lives only in memory (kiddy/lessonEngine.js),
   // and its characters exist only while it is active.
@@ -1700,7 +1756,15 @@ function initApp() {
     // On a phone Chat is below the code: the tip offers the way back.
     onBackToChat: () => document.getElementById("kiddyLesson")?.scrollIntoView({ block: "start" }),
   });
-  const chat = createChatView({ root: kiddyChat, onAction: (id) => lesson.act(id), onStart: () => startLesson() });
+  const chat = createChatView({
+    root: kiddyChat,
+    onAction: (id) => lesson.act(id),
+    onStart: () => startLesson(),
+    getLanguageId: () => store.getState().languageId,
+    motionReduced: () => document.documentElement.dataset.motion !== "allow",
+  });
+  refreshKiddyScene = () => chat.refreshScene();
+  kiddyLanguageChanged = (id) => palette.enabled && chat.languageChanged(id);
   const lesson = createLessonEngine({
     view: chat,
     attention,
@@ -1733,7 +1797,7 @@ function initApp() {
           chat.say(message);
           announce(message);
         }
-        // Focus that was in the lesson's controls goes to the invitation.
+        // Focus that was in the lesson's controls goes to Let's learn!
         if (!document.activeElement || document.activeElement === document.body) chat.startButton.focus({ preventScroll: true });
       },
     },

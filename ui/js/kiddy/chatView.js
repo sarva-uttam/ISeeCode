@@ -1,5 +1,7 @@
-// Kiddy Mode: what the Chat tab shows above the line explanations. With no
-// lesson, a short invitation (no characters). During a lesson, a header
+// Kiddy Mode: what the Chat tab shows. With no lesson, a scene filling Chat
+// with one button, Let's learn!, which opens Kiddy's own lesson catalogue
+// (no characters, no dialogue, no line explanation; idleScene.js owns the
+// background's media). During a lesson, a header
 // with Replay, Pause/Resume and Exit icons, and a conversation filling the
 // panel: the thread of messages, revealed one per tap, between Mr. Bwoo
 // (left) and Ms. Bloo (right), with a footer that says what happens next. The characters exist only while a lesson is active: the
@@ -12,6 +14,8 @@
 // media leaves the name, and the lesson works without any picture.
 
 import { CONTENT } from "./content.js";
+import { KIDDY_LANGUAGES, catalogueLanguageFor, firstKiddyLesson, kiddyLessons } from "./catalogue.js";
+import { createIdleScene } from "./idleScene.js";
 import { h } from "../views/render.js";
 
 // Caption text: `code` in backticks becomes code; {output} parts are the
@@ -33,31 +37,120 @@ function captionNodes(parts) {
 
 const plain = (parts) => parts.map((p) => (p.output !== undefined ? p.output : p.text.replace(/`/g, ""))).join("");
 
-export function createChatView({ root, content = CONTENT, onAction, onStart }) {
+export function createChatView({ root, content = CONTENT, onAction, onStart, getLanguageId = () => "python", motionReduced = () => true, sceneOptions = {} }) {
   const lesson = content.lesson;
   let section = null;
   let parts = null;
   let still = true;
+  // What Chat shows (Kiddy idle-screen checkpoint, 3 November 2026), one
+  // at a time, never stacked: "idle" (the scene and Let's learn!),
+  // "catalogue" (Kiddy's own lessons) or "lesson" (the active lesson).
+  let state = "idle";
+  let enabled = false;
+  let catalogueLanguage = null;
 
-  // --- The invitation (no lesson) ---------------------------------------------
+  // A problem starting a lesson or a lesson's end, said once to assistive
+  // technology; visible only in the catalogue (the idle scene has no text
+  // but its button).
+  const status = h("p", { class: "kchat-status", role: "status" });
 
-  const inviteStatus = h("p", { class: "kinvite-status", role: "status" });
-  const startBtn = h("button", { type: "button", class: "primary-btn kinvite-start", id: "kiddyStartBtn", onclick: () => onStart() }, "Start the lesson");
-  const invite = h(
+  // --- Idle: a scene filling Chat, with one button in its centre ---------------
+
+  const sceneLayer = h("div", { class: "kscene-media", "aria-hidden": "true", dataset: { media: "pending" } });
+  const learnBtn = h("button", { type: "button", class: "kscene-learn", id: "kiddyLearnBtn", onclick: () => showCatalogue({ focus: true }) }, "Let\u2019s learn!");
+  // Pausing the background's motion: outside the centre, shown only when
+  // there is motion to pause (Settings > Motion also stops it).
+  const pauseBtn = h("button", { type: "button", class: "kscene-pause", id: "kiddyScenePause", hidden: true, "aria-pressed": "false" }, h("span", { class: "kscene-pause-mark", "aria-hidden": "true" }));
+  const scene = h("section", { class: "kscene", id: "kiddyScene", "aria-label": "Kid lessons" }, sceneLayer, h("div", { class: "kscene-centre" }, learnBtn), pauseBtn);
+  const media = createIdleScene({ layer: sceneLayer, pauseBtn, motionReduced, ...sceneOptions });
+
+  // --- The catalogue: Kiddy's own lessons, by language -----------------------
+
+  const catList = h("ul", { class: "kcat-list", id: "kiddyCatalogueList" });
+  const catLanguages = h("div", { class: "kcat-languages", role: "group", "aria-label": "Language" });
+  const langButtons = new Map();
+  for (const language of KIDDY_LANGUAGES) {
+    const btn = h("button", { type: "button", class: "kcat-language", "aria-pressed": "false", dataset: { kiddyLanguage: language.id }, onclick: () => chooseLanguage(language.id, { focus: true }) }, language.label);
+    langButtons.set(language.id, btn);
+    catLanguages.append(btn);
+  }
+  const catTitle = h("h3", { class: "kcat-title", id: "kiddyCatalogueTitle", tabindex: "-1", text: "Kid lessons" });
+  const catBack = h("button", { type: "button", class: "secondary-btn kcat-back", id: "kiddyCatalogueBack", onclick: () => showIdle({ focus: true }) }, "Back");
+  const catalogue = h(
     "section",
-    { class: "kinvite", "aria-labelledby": "kiddyInviteTitle" },
-    h("div", { class: "kinvite-icon", "aria-hidden": "true" }, h("span", { text: "Py" })),
-    h(
-      "div",
-      { class: "kinvite-body" },
-      h("h3", { class: "kinvite-title", id: "kiddyInviteTitle", text: lesson.title }),
-      h("p", { class: "kinvite-sub", text: `${lesson.subtitle} Mr. Bwoo and Ms. Bloo show you how, with real Python.` }),
-      h("div", { class: "kinvite-actions" }, startBtn),
-      inviteStatus
-    )
+    { class: "kcat", id: "kiddyCatalogue", "aria-labelledby": "kiddyCatalogueTitle" },
+    h("div", { class: "kcat-head" }, catTitle, catBack),
+    catLanguages,
+    catList
   );
-  // The invitation is in the page only in Kid mode (setEnabled), so Normal's
-  // explanation panel holds exactly what it did before.
+  let startBtn = null;
+
+  function renderCatalogue() {
+    for (const [id, btn] of langButtons) btn.setAttribute("aria-pressed", String(id === catalogueLanguage));
+    catList.replaceChildren();
+    startBtn = null;
+    const label = KIDDY_LANGUAGES.find((l) => l.id === catalogueLanguage)?.label || catalogueLanguage;
+    const items = kiddyLessons(catalogueLanguage);
+    catList.dataset.language = catalogueLanguage;
+    if (!items.length) {
+      catList.append(h("li", { class: "kcat-empty", text: `No Kid lessons for ${label} yet.` }));
+      return;
+    }
+    items.forEach((item, i) => {
+      const button = item.available
+        ? h("button", { type: "button", class: "primary-btn kcat-start", id: i === 0 ? "kiddyStartBtn" : null, "aria-describedby": `kiddyLesson-${item.id}`, dataset: { lesson: item.id }, onclick: () => onStart(item.id) }, "Start")
+        : h("span", { class: "kcat-unavailable", text: "Not available yet" });
+      if (item.available && !startBtn) startBtn = button;
+      catList.append(
+        h(
+          "li",
+          { class: `kcat-item${item.available ? "" : " is-unavailable"}` },
+          h("span", { class: "kcat-number", "aria-hidden": "true", text: String(i + 1) }),
+          h("span", { class: "kcat-text", id: `kiddyLesson-${item.id}` }, h("span", { class: "kcat-name", text: item.title }), h("span", { class: "kcat-sub", text: `${item.subtitle} ${item.status}.` })),
+          button
+        )
+      );
+    });
+  }
+
+  // A language chosen in the catalogue: its first available Kid lesson.
+  function chooseLanguage(id, { focus = false } = {}) {
+    if (id === catalogueLanguage) return;
+    catalogueLanguage = id;
+    renderCatalogue();
+    if (focus) langButtons.get(id)?.focus();
+  }
+
+  // --- Switching between the states --------------------------------------------
+
+  function place(next) {
+    state = next;
+    if (!enabled) return;
+    if (next !== "idle") media.unmount();
+    for (const [name, el] of [["idle", scene], ["catalogue", catalogue]]) {
+      if (name === next && !el.isConnected) root.prepend(el);
+      else if (name !== next) el.remove();
+    }
+    if (!status.isConnected) root.append(status);
+    status.classList.toggle("sr-only", next !== "catalogue");
+    root.dataset.chat = next;
+    root.parentElement?.classList.toggle("is-kiddy-idle", next === "idle");
+    root.parentElement?.classList.toggle("is-kiddy-catalogue", next === "catalogue");
+    if (next === "idle") media.mount();
+  }
+
+  function showIdle({ focus = false } = {}) {
+    place("idle");
+    if (focus) learnBtn.focus({ preventScroll: true });
+  }
+
+  function showCatalogue({ focus = false } = {}) {
+    catalogueLanguage = catalogueLanguageFor(getLanguageId());
+    status.textContent = "";
+    renderCatalogue();
+    place("catalogue");
+    if (focus) catTitle.focus({ preventScroll: true });
+  }
 
   // --- A character ------------------------------------------------------------
 
@@ -282,12 +375,16 @@ export function createChatView({ root, content = CONTENT, onAction, onStart }) {
 
   function render(model) {
     if (!model.active) {
+      // After a lesson (exit, finish, leaving): back to the idle scene.
+      const had = Boolean(section);
       destroy();
-      invite.hidden = false;
+      if (had || state === "lesson") showIdle();
       return;
     }
-    invite.hidden = true;
-    inviteStatus.textContent = "";
+    if (state !== "lesson") {
+      status.textContent = "";
+      place("lesson");
+    }
     if (!section) {
       parts = build();
       section = parts.el;
@@ -352,17 +449,49 @@ export function createChatView({ root, content = CONTENT, onAction, onStart }) {
 
   return {
     render,
+    // Kid mode on or off. Off, nothing of Chat's own is in the page (and no
+    // media is loaded), so Normal's explanation panel is as it was.
     setEnabled(on) {
-      if (on && !invite.isConnected) root.prepend(invite);
-      else if (!on) invite.remove();
+      enabled = on;
+      if (on) {
+        place(state);
+        return;
+      }
+      media.unmount();
+      scene.remove();
+      catalogue.remove();
+      status.remove();
+      delete root.dataset.chat;
+      root.parentElement?.classList.remove("is-kiddy-idle", "is-kiddy-catalogue");
     },
-    // A problem starting the lesson (the document limit), shown on the
-    // invitation.
+    // Whether the scene can be seen changed (the Summary tab, another
+    // view, the page hidden, Settings > Motion): play or pause its media.
+    refreshScene() {
+      if (enabled && state === "idle") media.update();
+    },
+    // The active document's language changed (the header's Languages)
+    // while the catalogue is open: that language's catalogue, at its first
+    // available Kid lesson; never Normal's lessons.
+    languageChanged(id) {
+      if (enabled && state === "catalogue" && KIDDY_LANGUAGES.some((l) => l.id === id)) chooseLanguage(id);
+    },
+    showIdle,
+    showCatalogue,
+    // A problem starting the lesson (the document limit), or how a lesson
+    // ended.
     say(message) {
-      inviteStatus.textContent = message;
+      status.textContent = message;
     },
+    // Where focus goes when a lesson ends: Let's learn!
     get startButton() {
-      return startBtn;
+      return state === "catalogue" && startBtn ? startBtn : learnBtn;
     },
+    get state() {
+      return state;
+    },
+    get media() {
+      return media;
+    },
+    firstLesson: firstKiddyLesson,
   };
 }

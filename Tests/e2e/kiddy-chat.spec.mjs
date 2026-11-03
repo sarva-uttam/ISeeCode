@@ -51,13 +51,13 @@ test("Chat replaces Live meaning and the heading band in Kiddy only; Walkthrough
   // No band: the tabs start at the panel's top edge.
   const gap = await page.evaluate(() => document.getElementById("liveTab").getBoundingClientRect().top - document.getElementById("learningPanel").getBoundingClientRect().top);
   expect(gap).toBeLessThan(4);
-  // Idle Chat: an invitation and the real line explanation, no characters,
-  // no pretend conversation.
-  await expect(page.locator(".kinvite")).toBeVisible();
+  // Idle Chat (Kiddy idle-screen checkpoint): the scene and its one
+  // button; no characters, no conversation and no line explanation.
+  await expect(page.locator("#kiddyScene")).toBeVisible();
   await expect(characters(page)).toHaveCount(0);
   await expect(page.locator(".kbubble")).toHaveCount(0);
   await page.locator("#codeInput").fill("int age = 5;");
-  await expect(page.locator("#liveBody")).toContainText("Line 1");
+  await expect(page.locator("#liveBody")).toBeHidden();
   await page.locator("#explainBtn").click();
   await expect(page.locator("#walkTab")).toHaveAttribute("aria-selected", "true");
   await expect(page.locator("#detailView")).toBeVisible();
@@ -205,6 +205,9 @@ test("dimmed controls stay usable and focus is never trapped", async ({ page }) 
 
 test("keyboard: Enter on the focused conversation reveals one message; Enter in the editor or on a control does not", async ({ page }) => {
   await openKiddy(page);
+  await page.locator("#kiddyLearnBtn").focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#kiddyCatalogue")).toBeVisible();
   await page.locator("#kiddyStartBtn").focus();
   await page.keyboard.press("Enter");
   await atStep(page, "open.snake");
@@ -345,6 +348,7 @@ test("a touch tap reveals exactly one message", async ({ browser }) => {
   const context = await browser.newContext({ hasTouch: true, viewport: { width: 1180, height: 820 } });
   const page = await context.newPage();
   await openKiddy(page);
+  await page.locator("#kiddyLearnBtn").tap();
   await page.locator("#kiddyStartBtn").tap();
   await atStep(page, "open.snake");
   await page.locator("#kiddyCueText").tap();
@@ -421,15 +425,16 @@ test("starting and exiting keep every existing document; the lesson's tab is nam
   await expect(page.locator(".doc-item.is-active")).toContainText("Say hello 2");
   await expect(page.locator(".doc-item")).toHaveCount(3);
   await control(page, "exit").click();
-  await expect(page.locator(".kinvite-status")).toContainText("Say hello 2");
+  await expect(page.locator(".kchat-status")).toContainText("Say hello 2");
   await expect(page.locator(".doc-item")).toHaveCount(3);
   const stored = await page.evaluate(() => JSON.parse(localStorage.getItem("iseecode.documents.v1")));
   for (const doc of JSON.parse(before).documents) expect(stored.documents.find((d) => d.id === doc.id).source).toBe(doc.source);
 
   const full = await page.context().newPage();
   await openKiddy(full, { documents: docs(10) });
+  await full.locator("#kiddyLearnBtn").click();
   await full.locator("#kiddyStartBtn").click();
-  await expect(full.locator(".kinvite-status")).toContainText("10 documents are open");
+  await expect(full.locator(".kchat-status")).toContainText("10 documents are open");
   await expect(full.locator(".doc-item")).toHaveCount(10);
   await expect(characters(full)).toHaveCount(0);
 });
@@ -502,6 +507,7 @@ test("motion: reduced motion shows stills only; otherwise only the idle clip mov
 
   const moving = await page.context().newPage();
   await openKiddy(moving, { motion: "allow" });
+  await moving.locator("#kiddyLearnBtn").click();
   await moving.locator("#kiddyStartBtn").click();
   await atStep(moving, "open.snake");
   await expect.poll(() => moving.evaluate(() => [...document.querySelectorAll("video.kchar-clip")].filter((v) => !v.hidden && !v.paused).length)).toBeGreaterThan(0);

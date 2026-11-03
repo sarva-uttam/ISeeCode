@@ -37,6 +37,8 @@ const beat = (page) => list(page).getAttribute("data-beat");
 const shot = (page, name) => page.screenshot({ path: join(out, `${name}.png`) });
 
 async function start(page) {
+  // Idle Chat's Let's learn! opens the catalogue (3 November 2026).
+  await page.click("#kiddyLearnBtn");
   await page.click("#kiddyStartBtn");
   await page.waitForSelector("#kiddyThread .kbubble");
   await page.waitForTimeout(300);

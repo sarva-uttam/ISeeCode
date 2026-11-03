@@ -37,16 +37,6 @@
         <li><button type="button" class="nav-btn" data-nav-view="workspace">Workspace</button></li>
         <li><button type="button" class="nav-btn" data-nav-view="lessons">Lessons</button></li>
         <li class="nav-menu" data-gesture-ignore>
-          <button type="button" class="nav-btn nav-menu-btn" id="navModesBtn" aria-expanded="false" aria-controls="navModesMenu">Modes<svg class="chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-          <div class="nav-dropdown" id="navModesMenu" hidden>
-            <ul class="nav-dropdown-list" aria-label="Modes">
-              <li><a class="nav-dropdown-item" href="./" data-nav-mode="normal"><span class="nav-dropdown-name">Normal</span><span class="nav-dropdown-note">Plain-English explanations</span></a></li>
-              <li><a class="nav-dropdown-item" href="?palette=kiddy#/workspace" data-nav-mode="kiddy"><span class="nav-dropdown-name">Kid</span><span class="nav-dropdown-note">Development preview</span></a></li>
-              <li><a class="nav-dropdown-item" href="./" data-nav-mode="pro"><span class="nav-dropdown-name">Pro</span><span class="nav-dropdown-note">Not built yet</span></a></li>
-            </ul>
-          </div>
-        </li>
-        <li class="nav-menu" data-gesture-ignore>
           <button type="button" class="nav-btn nav-menu-btn" id="navLanguagesBtn" aria-expanded="false" aria-controls="navLanguagesMenu">Languages<svg class="chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <div class="nav-dropdown" id="navLanguagesMenu" hidden>
             <ul class="nav-dropdown-list" id="navLanguagesList" aria-label="Languages"></ul>
@@ -60,9 +50,22 @@
       <span id="kiddyPaletteLabel" class="kiddy-palette-label" hidden>Kiddy · Development preview</span>
       <!-- Tutorial (R5.4, renamed from Quick tour): shown in the workspace
            only; replays the tutorial. -->
-      <button type="button" class="tool-btn tour-btn" id="tourBtn" aria-haspopup="dialog">Tutorial</button>
-      <button type="button" class="icon-btn" data-nav-view="settings" aria-label="Settings" title="Settings">
-        <svg class="utility-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10.12 5 L10.35 2.64 A9.5 9.5 0 0 1 13.65 2.64 L13.88 5 A7.25 7.25 0 0 1 15.63 5.72 L17.45 4.22 A9.5 9.5 0 0 1 19.78 6.55 L18.28 8.38 A7.25 7.25 0 0 1 19 10.12 L21.36 10.35 A9.5 9.5 0 0 1 21.36 13.65 L19 13.88 A7.25 7.25 0 0 1 18.28 15.63 L19.78 17.45 A9.5 9.5 0 0 1 17.45 19.78 L15.63 18.28 A7.25 7.25 0 0 1 13.88 19 L13.65 21.36 A9.5 9.5 0 0 1 10.35 21.36 L10.12 19 A7.25 7.25 0 0 1 8.38 18.28 L6.55 19.78 A9.5 9.5 0 0 1 4.22 17.45 L5.72 15.63 A7.25 7.25 0 0 1 5 13.88 L2.64 13.65 A9.5 9.5 0 0 1 2.64 10.35 L5 10.12 A7.25 7.25 0 0 1 5.72 8.38 L4.22 6.55 A9.5 9.5 0 0 1 6.55 4.22 L8.38 5.72 A7.25 7.25 0 0 1 10.12 5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+      <button type="button" class="tool-btn tour-btn" id="tourBtn" aria-haspopup="dialog"><svg class="tour-btn-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5 3.25v9.5L12.5 8z" fill="currentColor"/></svg>Tutorial</button>
+      <!-- Modes (moved beside Settings, header checkpoint 3 November 2026):
+           the same disclosure as Languages (headerMenus.js), its list
+           aligned to the button's right edge. -->
+      <div class="nav-menu utility-menu" data-gesture-ignore>
+        <button type="button" class="nav-btn nav-menu-btn utility-menu-btn" id="navModesBtn" aria-expanded="false" aria-controls="navModesMenu">Modes<svg class="chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="nav-dropdown" id="navModesMenu" hidden>
+          <ul class="nav-dropdown-list" aria-label="Modes">
+            <li><a class="nav-dropdown-item" href="./" data-nav-mode="normal"><span class="nav-dropdown-name">Normal</span><span class="nav-dropdown-note">Plain-English explanations</span></a></li>
+            <li><a class="nav-dropdown-item" href="?palette=kiddy#/workspace" data-nav-mode="kiddy"><span class="nav-dropdown-name">Kid</span><span class="nav-dropdown-note">Development preview</span></a></li>
+            <li><a class="nav-dropdown-item" href="./" data-nav-mode="pro"><span class="nav-dropdown-name">Pro</span><span class="nav-dropdown-note">Not built yet</span></a></li>
+          </ul>
+        </div>
+      </div>
+      <button type="button" class="icon-btn settings-btn" data-nav-view="settings" aria-label="Settings" title="Settings">
+        <svg class="utility-icon settings-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10.12 5 L10.35 2.64 A9.5 9.5 0 0 1 13.65 2.64 L13.88 5 A7.25 7.25 0 0 1 15.63 5.72 L17.45 4.22 A9.5 9.5 0 0 1 19.78 6.55 L18.28 8.38 A7.25 7.25 0 0 1 19 10.12 L21.36 10.35 A9.5 9.5 0 0 1 21.36 13.65 L19 13.88 A7.25 7.25 0 0 1 18.28 15.63 L19.78 17.45 A9.5 9.5 0 0 1 17.45 19.78 L15.63 18.28 A7.25 7.25 0 0 1 13.88 19 L13.65 21.36 A9.5 9.5 0 0 1 10.35 21.36 L10.12 19 A7.25 7.25 0 0 1 8.38 18.28 L6.55 19.78 A9.5 9.5 0 0 1 4.22 17.45 L5.72 15.63 A7.25 7.25 0 0 1 5 13.88 L2.64 13.65 A9.5 9.5 0 0 1 2.64 10.35 L5 10.12 A7.25 7.25 0 0 1 5.72 8.38 L4.22 6.55 A9.5 9.5 0 0 1 6.55 4.22 L8.38 5.72 A7.25 7.25 0 0 1 10.12 5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
       </button>
       <button type="button" class="icon-btn profile-btn" data-nav-view="profile" aria-label="Profile" title="Profile: your saved work">
         <svg class="utility-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8.5" r="3.75" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.75 19.5c.9-3.6 3.8-5.5 7.25-5.5s6.35 1.9 7.25 5.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>

@@ -210,7 +210,7 @@ test.describe("keyboard and focus", () => {
       if (stop.text === "Skip to the code editor") break;
     }
     const names = stops.map((s) => s.id || s.text);
-    const order = ["ISeeCode home", "Workspace", "Lessons", "navModesBtn", "navLanguagesBtn", "Help", "Settings", "Profile", "fileBtn", "saveBtn", "explainBtn", "newDocBtn", "codeInput", "liveTab"];
+    const order = ["ISeeCode home", "Workspace", "Lessons", "navLanguagesBtn", "Help", "tourBtn", "navModesBtn", "Settings", "Profile", "fileBtn", "saveBtn", "explainBtn", "newDocBtn", "codeInput", "liveTab"];
     for (const expected of order) expect(names, expected).toContain(expected);
     for (let i = 1; i < order.length; i += 1) expect(names.indexOf(order[i]), `${order[i]} after ${order[i - 1]}`).toBeGreaterThan(names.indexOf(order[i - 1]));
     // C++: no Run button to reach.

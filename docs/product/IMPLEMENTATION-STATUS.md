@@ -2,8 +2,10 @@
 > fills the right panel; messages appear one per tap (taps never skip a
 > coding task); Replay, Pause/Resume and Exit are header icons; Kiddy calls
 > Walkthrough "Summary". Unit 738 (716 passed, 22 skipped); native passed;
-> full suite 1183 passed, **5 failed (not rerun: 4 Firefox Home-journey, 1
-> python-interactive; outside this change)**, 2 skipped. See
+> full suite 1188 passed, 0 failed, 2 skipped, after fixing a Firefox Home
+> slowdown this checkpoint's CSS `:has()` rules caused (the first run's
+> four Home failures); `python-interactive.spec.mjs:110` is timing-sensitive
+> on the baseline too. See
 > [K3-CHAT-WORKSPACE.md](../../kid-mode/K3-CHAT-WORKSPACE.md#conversation-thread-checkpoint-3-november-2026).
 > Not owner-approved.
 

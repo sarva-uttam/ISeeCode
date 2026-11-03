@@ -351,17 +351,19 @@ Evidence: [review/k3-chat-thread/README.md](review/k3-chat-thread/README.md).
 | Native | All passed |
 | Content check | Up to date, no rule broken |
 | Kiddy specs, both engines (`kiddy-chat`, `kiddy-chat-run`, `kiddy-palette`, `responsive`) after the last fix | All passed (1 skip: forced colours in Firefox) |
-| Full monitored browser suite (51.7 min) | 1183 passed, **5 failed**, 0 flaky, 2 skipped |
+| Full monitored browser suite, final code (47.0 min) | 1188 passed, 0 failed, 0 flaky, 2 skipped |
 
-**The five failures are not resolved and were not rerun** (the session's
-usage limit was reached). Four are Firefox Home-journey animation tests
-(`home-journey.spec.mjs` lines 352, 374, 709, 825); one is
-`python-interactive.spec.mjs:110` in Chromium. None of those pages or
-runners is touched by this checkpoint, and the Home test is the documented
-intermittent Firefox Home failure; the sampler recorded swapping and up to
-28 runnable threads during the run (machine pressure). That is a likely
-explanation, not a verified one: they need a rerun before this checkpoint
-is considered clean.
+**A regression found and fixed.** The first full run (1183 passed, 5
+failed) had four Firefox Home-journey failures. The previous checkpoint's
+code (`43479b0`) passed the whole Home file (72/72) where `0c30525` failed
+it twice, so they were this checkpoint's: four new CSS `:has()` rules
+(the full-height lesson layout and the footer) made Firefox restyle much
+more of the page, slowing Home's timed animations. They are now classes
+set by `chatView.js`; the Home file then passed 72/72 twice and the full
+run above is clean. The fifth failure, `python-interactive.spec.mjs:110`, is
+not this checkpoint's: it failed 4 of 5 times on the commit before any Chat
+workspace work (`02c4153`) and 1 of 3 on this code (runs of 17–31 s against
+its 30 s limit); it passed in the final full run.
 
 New tests: one message per tap, double click and touch tap, scrolling,
 text selection, controls, tabs and the editor not advancing, keyboard on

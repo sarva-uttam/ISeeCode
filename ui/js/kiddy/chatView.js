@@ -264,6 +264,7 @@ export function createChatView({ root, content = CONTENT, onAction, onStart }) {
     parts.teacher.release();
     parts.student.release();
     section.remove();
+    root.parentElement?.classList.remove("has-lesson");
     section = null;
     parts = null;
     canTap = false;
@@ -291,6 +292,7 @@ export function createChatView({ root, content = CONTENT, onAction, onStart }) {
       parts = build();
       section = parts.el;
       root.append(section);
+      root.parentElement?.classList.add("has-lesson");
     }
     still = model.still;
     section.classList.toggle("is-still", still);
@@ -332,6 +334,7 @@ export function createChatView({ root, content = CONTENT, onAction, onStart }) {
     if (cue.example) parts.exampleBtn.textContent = cue.example;
     parts.helpBtn.hidden = !(cue.kind === "task" && model.help);
     parts.whereBtn.hidden = !model.showWhere || cue.kind === "paused";
+    parts.cue.querySelector(".kcue-actions").classList.toggle("is-empty", parts.exampleBtn.hidden && parts.helpBtn.hidden && parts.whereBtn.hidden);
 
     if (stick) toLatest();
 

@@ -119,7 +119,7 @@
 
 /* While a lesson is on, Chat is the lesson: the line explanation waits in
    Walkthrough (Explain) and returns when the lesson ends. */
-.kiddy-chat:has(.klesson) + .live-body {
+.live-view.has-lesson > .live-body {
   display: none;
 }
 
@@ -187,17 +187,19 @@
 
 /* --- The lesson ------------------------------------------------------------ */
 
-/* During a lesson the Chat tab is one column: the header, then the
+/* During a lesson (.has-lesson, set by chatView.js; classes rather than
+   :has(), which made Firefox restyle far more of the page) the Chat tab is
+   one column: the header, then the
    conversation taking every remaining pixel down to the panel's bottom;
    only the thread scrolls. */
-.live-view:has(.klesson) {
+.live-view.has-lesson {
   display: flex;
   flex-direction: column;
   overflow: hidden;
   padding-bottom: 0.75rem;
 }
 
-.live-view:has(.klesson) > .kiddy-chat {
+.live-view.has-lesson > .kiddy-chat {
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
@@ -605,7 +607,7 @@
   margin-left: auto;
 }
 
-.kcue[data-kind="tap"] .kcue-actions:not(:has(button:not([hidden]))) {
+.kcue-actions.is-empty {
   display: none;
 }
 

@@ -1,6 +1,6 @@
 # JS.C10 — Make a pet greeting
 
-Language: JavaScript. Revision 1.
+Language: JavaScript. Revision 2.
 Status: authoring draft; not wired into lesson engine; owner, family and app-runtime review pending.
 
 ## Teacher chapter card
@@ -17,9 +17,9 @@ Status: authoring draft; not wired into lesson engine; owner, family and app-run
 
 ## Opening conversation
 
-**Bwoo** [JS.C10.OPEN.01]: Let’s try JavaScript together.
+**Bwoo** [JS.C10.OPEN.01]: What shall our program do?
 
-**Bloo** [JS.C10.OPEN.02]: What shall our program do?
+**Bloo** [JS.C10.OPEN.02]: I’d like to find out.
 
 **Bwoo** [JS.C10.OPEN.03]: Combine familiar code into one personal small program.
 
@@ -37,7 +37,7 @@ Status: authoring draft; not wired into lesson engine; owner, family and app-run
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [JS.C10.M01.001]: What shall our program do?
+**Bwoo** [JS.C10.M01.001]: What shall our program do?
 
 **Bwoo** [JS.C10.M01.002]: Let us make a greeting for a pet.
 
@@ -122,7 +122,7 @@ console.log("Hello, pet!");
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [JS.C10.M02.001]: Where can we keep our pet choice?
+**Bwoo** [JS.C10.M02.001]: Where can we keep our pet choice?
 
 **Bwoo** [JS.C10.M02.002]: Use a variable for the pet text.
 
@@ -208,7 +208,7 @@ console.log(pet);
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [JS.C10.M03.001]: Can cat and dog get different greetings?
+**Bwoo** [JS.C10.M03.001]: Can cat and dog get different greetings?
 
 **Bwoo** [JS.C10.M03.002]: Use a comparison and two branches.
 
@@ -301,7 +301,7 @@ else
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [JS.C10.M04.001]: What if the greeting surprises us?
+**Bwoo** [JS.C10.M04.001]: What if the greeting surprises us?
 
 **Bwoo** [JS.C10.M04.002]: Keep the code and compare its check with our goal.
 
@@ -394,7 +394,7 @@ else
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [JS.C10.M05.001]: Can I choose both messages?
+**Bwoo** [JS.C10.M05.001]: Can I choose both messages?
 
 **Bwoo** [JS.C10.M05.002]: Yes.
 

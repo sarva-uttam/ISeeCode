@@ -1,6 +1,6 @@
 # JS.C01 — Let’s make a message
 
-Language: JavaScript. Revision 1.
+Language: JavaScript. Revision 2.
 Status: authoring draft; not wired into lesson engine; owner, family and app-runtime review pending.
 
 ## Teacher chapter card
@@ -17,9 +17,9 @@ Status: authoring draft; not wired into lesson engine; owner, family and app-run
 
 ## Opening conversation
 
-**Bwoo** [JS.C01.OPEN.01]: Let’s try JavaScript together.
+**Bwoo** [JS.C01.OPEN.01]: What can we make the computer do?
 
-**Bloo** [JS.C01.OPEN.02]: What can we make the computer do?
+**Bloo** [JS.C01.OPEN.02]: I’d like to find out.
 
 **Bwoo** [JS.C01.OPEN.03]: Show a message with one real instruction.
 
@@ -37,7 +37,7 @@ Status: authoring draft; not wired into lesson engine; owner, family and app-run
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [JS.C01.M01.001]: What can we make the computer do?
+**Bwoo** [JS.C01.M01.001]: What can we make the computer do?
 
 **Bwoo** [JS.C01.M01.002]: We can write an instruction that shows a message.
 
@@ -129,7 +129,7 @@ console.log("Hello!");
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: editor.
 
-**Bloo** [JS.C01.M02.001]: Where do our instructions go?
+**Bwoo** [JS.C01.M02.001]: Where do our instructions go?
 
 **Bwoo** [JS.C01.M02.002]: We write them in the code editor.
 
@@ -216,7 +216,7 @@ console.log("Hello!");
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [JS.C01.M03.001]: How does our message reach the screen?
+**Bwoo** [JS.C01.M03.001]: How does our message reach the screen?
 
 **Bwoo** [JS.C01.M03.002]: This output instruction shows the text in quotes.
 
@@ -311,7 +311,7 @@ console.log("Hello!");
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [JS.C01.M04.001]: What if a quote mark is missing?
+**Bwoo** [JS.C01.M04.001]: What if a quote mark is missing?
 
 **Bwoo** [JS.C01.M04.002]: The message needs its closing quote.
 
@@ -410,7 +410,7 @@ Keep actual diagnostics under Technical details. Source checks must support the 
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [JS.C01.M05.001]: Can the message be mine?
+**Bwoo** [JS.C01.M05.001]: Can the message be mine?
 
 **Bwoo** [JS.C01.M05.002]: Yes.
 

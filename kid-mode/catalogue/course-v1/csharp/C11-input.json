@@ -1,7 +1,7 @@
 {
   "schema": "iseecode.kiddy-authoring/1",
   "id": "CS.C11",
-  "revision": 1,
+  "revision": 2,
   "languageId": "csharp",
   "locale": "en",
   "title": "Read a prepared answer",
@@ -24,14 +24,14 @@
     {
       "id": "CS.C11.OPEN.01",
       "speaker": "Bwoo",
-      "caption": "Let’s try C# together.",
+      "caption": "Does it read what I type during the run?",
       "recordingId": "CS.C11.OPEN.01",
       "audioStatus": "pending"
     },
     {
       "id": "CS.C11.OPEN.02",
       "speaker": "Bloo",
-      "caption": "Does it read what I type during the run?",
+      "caption": "I’d like to find out.",
       "recordingId": "CS.C11.OPEN.02",
       "audioStatus": "pending"
     },
@@ -124,12 +124,12 @@
       "messages": [
         {
           "id": "CS.C11.M01.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "Does it read what I type during the run?",
           "phase": "notice",
           "recordingId": "CS.C11.M01.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "CS.C11.M01.002",
@@ -417,12 +417,12 @@
       "messages": [
         {
           "id": "CS.C11.M02.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "How will we see our question?",
           "phase": "notice",
           "recordingId": "CS.C11.M02.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "CS.C11.M02.002",
@@ -683,12 +683,12 @@
       "messages": [
         {
           "id": "CS.C11.M03.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "Which answer comes next?",
           "phase": "notice",
           "recordingId": "CS.C11.M03.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "CS.C11.M03.002",
@@ -952,12 +952,12 @@
       "messages": [
         {
           "id": "CS.C11.M04.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "Is no line the same as blank text?",
           "phase": "notice",
           "recordingId": "CS.C11.M04.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "CS.C11.M04.002",
@@ -1254,12 +1254,12 @@
       "messages": [
         {
           "id": "CS.C11.M05.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "Can our program show my choice?",
           "phase": "notice",
           "recordingId": "CS.C11.M05.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "CS.C11.M05.002",

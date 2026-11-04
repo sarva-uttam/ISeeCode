@@ -1,7 +1,7 @@
 {
   "schema": "iseecode.kiddy-authoring/1",
   "id": "CPP.C11",
-  "revision": 1,
+  "revision": 2,
   "languageId": "cpp",
   "locale": "en",
   "title": "A careful look at an address",
@@ -24,7 +24,7 @@
     {
       "id": "CPP.C11.OPEN.01",
       "speaker": "Bwoo",
-      "caption": "Let’s try C++ together.",
+      "caption": "What does this arrow point to?",
       "recordingId": "CPP.C11.OPEN.01",
       "audioStatus": "pending"
     },
@@ -38,7 +38,7 @@
     {
       "id": "CPP.C11.OPEN.03",
       "speaker": "Bloo",
-      "caption": "What does this arrow point to?",
+      "caption": "I’d like to find out.",
       "recordingId": "CPP.C11.OPEN.03",
       "audioStatus": "pending"
     },
@@ -130,12 +130,12 @@
       "messages": [
         {
           "id": "CPP.C11.M01.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "What does this arrow point to?",
           "phase": "notice",
           "recordingId": "CPP.C11.M01.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "CPP.C11.M01.002",
@@ -408,12 +408,12 @@
       "messages": [
         {
           "id": "CPP.C11.M02.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "Is a pointer the number itself?",
           "phase": "notice",
           "recordingId": "CPP.C11.M02.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "CPP.C11.M02.002",
@@ -710,12 +710,12 @@
       "messages": [
         {
           "id": "CPP.C11.M03.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "How do we reach the number?",
           "phase": "notice",
           "recordingId": "CPP.C11.M03.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "CPP.C11.M03.002",
@@ -976,12 +976,12 @@
       "messages": [
         {
           "id": "CPP.C11.M04.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "Can following it change apples?",
           "phase": "notice",
           "recordingId": "CPP.C11.M04.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "CPP.C11.M04.002",
@@ -1243,12 +1243,12 @@
       "messages": [
         {
           "id": "CPP.C11.M05.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "Can we follow every pointer?",
           "phase": "notice",
           "recordingId": "CPP.C11.M05.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "CPP.C11.M05.002",

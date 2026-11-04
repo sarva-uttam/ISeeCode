@@ -1,6 +1,6 @@
 # JS.C11 — Give one pet named details
 
-Language: JavaScript. Revision 1.
+Language: JavaScript. Revision 2.
 Status: authoring draft; not wired into lesson engine; owner, family and app-runtime review pending; extension readiness check: child can trace names, choices, collections and helper calls with support; do not auto-unlock by age or clicks.
 
 ## Teacher chapter card
@@ -17,9 +17,9 @@ Status: authoring draft; not wired into lesson engine; owner, family and app-run
 
 ## Opening conversation
 
-**Bwoo** [JS.C11.OPEN.01]: Let’s try JavaScript together.
+**Bwoo** [JS.C11.OPEN.01]: Can we keep its name and sound together?
 
-**Bloo** [JS.C11.OPEN.02]: Can we keep its name and sound together?
+**Bloo** [JS.C11.OPEN.02]: I’d like to find out.
 
 **Bwoo** [JS.C11.OPEN.03]: Read and change properties on a simple object.
 
@@ -37,7 +37,7 @@ Status: authoring draft; not wired into lesson engine; owner, family and app-run
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [JS.C11.M01.001]: Can we keep its name and sound together?
+**Bwoo** [JS.C11.M01.001]: Can we keep its name and sound together?
 
 **Bwoo** [JS.C11.M01.002]: An object can have named properties.
 
@@ -130,7 +130,7 @@ console.log(pet.name);
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [JS.C11.M02.001]: How do we ask for the sound?
+**Bwoo** [JS.C11.M02.001]: How do we ask for the sound?
 
 **Bwoo** [JS.C11.M02.002]: The dot reaches a named property.
 
@@ -216,7 +216,7 @@ console.log(pet.sound);
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [JS.C11.M03.001]: Will changing sound change name too?
+**Bwoo** [JS.C11.M03.001]: Will changing sound change name too?
 
 **Bwoo** [JS.C11.M03.002]: This assignment changes only the sound property.
 
@@ -304,7 +304,7 @@ console.log(pet.sound);
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [JS.C11.M04.001]: Why can both names see the change?
+**Bwoo** [JS.C11.M04.001]: Why can both names see the change?
 
 **Bwoo** [JS.C11.M04.002]: The assignment gives other the same object reference.
 
@@ -392,7 +392,7 @@ console.log(pet.name);
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [JS.C11.M05.001]: Can I choose the two details?
+**Bwoo** [JS.C11.M05.001]: Can I choose the two details?
 
 **Bwoo** [JS.C11.M05.002]: Yes.
 

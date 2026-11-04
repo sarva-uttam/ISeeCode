@@ -1,7 +1,7 @@
 {
   "schema": "iseecode.kiddy-authoring/1",
   "id": "PY.C01",
-  "revision": 1,
+  "revision": 2,
   "languageId": "python",
   "locale": "en",
   "title": "Let’s make a message",
@@ -25,14 +25,14 @@
     {
       "id": "PY.C01.OPEN.01",
       "speaker": "Bwoo",
-      "caption": "Let’s try Python together.",
+      "caption": "What can we make the computer do?",
       "recordingId": "PY.C01.OPEN.01",
       "audioStatus": "pending"
     },
     {
       "id": "PY.C01.OPEN.02",
       "speaker": "Bloo",
-      "caption": "What can we make the computer do?",
+      "caption": "I’d like to find out.",
       "recordingId": "PY.C01.OPEN.02",
       "audioStatus": "pending"
     },
@@ -126,12 +126,12 @@
       "messages": [
         {
           "id": "PY.C01.M01.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "What can we make the computer do?",
           "phase": "notice",
           "recordingId": "PY.C01.M01.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "PY.C01.M01.002",
@@ -421,12 +421,12 @@
       "messages": [
         {
           "id": "PY.C01.M02.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "Where do our instructions go?",
           "phase": "notice",
           "recordingId": "PY.C01.M02.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "PY.C01.M02.002",
@@ -701,12 +701,12 @@
       "messages": [
         {
           "id": "PY.C01.M03.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "How does our message reach the screen?",
           "phase": "notice",
           "recordingId": "PY.C01.M03.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "PY.C01.M03.002",
@@ -1023,12 +1023,12 @@
       "messages": [
         {
           "id": "PY.C01.M04.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "What if a quote mark is missing?",
           "phase": "notice",
           "recordingId": "PY.C01.M04.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "PY.C01.M04.002",
@@ -1315,12 +1315,12 @@
       "messages": [
         {
           "id": "PY.C01.M05.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "Can the message be mine?",
           "phase": "notice",
           "recordingId": "PY.C01.M05.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "PY.C01.M05.002",

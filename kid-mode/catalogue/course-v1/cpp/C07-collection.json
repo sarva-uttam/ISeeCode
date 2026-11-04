@@ -1,7 +1,7 @@
 {
   "schema": "iseecode.kiddy-authoring/1",
   "id": "CPP.C07",
-  "revision": 1,
+  "revision": 2,
   "languageId": "cpp",
   "locale": "en",
   "title": "Keep a small collection",
@@ -25,7 +25,7 @@
     {
       "id": "CPP.C07.OPEN.01",
       "speaker": "Bwoo",
-      "caption": "Let’s try C++ together.",
+      "caption": "Can one collection keep both animals?",
       "recordingId": "CPP.C07.OPEN.01",
       "audioStatus": "pending"
     },
@@ -39,7 +39,7 @@
     {
       "id": "CPP.C07.OPEN.03",
       "speaker": "Bloo",
-      "caption": "Can one collection keep both animals?",
+      "caption": "I’d like to find out.",
       "recordingId": "CPP.C07.OPEN.03",
       "audioStatus": "pending"
     },
@@ -133,12 +133,12 @@
       "messages": [
         {
           "id": "CPP.C07.M01.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "Can one collection keep both animals?",
           "phase": "notice",
           "recordingId": "CPP.C07.M01.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "CPP.C07.M01.002",
@@ -431,12 +431,12 @@
       "messages": [
         {
           "id": "CPP.C07.M02.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "Is the second position two?",
           "phase": "notice",
           "recordingId": "CPP.C07.M02.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "CPP.C07.M02.002",
@@ -726,12 +726,12 @@
       "messages": [
         {
           "id": "CPP.C07.M03.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "Can cat become fox without changing dog?",
           "phase": "notice",
           "recordingId": "CPP.C07.M03.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "CPP.C07.M03.002",
@@ -997,12 +997,12 @@
       "messages": [
         {
           "id": "CPP.C07.M04.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "Can the collection grow?",
           "phase": "notice",
           "recordingId": "CPP.C07.M04.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "CPP.C07.M04.002",
@@ -1296,12 +1296,12 @@
       "messages": [
         {
           "id": "CPP.C07.M05.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "Does the last position tell us the count?",
           "phase": "notice",
           "recordingId": "CPP.C07.M05.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "CPP.C07.M05.002",

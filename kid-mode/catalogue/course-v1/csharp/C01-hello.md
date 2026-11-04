@@ -1,6 +1,6 @@
 # CS.C01 — Let’s make a message
 
-Language: C#. Revision 1.
+Language: C#. Revision 2.
 Status: authoring draft; not wired into lesson engine; owner, family and app-runtime review pending.
 
 ## Teacher chapter card
@@ -17,9 +17,9 @@ Status: authoring draft; not wired into lesson engine; owner, family and app-run
 
 ## Opening conversation
 
-**Bwoo** [CS.C01.OPEN.01]: Let’s try C# together.
+**Bwoo** [CS.C01.OPEN.01]: What can we make the computer do?
 
-**Bloo** [CS.C01.OPEN.02]: What can we make the computer do?
+**Bloo** [CS.C01.OPEN.02]: I’d like to find out.
 
 **Bwoo** [CS.C01.OPEN.03]: Show a message with one real instruction.
 
@@ -37,7 +37,7 @@ Status: authoring draft; not wired into lesson engine; owner, family and app-run
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [CS.C01.M01.001]: What can we make the computer do?
+**Bwoo** [CS.C01.M01.001]: What can we make the computer do?
 
 **Bwoo** [CS.C01.M01.002]: We can write an instruction that shows a message.
 
@@ -131,7 +131,7 @@ Console.WriteLine("Hello!");
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: editor.
 
-**Bloo** [CS.C01.M02.001]: Where do our instructions go?
+**Bwoo** [CS.C01.M02.001]: Where do our instructions go?
 
 **Bwoo** [CS.C01.M02.002]: We write them in the code editor.
 
@@ -220,7 +220,7 @@ Console.WriteLine("Hello!");
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [CS.C01.M03.001]: How does our message reach the screen?
+**Bwoo** [CS.C01.M03.001]: How does our message reach the screen?
 
 **Bwoo** [CS.C01.M03.002]: This output instruction shows the text in quotes.
 
@@ -317,7 +317,7 @@ Console.WriteLine("Hello!");
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [CS.C01.M04.001]: What if a quote mark is missing?
+**Bwoo** [CS.C01.M04.001]: What if a quote mark is missing?
 
 **Bwoo** [CS.C01.M04.002]: The message needs its closing quote.
 
@@ -420,7 +420,7 @@ Keep actual diagnostics under Technical details. Source checks must support the 
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [CS.C01.M05.001]: Can the message be mine?
+**Bwoo** [CS.C01.M05.001]: Can the message be mine?
 
 **Bwoo** [CS.C01.M05.002]: Yes.
 

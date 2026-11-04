@@ -1,6 +1,6 @@
 # JS.C04 — Change a value
 
-Language: JavaScript. Revision 1.
+Language: JavaScript. Revision 2.
 Status: authoring draft; not wired into lesson engine; owner, family and app-runtime review pending.
 
 ## Teacher chapter card
@@ -17,9 +17,9 @@ Status: authoring draft; not wired into lesson engine; owner, family and app-run
 
 ## Opening conversation
 
-**Bwoo** [JS.C04.OPEN.01]: Let’s try JavaScript together.
+**Bwoo** [JS.C04.OPEN.01]: Can pet refer to dog now?
 
-**Bloo** [JS.C04.OPEN.02]: Can pet refer to dog now?
+**Bloo** [JS.C04.OPEN.02]: I’d like to find out.
 
 **Bwoo** [JS.C04.OPEN.03]: Follow a name before and after assignment.
 
@@ -37,7 +37,7 @@ Status: authoring draft; not wired into lesson engine; owner, family and app-run
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [JS.C04.M01.001]: Can pet refer to dog now?
+**Bwoo** [JS.C04.M01.001]: Can pet refer to dog now?
 
 **Bwoo** [JS.C04.M01.002]: Yes.
 
@@ -131,7 +131,7 @@ console.log(pet);
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [JS.C04.M02.001]: Will the first message change too?
+**Bwoo** [JS.C04.M02.001]: Will the first message change too?
 
 **Bwoo** [JS.C04.M02.002]: No.
 
@@ -221,7 +221,7 @@ console.log(pet);
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [JS.C04.M03.001]: How can two become three?
+**Bwoo** [JS.C04.M03.001]: How can two become three?
 
 **Bwoo** [JS.C04.M03.002]: Read the old number, add one, then assign the result.
 
@@ -308,7 +308,7 @@ console.log(count);
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [JS.C04.M04.001]: Does changing apples change pears?
+**Bwoo** [JS.C04.M04.001]: Does changing apples change pears?
 
 **Bwoo** [JS.C04.M04.002]: These are two separate small number variables.
 
@@ -397,7 +397,7 @@ console.log(pears);
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [JS.C04.M05.001]: Why did our pet stay a cat?
+**Bwoo** [JS.C04.M05.001]: Why did our pet stay a cat?
 
 **Bwoo** [JS.C04.M05.002]: The changed value went to another name.
 

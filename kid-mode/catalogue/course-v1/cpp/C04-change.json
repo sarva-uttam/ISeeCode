@@ -1,7 +1,7 @@
 {
   "schema": "iseecode.kiddy-authoring/1",
   "id": "CPP.C04",
-  "revision": 1,
+  "revision": 2,
   "languageId": "cpp",
   "locale": "en",
   "title": "Change a value",
@@ -24,7 +24,7 @@
     {
       "id": "CPP.C04.OPEN.01",
       "speaker": "Bwoo",
-      "caption": "Let’s try C++ together.",
+      "caption": "Can pet refer to dog now?",
       "recordingId": "CPP.C04.OPEN.01",
       "audioStatus": "pending"
     },
@@ -38,7 +38,7 @@
     {
       "id": "CPP.C04.OPEN.03",
       "speaker": "Bloo",
-      "caption": "Can pet refer to dog now?",
+      "caption": "I’d like to find out.",
       "recordingId": "CPP.C04.OPEN.03",
       "audioStatus": "pending"
     },
@@ -133,12 +133,12 @@
       "messages": [
         {
           "id": "CPP.C04.M01.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "Can pet refer to dog now?",
           "phase": "notice",
           "recordingId": "CPP.C04.M01.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "CPP.C04.M01.002",
@@ -438,12 +438,12 @@
       "messages": [
         {
           "id": "CPP.C04.M02.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "Will the first message change too?",
           "phase": "notice",
           "recordingId": "CPP.C04.M02.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "CPP.C04.M02.002",
@@ -713,12 +713,12 @@
       "messages": [
         {
           "id": "CPP.C04.M03.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "How can two become three?",
           "phase": "notice",
           "recordingId": "CPP.C04.M03.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "CPP.C04.M03.002",
@@ -979,12 +979,12 @@
       "messages": [
         {
           "id": "CPP.C04.M04.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "Does changing apples change pears?",
           "phase": "notice",
           "recordingId": "CPP.C04.M04.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "CPP.C04.M04.002",
@@ -1245,12 +1245,12 @@
       "messages": [
         {
           "id": "CPP.C04.M05.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "Why did our pet stay a cat?",
           "phase": "notice",
           "recordingId": "CPP.C04.M05.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "CPP.C04.M05.002",

@@ -1,6 +1,6 @@
 # JS.C08 — Make a helper
 
-Language: JavaScript. Revision 1.
+Language: JavaScript. Revision 2.
 Status: authoring draft; not wired into lesson engine; owner, family and app-runtime review pending.
 
 ## Teacher chapter card
@@ -17,9 +17,9 @@ Status: authoring draft; not wired into lesson engine; owner, family and app-run
 
 ## Opening conversation
 
-**Bwoo** [JS.C08.OPEN.01]: Let’s try JavaScript together.
+**Bwoo** [JS.C08.OPEN.01]: Why is our greeting quiet?
 
-**Bloo** [JS.C08.OPEN.02]: Why is our greeting quiet?
+**Bloo** [JS.C08.OPEN.02]: I’d like to find out.
 
 **Bwoo** [JS.C08.OPEN.03]: Define, call, pass a value and return a result in separate steps.
 
@@ -37,7 +37,7 @@ Status: authoring draft; not wired into lesson engine; owner, family and app-run
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [JS.C08.M01.001]: Why is our greeting quiet?
+**Bwoo** [JS.C08.M01.001]: Why is our greeting quiet?
 
 **Bwoo** [JS.C08.M01.002]: A function definition says what a helper will do.
 
@@ -128,7 +128,7 @@ function greet()
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [JS.C08.M02.001]: How do we ask it to greet us?
+**Bwoo** [JS.C08.M02.001]: How do we ask it to greet us?
 
 **Bwoo** [JS.C08.M02.002]: A call asks the helper to run.
 
@@ -220,7 +220,7 @@ greet();
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [JS.C08.M03.001]: Can the same helper greet different people?
+**Bwoo** [JS.C08.M03.001]: Can the same helper greet different people?
 
 **Bwoo** [JS.C08.M03.002]: The parameter is a name inside the helper.
 
@@ -313,7 +313,7 @@ greet("Bwoo");
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [JS.C08.M04.001]: Does returning a number show it?
+**Bwoo** [JS.C08.M04.001]: Does returning a number show it?
 
 **Bwoo** [JS.C08.M04.002]: No.
 
@@ -406,7 +406,7 @@ console.log(three());
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [JS.C08.M05.001]: Can every part of the program use this name?
+**Bwoo** [JS.C08.M05.001]: Can every part of the program use this name?
 
 **Bwoo** [JS.C08.M05.002]: This local name belongs inside the helper.
 

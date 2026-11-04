@@ -1,13 +1,13 @@
 recording_id,speaker,caption,chapter,micro_lesson,status
-JS.C01.OPEN.01,Bwoo,Let’s try JavaScript together.,JS.C01,chapter,pending
-JS.C01.OPEN.02,Bloo,What can we make the computer do?,JS.C01,chapter,pending
+JS.C01.OPEN.01,Bwoo,What can we make the computer do?,JS.C01,chapter,pending
+JS.C01.OPEN.02,Bloo,I’d like to find out.,JS.C01,chapter,pending
 JS.C01.OPEN.03,Bwoo,Show a message with one real instruction.,JS.C01,chapter,pending
 JS.C01.OPEN.04,Bloo,Can we look at a little example?,JS.C01,chapter,pending
 JS.C01.OPEN.05,Bwoo,Yes. We can pause whenever you want.,JS.C01,chapter,pending
 JS.C01.CLOSE.01,Bwoo,Keep your code and its result together. You can show them to a grown-up.,JS.C01,chapter,pending
 JS.C01.CLOSE.02,Bloo,Can we look again another time?,JS.C01,chapter,pending
 JS.C01.CLOSE.03,Bwoo,Yes. You can replay this chapter when you want.,JS.C01,chapter,pending
-JS.C01.M01.001,Bloo,What can we make the computer do?,JS.C01,JS.C01.M01,pending
+JS.C01.M01.001,Bwoo,What can we make the computer do?,JS.C01,JS.C01.M01,pending
 JS.C01.M01.002,Bwoo,We can write an instruction that shows a message.,JS.C01,JS.C01.M01,pending
 JS.C01.M01.003,Bwoo,That is a small program.,JS.C01,JS.C01.M01,pending
 JS.C01.M01.004,Bloo,Why is the instruction longer?,JS.C01,JS.C01.M01,pending
@@ -29,7 +29,7 @@ JS.C01.M01.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 JS.C01.M01.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,JS.C01,JS.C01.M01,pending
 JS.C01.M01.HELP.07,Interface,You stopped the program. You can try again when you are ready.,JS.C01,JS.C01.M01,pending
 JS.C01.M01.WORD.01,Bwoo,code. Instructions written for a computer.,JS.C01,JS.C01.M01,pending
-JS.C01.M02.001,Bloo,Where do our instructions go?,JS.C01,JS.C01.M02,pending
+JS.C01.M02.001,Bwoo,Where do our instructions go?,JS.C01,JS.C01.M02,pending
 JS.C01.M02.002,Bwoo,We write them in the code editor.,JS.C01,JS.C01.M02,pending
 JS.C01.M02.003,Bwoo,The cursor marks where typing will go.,JS.C01,JS.C01.M02,pending
 JS.C01.M02.004,Bwoo,Focus the real editor. Find the cursor without changing another document.,JS.C01,JS.C01.M02,pending
@@ -49,7 +49,7 @@ JS.C01.M02.HELP.06,Interface,The coding tool could not finish. This is not a mis
 JS.C01.M02.HELP.07,Interface,You stopped the program. You can try again when you are ready.,JS.C01,JS.C01.M02,pending
 JS.C01.M02.WORD.01,Bwoo,editor. The place where we write code.,JS.C01,JS.C01.M02,pending
 JS.C01.M02.WORD.02,Bwoo,cursor. The marker for the typing position.,JS.C01,JS.C01.M02,pending
-JS.C01.M03.001,Bloo,How does our message reach the screen?,JS.C01,JS.C01.M03,pending
+JS.C01.M03.001,Bwoo,How does our message reach the screen?,JS.C01,JS.C01.M03,pending
 JS.C01.M03.002,Bwoo,This output instruction shows the text in quotes.,JS.C01,JS.C01.M03,pending
 JS.C01.M03.003,Bwoo,We will use Run and inspect Output.,JS.C01,JS.C01.M03,pending
 JS.C01.M03.004,Bloo,Why is the instruction longer?,JS.C01,JS.C01.M03,pending
@@ -74,7 +74,7 @@ JS.C01.M03.WORD.OUTPUT,Bwoo,console.log. The method this runner provides to writ
 JS.C01.M03.WORD.02,Bwoo,quotes. Marks surrounding text in this example.,JS.C01,JS.C01.M03,pending
 JS.C01.M03.WORD.03,Bwoo,string. A value made of text.,JS.C01,JS.C01.M03,pending
 JS.C01.M03.WORD.04,Bwoo,output. The place that displays what this program writes.,JS.C01,JS.C01.M03,pending
-JS.C01.M04.001,Bloo,What if a quote mark is missing?,JS.C01,JS.C01.M04,pending
+JS.C01.M04.001,Bwoo,What if a quote mark is missing?,JS.C01,JS.C01.M04,pending
 JS.C01.M04.002,Bwoo,The message needs its closing quote.,JS.C01,JS.C01.M04,pending
 JS.C01.M04.003,Bwoo,We will try a separate broken example and repair one mark.,JS.C01,JS.C01.M04,pending
 JS.C01.M04.004,Bwoo,"Try the separate broken practice example, inspect its real error, insert the missing quote, then run the repaired source.",JS.C01,JS.C01.M04,pending
@@ -95,7 +95,7 @@ JS.C01.M04.HELP.07,Interface,You stopped the program. You can try again when you
 JS.C01.M04.REPAIR.01,Bwoo,Our message needs a quote mark at each end. Let’s look for the missing one.,JS.C01,JS.C01.M04,pending
 JS.C01.M04.WORD.01,Bwoo,error. A problem reported while preparing or running code.,JS.C01,JS.C01.M04,pending
 JS.C01.M04.WORD.02,Bwoo,debugging. Finding and fixing a problem in code.,JS.C01,JS.C01.M04,pending
-JS.C01.M05.001,Bloo,Can the message be mine?,JS.C01,JS.C01.M05,pending
+JS.C01.M05.001,Bwoo,Can the message be mine?,JS.C01,JS.C01.M05,pending
 JS.C01.M05.002,Bwoo,Yes.,JS.C01,JS.C01.M05,pending
 JS.C01.M05.003,Bwoo,Change the text between the quotes.,JS.C01,JS.C01.M05,pending
 JS.C01.M05.004,Bwoo,Keep the instruction and its marks.,JS.C01,JS.C01.M05,pending
@@ -115,15 +115,15 @@ JS.C01.M05.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 JS.C01.M05.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,JS.C01,JS.C01.M05,pending
 JS.C01.M05.HELP.07,Interface,You stopped the program. You can try again when you are ready.,JS.C01,JS.C01.M05,pending
 JS.C01.M05.WORD.01,Bwoo,Run. The control that starts actual execution.,JS.C01,JS.C01.M05,pending
-JS.C02.OPEN.01,Bwoo,Let’s try JavaScript together.,JS.C02,chapter,pending
-JS.C02.OPEN.02,Bloo,Which message will we see first?,JS.C02,chapter,pending
+JS.C02.OPEN.01,Bwoo,Which message will we see first?,JS.C02,chapter,pending
+JS.C02.OPEN.02,Bloo,I’d like to find out.,JS.C02,chapter,pending
 JS.C02.OPEN.03,Bwoo,Follow the order of two instructions.,JS.C02,chapter,pending
 JS.C02.OPEN.04,Bloo,Can we look at a little example?,JS.C02,chapter,pending
 JS.C02.OPEN.05,Bwoo,Yes. We can pause whenever you want.,JS.C02,chapter,pending
 JS.C02.CLOSE.01,Bwoo,Keep your code and its result together. You can show them to a grown-up.,JS.C02,chapter,pending
 JS.C02.CLOSE.02,Bloo,Can we look again another time?,JS.C02,chapter,pending
 JS.C02.CLOSE.03,Bwoo,Yes. You can replay this chapter when you want.,JS.C02,chapter,pending
-JS.C02.M01.001,Bloo,Which message will we see first?,JS.C02,JS.C02.M01,pending
+JS.C02.M01.001,Bwoo,Which message will we see first?,JS.C02,JS.C02.M01,pending
 JS.C02.M01.002,Bwoo,These two output instructions run in order.,JS.C02,JS.C02.M01,pending
 JS.C02.M01.003,Bwoo,Look from the first instruction to the next.,JS.C02,JS.C02.M01,pending
 JS.C02.M01.004,Bwoo,"Predict both messages in order, then run.",JS.C02,JS.C02.M01,pending
@@ -142,7 +142,7 @@ JS.C02.M01.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 JS.C02.M01.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,JS.C02,JS.C02.M01,pending
 JS.C02.M01.HELP.07,Interface,You stopped the program. You can try again when you are ready.,JS.C02,JS.C02.M01,pending
 JS.C02.M01.WORD.01,Bwoo,sequence. An order of steps.,JS.C02,JS.C02.M01,pending
-JS.C02.M02.001,Bloo,What if we move this instruction?,JS.C02,JS.C02.M02,pending
+JS.C02.M02.001,Bwoo,What if we move this instruction?,JS.C02,JS.C02.M02,pending
 JS.C02.M02.002,Bwoo,Moving an instruction can change when its message appears.,JS.C02,JS.C02.M02,pending
 JS.C02.M02.003,Bwoo,Keep each instruction complete.,JS.C02,JS.C02.M02,pending
 JS.C02.M02.004,Bwoo,"Swap the two output instructions, predict, then run.",JS.C02,JS.C02.M02,pending
@@ -161,7 +161,7 @@ JS.C02.M02.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 JS.C02.M02.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,JS.C02,JS.C02.M02,pending
 JS.C02.M02.HELP.07,Interface,You stopped the program. You can try again when you are ready.,JS.C02,JS.C02.M02,pending
 JS.C02.M02.WORD.01,Bwoo,statement. An instruction that forms part of a program.,JS.C02,JS.C02.M02,pending
-JS.C02.M03.001,Bloo,Can I leave myself a note?,JS.C02,JS.C02.M03,pending
+JS.C02.M03.001,Bwoo,Can I leave myself a note?,JS.C02,JS.C02.M03,pending
 JS.C02.M03.002,Bwoo,A comment is a note in the code.,JS.C02,JS.C02.M03,pending
 JS.C02.M03.003,Bwoo,This comment does not show a message in Output.,JS.C02,JS.C02.M03,pending
 JS.C02.M03.004,Bwoo,"Find the comment, change its words, then run.",JS.C02,JS.C02.M03,pending
@@ -180,7 +180,7 @@ JS.C02.M03.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 JS.C02.M03.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,JS.C02,JS.C02.M03,pending
 JS.C02.M03.HELP.07,Interface,You stopped the program. You can try again when you are ready.,JS.C02,JS.C02.M03,pending
 JS.C02.M03.WORD.01,Bwoo,comment. A note in code that is not executed.,JS.C02,JS.C02.M03,pending
-JS.C02.M04.001,Bloo,Can it show a number?,JS.C02,JS.C02.M04,pending
+JS.C02.M04.001,Bwoo,Can it show a number?,JS.C02,JS.C02.M04,pending
 JS.C02.M04.002,Bwoo,This example adds two small numbers before showing the result.,JS.C02,JS.C02.M04,pending
 JS.C02.M04.003,Bwoo,The plus sign asks for addition.,JS.C02,JS.C02.M04,pending
 JS.C02.M04.004,Bwoo,"Predict two plus one, then run.",JS.C02,JS.C02.M04,pending
@@ -199,7 +199,7 @@ JS.C02.M04.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 JS.C02.M04.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,JS.C02,JS.C02.M04,pending
 JS.C02.M04.HELP.07,Interface,You stopped the program. You can try again when you are ready.,JS.C02,JS.C02.M04,pending
 JS.C02.M04.WORD.01,Bwoo,expression. Code that works out a value.,JS.C02,JS.C02.M04,pending
-JS.C02.M05.001,Bloo,Does every new line mean a new instruction?,JS.C02,JS.C02.M05,pending
+JS.C02.M05.001,Bwoo,Does every new line mean a new instruction?,JS.C02,JS.C02.M05,pending
 JS.C02.M05.002,Bwoo,Not always.,JS.C02,JS.C02.M05,pending
 JS.C02.M05.003,Bwoo,In this course we usually put one simple instruction on each line so it is easier to read.,JS.C02,JS.C02.M05,pending
 JS.C02.M05.004,Bloo,Why is the instruction longer?,JS.C02,JS.C02.M05,pending
@@ -221,15 +221,15 @@ JS.C02.M05.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 JS.C02.M05.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,JS.C02,JS.C02.M05,pending
 JS.C02.M05.HELP.07,Interface,You stopped the program. You can try again when you are ready.,JS.C02,JS.C02.M05,pending
 JS.C02.M05.WORD.01,Bwoo,punctuation. Marks that help give code its structure.,JS.C02,JS.C02.M05,pending
-JS.C03.OPEN.01,Bwoo,Let’s try JavaScript together.,JS.C03,chapter,pending
-JS.C03.OPEN.02,Bloo,Can we keep the word cat for later?,JS.C03,chapter,pending
+JS.C03.OPEN.01,Bwoo,Can we keep the word cat for later?,JS.C03,chapter,pending
+JS.C03.OPEN.02,Bloo,I’d like to find out.,JS.C03,chapter,pending
 JS.C03.OPEN.03,Bwoo,Use a name to refer to a value.,JS.C03,chapter,pending
 JS.C03.OPEN.04,Bloo,Can we look at a little example?,JS.C03,chapter,pending
 JS.C03.OPEN.05,Bwoo,Yes. We can pause whenever you want.,JS.C03,chapter,pending
 JS.C03.CLOSE.01,Bwoo,Keep your code and its result together. You can show them to a grown-up.,JS.C03,chapter,pending
 JS.C03.CLOSE.02,Bloo,Can we look again another time?,JS.C03,chapter,pending
 JS.C03.CLOSE.03,Bwoo,Yes. You can replay this chapter when you want.,JS.C03,chapter,pending
-JS.C03.M01.001,Bloo,Can we keep the word cat for later?,JS.C03,JS.C03.M01,pending
+JS.C03.M01.001,Bwoo,Can we keep the word cat for later?,JS.C03,JS.C03.M01,pending
 JS.C03.M01.002,Bwoo,We can give the value a name.,JS.C03,JS.C03.M01,pending
 JS.C03.M01.003,Bwoo,This example uses pet to reach the text cat.,JS.C03,JS.C03.M01,pending
 JS.C03.M01.004,Bloo,Why is let written here?,JS.C03,JS.C03.M01,pending
@@ -251,7 +251,7 @@ JS.C03.M01.HELP.06,Interface,The coding tool could not finish. This is not a mis
 JS.C03.M01.HELP.07,Interface,You stopped the program. You can try again when you are ready.,JS.C03,JS.C03.M01,pending
 JS.C03.M01.WORD.01,Bwoo,variable. A name used to reach a value in this program.,JS.C03,JS.C03.M01,pending
 JS.C03.M01.WORD.02,Bwoo,value. A piece of information a program uses.,JS.C03,JS.C03.M01,pending
-JS.C03.M02.001,Bloo,Do I type the animal again?,JS.C03,JS.C03.M02,pending
+JS.C03.M02.001,Bwoo,Do I type the animal again?,JS.C03,JS.C03.M02,pending
 JS.C03.M02.002,Bwoo,No.,JS.C03,JS.C03.M02,pending
 JS.C03.M02.003,Bwoo,Use pet without quotes when you want its value.,JS.C03,JS.C03.M02,pending
 JS.C03.M02.004,Bwoo,Use the same spelling each time.,JS.C03,JS.C03.M02,pending
@@ -273,7 +273,7 @@ JS.C03.M02.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 JS.C03.M02.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,JS.C03,JS.C03.M02,pending
 JS.C03.M02.HELP.07,Interface,You stopped the program. You can try again when you are ready.,JS.C03,JS.C03.M02,pending
 JS.C03.M02.WORD.01,Bwoo,identifier. A name written in code.,JS.C03,JS.C03.M02,pending
-JS.C03.M03.001,Bloo,Why does this one show pet?,JS.C03,JS.C03.M03,pending
+JS.C03.M03.001,Bwoo,Why does this one show pet?,JS.C03,JS.C03.M03,pending
 JS.C03.M03.002,Bwoo,Quotes make the written text pet.,JS.C03,JS.C03.M03,pending
 JS.C03.M03.003,Bwoo,"Without quotes, pet asks for the value reached by that name.",JS.C03,JS.C03.M03,pending
 JS.C03.M03.004,Bwoo,"Predict the two different output lines, then run.",JS.C03,JS.C03.M03,pending
@@ -292,7 +292,7 @@ JS.C03.M03.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 JS.C03.M03.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,JS.C03,JS.C03.M03,pending
 JS.C03.M03.HELP.07,Interface,You stopped the program. You can try again when you are ready.,JS.C03,JS.C03.M03,pending
 JS.C03.M03.WORD.01,Bwoo,literal. A value written directly in code.,JS.C03,JS.C03.M03,pending
-JS.C03.M04.001,Bloo,Can a name refer to a number?,JS.C03,JS.C03.M04,pending
+JS.C03.M04.001,Bwoo,Can a name refer to a number?,JS.C03,JS.C03.M04,pending
 JS.C03.M04.002,Bwoo,Yes.,JS.C03,JS.C03.M04,pending
 JS.C03.M04.003,Bwoo,This example gives count the whole number three.,JS.C03,JS.C03.M04,pending
 JS.C03.M04.004,Bwoo,It displays the number without quotes.,JS.C03,JS.C03.M04,pending
@@ -314,7 +314,7 @@ JS.C03.M04.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 JS.C03.M04.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,JS.C03,JS.C03.M04,pending
 JS.C03.M04.HELP.07,Interface,You stopped the program. You can try again when you are ready.,JS.C03,JS.C03.M04,pending
 JS.C03.M04.WORD.01,Bwoo,"whole number. A number such as zero, one or two, without a fraction.",JS.C03,JS.C03.M04,pending
-JS.C03.M05.001,Bloo,Are these two threes the same kind?,JS.C03,JS.C03.M05,pending
+JS.C03.M05.001,Bwoo,Are these two threes the same kind?,JS.C03,JS.C03.M05,pending
 JS.C03.M05.002,Bwoo,One is the number three.,JS.C03,JS.C03.M05,pending
 JS.C03.M05.003,Bwoo,The other is the text character three.,JS.C03,JS.C03.M05,pending
 JS.C03.M05.004,Bwoo,They can look the same when shown.,JS.C03,JS.C03.M05,pending
@@ -336,15 +336,15 @@ JS.C03.M05.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 JS.C03.M05.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,JS.C03,JS.C03.M05,pending
 JS.C03.M05.HELP.07,Interface,You stopped the program. You can try again when you are ready.,JS.C03,JS.C03.M05,pending
 JS.C03.M05.WORD.01,Bwoo,type. The kind of a value.,JS.C03,JS.C03.M05,pending
-JS.C04.OPEN.01,Bwoo,Let’s try JavaScript together.,JS.C04,chapter,pending
-JS.C04.OPEN.02,Bloo,Can pet refer to dog now?,JS.C04,chapter,pending
+JS.C04.OPEN.01,Bwoo,Can pet refer to dog now?,JS.C04,chapter,pending
+JS.C04.OPEN.02,Bloo,I’d like to find out.,JS.C04,chapter,pending
 JS.C04.OPEN.03,Bwoo,Follow a name before and after assignment.,JS.C04,chapter,pending
 JS.C04.OPEN.04,Bloo,Can we look at a little example?,JS.C04,chapter,pending
 JS.C04.OPEN.05,Bwoo,Yes. We can pause whenever you want.,JS.C04,chapter,pending
 JS.C04.CLOSE.01,Bwoo,Keep your code and its result together. You can show them to a grown-up.,JS.C04,chapter,pending
 JS.C04.CLOSE.02,Bloo,Can we look again another time?,JS.C04,chapter,pending
 JS.C04.CLOSE.03,Bwoo,Yes. You can replay this chapter when you want.,JS.C04,chapter,pending
-JS.C04.M01.001,Bloo,Can pet refer to dog now?,JS.C04,JS.C04.M01,pending
+JS.C04.M01.001,Bwoo,Can pet refer to dog now?,JS.C04,JS.C04.M01,pending
 JS.C04.M01.002,Bwoo,Yes.,JS.C04,JS.C04.M01,pending
 JS.C04.M01.003,Bwoo,The later assignment changes the value we use through pet.,JS.C04,JS.C04.M01,pending
 JS.C04.M01.004,Bwoo,It does not change the word cat everywhere.,JS.C04,JS.C04.M01,pending
@@ -366,7 +366,7 @@ JS.C04.M01.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 JS.C04.M01.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,JS.C04,JS.C04.M01,pending
 JS.C04.M01.HELP.07,Interface,You stopped the program. You can try again when you are ready.,JS.C04,JS.C04.M01,pending
 JS.C04.M01.WORD.01,Bwoo,assignment. Giving a variable a value.,JS.C04,JS.C04.M01,pending
-JS.C04.M02.001,Bloo,Will the first message change too?,JS.C04,JS.C04.M02,pending
+JS.C04.M02.001,Bwoo,Will the first message change too?,JS.C04,JS.C04.M02,pending
 JS.C04.M02.002,Bwoo,No.,JS.C04,JS.C04.M02,pending
 JS.C04.M02.003,Bwoo,The first output happens before the change.,JS.C04,JS.C04.M02,pending
 JS.C04.M02.004,Bwoo,A later assignment does not rewrite an earlier result.,JS.C04,JS.C04.M02,pending
@@ -386,7 +386,7 @@ JS.C04.M02.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 JS.C04.M02.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,JS.C04,JS.C04.M02,pending
 JS.C04.M02.HELP.07,Interface,You stopped the program. You can try again when you are ready.,JS.C04,JS.C04.M02,pending
 JS.C04.M02.WORD.01,Bwoo,current value. The value reached at this point in the run.,JS.C04,JS.C04.M02,pending
-JS.C04.M03.001,Bloo,How can two become three?,JS.C04,JS.C04.M03,pending
+JS.C04.M03.001,Bwoo,How can two become three?,JS.C04,JS.C04.M03,pending
 JS.C04.M03.002,Bwoo,"Read the old number, add one, then assign the result.",JS.C04,JS.C04.M03,pending
 JS.C04.M03.003,Bwoo,The old value helps make the new one.,JS.C04,JS.C04.M03,pending
 JS.C04.M03.004,Bwoo,"Predict the new count, then run.",JS.C04,JS.C04.M03,pending
@@ -405,7 +405,7 @@ JS.C04.M03.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 JS.C04.M03.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,JS.C04,JS.C04.M03,pending
 JS.C04.M03.HELP.07,Interface,You stopped the program. You can try again when you are ready.,JS.C04,JS.C04.M03,pending
 JS.C04.M03.WORD.01,Bwoo,"operator. A mark that performs an operation, such as plus.",JS.C04,JS.C04.M03,pending
-JS.C04.M04.001,Bloo,Does changing apples change pears?,JS.C04,JS.C04.M04,pending
+JS.C04.M04.001,Bwoo,Does changing apples change pears?,JS.C04,JS.C04.M04,pending
 JS.C04.M04.002,Bwoo,These are two separate small number variables.,JS.C04,JS.C04.M04,pending
 JS.C04.M04.003,Bwoo,Changing apples does not assign a new number to pears.,JS.C04,JS.C04.M04,pending
 JS.C04.M04.004,Bwoo,"Predict both counts, then run.",JS.C04,JS.C04.M04,pending
@@ -424,7 +424,7 @@ JS.C04.M04.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 JS.C04.M04.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,JS.C04,JS.C04.M04,pending
 JS.C04.M04.HELP.07,Interface,You stopped the program. You can try again when you are ready.,JS.C04,JS.C04.M04,pending
 JS.C04.M04.WORD.01,Bwoo,declaration. Introducing a variable in languages that use declarations.,JS.C04,JS.C04.M04,pending
-JS.C04.M05.001,Bloo,Why did our pet stay a cat?,JS.C04,JS.C04.M05,pending
+JS.C04.M05.001,Bwoo,Why did our pet stay a cat?,JS.C04,JS.C04.M05,pending
 JS.C04.M05.002,Bwoo,The changed value went to another name.,JS.C04,JS.C04.M05,pending
 JS.C04.M05.003,Bwoo,Read the spelling at each assignment before changing anything.,JS.C04,JS.C04.M05,pending
 JS.C04.M05.004,Bwoo,"Run the valid example. Change the second assignment to pet, then run again.",JS.C04,JS.C04.M05,pending
@@ -443,15 +443,15 @@ JS.C04.M05.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 JS.C04.M05.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,JS.C04,JS.C04.M05,pending
 JS.C04.M05.HELP.07,Interface,You stopped the program. You can try again when you are ready.,JS.C04,JS.C04.M05,pending
 JS.C04.M05.WORD.01,Bwoo,bug. A problem in code that makes it behave differently from what we intend.,JS.C04,JS.C04.M05,pending
-JS.C05.OPEN.01,Bwoo,Let’s try JavaScript together.,JS.C05,chapter,pending
-JS.C05.OPEN.02,Bloo,How can the program check our pet?,JS.C05,chapter,pending
+JS.C05.OPEN.01,Bwoo,How can the program check our pet?,JS.C05,chapter,pending
+JS.C05.OPEN.02,Bloo,I’d like to find out.,JS.C05,chapter,pending
 JS.C05.OPEN.03,Bwoo,Use a true-or-false check to choose a path.,JS.C05,chapter,pending
 JS.C05.OPEN.04,Bloo,Can we look at a little example?,JS.C05,chapter,pending
 JS.C05.OPEN.05,Bwoo,Yes. We can pause whenever you want.,JS.C05,chapter,pending
 JS.C05.CLOSE.01,Bwoo,Keep your code and its result together. You can show them to a grown-up.,JS.C05,chapter,pending
 JS.C05.CLOSE.02,Bloo,Can we look again another time?,JS.C05,chapter,pending
 JS.C05.CLOSE.03,Bwoo,Yes. You can replay this chapter when you want.,JS.C05,chapter,pending
-JS.C05.M01.001,Bloo,How can the program check our pet?,JS.C05,JS.C05.M01,pending
+JS.C05.M01.001,Bwoo,How can the program check our pet?,JS.C05,JS.C05.M01,pending
 JS.C05.M01.002,Bwoo,This comparison checks whether pet has the text cat.,JS.C05,JS.C05.M01,pending
 JS.C05.M01.003,Bwoo,Its answer is true or false.,JS.C05,JS.C05.M01,pending
 JS.C05.M01.004,Bwoo,"Predict the check, then run.",JS.C05,JS.C05.M01,pending
@@ -471,7 +471,7 @@ JS.C05.M01.HELP.06,Interface,The coding tool could not finish. This is not a mis
 JS.C05.M01.HELP.07,Interface,You stopped the program. You can try again when you are ready.,JS.C05,JS.C05.M01,pending
 JS.C05.M01.WORD.01,Bwoo,comparison. Code that checks how values relate.,JS.C05,JS.C05.M01,pending
 JS.C05.M01.WORD.02,Bwoo,Boolean. A true-or-false value.,JS.C05,JS.C05.M01,pending
-JS.C05.M02.001,Bloo,Can a message wait for a check?,JS.C05,JS.C05.M02,pending
+JS.C05.M02.001,Bwoo,Can a message wait for a check?,JS.C05,JS.C05.M02,pending
 JS.C05.M02.002,Bwoo,The if instruction runs its grouped message only when this check is true.,JS.C05,JS.C05.M02,pending
 JS.C05.M02.003,Bwoo,"Predict whether Meow appears, then run.",JS.C05,JS.C05.M02,pending
 JS.C05.M02.004,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",JS.C05,JS.C05.M02,pending
@@ -490,7 +490,7 @@ JS.C05.M02.HELP.06,Interface,The coding tool could not finish. This is not a mis
 JS.C05.M02.HELP.07,Interface,You stopped the program. You can try again when you are ready.,JS.C05,JS.C05.M02,pending
 JS.C05.M02.WORD.01,Bwoo,condition. A check used to decide what happens.,JS.C05,JS.C05.M02,pending
 JS.C05.M02.WORD.02,Bwoo,if. A keyword that introduces a conditional choice.,JS.C05,JS.C05.M02,pending
-JS.C05.M03.001,Bloo,What happens when the check is false?,JS.C05,JS.C05.M03,pending
+JS.C05.M03.001,Bwoo,What happens when the check is false?,JS.C05,JS.C05.M03,pending
 JS.C05.M03.002,Bwoo,The else group gives the other path.,JS.C05,JS.C05.M03,pending
 JS.C05.M03.003,Bwoo,"In this example, one of the two messages runs.",JS.C05,JS.C05.M03,pending
 JS.C05.M03.004,Bwoo,"Predict which message appears, then run.",JS.C05,JS.C05.M03,pending
@@ -509,7 +509,7 @@ JS.C05.M03.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 JS.C05.M03.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,JS.C05,JS.C05.M03,pending
 JS.C05.M03.HELP.07,Interface,You stopped the program. You can try again when you are ready.,JS.C05,JS.C05.M03,pending
 JS.C05.M03.WORD.01,Bwoo,else. A keyword introducing the alternative branch.,JS.C05,JS.C05.M03,pending
-JS.C05.M04.001,Bloo,Can we check a number too?,JS.C05,JS.C05.M04,pending
+JS.C05.M04.001,Bwoo,Can we check a number too?,JS.C05,JS.C05.M04,pending
 JS.C05.M04.002,Bwoo,The greater-than sign asks whether apples is bigger than two.,JS.C05,JS.C05.M04,pending
 JS.C05.M04.003,Bwoo,It is not an assignment.,JS.C05,JS.C05.M04,pending
 JS.C05.M04.004,Bwoo,"Predict the branch for three apples, then run.",JS.C05,JS.C05.M04,pending
@@ -528,7 +528,7 @@ JS.C05.M04.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 JS.C05.M04.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,JS.C05,JS.C05.M04,pending
 JS.C05.M04.HELP.07,Interface,You stopped the program. You can try again when you are ready.,JS.C05,JS.C05.M04,pending
 JS.C05.M04.WORD.01,Bwoo,"greater than. Bigger than, written with > in this example.",JS.C05,JS.C05.M04,pending
-JS.C05.M05.001,Bloo,Why did it choose that message?,JS.C05,JS.C05.M05,pending
+JS.C05.M05.001,Bwoo,Why did it choose that message?,JS.C05,JS.C05.M05,pending
 JS.C05.M05.002,Bwoo,A valid comparison may ask a different question from the one we wanted.,JS.C05,JS.C05.M05,pending
 JS.C05.M05.003,Bwoo,Read the value being compared.,JS.C05,JS.C05.M05,pending
 JS.C05.M05.004,Bwoo,"Run, then change the compared text from dog to cat and run again.",JS.C05,JS.C05.M05,pending
@@ -547,15 +547,15 @@ JS.C05.M05.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 JS.C05.M05.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,JS.C05,JS.C05.M05,pending
 JS.C05.M05.HELP.07,Interface,You stopped the program. You can try again when you are ready.,JS.C05,JS.C05.M05,pending
 JS.C05.M05.WORD.01,Bwoo,branch. One possible path through a choice.,JS.C05,JS.C05.M05,pending
-JS.C06.OPEN.01,Bwoo,Let’s try JavaScript together.,JS.C06,chapter,pending
-JS.C06.OPEN.02,Bloo,Must I write the same message three times?,JS.C06,chapter,pending
+JS.C06.OPEN.01,Bwoo,Must I write the same message three times?,JS.C06,chapter,pending
+JS.C06.OPEN.02,Bloo,I’d like to find out.,JS.C06,chapter,pending
 JS.C06.OPEN.03,Bwoo,Recognise each repeated action separately.,JS.C06,chapter,pending
 JS.C06.OPEN.04,Bloo,Can we look at a little example?,JS.C06,chapter,pending
 JS.C06.OPEN.05,Bwoo,Yes. We can pause whenever you want.,JS.C06,chapter,pending
 JS.C06.CLOSE.01,Bwoo,Keep your code and its result together. You can show them to a grown-up.,JS.C06,chapter,pending
 JS.C06.CLOSE.02,Bloo,Can we look again another time?,JS.C06,chapter,pending
 JS.C06.CLOSE.03,Bwoo,Yes. You can replay this chapter when you want.,JS.C06,chapter,pending
-JS.C06.M01.001,Bloo,Must I write the same message three times?,JS.C06,JS.C06.M01,pending
+JS.C06.M01.001,Bwoo,Must I write the same message three times?,JS.C06,JS.C06.M01,pending
 JS.C06.M01.002,Bwoo,A loop can repeat the same instruction.,JS.C06,JS.C06.M01,pending
 JS.C06.M01.003,Bwoo,This loop is set up to show Hop three times.,JS.C06,JS.C06.M01,pending
 JS.C06.M01.004,Bloo,What are those three pieces?,JS.C06,JS.C06.M01,pending
@@ -577,7 +577,7 @@ JS.C06.M01.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 JS.C06.M01.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,JS.C06,JS.C06.M01,pending
 JS.C06.M01.HELP.07,Interface,You stopped the program. You can try again when you are ready.,JS.C06,JS.C06.M01,pending
 JS.C06.M01.WORD.01,Bwoo,loop. Code that repeats a group of instructions.,JS.C06,JS.C06.M01,pending
-JS.C06.M02.001,Bloo,What if we want only two?,JS.C06,JS.C06.M02,pending
+JS.C06.M02.001,Bwoo,What if we want only two?,JS.C06,JS.C06.M02,pending
 JS.C06.M02.002,Bwoo,The repeat count controls how often this body runs.,JS.C06,JS.C06.M02,pending
 JS.C06.M02.003,Bwoo,Change only that count first.,JS.C06,JS.C06.M02,pending
 JS.C06.M02.004,Bloo,What are those three pieces?,JS.C06,JS.C06.M02,pending
@@ -599,7 +599,7 @@ JS.C06.M02.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 JS.C06.M02.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,JS.C06,JS.C06.M02,pending
 JS.C06.M02.HELP.07,Interface,You stopped the program. You can try again when you are ready.,JS.C06,JS.C06.M02,pending
 JS.C06.M02.WORD.01,Bwoo,iteration. One pass through a loop body.,JS.C06,JS.C06.M02,pending
-JS.C06.M03.001,Bloo,Why does it start with zero?,JS.C06,JS.C06.M03,pending
+JS.C06.M03.001,Bwoo,Why does it start with zero?,JS.C06,JS.C06.M03,pending
 JS.C06.M03.002,Bwoo,This loop counts from zero.,JS.C06,JS.C06.M03,pending
 JS.C06.M03.003,Bwoo,"With a limit of three, it uses zero, one and two.",JS.C06,JS.C06.M03,pending
 JS.C06.M03.004,Bloo,What are those three pieces?,JS.C06,JS.C06.M03,pending
@@ -621,7 +621,7 @@ JS.C06.M03.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 JS.C06.M03.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,JS.C06,JS.C06.M03,pending
 JS.C06.M03.HELP.07,Interface,You stopped the program. You can try again when you are ready.,JS.C06,JS.C06.M03,pending
 JS.C06.M03.WORD.01,Bwoo,index. A position number; many sequence positions start at zero.,JS.C06,JS.C06.M03,pending
-JS.C06.M04.001,Bloo,Can a loop visit different animals?,JS.C06,JS.C06.M04,pending
+JS.C06.M04.001,Bwoo,Can a loop visit different animals?,JS.C06,JS.C06.M04,pending
 JS.C06.M04.002,Bwoo,This loop visits each item in a small collection.,JS.C06,JS.C06.M04,pending
 JS.C06.M04.003,Bwoo,The pet name reaches one item at a time.,JS.C06,JS.C06.M04,pending
 JS.C06.M04.004,Bloo,What holds these animals together?,JS.C06,JS.C06.M04,pending
@@ -642,7 +642,7 @@ JS.C06.M04.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 JS.C06.M04.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,JS.C06,JS.C06.M04,pending
 JS.C06.M04.HELP.07,Interface,You stopped the program. You can try again when you are ready.,JS.C06,JS.C06.M04,pending
 JS.C06.M04.WORD.01,Bwoo,item. One value in a collection.,JS.C06,JS.C06.M04,pending
-JS.C06.M05.001,Bloo,How does this loop know when to stop?,JS.C06,JS.C06.M05,pending
+JS.C06.M05.001,Bwoo,How does this loop know when to stop?,JS.C06,JS.C06.M05,pending
 JS.C06.M05.002,Bwoo,A while loop checks before each turn.,JS.C06,JS.C06.M05,pending
 JS.C06.M05.003,Bwoo,This body increases the count so the check eventually becomes false.,JS.C06,JS.C06.M05,pending
 JS.C06.M05.004,Bwoo,"Trace zero and one, then run the bounded example.",JS.C06,JS.C06.M05,pending
@@ -661,15 +661,15 @@ JS.C06.M05.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 JS.C06.M05.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,JS.C06,JS.C06.M05,pending
 JS.C06.M05.HELP.07,Interface,You stopped the program. You can try again when you are ready.,JS.C06,JS.C06.M05,pending
 JS.C06.M05.WORD.01,Bwoo,while. A keyword for repeating while a condition stays true.,JS.C06,JS.C06.M05,pending
-JS.C07.OPEN.01,Bwoo,Let’s try JavaScript together.,JS.C07,chapter,pending
-JS.C07.OPEN.02,Bloo,Can one collection keep both animals?,JS.C07,chapter,pending
+JS.C07.OPEN.01,Bwoo,Can one collection keep both animals?,JS.C07,chapter,pending
+JS.C07.OPEN.02,Bloo,I’d like to find out.,JS.C07,chapter,pending
 JS.C07.OPEN.03,Bwoo,Use positions to read and change several values.,JS.C07,chapter,pending
 JS.C07.OPEN.04,Bloo,Can we look at a little example?,JS.C07,chapter,pending
 JS.C07.OPEN.05,Bwoo,Yes. We can pause whenever you want.,JS.C07,chapter,pending
 JS.C07.CLOSE.01,Bwoo,Keep your code and its result together. You can show them to a grown-up.,JS.C07,chapter,pending
 JS.C07.CLOSE.02,Bloo,Can we look again another time?,JS.C07,chapter,pending
 JS.C07.CLOSE.03,Bwoo,Yes. You can replay this chapter when you want.,JS.C07,chapter,pending
-JS.C07.M01.001,Bloo,Can one collection keep both animals?,JS.C07,JS.C07.M01,pending
+JS.C07.M01.001,Bwoo,Can one collection keep both animals?,JS.C07,JS.C07.M01,pending
 JS.C07.M01.002,Bwoo,This collection keeps cat and dog in order.,JS.C07,JS.C07.M01,pending
 JS.C07.M01.003,Bwoo,We can reach its first item by position zero.,JS.C07,JS.C07.M01,pending
 JS.C07.M01.004,Bloo,What holds these animals together?,JS.C07,JS.C07.M01,pending
@@ -690,7 +690,7 @@ JS.C07.M01.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 JS.C07.M01.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,JS.C07,JS.C07.M01,pending
 JS.C07.M01.HELP.07,Interface,You stopped the program. You can try again when you are ready.,JS.C07,JS.C07.M01,pending
 JS.C07.M01.WORD.01,Bwoo,collection. Several values kept together in an organised way.,JS.C07,JS.C07.M01,pending
-JS.C07.M02.001,Bloo,Is the second position two?,JS.C07,JS.C07.M02,pending
+JS.C07.M02.001,Bwoo,Is the second position two?,JS.C07,JS.C07.M02,pending
 JS.C07.M02.002,Bwoo,"In this sequence, positions start at zero.",JS.C07,JS.C07.M02,pending
 JS.C07.M02.003,Bwoo,The second item is at position one.,JS.C07,JS.C07.M02,pending
 JS.C07.M02.004,Bloo,What holds these animals together?,JS.C07,JS.C07.M02,pending
@@ -711,7 +711,7 @@ JS.C07.M02.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 JS.C07.M02.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,JS.C07,JS.C07.M02,pending
 JS.C07.M02.HELP.07,Interface,You stopped the program. You can try again when you are ready.,JS.C07,JS.C07.M02,pending
 JS.C07.M02.WORD.01,Bwoo,position. A numbered place in this sequence.,JS.C07,JS.C07.M02,pending
-JS.C07.M03.001,Bloo,Can cat become fox without changing dog?,JS.C07,JS.C07.M03,pending
+JS.C07.M03.001,Bwoo,Can cat become fox without changing dog?,JS.C07,JS.C07.M03,pending
 JS.C07.M03.002,Bwoo,Assign a new value at position zero.,JS.C07,JS.C07.M03,pending
 JS.C07.M03.003,Bwoo,This changes that item in this collection.,JS.C07,JS.C07.M03,pending
 JS.C07.M03.004,Bwoo,"Predict both items after the assignment, then run.",JS.C07,JS.C07.M03,pending
@@ -730,7 +730,7 @@ JS.C07.M03.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 JS.C07.M03.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,JS.C07,JS.C07.M03,pending
 JS.C07.M03.HELP.07,Interface,You stopped the program. You can try again when you are ready.,JS.C07,JS.C07.M03,pending
 JS.C07.M03.WORD.01,Bwoo,element. Another word for an item in a collection.,JS.C07,JS.C07.M03,pending
-JS.C07.M04.001,Bloo,Can the collection grow?,JS.C07,JS.C07.M04,pending
+JS.C07.M04.001,Bwoo,Can the collection grow?,JS.C07,JS.C07.M04,pending
 JS.C07.M04.002,Bwoo,This growable collection has an operation that adds an item at the end.,JS.C07,JS.C07.M04,pending
 JS.C07.M04.003,Bwoo,Existing items keep their order.,JS.C07,JS.C07.M04,pending
 JS.C07.M04.004,Bloo,What holds these animals together?,JS.C07,JS.C07.M04,pending
@@ -751,7 +751,7 @@ JS.C07.M04.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 JS.C07.M04.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,JS.C07,JS.C07.M04,pending
 JS.C07.M04.HELP.07,Interface,You stopped the program. You can try again when you are ready.,JS.C07,JS.C07.M04,pending
 JS.C07.M04.WORD.01,Bwoo,method. A function used through an object or value in this example.,JS.C07,JS.C07.M04,pending
-JS.C07.M05.001,Bloo,Does the last position tell us the count?,JS.C07,JS.C07.M05,pending
+JS.C07.M05.001,Bwoo,Does the last position tell us the count?,JS.C07,JS.C07.M05,pending
 JS.C07.M05.002,Bwoo,Not directly.,JS.C07,JS.C07.M05,pending
 JS.C07.M05.003,Bwoo,A two-item sequence has positions zero and one.,JS.C07,JS.C07.M05,pending
 JS.C07.M05.004,Bwoo,Use the collection size operation to count items.,JS.C07,JS.C07.M05,pending
@@ -773,15 +773,15 @@ JS.C07.M05.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 JS.C07.M05.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,JS.C07,JS.C07.M05,pending
 JS.C07.M05.HELP.07,Interface,You stopped the program. You can try again when you are ready.,JS.C07,JS.C07.M05,pending
 JS.C07.M05.WORD.01,Bwoo,length. The number of items in this collection.,JS.C07,JS.C07.M05,pending
-JS.C08.OPEN.01,Bwoo,Let’s try JavaScript together.,JS.C08,chapter,pending
-JS.C08.OPEN.02,Bloo,Why is our greeting quiet?,JS.C08,chapter,pending
+JS.C08.OPEN.01,Bwoo,Why is our greeting quiet?,JS.C08,chapter,pending
+JS.C08.OPEN.02,Bloo,I’d like to find out.,JS.C08,chapter,pending
 JS.C08.OPEN.03,Bwoo,"Define, call, pass a value and return a result in separate steps.",JS.C08,chapter,pending
 JS.C08.OPEN.04,Bloo,Can we look at a little example?,JS.C08,chapter,pending
 JS.C08.OPEN.05,Bwoo,Yes. We can pause whenever you want.,JS.C08,chapter,pending
 JS.C08.CLOSE.01,Bwoo,Keep your code and its result together. You can show them to a grown-up.,JS.C08,chapter,pending
 JS.C08.CLOSE.02,Bloo,Can we look again another time?,JS.C08,chapter,pending
 JS.C08.CLOSE.03,Bwoo,Yes. You can replay this chapter when you want.,JS.C08,chapter,pending
-JS.C08.M01.001,Bloo,Why is our greeting quiet?,JS.C08,JS.C08.M01,pending
+JS.C08.M01.001,Bwoo,Why is our greeting quiet?,JS.C08,JS.C08.M01,pending
 JS.C08.M01.002,Bwoo,A function definition says what a helper will do.,JS.C08,JS.C08.M01,pending
 JS.C08.M01.003,Bwoo,Defining this helper does not call it.,JS.C08,JS.C08.M01,pending
 JS.C08.M01.004,Bwoo,function begins this definition. The braces group its body.,JS.C08,JS.C08.M01,pending
@@ -801,7 +801,7 @@ JS.C08.M01.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 JS.C08.M01.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,JS.C08,JS.C08.M01,pending
 JS.C08.M01.HELP.07,Interface,You stopped the program. You can try again when you are ready.,JS.C08,JS.C08.M01,pending
 JS.C08.M01.WORD.01,Bwoo,function. A named piece of code we can use.,JS.C08,JS.C08.M01,pending
-JS.C08.M02.001,Bloo,How do we ask it to greet us?,JS.C08,JS.C08.M02,pending
+JS.C08.M02.001,Bwoo,How do we ask it to greet us?,JS.C08,JS.C08.M02,pending
 JS.C08.M02.002,Bwoo,A call asks the helper to run.,JS.C08,JS.C08.M02,pending
 JS.C08.M02.003,Bwoo,Two calls run its body twice.,JS.C08,JS.C08.M02,pending
 JS.C08.M02.004,Bwoo,"Predict the number of greetings, then run.",JS.C08,JS.C08.M02,pending
@@ -820,7 +820,7 @@ JS.C08.M02.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 JS.C08.M02.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,JS.C08,JS.C08.M02,pending
 JS.C08.M02.HELP.07,Interface,You stopped the program. You can try again when you are ready.,JS.C08,JS.C08.M02,pending
 JS.C08.M02.WORD.01,Bwoo,call. Code that asks a function to run.,JS.C08,JS.C08.M02,pending
-JS.C08.M03.001,Bloo,Can the same helper greet different people?,JS.C08,JS.C08.M03,pending
+JS.C08.M03.001,Bwoo,Can the same helper greet different people?,JS.C08,JS.C08.M03,pending
 JS.C08.M03.002,Bwoo,The parameter is a name inside the helper.,JS.C08,JS.C08.M03,pending
 JS.C08.M03.003,Bwoo,Each call supplies the value it will use.,JS.C08,JS.C08.M03,pending
 JS.C08.M03.004,Bwoo,"Match Bloo to the first call and Bwoo to the second, then run.",JS.C08,JS.C08.M03,pending
@@ -840,7 +840,7 @@ JS.C08.M03.HELP.06,Interface,The coding tool could not finish. This is not a mis
 JS.C08.M03.HELP.07,Interface,You stopped the program. You can try again when you are ready.,JS.C08,JS.C08.M03,pending
 JS.C08.M03.WORD.01,Bwoo,parameter. A name in a function definition for an incoming value.,JS.C08,JS.C08.M03,pending
 JS.C08.M03.WORD.02,Bwoo,argument. A value or expression supplied in a call.,JS.C08,JS.C08.M03,pending
-JS.C08.M04.001,Bloo,Does returning a number show it?,JS.C08,JS.C08.M04,pending
+JS.C08.M04.001,Bwoo,Does returning a number show it?,JS.C08,JS.C08.M04,pending
 JS.C08.M04.002,Bwoo,No.,JS.C08,JS.C08.M04,pending
 JS.C08.M04.003,Bwoo,return gives a result back to the caller.,JS.C08,JS.C08.M04,pending
 JS.C08.M04.004,Bwoo,A separate output instruction shows that result here.,JS.C08,JS.C08.M04,pending
@@ -860,7 +860,7 @@ JS.C08.M04.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 JS.C08.M04.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,JS.C08,JS.C08.M04,pending
 JS.C08.M04.HELP.07,Interface,You stopped the program. You can try again when you are ready.,JS.C08,JS.C08.M04,pending
 JS.C08.M04.WORD.01,Bwoo,return. A keyword that ends this call and gives back a result when one is specified.,JS.C08,JS.C08.M04,pending
-JS.C08.M05.001,Bloo,Can every part of the program use this name?,JS.C08,JS.C08.M05,pending
+JS.C08.M05.001,Bwoo,Can every part of the program use this name?,JS.C08,JS.C08.M05,pending
 JS.C08.M05.002,Bwoo,This local name belongs inside the helper.,JS.C08,JS.C08.M05,pending
 JS.C08.M05.003,Bwoo,"It is used there, not as a new global name.",JS.C08,JS.C08.M05,pending
 JS.C08.M05.004,Bwoo,"Find the local name, then run the valid helper call.",JS.C08,JS.C08.M05,pending
@@ -879,15 +879,15 @@ JS.C08.M05.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 JS.C08.M05.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,JS.C08,JS.C08.M05,pending
 JS.C08.M05.HELP.07,Interface,You stopped the program. You can try again when you are ready.,JS.C08,JS.C08.M05,pending
 JS.C08.M05.WORD.01,Bwoo,local. Belonging to a limited part of the program.,JS.C08,JS.C08.M05,pending
-JS.C09.OPEN.01,Bwoo,Let’s try JavaScript together.,JS.C09,chapter,pending
-JS.C09.OPEN.02,Bloo,Which part prepares our helper?,JS.C09,chapter,pending
+JS.C09.OPEN.01,Bwoo,Which part prepares our helper?,JS.C09,chapter,pending
+JS.C09.OPEN.02,Bloo,I’d like to find out.,JS.C09,chapter,pending
 JS.C09.OPEN.03,Bwoo,Connect source arrangement to execution order.,JS.C09,chapter,pending
 JS.C09.OPEN.04,Bloo,Can we look at a little example?,JS.C09,chapter,pending
 JS.C09.OPEN.05,Bwoo,Yes. We can pause whenever you want.,JS.C09,chapter,pending
 JS.C09.CLOSE.01,Bwoo,Keep your code and its result together. You can show them to a grown-up.,JS.C09,chapter,pending
 JS.C09.CLOSE.02,Bloo,Can we look again another time?,JS.C09,chapter,pending
 JS.C09.CLOSE.03,Bwoo,Yes. You can replay this chapter when you want.,JS.C09,chapter,pending
-JS.C09.M01.001,Bloo,Which part prepares our helper?,JS.C09,JS.C09.M01,pending
+JS.C09.M01.001,Bwoo,Which part prepares our helper?,JS.C09,JS.C09.M01,pending
 JS.C09.M01.002,Bwoo,"A complete example can contain setup, a helper definition and the instructions that use it.",JS.C09,JS.C09.M01,pending
 JS.C09.M01.003,Bwoo,They have different jobs.,JS.C09,JS.C09.M01,pending
 JS.C09.M01.004,Bloo,Where is the start button inside this code?,JS.C09,JS.C09.M01,pending
@@ -908,7 +908,7 @@ JS.C09.M01.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 JS.C09.M01.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,JS.C09,JS.C09.M01,pending
 JS.C09.M01.HELP.07,Interface,You stopped the program. You can try again when you are ready.,JS.C09,JS.C09.M01,pending
 JS.C09.M01.WORD.01,Bwoo,"definition. Code that describes a named thing, such as a function.",JS.C09,JS.C09.M01,pending
-JS.C09.M02.001,Bloo,Does every first line run first?,JS.C09,JS.C09.M02,pending
+JS.C09.M02.001,Bwoo,Does every first line run first?,JS.C09,JS.C09.M02,pending
 JS.C09.M02.002,Bwoo,Source arrangement is not always execution order.,JS.C09,JS.C09.M02,pending
 JS.C09.M02.003,Bwoo,Follow the highlighted starting instruction for this language.,JS.C09,JS.C09.M02,pending
 JS.C09.M02.004,Bloo,Where is the start button inside this code?,JS.C09,JS.C09.M02,pending
@@ -929,7 +929,7 @@ JS.C09.M02.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 JS.C09.M02.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,JS.C09,JS.C09.M02,pending
 JS.C09.M02.HELP.07,Interface,You stopped the program. You can try again when you are ready.,JS.C09,JS.C09.M02,pending
 JS.C09.M02.WORD.01,Bwoo,entry point. Where execution begins in this program form.,JS.C09,JS.C09.M02,pending
-JS.C09.M03.001,Bloo,How do we know what belongs to if?,JS.C09,JS.C09.M03,pending
+JS.C09.M03.001,Bwoo,How do we know what belongs to if?,JS.C09,JS.C09.M03,pending
 JS.C09.M03.002,Bwoo,A block groups instructions.,JS.C09,JS.C09.M03,pending
 JS.C09.M03.003,Bwoo,This language uses indentation or braces to show that group.,JS.C09,JS.C09.M03,pending
 JS.C09.M03.004,Bwoo,Find the two grouped messages and the message after the group. Run.,JS.C09,JS.C09.M03,pending
@@ -948,7 +948,7 @@ JS.C09.M03.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 JS.C09.M03.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,JS.C09,JS.C09.M03,pending
 JS.C09.M03.HELP.07,Interface,You stopped the program. You can try again when you are ready.,JS.C09,JS.C09.M03,pending
 JS.C09.M03.WORD.01,Bwoo,block. A group of instructions treated together.,JS.C09,JS.C09.M03,pending
-JS.C09.M04.001,Bloo,Are all these words the same kind?,JS.C09,JS.C09.M04,pending
+JS.C09.M04.001,Bwoo,Are all these words the same kind?,JS.C09,JS.C09.M04,pending
 JS.C09.M04.002,Bwoo,No.,JS.C09,JS.C09.M04,pending
 JS.C09.M04.003,Bwoo,"A name, a written value and an operator have different jobs.",JS.C09,JS.C09.M04,pending
 JS.C09.M04.004,Bwoo,Keywords are reserved words with language meanings.,JS.C09,JS.C09.M04,pending
@@ -971,7 +971,7 @@ JS.C09.M04.HELP.06,Interface,The coding tool could not finish. This is not a mis
 JS.C09.M04.HELP.07,Interface,You stopped the program. You can try again when you are ready.,JS.C09,JS.C09.M04,pending
 JS.C09.M04.WORD.01,Bwoo,token. A small meaningful piece of code.,JS.C09,JS.C09.M04,pending
 JS.C09.M04.WORD.02,Bwoo,keyword. A reserved word with a language meaning.,JS.C09,JS.C09.M04,pending
-JS.C09.M05.001,Bloo,Where do we go after the helper?,JS.C09,JS.C09.M05,pending
+JS.C09.M05.001,Bwoo,Where do we go after the helper?,JS.C09,JS.C09.M05,pending
 JS.C09.M05.002,Bwoo,"At a call, follow the helper body.",JS.C09,JS.C09.M05,pending
 JS.C09.M05.003,Bwoo,"When it finishes, continue after the call.",JS.C09,JS.C09.M05,pending
 JS.C09.M05.004,Bwoo,"This is a teaching trace, not a recorded debugger.",JS.C09,JS.C09.M05,pending
@@ -993,15 +993,15 @@ JS.C09.M05.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 JS.C09.M05.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,JS.C09,JS.C09.M05,pending
 JS.C09.M05.HELP.07,Interface,You stopped the program. You can try again when you are ready.,JS.C09,JS.C09.M05,pending
 JS.C09.M05.WORD.01,Bwoo,trace. Following the steps of an example to explain its behaviour.,JS.C09,JS.C09.M05,pending
-JS.C10.OPEN.01,Bwoo,Let’s try JavaScript together.,JS.C10,chapter,pending
-JS.C10.OPEN.02,Bloo,What shall our program do?,JS.C10,chapter,pending
+JS.C10.OPEN.01,Bwoo,What shall our program do?,JS.C10,chapter,pending
+JS.C10.OPEN.02,Bloo,I’d like to find out.,JS.C10,chapter,pending
 JS.C10.OPEN.03,Bwoo,Combine familiar code into one personal small program.,JS.C10,chapter,pending
 JS.C10.OPEN.04,Bloo,Can we look at a little example?,JS.C10,chapter,pending
 JS.C10.OPEN.05,Bwoo,Yes. We can pause whenever you want.,JS.C10,chapter,pending
 JS.C10.CLOSE.01,Bwoo,Keep your code and its result together. You can show them to a grown-up.,JS.C10,chapter,pending
 JS.C10.CLOSE.02,Bloo,Can we look again another time?,JS.C10,chapter,pending
 JS.C10.CLOSE.03,Bwoo,Yes. You can replay this chapter when you want.,JS.C10,chapter,pending
-JS.C10.M01.001,Bloo,What shall our program do?,JS.C10,JS.C10.M01,pending
+JS.C10.M01.001,Bwoo,What shall our program do?,JS.C10,JS.C10.M01,pending
 JS.C10.M01.002,Bwoo,Let us make a greeting for a pet.,JS.C10,JS.C10.M01,pending
 JS.C10.M01.003,Bwoo,First choose a message you want it to show.,JS.C10,JS.C10.M01,pending
 JS.C10.M01.004,Bwoo,"Say or select a short greeting goal, then inspect the starter.",JS.C10,JS.C10.M01,pending
@@ -1020,7 +1020,7 @@ JS.C10.M01.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 JS.C10.M01.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,JS.C10,JS.C10.M01,pending
 JS.C10.M01.HELP.07,Interface,You stopped the program. You can try again when you are ready.,JS.C10,JS.C10.M01,pending
 JS.C10.M01.WORD.01,Bwoo,goal. What we want this program to do.,JS.C10,JS.C10.M01,pending
-JS.C10.M02.001,Bloo,Where can we keep our pet choice?,JS.C10,JS.C10.M02,pending
+JS.C10.M02.001,Bwoo,Where can we keep our pet choice?,JS.C10,JS.C10.M02,pending
 JS.C10.M02.002,Bwoo,Use a variable for the pet text.,JS.C10,JS.C10.M02,pending
 JS.C10.M02.003,Bwoo,Show its value so we can check it before adding a choice.,JS.C10,JS.C10.M02,pending
 JS.C10.M02.004,Bwoo,"Edit the pet value, predict, then run.",JS.C10,JS.C10.M02,pending
@@ -1039,7 +1039,7 @@ JS.C10.M02.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 JS.C10.M02.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,JS.C10,JS.C10.M02,pending
 JS.C10.M02.HELP.07,Interface,You stopped the program. You can try again when you are ready.,JS.C10,JS.C10.M02,pending
 JS.C10.M02.WORD.01,Bwoo,variable. A name used to reach a value in this program.,JS.C10,JS.C10.M02,pending
-JS.C10.M03.001,Bloo,Can cat and dog get different greetings?,JS.C10,JS.C10.M03,pending
+JS.C10.M03.001,Bwoo,Can cat and dog get different greetings?,JS.C10,JS.C10.M03,pending
 JS.C10.M03.002,Bwoo,Use a comparison and two branches.,JS.C10,JS.C10.M03,pending
 JS.C10.M03.003,Bwoo,Read which value makes the first branch run.,JS.C10,JS.C10.M03,pending
 JS.C10.M03.004,Bwoo,"Predict the greeting for the selected pet, then run.",JS.C10,JS.C10.M03,pending
@@ -1058,7 +1058,7 @@ JS.C10.M03.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 JS.C10.M03.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,JS.C10,JS.C10.M03,pending
 JS.C10.M03.HELP.07,Interface,You stopped the program. You can try again when you are ready.,JS.C10,JS.C10.M03,pending
 JS.C10.M03.WORD.01,Bwoo,condition. A check used to decide what happens.,JS.C10,JS.C10.M03,pending
-JS.C10.M04.001,Bloo,What if the greeting surprises us?,JS.C10,JS.C10.M04,pending
+JS.C10.M04.001,Bwoo,What if the greeting surprises us?,JS.C10,JS.C10.M04,pending
 JS.C10.M04.002,Bwoo,Keep the code and compare its check with our goal.,JS.C10,JS.C10.M04,pending
 JS.C10.M04.003,Bwoo,One changed value can explain a surprising branch.,JS.C10,JS.C10.M04,pending
 JS.C10.M04.004,Bwoo,"Run the valid example, then repair the compared animal to match the stated cat goal.",JS.C10,JS.C10.M04,pending
@@ -1077,7 +1077,7 @@ JS.C10.M04.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 JS.C10.M04.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,JS.C10,JS.C10.M04,pending
 JS.C10.M04.HELP.07,Interface,You stopped the program. You can try again when you are ready.,JS.C10,JS.C10.M04,pending
 JS.C10.M04.WORD.01,Bwoo,debugging. Finding and fixing a problem in code.,JS.C10,JS.C10.M04,pending
-JS.C10.M05.001,Bloo,Can I choose both messages?,JS.C10,JS.C10.M05,pending
+JS.C10.M05.001,Bwoo,Can I choose both messages?,JS.C10,JS.C10.M05,pending
 JS.C10.M05.002,Bwoo,Yes.,JS.C10,JS.C10.M05,pending
 JS.C10.M05.003,Bwoo,Keep the structure and change the pet text and greeting messages.,JS.C10,JS.C10.M05,pending
 JS.C10.M05.004,Bwoo,Predict before trying.,JS.C10,JS.C10.M05,pending
@@ -1097,15 +1097,15 @@ JS.C10.M05.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 JS.C10.M05.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,JS.C10,JS.C10.M05,pending
 JS.C10.M05.HELP.07,Interface,You stopped the program. You can try again when you are ready.,JS.C10,JS.C10.M05,pending
 JS.C10.M05.WORD.01,Bwoo,review. Looking again at what we made and what happened.,JS.C10,JS.C10.M05,pending
-JS.C11.OPEN.01,Bwoo,Let’s try JavaScript together.,JS.C11,chapter,pending
-JS.C11.OPEN.02,Bloo,Can we keep its name and sound together?,JS.C11,chapter,pending
+JS.C11.OPEN.01,Bwoo,Can we keep its name and sound together?,JS.C11,chapter,pending
+JS.C11.OPEN.02,Bloo,I’d like to find out.,JS.C11,chapter,pending
 JS.C11.OPEN.03,Bwoo,Read and change properties on a simple object.,JS.C11,chapter,pending
 JS.C11.OPEN.04,Bloo,Can we look at a little example?,JS.C11,chapter,pending
 JS.C11.OPEN.05,Bwoo,Yes. We can pause whenever you want.,JS.C11,chapter,pending
 JS.C11.CLOSE.01,Bwoo,Keep your code and its result together. You can show them to a grown-up.,JS.C11,chapter,pending
 JS.C11.CLOSE.02,Bloo,Can we look again another time?,JS.C11,chapter,pending
 JS.C11.CLOSE.03,Bwoo,Yes. You can replay this chapter when you want.,JS.C11,chapter,pending
-JS.C11.M01.001,Bloo,Can we keep its name and sound together?,JS.C11,JS.C11.M01,pending
+JS.C11.M01.001,Bwoo,Can we keep its name and sound together?,JS.C11,JS.C11.M01,pending
 JS.C11.M01.002,Bwoo,An object can have named properties.,JS.C11,JS.C11.M01,pending
 JS.C11.M01.003,Bwoo,Here name and sound describe one small pet record.,JS.C11,JS.C11.M01,pending
 JS.C11.M01.004,Bloo,What do the colon and comma do?,JS.C11,JS.C11.M01,pending
@@ -1128,7 +1128,7 @@ JS.C11.M01.HELP.06,Interface,The coding tool could not finish. This is not a mis
 JS.C11.M01.HELP.07,Interface,You stopped the program. You can try again when you are ready.,JS.C11,JS.C11.M01,pending
 JS.C11.M01.WORD.01,Bwoo,object. A value with named properties in this example.,JS.C11,JS.C11.M01,pending
 JS.C11.M01.WORD.02,Bwoo,property. A named part of this object.,JS.C11,JS.C11.M01,pending
-JS.C11.M02.001,Bloo,How do we ask for the sound?,JS.C11,JS.C11.M02,pending
+JS.C11.M02.001,Bwoo,How do we ask for the sound?,JS.C11,JS.C11.M02,pending
 JS.C11.M02.002,Bwoo,The dot reaches a named property.,JS.C11,JS.C11.M02,pending
 JS.C11.M02.003,Bwoo,"pet.sound reads the sound value, not the property name as text.",JS.C11,JS.C11.M02,pending
 JS.C11.M02.004,Bwoo,"Predict sound, then run.",JS.C11,JS.C11.M02,pending
@@ -1147,7 +1147,7 @@ JS.C11.M02.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 JS.C11.M02.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,JS.C11,JS.C11.M02,pending
 JS.C11.M02.HELP.07,Interface,You stopped the program. You can try again when you are ready.,JS.C11,JS.C11.M02,pending
 JS.C11.M02.WORD.01,Bwoo,property access. Reading a named part of an object.,JS.C11,JS.C11.M02,pending
-JS.C11.M03.001,Bloo,Will changing sound change name too?,JS.C11,JS.C11.M03,pending
+JS.C11.M03.001,Bwoo,Will changing sound change name too?,JS.C11,JS.C11.M03,pending
 JS.C11.M03.002,Bwoo,This assignment changes only the sound property.,JS.C11,JS.C11.M03,pending
 JS.C11.M03.003,Bwoo,The name property stays as it was.,JS.C11,JS.C11.M03,pending
 JS.C11.M03.004,Bwoo,Predict both properties and run.,JS.C11,JS.C11.M03,pending
@@ -1166,7 +1166,7 @@ JS.C11.M03.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 JS.C11.M03.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,JS.C11,JS.C11.M03,pending
 JS.C11.M03.HELP.07,Interface,You stopped the program. You can try again when you are ready.,JS.C11,JS.C11.M03,pending
 JS.C11.M03.WORD.01,Bwoo,property assignment. Giving one property a new value.,JS.C11,JS.C11.M03,pending
-JS.C11.M04.001,Bloo,Why can both names see the change?,JS.C11,JS.C11.M04,pending
+JS.C11.M04.001,Bwoo,Why can both names see the change?,JS.C11,JS.C11.M04,pending
 JS.C11.M04.002,Bwoo,The assignment gives other the same object reference.,JS.C11,JS.C11.M04,pending
 JS.C11.M04.003,Bwoo,It does not make a separate copy of the object.,JS.C11,JS.C11.M04,pending
 JS.C11.M04.004,Bwoo,Predict the original pet name after the change and run.,JS.C11,JS.C11.M04,pending
@@ -1185,7 +1185,7 @@ JS.C11.M04.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 JS.C11.M04.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,JS.C11,JS.C11.M04,pending
 JS.C11.M04.HELP.07,Interface,You stopped the program. You can try again when you are ready.,JS.C11,JS.C11.M04,pending
 JS.C11.M04.WORD.01,Bwoo,reference. A value referring to an object; assignment here shares the object.,JS.C11,JS.C11.M04,pending
-JS.C11.M05.001,Bloo,Can I choose the two details?,JS.C11,JS.C11.M05,pending
+JS.C11.M05.001,Bwoo,Can I choose the two details?,JS.C11,JS.C11.M05,pending
 JS.C11.M05.002,Bwoo,Yes.,JS.C11,JS.C11.M05,pending
 JS.C11.M05.003,Bwoo,"Set a name and sound, then show them in order.",JS.C11,JS.C11.M05,pending
 JS.C11.M05.004,Bwoo,This runner writes output; it does not create a website card.,JS.C11,JS.C11.M05,pending
@@ -1205,15 +1205,15 @@ JS.C11.M05.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 JS.C11.M05.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,JS.C11,JS.C11.M05,pending
 JS.C11.M05.HELP.07,Interface,You stopped the program. You can try again when you are ready.,JS.C11,JS.C11.M05,pending
 JS.C11.M05.WORD.01,Bwoo,object literal. An object written directly using braces and property values.,JS.C11,JS.C11.M05,pending
-JS.C12.OPEN.01,Bwoo,Let’s try JavaScript together.,JS.C12,chapter,pending
-JS.C12.OPEN.02,Bloo,Can this runner make a real page button?,JS.C12,chapter,pending
+JS.C12.OPEN.01,Bwoo,Can this runner make a real page button?,JS.C12,chapter,pending
+JS.C12.OPEN.02,Bloo,I’d like to find out.,JS.C12,chapter,pending
 JS.C12.OPEN.03,Bwoo,Future DOM-lab chapter: distinguish event wiring from console-only execution.,JS.C12,chapter,pending
 JS.C12.OPEN.04,Bloo,Can we look at a little example?,JS.C12,chapter,pending
 JS.C12.OPEN.05,Bwoo,Yes. We can pause whenever you want.,JS.C12,chapter,pending
 JS.C12.CLOSE.01,Bwoo,Keep your code and its result together. You can show them to a grown-up.,JS.C12,chapter,pending
 JS.C12.CLOSE.02,Bloo,Can we look again another time?,JS.C12,chapter,pending
 JS.C12.CLOSE.03,Bwoo,Yes. You can replay this chapter when you want.,JS.C12,chapter,pending
-JS.C12.M01.001,Bloo,Can this runner make a real page button?,JS.C12,JS.C12.M01,pending
+JS.C12.M01.001,Bwoo,Can this runner make a real page button?,JS.C12,JS.C12.M01,pending
 JS.C12.M01.002,Bwoo,Not today.,JS.C12,JS.C12.M01,pending
 JS.C12.M01.003,Bwoo,This chapter needs a separate page environment.,JS.C12,JS.C12.M01,pending
 JS.C12.M01.004,Bwoo,"We can read the example, but must not pretend it ran here.",JS.C12,JS.C12.M01,pending
@@ -1233,7 +1233,7 @@ JS.C12.M01.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 JS.C12.M01.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,JS.C12,JS.C12.M01,pending
 JS.C12.M01.HELP.07,Interface,You stopped the program. You can try again when you are ready.,JS.C12,JS.C12.M01,pending
 JS.C12.M01.WORD.01,Bwoo,"element. A part of a webpage, such as this button.",JS.C12,JS.C12.M01,pending
-JS.C12.M02.001,Bloo,How would page code reach the button?,JS.C12,JS.C12.M02,pending
+JS.C12.M02.001,Bwoo,How would page code reach the button?,JS.C12,JS.C12.M02,pending
 JS.C12.M02.002,Bwoo,"In a page environment, document.getElementById finds the element by its id.",JS.C12,JS.C12.M02,pending
 JS.C12.M02.003,Bwoo,document is not supplied in this runner.,JS.C12,JS.C12.M02,pending
 JS.C12.M02.004,Bloo,Can I test document here?,JS.C12,JS.C12.M02,pending
@@ -1254,7 +1254,7 @@ JS.C12.M02.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 JS.C12.M02.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,JS.C12,JS.C12.M02,pending
 JS.C12.M02.HELP.07,Interface,You stopped the program. You can try again when you are ready.,JS.C12,JS.C12.M02,pending
 JS.C12.M02.WORD.01,Bwoo,DOM. The browser representation of a webpage that page scripts can use.,JS.C12,JS.C12.M02,pending
-JS.C12.M03.001,Bloo,Does adding a listener click the button?,JS.C12,JS.C12.M03,pending
+JS.C12.M03.001,Bwoo,Does adding a listener click the button?,JS.C12,JS.C12.M03,pending
 JS.C12.M03.002,Bwoo,No.,JS.C12,JS.C12.M03,pending
 JS.C12.M03.003,Bwoo,A listener registers code to call later when the event happens.,JS.C12,JS.C12.M03,pending
 JS.C12.M03.004,Bloo,Why is a function inside these brackets?,JS.C12,JS.C12.M03,pending
@@ -1276,7 +1276,7 @@ JS.C12.M03.HELP.06,Interface,The coding tool could not finish. This is not a mis
 JS.C12.M03.HELP.07,Interface,You stopped the program. You can try again when you are ready.,JS.C12,JS.C12.M03,pending
 JS.C12.M03.WORD.01,Bwoo,event listener. A function registered to respond to an event.,JS.C12,JS.C12.M03,pending
 JS.C12.M03.WORD.02,Bwoo,callback. A function supplied for other code to call later.,JS.C12,JS.C12.M03,pending
-JS.C12.M04.001,Bloo,When would Star appear?,JS.C12,JS.C12.M04,pending
+JS.C12.M04.001,Bwoo,When would Star appear?,JS.C12,JS.C12.M04,pending
 JS.C12.M04.002,Bwoo,"In the external page lab, clicking calls the registered function.",JS.C12,JS.C12.M04,pending
 JS.C12.M04.003,Bwoo,One registered listener handles each click.,JS.C12,JS.C12.M04,pending
 JS.C12.M04.004,Bwoo,External-lab task only: click once and inspect the browser console.,JS.C12,JS.C12.M04,pending
@@ -1295,7 +1295,7 @@ JS.C12.M04.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 JS.C12.M04.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,JS.C12,JS.C12.M04,pending
 JS.C12.M04.HELP.07,Interface,You stopped the program. You can try again when you are ready.,JS.C12,JS.C12.M04,pending
 JS.C12.M04.WORD.01,Bwoo,event. Something such as a click that page code can respond to.,JS.C12,JS.C12.M04,pending
-JS.C12.M05.001,Bloo,Can I change the click message?,JS.C12,JS.C12.M05,pending
+JS.C12.M05.001,Bwoo,Can I change the click message?,JS.C12,JS.C12.M05,pending
 JS.C12.M05.002,Bwoo,"In that page lab, yes.",JS.C12,JS.C12.M05,pending
 JS.C12.M05.003,Bwoo,"Change the text inside the callback, not the event name.",JS.C12,JS.C12.M05,pending
 JS.C12.M05.004,Bwoo,"External-lab task only: choose a message, click and check.",JS.C12,JS.C12.M05,pending

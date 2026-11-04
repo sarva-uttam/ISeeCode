@@ -1,6 +1,6 @@
 # CPP.C10 — Make a pet greeting
 
-Language: C++. Revision 1.
+Language: C++. Revision 2.
 Status: authoring draft; not wired into lesson engine; owner, family and app-runtime review pending.
 
 ## Teacher chapter card
@@ -17,11 +17,11 @@ Status: authoring draft; not wired into lesson engine; owner, family and app-run
 
 ## Opening conversation
 
-**Bwoo** [CPP.C10.OPEN.01]: Let’s try C++ together.
+**Bwoo** [CPP.C10.OPEN.01]: What shall our program do?
 
 **Bwoo** [CPP.C10.OPEN.02]: We can inspect C++ here. This page cannot run it yet.
 
-**Bloo** [CPP.C10.OPEN.03]: What shall our program do?
+**Bloo** [CPP.C10.OPEN.03]: I’d like to find out.
 
 **Bwoo** [CPP.C10.OPEN.04]: Combine familiar code into one personal small program.
 
@@ -39,7 +39,7 @@ Status: authoring draft; not wired into lesson engine; owner, family and app-run
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [CPP.C10.M01.001]: What shall our program do?
+**Bwoo** [CPP.C10.M01.001]: What shall our program do?
 
 **Bwoo** [CPP.C10.M01.002]: Let us make a greeting for a pet.
 
@@ -130,7 +130,7 @@ int main()
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [CPP.C10.M02.001]: Where can we keep our pet choice?
+**Bwoo** [CPP.C10.M02.001]: Where can we keep our pet choice?
 
 **Bwoo** [CPP.C10.M02.002]: Use a variable for the pet text.
 
@@ -223,7 +223,7 @@ int main()
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [CPP.C10.M03.001]: Can cat and dog get different greetings?
+**Bwoo** [CPP.C10.M03.001]: Can cat and dog get different greetings?
 
 **Bwoo** [CPP.C10.M03.002]: Use a comparison and two branches.
 
@@ -323,7 +323,7 @@ int main()
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [CPP.C10.M04.001]: What if the greeting surprises us?
+**Bwoo** [CPP.C10.M04.001]: What if the greeting surprises us?
 
 **Bwoo** [CPP.C10.M04.002]: Keep the code and compare its check with our goal.
 
@@ -423,7 +423,7 @@ int main()
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [CPP.C10.M05.001]: Can I choose both messages?
+**Bwoo** [CPP.C10.M05.001]: Can I choose both messages?
 
 **Bwoo** [CPP.C10.M05.002]: Yes.
 

@@ -1,6 +1,6 @@
 # CS.C04 — Change a value
 
-Language: C#. Revision 1.
+Language: C#. Revision 2.
 Status: authoring draft; not wired into lesson engine; owner, family and app-runtime review pending.
 
 ## Teacher chapter card
@@ -17,9 +17,9 @@ Status: authoring draft; not wired into lesson engine; owner, family and app-run
 
 ## Opening conversation
 
-**Bwoo** [CS.C04.OPEN.01]: Let’s try C# together.
+**Bwoo** [CS.C04.OPEN.01]: Can pet refer to dog now?
 
-**Bloo** [CS.C04.OPEN.02]: Can pet refer to dog now?
+**Bloo** [CS.C04.OPEN.02]: I’d like to find out.
 
 **Bwoo** [CS.C04.OPEN.03]: Follow a name before and after assignment.
 
@@ -37,7 +37,7 @@ Status: authoring draft; not wired into lesson engine; owner, family and app-run
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [CS.C04.M01.001]: Can pet refer to dog now?
+**Bwoo** [CS.C04.M01.001]: Can pet refer to dog now?
 
 **Bwoo** [CS.C04.M01.002]: Yes.
 
@@ -133,7 +133,7 @@ Console.WriteLine(pet);
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [CS.C04.M02.001]: Will the first message change too?
+**Bwoo** [CS.C04.M02.001]: Will the first message change too?
 
 **Bwoo** [CS.C04.M02.002]: No.
 
@@ -225,7 +225,7 @@ Console.WriteLine(pet);
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [CS.C04.M03.001]: How can two become three?
+**Bwoo** [CS.C04.M03.001]: How can two become three?
 
 **Bwoo** [CS.C04.M03.002]: Read the old number, add one, then assign the result.
 
@@ -314,7 +314,7 @@ Console.WriteLine(count);
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [CS.C04.M04.001]: Does changing apples change pears?
+**Bwoo** [CS.C04.M04.001]: Does changing apples change pears?
 
 **Bwoo** [CS.C04.M04.002]: These are two separate small number variables.
 
@@ -405,7 +405,7 @@ Console.WriteLine(pears);
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [CS.C04.M05.001]: Why did our pet stay a cat?
+**Bwoo** [CS.C04.M05.001]: Why did our pet stay a cat?
 
 **Bwoo** [CS.C04.M05.002]: The changed value went to another name.
 

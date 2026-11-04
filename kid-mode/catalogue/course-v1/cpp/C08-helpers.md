@@ -1,6 +1,6 @@
 # CPP.C08 — Make a helper
 
-Language: C++. Revision 1.
+Language: C++. Revision 2.
 Status: authoring draft; not wired into lesson engine; owner, family and app-runtime review pending.
 
 ## Teacher chapter card
@@ -17,11 +17,11 @@ Status: authoring draft; not wired into lesson engine; owner, family and app-run
 
 ## Opening conversation
 
-**Bwoo** [CPP.C08.OPEN.01]: Let’s try C++ together.
+**Bwoo** [CPP.C08.OPEN.01]: Why is our greeting quiet?
 
 **Bwoo** [CPP.C08.OPEN.02]: We can inspect C++ here. This page cannot run it yet.
 
-**Bloo** [CPP.C08.OPEN.03]: Why is our greeting quiet?
+**Bloo** [CPP.C08.OPEN.03]: I’d like to find out.
 
 **Bwoo** [CPP.C08.OPEN.04]: Define, call, pass a value and return a result in separate steps.
 
@@ -39,7 +39,7 @@ Status: authoring draft; not wired into lesson engine; owner, family and app-run
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [CPP.C08.M01.001]: Why is our greeting quiet?
+**Bwoo** [CPP.C08.M01.001]: Why is our greeting quiet?
 
 **Bwoo** [CPP.C08.M01.002]: A function definition says what a helper will do.
 
@@ -138,7 +138,7 @@ int main()
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [CPP.C08.M02.001]: How do we ask it to greet us?
+**Bwoo** [CPP.C08.M02.001]: How do we ask it to greet us?
 
 **Bwoo** [CPP.C08.M02.002]: A call asks the helper to run.
 
@@ -236,7 +236,7 @@ int main()
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [CPP.C08.M03.001]: Can the same helper greet different people?
+**Bwoo** [CPP.C08.M03.001]: Can the same helper greet different people?
 
 **Bwoo** [CPP.C08.M03.002]: The parameter is a name inside the helper.
 
@@ -336,7 +336,7 @@ int main()
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [CPP.C08.M04.001]: Does returning a number show it?
+**Bwoo** [CPP.C08.M04.001]: Does returning a number show it?
 
 **Bwoo** [CPP.C08.M04.002]: No.
 
@@ -435,7 +435,7 @@ int main()
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [CPP.C08.M05.001]: Can every part of the program use this name?
+**Bwoo** [CPP.C08.M05.001]: Can every part of the program use this name?
 
 **Bwoo** [CPP.C08.M05.002]: This local name belongs inside the helper.
 

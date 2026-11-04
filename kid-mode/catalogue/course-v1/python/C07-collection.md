@@ -1,6 +1,6 @@
 # PY.C07 — Keep a small collection
 
-Language: Python. Revision 1.
+Language: Python. Revision 2.
 Status: authoring draft; not wired into lesson engine; owner, family and app-runtime review pending.
 
 ## Teacher chapter card
@@ -17,9 +17,9 @@ Status: authoring draft; not wired into lesson engine; owner, family and app-run
 
 ## Opening conversation
 
-**Bwoo** [PY.C07.OPEN.01]: Let’s try Python together.
+**Bwoo** [PY.C07.OPEN.01]: Can one collection keep both animals?
 
-**Bloo** [PY.C07.OPEN.02]: Can one collection keep both animals?
+**Bloo** [PY.C07.OPEN.02]: I’d like to find out.
 
 **Bwoo** [PY.C07.OPEN.03]: Use positions to read and change several values.
 
@@ -37,7 +37,7 @@ Status: authoring draft; not wired into lesson engine; owner, family and app-run
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [PY.C07.M01.001]: Can one collection keep both animals?
+**Bwoo** [PY.C07.M01.001]: Can one collection keep both animals?
 
 **Bwoo** [PY.C07.M01.002]: This collection keeps cat and dog in order.
 
@@ -128,7 +128,7 @@ print(pets[0])
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [PY.C07.M02.001]: Is the second position two?
+**Bwoo** [PY.C07.M02.001]: Is the second position two?
 
 **Bwoo** [PY.C07.M02.002]: In this sequence, positions start at zero.
 
@@ -219,7 +219,7 @@ print(pets[1])
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [PY.C07.M03.001]: Can cat become fox without changing dog?
+**Bwoo** [PY.C07.M03.001]: Can cat become fox without changing dog?
 
 **Bwoo** [PY.C07.M03.002]: Assign a new value at position zero.
 
@@ -308,7 +308,7 @@ print(pets[1])
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [PY.C07.M04.001]: Can the collection grow?
+**Bwoo** [PY.C07.M04.001]: Can the collection grow?
 
 **Bwoo** [PY.C07.M04.002]: This growable collection has an operation that adds an item at the end.
 
@@ -400,7 +400,7 @@ print(pets[2])
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [PY.C07.M05.001]: Does the last position tell us the count?
+**Bwoo** [PY.C07.M05.001]: Does the last position tell us the count?
 
 **Bwoo** [PY.C07.M05.002]: Not directly.
 

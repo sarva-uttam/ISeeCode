@@ -1,7 +1,7 @@
 {
   "schema": "iseecode.kiddy-authoring/1",
   "id": "PY.C10",
-  "revision": 1,
+  "revision": 2,
   "languageId": "python",
   "locale": "en",
   "title": "Make a pet greeting",
@@ -28,14 +28,14 @@
     {
       "id": "PY.C10.OPEN.01",
       "speaker": "Bwoo",
-      "caption": "Let’s try Python together.",
+      "caption": "What shall our program do?",
       "recordingId": "PY.C10.OPEN.01",
       "audioStatus": "pending"
     },
     {
       "id": "PY.C10.OPEN.02",
       "speaker": "Bloo",
-      "caption": "What shall our program do?",
+      "caption": "I’d like to find out.",
       "recordingId": "PY.C10.OPEN.02",
       "audioStatus": "pending"
     },
@@ -126,12 +126,12 @@
       "messages": [
         {
           "id": "PY.C10.M01.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "What shall our program do?",
           "phase": "notice",
           "recordingId": "PY.C10.M01.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "PY.C10.M01.002",
@@ -392,12 +392,12 @@
       "messages": [
         {
           "id": "PY.C10.M02.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "Where can we keep our pet choice?",
           "phase": "notice",
           "recordingId": "PY.C10.M02.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "PY.C10.M02.002",
@@ -658,12 +658,12 @@
       "messages": [
         {
           "id": "PY.C10.M03.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "Can cat and dog get different greetings?",
           "phase": "notice",
           "recordingId": "PY.C10.M03.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "PY.C10.M03.002",
@@ -924,12 +924,12 @@
       "messages": [
         {
           "id": "PY.C10.M04.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "What if the greeting surprises us?",
           "phase": "notice",
           "recordingId": "PY.C10.M04.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "PY.C10.M04.002",
@@ -1191,12 +1191,12 @@
       "messages": [
         {
           "id": "PY.C10.M05.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "Can I choose both messages?",
           "phase": "notice",
           "recordingId": "PY.C10.M05.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "PY.C10.M05.002",

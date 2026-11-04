@@ -1,7 +1,7 @@
 {
   "schema": "iseecode.kiddy-authoring/1",
   "id": "CS.C02",
-  "revision": 1,
+  "revision": 2,
   "languageId": "csharp",
   "locale": "en",
   "title": "One instruction, then another",
@@ -24,14 +24,14 @@
     {
       "id": "CS.C02.OPEN.01",
       "speaker": "Bwoo",
-      "caption": "Let’s try C# together.",
+      "caption": "Which message will we see first?",
       "recordingId": "CS.C02.OPEN.01",
       "audioStatus": "pending"
     },
     {
       "id": "CS.C02.OPEN.02",
       "speaker": "Bloo",
-      "caption": "Which message will we see first?",
+      "caption": "I’d like to find out.",
       "recordingId": "CS.C02.OPEN.02",
       "audioStatus": "pending"
     },
@@ -122,12 +122,12 @@
       "messages": [
         {
           "id": "CS.C02.M01.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "Which message will we see first?",
           "phase": "notice",
           "recordingId": "CS.C02.M01.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "CS.C02.M01.002",
@@ -388,12 +388,12 @@
       "messages": [
         {
           "id": "CS.C02.M02.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "What if we move this instruction?",
           "phase": "notice",
           "recordingId": "CS.C02.M02.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "CS.C02.M02.002",
@@ -654,12 +654,12 @@
       "messages": [
         {
           "id": "CS.C02.M03.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "Can I leave myself a note?",
           "phase": "notice",
           "recordingId": "CS.C02.M03.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "CS.C02.M03.002",
@@ -920,12 +920,12 @@
       "messages": [
         {
           "id": "CS.C02.M04.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "Can it show a number?",
           "phase": "notice",
           "recordingId": "CS.C02.M04.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "CS.C02.M04.002",
@@ -1189,12 +1189,12 @@
       "messages": [
         {
           "id": "CS.C02.M05.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "Does every new line mean a new instruction?",
           "phase": "notice",
           "recordingId": "CS.C02.M05.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "CS.C02.M05.002",

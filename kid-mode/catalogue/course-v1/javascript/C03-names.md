@@ -1,6 +1,6 @@
 # JS.C03 — Give a value a name
 
-Language: JavaScript. Revision 1.
+Language: JavaScript. Revision 2.
 Status: authoring draft; not wired into lesson engine; owner, family and app-runtime review pending.
 
 ## Teacher chapter card
@@ -17,9 +17,9 @@ Status: authoring draft; not wired into lesson engine; owner, family and app-run
 
 ## Opening conversation
 
-**Bwoo** [JS.C03.OPEN.01]: Let’s try JavaScript together.
+**Bwoo** [JS.C03.OPEN.01]: Can we keep the word cat for later?
 
-**Bloo** [JS.C03.OPEN.02]: Can we keep the word cat for later?
+**Bloo** [JS.C03.OPEN.02]: I’d like to find out.
 
 **Bwoo** [JS.C03.OPEN.03]: Use a name to refer to a value.
 
@@ -37,7 +37,7 @@ Status: authoring draft; not wired into lesson engine; owner, family and app-run
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [JS.C03.M01.001]: Can we keep the word cat for later?
+**Bwoo** [JS.C03.M01.001]: Can we keep the word cat for later?
 
 **Bwoo** [JS.C03.M01.002]: We can give the value a name.
 
@@ -129,7 +129,7 @@ console.log(pet);
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [JS.C03.M02.001]: Do I type the animal again?
+**Bwoo** [JS.C03.M02.001]: Do I type the animal again?
 
 **Bwoo** [JS.C03.M02.002]: No.
 
@@ -222,7 +222,7 @@ console.log(pet);
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [JS.C03.M03.001]: Why does this one show pet?
+**Bwoo** [JS.C03.M03.001]: Why does this one show pet?
 
 **Bwoo** [JS.C03.M03.002]: Quotes make the written text pet.
 
@@ -309,7 +309,7 @@ console.log("pet");
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [JS.C03.M04.001]: Can a name refer to a number?
+**Bwoo** [JS.C03.M04.001]: Can a name refer to a number?
 
 **Bwoo** [JS.C03.M04.002]: Yes.
 
@@ -402,7 +402,7 @@ console.log(count);
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [JS.C03.M05.001]: Are these two threes the same kind?
+**Bwoo** [JS.C03.M05.001]: Are these two threes the same kind?
 
 **Bwoo** [JS.C03.M05.002]: One is the number three.
 

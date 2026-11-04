@@ -1,6 +1,6 @@
 # CPP.C03 — Give a value a name
 
-Language: C++. Revision 1.
+Language: C++. Revision 2.
 Status: authoring draft; not wired into lesson engine; owner, family and app-runtime review pending.
 
 ## Teacher chapter card
@@ -17,11 +17,11 @@ Status: authoring draft; not wired into lesson engine; owner, family and app-run
 
 ## Opening conversation
 
-**Bwoo** [CPP.C03.OPEN.01]: Let’s try C++ together.
+**Bwoo** [CPP.C03.OPEN.01]: Can we keep the word cat for later?
 
 **Bwoo** [CPP.C03.OPEN.02]: We can inspect C++ here. This page cannot run it yet.
 
-**Bloo** [CPP.C03.OPEN.03]: Can we keep the word cat for later?
+**Bloo** [CPP.C03.OPEN.03]: I’d like to find out.
 
 **Bwoo** [CPP.C03.OPEN.04]: Use a name to refer to a value.
 
@@ -39,7 +39,7 @@ Status: authoring draft; not wired into lesson engine; owner, family and app-run
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [CPP.C03.M01.001]: Can we keep the word cat for later?
+**Bwoo** [CPP.C03.M01.001]: Can we keep the word cat for later?
 
 **Bwoo** [CPP.C03.M01.002]: We can give the value a name.
 
@@ -140,7 +140,7 @@ int main()
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [CPP.C03.M02.001]: Do I type the animal again?
+**Bwoo** [CPP.C03.M02.001]: Do I type the animal again?
 
 **Bwoo** [CPP.C03.M02.002]: No.
 
@@ -242,7 +242,7 @@ int main()
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [CPP.C03.M03.001]: Why does this one show pet?
+**Bwoo** [CPP.C03.M03.001]: Why does this one show pet?
 
 **Bwoo** [CPP.C03.M03.002]: Quotes make the written text pet.
 
@@ -336,7 +336,7 @@ int main()
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [CPP.C03.M04.001]: Can a name refer to a number?
+**Bwoo** [CPP.C03.M04.001]: Can a name refer to a number?
 
 **Bwoo** [CPP.C03.M04.002]: Yes.
 
@@ -437,7 +437,7 @@ int main()
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [CPP.C03.M05.001]: Are these two threes the same kind?
+**Bwoo** [CPP.C03.M05.001]: Are these two threes the same kind?
 
 **Bwoo** [CPP.C03.M05.002]: One is the number three.
 

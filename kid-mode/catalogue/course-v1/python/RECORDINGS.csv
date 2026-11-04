@@ -1,13 +1,13 @@
 recording_id,speaker,caption,chapter,micro_lesson,status
-PY.C01.OPEN.01,Bwoo,Let’s try Python together.,PY.C01,chapter,pending
-PY.C01.OPEN.02,Bloo,What can we make the computer do?,PY.C01,chapter,pending
+PY.C01.OPEN.01,Bwoo,What can we make the computer do?,PY.C01,chapter,pending
+PY.C01.OPEN.02,Bloo,I’d like to find out.,PY.C01,chapter,pending
 PY.C01.OPEN.03,Bwoo,Show a message with one real instruction.,PY.C01,chapter,pending
 PY.C01.OPEN.04,Bloo,Can we look at a little example?,PY.C01,chapter,pending
 PY.C01.OPEN.05,Bwoo,Yes. We can pause whenever you want.,PY.C01,chapter,pending
 PY.C01.CLOSE.01,Bwoo,Keep your code and its result together. You can show them to a grown-up.,PY.C01,chapter,pending
 PY.C01.CLOSE.02,Bloo,Can we look again another time?,PY.C01,chapter,pending
 PY.C01.CLOSE.03,Bwoo,Yes. You can replay this chapter when you want.,PY.C01,chapter,pending
-PY.C01.M01.001,Bloo,What can we make the computer do?,PY.C01,PY.C01.M01,pending
+PY.C01.M01.001,Bwoo,What can we make the computer do?,PY.C01,PY.C01.M01,pending
 PY.C01.M01.002,Bwoo,We can write an instruction that shows a message.,PY.C01,PY.C01.M01,pending
 PY.C01.M01.003,Bwoo,That is a small program.,PY.C01,PY.C01.M01,pending
 PY.C01.M01.004,Bloo,Is print a special word?,PY.C01,PY.C01.M01,pending
@@ -29,7 +29,7 @@ PY.C01.M01.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 PY.C01.M01.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C01,PY.C01.M01,pending
 PY.C01.M01.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C01,PY.C01.M01,pending
 PY.C01.M01.WORD.01,Bwoo,code. Instructions written for a computer.,PY.C01,PY.C01.M01,pending
-PY.C01.M02.001,Bloo,Where do our instructions go?,PY.C01,PY.C01.M02,pending
+PY.C01.M02.001,Bwoo,Where do our instructions go?,PY.C01,PY.C01.M02,pending
 PY.C01.M02.002,Bwoo,We write them in the code editor.,PY.C01,PY.C01.M02,pending
 PY.C01.M02.003,Bwoo,The cursor marks where typing will go.,PY.C01,PY.C01.M02,pending
 PY.C01.M02.004,Bwoo,Focus the real editor. Find the cursor without changing another document.,PY.C01,PY.C01.M02,pending
@@ -49,7 +49,7 @@ PY.C01.M02.HELP.06,Interface,The coding tool could not finish. This is not a mis
 PY.C01.M02.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C01,PY.C01.M02,pending
 PY.C01.M02.WORD.01,Bwoo,editor. The place where we write code.,PY.C01,PY.C01.M02,pending
 PY.C01.M02.WORD.02,Bwoo,cursor. The marker for the typing position.,PY.C01,PY.C01.M02,pending
-PY.C01.M03.001,Bloo,How does our message reach the screen?,PY.C01,PY.C01.M03,pending
+PY.C01.M03.001,Bwoo,How does our message reach the screen?,PY.C01,PY.C01.M03,pending
 PY.C01.M03.002,Bwoo,This output instruction shows the text in quotes.,PY.C01,PY.C01.M03,pending
 PY.C01.M03.003,Bwoo,We will use Run and inspect Output.,PY.C01,PY.C01.M03,pending
 PY.C01.M03.004,Bloo,Is print a special word?,PY.C01,PY.C01.M03,pending
@@ -74,7 +74,7 @@ PY.C01.M03.WORD.OUTPUT,Bwoo,print. A built-in function that writes values to sta
 PY.C01.M03.WORD.02,Bwoo,quotes. Marks surrounding text in this example.,PY.C01,PY.C01.M03,pending
 PY.C01.M03.WORD.03,Bwoo,string. A value made of text.,PY.C01,PY.C01.M03,pending
 PY.C01.M03.WORD.04,Bwoo,output. The place that displays what this program writes.,PY.C01,PY.C01.M03,pending
-PY.C01.M04.001,Bloo,What if a quote mark is missing?,PY.C01,PY.C01.M04,pending
+PY.C01.M04.001,Bwoo,What if a quote mark is missing?,PY.C01,PY.C01.M04,pending
 PY.C01.M04.002,Bwoo,The message needs its closing quote.,PY.C01,PY.C01.M04,pending
 PY.C01.M04.003,Bwoo,We will try a separate broken example and repair one mark.,PY.C01,PY.C01.M04,pending
 PY.C01.M04.004,Bwoo,"Try the separate broken practice example, inspect its real error, insert the missing quote, then run the repaired source.",PY.C01,PY.C01.M04,pending
@@ -95,7 +95,7 @@ PY.C01.M04.HELP.07,Interface,You stopped the program. You can try again when you
 PY.C01.M04.REPAIR.01,Bwoo,Our message needs a quote mark at each end. Let’s look for the missing one.,PY.C01,PY.C01.M04,pending
 PY.C01.M04.WORD.01,Bwoo,error. A problem reported while preparing or running code.,PY.C01,PY.C01.M04,pending
 PY.C01.M04.WORD.02,Bwoo,debugging. Finding and fixing a problem in code.,PY.C01,PY.C01.M04,pending
-PY.C01.M05.001,Bloo,Can the message be mine?,PY.C01,PY.C01.M05,pending
+PY.C01.M05.001,Bwoo,Can the message be mine?,PY.C01,PY.C01.M05,pending
 PY.C01.M05.002,Bwoo,Yes.,PY.C01,PY.C01.M05,pending
 PY.C01.M05.003,Bwoo,Change the text between the quotes.,PY.C01,PY.C01.M05,pending
 PY.C01.M05.004,Bwoo,Keep the instruction and its marks.,PY.C01,PY.C01.M05,pending
@@ -115,15 +115,15 @@ PY.C01.M05.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 PY.C01.M05.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C01,PY.C01.M05,pending
 PY.C01.M05.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C01,PY.C01.M05,pending
 PY.C01.M05.WORD.01,Bwoo,Run. The control that starts actual execution.,PY.C01,PY.C01.M05,pending
-PY.C02.OPEN.01,Bwoo,Let’s try Python together.,PY.C02,chapter,pending
-PY.C02.OPEN.02,Bloo,Which message will we see first?,PY.C02,chapter,pending
+PY.C02.OPEN.01,Bwoo,Which message will we see first?,PY.C02,chapter,pending
+PY.C02.OPEN.02,Bloo,I’d like to find out.,PY.C02,chapter,pending
 PY.C02.OPEN.03,Bwoo,Follow the order of two instructions.,PY.C02,chapter,pending
 PY.C02.OPEN.04,Bloo,Can we look at a little example?,PY.C02,chapter,pending
 PY.C02.OPEN.05,Bwoo,Yes. We can pause whenever you want.,PY.C02,chapter,pending
 PY.C02.CLOSE.01,Bwoo,Keep your code and its result together. You can show them to a grown-up.,PY.C02,chapter,pending
 PY.C02.CLOSE.02,Bloo,Can we look again another time?,PY.C02,chapter,pending
 PY.C02.CLOSE.03,Bwoo,Yes. You can replay this chapter when you want.,PY.C02,chapter,pending
-PY.C02.M01.001,Bloo,Which message will we see first?,PY.C02,PY.C02.M01,pending
+PY.C02.M01.001,Bwoo,Which message will we see first?,PY.C02,PY.C02.M01,pending
 PY.C02.M01.002,Bwoo,These two output instructions run in order.,PY.C02,PY.C02.M01,pending
 PY.C02.M01.003,Bwoo,Look from the first instruction to the next.,PY.C02,PY.C02.M01,pending
 PY.C02.M01.004,Bwoo,"Predict both messages in order, then run.",PY.C02,PY.C02.M01,pending
@@ -142,7 +142,7 @@ PY.C02.M01.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 PY.C02.M01.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C02,PY.C02.M01,pending
 PY.C02.M01.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C02,PY.C02.M01,pending
 PY.C02.M01.WORD.01,Bwoo,sequence. An order of steps.,PY.C02,PY.C02.M01,pending
-PY.C02.M02.001,Bloo,What if we move this instruction?,PY.C02,PY.C02.M02,pending
+PY.C02.M02.001,Bwoo,What if we move this instruction?,PY.C02,PY.C02.M02,pending
 PY.C02.M02.002,Bwoo,Moving an instruction can change when its message appears.,PY.C02,PY.C02.M02,pending
 PY.C02.M02.003,Bwoo,Keep each instruction complete.,PY.C02,PY.C02.M02,pending
 PY.C02.M02.004,Bwoo,"Swap the two output instructions, predict, then run.",PY.C02,PY.C02.M02,pending
@@ -161,7 +161,7 @@ PY.C02.M02.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 PY.C02.M02.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C02,PY.C02.M02,pending
 PY.C02.M02.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C02,PY.C02.M02,pending
 PY.C02.M02.WORD.01,Bwoo,statement. An instruction that forms part of a program.,PY.C02,PY.C02.M02,pending
-PY.C02.M03.001,Bloo,Can I leave myself a note?,PY.C02,PY.C02.M03,pending
+PY.C02.M03.001,Bwoo,Can I leave myself a note?,PY.C02,PY.C02.M03,pending
 PY.C02.M03.002,Bwoo,A comment is a note in the code.,PY.C02,PY.C02.M03,pending
 PY.C02.M03.003,Bwoo,This comment does not show a message in Output.,PY.C02,PY.C02.M03,pending
 PY.C02.M03.004,Bwoo,"Find the comment, change its words, then run.",PY.C02,PY.C02.M03,pending
@@ -180,7 +180,7 @@ PY.C02.M03.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 PY.C02.M03.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C02,PY.C02.M03,pending
 PY.C02.M03.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C02,PY.C02.M03,pending
 PY.C02.M03.WORD.01,Bwoo,comment. A note in code that is not executed.,PY.C02,PY.C02.M03,pending
-PY.C02.M04.001,Bloo,Can it show a number?,PY.C02,PY.C02.M04,pending
+PY.C02.M04.001,Bwoo,Can it show a number?,PY.C02,PY.C02.M04,pending
 PY.C02.M04.002,Bwoo,This example adds two small numbers before showing the result.,PY.C02,PY.C02.M04,pending
 PY.C02.M04.003,Bwoo,The plus sign asks for addition.,PY.C02,PY.C02.M04,pending
 PY.C02.M04.004,Bwoo,"Predict two plus one, then run.",PY.C02,PY.C02.M04,pending
@@ -199,7 +199,7 @@ PY.C02.M04.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 PY.C02.M04.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C02,PY.C02.M04,pending
 PY.C02.M04.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C02,PY.C02.M04,pending
 PY.C02.M04.WORD.01,Bwoo,expression. Code that works out a value.,PY.C02,PY.C02.M04,pending
-PY.C02.M05.001,Bloo,Does every new line mean a new instruction?,PY.C02,PY.C02.M05,pending
+PY.C02.M05.001,Bwoo,Does every new line mean a new instruction?,PY.C02,PY.C02.M05,pending
 PY.C02.M05.002,Bwoo,Not always.,PY.C02,PY.C02.M05,pending
 PY.C02.M05.003,Bwoo,In this course we usually put one simple instruction on each line so it is easier to read.,PY.C02,PY.C02.M05,pending
 PY.C02.M05.004,Bloo,Is print a special word?,PY.C02,PY.C02.M05,pending
@@ -221,15 +221,15 @@ PY.C02.M05.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 PY.C02.M05.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C02,PY.C02.M05,pending
 PY.C02.M05.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C02,PY.C02.M05,pending
 PY.C02.M05.WORD.01,Bwoo,punctuation. Marks that help give code its structure.,PY.C02,PY.C02.M05,pending
-PY.C03.OPEN.01,Bwoo,Let’s try Python together.,PY.C03,chapter,pending
-PY.C03.OPEN.02,Bloo,Can we keep the word cat for later?,PY.C03,chapter,pending
+PY.C03.OPEN.01,Bwoo,Can we keep the word cat for later?,PY.C03,chapter,pending
+PY.C03.OPEN.02,Bloo,I’d like to find out.,PY.C03,chapter,pending
 PY.C03.OPEN.03,Bwoo,Use a name to refer to a value.,PY.C03,chapter,pending
 PY.C03.OPEN.04,Bloo,Can we look at a little example?,PY.C03,chapter,pending
 PY.C03.OPEN.05,Bwoo,Yes. We can pause whenever you want.,PY.C03,chapter,pending
 PY.C03.CLOSE.01,Bwoo,Keep your code and its result together. You can show them to a grown-up.,PY.C03,chapter,pending
 PY.C03.CLOSE.02,Bloo,Can we look again another time?,PY.C03,chapter,pending
 PY.C03.CLOSE.03,Bwoo,Yes. You can replay this chapter when you want.,PY.C03,chapter,pending
-PY.C03.M01.001,Bloo,Can we keep the word cat for later?,PY.C03,PY.C03.M01,pending
+PY.C03.M01.001,Bwoo,Can we keep the word cat for later?,PY.C03,PY.C03.M01,pending
 PY.C03.M01.002,Bwoo,We can give the value a name.,PY.C03,PY.C03.M01,pending
 PY.C03.M01.003,Bwoo,This example uses pet to reach the text cat.,PY.C03,PY.C03.M01,pending
 PY.C03.M01.004,Bloo,What does the equals sign do here?,PY.C03,PY.C03.M01,pending
@@ -251,7 +251,7 @@ PY.C03.M01.HELP.06,Interface,The coding tool could not finish. This is not a mis
 PY.C03.M01.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C03,PY.C03.M01,pending
 PY.C03.M01.WORD.01,Bwoo,variable. A name used to reach a value in this program.,PY.C03,PY.C03.M01,pending
 PY.C03.M01.WORD.02,Bwoo,value. A piece of information a program uses.,PY.C03,PY.C03.M01,pending
-PY.C03.M02.001,Bloo,Do I type the animal again?,PY.C03,PY.C03.M02,pending
+PY.C03.M02.001,Bwoo,Do I type the animal again?,PY.C03,PY.C03.M02,pending
 PY.C03.M02.002,Bwoo,No.,PY.C03,PY.C03.M02,pending
 PY.C03.M02.003,Bwoo,Use pet without quotes when you want its value.,PY.C03,PY.C03.M02,pending
 PY.C03.M02.004,Bwoo,Use the same spelling each time.,PY.C03,PY.C03.M02,pending
@@ -273,7 +273,7 @@ PY.C03.M02.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 PY.C03.M02.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C03,PY.C03.M02,pending
 PY.C03.M02.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C03,PY.C03.M02,pending
 PY.C03.M02.WORD.01,Bwoo,identifier. A name written in code.,PY.C03,PY.C03.M02,pending
-PY.C03.M03.001,Bloo,Why does this one show pet?,PY.C03,PY.C03.M03,pending
+PY.C03.M03.001,Bwoo,Why does this one show pet?,PY.C03,PY.C03.M03,pending
 PY.C03.M03.002,Bwoo,Quotes make the written text pet.,PY.C03,PY.C03.M03,pending
 PY.C03.M03.003,Bwoo,"Without quotes, pet asks for the value reached by that name.",PY.C03,PY.C03.M03,pending
 PY.C03.M03.004,Bwoo,"Predict the two different output lines, then run.",PY.C03,PY.C03.M03,pending
@@ -292,7 +292,7 @@ PY.C03.M03.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 PY.C03.M03.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C03,PY.C03.M03,pending
 PY.C03.M03.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C03,PY.C03.M03,pending
 PY.C03.M03.WORD.01,Bwoo,literal. A value written directly in code.,PY.C03,PY.C03.M03,pending
-PY.C03.M04.001,Bloo,Can a name refer to a number?,PY.C03,PY.C03.M04,pending
+PY.C03.M04.001,Bwoo,Can a name refer to a number?,PY.C03,PY.C03.M04,pending
 PY.C03.M04.002,Bwoo,Yes.,PY.C03,PY.C03.M04,pending
 PY.C03.M04.003,Bwoo,This example gives count the whole number three.,PY.C03,PY.C03.M04,pending
 PY.C03.M04.004,Bwoo,It displays the number without quotes.,PY.C03,PY.C03.M04,pending
@@ -314,7 +314,7 @@ PY.C03.M04.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 PY.C03.M04.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C03,PY.C03.M04,pending
 PY.C03.M04.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C03,PY.C03.M04,pending
 PY.C03.M04.WORD.01,Bwoo,"whole number. A number such as zero, one or two, without a fraction.",PY.C03,PY.C03.M04,pending
-PY.C03.M05.001,Bloo,Are these two threes the same kind?,PY.C03,PY.C03.M05,pending
+PY.C03.M05.001,Bwoo,Are these two threes the same kind?,PY.C03,PY.C03.M05,pending
 PY.C03.M05.002,Bwoo,One is the number three.,PY.C03,PY.C03.M05,pending
 PY.C03.M05.003,Bwoo,The other is the text character three.,PY.C03,PY.C03.M05,pending
 PY.C03.M05.004,Bwoo,They can look the same when shown.,PY.C03,PY.C03.M05,pending
@@ -336,15 +336,15 @@ PY.C03.M05.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 PY.C03.M05.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C03,PY.C03.M05,pending
 PY.C03.M05.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C03,PY.C03.M05,pending
 PY.C03.M05.WORD.01,Bwoo,type. The kind of a value.,PY.C03,PY.C03.M05,pending
-PY.C04.OPEN.01,Bwoo,Let’s try Python together.,PY.C04,chapter,pending
-PY.C04.OPEN.02,Bloo,Can pet refer to dog now?,PY.C04,chapter,pending
+PY.C04.OPEN.01,Bwoo,Can pet refer to dog now?,PY.C04,chapter,pending
+PY.C04.OPEN.02,Bloo,I’d like to find out.,PY.C04,chapter,pending
 PY.C04.OPEN.03,Bwoo,Follow a name before and after assignment.,PY.C04,chapter,pending
 PY.C04.OPEN.04,Bloo,Can we look at a little example?,PY.C04,chapter,pending
 PY.C04.OPEN.05,Bwoo,Yes. We can pause whenever you want.,PY.C04,chapter,pending
 PY.C04.CLOSE.01,Bwoo,Keep your code and its result together. You can show them to a grown-up.,PY.C04,chapter,pending
 PY.C04.CLOSE.02,Bloo,Can we look again another time?,PY.C04,chapter,pending
 PY.C04.CLOSE.03,Bwoo,Yes. You can replay this chapter when you want.,PY.C04,chapter,pending
-PY.C04.M01.001,Bloo,Can pet refer to dog now?,PY.C04,PY.C04.M01,pending
+PY.C04.M01.001,Bwoo,Can pet refer to dog now?,PY.C04,PY.C04.M01,pending
 PY.C04.M01.002,Bwoo,Yes.,PY.C04,PY.C04.M01,pending
 PY.C04.M01.003,Bwoo,The later assignment changes the value we use through pet.,PY.C04,PY.C04.M01,pending
 PY.C04.M01.004,Bwoo,It does not change the word cat everywhere.,PY.C04,PY.C04.M01,pending
@@ -366,7 +366,7 @@ PY.C04.M01.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 PY.C04.M01.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C04,PY.C04.M01,pending
 PY.C04.M01.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C04,PY.C04.M01,pending
 PY.C04.M01.WORD.01,Bwoo,assignment. Giving a variable a value.,PY.C04,PY.C04.M01,pending
-PY.C04.M02.001,Bloo,Will the first message change too?,PY.C04,PY.C04.M02,pending
+PY.C04.M02.001,Bwoo,Will the first message change too?,PY.C04,PY.C04.M02,pending
 PY.C04.M02.002,Bwoo,No.,PY.C04,PY.C04.M02,pending
 PY.C04.M02.003,Bwoo,The first output happens before the change.,PY.C04,PY.C04.M02,pending
 PY.C04.M02.004,Bwoo,A later assignment does not rewrite an earlier result.,PY.C04,PY.C04.M02,pending
@@ -386,7 +386,7 @@ PY.C04.M02.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 PY.C04.M02.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C04,PY.C04.M02,pending
 PY.C04.M02.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C04,PY.C04.M02,pending
 PY.C04.M02.WORD.01,Bwoo,current value. The value reached at this point in the run.,PY.C04,PY.C04.M02,pending
-PY.C04.M03.001,Bloo,How can two become three?,PY.C04,PY.C04.M03,pending
+PY.C04.M03.001,Bwoo,How can two become three?,PY.C04,PY.C04.M03,pending
 PY.C04.M03.002,Bwoo,"Read the old number, add one, then assign the result.",PY.C04,PY.C04.M03,pending
 PY.C04.M03.003,Bwoo,The old value helps make the new one.,PY.C04,PY.C04.M03,pending
 PY.C04.M03.004,Bwoo,"Predict the new count, then run.",PY.C04,PY.C04.M03,pending
@@ -405,7 +405,7 @@ PY.C04.M03.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 PY.C04.M03.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C04,PY.C04.M03,pending
 PY.C04.M03.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C04,PY.C04.M03,pending
 PY.C04.M03.WORD.01,Bwoo,"operator. A mark that performs an operation, such as plus.",PY.C04,PY.C04.M03,pending
-PY.C04.M04.001,Bloo,Does changing apples change pears?,PY.C04,PY.C04.M04,pending
+PY.C04.M04.001,Bwoo,Does changing apples change pears?,PY.C04,PY.C04.M04,pending
 PY.C04.M04.002,Bwoo,These are two separate small number variables.,PY.C04,PY.C04.M04,pending
 PY.C04.M04.003,Bwoo,Changing apples does not assign a new number to pears.,PY.C04,PY.C04.M04,pending
 PY.C04.M04.004,Bwoo,"Predict both counts, then run.",PY.C04,PY.C04.M04,pending
@@ -424,7 +424,7 @@ PY.C04.M04.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 PY.C04.M04.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C04,PY.C04.M04,pending
 PY.C04.M04.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C04,PY.C04.M04,pending
 PY.C04.M04.WORD.01,Bwoo,declaration. Introducing a variable in languages that use declarations.,PY.C04,PY.C04.M04,pending
-PY.C04.M05.001,Bloo,Why did our pet stay a cat?,PY.C04,PY.C04.M05,pending
+PY.C04.M05.001,Bwoo,Why did our pet stay a cat?,PY.C04,PY.C04.M05,pending
 PY.C04.M05.002,Bwoo,The changed value went to another name.,PY.C04,PY.C04.M05,pending
 PY.C04.M05.003,Bwoo,Read the spelling at each assignment before changing anything.,PY.C04,PY.C04.M05,pending
 PY.C04.M05.004,Bwoo,"Run the valid example. Change the second assignment to pet, then run again.",PY.C04,PY.C04.M05,pending
@@ -443,15 +443,15 @@ PY.C04.M05.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 PY.C04.M05.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C04,PY.C04.M05,pending
 PY.C04.M05.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C04,PY.C04.M05,pending
 PY.C04.M05.WORD.01,Bwoo,bug. A problem in code that makes it behave differently from what we intend.,PY.C04,PY.C04.M05,pending
-PY.C05.OPEN.01,Bwoo,Let’s try Python together.,PY.C05,chapter,pending
-PY.C05.OPEN.02,Bloo,How can the program check our pet?,PY.C05,chapter,pending
+PY.C05.OPEN.01,Bwoo,How can the program check our pet?,PY.C05,chapter,pending
+PY.C05.OPEN.02,Bloo,I’d like to find out.,PY.C05,chapter,pending
 PY.C05.OPEN.03,Bwoo,Use a true-or-false check to choose a path.,PY.C05,chapter,pending
 PY.C05.OPEN.04,Bloo,Can we look at a little example?,PY.C05,chapter,pending
 PY.C05.OPEN.05,Bwoo,Yes. We can pause whenever you want.,PY.C05,chapter,pending
 PY.C05.CLOSE.01,Bwoo,Keep your code and its result together. You can show them to a grown-up.,PY.C05,chapter,pending
 PY.C05.CLOSE.02,Bloo,Can we look again another time?,PY.C05,chapter,pending
 PY.C05.CLOSE.03,Bwoo,Yes. You can replay this chapter when you want.,PY.C05,chapter,pending
-PY.C05.M01.001,Bloo,How can the program check our pet?,PY.C05,PY.C05.M01,pending
+PY.C05.M01.001,Bwoo,How can the program check our pet?,PY.C05,PY.C05.M01,pending
 PY.C05.M01.002,Bwoo,This comparison checks whether pet has the text cat.,PY.C05,PY.C05.M01,pending
 PY.C05.M01.003,Bwoo,Its answer is true or false.,PY.C05,PY.C05.M01,pending
 PY.C05.M01.004,Bwoo,"Predict the check, then run.",PY.C05,PY.C05.M01,pending
@@ -471,7 +471,7 @@ PY.C05.M01.HELP.06,Interface,The coding tool could not finish. This is not a mis
 PY.C05.M01.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C05,PY.C05.M01,pending
 PY.C05.M01.WORD.01,Bwoo,comparison. Code that checks how values relate.,PY.C05,PY.C05.M01,pending
 PY.C05.M01.WORD.02,Bwoo,Boolean. A true-or-false value.,PY.C05,PY.C05.M01,pending
-PY.C05.M02.001,Bloo,Can a message wait for a check?,PY.C05,PY.C05.M02,pending
+PY.C05.M02.001,Bwoo,Can a message wait for a check?,PY.C05,PY.C05.M02,pending
 PY.C05.M02.002,Bwoo,The if instruction runs its grouped message only when this check is true.,PY.C05,PY.C05.M02,pending
 PY.C05.M02.003,Bwoo,"Predict whether Meow appears, then run.",PY.C05,PY.C05.M02,pending
 PY.C05.M02.004,Bwoo,"Before you press Run, say or think about what you expect. Then look at the actual Output.",PY.C05,PY.C05.M02,pending
@@ -490,7 +490,7 @@ PY.C05.M02.HELP.06,Interface,The coding tool could not finish. This is not a mis
 PY.C05.M02.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C05,PY.C05.M02,pending
 PY.C05.M02.WORD.01,Bwoo,condition. A check used to decide what happens.,PY.C05,PY.C05.M02,pending
 PY.C05.M02.WORD.02,Bwoo,if. A keyword that introduces a conditional choice.,PY.C05,PY.C05.M02,pending
-PY.C05.M03.001,Bloo,What happens when the check is false?,PY.C05,PY.C05.M03,pending
+PY.C05.M03.001,Bwoo,What happens when the check is false?,PY.C05,PY.C05.M03,pending
 PY.C05.M03.002,Bwoo,The else group gives the other path.,PY.C05,PY.C05.M03,pending
 PY.C05.M03.003,Bwoo,"In this example, one of the two messages runs.",PY.C05,PY.C05.M03,pending
 PY.C05.M03.004,Bwoo,"Predict which message appears, then run.",PY.C05,PY.C05.M03,pending
@@ -509,7 +509,7 @@ PY.C05.M03.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 PY.C05.M03.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C05,PY.C05.M03,pending
 PY.C05.M03.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C05,PY.C05.M03,pending
 PY.C05.M03.WORD.01,Bwoo,else. A keyword introducing the alternative branch.,PY.C05,PY.C05.M03,pending
-PY.C05.M04.001,Bloo,Can we check a number too?,PY.C05,PY.C05.M04,pending
+PY.C05.M04.001,Bwoo,Can we check a number too?,PY.C05,PY.C05.M04,pending
 PY.C05.M04.002,Bwoo,The greater-than sign asks whether apples is bigger than two.,PY.C05,PY.C05.M04,pending
 PY.C05.M04.003,Bwoo,It is not an assignment.,PY.C05,PY.C05.M04,pending
 PY.C05.M04.004,Bwoo,"Predict the branch for three apples, then run.",PY.C05,PY.C05.M04,pending
@@ -528,7 +528,7 @@ PY.C05.M04.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 PY.C05.M04.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C05,PY.C05.M04,pending
 PY.C05.M04.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C05,PY.C05.M04,pending
 PY.C05.M04.WORD.01,Bwoo,"greater than. Bigger than, written with > in this example.",PY.C05,PY.C05.M04,pending
-PY.C05.M05.001,Bloo,Why did it choose that message?,PY.C05,PY.C05.M05,pending
+PY.C05.M05.001,Bwoo,Why did it choose that message?,PY.C05,PY.C05.M05,pending
 PY.C05.M05.002,Bwoo,A valid comparison may ask a different question from the one we wanted.,PY.C05,PY.C05.M05,pending
 PY.C05.M05.003,Bwoo,Read the value being compared.,PY.C05,PY.C05.M05,pending
 PY.C05.M05.004,Bwoo,"Run, then change the compared text from dog to cat and run again.",PY.C05,PY.C05.M05,pending
@@ -547,15 +547,15 @@ PY.C05.M05.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 PY.C05.M05.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C05,PY.C05.M05,pending
 PY.C05.M05.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C05,PY.C05.M05,pending
 PY.C05.M05.WORD.01,Bwoo,branch. One possible path through a choice.,PY.C05,PY.C05.M05,pending
-PY.C06.OPEN.01,Bwoo,Let’s try Python together.,PY.C06,chapter,pending
-PY.C06.OPEN.02,Bloo,Must I write the same message three times?,PY.C06,chapter,pending
+PY.C06.OPEN.01,Bwoo,Must I write the same message three times?,PY.C06,chapter,pending
+PY.C06.OPEN.02,Bloo,I’d like to find out.,PY.C06,chapter,pending
 PY.C06.OPEN.03,Bwoo,Recognise each repeated action separately.,PY.C06,chapter,pending
 PY.C06.OPEN.04,Bloo,Can we look at a little example?,PY.C06,chapter,pending
 PY.C06.OPEN.05,Bwoo,Yes. We can pause whenever you want.,PY.C06,chapter,pending
 PY.C06.CLOSE.01,Bwoo,Keep your code and its result together. You can show them to a grown-up.,PY.C06,chapter,pending
 PY.C06.CLOSE.02,Bloo,Can we look again another time?,PY.C06,chapter,pending
 PY.C06.CLOSE.03,Bwoo,Yes. You can replay this chapter when you want.,PY.C06,chapter,pending
-PY.C06.M01.001,Bloo,Must I write the same message three times?,PY.C06,PY.C06.M01,pending
+PY.C06.M01.001,Bwoo,Must I write the same message three times?,PY.C06,PY.C06.M01,pending
 PY.C06.M01.002,Bwoo,A loop can repeat the same instruction.,PY.C06,PY.C06.M01,pending
 PY.C06.M01.003,Bwoo,This loop is set up to show Hop three times.,PY.C06,PY.C06.M01,pending
 PY.C06.M01.004,Bloo,What does range give us?,PY.C06,PY.C06.M01,pending
@@ -576,7 +576,7 @@ PY.C06.M01.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 PY.C06.M01.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C06,PY.C06.M01,pending
 PY.C06.M01.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C06,PY.C06.M01,pending
 PY.C06.M01.WORD.01,Bwoo,loop. Code that repeats a group of instructions.,PY.C06,PY.C06.M01,pending
-PY.C06.M02.001,Bloo,What if we want only two?,PY.C06,PY.C06.M02,pending
+PY.C06.M02.001,Bwoo,What if we want only two?,PY.C06,PY.C06.M02,pending
 PY.C06.M02.002,Bwoo,The repeat count controls how often this body runs.,PY.C06,PY.C06.M02,pending
 PY.C06.M02.003,Bwoo,Change only that count first.,PY.C06,PY.C06.M02,pending
 PY.C06.M02.004,Bloo,What does range give us?,PY.C06,PY.C06.M02,pending
@@ -597,7 +597,7 @@ PY.C06.M02.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 PY.C06.M02.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C06,PY.C06.M02,pending
 PY.C06.M02.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C06,PY.C06.M02,pending
 PY.C06.M02.WORD.01,Bwoo,iteration. One pass through a loop body.,PY.C06,PY.C06.M02,pending
-PY.C06.M03.001,Bloo,Why does it start with zero?,PY.C06,PY.C06.M03,pending
+PY.C06.M03.001,Bwoo,Why does it start with zero?,PY.C06,PY.C06.M03,pending
 PY.C06.M03.002,Bwoo,This loop counts from zero.,PY.C06,PY.C06.M03,pending
 PY.C06.M03.003,Bwoo,"With a limit of three, it uses zero, one and two.",PY.C06,PY.C06.M03,pending
 PY.C06.M03.004,Bloo,What does range give us?,PY.C06,PY.C06.M03,pending
@@ -618,7 +618,7 @@ PY.C06.M03.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 PY.C06.M03.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C06,PY.C06.M03,pending
 PY.C06.M03.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C06,PY.C06.M03,pending
 PY.C06.M03.WORD.01,Bwoo,index. A position number; many sequence positions start at zero.,PY.C06,PY.C06.M03,pending
-PY.C06.M04.001,Bloo,Can a loop visit different animals?,PY.C06,PY.C06.M04,pending
+PY.C06.M04.001,Bwoo,Can a loop visit different animals?,PY.C06,PY.C06.M04,pending
 PY.C06.M04.002,Bwoo,This loop visits each item in a small collection.,PY.C06,PY.C06.M04,pending
 PY.C06.M04.003,Bwoo,The pet name reaches one item at a time.,PY.C06,PY.C06.M04,pending
 PY.C06.M04.004,Bloo,What are the square brackets for?,PY.C06,PY.C06.M04,pending
@@ -639,7 +639,7 @@ PY.C06.M04.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 PY.C06.M04.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C06,PY.C06.M04,pending
 PY.C06.M04.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C06,PY.C06.M04,pending
 PY.C06.M04.WORD.01,Bwoo,item. One value in a collection.,PY.C06,PY.C06.M04,pending
-PY.C06.M05.001,Bloo,How does this loop know when to stop?,PY.C06,PY.C06.M05,pending
+PY.C06.M05.001,Bwoo,How does this loop know when to stop?,PY.C06,PY.C06.M05,pending
 PY.C06.M05.002,Bwoo,A while loop checks before each turn.,PY.C06,PY.C06.M05,pending
 PY.C06.M05.003,Bwoo,This body increases the count so the check eventually becomes false.,PY.C06,PY.C06.M05,pending
 PY.C06.M05.004,Bwoo,"Trace zero and one, then run the bounded example.",PY.C06,PY.C06.M05,pending
@@ -658,15 +658,15 @@ PY.C06.M05.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 PY.C06.M05.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C06,PY.C06.M05,pending
 PY.C06.M05.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C06,PY.C06.M05,pending
 PY.C06.M05.WORD.01,Bwoo,while. A keyword for repeating while a condition stays true.,PY.C06,PY.C06.M05,pending
-PY.C07.OPEN.01,Bwoo,Let’s try Python together.,PY.C07,chapter,pending
-PY.C07.OPEN.02,Bloo,Can one collection keep both animals?,PY.C07,chapter,pending
+PY.C07.OPEN.01,Bwoo,Can one collection keep both animals?,PY.C07,chapter,pending
+PY.C07.OPEN.02,Bloo,I’d like to find out.,PY.C07,chapter,pending
 PY.C07.OPEN.03,Bwoo,Use positions to read and change several values.,PY.C07,chapter,pending
 PY.C07.OPEN.04,Bloo,Can we look at a little example?,PY.C07,chapter,pending
 PY.C07.OPEN.05,Bwoo,Yes. We can pause whenever you want.,PY.C07,chapter,pending
 PY.C07.CLOSE.01,Bwoo,Keep your code and its result together. You can show them to a grown-up.,PY.C07,chapter,pending
 PY.C07.CLOSE.02,Bloo,Can we look again another time?,PY.C07,chapter,pending
 PY.C07.CLOSE.03,Bwoo,Yes. You can replay this chapter when you want.,PY.C07,chapter,pending
-PY.C07.M01.001,Bloo,Can one collection keep both animals?,PY.C07,PY.C07.M01,pending
+PY.C07.M01.001,Bwoo,Can one collection keep both animals?,PY.C07,PY.C07.M01,pending
 PY.C07.M01.002,Bwoo,This collection keeps cat and dog in order.,PY.C07,PY.C07.M01,pending
 PY.C07.M01.003,Bwoo,We can reach its first item by position zero.,PY.C07,PY.C07.M01,pending
 PY.C07.M01.004,Bloo,What are the square brackets for?,PY.C07,PY.C07.M01,pending
@@ -687,7 +687,7 @@ PY.C07.M01.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 PY.C07.M01.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C07,PY.C07.M01,pending
 PY.C07.M01.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C07,PY.C07.M01,pending
 PY.C07.M01.WORD.01,Bwoo,collection. Several values kept together in an organised way.,PY.C07,PY.C07.M01,pending
-PY.C07.M02.001,Bloo,Is the second position two?,PY.C07,PY.C07.M02,pending
+PY.C07.M02.001,Bwoo,Is the second position two?,PY.C07,PY.C07.M02,pending
 PY.C07.M02.002,Bwoo,"In this sequence, positions start at zero.",PY.C07,PY.C07.M02,pending
 PY.C07.M02.003,Bwoo,The second item is at position one.,PY.C07,PY.C07.M02,pending
 PY.C07.M02.004,Bloo,What are the square brackets for?,PY.C07,PY.C07.M02,pending
@@ -708,7 +708,7 @@ PY.C07.M02.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 PY.C07.M02.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C07,PY.C07.M02,pending
 PY.C07.M02.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C07,PY.C07.M02,pending
 PY.C07.M02.WORD.01,Bwoo,position. A numbered place in this sequence.,PY.C07,PY.C07.M02,pending
-PY.C07.M03.001,Bloo,Can cat become fox without changing dog?,PY.C07,PY.C07.M03,pending
+PY.C07.M03.001,Bwoo,Can cat become fox without changing dog?,PY.C07,PY.C07.M03,pending
 PY.C07.M03.002,Bwoo,Assign a new value at position zero.,PY.C07,PY.C07.M03,pending
 PY.C07.M03.003,Bwoo,This changes that item in this collection.,PY.C07,PY.C07.M03,pending
 PY.C07.M03.004,Bwoo,"Predict both items after the assignment, then run.",PY.C07,PY.C07.M03,pending
@@ -727,7 +727,7 @@ PY.C07.M03.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 PY.C07.M03.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C07,PY.C07.M03,pending
 PY.C07.M03.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C07,PY.C07.M03,pending
 PY.C07.M03.WORD.01,Bwoo,element. Another word for an item in a collection.,PY.C07,PY.C07.M03,pending
-PY.C07.M04.001,Bloo,Can the collection grow?,PY.C07,PY.C07.M04,pending
+PY.C07.M04.001,Bwoo,Can the collection grow?,PY.C07,PY.C07.M04,pending
 PY.C07.M04.002,Bwoo,This growable collection has an operation that adds an item at the end.,PY.C07,PY.C07.M04,pending
 PY.C07.M04.003,Bwoo,Existing items keep their order.,PY.C07,PY.C07.M04,pending
 PY.C07.M04.004,Bloo,What are the square brackets for?,PY.C07,PY.C07.M04,pending
@@ -748,7 +748,7 @@ PY.C07.M04.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 PY.C07.M04.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C07,PY.C07.M04,pending
 PY.C07.M04.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C07,PY.C07.M04,pending
 PY.C07.M04.WORD.01,Bwoo,method. A function used through an object or value in this example.,PY.C07,PY.C07.M04,pending
-PY.C07.M05.001,Bloo,Does the last position tell us the count?,PY.C07,PY.C07.M05,pending
+PY.C07.M05.001,Bwoo,Does the last position tell us the count?,PY.C07,PY.C07.M05,pending
 PY.C07.M05.002,Bwoo,Not directly.,PY.C07,PY.C07.M05,pending
 PY.C07.M05.003,Bwoo,A two-item sequence has positions zero and one.,PY.C07,PY.C07.M05,pending
 PY.C07.M05.004,Bwoo,Use the collection size operation to count items.,PY.C07,PY.C07.M05,pending
@@ -770,15 +770,15 @@ PY.C07.M05.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 PY.C07.M05.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C07,PY.C07.M05,pending
 PY.C07.M05.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C07,PY.C07.M05,pending
 PY.C07.M05.WORD.01,Bwoo,length. The number of items in this collection.,PY.C07,PY.C07.M05,pending
-PY.C08.OPEN.01,Bwoo,Let’s try Python together.,PY.C08,chapter,pending
-PY.C08.OPEN.02,Bloo,Why is our greeting quiet?,PY.C08,chapter,pending
+PY.C08.OPEN.01,Bwoo,Why is our greeting quiet?,PY.C08,chapter,pending
+PY.C08.OPEN.02,Bloo,I’d like to find out.,PY.C08,chapter,pending
 PY.C08.OPEN.03,Bwoo,"Define, call, pass a value and return a result in separate steps.",PY.C08,chapter,pending
 PY.C08.OPEN.04,Bloo,Can we look at a little example?,PY.C08,chapter,pending
 PY.C08.OPEN.05,Bwoo,Yes. We can pause whenever you want.,PY.C08,chapter,pending
 PY.C08.CLOSE.01,Bwoo,Keep your code and its result together. You can show them to a grown-up.,PY.C08,chapter,pending
 PY.C08.CLOSE.02,Bloo,Can we look again another time?,PY.C08,chapter,pending
 PY.C08.CLOSE.03,Bwoo,Yes. You can replay this chapter when you want.,PY.C08,chapter,pending
-PY.C08.M01.001,Bloo,Why is our greeting quiet?,PY.C08,PY.C08.M01,pending
+PY.C08.M01.001,Bwoo,Why is our greeting quiet?,PY.C08,PY.C08.M01,pending
 PY.C08.M01.002,Bwoo,A function definition says what a helper will do.,PY.C08,PY.C08.M01,pending
 PY.C08.M01.003,Bwoo,Defining this helper does not call it.,PY.C08,PY.C08.M01,pending
 PY.C08.M01.004,Bwoo,def begins our function definition. The indented lines are its body.,PY.C08,PY.C08.M01,pending
@@ -798,7 +798,7 @@ PY.C08.M01.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 PY.C08.M01.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C08,PY.C08.M01,pending
 PY.C08.M01.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C08,PY.C08.M01,pending
 PY.C08.M01.WORD.01,Bwoo,function. A named piece of code we can use.,PY.C08,PY.C08.M01,pending
-PY.C08.M02.001,Bloo,How do we ask it to greet us?,PY.C08,PY.C08.M02,pending
+PY.C08.M02.001,Bwoo,How do we ask it to greet us?,PY.C08,PY.C08.M02,pending
 PY.C08.M02.002,Bwoo,A call asks the helper to run.,PY.C08,PY.C08.M02,pending
 PY.C08.M02.003,Bwoo,Two calls run its body twice.,PY.C08,PY.C08.M02,pending
 PY.C08.M02.004,Bwoo,"Predict the number of greetings, then run.",PY.C08,PY.C08.M02,pending
@@ -817,7 +817,7 @@ PY.C08.M02.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 PY.C08.M02.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C08,PY.C08.M02,pending
 PY.C08.M02.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C08,PY.C08.M02,pending
 PY.C08.M02.WORD.01,Bwoo,call. Code that asks a function to run.,PY.C08,PY.C08.M02,pending
-PY.C08.M03.001,Bloo,Can the same helper greet different people?,PY.C08,PY.C08.M03,pending
+PY.C08.M03.001,Bwoo,Can the same helper greet different people?,PY.C08,PY.C08.M03,pending
 PY.C08.M03.002,Bwoo,The parameter is a name inside the helper.,PY.C08,PY.C08.M03,pending
 PY.C08.M03.003,Bwoo,Each call supplies the value it will use.,PY.C08,PY.C08.M03,pending
 PY.C08.M03.004,Bwoo,"Match Bloo to the first call and Bwoo to the second, then run.",PY.C08,PY.C08.M03,pending
@@ -837,7 +837,7 @@ PY.C08.M03.HELP.06,Interface,The coding tool could not finish. This is not a mis
 PY.C08.M03.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C08,PY.C08.M03,pending
 PY.C08.M03.WORD.01,Bwoo,parameter. A name in a function definition for an incoming value.,PY.C08,PY.C08.M03,pending
 PY.C08.M03.WORD.02,Bwoo,argument. A value or expression supplied in a call.,PY.C08,PY.C08.M03,pending
-PY.C08.M04.001,Bloo,Does returning a number show it?,PY.C08,PY.C08.M04,pending
+PY.C08.M04.001,Bwoo,Does returning a number show it?,PY.C08,PY.C08.M04,pending
 PY.C08.M04.002,Bwoo,No.,PY.C08,PY.C08.M04,pending
 PY.C08.M04.003,Bwoo,return gives a result back to the caller.,PY.C08,PY.C08.M04,pending
 PY.C08.M04.004,Bwoo,A separate output instruction shows that result here.,PY.C08,PY.C08.M04,pending
@@ -857,7 +857,7 @@ PY.C08.M04.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 PY.C08.M04.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C08,PY.C08.M04,pending
 PY.C08.M04.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C08,PY.C08.M04,pending
 PY.C08.M04.WORD.01,Bwoo,return. A keyword that ends this call and gives back a result when one is specified.,PY.C08,PY.C08.M04,pending
-PY.C08.M05.001,Bloo,Can every part of the program use this name?,PY.C08,PY.C08.M05,pending
+PY.C08.M05.001,Bwoo,Can every part of the program use this name?,PY.C08,PY.C08.M05,pending
 PY.C08.M05.002,Bwoo,This local name belongs inside the helper.,PY.C08,PY.C08.M05,pending
 PY.C08.M05.003,Bwoo,"It is used there, not as a new global name.",PY.C08,PY.C08.M05,pending
 PY.C08.M05.004,Bwoo,"Find the local name, then run the valid helper call.",PY.C08,PY.C08.M05,pending
@@ -876,15 +876,15 @@ PY.C08.M05.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 PY.C08.M05.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C08,PY.C08.M05,pending
 PY.C08.M05.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C08,PY.C08.M05,pending
 PY.C08.M05.WORD.01,Bwoo,local. Belonging to a limited part of the program.,PY.C08,PY.C08.M05,pending
-PY.C09.OPEN.01,Bwoo,Let’s try Python together.,PY.C09,chapter,pending
-PY.C09.OPEN.02,Bloo,Which part prepares our helper?,PY.C09,chapter,pending
+PY.C09.OPEN.01,Bwoo,Which part prepares our helper?,PY.C09,chapter,pending
+PY.C09.OPEN.02,Bloo,I’d like to find out.,PY.C09,chapter,pending
 PY.C09.OPEN.03,Bwoo,Connect source arrangement to execution order.,PY.C09,chapter,pending
 PY.C09.OPEN.04,Bloo,Can we look at a little example?,PY.C09,chapter,pending
 PY.C09.OPEN.05,Bwoo,Yes. We can pause whenever you want.,PY.C09,chapter,pending
 PY.C09.CLOSE.01,Bwoo,Keep your code and its result together. You can show them to a grown-up.,PY.C09,chapter,pending
 PY.C09.CLOSE.02,Bloo,Can we look again another time?,PY.C09,chapter,pending
 PY.C09.CLOSE.03,Bwoo,Yes. You can replay this chapter when you want.,PY.C09,chapter,pending
-PY.C09.M01.001,Bloo,Which part prepares our helper?,PY.C09,PY.C09.M01,pending
+PY.C09.M01.001,Bwoo,Which part prepares our helper?,PY.C09,PY.C09.M01,pending
 PY.C09.M01.002,Bwoo,"A complete example can contain setup, a helper definition and the instructions that use it.",PY.C09,PY.C09.M01,pending
 PY.C09.M01.003,Bwoo,They have different jobs.,PY.C09,PY.C09.M01,pending
 PY.C09.M01.004,Bloo,Where do we start reading this run?,PY.C09,PY.C09.M01,pending
@@ -905,7 +905,7 @@ PY.C09.M01.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 PY.C09.M01.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C09,PY.C09.M01,pending
 PY.C09.M01.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C09,PY.C09.M01,pending
 PY.C09.M01.WORD.01,Bwoo,"definition. Code that describes a named thing, such as a function.",PY.C09,PY.C09.M01,pending
-PY.C09.M02.001,Bloo,Does every first line run first?,PY.C09,PY.C09.M02,pending
+PY.C09.M02.001,Bwoo,Does every first line run first?,PY.C09,PY.C09.M02,pending
 PY.C09.M02.002,Bwoo,Source arrangement is not always execution order.,PY.C09,PY.C09.M02,pending
 PY.C09.M02.003,Bwoo,Follow the highlighted starting instruction for this language.,PY.C09,PY.C09.M02,pending
 PY.C09.M02.004,Bloo,Where do we start reading this run?,PY.C09,PY.C09.M02,pending
@@ -926,7 +926,7 @@ PY.C09.M02.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 PY.C09.M02.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C09,PY.C09.M02,pending
 PY.C09.M02.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C09,PY.C09.M02,pending
 PY.C09.M02.WORD.01,Bwoo,entry point. Where execution begins in this program form.,PY.C09,PY.C09.M02,pending
-PY.C09.M03.001,Bloo,How do we know what belongs to if?,PY.C09,PY.C09.M03,pending
+PY.C09.M03.001,Bwoo,How do we know what belongs to if?,PY.C09,PY.C09.M03,pending
 PY.C09.M03.002,Bwoo,A block groups instructions.,PY.C09,PY.C09.M03,pending
 PY.C09.M03.003,Bwoo,This language uses indentation or braces to show that group.,PY.C09,PY.C09.M03,pending
 PY.C09.M03.004,Bwoo,Find the two grouped messages and the message after the group. Run.,PY.C09,PY.C09.M03,pending
@@ -945,7 +945,7 @@ PY.C09.M03.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 PY.C09.M03.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C09,PY.C09.M03,pending
 PY.C09.M03.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C09,PY.C09.M03,pending
 PY.C09.M03.WORD.01,Bwoo,block. A group of instructions treated together.,PY.C09,PY.C09.M03,pending
-PY.C09.M04.001,Bloo,Are all these words the same kind?,PY.C09,PY.C09.M04,pending
+PY.C09.M04.001,Bwoo,Are all these words the same kind?,PY.C09,PY.C09.M04,pending
 PY.C09.M04.002,Bwoo,No.,PY.C09,PY.C09.M04,pending
 PY.C09.M04.003,Bwoo,"A name, a written value and an operator have different jobs.",PY.C09,PY.C09.M04,pending
 PY.C09.M04.004,Bwoo,Keywords are reserved words with language meanings.,PY.C09,PY.C09.M04,pending
@@ -968,7 +968,7 @@ PY.C09.M04.HELP.06,Interface,The coding tool could not finish. This is not a mis
 PY.C09.M04.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C09,PY.C09.M04,pending
 PY.C09.M04.WORD.01,Bwoo,token. A small meaningful piece of code.,PY.C09,PY.C09.M04,pending
 PY.C09.M04.WORD.02,Bwoo,keyword. A reserved word with a language meaning.,PY.C09,PY.C09.M04,pending
-PY.C09.M05.001,Bloo,Where do we go after the helper?,PY.C09,PY.C09.M05,pending
+PY.C09.M05.001,Bwoo,Where do we go after the helper?,PY.C09,PY.C09.M05,pending
 PY.C09.M05.002,Bwoo,"At a call, follow the helper body.",PY.C09,PY.C09.M05,pending
 PY.C09.M05.003,Bwoo,"When it finishes, continue after the call.",PY.C09,PY.C09.M05,pending
 PY.C09.M05.004,Bwoo,"This is a teaching trace, not a recorded debugger.",PY.C09,PY.C09.M05,pending
@@ -990,15 +990,15 @@ PY.C09.M05.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 PY.C09.M05.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C09,PY.C09.M05,pending
 PY.C09.M05.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C09,PY.C09.M05,pending
 PY.C09.M05.WORD.01,Bwoo,trace. Following the steps of an example to explain its behaviour.,PY.C09,PY.C09.M05,pending
-PY.C10.OPEN.01,Bwoo,Let’s try Python together.,PY.C10,chapter,pending
-PY.C10.OPEN.02,Bloo,What shall our program do?,PY.C10,chapter,pending
+PY.C10.OPEN.01,Bwoo,What shall our program do?,PY.C10,chapter,pending
+PY.C10.OPEN.02,Bloo,I’d like to find out.,PY.C10,chapter,pending
 PY.C10.OPEN.03,Bwoo,Combine familiar code into one personal small program.,PY.C10,chapter,pending
 PY.C10.OPEN.04,Bloo,Can we look at a little example?,PY.C10,chapter,pending
 PY.C10.OPEN.05,Bwoo,Yes. We can pause whenever you want.,PY.C10,chapter,pending
 PY.C10.CLOSE.01,Bwoo,Keep your code and its result together. You can show them to a grown-up.,PY.C10,chapter,pending
 PY.C10.CLOSE.02,Bloo,Can we look again another time?,PY.C10,chapter,pending
 PY.C10.CLOSE.03,Bwoo,Yes. You can replay this chapter when you want.,PY.C10,chapter,pending
-PY.C10.M01.001,Bloo,What shall our program do?,PY.C10,PY.C10.M01,pending
+PY.C10.M01.001,Bwoo,What shall our program do?,PY.C10,PY.C10.M01,pending
 PY.C10.M01.002,Bwoo,Let us make a greeting for a pet.,PY.C10,PY.C10.M01,pending
 PY.C10.M01.003,Bwoo,First choose a message you want it to show.,PY.C10,PY.C10.M01,pending
 PY.C10.M01.004,Bwoo,"Say or select a short greeting goal, then inspect the starter.",PY.C10,PY.C10.M01,pending
@@ -1017,7 +1017,7 @@ PY.C10.M01.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 PY.C10.M01.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C10,PY.C10.M01,pending
 PY.C10.M01.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C10,PY.C10.M01,pending
 PY.C10.M01.WORD.01,Bwoo,goal. What we want this program to do.,PY.C10,PY.C10.M01,pending
-PY.C10.M02.001,Bloo,Where can we keep our pet choice?,PY.C10,PY.C10.M02,pending
+PY.C10.M02.001,Bwoo,Where can we keep our pet choice?,PY.C10,PY.C10.M02,pending
 PY.C10.M02.002,Bwoo,Use a variable for the pet text.,PY.C10,PY.C10.M02,pending
 PY.C10.M02.003,Bwoo,Show its value so we can check it before adding a choice.,PY.C10,PY.C10.M02,pending
 PY.C10.M02.004,Bwoo,"Edit the pet value, predict, then run.",PY.C10,PY.C10.M02,pending
@@ -1036,7 +1036,7 @@ PY.C10.M02.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 PY.C10.M02.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C10,PY.C10.M02,pending
 PY.C10.M02.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C10,PY.C10.M02,pending
 PY.C10.M02.WORD.01,Bwoo,variable. A name used to reach a value in this program.,PY.C10,PY.C10.M02,pending
-PY.C10.M03.001,Bloo,Can cat and dog get different greetings?,PY.C10,PY.C10.M03,pending
+PY.C10.M03.001,Bwoo,Can cat and dog get different greetings?,PY.C10,PY.C10.M03,pending
 PY.C10.M03.002,Bwoo,Use a comparison and two branches.,PY.C10,PY.C10.M03,pending
 PY.C10.M03.003,Bwoo,Read which value makes the first branch run.,PY.C10,PY.C10.M03,pending
 PY.C10.M03.004,Bwoo,"Predict the greeting for the selected pet, then run.",PY.C10,PY.C10.M03,pending
@@ -1055,7 +1055,7 @@ PY.C10.M03.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 PY.C10.M03.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C10,PY.C10.M03,pending
 PY.C10.M03.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C10,PY.C10.M03,pending
 PY.C10.M03.WORD.01,Bwoo,condition. A check used to decide what happens.,PY.C10,PY.C10.M03,pending
-PY.C10.M04.001,Bloo,What if the greeting surprises us?,PY.C10,PY.C10.M04,pending
+PY.C10.M04.001,Bwoo,What if the greeting surprises us?,PY.C10,PY.C10.M04,pending
 PY.C10.M04.002,Bwoo,Keep the code and compare its check with our goal.,PY.C10,PY.C10.M04,pending
 PY.C10.M04.003,Bwoo,One changed value can explain a surprising branch.,PY.C10,PY.C10.M04,pending
 PY.C10.M04.004,Bwoo,"Run the valid example, then repair the compared animal to match the stated cat goal.",PY.C10,PY.C10.M04,pending
@@ -1074,7 +1074,7 @@ PY.C10.M04.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 PY.C10.M04.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C10,PY.C10.M04,pending
 PY.C10.M04.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C10,PY.C10.M04,pending
 PY.C10.M04.WORD.01,Bwoo,debugging. Finding and fixing a problem in code.,PY.C10,PY.C10.M04,pending
-PY.C10.M05.001,Bloo,Can I choose both messages?,PY.C10,PY.C10.M05,pending
+PY.C10.M05.001,Bwoo,Can I choose both messages?,PY.C10,PY.C10.M05,pending
 PY.C10.M05.002,Bwoo,Yes.,PY.C10,PY.C10.M05,pending
 PY.C10.M05.003,Bwoo,Keep the structure and change the pet text and greeting messages.,PY.C10,PY.C10.M05,pending
 PY.C10.M05.004,Bwoo,Predict before trying.,PY.C10,PY.C10.M05,pending
@@ -1094,15 +1094,15 @@ PY.C10.M05.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 PY.C10.M05.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C10,PY.C10.M05,pending
 PY.C10.M05.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C10,PY.C10.M05,pending
 PY.C10.M05.WORD.01,Bwoo,review. Looking again at what we made and what happened.,PY.C10,PY.C10.M05,pending
-PY.C11.OPEN.01,Bwoo,Let’s try Python together.,PY.C11,chapter,pending
-PY.C11.OPEN.02,Bloo,Does the program wait for me to type here?,PY.C11,chapter,pending
+PY.C11.OPEN.01,Bwoo,Does the program wait for me to type here?,PY.C11,chapter,pending
+PY.C11.OPEN.02,Bloo,I’d like to find out.,PY.C11,chapter,pending
 PY.C11.OPEN.03,Bwoo,Read pre-supplied text without pretending the page is a live conversation.,PY.C11,chapter,pending
 PY.C11.OPEN.04,Bloo,Can we look at a little example?,PY.C11,chapter,pending
 PY.C11.OPEN.05,Bwoo,Yes. We can pause whenever you want.,PY.C11,chapter,pending
 PY.C11.CLOSE.01,Bwoo,Keep your code and its result together. You can show them to a grown-up.,PY.C11,chapter,pending
 PY.C11.CLOSE.02,Bloo,Can we look again another time?,PY.C11,chapter,pending
 PY.C11.CLOSE.03,Bwoo,Yes. You can replay this chapter when you want.,PY.C11,chapter,pending
-PY.C11.M01.001,Bloo,Does the program wait for me to type here?,PY.C11,PY.C11.M01,pending
+PY.C11.M01.001,Bwoo,Does the program wait for me to type here?,PY.C11,PY.C11.M01,pending
 PY.C11.M01.002,Bwoo,"For this runner, type your answer in Program input before Run.",PY.C11,PY.C11.M01,pending
 PY.C11.M01.003,Bwoo,The program reads it when it reaches input.,PY.C11,PY.C11.M01,pending
 PY.C11.M01.004,Bloo,Where does the answer go after input reads it?,PY.C11,PY.C11.M01,pending
@@ -1124,7 +1124,7 @@ PY.C11.M01.HELP.06,Interface,The coding tool could not finish. This is not a mis
 PY.C11.M01.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C11,PY.C11.M01,pending
 PY.C11.M01.WORD.01,Bwoo,input. Text a program reads.,PY.C11,PY.C11.M01,pending
 PY.C11.M01.WORD.02,Bwoo,standard input. The prepared stream of text this program reads.,PY.C11,PY.C11.M01,pending
-PY.C11.M02.001,Bloo,Where will the question appear?,PY.C11,PY.C11.M02,pending
+PY.C11.M02.001,Bwoo,Where will the question appear?,PY.C11,PY.C11.M02,pending
 PY.C11.M02.002,Bwoo,The words given to input are a prompt.,PY.C11,PY.C11.M02,pending
 PY.C11.M02.003,Bwoo,They appear in Output before the value is read.,PY.C11,PY.C11.M02,pending
 PY.C11.M02.004,Bwoo,Enter Bloo before Run. Predict the question and answer line.,PY.C11,PY.C11.M02,pending
@@ -1143,7 +1143,7 @@ PY.C11.M02.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 PY.C11.M02.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C11,PY.C11.M02,pending
 PY.C11.M02.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C11,PY.C11.M02,pending
 PY.C11.M02.WORD.01,Bwoo,prompt. A message asking for information.,PY.C11,PY.C11.M02,pending
-PY.C11.M03.001,Bloo,Which answer will it read first?,PY.C11,PY.C11.M03,pending
+PY.C11.M03.001,Bwoo,Which answer will it read first?,PY.C11,PY.C11.M03,pending
 PY.C11.M03.002,Bwoo,Each input call reads the next input line.,PY.C11,PY.C11.M03,pending
 PY.C11.M03.003,Bwoo,Prepare two lines in the same order.,PY.C11,PY.C11.M03,pending
 PY.C11.M03.004,Bwoo,Supply cat then Meow on separate lines and run.,PY.C11,PY.C11.M03,pending
@@ -1162,7 +1162,7 @@ PY.C11.M03.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 PY.C11.M03.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C11,PY.C11.M03,pending
 PY.C11.M03.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C11,PY.C11.M03,pending
 PY.C11.M03.WORD.01,Bwoo,input line. One line in the prepared input stream.,PY.C11,PY.C11.M03,pending
-PY.C11.M04.001,Bloo,Why did this run stop?,PY.C11,PY.C11.M04,pending
+PY.C11.M04.001,Bwoo,Why did this run stop?,PY.C11,PY.C11.M04,pending
 PY.C11.M04.002,Bwoo,An empty line is text with no characters.,PY.C11,PY.C11.M04,pending
 PY.C11.M04.003,Bwoo,No available line is different and can raise EOFError.,PY.C11,PY.C11.M04,pending
 PY.C11.M04.004,Bwoo,Run once with one blank input line. Then deliberately clear input in a separate practice run and inspect the real error.,PY.C11,PY.C11.M04,pending
@@ -1181,7 +1181,7 @@ PY.C11.M04.HELP.05,Bwoo,This lesson cannot explain this change yet. We can keep 
 PY.C11.M04.HELP.06,Interface,The coding tool could not finish. This is not a mistake in your code.,PY.C11,PY.C11.M04,pending
 PY.C11.M04.HELP.07,Interface,You stopped the program. You can try again when you are ready.,PY.C11,PY.C11.M04,pending
 PY.C11.M04.WORD.01,Bwoo,EOFError. The Python error raised here when input has no next line.,PY.C11,PY.C11.M04,pending
-PY.C11.M05.001,Bloo,Can I choose what it reads?,PY.C11,PY.C11.M05,pending
+PY.C11.M05.001,Bwoo,Can I choose what it reads?,PY.C11,PY.C11.M05,pending
 PY.C11.M05.002,Bwoo,Yes.,PY.C11,PY.C11.M05,pending
 PY.C11.M05.003,Bwoo,Choose a word in Program input.,PY.C11,PY.C11.M05,pending
 PY.C11.M05.004,Bwoo,This program reads that word and shows it.,PY.C11,PY.C11.M05,pending

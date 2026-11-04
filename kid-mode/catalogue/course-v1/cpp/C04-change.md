@@ -1,6 +1,6 @@
 # CPP.C04 — Change a value
 
-Language: C++. Revision 1.
+Language: C++. Revision 2.
 Status: authoring draft; not wired into lesson engine; owner, family and app-runtime review pending.
 
 ## Teacher chapter card
@@ -17,11 +17,11 @@ Status: authoring draft; not wired into lesson engine; owner, family and app-run
 
 ## Opening conversation
 
-**Bwoo** [CPP.C04.OPEN.01]: Let’s try C++ together.
+**Bwoo** [CPP.C04.OPEN.01]: Can pet refer to dog now?
 
 **Bwoo** [CPP.C04.OPEN.02]: We can inspect C++ here. This page cannot run it yet.
 
-**Bloo** [CPP.C04.OPEN.03]: Can pet refer to dog now?
+**Bloo** [CPP.C04.OPEN.03]: I’d like to find out.
 
 **Bwoo** [CPP.C04.OPEN.04]: Follow a name before and after assignment.
 
@@ -39,7 +39,7 @@ Status: authoring draft; not wired into lesson engine; owner, family and app-run
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [CPP.C04.M01.001]: Can pet refer to dog now?
+**Bwoo** [CPP.C04.M01.001]: Can pet refer to dog now?
 
 **Bwoo** [CPP.C04.M01.002]: Yes.
 
@@ -142,7 +142,7 @@ int main()
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [CPP.C04.M02.001]: Will the first message change too?
+**Bwoo** [CPP.C04.M02.001]: Will the first message change too?
 
 **Bwoo** [CPP.C04.M02.002]: No.
 
@@ -239,7 +239,7 @@ int main()
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [CPP.C04.M03.001]: How can two become three?
+**Bwoo** [CPP.C04.M03.001]: How can two become three?
 
 **Bwoo** [CPP.C04.M03.002]: Read the old number, add one, then assign the result.
 
@@ -332,7 +332,7 @@ int main()
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [CPP.C04.M04.001]: Does changing apples change pears?
+**Bwoo** [CPP.C04.M04.001]: Does changing apples change pears?
 
 **Bwoo** [CPP.C04.M04.002]: These are two separate small number variables.
 
@@ -427,7 +427,7 @@ int main()
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [CPP.C04.M05.001]: Why did our pet stay a cat?
+**Bwoo** [CPP.C04.M05.001]: Why did our pet stay a cat?
 
 **Bwoo** [CPP.C04.M05.002]: The changed value went to another name.
 

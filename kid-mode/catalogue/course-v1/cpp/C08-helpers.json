@@ -1,7 +1,7 @@
 {
   "schema": "iseecode.kiddy-authoring/1",
   "id": "CPP.C08",
-  "revision": 1,
+  "revision": 2,
   "languageId": "cpp",
   "locale": "en",
   "title": "Make a helper",
@@ -24,7 +24,7 @@
     {
       "id": "CPP.C08.OPEN.01",
       "speaker": "Bwoo",
-      "caption": "Let’s try C++ together.",
+      "caption": "Why is our greeting quiet?",
       "recordingId": "CPP.C08.OPEN.01",
       "audioStatus": "pending"
     },
@@ -38,7 +38,7 @@
     {
       "id": "CPP.C08.OPEN.03",
       "speaker": "Bloo",
-      "caption": "Why is our greeting quiet?",
+      "caption": "I’d like to find out.",
       "recordingId": "CPP.C08.OPEN.03",
       "audioStatus": "pending"
     },
@@ -130,12 +130,12 @@
       "messages": [
         {
           "id": "CPP.C08.M01.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "Why is our greeting quiet?",
           "phase": "notice",
           "recordingId": "CPP.C08.M01.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "CPP.C08.M01.002",
@@ -407,12 +407,12 @@
       "messages": [
         {
           "id": "CPP.C08.M02.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "How do we ask it to greet us?",
           "phase": "notice",
           "recordingId": "CPP.C08.M02.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "CPP.C08.M02.002",
@@ -675,12 +675,12 @@
       "messages": [
         {
           "id": "CPP.C08.M03.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "Can the same helper greet different people?",
           "phase": "notice",
           "recordingId": "CPP.C08.M03.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "CPP.C08.M03.002",
@@ -953,12 +953,12 @@
       "messages": [
         {
           "id": "CPP.C08.M04.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "Does returning a number show it?",
           "phase": "notice",
           "recordingId": "CPP.C08.M04.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "CPP.C08.M04.002",
@@ -1230,12 +1230,12 @@
       "messages": [
         {
           "id": "CPP.C08.M05.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "Can every part of the program use this name?",
           "phase": "notice",
           "recordingId": "CPP.C08.M05.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "CPP.C08.M05.002",

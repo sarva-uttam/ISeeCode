@@ -1,6 +1,6 @@
 # JS.C09 — Read the whole small program
 
-Language: JavaScript. Revision 1.
+Language: JavaScript. Revision 2.
 Status: authoring draft; not wired into lesson engine; owner, family and app-runtime review pending.
 
 ## Teacher chapter card
@@ -17,9 +17,9 @@ Status: authoring draft; not wired into lesson engine; owner, family and app-run
 
 ## Opening conversation
 
-**Bwoo** [JS.C09.OPEN.01]: Let’s try JavaScript together.
+**Bwoo** [JS.C09.OPEN.01]: Which part prepares our helper?
 
-**Bloo** [JS.C09.OPEN.02]: Which part prepares our helper?
+**Bloo** [JS.C09.OPEN.02]: I’d like to find out.
 
 **Bwoo** [JS.C09.OPEN.03]: Connect source arrangement to execution order.
 
@@ -37,7 +37,7 @@ Status: authoring draft; not wired into lesson engine; owner, family and app-run
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [JS.C09.M01.001]: Which part prepares our helper?
+**Bwoo** [JS.C09.M01.001]: Which part prepares our helper?
 
 **Bwoo** [JS.C09.M01.002]: A complete example can contain setup, a helper definition and the instructions that use it.
 
@@ -132,7 +132,7 @@ greet();
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [JS.C09.M02.001]: Does every first line run first?
+**Bwoo** [JS.C09.M02.001]: Does every first line run first?
 
 **Bwoo** [JS.C09.M02.002]: Source arrangement is not always execution order.
 
@@ -228,7 +228,7 @@ greet();
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [JS.C09.M03.001]: How do we know what belongs to if?
+**Bwoo** [JS.C09.M03.001]: How do we know what belongs to if?
 
 **Bwoo** [JS.C09.M03.002]: A block groups instructions.
 
@@ -318,7 +318,7 @@ console.log("After");
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [JS.C09.M04.001]: Are all these words the same kind?
+**Bwoo** [JS.C09.M04.001]: Are all these words the same kind?
 
 **Bwoo** [JS.C09.M04.002]: No.
 
@@ -412,7 +412,7 @@ console.log(count);
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [JS.C09.M05.001]: Where do we go after the helper?
+**Bwoo** [JS.C09.M05.001]: Where do we go after the helper?
 
 **Bwoo** [JS.C09.M05.002]: At a call, follow the helper body.
 

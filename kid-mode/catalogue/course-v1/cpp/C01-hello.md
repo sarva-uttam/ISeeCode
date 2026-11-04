@@ -1,6 +1,6 @@
 # CPP.C01 — Let’s make a message
 
-Language: C++. Revision 1.
+Language: C++. Revision 2.
 Status: authoring draft; not wired into lesson engine; owner, family and app-runtime review pending.
 
 ## Teacher chapter card
@@ -17,11 +17,11 @@ Status: authoring draft; not wired into lesson engine; owner, family and app-run
 
 ## Opening conversation
 
-**Bwoo** [CPP.C01.OPEN.01]: Let’s try C++ together.
+**Bwoo** [CPP.C01.OPEN.01]: What can we make the computer do?
 
 **Bwoo** [CPP.C01.OPEN.02]: We can inspect C++ here. This page cannot run it yet.
 
-**Bloo** [CPP.C01.OPEN.03]: What can we make the computer do?
+**Bloo** [CPP.C01.OPEN.03]: I’d like to find out.
 
 **Bwoo** [CPP.C01.OPEN.04]: Show a message with one real instruction.
 
@@ -39,7 +39,7 @@ Status: authoring draft; not wired into lesson engine; owner, family and app-run
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [CPP.C01.M01.001]: What can we make the computer do?
+**Bwoo** [CPP.C01.M01.001]: What can we make the computer do?
 
 **Bwoo** [CPP.C01.M01.002]: We can write an instruction that shows a message.
 
@@ -139,7 +139,7 @@ int main()
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: editor.
 
-**Bloo** [CPP.C01.M02.001]: Where do our instructions go?
+**Bwoo** [CPP.C01.M02.001]: Where do our instructions go?
 
 **Bwoo** [CPP.C01.M02.002]: We write them in the code editor.
 
@@ -232,7 +232,7 @@ int main()
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [CPP.C01.M03.001]: How does our message reach the screen?
+**Bwoo** [CPP.C01.M03.001]: How does our message reach the screen?
 
 **Bwoo** [CPP.C01.M03.002]: This output instruction describes the message to show.
 
@@ -335,7 +335,7 @@ int main()
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [CPP.C01.M04.001]: What if a quote mark is missing?
+**Bwoo** [CPP.C01.M04.001]: What if a quote mark is missing?
 
 **Bwoo** [CPP.C01.M04.002]: The message needs its closing quote.
 
@@ -446,7 +446,7 @@ Keep actual diagnostics under Technical details. Source checks must support the 
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [CPP.C01.M05.001]: Can the message be mine?
+**Bwoo** [CPP.C01.M05.001]: Can the message be mine?
 
 **Bwoo** [CPP.C01.M05.002]: Yes.
 

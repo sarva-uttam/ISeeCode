@@ -1,6 +1,6 @@
 # CPP.C06 — Do a small thing again
 
-Language: C++. Revision 1.
+Language: C++. Revision 2.
 Status: authoring draft; not wired into lesson engine; owner, family and app-runtime review pending.
 
 ## Teacher chapter card
@@ -17,11 +17,11 @@ Status: authoring draft; not wired into lesson engine; owner, family and app-run
 
 ## Opening conversation
 
-**Bwoo** [CPP.C06.OPEN.01]: Let’s try C++ together.
+**Bwoo** [CPP.C06.OPEN.01]: Must I write the same message three times?
 
 **Bwoo** [CPP.C06.OPEN.02]: We can inspect C++ here. This page cannot run it yet.
 
-**Bloo** [CPP.C06.OPEN.03]: Must I write the same message three times?
+**Bloo** [CPP.C06.OPEN.03]: I’d like to find out.
 
 **Bwoo** [CPP.C06.OPEN.04]: Recognise each repeated action separately.
 
@@ -39,7 +39,7 @@ Status: authoring draft; not wired into lesson engine; owner, family and app-run
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [CPP.C06.M01.001]: Must I write the same message three times?
+**Bwoo** [CPP.C06.M01.001]: Must I write the same message three times?
 
 **Bwoo** [CPP.C06.M01.002]: A loop can repeat the same instruction.
 
@@ -140,7 +140,7 @@ int main()
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [CPP.C06.M02.001]: What if we want only two?
+**Bwoo** [CPP.C06.M02.001]: What if we want only two?
 
 **Bwoo** [CPP.C06.M02.002]: The repeat count controls how often this body runs.
 
@@ -241,7 +241,7 @@ int main()
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [CPP.C06.M03.001]: Why does it start with zero?
+**Bwoo** [CPP.C06.M03.001]: Why does it start with zero?
 
 **Bwoo** [CPP.C06.M03.002]: This loop counts from zero.
 
@@ -342,7 +342,7 @@ int main()
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [CPP.C06.M04.001]: Can a loop visit different animals?
+**Bwoo** [CPP.C06.M04.001]: Can a loop visit different animals?
 
 **Bwoo** [CPP.C06.M04.002]: This loop visits each item in a small collection.
 
@@ -446,7 +446,7 @@ int main()
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [CPP.C06.M05.001]: How does this loop know when to stop?
+**Bwoo** [CPP.C06.M05.001]: How does this loop know when to stop?
 
 **Bwoo** [CPP.C06.M05.002]: A while loop checks before each turn.
 

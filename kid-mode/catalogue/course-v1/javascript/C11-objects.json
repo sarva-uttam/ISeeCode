@@ -1,7 +1,7 @@
 {
   "schema": "iseecode.kiddy-authoring/1",
   "id": "JS.C11",
-  "revision": 1,
+  "revision": 2,
   "languageId": "javascript",
   "locale": "en",
   "title": "Give one pet named details",
@@ -24,14 +24,14 @@
     {
       "id": "JS.C11.OPEN.01",
       "speaker": "Bwoo",
-      "caption": "Let’s try JavaScript together.",
+      "caption": "Can we keep its name and sound together?",
       "recordingId": "JS.C11.OPEN.01",
       "audioStatus": "pending"
     },
     {
       "id": "JS.C11.OPEN.02",
       "speaker": "Bloo",
-      "caption": "Can we keep its name and sound together?",
+      "caption": "I’d like to find out.",
       "recordingId": "JS.C11.OPEN.02",
       "audioStatus": "pending"
     },
@@ -125,12 +125,12 @@
       "messages": [
         {
           "id": "JS.C11.M01.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "Can we keep its name and sound together?",
           "phase": "notice",
           "recordingId": "JS.C11.M01.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "JS.C11.M01.002",
@@ -427,12 +427,12 @@
       "messages": [
         {
           "id": "JS.C11.M02.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "How do we ask for the sound?",
           "phase": "notice",
           "recordingId": "JS.C11.M02.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "JS.C11.M02.002",
@@ -693,12 +693,12 @@
       "messages": [
         {
           "id": "JS.C11.M03.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "Will changing sound change name too?",
           "phase": "notice",
           "recordingId": "JS.C11.M03.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "JS.C11.M03.002",
@@ -959,12 +959,12 @@
       "messages": [
         {
           "id": "JS.C11.M04.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "Why can both names see the change?",
           "phase": "notice",
           "recordingId": "JS.C11.M04.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "JS.C11.M04.002",
@@ -1226,12 +1226,12 @@
       "messages": [
         {
           "id": "JS.C11.M05.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "Can I choose the two details?",
           "phase": "notice",
           "recordingId": "JS.C11.M05.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "JS.C11.M05.002",

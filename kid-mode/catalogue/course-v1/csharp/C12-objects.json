@@ -1,7 +1,7 @@
 {
   "schema": "iseecode.kiddy-authoring/1",
   "id": "CS.C12",
-  "revision": 1,
+  "revision": 2,
   "languageId": "csharp",
   "locale": "en",
   "title": "Make two little pets",
@@ -24,14 +24,14 @@
     {
       "id": "CS.C12.OPEN.01",
       "speaker": "Bwoo",
-      "caption": "Let’s try C# together.",
+      "caption": "Is this already our pet?",
       "recordingId": "CS.C12.OPEN.01",
       "audioStatus": "pending"
     },
     {
       "id": "CS.C12.OPEN.02",
       "speaker": "Bloo",
-      "caption": "Is this already our pet?",
+      "caption": "I’d like to find out.",
       "recordingId": "CS.C12.OPEN.02",
       "audioStatus": "pending"
     },
@@ -125,12 +125,12 @@
       "messages": [
         {
           "id": "CS.C12.M01.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "Is this already our pet?",
           "phase": "notice",
           "recordingId": "CS.C12.M01.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "CS.C12.M01.002",
@@ -429,12 +429,12 @@
       "messages": [
         {
           "id": "CS.C12.M02.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "How do we get a pet object?",
           "phase": "notice",
           "recordingId": "CS.C12.M02.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "CS.C12.M02.002",
@@ -722,12 +722,12 @@
       "messages": [
         {
           "id": "CS.C12.M03.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "Will changing one change both?",
           "phase": "notice",
           "recordingId": "CS.C12.M03.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "CS.C12.M03.002",
@@ -988,12 +988,12 @@
       "messages": [
         {
           "id": "CS.C12.M04.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "Why did the other name see fox?",
           "phase": "notice",
           "recordingId": "CS.C12.M04.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "CS.C12.M04.002",
@@ -1254,12 +1254,12 @@
       "messages": [
         {
           "id": "CS.C12.M05.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "Can the object have an action too?",
           "phase": "notice",
           "recordingId": "CS.C12.M05.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "CS.C12.M05.002",

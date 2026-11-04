@@ -1,6 +1,6 @@
 # CPP.C11 — A careful look at an address
 
-Language: C++. Revision 1.
+Language: C++. Revision 2.
 Status: authoring draft; not wired into lesson engine; owner, family and app-runtime review pending; extension readiness check: child can trace names, choices, collections and helper calls with support; do not auto-unlock by age or clicks.
 
 ## Teacher chapter card
@@ -17,11 +17,11 @@ Status: authoring draft; not wired into lesson engine; owner, family and app-run
 
 ## Opening conversation
 
-**Bwoo** [CPP.C11.OPEN.01]: Let’s try C++ together.
+**Bwoo** [CPP.C11.OPEN.01]: What does this arrow point to?
 
 **Bwoo** [CPP.C11.OPEN.02]: We can inspect C++ here. This page cannot run it yet.
 
-**Bloo** [CPP.C11.OPEN.03]: What does this arrow point to?
+**Bloo** [CPP.C11.OPEN.03]: I’d like to find out.
 
 **Bwoo** [CPP.C11.OPEN.04]: Explain an address, pointer and dereference without allocation or pointer arithmetic.
 
@@ -39,7 +39,7 @@ Status: authoring draft; not wired into lesson engine; owner, family and app-run
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [CPP.C11.M01.001]: What does this arrow point to?
+**Bwoo** [CPP.C11.M01.001]: What does this arrow point to?
 
 **Bwoo** [CPP.C11.M01.002]: A pointer can hold an address.
 
@@ -132,7 +132,7 @@ int main()
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [CPP.C11.M02.001]: Is a pointer the number itself?
+**Bwoo** [CPP.C11.M02.001]: Is a pointer the number itself?
 
 **Bwoo** [CPP.C11.M02.002]: No.
 
@@ -231,7 +231,7 @@ int main()
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [CPP.C11.M03.001]: How do we reach the number?
+**Bwoo** [CPP.C11.M03.001]: How do we reach the number?
 
 **Bwoo** [CPP.C11.M03.002]: *place follows this valid pointer to the int.
 
@@ -323,7 +323,7 @@ int main()
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [CPP.C11.M04.001]: Can following it change apples?
+**Bwoo** [CPP.C11.M04.001]: Can following it change apples?
 
 **Bwoo** [CPP.C11.M04.002]: Assigning to *place changes the int that this pointer reaches.
 
@@ -416,7 +416,7 @@ int main()
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [CPP.C11.M05.001]: Can we follow every pointer?
+**Bwoo** [CPP.C11.M05.001]: Can we follow every pointer?
 
 **Bwoo** [CPP.C11.M05.002]: No.
 

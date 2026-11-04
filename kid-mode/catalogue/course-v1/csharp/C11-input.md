@@ -1,6 +1,6 @@
 # CS.C11 — Read a prepared answer
 
-Language: C#. Revision 1.
+Language: C#. Revision 2.
 Status: authoring draft; not wired into lesson engine; owner, family and app-runtime review pending; extension readiness check: child can trace names, choices, collections and helper calls with support; do not auto-unlock by age or clicks.
 
 ## Teacher chapter card
@@ -17,9 +17,9 @@ Status: authoring draft; not wired into lesson engine; owner, family and app-run
 
 ## Opening conversation
 
-**Bwoo** [CS.C11.OPEN.01]: Let’s try C# together.
+**Bwoo** [CS.C11.OPEN.01]: Does it read what I type during the run?
 
-**Bloo** [CS.C11.OPEN.02]: Does it read what I type during the run?
+**Bloo** [CS.C11.OPEN.02]: I’d like to find out.
 
 **Bwoo** [CS.C11.OPEN.03]: Read Program input with Console.ReadLine and handle the end of input.
 
@@ -37,7 +37,7 @@ Status: authoring draft; not wired into lesson engine; owner, family and app-run
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [CS.C11.M01.001]: Does it read what I type during the run?
+**Bwoo** [CS.C11.M01.001]: Does it read what I type during the run?
 
 **Bwoo** [CS.C11.M01.002]: Here we prepare Program input before Run.
 
@@ -129,7 +129,7 @@ Console.WriteLine(answer);
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [CS.C11.M02.001]: How will we see our question?
+**Bwoo** [CS.C11.M02.001]: How will we see our question?
 
 **Bwoo** [CS.C11.M02.002]: WriteLine shows the question.
 
@@ -217,7 +217,7 @@ Console.WriteLine(pet);
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [CS.C11.M03.001]: Which answer comes next?
+**Bwoo** [CS.C11.M03.001]: Which answer comes next?
 
 **Bwoo** [CS.C11.M03.002]: Each ReadLine call moves to the next prepared line.
 
@@ -306,7 +306,7 @@ Console.WriteLine(sound);
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [CS.C11.M04.001]: Is no line the same as blank text?
+**Bwoo** [CS.C11.M04.001]: Is no line the same as blank text?
 
 **Bwoo** [CS.C11.M04.002]: No.
 
@@ -407,7 +407,7 @@ else
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [CS.C11.M05.001]: Can our program show my choice?
+**Bwoo** [CS.C11.M05.001]: Can our program show my choice?
 
 **Bwoo** [CS.C11.M05.002]: It can read your prepared word and show it after a heading.
 

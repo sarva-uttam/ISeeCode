@@ -1,6 +1,6 @@
 # CS.C12 — Make two little pets
 
-Language: C#. Revision 1.
+Language: C#. Revision 2.
 Status: authoring draft; not wired into lesson engine; owner, family and app-runtime review pending; extension readiness check: child can trace names, choices, collections and helper calls with support; do not auto-unlock by age or clicks.
 
 ## Teacher chapter card
@@ -17,9 +17,9 @@ Status: authoring draft; not wired into lesson engine; owner, family and app-run
 
 ## Opening conversation
 
-**Bwoo** [CS.C12.OPEN.01]: Let’s try C# together.
+**Bwoo** [CS.C12.OPEN.01]: Is this already our pet?
 
-**Bloo** [CS.C12.OPEN.02]: Is this already our pet?
+**Bloo** [CS.C12.OPEN.02]: I’d like to find out.
 
 **Bwoo** [CS.C12.OPEN.03]: Distinguish a class description from its separate objects.
 
@@ -37,7 +37,7 @@ Status: authoring draft; not wired into lesson engine; owner, family and app-run
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [CS.C12.M01.001]: Is this already our pet?
+**Bwoo** [CS.C12.M01.001]: Is this already our pet?
 
 **Bwoo** [CS.C12.M01.002]: A class describes a kind of object.
 
@@ -133,7 +133,7 @@ class Pet
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [CS.C12.M02.001]: How do we get a pet object?
+**Bwoo** [CS.C12.M02.001]: How do we get a pet object?
 
 **Bwoo** [CS.C12.M02.002]: new Pet() creates one object.
 
@@ -229,7 +229,7 @@ class Pet
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [CS.C12.M03.001]: Will changing one change both?
+**Bwoo** [CS.C12.M03.001]: Will changing one change both?
 
 **Bwoo** [CS.C12.M03.002]: These two new calls create separate objects.
 
@@ -323,7 +323,7 @@ class Pet
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [CS.C12.M04.001]: Why did the other name see fox?
+**Bwoo** [CS.C12.M04.001]: Why did the other name see fox?
 
 **Bwoo** [CS.C12.M04.002]: Here second receives the same object reference as first.
 
@@ -416,7 +416,7 @@ class Pet
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [CS.C12.M05.001]: Can the object have an action too?
+**Bwoo** [CS.C12.M05.001]: Can the object have an action too?
 
 **Bwoo** [CS.C12.M05.002]: This instance method reads the Name field of the object it is called on.
 

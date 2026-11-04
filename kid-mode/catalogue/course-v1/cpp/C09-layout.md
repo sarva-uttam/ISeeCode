@@ -1,6 +1,6 @@
 # CPP.C09 — Read the whole small program
 
-Language: C++. Revision 1.
+Language: C++. Revision 2.
 Status: authoring draft; not wired into lesson engine; owner, family and app-runtime review pending.
 
 ## Teacher chapter card
@@ -17,11 +17,11 @@ Status: authoring draft; not wired into lesson engine; owner, family and app-run
 
 ## Opening conversation
 
-**Bwoo** [CPP.C09.OPEN.01]: Let’s try C++ together.
+**Bwoo** [CPP.C09.OPEN.01]: Which part prepares our helper?
 
 **Bwoo** [CPP.C09.OPEN.02]: We can inspect C++ here. This page cannot run it yet.
 
-**Bloo** [CPP.C09.OPEN.03]: Which part prepares our helper?
+**Bloo** [CPP.C09.OPEN.03]: I’d like to find out.
 
 **Bwoo** [CPP.C09.OPEN.04]: Connect source arrangement to execution order.
 
@@ -39,7 +39,7 @@ Status: authoring draft; not wired into lesson engine; owner, family and app-run
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [CPP.C09.M01.001]: Which part prepares our helper?
+**Bwoo** [CPP.C09.M01.001]: Which part prepares our helper?
 
 **Bwoo** [CPP.C09.M01.002]: A complete example can contain setup, a helper definition and the instructions that use it.
 
@@ -142,7 +142,7 @@ int main()
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [CPP.C09.M02.001]: Does every first line run first?
+**Bwoo** [CPP.C09.M02.001]: Does every first line run first?
 
 **Bwoo** [CPP.C09.M02.002]: Source arrangement is not always execution order.
 
@@ -246,7 +246,7 @@ int main()
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [CPP.C09.M03.001]: How do we know what belongs to if?
+**Bwoo** [CPP.C09.M03.001]: How do we know what belongs to if?
 
 **Bwoo** [CPP.C09.M03.002]: A block groups instructions.
 
@@ -342,7 +342,7 @@ int main()
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [CPP.C09.M04.001]: Are all these words the same kind?
+**Bwoo** [CPP.C09.M04.001]: Are all these words the same kind?
 
 **Bwoo** [CPP.C09.M04.002]: No.
 
@@ -444,7 +444,7 @@ int main()
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [CPP.C09.M05.001]: Where do we go after the helper?
+**Bwoo** [CPP.C09.M05.001]: Where do we go after the helper?
 
 **Bwoo** [CPP.C09.M05.002]: At a call, follow the helper body.
 

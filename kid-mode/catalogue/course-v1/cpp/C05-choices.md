@@ -1,6 +1,6 @@
 # CPP.C05 — Let the program choose
 
-Language: C++. Revision 1.
+Language: C++. Revision 2.
 Status: authoring draft; not wired into lesson engine; owner, family and app-runtime review pending.
 
 ## Teacher chapter card
@@ -17,11 +17,11 @@ Status: authoring draft; not wired into lesson engine; owner, family and app-run
 
 ## Opening conversation
 
-**Bwoo** [CPP.C05.OPEN.01]: Let’s try C++ together.
+**Bwoo** [CPP.C05.OPEN.01]: How can the program check our pet?
 
 **Bwoo** [CPP.C05.OPEN.02]: We can inspect C++ here. This page cannot run it yet.
 
-**Bloo** [CPP.C05.OPEN.03]: How can the program check our pet?
+**Bloo** [CPP.C05.OPEN.03]: I’d like to find out.
 
 **Bwoo** [CPP.C05.OPEN.04]: Use a true-or-false check to choose a path.
 
@@ -39,7 +39,7 @@ Status: authoring draft; not wired into lesson engine; owner, family and app-run
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [CPP.C05.M01.001]: How can the program check our pet?
+**Bwoo** [CPP.C05.M01.001]: How can the program check our pet?
 
 **Bwoo** [CPP.C05.M01.002]: This comparison checks whether pet has the text cat.
 
@@ -140,7 +140,7 @@ int main()
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [CPP.C05.M02.001]: Can a message wait for a check?
+**Bwoo** [CPP.C05.M02.001]: Can a message wait for a check?
 
 **Bwoo** [CPP.C05.M02.002]: The if instruction runs its grouped message only when this check is true.
 
@@ -235,7 +235,7 @@ int main()
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [CPP.C05.M03.001]: What happens when the check is false?
+**Bwoo** [CPP.C05.M03.001]: What happens when the check is false?
 
 **Bwoo** [CPP.C05.M03.002]: The else group gives the other path.
 
@@ -335,7 +335,7 @@ int main()
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [CPP.C05.M04.001]: Can we check a number too?
+**Bwoo** [CPP.C05.M04.001]: Can we check a number too?
 
 **Bwoo** [CPP.C05.M04.002]: The greater-than sign asks whether apples is bigger than two.
 
@@ -434,7 +434,7 @@ int main()
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [CPP.C05.M05.001]: Why did it choose that message?
+**Bwoo** [CPP.C05.M05.001]: Why did it choose that message?
 
 **Bwoo** [CPP.C05.M05.002]: A valid comparison may ask a different question from the one we wanted.
 

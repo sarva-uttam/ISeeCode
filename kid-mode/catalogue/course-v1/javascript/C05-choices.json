@@ -1,7 +1,7 @@
 {
   "schema": "iseecode.kiddy-authoring/1",
   "id": "JS.C05",
-  "revision": 1,
+  "revision": 2,
   "languageId": "javascript",
   "locale": "en",
   "title": "Let the program choose",
@@ -24,14 +24,14 @@
     {
       "id": "JS.C05.OPEN.01",
       "speaker": "Bwoo",
-      "caption": "Let’s try JavaScript together.",
+      "caption": "How can the program check our pet?",
       "recordingId": "JS.C05.OPEN.01",
       "audioStatus": "pending"
     },
     {
       "id": "JS.C05.OPEN.02",
       "speaker": "Bloo",
-      "caption": "How can the program check our pet?",
+      "caption": "I’d like to find out.",
       "recordingId": "JS.C05.OPEN.02",
       "audioStatus": "pending"
     },
@@ -122,12 +122,12 @@
       "messages": [
         {
           "id": "JS.C05.M01.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "How can the program check our pet?",
           "phase": "notice",
           "recordingId": "JS.C05.M01.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "JS.C05.M01.002",
@@ -398,12 +398,12 @@
       "messages": [
         {
           "id": "JS.C05.M02.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "Can a message wait for a check?",
           "phase": "notice",
           "recordingId": "JS.C05.M02.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "JS.C05.M02.002",
@@ -664,12 +664,12 @@
       "messages": [
         {
           "id": "JS.C05.M03.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "What happens when the check is false?",
           "phase": "notice",
           "recordingId": "JS.C05.M03.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "JS.C05.M03.002",
@@ -930,12 +930,12 @@
       "messages": [
         {
           "id": "JS.C05.M04.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "Can we check a number too?",
           "phase": "notice",
           "recordingId": "JS.C05.M04.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "JS.C05.M04.002",
@@ -1196,12 +1196,12 @@
       "messages": [
         {
           "id": "JS.C05.M05.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "Why did it choose that message?",
           "phase": "notice",
           "recordingId": "JS.C05.M05.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "JS.C05.M05.002",

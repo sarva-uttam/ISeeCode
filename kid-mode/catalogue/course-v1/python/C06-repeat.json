@@ -1,7 +1,7 @@
 {
   "schema": "iseecode.kiddy-authoring/1",
   "id": "PY.C06",
-  "revision": 1,
+  "revision": 2,
   "languageId": "python",
   "locale": "en",
   "title": "Do a small thing again",
@@ -24,14 +24,14 @@
     {
       "id": "PY.C06.OPEN.01",
       "speaker": "Bwoo",
-      "caption": "Let’s try Python together.",
+      "caption": "Must I write the same message three times?",
       "recordingId": "PY.C06.OPEN.01",
       "audioStatus": "pending"
     },
     {
       "id": "PY.C06.OPEN.02",
       "speaker": "Bloo",
-      "caption": "Must I write the same message three times?",
+      "caption": "I’d like to find out.",
       "recordingId": "PY.C06.OPEN.02",
       "audioStatus": "pending"
     },
@@ -124,12 +124,12 @@
       "messages": [
         {
           "id": "PY.C06.M01.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "Must I write the same message three times?",
           "phase": "notice",
           "recordingId": "PY.C06.M01.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "PY.C06.M01.002",
@@ -412,12 +412,12 @@
       "messages": [
         {
           "id": "PY.C06.M02.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "What if we want only two?",
           "phase": "notice",
           "recordingId": "PY.C06.M02.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "PY.C06.M02.002",
@@ -700,12 +700,12 @@
       "messages": [
         {
           "id": "PY.C06.M03.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "Why does it start with zero?",
           "phase": "notice",
           "recordingId": "PY.C06.M03.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "PY.C06.M03.002",
@@ -988,12 +988,12 @@
       "messages": [
         {
           "id": "PY.C06.M04.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "Can a loop visit different animals?",
           "phase": "notice",
           "recordingId": "PY.C06.M04.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "PY.C06.M04.002",
@@ -1274,12 +1274,12 @@
       "messages": [
         {
           "id": "PY.C06.M05.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "How does this loop know when to stop?",
           "phase": "notice",
           "recordingId": "PY.C06.M05.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "PY.C06.M05.002",

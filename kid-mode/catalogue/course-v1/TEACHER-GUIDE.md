@@ -69,3 +69,9 @@ No streaks, scoreboards, public profiles, accounts, automatic uploads or new pro
 ## Applying the owner's 100 rules
 
 Keep the intent: readable, concrete, active, accessible, kind. Resolve conflicting prescriptions explicitly: no mandatory joke; no compulsory animation/reward per screen; no artificial task every fixed number of seconds; no rigid universal attention span; no automatic storage or sharing; no universal huge green Run overriding established semantics; no false C++ execution. Introduce concepts at a supported pace, with language-specific setup. The six-rung ladder is a flexible teaching aid, not a block-programming product requirement.
+
+## Opening-question rule — revision 2
+
+Mr. Bwoo asks the first question in every chapter and every micro-lesson, across all four programming languages. Bloo can ask follow-up questions later. Reveal the opening question as its own message and wait for the learner's deliberate continuation before the explanation. Do not move a required task or infer a correct answer from that continuation.
+
+The 4 November 2026 edit changes dialogue authorship only. Chapter records are revision 2; existing message IDs remain stable and pending recording inventories reflect the corrected speakers. Code, tasks, runtime boundaries and verification evidence are unchanged.

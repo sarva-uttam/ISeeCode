@@ -1,7 +1,7 @@
 {
   "schema": "iseecode.kiddy-authoring/1",
   "id": "CS.C09",
-  "revision": 1,
+  "revision": 2,
   "languageId": "csharp",
   "locale": "en",
   "title": "Read the whole small program",
@@ -26,14 +26,14 @@
     {
       "id": "CS.C09.OPEN.01",
       "speaker": "Bwoo",
-      "caption": "Let’s try C# together.",
+      "caption": "Which part prepares our helper?",
       "recordingId": "CS.C09.OPEN.01",
       "audioStatus": "pending"
     },
     {
       "id": "CS.C09.OPEN.02",
       "speaker": "Bloo",
-      "caption": "Which part prepares our helper?",
+      "caption": "I’d like to find out.",
       "recordingId": "CS.C09.OPEN.02",
       "audioStatus": "pending"
     },
@@ -127,12 +127,12 @@
       "messages": [
         {
           "id": "CS.C09.M01.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "Which part prepares our helper?",
           "phase": "notice",
           "recordingId": "CS.C09.M01.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "CS.C09.M01.002",
@@ -425,12 +425,12 @@
       "messages": [
         {
           "id": "CS.C09.M02.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "Does every first line run first?",
           "phase": "notice",
           "recordingId": "CS.C09.M02.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "CS.C09.M02.002",
@@ -720,12 +720,12 @@
       "messages": [
         {
           "id": "CS.C09.M03.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "How do we know what belongs to if?",
           "phase": "notice",
           "recordingId": "CS.C09.M03.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "CS.C09.M03.002",
@@ -989,12 +989,12 @@
       "messages": [
         {
           "id": "CS.C09.M04.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "Are all these words the same kind?",
           "phase": "notice",
           "recordingId": "CS.C09.M04.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "CS.C09.M04.002",
@@ -1297,12 +1297,12 @@
       "messages": [
         {
           "id": "CS.C09.M05.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "Where do we go after the helper?",
           "phase": "notice",
           "recordingId": "CS.C09.M05.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "CS.C09.M05.002",

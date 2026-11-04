@@ -1,6 +1,6 @@
 # JS.C12 — A click can call a function
 
-Language: JavaScript. Revision 1.
+Language: JavaScript. Revision 2.
 Status: authoring draft; not wired into lesson engine; owner, family and app-runtime review pending; extension readiness check: child can trace names, choices, collections and helper calls with support; do not auto-unlock by age or clicks; BLOCKED for current runner: external DOM lab required; do not list as playable.
 
 ## Teacher chapter card
@@ -17,9 +17,9 @@ Status: authoring draft; not wired into lesson engine; owner, family and app-run
 
 ## Opening conversation
 
-**Bwoo** [JS.C12.OPEN.01]: Let’s try JavaScript together.
+**Bwoo** [JS.C12.OPEN.01]: Can this runner make a real page button?
 
-**Bloo** [JS.C12.OPEN.02]: Can this runner make a real page button?
+**Bloo** [JS.C12.OPEN.02]: I’d like to find out.
 
 **Bwoo** [JS.C12.OPEN.03]: Future DOM-lab chapter: distinguish event wiring from console-only execution.
 
@@ -37,7 +37,7 @@ Status: authoring draft; not wired into lesson engine; owner, family and app-run
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [JS.C12.M01.001]: Can this runner make a real page button?
+**Bwoo** [JS.C12.M01.001]: Can this runner make a real page button?
 
 **Bwoo** [JS.C12.M01.002]: Not today.
 
@@ -124,7 +124,7 @@ Status: authoring draft; not wired into lesson engine; owner, family and app-run
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [JS.C12.M02.001]: How would page code reach the button?
+**Bwoo** [JS.C12.M02.001]: How would page code reach the button?
 
 **Bwoo** [JS.C12.M02.002]: In a page environment, document.getElementById finds the element by its id.
 
@@ -213,7 +213,7 @@ const star = document.getElementById("star");
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [JS.C12.M03.001]: Does adding a listener click the button?
+**Bwoo** [JS.C12.M03.001]: Does adding a listener click the button?
 
 **Bwoo** [JS.C12.M03.002]: No.
 
@@ -305,7 +305,7 @@ star.addEventListener("click", function () {
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [JS.C12.M04.001]: When would Star appear?
+**Bwoo** [JS.C12.M04.001]: When would Star appear?
 
 **Bwoo** [JS.C12.M04.002]: In the external page lab, clicking calls the registered function.
 
@@ -397,7 +397,7 @@ star.addEventListener("click", function () {
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [JS.C12.M05.001]: Can I change the click message?
+**Bwoo** [JS.C12.M05.001]: Can I change the click message?
 
 **Bwoo** [JS.C12.M05.002]: In that page lab, yes.
 

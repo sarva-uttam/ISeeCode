@@ -1,7 +1,7 @@
 {
   "schema": "iseecode.kiddy-authoring/1",
   "id": "CS.C03",
-  "revision": 1,
+  "revision": 2,
   "languageId": "csharp",
   "locale": "en",
   "title": "Give a value a name",
@@ -25,14 +25,14 @@
     {
       "id": "CS.C03.OPEN.01",
       "speaker": "Bwoo",
-      "caption": "Let’s try C# together.",
+      "caption": "Can we keep the word cat for later?",
       "recordingId": "CS.C03.OPEN.01",
       "audioStatus": "pending"
     },
     {
       "id": "CS.C03.OPEN.02",
       "speaker": "Bloo",
-      "caption": "Can we keep the word cat for later?",
+      "caption": "I’d like to find out.",
       "recordingId": "CS.C03.OPEN.02",
       "audioStatus": "pending"
     },
@@ -125,12 +125,12 @@
       "messages": [
         {
           "id": "CS.C03.M01.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "Can we keep the word cat for later?",
           "phase": "notice",
           "recordingId": "CS.C03.M01.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "CS.C03.M01.002",
@@ -423,12 +423,12 @@
       "messages": [
         {
           "id": "CS.C03.M02.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "Do I type the animal again?",
           "phase": "notice",
           "recordingId": "CS.C03.M02.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "CS.C03.M02.002",
@@ -718,12 +718,12 @@
       "messages": [
         {
           "id": "CS.C03.M03.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "Why does this one show pet?",
           "phase": "notice",
           "recordingId": "CS.C03.M03.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "CS.C03.M03.002",
@@ -987,12 +987,12 @@
       "messages": [
         {
           "id": "CS.C03.M04.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "Can a name refer to a number?",
           "phase": "notice",
           "recordingId": "CS.C03.M04.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "CS.C03.M04.002",
@@ -1285,12 +1285,12 @@
       "messages": [
         {
           "id": "CS.C03.M05.001",
-          "speaker": "Bloo",
+          "speaker": "Bwoo",
           "caption": "Are these two threes the same kind?",
           "phase": "notice",
           "recordingId": "CS.C03.M05.001",
           "audioStatus": "pending",
-          "pose": "attentive-still"
+          "pose": "idle-still"
         },
         {
           "id": "CS.C03.M05.002",

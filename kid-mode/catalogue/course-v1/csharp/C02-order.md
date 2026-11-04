@@ -1,6 +1,6 @@
 # CS.C02 — One instruction, then another
 
-Language: C#. Revision 1.
+Language: C#. Revision 2.
 Status: authoring draft; not wired into lesson engine; owner, family and app-runtime review pending.
 
 ## Teacher chapter card
@@ -17,9 +17,9 @@ Status: authoring draft; not wired into lesson engine; owner, family and app-run
 
 ## Opening conversation
 
-**Bwoo** [CS.C02.OPEN.01]: Let’s try C# together.
+**Bwoo** [CS.C02.OPEN.01]: Which message will we see first?
 
-**Bloo** [CS.C02.OPEN.02]: Which message will we see first?
+**Bloo** [CS.C02.OPEN.02]: I’d like to find out.
 
 **Bwoo** [CS.C02.OPEN.03]: Follow the order of two instructions.
 
@@ -37,7 +37,7 @@ Status: authoring draft; not wired into lesson engine; owner, family and app-run
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [CS.C02.M01.001]: Which message will we see first?
+**Bwoo** [CS.C02.M01.001]: Which message will we see first?
 
 **Bwoo** [CS.C02.M01.002]: These two output instructions run in order.
 
@@ -125,7 +125,7 @@ Console.WriteLine("Goodbye!");
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [CS.C02.M02.001]: What if we move this instruction?
+**Bwoo** [CS.C02.M02.001]: What if we move this instruction?
 
 **Bwoo** [CS.C02.M02.002]: Moving an instruction can change when its message appears.
 
@@ -213,7 +213,7 @@ Console.WriteLine("Hello!");
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [CS.C02.M03.001]: Can I leave myself a note?
+**Bwoo** [CS.C02.M03.001]: Can I leave myself a note?
 
 **Bwoo** [CS.C02.M03.002]: A comment is a note in the code.
 
@@ -301,7 +301,7 @@ Console.WriteLine("Hello!");
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [CS.C02.M04.001]: Can it show a number?
+**Bwoo** [CS.C02.M04.001]: Can it show a number?
 
 **Bwoo** [CS.C02.M04.002]: This example adds two small numbers before showing the result.
 
@@ -388,7 +388,7 @@ Console.WriteLine(2 + 1);
 
 **Visual / focus:** Highlight the relevant real source or show its exact text in Chat; no decorative moving scene. Target: chat.
 
-**Bloo** [CS.C02.M05.001]: Does every new line mean a new instruction?
+**Bwoo** [CS.C02.M05.001]: Does every new line mean a new instruction?
 
 **Bwoo** [CS.C02.M05.002]: Not always.
 

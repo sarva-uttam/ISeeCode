@@ -1,0 +1,87 @@
+name: Engineering checks
+
+on:
+  pull_request:
+    branches: [main, feature/beginner-companion-v1]
+  push:
+    branches: [engineering/ci-foundation]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit:
+    name: Unit and reference tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: npm ci
+      - run: npm run test:unit
+
+  native:
+    name: Native interpreter tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts/test-native.sh
+
+  browser:
+    name: Chromium smoke tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      PW_BROWSERS: chromium
+      PW_WORKERS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      # Initial smoke coverage. The complete browser suite remains a release check.
+      - name: Check explanations, saved documents and language navigation
+        run: npx playwright test Tests/e2e/explain.spec.mjs Tests/e2e/documents.spec.mjs Tests/e2e/navigation-language.spec.mjs --project=chromium
+      - name: Retain failure evidence
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chromium-failure-evidence
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  quality:
+    name: Engineering gate
+    if: always()
+    needs: [unit, native, browser]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    env:
+      UNIT_RESULT: ${{ needs.unit.result }}
+      NATIVE_RESULT: ${{ needs.native.result }}
+      BROWSER_RESULT: ${{ needs.browser.result }}
+    steps:
+      - name: Require all verification jobs to succeed
+        run: |
+          test "$UNIT_RESULT" = success
+          test "$NATIVE_RESULT" = success
+          test "$BROWSER_RESULT" = success

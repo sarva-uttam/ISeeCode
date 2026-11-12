@@ -26,6 +26,12 @@ integration into main. Keep the existing cards pull request separate.
 Do not claim reference tests ran if the test output reports missing runtimes.
 The existing reference tests can skip when Python or .NET is absent.
 
+A WSL setup on Ubuntu 26.04 has been verified; versions and results are recorded
+in [BASELINE-AUDIT.md](BASELINE-AUDIT.md), Part 2. On that release, .NET 10 comes
+from Ubuntu's built-in feed (`sudo apt-get install -y dotnet-sdk-10.0`), and
+the Playwright browsers must match the locally installed Playwright version
+(`npx --no-install playwright install chromium firefox`).
+
 From the repository root:
 
 ~~~sh
@@ -69,7 +75,7 @@ feature/beginner-companion-v1, on pushes to the initial CI branch, and manually.
 | Job | Scope |
 | --- | --- |
 | Unit and reference tests | Existing Node tests, including available Python/.NET reference comparisons; CI installs both SDKs. |
-| Native interpreter tests | Existing native build and test script on Linux with CMake. |
+| Native interpreter tests | Existing native build and test script on Linux with CMake (ctest reports the suite as one test). Local machines without CMake use the script's g++ fallback instead. |
 | Chromium smoke tests | Existing explanation, document persistence and language navigation specs. |
 | Engineering gate | Fails unless all three verification jobs succeed. |
 
@@ -80,30 +86,57 @@ The smoke job does not cover all runtime, accessibility, mobile, Firefox or
 performance behaviour. Run the full relevant browser suite before a release.
 Performance targets require a defined workload and device/network baseline.
 
-## Proving and enforcing the gate
+## Proving the gate detects failures
 
-After this workflow has run, inspect its actual jobs and logs. Then, on a
-disposable branch, introduce an assertion that must fail and open a test pull
-request. Confirm the corresponding job and Engineering gate fail. Close that
-test pull request without merging it.
+Done on 12 November 2026. A disposable branch added an assertion that must fail;
+the unit job and the Engineering gate failed, and both passed again once the
+assertion was removed. Commits, run links and log evidence are in
+[BASELINE-AUDIT.md](BASELINE-AUDIT.md), Part 2. Only a unit-test failure was
+exercised. Repeat the experiment after any significant change to the workflow.
 
-A failed check does not by itself prevent a repository administrator from merging.
-Configure the target branch's rules to require the Engineering gate check after
-it is available, subject to repository plan support and administrator access.
-Do not claim enforcement until a failed pull request has been verified to be blocked.
+## Merge policy (manual, not server-enforced)
 
-## Deployment and recovery work still required
+Current policy for main and feature/beginner-companion-v1:
 
-The inherited Jekyll Pages workflow is separate from these checks and currently
-does not depend on them. Its latest observed run failed at Setup Pages before the
-Jekyll build. The exact account/Pages configuration cause has not been established.
+1. Every change reaches these branches through a pull request.
+2. Merge only when the **Engineering gate** check on that pull request has passed
+   for its latest commit.
+3. Do not merge a pull request whose gate is failing, pending or missing.
+
+**This policy is not enforced by GitHub.** Both branches report
+`protected: false`, and GitHub returned HTTP 403 for the rulesets and
+branch-protection endpoints with the message "Upgrade to GitHub Pro or make this
+repository public to enable this feature." Until enforcement is available, a
+failed check does not prevent anyone with write access from pushing directly or
+merging. Following the policy is the owner's responsibility.
+
+To enforce it later (after a plan change or other decision by the owner), the
+smallest suitable rule set for a solo developer is:
+
+- require a pull request before merging, with 0 required approvals;
+- require the `Engineering gate` status check;
+- block force pushes and branch deletion;
+- leave the bypass list empty.
+
+Do not claim enforcement until a deliberately failing pull request has been
+verified to be blocked from merging.
+
+## Deployment, rollback and release verification: still unfinished
+
+None of the following has been done. The inherited Jekyll Pages workflow is
+separate from these checks and currently does not depend on them. Its latest
+observed run failed at Setup Pages before the Jekyll build. The exact
+account/Pages configuration cause has not been established.
 
 Before a production merge:
 - Confirm the actual host and deployed branch/source SHA.
 - Establish the correct deployable static assets and any runtime headers needed.
 - Link deployment to successful verification of the same source revision.
 - Verify a staging deployment and critical journeys.
-- Practise restoring the previous working version.
+- Define and practise rollback: restore the previous working version.
+- Run full release verification: the complete browser suite in Chromium and
+  Firefox (`npm run test:e2e`), not only the CI smoke specs, plus the relevant
+  accessibility and runtime checks.
 - Define useful monitoring and ownership for failures.
 
 Do not treat this CI pull request as deployment approval or a complete CD pipeline.

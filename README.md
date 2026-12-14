@@ -4,8 +4,8 @@ ISeeCode is a browser-based system designed to help users learn programming by e
 
 Most development tools are built around running code or checking syntax. ISeeCode takes a different approach. Its main focus is helping users understand what their code is doing in real time, even if the code is unfinished or not ready to run.
 
-**Repository:** `https://github.com/sarvauttam/visual-interpreter`  
-**Live Demo:** `https://sarvauttam.github.io/visual-interpreter`
+**Repository:** [ISeeCode on GitHub](https://github.com/sarva-uttam/ISeeCode)  
+**Live Demo:** [Open ISeeCode](https://sarva-uttam.github.io/ISeeCode/)
 
 ## Product direction and implementation planning
 
